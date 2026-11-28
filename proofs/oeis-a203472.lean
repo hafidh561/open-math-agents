@@ -1,6 +1,5 @@
 import OMAStatements.S_oeis_a203472
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Factorial.BigOperators
+import Mathlib
 
 -- Proof of the conjecture stated in OEIS A203472. Splitting off the last factor gives
 -- a (m + 2) = a (m + 1) * P m, where P m = (m + 7) (m + 8) ... (2 m + 7) is a product of m + 1
