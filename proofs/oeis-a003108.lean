@@ -66,143 +66,87 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a003108.main) := by
     rw [← key, h, coeff_one]
   have e0 : (a003108 0 : ℤ) - 0 - 0
       + 0 = 1 := by
-    have h' := E 0
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)] at h'
-    exact h'
+    simpa using E 0
   have e1 : (a003108 1 : ℤ) - (a003108 0 : ℤ) - 0
       + 0 = 0 := by
-    have h' := E 1
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 1
   have e2 : (a003108 2 : ℤ) - (a003108 1 : ℤ) - 0
       + 0 = 0 := by
-    have h' := E 2
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 2
   have e3 : (a003108 3 : ℤ) - (a003108 2 : ℤ) - 0
       + 0 = 0 := by
-    have h' := E 3
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 3
   have e4 : (a003108 4 : ℤ) - (a003108 3 : ℤ) - 0
       + 0 = 0 := by
-    have h' := E 4
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 4
   have e5 : (a003108 5 : ℤ) - (a003108 4 : ℤ) - 0
       + 0 = 0 := by
-    have h' := E 5
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 5
   have e6 : (a003108 6 : ℤ) - (a003108 5 : ℤ) - 0
       + 0 = 0 := by
-    have h' := E 6
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 6
   have e7 : (a003108 7 : ℤ) - (a003108 6 : ℤ) - 0
       + 0 = 0 := by
-    have h' := E 7
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 7
   have e8 : (a003108 8 : ℤ) - (a003108 7 : ℤ) - (a003108 0 : ℤ)
       + 0 = 0 := by
-    have h' := E 8
-    rw [if_pos (by omega), if_pos (by omega), if_neg (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 8
   have e9 : (a003108 9 : ℤ) - (a003108 8 : ℤ) - (a003108 1 : ℤ)
       + (a003108 0 : ℤ) = 0 := by
-    have h' := E 9
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 9
   have e10 : (a003108 10 : ℤ) - (a003108 9 : ℤ) - (a003108 2 : ℤ)
       + (a003108 1 : ℤ) = 0 := by
-    have h' := E 10
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 10
   have e11 : (a003108 11 : ℤ) - (a003108 10 : ℤ) - (a003108 3 : ℤ)
       + (a003108 2 : ℤ) = 0 := by
-    have h' := E 11
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 11
   have e12 : (a003108 12 : ℤ) - (a003108 11 : ℤ) - (a003108 4 : ℤ)
       + (a003108 3 : ℤ) = 0 := by
-    have h' := E 12
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 12
   have e13 : (a003108 13 : ℤ) - (a003108 12 : ℤ) - (a003108 5 : ℤ)
       + (a003108 4 : ℤ) = 0 := by
-    have h' := E 13
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 13
   have e14 : (a003108 14 : ℤ) - (a003108 13 : ℤ) - (a003108 6 : ℤ)
       + (a003108 5 : ℤ) = 0 := by
-    have h' := E 14
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 14
   have e15 : (a003108 15 : ℤ) - (a003108 14 : ℤ) - (a003108 7 : ℤ)
       + (a003108 6 : ℤ) = 0 := by
-    have h' := E 15
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 15
   have e16 : (a003108 16 : ℤ) - (a003108 15 : ℤ) - (a003108 8 : ℤ)
       + (a003108 7 : ℤ) = 0 := by
-    have h' := E 16
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 16
   have e17 : (a003108 17 : ℤ) - (a003108 16 : ℤ) - (a003108 9 : ℤ)
       + (a003108 8 : ℤ) = 0 := by
-    have h' := E 17
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 17
   have e18 : (a003108 18 : ℤ) - (a003108 17 : ℤ) - (a003108 10 : ℤ)
       + (a003108 9 : ℤ) = 0 := by
-    have h' := E 18
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 18
   have e19 : (a003108 19 : ℤ) - (a003108 18 : ℤ) - (a003108 11 : ℤ)
       + (a003108 10 : ℤ) = 0 := by
-    have h' := E 19
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 19
   have e20 : (a003108 20 : ℤ) - (a003108 19 : ℤ) - (a003108 12 : ℤ)
       + (a003108 11 : ℤ) = 0 := by
-    have h' := E 20
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 20
   have e21 : (a003108 21 : ℤ) - (a003108 20 : ℤ) - (a003108 13 : ℤ)
       + (a003108 12 : ℤ) = 0 := by
-    have h' := E 21
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 21
   have e22 : (a003108 22 : ℤ) - (a003108 21 : ℤ) - (a003108 14 : ℤ)
       + (a003108 13 : ℤ) = 0 := by
-    have h' := E 22
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 22
   have e23 : (a003108 23 : ℤ) - (a003108 22 : ℤ) - (a003108 15 : ℤ)
       + (a003108 14 : ℤ) = 0 := by
-    have h' := E 23
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 23
   have e24 : (a003108 24 : ℤ) - (a003108 23 : ℤ) - (a003108 16 : ℤ)
       + (a003108 15 : ℤ) = 0 := by
-    have h' := E 24
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 24
   have e25 : (a003108 25 : ℤ) - (a003108 24 : ℤ) - (a003108 17 : ℤ)
       + (a003108 16 : ℤ) = 0 := by
-    have h' := E 25
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 25
   have e26 : (a003108 26 : ℤ) - (a003108 25 : ℤ) - (a003108 18 : ℤ)
       + (a003108 17 : ℤ) = 0 := by
-    have h' := E 26
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 26
   have e27 : (a003108 27 : ℤ) - (a003108 26 : ℤ) - (a003108 19 : ℤ)
       + (a003108 18 : ℤ) = 0 := by
-    have h' := E 27
-    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_neg (by omega)] at h'
-    exact h'
+    simpa using E 27
   have hl : (5 : ℤ) ≤ (a003108 27 : ℤ) := by exact_mod_cast lower
   linarith
