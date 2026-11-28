@@ -17,30 +17,30 @@ theorem a094076_cover (k : ℕ) :
   have hr : k % 24 < 24 := Nat.mod_lt _ (by norm_num)
   generalize k % 24 = r at hr ⊢
   interval_cases r
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨17, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨241, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨13, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨7, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨17, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨241, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨13, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨5, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨7, ?_, ?_, ?_, ?_⟩ <;> norm_num
+  · refine ⟨3, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
 /-- `271129 + 2 ^ k` is never prime: it always has a divisor in `{3, 5, 7, 13, 17, 241}`. -/
 theorem a094076_not_prime (k : ℕ) : ¬ (271129 + 2 ^ k).Prime := by
