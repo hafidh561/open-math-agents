@@ -1,6 +1,5 @@
 import FormalConjectures.ErdosProblems.«499»
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.Convex.Birkhoff
+import Mathlib
 
 open Finset
 
@@ -20,7 +19,7 @@ theorem OMA.solution : type_of% @Erdos499.erdos_499.variants.one_le := by
     rw [sum_comm]
     simp [mul_comm]
   have sq1 : 1 ≤ ∑ i, ∑ j, M i j ^ 2 := by
-    have := sum_le_sum fun i (_ : i ∈ univ) =>
+    have := sum_le_sum fun i _ =>
       sum_row_of_mem_doublyStochastic hM i ▸ sq_sum_le_card_mul_sum_sq (s := univ) (f := M i)
     simp [← mul_sum] at this
     by_contra! h
