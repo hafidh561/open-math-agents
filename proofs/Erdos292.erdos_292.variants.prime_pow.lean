@@ -1,6 +1,5 @@
 import FormalConjectures.ErdosProblems.«292»
-import Mathlib.Algebra.GCDMonoid.FinsetLemmas
-import Mathlib.NumberTheory.Chebyshev
+import Mathlib
 
 /-! Clear the denominators below `p ^ k` using their least common multiple. -/
 
