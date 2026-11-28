@@ -7,7 +7,7 @@ theorem OMA.solution : type_of% @Erdos499.erdos_499.variants.one_le := by
   classical
   intro n hn M hM
   obtain ⟨w, hw, h1, hd⟩ := exists_eq_sum_perm_of_mem_doublyStochastic hM
-  have e (i j : Fin n) : M i j = ∑ σ : Equiv.Perm (Fin n), if σ i = j then w σ else 0 := by
+  have e (i j : Fin n) : M i j = ∑ σ, if σ i = j then w σ else 0 := by
     rw [← hd]
     simp [Matrix.sum_apply, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, mul_ite]
   have key : ∑ σ, w σ * ∑ i, M i (σ i) = ∑ i, ∑ j, M i j ^ 2 := by
@@ -19,7 +19,7 @@ theorem OMA.solution : type_of% @Erdos499.erdos_499.variants.one_le := by
     rw [sum_comm]
     simp [mul_comm]
   have sq1 : 1 ≤ ∑ i, ∑ j, M i j ^ 2 := by
-    have := sum_le_sum fun i _ =>
+    have := sum_le_sum fun i (_ : i ∈ univ) =>
       sum_row_of_mem_doublyStochastic hM i ▸ sq_sum_le_card_mul_sum_sq (s := univ) (f := M i)
     simp [← mul_sum] at this
     by_contra! h
