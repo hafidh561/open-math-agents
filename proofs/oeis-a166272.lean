@@ -1,10 +1,5 @@
 import OMAStatements.S_oeis_a166272
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Order
+import Mathlib
 
 open Finset OMA.S_oeis_a166272
 
