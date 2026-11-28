@@ -12,17 +12,15 @@ lemma cell_succ' (code t : ℕ) (i j : ℤ) : cell code (t + 1) i j =
 def G (t : ℕ) (i j : ℤ) : Prop :=
   (((t : ℤ) % 2 = 0 ∧ ((i + j ≤ (t : ℤ) ∧ i - j ≤ (t : ℤ) ∧ j - i ≤ (t : ℤ) ∧ -i - j ≤ (t : ℤ)) ∧ (i + j + (t : ℤ)) % 2 = 0)) ∨ ((t : ℤ) % 2 = 1 ∧ ¬ ((i + j ≤ (t : ℤ) ∧ i - j ≤ (t : ℤ) ∧ j - i ≤ (t : ℤ) ∧ -i - j ≤ (t : ℤ)) ∧ (i + j + (t : ℤ)) % 2 = 0)))
 
-local notation "cs" t:max i:max j:max => cell 163 t i j
+private lemma ct (t : ℕ) (ih : ∀ i j, cell 163 t i j = true ↔ G t i j) {i j : ℤ} (h : G t i j) :
+    cell 163 t i j = true := (ih i j).mpr h
 
-private lemma ct (t : ℕ) (ih : ∀ i j, cs t i j = true ↔ G t i j) {i j : ℤ} (h : G t i j) :
-    cs t i j = true := (ih i j).mpr h
-
-private lemma cf (t : ℕ) (ih : ∀ i j, cs t i j = true ↔ G t i j) {i j : ℤ} (h : ¬ G t i j) :
-    cs t i j = false := Bool.eq_false_iff.mpr fun hc => h ((ih i j).mp hc)
+private lemma cf (t : ℕ) (ih : ∀ i j, cell 163 t i j = true ↔ G t i j) {i j : ℤ} (h : ¬ G t i j) :
+    cell 163 t i j = false := Bool.eq_false_iff.mpr fun hc => h ((ih i j).mp hc)
 
 set_option maxHeartbeats 4000000 in
 open OMA.S_oeis_a270456 in
-lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cs t i j = true ↔ G t i j := by
+lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cell 163 t i j = true ↔ G t i j := by
   intro t
   induction t with
   | zero =>
@@ -38,442 +36,241 @@ lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cs t i j = true ↔ G t i j := by
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) ∨ -i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
@@ -481,273 +278,186 @@ lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cs t i j = true ↔ G t i j := by
             · omega
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) - 1 ∨ -i - j = (t : ℤ) + 1 ∨ -i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
     · rcases (by omega : (i + j + (t : ℤ)) % 2 = 0 ∨ (i + j + (t : ℤ)) % 2 = 1) with hc | hc
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) ∨ i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
@@ -756,90 +466,78 @@ lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cs t i j = true ↔ G t i j := by
             · omega
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) ∨ i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) ∨ -i + j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) ∨ -i - j ≥ (t : ℤ) + 2) with hr | hr
-            · have c0 : cs t i j = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i j).mp h
-                unfold G at h'
-                omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = false := cf ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
@@ -847,277 +545,205 @@ lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cs t i j = true ↔ G t i j := by
       · rcases (by omega : 0 < i ∨ i = 0 ∨ i < 0) with hi | hi | hi
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : i + j ≤ (t : ℤ) - 1 ∨ i + j = (t : ℤ) + 1 ∨ i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
             · omega
             · omega
           · rcases (by omega : i - j ≤ (t : ℤ) - 1 ∨ i - j = (t : ℤ) + 1 ∨ i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
         · rcases (by omega : 0 < j ∨ j = 0 ∨ j < 0) with hj | hj | hj
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : -i + j ≤ (t : ℤ) - 1 ∨ -i + j = (t : ℤ) + 1 ∨ -i + j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
                 omega⟩
           · rcases (by omega : -i - j ≤ (t : ℤ) - 1 ∨ -i - j = (t : ℤ) + 1 ∨ -i - j ≥ (t : ℤ) + 3) with hr | hr | hr
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = false := cf ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j - 1)).mp h
-                unfold G at h'
-                omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = false := cf ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = false := cf ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = false := cf ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = false := Bool.eq_false_iff.mpr (fun h => by
-                have h' := (ih i (j + 1)).mp h
-                unfold G at h'
-                omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = false := cf ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = false := cf ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun _ => by unfold G; omega, fun _ => by decide⟩
-            · have c0 : cs t i j = true := (ih i j).mpr (by unfold G; omega)
-              have c1 : cs t (i + 1) j = true := ct ih (by unfold G; omega)
-              have c2 : cs t (i - 1) j = true := ct ih (by unfold G; omega)
-              have c3 : cs t i (j + 1) = true := (ih i (j + 1)).mpr (by unfold G; omega)
-              have c4 : cs t i (j - 1) = true := (ih i (j - 1)).mpr (by unfold G; omega)
+            · have c0 : cell 163 t i j = true := ct ih (by unfold G; omega)
+              have c1 : cell 163 t (i + 1) j = true := ct ih (by unfold G; omega)
+              have c2 : cell 163 t (i - 1) j = true := ct ih (by unfold G; omega)
+              have c3 : cell 163 t i (j + 1) = true := ct ih (by unfold G; omega)
+              have c4 : cell 163 t i (j - 1) = true := ct ih (by unfold G; omega)
               rw [cell_succ', c0, c1, c2, c3, c4]
               exact ⟨fun h => absurd h (by decide), fun h => by
                 unfold G at h
@@ -1186,7 +812,7 @@ lemma ocO (m : ℕ) : (onCount 163 (2 + 2 * m + 1) : ℤ) =
     (2 * (2 + 2 * (m : ℤ) + 1) + 1) ^ 2 - ((2 + 2 * (m : ℤ) + 1) + 1) ^ 2 := by
   have h1 := offCount_card 163 (2 + 2 * m + 1)
   have h2 : (((Finset.range (2 * (2 + 2 * m + 1) + 1)) ×ˢ (Finset.range (2 * (2 + 2 * m + 1) + 1))).filter
-      (fun p => ¬ (cs (2 + 2 * m + 1) ((p.1 : ℤ) - (2 + 2 * m + 1 : ℕ)) ((p.2 : ℤ) - (2 + 2 * m + 1 : ℕ)) = true))).card
+      (fun p => ¬ (cell 163 (2 + 2 * m + 1) ((p.1 : ℤ) - (2 + 2 * m + 1 : ℕ)) ((p.2 : ℤ) - (2 + 2 * m + 1 : ℕ)) = true))).card
       = ((2 + 2 * m + 1) + 1) ^ 2 := by
     apply diamond_card
     intro p
