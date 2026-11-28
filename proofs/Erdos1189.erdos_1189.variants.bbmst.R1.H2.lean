@@ -1,13 +1,5 @@
 import OMAReductions.R_Erdos1189_erdos_1189_variants_bbmst_R1
-import Mathlib.Algebra.GCDMonoid.Finset
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Int.ModEq
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Ring
+import Mathlib
 
 /-!
 Credit: @grp06
