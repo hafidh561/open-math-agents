@@ -1,6 +1,5 @@
 import OMAStatements.S_oeis_a006356
-import Mathlib.RingTheory.PowerSeries.WellKnown
-import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib
 
 open OMA.S_oeis_a006356 PowerSeries Filter Asymptotics in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a006356.main) := by
