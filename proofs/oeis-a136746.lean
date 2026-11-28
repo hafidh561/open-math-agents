@@ -58,7 +58,7 @@ theorem low : 17 ≤ A003003 28 := by
 
 end R02A136746
 
-open OMA.S_oeis_a136746 in
+open OMA.S_oeis_a136746 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a136746.main := by
   intro H
   obtain ⟨r, hr⟩ : ∃ r : ℕ → ℚ, ∀ n, r n = (A003003 (n + 1) : ℚ) := ⟨_, fun _ => rfl⟩
@@ -83,170 +83,170 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a136746.main := by
   have E := PowerSeries.ext_iff.mp (e.symm.trans (H1.trans e2))
   have v0 : r 0 = 1 := by
     have h := E 0
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v1 : r 1 = 2 := by
     have h := E 1
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v2 : r 2 = 3 := by
     have h := E 2
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v3 : r 3 = 3 := by
     have h := E 3
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v4 : r 4 = 4 := by
     have h := E 4
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v5 : r 5 = 5 := by
     have h := E 5
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v6 : r 6 = 5 := by
     have h := E 6
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v7 : r 7 = 6 := by
     have h := E 7
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v8 : r 8 = 7 := by
     have h := E 8
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v9 : r 9 = 8 := by
     have h := E 9
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v10 : r 10 = 8 := by
     have h := E 10
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v11 : r 11 = 8 := by
     have h := E 11
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v12 : r 12 = 9 := by
     have h := E 12
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v13 : r 13 = 9 := by
     have h := E 13
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v14 : r 14 = 10 := by
     have h := E 14
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v15 : r 15 = 10 := by
     have h := E 15
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v16 : r 16 = 11 := by
     have h := E 16
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v17 : r 17 = 11 := by
     have h := E 17
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v18 : r 18 = 12 := by
     have h := E 18
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v19 : r 19 = 12 := by
     have h := E 19
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v20 : r 20 = 13 := by
     have h := E 20
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v21 : r 21 = 13 := by
     have h := E 21
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v22 : r 22 = 14 := by
     have h := E 22
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v23 : r 23 = 14 := by
     have h := E 23
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v24 : r 24 = 15 := by
     have h := E 24
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v25 : r 25 = 15 := by
     have h := E 25
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v26 : r 26 = 16 := by
     have h := E 26
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have v27 : r 27 = 16 := by
     have h := E 27
-    simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk,
-      PowerSeries.coeff_X_pow] at h
+    simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk,
+      coeff_X_pow] at h
     norm_num at h
     linarith
   have h28 : (17 : ℚ) ≤ r 27 := by
