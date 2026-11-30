@@ -20,18 +20,18 @@ open scoped BigOperators Classical
 
 /- ## Section 1: Finite product probability weight on subsets -/
 
-private noncomputable def binomWeight {α : Type*} [DecidableEq α]
+private noncomputable def q0 {α : Type*} [DecidableEq α]
     (U : Finset α) (p : ℝ) (E : Finset α) : ℝ :=
   p ^ E.card * (1 - p) ^ (U.card - E.card)
 
-private lemma binomWeight_nonneg {α : Type*} [DecidableEq α]
+private lemma q4 {α : Type*} [DecidableEq α]
     {U E : Finset α} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    0 ≤ binomWeight U p E := by
-  unfold binomWeight
+    0 ≤ q0 U p E := by
+  unfold q0
   have h1 : 0 ≤ 1 - p := sub_nonneg.mpr hp1
   positivity
 
-private lemma powerset_insert_disjoint {α : Type*} [DecidableEq α]
+private lemma q6 {α : Type*} [DecidableEq α]
     {a : α} {U : Finset α} (ha : a ∉ U) :
     Disjoint U.powerset (U.powerset.image (insert a)) := by
   rw [Finset.disjoint_left]
@@ -39,7 +39,7 @@ private lemma powerset_insert_disjoint {α : Type*} [DecidableEq α]
   obtain ⟨E', _, rfl⟩ := Finset.mem_image.mp hE2
   exact ha ((Finset.mem_powerset.mp hE1) (Finset.mem_insert_self a E'))
 
-private lemma powerset_insert_eq {α : Type*} [DecidableEq α]
+private lemma q7 {α : Type*} [DecidableEq α]
     {a : α} {U : Finset α} :
     (insert a U).powerset = U.powerset ∪ U.powerset.image (insert a) := by
   ext E
@@ -61,28 +61,28 @@ private lemma powerset_insert_eq {α : Type*} [DecidableEq α]
     · exact hE.trans (Finset.subset_insert a U)
     · exact Finset.insert_subset_insert a hE'
 
-private lemma sum_binomWeight_eq_one {α : Type*} [DecidableEq α]
+private lemma q21 {α : Type*} [DecidableEq α]
     (U : Finset α) (p : ℝ) :
-    ∑ E ∈ U.powerset, binomWeight U p E = 1 := by
+    ∑ E ∈ U.powerset, q0 U p E = 1 := by
   induction U using Finset.induction with
   | empty =>
-    simp [binomWeight]
+    simp [q0]
   | insert a U ha ih =>
-    rw [powerset_insert_eq, Finset.sum_union (powerset_insert_disjoint ha)]
+    rw [q7, Finset.sum_union (q6 ha)]
     have h1 :
-        ∑ E ∈ U.powerset, binomWeight (insert a U) p E =
-        (1 - p) * ∑ E ∈ U.powerset, binomWeight U p E := by
+        ∑ E ∈ U.powerset, q0 (insert a U) p E =
+        (1 - p) * ∑ E ∈ U.powerset, q0 U p E := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro E hE
       have hEU : E ⊆ U := Finset.mem_powerset.mp hE
       have hle : E.card ≤ U.card := Finset.card_le_card hEU
-      unfold binomWeight
+      unfold q0
       rw [Finset.card_insert_of_notMem ha, Nat.succ_sub hle, pow_succ]
       ring
     have h2 :
-        ∑ E ∈ U.powerset.image (insert a), binomWeight (insert a U) p E =
-        p * ∑ E ∈ U.powerset, binomWeight U p E := by
+        ∑ E ∈ U.powerset.image (insert a), q0 (insert a U) p E =
+        p * ∑ E ∈ U.powerset, q0 U p E := by
       have hinj : ∀ E₁ ∈ U.powerset, ∀ E₂ ∈ U.powerset,
           insert a E₁ = insert a E₂ → E₁ = E₂ := by
         intro E₁ h1' E₂ h2' heq
@@ -95,27 +95,27 @@ private lemma sum_binomWeight_eq_one {α : Type*} [DecidableEq α]
       apply Finset.sum_congr rfl
       intro E hE
       have haE : a ∉ E := fun h => ha (Finset.mem_powerset.mp hE h)
-      unfold binomWeight
+      unfold q0
       rw [Finset.card_insert_of_notMem ha, Finset.card_insert_of_notMem haE,
         Nat.succ_sub_succ, pow_succ]
       ring
     rw [h1, h2, ih]
     ring
 
-private lemma sum_binomWeight_superset {α : Type*} [DecidableEq α]
+private lemma q18 {α : Type*} [DecidableEq α]
     (U : Finset α) (p : ℝ) :
     ∀ F : Finset α, F ⊆ U →
-      ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), binomWeight U p E = p ^ F.card := by
+      ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), q0 U p E = p ^ F.card := by
   induction U using Finset.induction with
   | empty =>
     intro F hF
     have hF0 : F = ∅ := Finset.subset_empty.mp hF
     subst hF0
-    simp [binomWeight]
+    simp [q0]
   | insert a U ha ih =>
     intro F hF
-    rw [powerset_insert_eq, Finset.filter_union,
-      Finset.sum_union (Finset.disjoint_filter_filter (powerset_insert_disjoint ha))]
+    rw [q7, Finset.filter_union,
+      Finset.sum_union (Finset.disjoint_filter_filter (q6 ha))]
     by_cases haF : a ∈ F
     · have hleft : (U.powerset.filter (fun E => F ⊆ E)) = ∅ := by
         rw [Finset.eq_empty_iff_forall_notMem]
@@ -156,13 +156,13 @@ private lemma sum_binomWeight_superset {α : Type*} [DecidableEq α]
       rw [Finset.sum_image (fun E₁ h1' E₂ h2' h =>
         hinj E₁ (Finset.mem_coe.mp h1') E₂ (Finset.mem_coe.mp h2') h)]
       have hterm :
-          ∑ E ∈ U.powerset.filter (fun E => F.erase a ⊆ E), binomWeight (insert a U) p (insert a E) =
-          p * ∑ E ∈ U.powerset.filter (fun E => F.erase a ⊆ E), binomWeight U p E := by
+          ∑ E ∈ U.powerset.filter (fun E => F.erase a ⊆ E), q0 (insert a U) p (insert a E) =
+          p * ∑ E ∈ U.powerset.filter (fun E => F.erase a ⊆ E), q0 U p E := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro E hE
         have haE : a ∉ E := fun h => ha (Finset.mem_powerset.mp (Finset.mem_filter.mp hE).1 h)
-        unfold binomWeight
+        unfold q0
         rw [Finset.card_insert_of_notMem ha, Finset.card_insert_of_notMem haE,
           Nat.succ_sub_succ, pow_succ]
         ring
@@ -176,13 +176,13 @@ private lemma sum_binomWeight_superset {α : Type*} [DecidableEq α]
         · exact (haF hx).elim
         · exact hxU
       have h1 :
-          ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), binomWeight (insert a U) p E =
-          (1 - p) * ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), binomWeight U p E := by
+          ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), q0 (insert a U) p E =
+          (1 - p) * ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), q0 U p E := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro E hE
         have hle : E.card ≤ U.card := Finset.card_le_card (Finset.mem_powerset.mp (Finset.mem_filter.mp hE).1)
-        unfold binomWeight
+        unfold q0
         rw [Finset.card_insert_of_notMem ha, Nat.succ_sub hle, pow_succ]
         ring
       have hfilt :
@@ -211,33 +211,33 @@ private lemma sum_binomWeight_superset {α : Type*} [DecidableEq α]
       rw [Finset.sum_image (fun E₁ h1' E₂ h2' h =>
         hinj E₁ (Finset.mem_coe.mp h1') E₂ (Finset.mem_coe.mp h2') h)]
       have h2 :
-          ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), binomWeight (insert a U) p (insert a E) =
-          p * ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), binomWeight U p E := by
+          ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), q0 (insert a U) p (insert a E) =
+          p * ∑ E ∈ U.powerset.filter (fun E => F ⊆ E), q0 U p E := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro E hE
         have haE : a ∉ E := fun h => ha (Finset.mem_powerset.mp (Finset.mem_filter.mp hE).1 h)
-        unfold binomWeight
+        unfold q0
         rw [Finset.card_insert_of_notMem ha, Finset.card_insert_of_notMem haE,
           Nat.succ_sub_succ, pow_succ]
         ring
       rw [h2, ih F hFU]
       ring
 
-private lemma sum_binomWeight_pow_inter {α : Type*} [DecidableEq α]
+private lemma q15 {α : Type*} [DecidableEq α]
     (U : Finset α) (p r : ℝ) :
     ∀ M : Finset α, M ⊆ U →
-      ∑ E ∈ U.powerset, binomWeight U p E * r ^ (E ∩ M).card =
+      ∑ E ∈ U.powerset, q0 U p E * r ^ (E ∩ M).card =
         (1 - p + p * r) ^ M.card := by
   induction U using Finset.induction with
   | empty =>
     intro M hM
     have hM0 : M = ∅ := Finset.subset_empty.mp hM
     subst hM0
-    simp [binomWeight]
+    simp [q0]
   | insert a U ha ih =>
     intro M hM
-    rw [powerset_insert_eq, Finset.sum_union (powerset_insert_disjoint ha)]
+    rw [q7, Finset.sum_union (q6 ha)]
     have hinj : ∀ E₁ ∈ U.powerset, ∀ E₂ ∈ U.powerset,
         insert a E₁ = insert a E₂ → E₁ = E₂ := by
       intro E₁ h1' E₂ h2' heq
@@ -253,8 +253,8 @@ private lemma sum_binomWeight_pow_inter {α : Type*} [DecidableEq α]
         obtain ⟨hne, hxM⟩ := Finset.mem_erase.mp hx
         exact (Finset.mem_insert.mp (hM hxM)).resolve_left hne
       have h1 :
-          ∑ E ∈ U.powerset, binomWeight (insert a U) p E * r ^ (E ∩ M).card =
-          (1 - p) * ∑ E ∈ U.powerset, binomWeight U p E * r ^ (E ∩ M.erase a).card := by
+          ∑ E ∈ U.powerset, q0 (insert a U) p E * r ^ (E ∩ M).card =
+          (1 - p) * ∑ E ∈ U.powerset, q0 U p E * r ^ (E ∩ M.erase a).card := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro E hE
@@ -265,12 +265,12 @@ private lemma sum_binomWeight_pow_inter {α : Type*} [DecidableEq α]
           simp only [Finset.mem_inter, Finset.mem_erase]
           exact ⟨fun ⟨hxE, hxM⟩ => ⟨hxE, fun hxa => haE (hxa ▸ hxE), hxM⟩,
             fun ⟨hxE, _, hxM⟩ => ⟨hxE, hxM⟩⟩
-        unfold binomWeight
+        unfold q0
         rw [hinter, Finset.card_insert_of_notMem ha, Nat.succ_sub (Finset.card_le_card hEU), pow_succ]
         ring
       have h2 :
-          ∑ E ∈ U.powerset, binomWeight (insert a U) p (insert a E) * r ^ (insert a E ∩ M).card =
-          (p * r) * ∑ E ∈ U.powerset, binomWeight U p E * r ^ (E ∩ M.erase a).card := by
+          ∑ E ∈ U.powerset, q0 (insert a U) p (insert a E) * r ^ (insert a E ∩ M).card =
+          (p * r) * ∑ E ∈ U.powerset, q0 U p E * r ^ (E ∩ M.erase a).card := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro E hE
@@ -287,7 +287,7 @@ private lemma sum_binomWeight_pow_inter {α : Type*} [DecidableEq α]
             · exact ⟨Or.inl rfl, haM⟩
             · exact ⟨Or.inr hxE, hxM⟩
         have haInter : a ∉ E ∩ M.erase a := fun h => haE (Finset.mem_inter.mp h).1
-        unfold binomWeight
+        unfold q0
         rw [hinter, Finset.card_insert_of_notMem ha, Finset.card_insert_of_notMem haE,
           Finset.card_insert_of_notMem haInter, Nat.succ_sub_succ, pow_succ, pow_succ]
         ring
@@ -301,18 +301,18 @@ private lemma sum_binomWeight_pow_inter {α : Type*} [DecidableEq α]
         · exact (haM hx).elim
         · exact hxU
       have h1 :
-          ∑ E ∈ U.powerset, binomWeight (insert a U) p E * r ^ (E ∩ M).card =
-          (1 - p) * ∑ E ∈ U.powerset, binomWeight U p E * r ^ (E ∩ M).card := by
+          ∑ E ∈ U.powerset, q0 (insert a U) p E * r ^ (E ∩ M).card =
+          (1 - p) * ∑ E ∈ U.powerset, q0 U p E * r ^ (E ∩ M).card := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro E hE
-        unfold binomWeight
+        unfold q0
         rw [Finset.card_insert_of_notMem ha,
           Nat.succ_sub (Finset.card_le_card (Finset.mem_powerset.mp hE)), pow_succ]
         ring
       have h2 :
-          ∑ E ∈ U.powerset, binomWeight (insert a U) p (insert a E) * r ^ (insert a E ∩ M).card =
-          p * ∑ E ∈ U.powerset, binomWeight U p E * r ^ (E ∩ M).card := by
+          ∑ E ∈ U.powerset, q0 (insert a U) p (insert a E) * r ^ (insert a E ∩ M).card =
+          p * ∑ E ∈ U.powerset, q0 U p E * r ^ (E ∩ M).card := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
         intro E hE
@@ -322,17 +322,17 @@ private lemma sum_binomWeight_pow_inter {α : Type*} [DecidableEq α]
           simp only [Finset.mem_inter, Finset.mem_insert]
           exact ⟨fun ⟨hx, hxM⟩ => ⟨hx.resolve_left (fun hxa => haM (hxa ▸ hxM)), hxM⟩,
             fun ⟨hxE, hxM⟩ => ⟨Or.inr hxE, hxM⟩⟩
-        unfold binomWeight
+        unfold q0
         rw [hinter, Finset.card_insert_of_notMem ha, Finset.card_insert_of_notMem haE,
           Nat.succ_sub_succ, pow_succ]
         ring
       rw [h1, h2, ih M hMU]
       ring
 
-private lemma chernoff_lower_tail {α : Type*} [DecidableEq α]
+private lemma q24 {α : Type*} [DecidableEq α]
     (U M : Finset α) (hMU : M ⊆ U) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     let μ := (M.card : ℝ) * p
-    ∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2), binomWeight U p E ≤
+    ∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2), q0 U p E ≤
       Real.exp (- μ / 8) := by
   intro μ
   have hlog2 : Real.log 2 < 7 / 10 :=
@@ -340,9 +340,9 @@ private lemma chernoff_lower_tail {α : Type*} [DecidableEq α]
   have hbase_le : (1 : ℝ) - p / 2 ≤ Real.exp (- p / 2) := by
     have := Real.add_one_le_exp (- p / 2)
     linarith
-  have hmgf : ∑ E ∈ U.powerset, binomWeight U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) ≤
+  have hmgf : ∑ E ∈ U.powerset, q0 U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) ≤
       Real.exp (- μ / 2) := by
-    have heq := sum_binomWeight_pow_inter U p (1 / 2) M hMU
+    have heq := q15 U p (1 / 2) M hMU
     have h1 : (1 - p + p * (1 / 2 : ℝ)) = 1 - p / 2 := by ring
     rw [heq, h1]
     calc
@@ -352,31 +352,31 @@ private lemma chernoff_lower_tail {α : Type*} [DecidableEq α]
       _ = Real.exp (- μ / 2) := by congr 1; dsimp [μ]; ring
   have hmarkov :
       ((1 / 2 : ℝ) ^ (μ / 2)) *
-        (∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2), binomWeight U p E) ≤
-      ∑ E ∈ U.powerset, binomWeight U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) := by
+        (∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2), q0 U p E) ≤
+      ∑ E ∈ U.powerset, q0 U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) := by
     rw [Finset.mul_sum]
     calc
       ∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2),
-          ((1 / 2 : ℝ) ^ (μ / 2)) * binomWeight U p E
+          ((1 / 2 : ℝ) ^ (μ / 2)) * q0 U p E
         ≤ ∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2),
-            binomWeight U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) := by
+            q0 U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) := by
           apply Finset.sum_le_sum
           intro E hE
           have hlt : ((E ∩ M).card : ℝ) < μ / 2 := (Finset.mem_filter.mp hE).2
           have hpow : (1 / 2 : ℝ) ^ (μ / 2) ≤ (1 / 2 : ℝ) ^ ((E ∩ M).card : ℝ) :=
             Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hlt.le
           rw [Real.rpow_natCast] at hpow
-          have hw := binomWeight_nonneg (U := U) (E := E) hp0 hp1
+          have hw := q4 (U := U) (E := E) hp0 hp1
           nlinarith
-      _ ≤ ∑ E ∈ U.powerset, binomWeight U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) :=
+      _ ≤ ∑ E ∈ U.powerset, q0 U p E * ((1 / 2 : ℝ) ^ (E ∩ M).card) :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-            (fun E _ _ => mul_nonneg (binomWeight_nonneg hp0 hp1) (by positivity))
+            (fun E _ _ => mul_nonneg (q4 hp0 hp1) (by positivity))
   have h2pow : (1 / 2 : ℝ) ^ (μ / 2) = Real.exp (- (Real.log 2) * (μ / 2)) := by
     rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 1 / 2), Real.log_div (by norm_num) (by norm_num),
       Real.log_one, zero_sub]
   have hpos2 : 0 < Real.exp (- (Real.log 2) * (μ / 2)) := Real.exp_pos _
   have hstep :
-      ∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2), binomWeight U p E ≤
+      ∑ E ∈ U.powerset.filter (fun E => ((E ∩ M).card : ℝ) < μ / 2), q0 U p E ≤
       Real.exp (- μ / 2) / Real.exp (- (Real.log 2) * (μ / 2)) := by
     rw [le_div_iff₀ hpos2, mul_comm, ← h2pow]
     exact hmarkov.trans hmgf
@@ -387,7 +387,7 @@ private lemma chernoff_lower_tail {α : Type*} [DecidableEq α]
 
 /- ## Section 2: Elementary symmetric polynomial bound `e_m(f) ≤ (∑ f)^m / m!` -/
 
-private lemma sum_powersetCard_prod_le {α : Type*} [DecidableEq α]
+private lemma q17 {α : Type*} [DecidableEq α]
     (U : Finset α) (m : ℕ) (f : α → ℝ) (hf : ∀ x ∈ U, 0 ≤ f x) :
     (m.factorial : ℝ) * ∑ C ∈ U.powersetCard m, ∏ x ∈ C, f x ≤
       (∑ x ∈ U, f x) ^ m := by
@@ -474,7 +474,7 @@ private lemma sum_powersetCard_prod_le {α : Type*} [DecidableEq α]
   rw [hfib, Finset.sum_congr rfl hfiber_val, ← Finset.mul_sum] at hle
   exact hle.trans hpow.le
 
-private lemma factorial_div_bound (W : ℝ) (hW : 0 ≤ W) (m : ℕ) (hm : 1 ≤ m) :
+private lemma q23 (W : ℝ) (hW : 0 ≤ W) (m : ℕ) (hm : 1 ≤ m) :
     W ^ m / (m.factorial : ℝ) ≤ (Real.exp 1 * W / (m : ℝ)) ^ m := by
   have hmpos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
   have hfac_pos : (0 : ℝ) < (m.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos m
@@ -493,33 +493,33 @@ private lemma factorial_div_bound (W : ℝ) (hW : 0 ≤ W) (m : ℕ) (hm : 1 ≤
 
 /- ## Section 3: Graph edges, short cycles, and girth > 4 -/
 
-private lemma sum_union_le' {α : Type*} [DecidableEq α]
+private lemma q19 {α : Type*} [DecidableEq α]
     {s t : Finset α} {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
     ∑ x ∈ s ∪ t, f x ≤ (∑ x ∈ s, f x) + ∑ x ∈ t, f x := by
   have h := Finset.sum_union_inter (s₁ := s) (s₂ := t) (f := f)
   have hnn : 0 ≤ ∑ x ∈ s ∩ t, f x := Finset.sum_nonneg fun x _ => hf x
   linarith
 
-private lemma sum_biUnion_le' {α β : Type*} [DecidableEq β]
+private lemma q22 {α β : Type*} [DecidableEq β]
     {s : Finset α} {t : α → Finset β} {f : β → ℝ} (hf : ∀ x, 0 ≤ f x) :
     ∑ x ∈ s.biUnion t, f x ≤ ∑ a ∈ s, ∑ x ∈ t a, f x := by
   induction s using Finset.induction with
   | empty => simp
   | insert a s ha ih =>
     rw [Finset.biUnion_insert, Finset.sum_insert ha]
-    exact (sum_union_le' hf).trans (add_le_add le_rfl ih)
+    exact (q19 hf).trans (add_le_add le_rfl ih)
 
-private def allEdges (n : ℕ) : Finset (Sym2 (Fin n)) :=
+private def q2 (n : ℕ) : Finset (Sym2 (Fin n)) :=
   Finset.univ.filter (fun e => ¬ e.IsDiag)
 
-private def edgesInside {n : ℕ} (S : Finset (Fin n)) : Finset (Sym2 (Fin n)) :=
-  (allEdges n).filter (fun e => ∀ v ∈ e, v ∈ S)
+private def q3 {n : ℕ} (S : Finset (Fin n)) : Finset (Sym2 (Fin n)) :=
+  (q2 n).filter (fun e => ∀ v ∈ e, v ∈ S)
 
-private lemma edgesInside_subset {n : ℕ} (S : Finset (Fin n)) :
-    edgesInside S ⊆ allEdges n := Finset.filter_subset _ _
+private lemma q26 {n : ℕ} (S : Finset (Fin n)) :
+    q3 S ⊆ q2 n := Finset.filter_subset _ _
 
-private lemma card_edgesInside {n : ℕ} (S : Finset (Fin n)) :
-    (edgesInside S).card = S.card.choose 2 := by
+private lemma q28 {n : ℕ} (S : Finset (Fin n)) :
+    (q3 S).card = S.card.choose 2 := by
   rw [← Finset.card_powersetCard 2 S]
   apply Finset.card_bij (fun e _ => Finset.univ.filter (fun v => v ∈ e))
   · intro e he
@@ -567,10 +567,10 @@ private def isQuad {n : ℕ} (F : Finset (Sym2 (Fin n))) : Prop :=
     a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
     F = {s(a, b), s(b, c), s(c, d), s(d, a)}
 
-private def isShortCycle {n : ℕ} (F : Finset (Sym2 (Fin n))) : Prop :=
+private def q9 {n : ℕ} (F : Finset (Sym2 (Fin n))) : Prop :=
   isTri F ∨ isQuad F
 
-private lemma tri_card {n : ℕ} {F : Finset (Sym2 (Fin n))} (h : isTri F) : F.card = 3 := by
+private lemma q30 {n : ℕ} {F : Finset (Sym2 (Fin n))} (h : isTri F) : F.card = 3 := by
   obtain ⟨a, b, c, hab, hbc, hac, rfl⟩ := h
   have h1 : s(a, b) ≠ s(b, c) := by
     intro heq
@@ -590,7 +590,7 @@ private lemma tri_card {n : ℕ} {F : Finset (Sym2 (Fin n))} (h : isTri F) : F.c
   rw [Finset.card_insert_of_notMem (by simp [h1, h2]),
     Finset.card_insert_of_notMem (by simp [h3]), Finset.card_singleton]
 
-private lemma quad_card {n : ℕ} {F : Finset (Sym2 (Fin n))} (h : isQuad F) : F.card = 4 := by
+private lemma q29 {n : ℕ} {F : Finset (Sym2 (Fin n))} (h : isQuad F) : F.card = 4 := by
   obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, rfl⟩ := h
   have hne : ∀ u₁ v₁ u₂ v₂ : Fin n,
       (u₁ ≠ u₂ ∨ v₁ ≠ v₂) → (u₁ ≠ v₂ ∨ v₁ ≠ u₂) → s(u₁, v₁) ≠ s(u₂, v₂) := by
@@ -608,8 +608,8 @@ private lemma quad_card {n : ℕ} {F : Finset (Sym2 (Fin n))} (h : isQuad F) : F
     Finset.card_insert_of_notMem (by simp [h23, h24]),
     Finset.card_insert_of_notMem (by simp [h34]), Finset.card_singleton]
 
-private lemma shortCycle_subset_allEdges {n : ℕ} {F : Finset (Sym2 (Fin n))}
-    (h : isShortCycle F) : F ⊆ allEdges n := by
+private lemma q14 {n : ℕ} {F : Finset (Sym2 (Fin n))}
+    (h : q9 F) : F ⊆ q2 n := by
   rcases h with ⟨a, b, c, hab, hbc, hac, rfl⟩ | ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, rfl⟩
   · intro e he
     simp only [Finset.mem_insert, Finset.mem_singleton] at he
@@ -621,25 +621,25 @@ private lemma shortCycle_subset_allEdges {n : ℕ} {F : Finset (Sym2 (Fin n))}
     rcases he with rfl | rfl | rfl | rfl <;>
       simp [hab, hbc, hcd, had.symm]
 
-private lemma shortCycle_card_le_four {n : ℕ} {F : Finset (Sym2 (Fin n))}
-    (h : isShortCycle F) : F.card ≤ 4 := by
+private lemma q20 {n : ℕ} {F : Finset (Sym2 (Fin n))}
+    (h : q9 F) : F.card ≤ 4 := by
   rcases h with h3 | h4
-  · rw [tri_card h3]; omega
-  · rw [quad_card h4]
+  · rw [q30 h3]; omega
+  · rw [q29 h4]
 
-private def graphOfEdges {n : ℕ} (E : Finset (Sym2 (Fin n))) : SimpleGraph (Fin n) where
+private def q13 {n : ℕ} (E : Finset (Sym2 (Fin n))) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ s(u, v) ∈ E
   symm := ⟨fun _ _ ⟨hne, h⟩ => ⟨hne.symm, by rwa [Sym2.eq_swap]⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ => hne rfl⟩
 
-private lemma egirth_gt_four_of_no_shortCycle {n : ℕ} {E : Finset (Sym2 (Fin n))}
-    (hno : ∀ F, isShortCycle F → ¬ (F ⊆ E)) :
-    (4 : ℕ∞) < (graphOfEdges E).egirth := by
-  have h5 : (5 : ℕ∞) ≤ (graphOfEdges E).egirth := by
+private lemma q10 {n : ℕ} {E : Finset (Sym2 (Fin n))}
+    (hno : ∀ F, q9 F → ¬ (F ⊆ E)) :
+    (4 : ℕ∞) < (q13 E).egirth := by
+  have h5 : (5 : ℕ∞) ≤ (q13 E).egirth := by
     rw [SimpleGraph.le_egirth]
     intro a w hw
     have hge3 : 3 ≤ w.length := by
-      have := SimpleGraph.le_egirth.mp (graphOfEdges E).three_le_egirth a w hw
+      have := SimpleGraph.le_egirth.mp (q13 E).three_le_egirth a w hw
       exact_mod_cast this
     by_contra hlt
     have hlt5 : w.length < 5 := by
@@ -692,15 +692,15 @@ private lemma egirth_gt_four_of_no_shortCycle {n : ℕ} {E : Finset (Sym2 (Fin n
       · simp at hlen4
   exact lt_of_lt_of_le (by decide : (4 : ℕ∞) < 5) h5
 
-private noncomputable def shortCyclesTouching {n : ℕ} (S : Finset (Fin n)) :
+private noncomputable def q1 {n : ℕ} (S : Finset (Fin n)) :
     Finset (Finset (Sym2 (Fin n))) :=
-  (allEdges n).powerset.filter (fun F => isShortCycle F ∧ (F ∩ edgesInside S).Nonempty)
+  (q2 n).powerset.filter (fun F => q9 F ∧ (F ∩ q3 S).Nonempty)
 
-private lemma tri_weight_sum_le {n : ℕ} (S : Finset (Fin n)) :
-    ((shortCyclesTouching S).filter isTri).card ≤ S.card ^ 2 * n := by
+private lemma q27 {n : ℕ} (S : Finset (Fin n)) :
+    ((q1 S).filter isTri).card ≤ S.card ^ 2 * n := by
   let f : (Fin n × Fin n × Fin n) → Finset (Sym2 (Fin n)) :=
     fun t => {s(t.1, t.2.1), s(t.2.1, t.2.2), s(t.2.2, t.1)}
-  have hsub : (shortCyclesTouching S).filter isTri ⊆
+  have hsub : (q1 S).filter isTri ⊆
       (S ×ˢ S ×ˢ (Finset.univ : Finset (Fin n))).image f := by
     intro F hF
     obtain ⟨hFT, htri⟩ := Finset.mem_filter.mp hF
@@ -720,18 +720,18 @@ private lemma tri_weight_sum_le {n : ℕ} (S : Finset (Fin n)) :
         Finset.mem_product.mpr ⟨heIn a (Sym2.mem_mk_right c a), Finset.mem_univ b⟩⟩, ?_⟩
       ext x; simp [f]; tauto
   calc
-    ((shortCyclesTouching S).filter isTri).card
+    ((q1 S).filter isTri).card
       ≤ ((S ×ˢ S ×ˢ (Finset.univ : Finset (Fin n))).image f).card := Finset.card_le_card hsub
     _ ≤ (S ×ˢ S ×ˢ (Finset.univ : Finset (Fin n))).card := Finset.card_image_le
     _ = S.card ^ 2 * n := by
         simp only [Finset.card_product, Finset.card_univ, Fintype.card_fin]
         ring
 
-private lemma quad_weight_sum_le {n : ℕ} (S : Finset (Fin n)) :
-    ((shortCyclesTouching S).filter isQuad).card ≤ S.card ^ 2 * n ^ 2 := by
+private lemma q25 {n : ℕ} (S : Finset (Fin n)) :
+    ((q1 S).filter isQuad).card ≤ S.card ^ 2 * n ^ 2 := by
   let f : (Fin n × Fin n × Fin n × Fin n) → Finset (Sym2 (Fin n)) :=
     fun t => {s(t.1, t.2.1), s(t.2.1, t.2.2.1), s(t.2.2.1, t.2.2.2), s(t.2.2.2, t.1)}
-  have hsub : (shortCyclesTouching S).filter isQuad ⊆
+  have hsub : (q1 S).filter isQuad ⊆
       (S ×ˢ S ×ˢ (Finset.univ : Finset (Fin n)) ×ˢ (Finset.univ : Finset (Fin n))).image f := by
     intro F hF
     obtain ⟨hFT, hquad⟩ := Finset.mem_filter.mp hF
@@ -758,7 +758,7 @@ private lemma quad_weight_sum_le {n : ℕ} (S : Finset (Fin n)) :
           Finset.mem_product.mpr ⟨Finset.mem_univ b, Finset.mem_univ c⟩⟩⟩, ?_⟩
       ext x; simp [f]; tauto
   calc
-    ((shortCyclesTouching S).filter isQuad).card
+    ((q1 S).filter isQuad).card
       ≤ ((S ×ˢ S ×ˢ (Finset.univ : Finset (Fin n)) ×ˢ (Finset.univ : Finset (Fin n))).image f).card :=
         Finset.card_le_card hsub
     _ ≤ (S ×ˢ S ×ˢ (Finset.univ : Finset (Fin n)) ×ˢ (Finset.univ : Finset (Fin n))).card :=
@@ -767,54 +767,54 @@ private lemma quad_weight_sum_le {n : ℕ} (S : Finset (Fin n)) :
         simp only [Finset.card_product, Finset.card_univ, Fintype.card_fin]
         ring
 
-private lemma shortCyclesTouching_weight_le {n : ℕ} (S : Finset (Fin n)) {p : ℝ} (hp0 : 0 ≤ p) :
-    ∑ F ∈ shortCyclesTouching S, p ^ F.card ≤
+private lemma q11 {n : ℕ} (S : Finset (Fin n)) {p : ℝ} (hp0 : 0 ≤ p) :
+    ∑ F ∈ q1 S, p ^ F.card ≤
       (S.card : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (S.card : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4 := by
-  have hcov : shortCyclesTouching S ⊆
-      (shortCyclesTouching S).filter isTri ∪ (shortCyclesTouching S).filter isQuad := by
+  have hcov : q1 S ⊆
+      (q1 S).filter isTri ∪ (q1 S).filter isQuad := by
     intro F hF
     rcases (Finset.mem_filter.mp hF).2.1 with h3 | h4
     · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hF, h3⟩)
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hF, h4⟩)
   calc
-    ∑ F ∈ shortCyclesTouching S, p ^ F.card
-      ≤ ∑ F ∈ (shortCyclesTouching S).filter isTri ∪ (shortCyclesTouching S).filter isQuad,
+    ∑ F ∈ q1 S, p ^ F.card
+      ≤ ∑ F ∈ (q1 S).filter isTri ∪ (q1 S).filter isQuad,
           p ^ F.card :=
         Finset.sum_le_sum_of_subset_of_nonneg hcov (fun _ _ _ => pow_nonneg hp0 _)
-    _ ≤ (∑ F ∈ (shortCyclesTouching S).filter isTri, p ^ F.card) +
-        (∑ F ∈ (shortCyclesTouching S).filter isQuad, p ^ F.card) :=
-        sum_union_le' (fun _ => pow_nonneg hp0 _)
-    _ = (((shortCyclesTouching S).filter isTri).card : ℝ) * p ^ 3 +
-        (((shortCyclesTouching S).filter isQuad).card : ℝ) * p ^ 4 := by
+    _ ≤ (∑ F ∈ (q1 S).filter isTri, p ^ F.card) +
+        (∑ F ∈ (q1 S).filter isQuad, p ^ F.card) :=
+        q19 (fun _ => pow_nonneg hp0 _)
+    _ = (((q1 S).filter isTri).card : ℝ) * p ^ 3 +
+        (((q1 S).filter isQuad).card : ℝ) * p ^ 4 := by
         congr 1
-        · rw [Finset.sum_congr rfl (fun F hF => by rw [tri_card (Finset.mem_filter.mp hF).2]),
+        · rw [Finset.sum_congr rfl (fun F hF => by rw [q30 (Finset.mem_filter.mp hF).2]),
             Finset.sum_const, nsmul_eq_mul]
-        · rw [Finset.sum_congr rfl (fun F hF => by rw [quad_card (Finset.mem_filter.mp hF).2]),
+        · rw [Finset.sum_congr rfl (fun F hF => by rw [q29 (Finset.mem_filter.mp hF).2]),
             Finset.sum_const, nsmul_eq_mul]
     _ ≤ (S.card : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (S.card : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4 := by
-        have h3 : (((shortCyclesTouching S).filter isTri).card : ℝ) ≤ (S.card : ℝ) ^ 2 * (n : ℝ) := by
-          exact_mod_cast tri_weight_sum_le S
-        have h4 : (((shortCyclesTouching S).filter isQuad).card : ℝ) ≤ (S.card : ℝ) ^ 2 * (n : ℝ) ^ 2 := by
-          exact_mod_cast quad_weight_sum_le S
+        have h3 : (((q1 S).filter isTri).card : ℝ) ≤ (S.card : ℝ) ^ 2 * (n : ℝ) := by
+          exact_mod_cast q27 S
+        have h4 : (((q1 S).filter isQuad).card : ℝ) ≤ (S.card : ℝ) ^ 2 * (n : ℝ) ^ 2 := by
+          exact_mod_cast q25 S
         gcongr
 
 /- ## Section 4: Edge-disjoint cycle union bound and deterministic extraction -/
 
-private def hasDisjointCycles {n : ℕ} (S : Finset (Fin n)) (m : ℕ)
+private def q5 {n : ℕ} (S : Finset (Fin n)) (m : ℕ)
     (E : Finset (Sym2 (Fin n))) : Prop :=
-  ∃ C ∈ (shortCyclesTouching S).powersetCard m,
+  ∃ C ∈ (q1 S).powersetCard m,
     (C : Set (Finset (Sym2 (Fin n)))).PairwiseDisjoint id ∧ ∀ F ∈ C, F ⊆ E
 
-private lemma prob_hasDisjointCycles_le {n : ℕ} (S : Finset (Fin n)) (m : ℕ)
+private lemma q16 {n : ℕ} (S : Finset (Fin n)) (m : ℕ)
     {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    ∑ E ∈ (allEdges n).powerset.filter (hasDisjointCycles S m), binomWeight (allEdges n) p E ≤
-      (∑ F ∈ shortCyclesTouching S, p ^ F.card) ^ m / (m.factorial : ℝ) := by
+    ∑ E ∈ (q2 n).powerset.filter (q5 S m), q0 (q2 n) p E ≤
+      (∑ F ∈ q1 S, p ^ F.card) ^ m / (m.factorial : ℝ) := by
   let Dfam : Finset (Finset (Finset (Sym2 (Fin n)))) :=
-    ((shortCyclesTouching S).powersetCard m).filter
+    ((q1 S).powersetCard m).filter
       (fun (C : Finset (Finset (Sym2 (Fin n)))) => (C : Set (Finset (Sym2 (Fin n)))).PairwiseDisjoint id)
   have hsub :
-      (allEdges n).powerset.filter (hasDisjointCycles S m) ⊆
-      Dfam.biUnion (fun C => (allEdges n).powerset.filter (fun E => C.biUnion id ⊆ E)) := by
+      (q2 n).powerset.filter (q5 S m) ⊆
+      Dfam.biUnion (fun C => (q2 n).powerset.filter (fun E => C.biUnion id ⊆ E)) := by
     intro E hE
     obtain ⟨hEp, C, hCm, hCdisj, hCE⟩ := Finset.mem_filter.mp hE
     refine Finset.mem_biUnion.mpr ⟨C, Finset.mem_filter.mpr ⟨hCm, hCdisj⟩,
@@ -823,50 +823,50 @@ private lemma prob_hasDisjointCycles_le {n : ℕ} (S : Finset (Fin n)) (m : ℕ)
     obtain ⟨F, hFC, heF⟩ := Finset.mem_biUnion.mp he
     exact hCE F hFC heF
   have hunion :
-      ∑ E ∈ (allEdges n).powerset.filter (hasDisjointCycles S m), binomWeight (allEdges n) p E ≤
+      ∑ E ∈ (q2 n).powerset.filter (q5 S m), q0 (q2 n) p E ≤
       ∑ C ∈ Dfam,
-        ∑ E ∈ (allEdges n).powerset.filter (fun E => C.biUnion id ⊆ E),
-          binomWeight (allEdges n) p E := by
+        ∑ E ∈ (q2 n).powerset.filter (fun E => C.biUnion id ⊆ E),
+          q0 (q2 n) p E := by
     calc
-      ∑ E ∈ (allEdges n).powerset.filter (hasDisjointCycles S m), binomWeight (allEdges n) p E
-        ≤ ∑ E ∈ Dfam.biUnion (fun C => (allEdges n).powerset.filter (fun E => C.biUnion id ⊆ E)),
-            binomWeight (allEdges n) p E :=
-          Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => binomWeight_nonneg hp0 hp1)
+      ∑ E ∈ (q2 n).powerset.filter (q5 S m), q0 (q2 n) p E
+        ≤ ∑ E ∈ Dfam.biUnion (fun C => (q2 n).powerset.filter (fun E => C.biUnion id ⊆ E)),
+            q0 (q2 n) p E :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => q4 hp0 hp1)
       _ ≤ ∑ C ∈ Dfam,
-            ∑ E ∈ (allEdges n).powerset.filter (fun E => C.biUnion id ⊆ E),
-              binomWeight (allEdges n) p E :=
-          sum_biUnion_le' (fun _ => binomWeight_nonneg hp0 hp1)
+            ∑ E ∈ (q2 n).powerset.filter (fun E => C.biUnion id ⊆ E),
+              q0 (q2 n) p E :=
+          q22 (fun _ => q4 hp0 hp1)
   have heval : ∀ C ∈ Dfam,
-      ∑ E ∈ (allEdges n).powerset.filter (fun E => C.biUnion id ⊆ E),
-        binomWeight (allEdges n) p E =
+      ∑ E ∈ (q2 n).powerset.filter (fun E => C.biUnion id ⊆ E),
+        q0 (q2 n) p E =
       ∏ F ∈ C, p ^ F.card := by
     intro C hC
     obtain ⟨hCm, hCdisj⟩ := Finset.mem_filter.mp hC
-    have hCU : C.biUnion id ⊆ allEdges n := by
+    have hCU : C.biUnion id ⊆ q2 n := by
       intro e he
       obtain ⟨F, hFC, heF⟩ := Finset.mem_biUnion.mp he
-      have hFT : F ∈ shortCyclesTouching S := (Finset.mem_powersetCard.mp hCm).1 hFC
+      have hFT : F ∈ q1 S := (Finset.mem_powersetCard.mp hCm).1 hFC
       exact (Finset.mem_powerset.mp (Finset.mem_filter.mp hFT).1) heF
-    rw [sum_binomWeight_superset (allEdges n) p (C.biUnion id) hCU,
+    rw [q18 (q2 n) p (C.biUnion id) hCU,
       Finset.card_biUnion (fun F₁ h1 F₂ h2 hne => hCdisj h1 h2 hne),
       Finset.prod_pow_eq_pow_sum]
     rfl
   have hle_all :
       ∑ C ∈ Dfam, ∏ F ∈ C, p ^ F.card ≤
-      ∑ C ∈ (shortCyclesTouching S).powersetCard m, ∏ F ∈ C, p ^ F.card :=
+      ∑ C ∈ (q1 S).powersetCard m, ∏ F ∈ C, p ^ F.card :=
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
       (fun _ _ _ => Finset.prod_nonneg fun _ _ => pow_nonneg hp0 _)
   have hfac_pos : (0 : ℝ) < (m.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos m
-  have hsym := sum_powersetCard_prod_le (shortCyclesTouching S) m (fun F => p ^ F.card)
+  have hsym := q17 (q1 S) m (fun F => p ^ F.card)
     (fun _ _ => pow_nonneg hp0 _)
   calc
-    ∑ E ∈ (allEdges n).powerset.filter (hasDisjointCycles S m), binomWeight (allEdges n) p E
+    ∑ E ∈ (q2 n).powerset.filter (q5 S m), q0 (q2 n) p E
       ≤ ∑ C ∈ Dfam, ∏ F ∈ C, p ^ F.card := by rw [← Finset.sum_congr rfl heval]; exact hunion
-    _ ≤ ∑ C ∈ (shortCyclesTouching S).powersetCard m, ∏ F ∈ C, p ^ F.card := hle_all
-    _ ≤ (∑ F ∈ shortCyclesTouching S, p ^ F.card) ^ m / (m.factorial : ℝ) :=
+    _ ≤ ∑ C ∈ (q1 S).powersetCard m, ∏ F ∈ C, p ^ F.card := hle_all
+    _ ≤ (∑ F ∈ q1 S, p ^ F.card) ^ m / (m.factorial : ℝ) :=
         (le_div_iff₀' hfac_pos).mpr hsym
 
-private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
+private lemma q12 {n t m : ℕ} {p : ℝ}
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (_ht : 1 ≤ t) (_htn : t ≤ n)
     (hmu : let μ := (t.choose 2 : ℝ) * p
@@ -890,47 +890,47 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
       linarith)
   let sets := (Finset.univ : Finset (Fin n)).powersetCard t
   let badA (S : Finset (Fin n)) :=
-    (allEdges n).powerset.filter (fun E => ((E ∩ edgesInside S).card : ℝ) < μ / 2)
+    (q2 n).powerset.filter (fun E => ((E ∩ q3 S).card : ℝ) < μ / 2)
   let badB (S : Finset (Fin n)) :=
-    (allEdges n).powerset.filter (hasDisjointCycles S m)
+    (q2 n).powerset.filter (q5 S m)
   let badAll := sets.biUnion (fun S => badA S ∪ badB S)
-  have hbad_lt_one : ∑ E ∈ badAll, binomWeight (allEdges n) p E < 1 := by
+  have hbad_lt_one : ∑ E ∈ badAll, q0 (q2 n) p E < 1 := by
     have hper : ∀ S ∈ sets,
-        ∑ E ∈ badA S ∪ badB S, binomWeight (allEdges n) p E ≤
+        ∑ E ∈ badA S ∪ badB S, q0 (q2 n) p E ≤
         Real.exp (- μ / 8) +
           (Real.exp 1 * ((t : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (t : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4) / (m : ℝ)) ^ m := by
       intro S hS
       have hScard : S.card = t := (Finset.mem_powersetCard.mp hS).2
-      have hA : ∑ E ∈ badA S, binomWeight (allEdges n) p E ≤ Real.exp (- μ / 8) := by
-        have hch := chernoff_lower_tail (allEdges n) (edgesInside S) (edgesInside_subset S) hp0 hp1
+      have hA : ∑ E ∈ badA S, q0 (q2 n) p E ≤ Real.exp (- μ / 8) := by
+        have hch := q24 (q2 n) (q3 S) (q26 S) hp0 hp1
         dsimp only at hch
-        rw [card_edgesInside S, hScard] at hch
+        rw [q28 S, hScard] at hch
         exact hch
-      have hB : ∑ E ∈ badB S, binomWeight (allEdges n) p E ≤
+      have hB : ∑ E ∈ badB S, q0 (q2 n) p E ≤
           (Real.exp 1 * ((t : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (t : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4) / (m : ℝ)) ^ m := by
-        set W := ∑ F ∈ shortCyclesTouching S, p ^ F.card
+        set W := ∑ F ∈ q1 S, p ^ F.card
         have hW0 : 0 ≤ W := Finset.sum_nonneg fun _ _ => pow_nonneg hp0 _
         have hWle : W ≤ (t : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (t : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4 := by
-          simpa [hScard] using shortCyclesTouching_weight_le S hp0
+          simpa [hScard] using q11 S hp0
         calc
-          ∑ E ∈ badB S, binomWeight (allEdges n) p E
-            ≤ W ^ m / (m.factorial : ℝ) := prob_hasDisjointCycles_le S m hp0 hp1
-          _ ≤ (Real.exp 1 * W / (m : ℝ)) ^ m := factorial_div_bound W hW0 m hm1
+          ∑ E ∈ badB S, q0 (q2 n) p E
+            ≤ W ^ m / (m.factorial : ℝ) := q16 S m hp0 hp1
+          _ ≤ (Real.exp 1 * W / (m : ℝ)) ^ m := q23 W hW0 m hm1
           _ ≤ (Real.exp 1 * ((t : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (t : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4) / (m : ℝ)) ^ m := by
               apply pow_le_pow_left₀ (by positivity)
               gcongr
       calc
-        ∑ E ∈ badA S ∪ badB S, binomWeight (allEdges n) p E
-          ≤ (∑ E ∈ badA S, binomWeight (allEdges n) p E) +
-            (∑ E ∈ badB S, binomWeight (allEdges n) p E) :=
-          sum_union_le' (fun _ => binomWeight_nonneg hp0 hp1)
+        ∑ E ∈ badA S ∪ badB S, q0 (q2 n) p E
+          ≤ (∑ E ∈ badA S, q0 (q2 n) p E) +
+            (∑ E ∈ badB S, q0 (q2 n) p E) :=
+          q19 (fun _ => q4 hp0 hp1)
         _ ≤ _ := add_le_add hA hB
     have hsets_card : sets.card = n.choose t := by
       simp [sets]
     calc
-      ∑ E ∈ badAll, binomWeight (allEdges n) p E
-        ≤ ∑ S ∈ sets, ∑ E ∈ badA S ∪ badB S, binomWeight (allEdges n) p E :=
-          sum_biUnion_le' (fun _ => binomWeight_nonneg hp0 hp1)
+      ∑ E ∈ badAll, q0 (q2 n) p E
+        ≤ ∑ S ∈ sets, ∑ E ∈ badA S ∪ badB S, q0 (q2 n) p E :=
+          q22 (fun _ => q4 hp0 hp1)
       _ ≤ ∑ _S ∈ sets, (Real.exp (- μ / 8) +
             (Real.exp 1 * ((t : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (t : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4) / (m : ℝ)) ^ m) :=
           Finset.sum_le_sum hper
@@ -939,17 +939,17 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
               (Real.exp 1 * ((t : ℝ) ^ 2 * (n : ℝ) * p ^ 3 + (t : ℝ) ^ 2 * (n : ℝ) ^ 2 * p ^ 4) / (m : ℝ)) ^ m) := by
           rw [Finset.sum_const, hsets_card, nsmul_eq_mul]
       _ < 1 := hprob
-  have hexists_good : ∃ E ∈ (allEdges n).powerset, E ∉ badAll := by
+  have hexists_good : ∃ E ∈ (q2 n).powerset, E ∉ badAll := by
     by_contra hnone
     push Not at hnone
-    have hsub : (allEdges n).powerset ⊆ badAll := hnone
-    have h1 : (1 : ℝ) ≤ ∑ E ∈ badAll, binomWeight (allEdges n) p E := by
-      rw [← sum_binomWeight_eq_one (allEdges n) p]
-      exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => binomWeight_nonneg hp0 hp1)
+    have hsub : (q2 n).powerset ⊆ badAll := hnone
+    have h1 : (1 : ℝ) ≤ ∑ E ∈ badAll, q0 (q2 n) p E := by
+      rw [← q21 (q2 n) p]
+      exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => q4 hp0 hp1)
     linarith
   obtain ⟨E, hEp, hEgood⟩ := hexists_good
-  have hE_all : E ⊆ allEdges n := Finset.mem_powerset.mp hEp
-  let shortInE := (allEdges n).powerset.filter (fun F => isShortCycle F ∧ F ⊆ E)
+  have hE_all : E ⊆ q2 n := Finset.mem_powerset.mp hEp
+  let shortInE := (q2 n).powerset.filter (fun F => q9 F ∧ F ⊆ E)
   let validColls : Finset (Finset (Finset (Sym2 (Fin n)))) :=
     shortInE.powerset.filter
       (fun (C : Finset (Finset (Sym2 (Fin n)))) => (C : Set (Finset (Sym2 (Fin n)))).PairwiseDisjoint id)
@@ -959,12 +959,12 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
   obtain ⟨C, hCmem, hCmax⟩ := Finset.exists_max_image validColls Finset.card hvalid_ne
   obtain ⟨hCsub, hCdisj⟩ := Finset.mem_filter.mp hCmem
   let E' := E \ C.biUnion id
-  refine ⟨graphOfEdges E', ?_, ?_⟩
-  · apply egirth_gt_four_of_no_shortCycle
+  refine ⟨q13 E', ?_, ?_⟩
+  · apply q10
     intro F hFshort hFE'
     have hFE : F ⊆ E := hFE'.trans Finset.sdiff_subset
     have hFinE : F ∈ shortInE :=
-      Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (shortCycle_subset_allEdges hFshort), hFshort, hFE⟩
+      Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (q14 hFshort), hFshort, hFE⟩
     have hFdisj : ∀ F' ∈ C, Disjoint F F' := by
       intro F' hF'C
       rw [Finset.disjoint_left]
@@ -974,8 +974,8 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
       intro hFC
       have hFne : F.Nonempty := by
         rcases hFshort with h3 | h4
-        · exact Finset.card_pos.mp (by rw [tri_card h3]; omega)
-        · exact Finset.card_pos.mp (by rw [quad_card h4]; omega)
+        · exact Finset.card_pos.mp (by rw [q30 h3]; omega)
+        · exact Finset.card_pos.mp (by rw [q29 h4]; omega)
       obtain ⟨e, he⟩ := hFne
       exact Finset.disjoint_left.mp (hFdisj F hFC) he he
     have hins_mem : insert F C ∈ validColls := by
@@ -995,11 +995,11 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
     have hSmem : S ∈ sets := Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hScard⟩
     have hnotA : E ∉ badA S := fun h => hEgood (Finset.mem_biUnion.mpr ⟨S, hSmem, Finset.mem_union_left _ h⟩)
     have hnotB : E ∉ badB S := fun h => hEgood (Finset.mem_biUnion.mpr ⟨S, hSmem, Finset.mem_union_right _ h⟩)
-    have hEcard_ge : μ / 2 ≤ ((E ∩ edgesInside S).card : ℝ) := by
+    have hEcard_ge : μ / 2 ≤ ((E ∩ q3 S).card : ℝ) := by
       by_contra hlt
       push Not at hlt
       exact hnotA (Finset.mem_filter.mpr ⟨hEp, hlt⟩)
-    let CS := C.filter (fun F => (F ∩ edgesInside S).Nonempty)
+    let CS := C.filter (fun F => (F ∩ q3 S).Nonempty)
     have hCS_lt : CS.card < m := by
       by_contra hge
       push Not at hge
@@ -1018,21 +1018,21 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
       · intro F hF
         have hFC := (Finset.mem_filter.mp (hC'sub hF)).1
         exact (Finset.mem_filter.mp (Finset.mem_powerset.mp hCsub hFC)).2.2
-    have hcov_card : (E ∩ edgesInside S ∩ C.biUnion id).card ≤ 4 * CS.card := by
-      have hsub : E ∩ edgesInside S ∩ C.biUnion id ⊆ CS.biUnion id := by
+    have hcov_card : (E ∩ q3 S ∩ C.biUnion id).card ≤ 4 * CS.card := by
+      have hsub : E ∩ q3 S ∩ C.biUnion id ⊆ CS.biUnion id := by
         intro e he
         obtain ⟨heES, heC⟩ := Finset.mem_inter.mp he
         obtain ⟨_, heS⟩ := Finset.mem_inter.mp heES
         obtain ⟨F, hFC, heF⟩ := Finset.mem_biUnion.mp heC
         exact Finset.mem_biUnion.mpr ⟨F, Finset.mem_filter.mpr ⟨hFC, ⟨e, Finset.mem_inter.mpr ⟨heF, heS⟩⟩⟩, heF⟩
       calc
-        (E ∩ edgesInside S ∩ C.biUnion id).card ≤ (CS.biUnion id).card := Finset.card_le_card hsub
+        (E ∩ q3 S ∩ C.biUnion id).card ≤ (CS.biUnion id).card := Finset.card_le_card hsub
         _ ≤ ∑ F ∈ CS, F.card := Finset.card_biUnion_le
         _ ≤ ∑ _F ∈ CS, 4 := by
             apply Finset.sum_le_sum
             intro F hF
             have hFC := (Finset.mem_filter.mp hF).1
-            exact shortCycle_card_le_four (Finset.mem_filter.mp (Finset.mem_powerset.mp hCsub hFC)).2.1
+            exact q20 (Finset.mem_filter.mp (Finset.mem_powerset.mp hCsub hFC)).2.1
         _ = 4 * CS.card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
     have hlt_strict : 4 * (CS.card : ℝ) < μ / 2 := by
       have hle_m1 : CS.card ≤ m - 1 := by omega
@@ -1043,25 +1043,25 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
         omega
       have hCS_le : (CS.card : ℝ) ≤ ((m - 1 : ℕ) : ℝ) := by exact_mod_cast hle_m1
       linarith
-    have hrem_ne : (E' ∩ edgesInside S).Nonempty := by
+    have hrem_ne : (E' ∩ q3 S).Nonempty := by
       by_contra hemp
       rw [Finset.not_nonempty_iff_eq_empty] at hemp
-      have hsub : E ∩ edgesInside S ⊆ E ∩ edgesInside S ∩ C.biUnion id := by
+      have hsub : E ∩ q3 S ⊆ E ∩ q3 S ∩ C.biUnion id := by
         intro e he
         obtain ⟨heE, heS⟩ := Finset.mem_inter.mp he
         refine Finset.mem_inter.mpr ⟨he, ?_⟩
         by_contra hnotC
         have heE' : e ∈ E' := Finset.mem_sdiff.mpr ⟨heE, hnotC⟩
-        have : e ∈ E' ∩ edgesInside S := Finset.mem_inter.mpr ⟨heE', heS⟩
+        have : e ∈ E' ∩ q3 S := Finset.mem_inter.mpr ⟨heE', heS⟩
         rw [hemp] at this
         exact Finset.notMem_empty e this
-      have hle1 : (E ∩ edgesInside S).card ≤ 4 * CS.card :=
+      have hle1 : (E ∩ q3 S).card ≤ 4 * CS.card :=
         (Finset.card_le_card hsub).trans hcov_card
-      have hle1R : ((E ∩ edgesInside S).card : ℝ) ≤ 4 * (CS.card : ℝ) := by exact_mod_cast hle1
+      have hle1R : ((E ∩ q3 S).card : ℝ) ≤ 4 * (CS.card : ℝ) := by exact_mod_cast hle1
       linarith
     obtain ⟨e, he⟩ := hrem_ne
     obtain ⟨heE', heS⟩ := Finset.mem_inter.mp he
-    have heAll : e ∈ allEdges n := (Finset.mem_filter.mp heS).1
+    have heAll : e ∈ q2 n := (Finset.mem_filter.mp heS).1
     have heDiag : ¬ e.IsDiag := (Finset.mem_filter.mp heAll).2
     have heIn : ∀ v ∈ e, v ∈ S := (Finset.mem_filter.mp heS).2
     refine Sym2.inductionOn e ?_ heE' heDiag heIn
@@ -1069,7 +1069,7 @@ private lemma exists_girth_gt_four_no_indep {n t m : ℕ} {p : ℝ}
     have hne : u ≠ v := by simpa [Sym2.mk_isDiag_iff] using hnd
     exact ⟨u, hin u (Sym2.mem_mk_left u v), v, hin v (Sym2.mem_mk_right u v), ⟨hne, huv⟩⟩
 
-private lemma chromaticNumber_lower_of_no_indep {n t : ℕ} {H : SimpleGraph (Fin n)}
+private lemma q8 {n t : ℕ} {H : SimpleGraph (Fin n)}
     (ht : 1 ≤ t)
     (hno : ∀ S : Finset (Fin n), S.card = t → ∃ u ∈ S, ∃ v ∈ S, H.Adj u v) :
     ∃ c : ℕ, H.chromaticNumber = (c : ℕ∞) ∧ (n : ℝ) / (t : ℝ) ≤ (c : ℝ) := by
@@ -1102,7 +1102,7 @@ private lemma chromaticNumber_lower_of_no_indep {n t : ℕ} {H : SimpleGraph (Fi
   rw [div_le_iff₀ htpos]
   exact_mod_cast hsum
 
-private lemma le_h_of_graph {n c : ℕ} {H : SimpleGraph (Fin n)}
+private lemma q31 {n c : ℕ} {H : SimpleGraph (Fin n)}
     (hgirth : (4 : ℕ∞) < H.egirth) (hchi : H.chromaticNumber = (c : ℕ∞)) :
     c ≤ Erdos626.h 4 n := by
   unfold Erdos626.h
@@ -1303,9 +1303,9 @@ theorem OMA.solution :
       _ < Real.exp 0 := Real.exp_lt_exp.mpr (by linarith only [hexp_neg])
       _ = 1 := Real.exp_zero
   obtain ⟨H, hgirth, hnoindep⟩ :=
-    exists_girth_gt_four_no_indep hp0 hp1 (by omega) htn ⟨hμ_pos, rfl⟩ hprob
-  obtain ⟨c, hchi, hc_lb⟩ := chromaticNumber_lower_of_no_indep (by omega) hnoindep
-  have hch : c ≤ Erdos626.h 4 n := le_h_of_graph hgirth hchi
+    q12 hp0 hp1 (by omega) htn ⟨hμ_pos, rfl⟩ hprob
+  obtain ⟨c, hchi, hc_lb⟩ := q8 (by omega) hnoindep
+  have hch : c ≤ Erdos626.h 4 n := q31 hgirth hchi
   have hc_real : (c : ℝ) ≤ (Erdos626.h 4 n : ℝ) := by exact_mod_cast hch
   have hpow_le : (n : ℝ) ^ ((1 : ℝ) / 3 - ε) ≤ (n : ℝ) / (t : ℝ) := by
     have ht_pos : (0 : ℝ) < (t : ℝ) := by exact_mod_cast (show 0 < t by omega)
