@@ -4,7 +4,7 @@ import OMAStatements.S_oeis_a359914
 Proof of the OEIS A359914 conjectures (Paul D. Hanna).
 
 1. Existence of `A` satisfying `SatisfiesA359914` and `C` satisfying `SatisfiesA361552` via
-   structural list recursion (`buildListA`, `buildListC`).
+   structural list recursion (`q6`, `q5`).
 2. By strong induction on `k ≥ 1`, `2 ∣ A.coeff k` and `2 ∣ C.coeff k`.
 3. Writing `A = 1 + 2 * B` and `C = 1 + 2 * D` (`B.coeff 0 = D.coeff 0 = 0`), modulo `4`
    we have `invOfUnit A ≡ 1 + 2 * B`, `(1 + 2*B)^r ≡ 1 + 2*r*B`, so every paired summand in
@@ -24,7 +24,7 @@ namespace A359914Proof
 
 open Finset OMA.S_oeis_a359914
 
-private lemma coeff_mul_eq_of_prefix {R : Type*} [CommRing R] {F₁ F₂ G₁ G₂ : PowerSeries R} {n : ℕ}
+private lemma q8 {R : Type*} [CommRing R] {F₁ F₂ G₁ G₂ : PowerSeries R} {n : ℕ}
     (hF : ∀ j ≤ n, F₁.coeff j = F₂.coeff j) (hG : ∀ j ≤ n, G₁.coeff j = G₂.coeff j) :
     ∀ k ≤ n, (F₁ * G₁).coeff k = (F₂ * G₂).coeff k := by
   intro k hk
@@ -34,7 +34,7 @@ private lemma coeff_mul_eq_of_prefix {R : Type*} [CommRing R] {F₁ F₂ G₁ G�
   rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
   rw [hF p.1 (by omega), hG p.2 (by omega)]
 
-private lemma coeff_pow_eq_of_prefix {F₁ F₂ : PowerSeries ℤ} {n : ℕ}
+private lemma q0 {F₁ F₂ : PowerSeries ℤ} {n : ℕ}
     (hF : ∀ j ≤ n, F₁.coeff j = F₂.coeff j) :
     ∀ e k : ℕ, k ≤ n → (F₁ ^ e).coeff k = (F₂ ^ e).coeff k := by
   intro e
@@ -43,9 +43,9 @@ private lemma coeff_pow_eq_of_prefix {F₁ F₂ : PowerSeries ℤ} {n : ℕ}
   | succ e ih =>
     intro k hk
     rw [pow_succ, pow_succ]
-    exact coeff_mul_eq_of_prefix (fun j hj => ih j hj) hF k hk
+    exact q8 (fun j hj => ih j hj) hF k hk
 
-private lemma coeff_pow_eq_zero_of_lt {F : PowerSeries ℤ} (hF : F.coeff 0 = 0) :
+private lemma q20 {F : PowerSeries ℤ} (hF : F.coeff 0 = 0) :
     ∀ e k : ℕ, k < e → (F ^ e).coeff k = 0 := by
   intro e
   induction e with
@@ -60,12 +60,12 @@ private lemma coeff_pow_eq_zero_of_lt {F : PowerSeries ℤ} (hF : F.coeff 0 = 0)
     · rw [hp2, hF, mul_zero]
     · rw [ih p.1 (by omega), zero_mul]
 
-private lemma coeff_invOfUnit_zero (A : PowerSeries ℤ) : (invOfUnit A).coeff 0 = 1 := by
+private lemma q9 (A : PowerSeries ℤ) : (invOfUnit A).coeff 0 = 1 := by
   unfold invOfUnit
   rw [PowerSeries.coeff_mk]
   simp
 
-private lemma coeff_invOfUnit_eq_of_prefix {A B : PowerSeries ℤ} {n : ℕ}
+private lemma q3 {A B : PowerSeries ℤ} {n : ℕ}
     (h : ∀ j ≤ n, A.coeff j = B.coeff j) :
     ∀ k ≤ n, (invOfUnit A).coeff k = (invOfUnit B).coeff k := by
   intro k hk
@@ -76,9 +76,9 @@ private lemma coeff_invOfUnit_eq_of_prefix {A B : PowerSeries ℤ} {n : ℕ}
   have h1 : ∀ i ≤ n, (1 - A).coeff i = (1 - B).coeff i := by
     intro i hi
     rw [map_sub, map_sub, h i hi]
-  exact coeff_pow_eq_of_prefix h1 j k hk
+  exact q0 h1 j k hk
 
-private lemma mul_invOfUnit {A : PowerSeries ℤ} (hA0 : A.coeff 0 = 1) :
+private lemma q34 {A : PowerSeries ℤ} (hA0 : A.coeff 0 = 1) :
     A * invOfUnit A = 1 := by
   set F : PowerSeries ℤ := 1 - A
   have hF0 : F.coeff 0 = 0 := by
@@ -102,7 +102,7 @@ private lemma mul_invOfUnit {A : PowerSeries ℤ} (hA0 : A.coeff 0 = 1) :
       apply Finset.sum_subset (Finset.range_mono (by omega))
       intro j hj hnot
       rw [Finset.mem_range] at hj hnot
-      rw [coeff_pow_eq_zero_of_lt hF0 j p.2 (by omega), mul_zero]
+      rw [q20 hF0 j p.2 (by omega), mul_zero]
     rw [Finset.sum_congr rfl hstep, Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro j _
@@ -117,19 +117,19 @@ private lemma mul_invOfUnit {A : PowerSeries ℤ} (hA0 : A.coeff 0 = 1) :
       (F ^ 0).coeff k - (F ^ (k + 1)).coeff k := by
     rw [Finset.sum_range_succ', Finset.sum_range_succ]
     ring
-  rw [htele, pow_zero, coeff_pow_eq_zero_of_lt hF0 (k + 1) k (by omega), sub_zero]
+  rw [htele, pow_zero, q20 hF0 (k + 1) k (by omega), sub_zero]
 
-private lemma pent1_ge {m : ℕ} (hm : 1 ≤ m) : m ≤ m * (3 * m - 1) / 2 := by
+private lemma q33 {m : ℕ} (hm : 1 ≤ m) : m ≤ m * (3 * m - 1) / 2 := by
   have h1 : 2 * m ≤ m * (3 * m - 1) := by
     have : 2 ≤ 3 * m - 1 := by omega
     nlinarith
   omega
 
-private lemma pent2_ge {m : ℕ} (hm : 1 ≤ m) : m ≤ m * (3 * m + 1) / 2 := by
+private lemma q32 {m : ℕ} (hm : 1 ≤ m) : m ≤ m * (3 * m + 1) / 2 := by
   have h1 : 2 * m ≤ m * (3 * m + 1) := by nlinarith
   omega
 
-private lemma coeff_term359914_eq_of_strict_prefix {A B : PowerSeries ℤ} {k m : ℕ}
+private lemma q16 {A B : PowerSeries ℤ} {k m : ℕ}
     (hm : 1 ≤ m) (h : ∀ j < k, A.coeff j = B.coeff j) :
     (term359914 A m).coeff k = (term359914 B m).coeff k := by
   unfold term359914
@@ -138,8 +138,8 @@ private lemma coeff_term359914_eq_of_strict_prefix {A B : PowerSeries ℤ} {k m 
   congr 1
   rw [map_add, map_add, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul',
     PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul']
-  have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm (pent1_ge hm)
-  have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm (pent2_ge hm)
+  have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm (q33 hm)
+  have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm (q32 hm)
   congr 1
   · split_ifs with hle
     · cases k with
@@ -147,8 +147,8 @@ private lemma coeff_term359914_eq_of_strict_prefix {A B : PowerSeries ℤ} {k m 
       | succ k' =>
         have hpre : ∀ j ≤ k', A.coeff j = B.coeff j := fun j hj => h j (by omega)
         rw [map_add, map_add,
-          coeff_pow_eq_of_prefix hpre (3 * m) _ (by omega),
-          coeff_pow_eq_of_prefix (coeff_invOfUnit_eq_of_prefix hpre) (3 * m - 1) _ (by omega)]
+          q0 hpre (3 * m) _ (by omega),
+          q0 (q3 hpre) (3 * m - 1) _ (by omega)]
     · rfl
   · split_ifs with hle
     · cases k with
@@ -156,18 +156,18 @@ private lemma coeff_term359914_eq_of_strict_prefix {A B : PowerSeries ℤ} {k m 
       | succ k' =>
         have hpre : ∀ j ≤ k', A.coeff j = B.coeff j := fun j hj => h j (by omega)
         rw [map_add, map_add,
-          coeff_pow_eq_of_prefix hpre (3 * m + 1) _ (by omega),
-          coeff_pow_eq_of_prefix (coeff_invOfUnit_eq_of_prefix hpre) (3 * m) _ (by omega)]
+          q0 hpre (3 * m + 1) _ (by omega),
+          q0 (q3 hpre) (3 * m) _ (by omega)]
     · rfl
 
-private lemma coeff_term361552_eq_of_strict_prefix {A B : PowerSeries ℤ} {k m : ℕ}
+private lemma q15 {A B : PowerSeries ℤ} {k m : ℕ}
     (hm : 1 ≤ m) (h : ∀ j < k, A.coeff j = B.coeff j) :
     (term361552 A m).coeff k = (term361552 B m).coeff k := by
   unfold term361552
   rw [map_add, map_add, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul',
     PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul']
-  have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm (pent1_ge hm)
-  have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm (pent2_ge hm)
+  have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm (q33 hm)
+  have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm (q32 hm)
   congr 1
   · split_ifs with hle
     · cases k with
@@ -175,8 +175,8 @@ private lemma coeff_term361552_eq_of_strict_prefix {A B : PowerSeries ℤ} {k m 
       | succ k' =>
         have hpre : ∀ j ≤ k', A.coeff j = B.coeff j := fun j hj => h j (by omega)
         rw [map_sub, map_sub,
-          coeff_pow_eq_of_prefix hpre (3 * m) _ (by omega),
-          coeff_pow_eq_of_prefix (coeff_invOfUnit_eq_of_prefix hpre) (3 * m + 1) _ (by omega)]
+          q0 hpre (3 * m) _ (by omega),
+          q0 (q3 hpre) (3 * m + 1) _ (by omega)]
     · rfl
   · split_ifs with hle
     · cases k with
@@ -184,14 +184,14 @@ private lemma coeff_term361552_eq_of_strict_prefix {A B : PowerSeries ℤ} {k m 
       | succ k' =>
         have hpre : ∀ j ≤ k', A.coeff j = B.coeff j := fun j hj => h j (by omega)
         rw [map_sub, map_sub,
-          coeff_pow_eq_of_prefix (coeff_invOfUnit_eq_of_prefix hpre) (3 * m) _ (by omega),
-          coeff_pow_eq_of_prefix hpre (3 * m - 1) _ (by omega)]
+          q0 (q3 hpre) (3 * m) _ (by omega),
+          q0 hpre (3 * m - 1) _ (by omega)]
     · rfl
 
-private noncomputable def buildListA : ℕ → List ℤ
+private noncomputable def q6 : ℕ → List ℤ
   | 0 => []
   | k + 1 =>
-    let L := buildListA k
+    let L := q6 k
     let val : ℤ :=
       if k = 0 then 1
       else
@@ -199,13 +199,13 @@ private noncomputable def buildListA : ℕ → List ℤ
         (-(∑ m ∈ Finset.Icc 1 k, (term359914 Aprev m).coeff k))
     L ++ [val]
 
-private lemma buildListA_length (n : ℕ) : (buildListA n).length = n := by
+private lemma q27 (n : ℕ) : (q6 n).length = n := by
   induction n with
   | zero => rfl
-  | succ n ih => simp [buildListA, ih]
+  | succ n ih => simp [q6, ih]
 
-private lemma buildListA_getD_of_lt : ∀ (n j : ℕ), j < n →
-    (buildListA n).getD j 0 = (buildListA (j + 1)).getD j 0 := by
+private lemma q31 : ∀ (n j : ℕ), j < n →
+    (q6 n).getD j 0 = (q6 (j + 1)).getD j 0 := by
   intro n
   induction n with
   | zero => intro j hj; omega
@@ -213,50 +213,50 @@ private lemma buildListA_getD_of_lt : ∀ (n j : ℕ), j < n →
     intro j hj
     rcases eq_or_lt_of_le (Nat.lt_succ_iff.mp hj) with rfl | hlt
     · rfl
-    · simp only [buildListA, List.getD_eq_getElem?_getD,
-        List.getElem?_append_left (by rw [buildListA_length]; exact hlt)]
+    · simp only [q6, List.getD_eq_getElem?_getD,
+        List.getElem?_append_left (by rw [q27]; exact hlt)]
       exact ih j hlt
 
-private noncomputable def buildSeqA (k : ℕ) : ℤ :=
-  (buildListA (k + 1)).getD k 0
+private noncomputable def q38 (k : ℕ) : ℤ :=
+  (q6 (k + 1)).getD k 0
 
-private lemma exists_A359914 : ∃ A : PowerSeries ℤ, SatisfiesA359914 A := by
-  let A : PowerSeries ℤ := PowerSeries.mk buildSeqA
+private lemma q40 : ∃ A : PowerSeries ℤ, SatisfiesA359914 A := by
+  let A : PowerSeries ℤ := PowerSeries.mk q38
   refine ⟨A, ?_, ?_⟩
   · rw [PowerSeries.coeff_mk]
-    unfold buildSeqA
-    simp [buildListA]
+    unfold q38
+    simp [q6]
   · intro k hk
     rw [PowerSeries.coeff_mk]
-    unfold buildSeqA
-    have hlen : (buildListA k).length = k := buildListA_length k
-    have hlast : (buildListA (k + 1)).getD k 0 =
-        let Aprev : PowerSeries ℤ := PowerSeries.mk fun j => (buildListA k).getD j 0
+    unfold q38
+    have hlen : (q6 k).length = k := q27 k
+    have hlast : (q6 (k + 1)).getD k 0 =
+        let Aprev : PowerSeries ℤ := PowerSeries.mk fun j => (q6 k).getD j 0
         (-(∑ m ∈ Finset.Icc 1 k, (term359914 Aprev m).coeff k)) := by
-      conv_lhs => unfold buildListA
+      conv_lhs => unfold q6
       simp only [List.getD_eq_getElem?_getD, List.getElem?_append_right (by rw [hlen]), hlen,
         Nat.sub_self, List.getElem?_cons_zero, Option.getD_some, show k ≠ 0 by omega, ↓reduceIte]
     rw [hlast]
-    let Aprev : PowerSeries ℤ := PowerSeries.mk fun j => (buildListA k).getD j 0
+    let Aprev : PowerSeries ℤ := PowerSeries.mk fun j => (q6 k).getD j 0
     have hpre : ∀ j < k, Aprev.coeff j = A.coeff j := by
       intro j hj
       rw [PowerSeries.coeff_mk, PowerSeries.coeff_mk]
-      exact buildListA_getD_of_lt k j hj
+      exact q31 k j hj
     have hsum : ∑ m ∈ Finset.Icc 1 k, (term359914 Aprev m).coeff k =
         ∑ m ∈ Finset.Icc 1 k, (term359914 A m).coeff k :=
       Finset.sum_congr rfl fun m hm =>
-        coeff_term359914_eq_of_strict_prefix (Finset.mem_Icc.mp hm).1 hpre
+        q16 (Finset.mem_Icc.mp hm).1 hpre
     change -(∑ m ∈ Finset.Icc 1 k, (term359914 Aprev m).coeff k) + _ = 0
     rw [hsum, neg_add_cancel]
 
-private noncomputable def restInv (C : PowerSeries ℤ) (k : ℕ) : ℤ :=
+private noncomputable def q13 (C : PowerSeries ℤ) (k : ℕ) : ℤ :=
   ∑ p ∈ (Finset.HasAntidiagonal.antidiagonal k).filter (fun p => p.1 ≠ 0 ∧ p.2 ≠ 0),
     C.coeff p.1 * (invOfUnit C).coeff p.2
 
-private lemma neg_invOfUnit_coeff {C : PowerSeries ℤ} (hC0 : C.coeff 0 = 1) {k : ℕ} (hk : 1 ≤ k) :
-    -(invOfUnit C).coeff k = C.coeff k + restInv C k := by
+private lemma q18 {C : PowerSeries ℤ} (hC0 : C.coeff 0 = 1) {k : ℕ} (hk : 1 ≤ k) :
+    -(invOfUnit C).coeff k = C.coeff k + q13 C k := by
   have h0 : (C * invOfUnit C).coeff k = 0 := by
-    rw [mul_invOfUnit hC0, PowerSeries.coeff_one, if_neg (by omega)]
+    rw [q34 hC0, PowerSeries.coeff_one, if_neg (by omega)]
   rw [PowerSeries.coeff_mul] at h0
   have hmem1 : (k, 0) ∈ Finset.HasAntidiagonal.antidiagonal k :=
     Finset.HasAntidiagonal.mem_antidiagonal.mpr (by omega)
@@ -275,13 +275,13 @@ private lemma neg_invOfUnit_coeff {C : PowerSeries ℤ} (hC0 : C.coeff 0 = 1) {k
     · rintro ⟨hsum, hp1, hp2⟩
       exact ⟨fun h => hp1 (Prod.mk.inj h).1, fun h => hp2 (Prod.mk.inj h).2, hsum⟩
   rw [← Finset.add_sum_erase _ _ hmem1, ← Finset.add_sum_erase _ _ hmem2, hfilt] at h0
-  rw [coeff_invOfUnit_zero, hC0, mul_one, one_mul] at h0
-  unfold restInv
+  rw [q9, hC0, mul_one, one_mul] at h0
+  unfold q13
   linarith
 
-private lemma restInv_eq_of_strict_prefix {C₁ C₂ : PowerSeries ℤ} {k : ℕ}
-    (h : ∀ j < k, C₁.coeff j = C₂.coeff j) : restInv C₁ k = restInv C₂ k := by
-  unfold restInv
+private lemma q23 {C₁ C₂ : PowerSeries ℤ} {k : ℕ}
+    (h : ∀ j < k, C₁.coeff j = C₂.coeff j) : q13 C₁ k = q13 C₂ k := by
+  unfold q13
   apply Finset.sum_congr rfl
   intro p hp
   simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hp
@@ -289,27 +289,27 @@ private lemma restInv_eq_of_strict_prefix {C₁ C₂ : PowerSeries ℤ} {k : ℕ
   | zero => omega
   | succ k' =>
     have hpre : ∀ j ≤ k', C₁.coeff j = C₂.coeff j := fun j hj => h j (by omega)
-    rw [hpre p.1 (by omega), coeff_invOfUnit_eq_of_prefix hpre p.2 (by omega)]
+    rw [hpre p.1 (by omega), q3 hpre p.2 (by omega)]
 
-private noncomputable def buildListC : ℕ → List ℤ
+private noncomputable def q5 : ℕ → List ℤ
   | 0 => []
   | k + 1 =>
-    let L := buildListC k
+    let L := q5 k
     let val : ℤ :=
       if k = 0 then 1
       else
         let Cprev : PowerSeries ℤ := PowerSeries.mk fun j => L.getD j 0
-        (if k = 1 then (2 : ℤ) else 0) - restInv Cprev k -
+        (if k = 1 then (2 : ℤ) else 0) - q13 Cprev k -
           ∑ m ∈ Finset.Icc 1 k, (term361552 Cprev m).coeff k
     L ++ [val]
 
-private lemma buildListC_length (n : ℕ) : (buildListC n).length = n := by
+private lemma q26 (n : ℕ) : (q5 n).length = n := by
   induction n with
   | zero => rfl
-  | succ n ih => simp [buildListC, ih]
+  | succ n ih => simp [q5, ih]
 
-private lemma buildListC_getD_of_lt : ∀ (n j : ℕ), j < n →
-    (buildListC n).getD j 0 = (buildListC (j + 1)).getD j 0 := by
+private lemma q30 : ∀ (n j : ℕ), j < n →
+    (q5 n).getD j 0 = (q5 (j + 1)).getD j 0 := by
   intro n
   induction n with
   | zero => intro j hj; omega
@@ -317,49 +317,49 @@ private lemma buildListC_getD_of_lt : ∀ (n j : ℕ), j < n →
     intro j hj
     rcases eq_or_lt_of_le (Nat.lt_succ_iff.mp hj) with rfl | hlt
     · rfl
-    · simp only [buildListC, List.getD_eq_getElem?_getD,
-        List.getElem?_append_left (by rw [buildListC_length]; exact hlt)]
+    · simp only [q5, List.getD_eq_getElem?_getD,
+        List.getElem?_append_left (by rw [q26]; exact hlt)]
       exact ih j hlt
 
-private noncomputable def buildSeqC (k : ℕ) : ℤ :=
-  (buildListC (k + 1)).getD k 0
+private noncomputable def q37 (k : ℕ) : ℤ :=
+  (q5 (k + 1)).getD k 0
 
-private lemma exists_A361552 : ∃ C : PowerSeries ℤ, SatisfiesA361552 C := by
-  let C : PowerSeries ℤ := PowerSeries.mk buildSeqC
+private lemma q39 : ∃ C : PowerSeries ℤ, SatisfiesA361552 C := by
+  let C : PowerSeries ℤ := PowerSeries.mk q37
   have hC0 : C.coeff 0 = 1 := by
     rw [PowerSeries.coeff_mk]
-    unfold buildSeqC
-    simp [buildListC]
+    unfold q37
+    simp [q5]
   refine ⟨C, hC0, fun k hk => ?_⟩
-  rw [neg_invOfUnit_coeff hC0 hk]
-  have hCk : C.coeff k = (if k = 1 then (2 : ℤ) else 0) - restInv C k -
+  rw [q18 hC0 hk]
+  have hCk : C.coeff k = (if k = 1 then (2 : ℤ) else 0) - q13 C k -
       ∑ m ∈ Finset.Icc 1 k, (term361552 C m).coeff k := by
     rw [PowerSeries.coeff_mk]
-    unfold buildSeqC
-    have hlen : (buildListC k).length = k := buildListC_length k
-    have hlast : (buildListC (k + 1)).getD k 0 =
-        let Cprev : PowerSeries ℤ := PowerSeries.mk fun j => (buildListC k).getD j 0
-        (if k = 1 then (2 : ℤ) else 0) - restInv Cprev k -
+    unfold q37
+    have hlen : (q5 k).length = k := q26 k
+    have hlast : (q5 (k + 1)).getD k 0 =
+        let Cprev : PowerSeries ℤ := PowerSeries.mk fun j => (q5 k).getD j 0
+        (if k = 1 then (2 : ℤ) else 0) - q13 Cprev k -
           ∑ m ∈ Finset.Icc 1 k, (term361552 Cprev m).coeff k := by
-      conv_lhs => unfold buildListC
+      conv_lhs => unfold q5
       simp only [List.getD_eq_getElem?_getD, List.getElem?_append_right (by rw [hlen]), hlen,
         Nat.sub_self, List.getElem?_cons_zero, Option.getD_some, show k ≠ 0 by omega, ↓reduceIte]
     rw [hlast]
-    let Cprev : PowerSeries ℤ := PowerSeries.mk fun j => (buildListC k).getD j 0
+    let Cprev : PowerSeries ℤ := PowerSeries.mk fun j => (q5 k).getD j 0
     have hpre : ∀ j < k, Cprev.coeff j = C.coeff j := by
       intro j hj
       rw [PowerSeries.coeff_mk, PowerSeries.coeff_mk]
-      exact buildListC_getD_of_lt k j hj
-    have hrest : restInv Cprev k = restInv C k := restInv_eq_of_strict_prefix hpre
+      exact q30 k j hj
+    have hrest : q13 Cprev k = q13 C k := q23 hpre
     have hsum : ∑ m ∈ Finset.Icc 1 k, (term361552 Cprev m).coeff k =
         ∑ m ∈ Finset.Icc 1 k, (term361552 C m).coeff k :=
       Finset.sum_congr rfl fun m hm =>
-        coeff_term361552_eq_of_strict_prefix (Finset.mem_Icc.mp hm).1 hpre
-    change (if k = 1 then (2 : ℤ) else 0) - restInv Cprev k - _ = _
+        q15 (Finset.mem_Icc.mp hm).1 hpre
+    change (if k = 1 then (2 : ℤ) else 0) - q13 Cprev k - _ = _
     rw [hrest, hsum]
   linarith
 
-private lemma mod2_pow_of_unit_prefix {F : PowerSeries ℤ} {n : ℕ}
+private lemma q7 {F : PowerSeries ℤ} {n : ℕ}
     (h0 : F.coeff 0 = 1) (h2 : ∀ j, 1 ≤ j → j ≤ n → (2 : ℤ) ∣ F.coeff j) :
     ∀ e j : ℕ, j ≤ n → ((F ^ e).coeff j : ZMod 2) = if j = 0 then 1 else 0 := by
   let φ : PowerSeries ℤ →+* PowerSeries (ZMod 2) := PowerSeries.map (Int.castRingHom (ZMod 2))
@@ -377,21 +377,21 @@ private lemma mod2_pow_of_unit_prefix {F : PowerSeries ℤ} {n : ℕ}
     | succ e ih =>
       intro j hj
       rw [pow_succ, pow_succ]
-      exact coeff_mul_eq_of_prefix (fun i hi => ih i hi) hF j hj
+      exact q8 (fun i hi => ih i hi) hF j hj
   intro e j hj
   have h1 := hpow e j hj
   rw [← map_pow, PowerSeries.coeff_map, one_pow, PowerSeries.coeff_one] at h1
   exact h1
 
-private lemma mod2_invOfUnit_of_unit_prefix {F : PowerSeries ℤ} {n : ℕ}
+private lemma q11 {F : PowerSeries ℤ} {n : ℕ}
     (h0 : F.coeff 0 = 1) (h2 : ∀ j, 1 ≤ j → j ≤ n → (2 : ℤ) ∣ F.coeff j) :
     ∀ j, 1 ≤ j → j ≤ n → (2 : ℤ) ∣ (invOfUnit F).coeff j := by
   intro j hj1 hjn
   induction j using Nat.strong_induction_on with
   | h j ih =>
-    have hneg := neg_invOfUnit_coeff h0 hj1
-    have hrest : (2 : ℤ) ∣ restInv F j := by
-      unfold restInv
+    have hneg := q18 h0 hj1
+    have hrest : (2 : ℤ) ∣ q13 F j := by
+      unfold q13
       apply Finset.dvd_sum
       intro p hp
       simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hp
@@ -400,7 +400,7 @@ private lemma mod2_invOfUnit_of_unit_prefix {F : PowerSeries ℤ} {n : ℕ}
     have hsum : (2 : ℤ) ∣ (-(invOfUnit F).coeff j) := by rw [hneg]; exact dvd_add hFj hrest
     exact dvd_neg.mp hsum
 
-private lemma two_dvd_A359914 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) :
+private lemma q29 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) :
     ∀ k : ℕ, 1 ≤ k → (2 : ℤ) ∣ A.coeff k := by
   intro k
   induction k using Nat.strong_induction_on with
@@ -413,21 +413,21 @@ private lemma two_dvd_A359914 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) :
       have hA_pre : ∀ j, 1 ≤ j → j ≤ k - 1 → (2 : ℤ) ∣ A.coeff j :=
         fun j hj1 hjk => ih j (by omega) hj1
       have hI_pre : ∀ j, 1 ≤ j → j ≤ k - 1 → (2 : ℤ) ∣ (invOfUnit A).coeff j :=
-        mod2_invOfUnit_of_unit_prefix hA.1 hA_pre
+        q11 hA.1 hA_pre
       have hpair : ∀ (e₁ e₂ j : ℕ), j ≤ k - 1 →
           (2 : ℤ) ∣ (A ^ e₁ + (invOfUnit A) ^ e₂).coeff j := by
         intro e₁ e₂ j hj
         rw [map_add]
         apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp
-        rw [Int.cast_add, mod2_pow_of_unit_prefix hA.1 hA_pre e₁ j hj,
-          mod2_pow_of_unit_prefix (coeff_invOfUnit_zero A) hI_pre e₂ j hj]
+        rw [Int.cast_add, q7 hA.1 hA_pre e₁ j hj,
+          q7 (q9 A) hI_pre e₂ j hj]
         split_ifs <;> decide
       unfold term359914
       have hneg : ((-1 : PowerSeries ℤ) ^ m) = PowerSeries.C ((-1 : ℤ) ^ m) := by simp
       rw [hneg, PowerSeries.coeff_C_mul, map_add, PowerSeries.coeff_X_pow_mul',
         PowerSeries.coeff_X_pow_mul']
-      have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm.1 (pent1_ge hm.1)
-      have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm.1 (pent2_ge hm.1)
+      have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm.1 (q33 hm.1)
+      have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm.1 (q32 hm.1)
       apply dvd_mul_of_dvd_right
       apply dvd_add
       · split_ifs with hle
@@ -441,7 +441,7 @@ private lemma two_dvd_A359914 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) :
     rw [hAk]
     exact hsum2.neg_right
 
-private lemma two_dvd_A361552 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) :
+private lemma q28 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) :
     ∀ k : ℕ, 1 ≤ k → (2 : ℤ) ∣ C.coeff k := by
   intro k
   induction k using Nat.strong_induction_on with
@@ -450,7 +450,7 @@ private lemma two_dvd_A361552 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) :
     have hC_pre : ∀ j, 1 ≤ j → j ≤ k - 1 → (2 : ℤ) ∣ C.coeff j :=
       fun j hj1 hjk => ih j (by omega) hj1
     have hI_pre : ∀ j, 1 ≤ j → j ≤ k - 1 → (2 : ℤ) ∣ (invOfUnit C).coeff j :=
-      mod2_invOfUnit_of_unit_prefix hC.1 hC_pre
+      q11 hC.1 hC_pre
     have hsum2 : (2 : ℤ) ∣ ∑ m ∈ Finset.Icc 1 k, (term361552 C m).coeff k := by
       apply Finset.dvd_sum
       intro m hm
@@ -462,56 +462,56 @@ private lemma two_dvd_A361552 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) :
         intro F G hF0 hF2 hG0 hG2 e₁ e₂ j hj
         rw [map_sub]
         apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp
-        rw [Int.cast_sub, mod2_pow_of_unit_prefix hF0 hF2 e₁ j hj,
-          mod2_pow_of_unit_prefix hG0 hG2 e₂ j hj, sub_self]
+        rw [Int.cast_sub, q7 hF0 hF2 e₁ j hj,
+          q7 hG0 hG2 e₂ j hj, sub_self]
       unfold term361552
       rw [map_add, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul']
-      have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm.1 (pent1_ge hm.1)
-      have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm.1 (pent2_ge hm.1)
+      have hp1 : 1 ≤ m * (3 * m - 1) / 2 := le_trans hm.1 (q33 hm.1)
+      have hp2 : 1 ≤ m * (3 * m + 1) / 2 := le_trans hm.1 (q32 hm.1)
       apply dvd_add
       · split_ifs with hle
-        · exact hdiff C (invOfUnit C) hC.1 hC_pre (coeff_invOfUnit_zero C) hI_pre
+        · exact hdiff C (invOfUnit C) hC.1 hC_pre (q9 C) hI_pre
             (3 * m) (3 * m + 1) _ (by omega)
         · exact dvd_zero 2
       · split_ifs with hle
-        · exact hdiff (invOfUnit C) C (coeff_invOfUnit_zero C) hI_pre hC.1 hC_pre
+        · exact hdiff (invOfUnit C) C (q9 C) hI_pre hC.1 hC_pre
             (3 * m) (3 * m - 1) _ (by omega)
         · exact dvd_zero 2
-    have hrest : (2 : ℤ) ∣ restInv C k := by
-      unfold restInv
+    have hrest : (2 : ℤ) ∣ q13 C k := by
+      unfold q13
       apply Finset.dvd_sum
       intro p hp
       simp only [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hp
       exact dvd_mul_of_dvd_left (hC_pre p.1 (by omega) (by omega)) _
-    have hneg := neg_invOfUnit_coeff hC.1 hk
+    have hneg := q18 hC.1 hk
     have heq := hC.2 k hk
     have hrhs : (2 : ℤ) ∣ (if k = 1 then (2 : ℤ) else 0) := by split_ifs <;> decide
-    have hCk : C.coeff k = (if k = 1 then (2 : ℤ) else 0) - restInv C k -
+    have hCk : C.coeff k = (if k = 1 then (2 : ℤ) else 0) - q13 C k -
         ∑ m ∈ Finset.Icc 1 k, (term361552 C m).coeff k := by linarith
     rw [hCk]
     exact dvd_sub (dvd_sub hrhs hrest) hsum2
 
-private lemma four_eq_zero_ps4 : (4 : PowerSeries (ZMod 4)) = 0 := by
+private lemma q17 : (4 : PowerSeries (ZMod 4)) = 0 := by
   ext k
   rw [show (4 : PowerSeries (ZMod 4)) = PowerSeries.C (4 : ZMod 4) from rfl,
     PowerSeries.coeff_C, map_zero]
   split_ifs <;> decide
 
-private lemma neg_two_eq_two_ps4 : (-2 : PowerSeries (ZMod 4)) = 2 := by
-  linear_combination -four_eq_zero_ps4
+private lemma q24 : (-2 : PowerSeries (ZMod 4)) = 2 := by
+  linear_combination -q17
 
-private lemma one_add_two_mul_pow (F : PowerSeries (ZMod 4)) :
+private lemma q4 (F : PowerSeries (ZMod 4)) :
     ∀ r : ℕ, (1 + 2 * F) ^ r = 1 + 2 * (r : PowerSeries (ZMod 4)) * F := by
   intro r
   induction r with
   | zero => simp
   | succ r ih =>
     rw [pow_succ, ih]
-    have h4 := four_eq_zero_ps4
+    have h4 := q17
     push_cast
     linear_combination (r : PowerSeries (ZMod 4)) * F ^ 2 * h4
 
-private lemma inv_one_add_two_mul_ps4 {A B : PowerSeries ℤ}
+private lemma q19 {A B : PowerSeries ℤ}
     (hA0 : A.coeff 0 = 1) (hAB : A = 1 + 2 * B) :
     PowerSeries.map (Int.castRingHom (ZMod 4)) (invOfUnit A) =
     1 + 2 * PowerSeries.map (Int.castRingHom (ZMod 4)) B := by
@@ -520,17 +520,17 @@ private lemma inv_one_add_two_mul_ps4 {A B : PowerSeries ℤ}
     rw [hAB, map_add, map_one, map_mul, map_ofNat]
   have hsq : (1 + 2 * ψ B) * ψ A = 1 := by
     rw [hψA]
-    have h4 := four_eq_zero_ps4
+    have h4 := q17
     linear_combination (ψ B + (ψ B) ^ 2) * h4
   have hmul : ψ A * ψ (invOfUnit A) = 1 := by
-    rw [← map_mul, mul_invOfUnit hA0, map_one]
+    rw [← map_mul, q34 hA0, map_one]
   calc
     ψ (invOfUnit A) = 1 * ψ (invOfUnit A) := (one_mul _).symm
     _ = ((1 + 2 * ψ B) * ψ A) * ψ (invOfUnit A) := by rw [hsq]
     _ = (1 + 2 * ψ B) * (ψ A * ψ (invOfUnit A)) := mul_assoc _ _ _
     _ = 1 + 2 * ψ B := by rw [hmul, mul_one]
 
-private lemma coeff_pentagonalSeries_zmod2 (k : ℕ) :
+private lemma q22 (k : ℕ) :
     (PowerSeries.pentagonalSeries (ZMod 2)).coeff k =
       ((1 : PowerSeries (ZMod 2)) +
         ∑ m ∈ Finset.Icc 1 k,
@@ -577,7 +577,7 @@ private lemma coeff_pentagonalSeries_zmod2 (k : ℕ) :
         have hm1 : 1 ≤ m := by omega
         have hzm : z = -(m : ℤ) := by omega
         have hkm : m * (3 * m + 1) / 2 = k := by rw [← hp_neg m hm1, ← hzm, hz]
-        have hmk : m ≤ k := le_trans (pent2_ge hm1) (by omega)
+        have hmk : m ≤ k := le_trans (q32 hm1) (by omega)
         rw [Finset.sum_eq_single m]
         · have hne : k ≠ m * (3 * m - 1) / 2 := by
             rw [← hp_pos m hm1, ← hz]
@@ -599,7 +599,7 @@ private lemma coeff_pentagonalSeries_zmod2 (k : ℕ) :
         have hm1 : 1 ≤ m := by omega
         have hzm : z = (m : ℤ) := by omega
         have hkm : m * (3 * m - 1) / 2 = k := by rw [← hp_pos m hm1, ← hzm, hz]
-        have hmk : m ≤ k := le_trans (pent1_ge hm1) (by omega)
+        have hmk : m ≤ k := le_trans (q33 hm1) (by omega)
         rw [Finset.sum_eq_single m]
         · have hne : k ≠ m * (3 * m + 1) / 2 := by
             rw [← hp_neg m hm1, ← hz]
@@ -626,7 +626,7 @@ private lemma coeff_pentagonalSeries_zmod2 (k : ℕ) :
         intro heq; exact hmem ⟨-(m : ℤ), by rw [hp_neg m hm.1, heq]⟩
       rw [if_neg hne1, if_neg hne2, add_zero]
 
-private lemma coeff_pentagonal_mul_zmod2 (G : PowerSeries (ZMod 2)) (k : ℕ) :
+private lemma q12 (G : PowerSeries (ZMod 2)) (k : ℕ) :
     (PowerSeries.pentagonalSeries (ZMod 2) * G).coeff k =
       G.coeff k + ∑ m ∈ Finset.Icc 1 k,
         ((PowerSeries.X ^ (m * (3 * m - 1) / 2) * G).coeff k +
@@ -636,21 +636,21 @@ private lemma coeff_pentagonal_mul_zmod2 (G : PowerSeries (ZMod 2)) (k : ℕ) :
       (PowerSeries.X ^ (m * (3 * m - 1) / 2) + PowerSeries.X ^ (m * (3 * m + 1) / 2))
   have hpre : ∀ j ≤ k, (PowerSeries.pentagonalSeries (ZMod 2)).coeff j = Pk.coeff j := by
     intro j hj
-    rw [coeff_pentagonalSeries_zmod2 j]
+    rw [q22 j]
     simp only [Pk, map_add, map_sum, PowerSeries.coeff_X_pow]
     congr 1
     apply Finset.sum_subset (Finset.Icc_subset_Icc_right hj)
     intro m hm hnot
     rw [Finset.mem_Icc] at hm hnot
     have hgt : j < m := by omega
-    have h1 : j < m * (3 * m - 1) / 2 := lt_of_lt_of_le hgt (pent1_ge hm.1)
-    have h2 : j < m * (3 * m + 1) / 2 := lt_of_lt_of_le hgt (pent2_ge hm.1)
+    have h1 : j < m * (3 * m - 1) / 2 := lt_of_lt_of_le hgt (q33 hm.1)
+    have h2 : j < m * (3 * m + 1) / 2 := lt_of_lt_of_le hgt (q32 hm.1)
     rw [if_neg (by omega), if_neg (by omega), add_zero]
-  rw [coeff_mul_eq_of_prefix hpre (fun _ _ => rfl) k le_rfl]
+  rw [q8 hpre (fun _ _ => rfl) k le_rfl]
   simp only [Pk, add_mul, one_mul, Finset.sum_mul, map_add, map_sum]
 
 open scoped PowerSeries.WithPiTopology in
-private lemma pentagonal_mul_partitionGenFun :
+private lemma q10 :
     PowerSeries.pentagonalSeries (ZMod 2) *
       Nat.Partition.genFun (fun _ _ => (1 : ZMod 2)) = 1 := by
   let : TopologicalSpace (ZMod 2) := ⊥
@@ -751,7 +751,7 @@ private lemma pentagonal_mul_partitionGenFun :
   have hmul_eq : (PowerSeries.pentagonalSeries (ZMod 2) *
       Nat.Partition.genFun (fun _ _ => (1 : ZMod 2))).coeff k =
       ((∏ i ∈ s, (1 - PowerSeries.X ^ (i + 1) : PowerSeries (ZMod 2))) * (∏ i ∈ s, g i)).coeff k :=
-    coeff_mul_eq_of_prefix
+    q8
       (fun j hj => (hs1 j (Finset.mem_range.mpr (by omega))).symm)
       (fun j hj => (hs2 j (Finset.mem_range.mpr (by omega))).symm) k le_rfl
   rw [hmul_eq, ← Finset.prod_mul_distrib]
@@ -759,13 +759,13 @@ private lemma pentagonal_mul_partitionGenFun :
     Finset.prod_eq_one fun i _ => hfactor i
   rw [hprod1]
 
-private lemma coeff_partitionGenFun (n : ℕ) :
+private lemma q21 (n : ℕ) :
     (Nat.Partition.genFun (fun _ _ => (1 : ZMod 2))).coeff n = (A000041 n : ZMod 2) := by
   rw [Nat.Partition.coeff_genFun]
   unfold A000041
   simp
 
-private lemma two_mul_eq_zero_zmod4_iff (z : ℤ) :
+private lemma q14 (z : ℤ) :
     (2 : ZMod 4) * (z : ZMod 4) = 0 ↔ (z : ZMod 2) = 0 := by
   constructor
   · intro h
@@ -779,9 +779,9 @@ private lemma two_mul_eq_zero_zmod4_iff (z : ℤ) :
     have h0 := (ZMod.intCast_zmod_eq_zero_iff_dvd (2 * z) 4).mpr hd4
     simpa using h0
 
-private lemma A359914_half_mod2 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) :
+private lemma q36 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) :
     ∀ n : ℕ, 1 ≤ n → ((A.coeff n / 2 : ℤ) : ZMod 2) = (A000041 n : ZMod 2) := by
-  have h2 := two_dvd_A359914 hA
+  have h2 := q29 hA
   let B : PowerSeries ℤ := PowerSeries.mk fun k => if k = 0 then 0 else A.coeff k / 2
   have hB0 : B.coeff 0 = 0 := by simp [B]
   have hAB : A = 1 + 2 * B := by
@@ -795,13 +795,13 @@ private lemma A359914_half_mod2 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) 
   let ψ : PowerSeries ℤ →+* PowerSeries (ZMod 4) := PowerSeries.map (Int.castRingHom (ZMod 4))
   let φ : PowerSeries ℤ →+* PowerSeries (ZMod 2) := PowerSeries.map (Int.castRingHom (ZMod 2))
   have hψA : ψ A = 1 + 2 * ψ B := by rw [hAB, map_add, map_one, map_mul, map_ofNat]
-  have hψI : ψ (invOfUnit A) = 1 + 2 * ψ B := inv_one_add_two_mul_ps4 hA.1 hAB
+  have hψI : ψ (invOfUnit A) = 1 + 2 * ψ B := q19 hA.1 hAB
   have hψX : ψ PowerSeries.X = PowerSeries.X := PowerSeries.map_X (Int.castRingHom (ZMod 4))
   have hpair4 : ∀ s : ℕ,
       (1 + 2 * ψ B) ^ (s + 1) + (1 + 2 * ψ B) ^ s = 2 * (1 + ψ B) := by
     intro s
-    rw [one_add_two_mul_pow, one_add_two_mul_pow]
-    have h4 := four_eq_zero_ps4
+    rw [q4, q4]
+    have h4 := q17
     push_cast
     linear_combination (s : PowerSeries (ZMod 4)) * ψ B * h4
   have hterm4 : ∀ m : ℕ, 1 ≤ m →
@@ -819,7 +819,7 @@ private lemma A359914_half_mod2 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) 
     have hneg2 : (-1 : PowerSeries (ZMod 4)) ^ m * 2 = 2 := by
       rcases Nat.even_or_odd m with hev | hodd
       · rw [hev.neg_one_pow, one_mul]
-      · rw [hodd.neg_one_pow, neg_one_mul, neg_two_eq_two_ps4]
+      · rw [hodd.neg_one_pow, neg_one_mul, q24]
     calc
       (-1 : PowerSeries (ZMod 4)) ^ m *
         (PowerSeries.X ^ (m * (3 * m - 1) / 2) * (2 * (1 + ψ B)) +
@@ -841,7 +841,7 @@ private lemma A359914_half_mod2 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) 
         rw [← h0, PowerSeries.coeff_pentagonalSeries_pentagonal]; decide
       rw [hp0, map_add, PowerSeries.coeff_one, if_pos rfl, PowerSeries.coeff_map, hB0]
       simp
-    · rw [if_neg hk0, coeff_pentagonal_mul_zmod2]
+    · rw [if_neg hk0, q12]
       have h4eq := congrArg (fun z : ℤ => (z : ZMod 4)) (hA.2 k (by omega))
       simp only [Int.cast_add, Int.cast_sum, Int.cast_zero] at h4eq
       have hAk4 : (A.coeff k : ZMod 4) = 2 * ((1 + B).coeff k : ZMod 4) := by
@@ -882,7 +882,7 @@ private lemma A359914_half_mod2 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) 
                 (PowerSeries.X ^ (m * (3 * m + 1) / 2) * (1 + B)).coeff k : ℤ) : ZMod 4) := by
           simp [S]
         rw [this]; exact h4eq
-      have hS2 : (S : ZMod 2) = 0 := (two_mul_eq_zero_zmod4_iff S).mp hS4
+      have hS2 : (S : ZMod 2) = 0 := (q14 S).mp hS4
       have hφX : φ PowerSeries.X = PowerSeries.X := PowerSeries.map_X (Int.castRingHom (ZMod 2))
       have hS2_eq : (S : ZMod 2) = (1 + φ B).coeff k + ∑ m ∈ Finset.Icc 1 k,
           ((PowerSeries.X ^ (m * (3 * m - 1) / 2) * (1 + φ B)).coeff k +
@@ -909,20 +909,20 @@ private lemma A359914_half_mod2 {A : PowerSeries ℤ} (hA : SatisfiesA359914 A) 
       1 + φ B = (1 + φ B) * 1 := (mul_one _).symm
       _ = (1 + φ B) * (PowerSeries.pentagonalSeries (ZMod 2) *
             Nat.Partition.genFun (fun _ _ => (1 : ZMod 2))) := by
-          rw [pentagonal_mul_partitionGenFun]
+          rw [q10]
       _ = (PowerSeries.pentagonalSeries (ZMod 2) * (1 + φ B)) *
             Nat.Partition.genFun (fun _ _ => (1 : ZMod 2)) := by ring
       _ = Nat.Partition.genFun (fun _ _ => (1 : ZMod 2)) := by rw [hG_eq, one_mul]
   intro n hn
   have hc := congrArg (PowerSeries.coeff n) h1B_eq
   rw [map_add, PowerSeries.coeff_one, if_neg (by omega), zero_add, PowerSeries.coeff_map,
-    coeff_partitionGenFun] at hc
+    q21] at hc
   simp only [B, PowerSeries.coeff_mk, show n ≠ 0 by omega, ↓reduceIte] at hc
   exact hc
 
-private lemma A361552_half_mod2 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) :
+private lemma q35 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) :
     ∀ n : ℕ, 1 ≤ n → ((C.coeff n / 2 : ℤ) : ZMod 2) = (A000041 (n - 1) : ZMod 2) := by
-  have h2 := two_dvd_A361552 hC
+  have h2 := q28 hC
   let D : PowerSeries ℤ := PowerSeries.mk fun k => if k = 0 then 0 else C.coeff k / 2
   have hD0 : D.coeff 0 = 0 := by simp [D]
   have hCD : C = 1 + 2 * D := by
@@ -936,19 +936,19 @@ private lemma A361552_half_mod2 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) 
   let ψ : PowerSeries ℤ →+* PowerSeries (ZMod 4) := PowerSeries.map (Int.castRingHom (ZMod 4))
   let φ : PowerSeries ℤ →+* PowerSeries (ZMod 2) := PowerSeries.map (Int.castRingHom (ZMod 2))
   have hψC : ψ C = 1 + 2 * ψ D := by rw [hCD, map_add, map_one, map_mul, map_ofNat]
-  have hψI : ψ (invOfUnit C) = 1 + 2 * ψ D := inv_one_add_two_mul_ps4 hC.1 hCD
+  have hψI : ψ (invOfUnit C) = 1 + 2 * ψ D := q19 hC.1 hCD
   have hψX : ψ PowerSeries.X = PowerSeries.X := PowerSeries.map_X (Int.castRingHom (ZMod 4))
   have hdiff1 : ∀ s : ℕ,
       (1 + 2 * ψ D) ^ s - (1 + 2 * ψ D) ^ (s + 1) = 2 * ψ D := by
     intro s
-    rw [one_add_two_mul_pow, one_add_two_mul_pow]
-    have hneg2 := neg_two_eq_two_ps4
+    rw [q4, q4]
+    have hneg2 := q24
     push_cast
     linear_combination ψ D * hneg2
   have hdiff2 : ∀ s : ℕ,
       (1 + 2 * ψ D) ^ (s + 1) - (1 + 2 * ψ D) ^ s = 2 * ψ D := by
     intro s
-    rw [one_add_two_mul_pow, one_add_two_mul_pow]
+    rw [q4, q4]
     push_cast
     ring
   have hterm4 : ∀ m : ℕ, 1 ≤ m →
@@ -973,7 +973,7 @@ private lemma A361552_half_mod2 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) 
         ← PowerSeries.coeff_zero_eq_constantCoeff,
         PowerSeries.coeff_map, hD0]
       simp
-    · rw [coeff_pentagonal_mul_zmod2]
+    · rw [q12]
       have h4eq := congrArg (fun z : ℤ => (z : ZMod 4)) (hC.2 k (by omega))
       simp only [Int.cast_add, Int.cast_neg, Int.cast_sum, Int.cast_ite, Int.cast_ofNat,
         Int.cast_zero] at h4eq
@@ -1021,7 +1021,7 @@ private lemma A361552_half_mod2 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) 
         have hrhs : (2 : ZMod 4) * (rhsZ : ZMod 4) = if k = 1 then (2 : ZMod 4) else 0 := by
           simp only [rhsZ]; split_ifs <;> simp
         rw [Int.cast_sub, mul_sub, hSeq, h4eq, hrhs, sub_self]
-      have hS2 : ((S - rhsZ : ℤ) : ZMod 2) = 0 := (two_mul_eq_zero_zmod4_iff (S - rhsZ)).mp hS4
+      have hS2 : ((S - rhsZ : ℤ) : ZMod 2) = 0 := (q14 (S - rhsZ)).mp hS4
       have hS2' : (S : ZMod 2) = (rhsZ : ZMod 2) := sub_eq_zero.mp (by simpa using hS2)
       have hφX : φ PowerSeries.X = PowerSeries.X := PowerSeries.map_X (Int.castRingHom (ZMod 2))
       have hS2_eq : (S : ZMod 2) = (φ D).coeff k + ∑ m ∈ Finset.Icc 1 k,
@@ -1047,7 +1047,7 @@ private lemma A361552_half_mod2 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) 
       φ D = φ D * 1 := (mul_one _).symm
       _ = φ D * (PowerSeries.pentagonalSeries (ZMod 2) *
             Nat.Partition.genFun (fun _ _ => (1 : ZMod 2))) := by
-          rw [pentagonal_mul_partitionGenFun]
+          rw [q10]
       _ = (PowerSeries.pentagonalSeries (ZMod 2) * φ D) *
             Nat.Partition.genFun (fun _ _ => (1 : ZMod 2)) := by ring
       _ = PowerSeries.X * Nat.Partition.genFun (fun _ _ => (1 : ZMod 2)) := by rw [hH_eq]
@@ -1056,11 +1056,11 @@ private lemma A361552_half_mod2 {C : PowerSeries ℤ} (hC : SatisfiesA361552 C) 
   | zero => omega
   | succ n' =>
     have hc := congrArg (PowerSeries.coeff (n' + 1)) hD_eq
-    rw [PowerSeries.coeff_map, PowerSeries.coeff_succ_X_mul, coeff_partitionGenFun] at hc
+    rw [PowerSeries.coeff_map, PowerSeries.coeff_succ_X_mul, q21] at hc
     simp only [D, PowerSeries.coeff_mk, Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel] at hc ⊢
     exact hc
 
-private lemma zmod2_eq_iff_mod2 (a b : ℤ) : (a : ZMod 2) = (b : ZMod 2) ↔ a % 2 = b % 2 := by
+private lemma q25 (a b : ℤ) : (a : ZMod 2) = (b : ZMod 2) ↔ a % 2 = b % 2 := by
   constructor
   · intro h
     have h0 : ((a - b : ℤ) : ZMod 2) = 0 := by push_cast; rw [h, sub_self]
@@ -1073,19 +1073,19 @@ private lemma zmod2_eq_iff_mod2 (a b : ℤ) : (a : ZMod 2) = (b : ZMod 2) ↔ a 
     exact sub_eq_zero.mp h0
 
 theorem solve : type_of% @OMA.S_oeis_a359914.main := by
-  refine ⟨exists_A359914, exists_A361552, fun A C hA hC n hn => ?_⟩
-  have h2A : (2 : ℤ) ∣ A.coeff n := two_dvd_A359914 hA n hn
-  have h2C : (2 : ℤ) ∣ C.coeff (n + 1) := two_dvd_A361552 hC (n + 1) (by omega)
-  have hAmod := A359914_half_mod2 hA n hn
-  have hCmod := A361552_half_mod2 hC (n + 1) (by omega)
+  refine ⟨q40, q39, fun A C hA hC n hn => ?_⟩
+  have h2A : (2 : ℤ) ∣ A.coeff n := q29 hA n hn
+  have h2C : (2 : ℤ) ∣ C.coeff (n + 1) := q28 hC (n + 1) (by omega)
+  have hAmod := q36 hA n hn
+  have hCmod := q35 hC (n + 1) (by omega)
   simp only [Nat.add_sub_cancel] at hCmod
   have hmod2 : (A.coeff n / 2) % 2 = ((A000041 n : ℤ) % 2) := by
-    rw [← zmod2_eq_iff_mod2]
+    rw [← q25]
     simpa using hAmod
   have hmod4 : A.coeff n ≡ C.coeff (n + 1) [ZMOD 4] := by
     have heq2 : ((A.coeff n / 2 : ℤ) : ZMod 2) = ((C.coeff (n + 1) / 2 : ℤ) : ZMod 2) :=
       hAmod.trans hCmod.symm
-    have hm := (zmod2_eq_iff_mod2 _ _).mp heq2
+    have hm := (q25 _ _).mp heq2
     rw [Int.modEq_iff_dvd]
     obtain ⟨q1, hq1⟩ := h2A
     obtain ⟨q2, hq2⟩ := h2C
