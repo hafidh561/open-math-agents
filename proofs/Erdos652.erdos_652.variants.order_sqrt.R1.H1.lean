@@ -28,7 +28,7 @@ open Set Filter Topology
 namespace OMA.Grid652
 
 /-- Integer lattice with the four axis-aligned unit steps. -/
-def squareGrid : SimpleGraph (ℤ × ℤ) where
+def a2 : SimpleGraph (ℤ × ℤ) where
   Adj v w := (v.1 = w.1 ∧ |v.2 - w.2| = 1) ∨ (v.2 = w.2 ∧ |v.1 - w.1| = 1)
   symm := ⟨by
     intro v w h
@@ -45,9 +45,9 @@ def pixel (p : ℝ × ℝ) : Set (ℤ × ℤ) :=
 
 def raster (K : Set (ℝ × ℝ)) : Set (ℤ × ℤ) := {v | ∃ p ∈ K, v ∈ pixel p}
 
-lemma snap_mem (p : ℝ × ℝ) : snap p ∈ pixel p := by simp [pixel]
+lemma c9 (p : ℝ × ℝ) : snap p ∈ pixel p := by simp [pixel]
 
-lemma floor_close {a b : ℝ} (hab : |a - b| < 1) : |⌊a⌋ - ⌊b⌋| ≤ 1 := by
+lemma f6 {a b : ℝ} (hab : |a - b| < 1) : |⌊a⌋ - ⌊b⌋| ≤ 1 := by
   obtain ⟨h₁,h₂⟩ := abs_lt.mp hab
   have h₃ := Int.floor_le a
   have h₄ := Int.floor_le b
@@ -60,19 +60,19 @@ lemma floor_close {a b : ℝ} (hab : |a - b| < 1) : |⌊a⌋ - ⌊b⌋| ≤ 1 :=
   rw [abs_le]
   omega
 
-lemma snap_mem_of_close {p q : ℝ × ℝ} (h : dist q p < 1) : snap q ∈ pixel p := by
+lemma e7 {p q : ℝ × ℝ} (h : dist q p < 1) : snap q ∈ pixel p := by
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq] at h
-  exact ⟨floor_close h.1, floor_close h.2⟩
+  exact ⟨f6 h.1, f6 h.2⟩
 
-lemma pixel_reachable {S : Set (ℤ × ℤ)} {p : ℝ × ℝ} (hS : pixel p ⊆ S)
+lemma b8 {S : Set (ℤ × ℤ)} {p : ℝ × ℝ} (hS : pixel p ⊆ S)
     {v : ℤ × ℤ} (hv : v ∈ pixel p) :
-    (squareGrid.induce S).Reachable ⟨snap p, hS (snap_mem p)⟩ ⟨v, hS hv⟩ := by
+    (a2.induce S).Reachable ⟨snap p, hS (c9 p)⟩ ⟨v, hS hv⟩ := by
   obtain ⟨hx,hy⟩ := hv
   let m : ℤ × ℤ := (v.1, (snap p).2)
   have hm : m ∈ pixel p := ⟨hx, by simp [m]⟩
-  have h₁ : (squareGrid.induce S).Reachable ⟨snap p, hS (snap_mem p)⟩ ⟨m, hS hm⟩ := by
+  have h₁ : (a2.induce S).Reachable ⟨snap p, hS (c9 p)⟩ ⟨m, hS hm⟩ := by
     by_cases h : v.1 = (snap p).1
-    · have he : (⟨snap p, hS (snap_mem p)⟩ : S) = ⟨m, hS hm⟩ :=
+    · have he : (⟨snap p, hS (c9 p)⟩ : S) = ⟨m, hS hm⟩ :=
         Subtype.ext (Prod.ext h.symm rfl)
       rw [he]
     · apply SimpleGraph.Adj.reachable
@@ -90,17 +90,17 @@ lemma pixel_reachable {S : Set (ℤ × ℤ)} {p : ℝ × ℝ} (hS : pixel p ⊆ 
     have hpos := abs_pos.mpr (sub_ne_zero.mpr h)
     exact ⟨rfl, by rw [abs_sub_comm]; change |v.2 - (snap p).2| = 1; omega⟩
 
-lemma raster_preconnected {K : Set (ℝ × ℝ)} (hK : IsPreconnected K) :
-    (squareGrid.induce (raster K)).Preconnected := by
-  let toVertex (p : K) : raster K := ⟨snap p.val, p.val, p.property, snap_mem _⟩
+lemma e1 {K : Set (ℝ × ℝ)} (hK : IsPreconnected K) :
+    (a2.induce (raster K)).Preconnected := by
+  let toVertex (p : K) : raster K := ⟨snap p.val, p.val, p.property, c9 _⟩
   have sameComponent (p q : K) (h : dist q.val p.val < 1) :
-      (squareGrid.induce (raster K)).Reachable (toVertex p) (toVertex q) :=
-    pixel_reachable (S := raster K) (p := p.val) (fun _ hv => ⟨p.val, p.property,hv⟩)
-      (snap_mem_of_close h)
+      (a2.induce (raster K)).Reachable (toVertex p) (toVertex q) :=
+    b8 (S := raster K) (p := p.val) (fun _ hv => ⟨p.val, p.property,hv⟩)
+      (e7 h)
   intro a b
   obtain ⟨x,hx,hax⟩ := a.property
   obtain ⟨y,hy,hby⟩ := b.property
-  let P (z : K) := (squareGrid.induce (raster K)).Reachable (toVertex ⟨x,hx⟩) (toVertex z)
+  let P (z : K) := (a2.induce (raster K)).Reachable (toVertex ⟨x,hx⟩) (toVertex z)
   have hl : IsLocallyConstant P := by
     apply (IsLocallyConstant.iff_eventually_eq _).2
     intro z
@@ -110,10 +110,10 @@ lemma raster_preconnected {K : Set (ℝ × ℝ)} (hK : IsPreconnected K) :
   let : PreconnectedSpace K := isPreconnected_iff_preconnectedSpace.mp hK
   have hxy : P ⟨y,hy⟩ := (hl.apply_eq_of_preconnectedSpace ⟨y,hy⟩ ⟨x,hx⟩).symm ▸
     SimpleGraph.Reachable.refl _
-  exact (pixel_reachable (S := raster K) (p := x) (fun _ hv => ⟨x,hx,hv⟩) hax).symm.trans
-    (hxy.trans (pixel_reachable (S := raster K) (p := y) (fun _ hv => ⟨y,hy,hv⟩) hby))
+  exact (b8 (S := raster K) (p := x) (fun _ hv => ⟨x,hx,hv⟩) hax).symm.trans
+    (hxy.trans (b8 (S := raster K) (p := y) (fun _ hv => ⟨y,hy,hv⟩) hby))
 
-lemma raster_finite {K : Set (ℝ × ℝ)} (hK : IsCompact K) : (raster K).Finite := by
+lemma g7 {K : Set (ℝ × ℝ)} (hK : IsCompact K) : (raster K).Finite := by
   obtain ⟨lx,hlx⟩ := (hK.image continuous_fst).bddBelow
   obtain ⟨ly,hly⟩ := (hK.image continuous_snd).bddBelow
   obtain ⟨ux,hux⟩ := (hK.image continuous_fst).bddAbove
@@ -131,12 +131,12 @@ lemma raster_finite {K : Set (ℝ × ℝ)} (hK : IsCompact K) : (raster K).Finit
 
 noncomputable def scale (h : ℝ) (p : ℝ × ℝ) : ℝ × ℝ := (p.1/h, p.2/h)
 
-lemma scale_continuous (h : ℝ) : Continuous (scale h) :=
+lemma d0 (h : ℝ) : Continuous (scale h) :=
   (continuous_fst.div_const h).prodMk (continuous_snd.div_const h)
 
-def rasterAt (h : ℝ) (K : Set (ℝ × ℝ)) := raster (scale h '' K)
+def b0 (h : ℝ) (K : Set (ℝ × ℝ)) := raster (scale h '' K)
 
-private lemma pixel_error {z : ℤ} {p h : ℝ} (hh : 0 < h) (hz : |z - ⌊p/h⌋| ≤ 1) :
+private lemma f7 {z : ℤ} {p h : ℝ} (hh : 0 < h) (hz : |z - ⌊p/h⌋| ≤ 1) :
     |h * z - p| < 2*h := by
   have h₁ := Int.floor_le (p/h)
   have h₂ := Int.lt_floor_add_one (p/h)
@@ -149,18 +149,18 @@ private lemma pixel_error {z : ℤ} {p h : ℝ} (hh : 0 < h) (hz : |z - ⌊p/h�
   constructor <;> nlinarith [mul_le_mul_of_nonneg_right hx' hh.le,
     mul_le_mul_of_nonneg_right hy' hh.le]
 
-lemma rasterAt_thickening {z : ℤ × ℤ} {h : ℝ} {K : Set (ℝ × ℝ)}
-    (hh : 0 < h) (hz : z ∈ rasterAt h K) :
+lemma c0 {z : ℤ × ℤ} {h : ℝ} {K : Set (ℝ × ℝ)}
+    (hh : 0 < h) (hz : z ∈ b0 h K) :
     (h * z.1, h * z.2) ∈ Metric.thickening (2*h) K := by
   obtain ⟨_,⟨p,hp,rfl⟩,hx,hy⟩ := hz
   apply Metric.mem_thickening_iff.mpr
   refine ⟨p,hp,?_⟩
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
-  exact ⟨pixel_error hh hx, pixel_error hh hy⟩
+  exact ⟨f7 hh hx, f7 hh hy⟩
 
-lemma eventually_rasterAt_disjoint_iff {K L : Set (ℝ × ℝ)}
+lemma b3 {K L : Set (ℝ × ℝ)}
     (hK : IsCompact K) (hL : IsCompact L) :
-    ∀ᶠ h in 𝓝[>] (0 : ℝ), Disjoint (rasterAt h K) (rasterAt h L) ↔ Disjoint K L := by
+    ∀ᶠ h in 𝓝[>] (0 : ℝ), Disjoint (b0 h K) (b0 h L) ↔ Disjoint K L := by
   by_cases hd : Disjoint K L
   · obtain ⟨r,hr,hsep⟩ := hd.exists_thickenings hK hL.isClosed
     have hsmall : ∀ᶠ h in 𝓝[>] (0 : ℝ), h < r/2 :=
@@ -170,55 +170,55 @@ lemma eventually_rasterAt_disjoint_iff {K L : Set (ℝ × ℝ)}
     intro z hz hw
     have hlt : 2*h ≤ r := by linarith
     exact Set.disjoint_left.mp hsep
-      (Metric.thickening_mono hlt _ (rasterAt_thickening hh hz))
-      (Metric.thickening_mono hlt _ (rasterAt_thickening hh hw))
+      (Metric.thickening_mono hlt _ (c0 hh hz))
+      (Metric.thickening_mono hlt _ (c0 hh hw))
   · filter_upwards with h
     refine ⟨fun hgrid => ?_, fun hdis => (hd hdis).elim⟩
     apply Set.disjoint_left.mpr
     intro p hp hq
     exact Set.disjoint_left.mp hgrid
-      (show snap (scale h p) ∈ rasterAt h K from ⟨_,⟨p,hp,rfl⟩,snap_mem _⟩)
-      (show snap (scale h p) ∈ rasterAt h L from ⟨_,⟨p,hq,rfl⟩,snap_mem _⟩)
+      (show snap (scale h p) ∈ b0 h K from ⟨_,⟨p,hp,rfl⟩,c9 _⟩)
+      (show snap (scale h p) ∈ b0 h L from ⟨_,⟨p,hq,rfl⟩,c9 _⟩)
 
 /-- A finite family of compact connected plane sets admits finite connected lattice models
     with exactly the same intersection relation, and the mesh may be chosen arbitrarily fine. -/
-theorem finite_grid_realization {ι : Type*} [Finite ι] (K : ι → Set (ℝ × ℝ))
+theorem d1 {ι : Type*} [Finite ι] (K : ι → Set (ℝ × ℝ))
     (hc : ∀ i, IsCompact (K i)) (hp : ∀ i, IsPreconnected (K i)) :
     ∀ᶠ h in 𝓝[>] (0 : ℝ),
-      (∀ i, (rasterAt h (K i)).Finite ∧ (squareGrid.induce (rasterAt h (K i))).Preconnected) ∧
-      (∀ i j, Disjoint (rasterAt h (K i)) (rasterAt h (K j)) ↔ Disjoint (K i) (K j)) := by
+      (∀ i, (b0 h (K i)).Finite ∧ (a2.induce (b0 h (K i))).Preconnected) ∧
+      (∀ i j, Disjoint (b0 h (K i)) (b0 h (K j)) ↔ Disjoint (K i) (K j)) := by
   have pairs : ∀ᶠ h in 𝓝[>] (0 : ℝ),
-      ∀ i j, Disjoint (rasterAt h (K i)) (rasterAt h (K j)) ↔ Disjoint (K i) (K j) := by
+      ∀ i j, Disjoint (b0 h (K i)) (b0 h (K j)) ↔ Disjoint (K i) (K j) := by
     exact Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j =>
-      eventually_rasterAt_disjoint_iff (hc i) (hc j)
+      b3 (hc i) (hc j)
   filter_upwards [pairs] with h hh
-  exact ⟨fun i => ⟨raster_finite ((hc i).image (scale_continuous h)),
-    raster_preconnected ((hp i).image _ (scale_continuous h).continuousOn)⟩, hh⟩
+  exact ⟨fun i => ⟨g7 ((hc i).image (d0 h)),
+    e1 ((hp i).image _ (d0 h).continuousOn)⟩, hh⟩
 
 open scoped EuclideanGeometry
 
 def coords (p : ℝ²) : ℝ × ℝ := (p 0, p 1)
 
-lemma coords_injective : Function.Injective coords := by
+lemma f3 : Function.Injective coords := by
   intro p q h
   ext i
   fin_cases i
   · exact congrArg Prod.fst h
   · exact congrArg Prod.snd h
 
-lemma coords_continuous : Continuous coords :=
+lemma c3 : Continuous coords :=
   (PiLp.continuous_apply 2 _ 0).prodMk (PiLp.continuous_apply 2 _ 1)
 
 /-- Joint rasterization for the formal conjecture's Euclidean-space model, including empty sets. -/
-theorem plane_grid_realization {ι : Type*} [Finite ι] (K : ι → Set ℝ²)
+theorem d5 {ι : Type*} [Finite ι] (K : ι → Set ℝ²)
     (hc : ∀ i, IsCompact (K i)) (hp : ∀ i, IsPreconnected (K i)) :
     ∃ A : ι → Set (ℤ × ℤ),
-      (∀ i, (A i).Finite ∧ (squareGrid.induce (A i)).Preconnected) ∧
+      (∀ i, (A i).Finite ∧ (a2.induce (A i)).Preconnected) ∧
       (∀ i j, Disjoint (A i) (A j) ↔ Disjoint (K i) (K j)) := by
-  obtain ⟨h, h₁, h₂⟩ := (finite_grid_realization (fun i => coords '' K i)
-    (fun i => (hc i).image coords_continuous)
-    (fun i => (hp i).image _ coords_continuous.continuousOn)).exists
-  exact ⟨_,h₁,fun i j => (h₂ i j).trans (Set.disjoint_image_iff coords_injective)⟩
+  obtain ⟨h, h₁, h₂⟩ := (d1 (fun i => coords '' K i)
+    (fun i => (hc i).image c3)
+    (fun i => (hp i).image _ c3.continuousOn)).exists
+  exact ⟨_,h₁,fun i j => (h₂ i j).trans (Set.disjoint_image_iff f3)⟩
 
 
 end OMA.Grid652
@@ -239,18 +239,18 @@ noncomputable def push [Fintype W] (f : W → V) : (W → ℚ) →ₗ[ℚ] (V �
   map_add' x y := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' a z := by simp [Finset.smul_sum, mul_smul]
 
-lemma push_atom [Fintype W] (f : W → V) (w : W) : push f (atom w) = atom (f w) := by
+lemma h9 [Fintype W] (f : W → V) (w : W) : push f (atom w) = atom (f w) := by
   classical
   change (∑ u, (if w = u then (1 : ℚ) else 0) • atom (f u)) = _
   simp [ite_smul]
 
-lemma push_comp [Fintype W] [Fintype V] {U : Type*} (f : W → V) (g : V → U)
+lemma i0 [Fintype W] [Fintype V] {U : Type*} (f : W → V) (g : V → U)
     (z : W → ℚ) : push g (push f z) = push (g ∘ f) z := by
   change push g (∑ w, z w • atom (f w)) = _
-  simp only [map_sum, map_smul, push_atom]
+  simp only [map_sum, map_smul, h9]
   rfl
 
-lemma push_id [Fintype W] (z : W → ℚ) : push id z = z := by
+lemma j4 [Fintype W] (z : W → ℚ) : push id z = z := by
   classical
   ext w
   simp [push, atom]
@@ -258,13 +258,13 @@ lemma push_id [Fintype W] (z : W → ℚ) : push id z = z := by
 noncomputable def net [Fintype E] (s t : E → V) : (E → ℚ) →ₗ[ℚ] (V → ℚ) :=
   push t - push s
 
-lemma net_atom [Fintype E] (s t : E → V) (e : E) : net s t (atom e) = atom (t e) - atom (s e) := by
-  simp [net, push_atom]
+lemma j3 [Fintype E] (s t : E → V) (e : E) : net s t (atom e) = atom (t e) - atom (s e) := by
+  simp [net, h9]
 
-lemma net_push [Fintype W] [Fintype E] (s t : E → W) (π : W → V) (z : E → ℚ) :
-    push π (net s t z) = net (π ∘ s) (π ∘ t) z := by simp [net, map_sub, push_comp]
+lemma e8 [Fintype W] [Fintype E] (s t : E → W) (π : W → V) (z : E → ℚ) :
+    push π (net s t z) = net (π ∘ s) (π ∘ t) z := by simp [net, map_sub, i0]
 
-lemma net_sum [Fintype E] [Fintype J] (s t : E ⊕ J → W) (z : E → ℚ) (w : J → ℚ) :
+lemma i6 [Fintype E] [Fintype J] (s t : E ⊕ J → W) (z : E → ℚ) (w : J → ℚ) :
     net s t (Sum.elim z w) =
       net (s ∘ Sum.inl) (t ∘ Sum.inl) z + net (s ∘ Sum.inr) (t ∘ Sum.inr) w := by
   simp [net, push, Fintype.sum_sum_type]
@@ -272,53 +272,53 @@ lemma net_sum [Fintype E] [Fintype J] (s t : E ⊕ J → W) (z : E → ℚ) (w :
 
 /-- An exact dual means the divergence-free flows are exactly the edge differences of
     face potentials. The face on either side need not be different. -/
-def ExactDual [Fintype E] (s t : E → V) (l r : E → F) : Prop :=
+def d2 [Fintype E] (s t : E → V) (l r : E → F) : Prop :=
   ∀ z : E → ℚ, net s t z = 0 ↔ ∃ c : F → ℚ, ∀ e, z e = c (l e) - c (r e)
 
 /-- Connectedness of a fiber is needed only to route the difference of two unit sources
     along its internal edges. The equivalence closure of edge endpoint pairs suffices. -/
-lemma atom_sub_mem_range_of_joined [Fintype J] (s t : J → W) {a b : W}
+lemma b9 [Fintype J] (s t : J → W) {a b : W}
     (h : Relation.EqvGen (fun x y => ∃ j, s j = x ∧ t j = y) a b) :
     atom b - atom a ∈ LinearMap.range (net s t) := by
   induction h with
   | rel a b h =>
     obtain ⟨j,rfl,rfl⟩ := h
-    exact ⟨atom j,net_atom s t j⟩
+    exact ⟨atom j,j3 s t j⟩
   | refl a => simp
   | symm a b _ ih => simpa using (LinearMap.range (net s t)).neg_mem ih
   | trans a b c _ _ ih₁ ih₂ =>
     convert (LinearMap.range (net s t)).add_mem ih₂ ih₁ using 1
     abel
 
-lemma mem_internal_range [Fintype J] [Fintype W] [Fintype V] (s t : J → W)
+lemma e3 [Fintype J] [Fintype W] [Fintype V] (s t : J → W)
     (π : W → V) (anchor : V → W)
     (joined : ∀ w, Relation.EqvGen (fun x y => ∃ j, s j = x ∧ t j = y) (anchor (π w)) w)
     {b : W → ℚ} (hb : push π b = 0) :
     b ∈ LinearMap.range (net s t) := by
   have h₁ : (∑ w, b w • (atom w - atom (anchor (π w)))) ∈ LinearMap.range (net s t) :=
-    Submodule.sum_mem _ fun w _ => Submodule.smul_mem _ _ (atom_sub_mem_range_of_joined s t (joined w))
-  have h₂ : push (anchor ∘ π) b = 0 := by rw [← push_comp, hb, map_zero]
+    Submodule.sum_mem _ fun w _ => Submodule.smul_mem _ _ (b9 s t (joined w))
+  have h₂ : push (anchor ∘ π) b = 0 := by rw [← i0, hb, map_zero]
   simp only [smul_sub, Finset.sum_sub_distrib] at h₁
   change push id b - push (anchor ∘ π) b ∈ _ at h₁
-  simpa [push_id, h₂] using h₁
+  simpa [j4, h₂] using h₁
 
 /-- Contract connected internal branch sets by forgetting their edges in the dual. -/
-theorem exactDual_contract [Fintype E] [Fintype J] [Fintype W] [Fintype V]
-    (s t : E ⊕ J → W) (l r : E ⊕ J → F) (hD : ExactDual s t l r)
+theorem e4 [Fintype E] [Fintype J] [Fintype W] [Fintype V]
+    (s t : E ⊕ J → W) (l r : E ⊕ J → F) (hD : d2 s t l r)
     (π : W → V) (anchor : V → W) (internal : ∀ j : J, π (s (.inr j)) = π (t (.inr j)))
     (joined : ∀ w, Relation.EqvGen
       (fun x y => ∃ j : J, s (.inr j) = x ∧ t (.inr j) = y) (anchor (π w)) w) :
-    ExactDual (π ∘ s ∘ Sum.inl) (π ∘ t ∘ Sum.inl) (l ∘ Sum.inl) (r ∘ Sum.inl) := by
+    d2 (π ∘ s ∘ Sum.inl) (π ∘ t ∘ Sum.inl) (l ∘ Sum.inl) (r ∘ Sum.inl) := by
   have collapsed (w : J → ℚ) : push π (net (s ∘ Sum.inr) (t ∘ Sum.inr) w) = 0 := by
-    rw [net_push]
+    rw [e8]
     have heq : π ∘ s ∘ Sum.inr = π ∘ t ∘ Sum.inr := funext internal
     simp [heq, net]
   intro z
   constructor
   · intro hz
-    obtain ⟨w,hw⟩ := mem_internal_range (s ∘ Sum.inr) (t ∘ Sum.inr) π anchor joined
-      (b := -net (s ∘ Sum.inl) (t ∘ Sum.inl) z) (by rw [map_neg, net_push, hz, neg_zero])
-    have hfull : net s t (Sum.elim z w) = 0 := by rw [net_sum, hw, add_neg_cancel]
+    obtain ⟨w,hw⟩ := e3 (s ∘ Sum.inr) (t ∘ Sum.inr) π anchor joined
+      (b := -net (s ∘ Sum.inl) (t ∘ Sum.inl) z) (by rw [map_neg, e8, hz, neg_zero])
+    have hfull : net s t (Sum.elim z w) = 0 := by rw [i6, hw, add_neg_cancel]
     obtain ⟨c,hc⟩ := (hD _).mp hfull
     exact ⟨c,fun e => hc (.inl e)⟩
   · rintro ⟨c,hc⟩
@@ -326,40 +326,40 @@ theorem exactDual_contract [Fintype E] [Fintype J] [Fintype W] [Fintype V]
     have hfull : net s t (Sum.elim z w) = 0 :=
       (hD _).mpr ⟨c,fun e => by cases e with | inl e => exact hc e | inr j => rfl⟩
     have hh := congrArg (push π) hfull
-    simpa only [net_sum, map_add, collapsed, add_zero, net_push, map_zero] using hh
+    simpa only [i6, map_add, collapsed, add_zero, e8, map_zero] using hh
 
-abbrev GridPoint := ℤ × ℤ
-abbrev GridEdge := GridPoint ⊕ GridPoint
+abbrev a4 := ℤ × ℤ
+abbrev a5 := a4 ⊕ a4
 
 /-- Each oriented edge is indexed by its head, with horizontal edges in the left summand. -/
-def gridHead : GridEdge → GridPoint := Sum.elim id id
-def gridTail : GridEdge → GridPoint :=
+def a7 : a5 → a4 := Sum.elim id id
+def a3 : a5 → a4 :=
   Sum.elim (fun p => (p.1-1,p.2)) (fun p => (p.1,p.2-1))
-def faceLeft : GridEdge → GridPoint :=
+def c1 : a5 → a4 :=
   Sum.elim id (fun p => (p.1+1,p.2))
-def faceRight : GridEdge → GridPoint :=
+def b5 : a5 → a4 :=
   Sum.elim (fun p => (p.1,p.2+1)) id
 
 /-- A discrete integral on all integer coordinates, based at zero. -/
-def primitive (f : ℤ → ℚ) (x : ℤ) : ℚ :=
+def b6 (f : ℤ → ℚ) (x : ℤ) : ℚ :=
   x.inductionOn' 0 0 (fun i _ a => a + f i) (fun i _ a => a - f (i-1))
 
-lemma primitive_zero (f : ℤ → ℚ) : primitive f 0 = 0 := Int.inductionOn'_self
+lemma g2 (f : ℤ → ℚ) : b6 f 0 = 0 := Int.inductionOn'_self
 
-lemma primitive_succ (f : ℤ → ℚ) (x : ℤ) : primitive f (x+1) = primitive f x + f x := by
+lemma d8 (f : ℤ → ℚ) (x : ℤ) : b6 f (x+1) = b6 f x + f x := by
   by_cases hx : 0 ≤ x
   · exact Int.inductionOn'_add_one hx
-  · have he : primitive f (x+1-1) = primitive f (x+1) - f (x+1-1) :=
+  · have he : b6 f (x+1-1) = b6 f (x+1) - f (x+1-1) :=
       Int.inductionOn'_sub_one (by omega : x+1 ≤ (0:ℤ))
     simp only [add_sub_cancel_right] at he
     linarith
 
-lemma grid_integral (H V : ℤ → ℤ → ℚ)
+lemma g8 (H V : ℤ → ℤ → ℚ)
     (hdiv : ∀ i j, H (i+1) j + V i (j+1) = H i j + V i j) :
-    ∃ c : GridPoint → ℚ, (∀ i j, H i j = c (i,j) - c (i,j+1)) ∧
+    ∃ c : a4 → ℚ, (∀ i j, H i j = c (i,j) - c (i,j+1)) ∧
       (∀ i j, V i j = c (i+1,j) - c (i,j)) := by
-  let c (p : GridPoint) := primitive (fun i => V i p.2) p.1 - primitive (H 0) p.2
-  have hv (i j : ℤ) : c (i+1,j) = c (i,j) + V i j := by simp [c, primitive_succ]; ring
+  let c (p : a4) := b6 (fun i => V i p.2) p.1 - b6 (H 0) p.2
+  have hv (i j : ℤ) : c (i+1,j) = c (i,j) + V i j := by simp [c, d8]; ring
   refine ⟨c,?_,fun i j => by rw [hv]; ring⟩
   intro i j
   have step (i : ℤ) :
@@ -367,87 +367,87 @@ lemma grid_integral (H V : ℤ → ℤ → ℚ)
     rw [hv, hv]
     constructor <;> intro hh <;> linarith [hdiv i j]
   refine Int.inductionOn' i 0 ?_ (fun n _ => (step n).mp) ?_
-  · simp [c,primitive_zero,primitive_succ]
+  · simp [c,g2,d8]
   · intro n _ ih
     apply (step (n-1)).mpr
     simpa using ih
 
-lemma push_inj_apply [Fintype E] (f : E → W) (hf : Function.Injective f) (z : E → ℚ) (e : E) :
+lemma c2 [Fintype E] (f : E → W) (hf : Function.Injective f) (z : E → ℚ) (e : E) :
     push f z (f e) = z e := by
   classical
   simp [push, atom, hf.eq_iff, mul_ite]
 
-lemma push_outside [Fintype E] (f : E → W) (z : E → ℚ) (w : W) (hw : w ∉ Set.range f) :
+lemma e9 [Fintype E] (f : E → W) (z : E → ℚ) (w : W) (hw : w ∉ Set.range f) :
     push f z w = 0 := by
   classical
   have hn : ∀ e, f e ≠ w := fun e he => hw ⟨e,he⟩
   simp [push,atom,hn]
 
-private lemma head_atom (e : GridEdge) (i j : ℤ) :
-    atom (gridHead e) (i,j) = atom e (.inl (i,j)) + atom e (.inr (i,j)) := by
+private lemma i7 (e : a5) (i j : ℤ) :
+    atom (a7 e) (i,j) = atom e (.inl (i,j)) + atom e (.inr (i,j)) := by
   classical
   cases e with
-  | inl p => by_cases h : p = (i,j) <;> simp [gridHead,atom,h]
-  | inr p => by_cases h : p = (i,j) <;> simp [gridHead,atom,h]
+  | inl p => by_cases h : p = (i,j) <;> simp [a7,atom,h]
+  | inr p => by_cases h : p = (i,j) <;> simp [a7,atom,h]
 
-private lemma tail_atom (e : GridEdge) (i j : ℤ) :
-    atom (gridTail e) (i,j) = atom e (.inl (i+1,j)) + atom e (.inr (i,j+1)) := by
+private lemma i8 (e : a5) (i j : ℤ) :
+    atom (a3 e) (i,j) = atom e (.inl (i+1,j)) + atom e (.inr (i,j+1)) := by
   classical
-  rcases e with ⟨x,y⟩ | ⟨x,y⟩ <;> simp [gridTail,atom,Prod.mk.injEq,sub_eq_iff_eq_add]
+  rcases e with ⟨x,y⟩ | ⟨x,y⟩ <;> simp [a3,atom,Prod.mk.injEq,sub_eq_iff_eq_add]
 
-lemma grid_net_apply [Fintype E] (key : E → GridEdge) (z : E → ℚ) (i j : ℤ) :
-    net (gridTail ∘ key) (gridHead ∘ key) z (i,j) =
+lemma d9 [Fintype E] (key : E → a5) (z : E → ℚ) (i j : ℤ) :
+    net (a3 ∘ key) (a7 ∘ key) z (i,j) =
       (push key z (.inl (i,j)) + push key z (.inr (i,j))) -
       (push key z (.inl (i+1,j)) + push key z (.inr (i,j+1))) := by
   classical
-  simp [net, push, head_atom, tail_atom, mul_add, Finset.sum_add_distrib]
+  simp [net, push, i7, i8, mul_add, Finset.sum_add_distrib]
 
-def missing (key : E → GridEdge) (a b : GridPoint) : Prop :=
-  ∃ d ∉ Set.range key, faceLeft d = a ∧ faceRight d = b
+def e0 (key : E → a5) (a b : a4) : Prop :=
+  ∃ d ∉ Set.range key, c1 d = a ∧ b5 d = b
 
 /-- Every finite subgraph of the infinite square lattice has an exact dual. Faces are
     obtained by identifying neighboring unit squares across all omitted grid edges. -/
-theorem grid_exactDual [Fintype E] (key : E → GridEdge) (inj : Function.Injective key) :
-    ExactDual (gridTail ∘ key) (gridHead ∘ key)
-      (Quot.mk (missing key) ∘ faceLeft ∘ key) (Quot.mk (missing key) ∘ faceRight ∘ key) := by
+theorem g3 [Fintype E] (key : E → a5) (inj : Function.Injective key) :
+    d2 (a3 ∘ key) (a7 ∘ key)
+      (Quot.mk (e0 key) ∘ c1 ∘ key) (Quot.mk (e0 key) ∘ b5 ∘ key) := by
   classical
   intro z
   let H (i j : ℤ) := push key z (.inl (i,j))
   let V (i j : ℤ) := push key z (.inr (i,j))
-  have diviff : net (gridTail ∘ key) (gridHead ∘ key) z = 0 ↔
+  have diviff : net (a3 ∘ key) (a7 ∘ key) z = 0 ↔
       ∀ i j, H (i+1) j + V i (j+1) = H i j + V i j := by
     constructor
     · intro hz i j
       have he := congrFun hz (i,j)
-      rw [grid_net_apply] at he
+      rw [d9] at he
       exact (sub_eq_zero.mp he).symm
     · intro he
       funext ⟨i,j⟩
-      exact (grid_net_apply key z i j).trans (sub_eq_zero.mpr (he i j).symm)
+      exact (d9 key z i j).trans (sub_eq_zero.mpr (he i j).symm)
   rw [diviff]
   constructor
   · intro hdiv
-    obtain ⟨c,hH,hV⟩ := grid_integral H V hdiv
-    have hgrad (e : GridEdge) : push key z e = c (faceLeft e) - c (faceRight e) := by
+    obtain ⟨c,hH,hV⟩ := g8 H V hdiv
+    have hgrad (e : a5) : push key z e = c (c1 e) - c (b5 e) := by
       rcases e with ⟨i,j⟩ | ⟨i,j⟩
       · exact hH i j
       · exact hV i j
-    have compat : ∀ a b, missing key a b → c a = c b := by
+    have compat : ∀ a b, e0 key a b → c a = c b := by
       rintro _ _ ⟨e,he,rfl,rfl⟩
-      exact sub_eq_zero.mp ((hgrad e).symm.trans (push_outside key z e he))
-    exact ⟨Quot.lift c compat,fun e => (push_inj_apply key inj z e).symm.trans (hgrad (key e))⟩
+      exact sub_eq_zero.mp ((hgrad e).symm.trans (e9 key z e he))
+    exact ⟨Quot.lift c compat,fun e => (c2 key inj z e).symm.trans (hgrad (key e))⟩
   · rintro ⟨c,hc⟩
-    let q := Quot.mk (missing key)
-    have he (d : GridEdge) : push key z d = c (q (faceLeft d)) - c (q (faceRight d)) := by
+    let q := Quot.mk (e0 key)
+    have he (d : a5) : push key z d = c (q (c1 d)) - c (q (b5 d)) := by
       by_cases hd : d ∈ Set.range key
       · obtain ⟨e,rfl⟩ := hd
-        exact (push_inj_apply key inj z e).trans (hc e)
-      · have hq : q (faceLeft d) = q (faceRight d) := Quot.sound ⟨d,hd,rfl,rfl⟩
-        simp [hq, push_outside key z d hd]
+        exact (c2 key inj z e).trans (hc e)
+      · have hq : q (c1 d) = q (b5 d) := Quot.sound ⟨d,hd,rfl,rfl⟩
+        simp [hq, e9 key z d hd]
     intro i j
     dsimp only [H,V]
     rw [he,he,he,he]
-    simp [faceLeft,faceRight]
+    simp [c1,b5]
 
 end OMA.Grid652
 
@@ -465,7 +465,7 @@ variable {k : Type*} [Field k]
 omit [Fintype V] in
 /-- A nonzero circulation on a finite simple graph uses at least three edges. Both the
     ordinary oriented incidence matrix and the unsigned matrix over ZMod 2 satisfy this. -/
-lemma circulation_support_card [DecidableEq k] (edge : E → Finset V)
+lemma c5 [DecidableEq k] (edge : E → Finset V)
     (two : ∀ e, (edge e).card = 2) (simple : Function.Injective edge)
     (M : Matrix V E k) (suppM : ∀ v e, M v e ≠ 0 ↔ v ∈ edge e)
     {z : E → k} (hne : z ≠ 0) (hcycle : M.mulVec z = 0) :
@@ -509,23 +509,23 @@ lemma circulation_support_card [DecidableEq k] (edge : E → Finset V)
 
 /-- Boundary of one dual face. Its value on a primal edge is determined by the two
     adjacent faces, which may coincide. -/
-noncomputable def faceBoundary (l r : E → F) (f : F) (e : E) : k := by
+noncomputable def b4 (l r : E → F) (f : F) (e : E) : k := by
   classical exact (if l e = f then 1 else 0) - (if r e = f then 1 else 0)
 
 /-- Euler's weak edge bound for graphs whose cycle space is generated by edge differences
     of face potentials and whose individual face boundaries have zero divergence. -/
-theorem euler_of_face_potentials (edge : E → Finset V) (two : ∀ e, (edge e).card = 2)
+theorem c6 (edge : E → Finset V) (two : ∀ e, (edge e).card = 2)
     (simple : Function.Injective edge) (M : Matrix V E k) (suppM : ∀ v e, M v e ≠ 0 ↔ v ∈ edge e)
-    (l r : E → F) (hface : ∀ f, M.mulVec (faceBoundary l r f) = 0)
+    (l r : E → F) (hface : ∀ f, M.mulVec (b4 l r f) = 0)
     (hfill : ∀ z : E → k, M.mulVec z = 0 → ∃ c : F → k, ∀ e, z e = c (l e) - c (r e)) :
     Fintype.card E ≤ 3 * Fintype.card V := by
   classical
-  let B := faceBoundary (k := k) l r
+  let B := b4 (k := k) l r
   let A : Finset F := Finset.univ.filter fun f => B f ≠ 0
   have doubleCount : A.card • (3 : ℕ) ≤ (Finset.univ : Finset E).card • 2 := by
     apply Finset.card_nsmul_le_card_nsmul (fun f e => B f e ≠ 0)
     · intro f hf
-      exact circulation_support_card edge two simple M suppM
+      exact c5 edge two simple M suppM
         (Finset.mem_filter.mp hf).2 (hface f)
     · intro e _
       apply le_trans (Finset.card_le_card (t := {l e,r e}) ?_) Finset.card_le_two
@@ -533,7 +533,7 @@ theorem euler_of_face_potentials (edge : E → Finset V) (two : ∀ e, (edge e).
       by_contra! hn
       have hz := (Finset.mem_filter.mp hf).2
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
-      exact hz (by simp [B, faceBoundary, Ne.symm hn.1, Ne.symm hn.2])
+      exact hz (by simp [B, b4, Ne.symm hn.1, Ne.symm hn.2])
   let column (f : A) := B f.val
   have hspan : LinearMap.ker M.mulVecLin ≤ Submodule.span k (Set.range column) := by
     intro z hz
@@ -541,7 +541,7 @@ theorem euler_of_face_potentials (edge : E → Finset V) (two : ∀ e, (edge e).
     have hcomb : z = ∑ f : F, c f • B f := by
       ext e
       rw [hc]
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, B, faceBoundary,
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, B, b4,
         mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero]
       simp
     rw [hcomb]
@@ -569,10 +569,10 @@ namespace OMA.Grid652
 
 variable {W V E J F : Type*}
 
-lemma exactDual_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
+lemma f8 [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
     (different : ∀ e, s e ≠ t e)
     (simple : Function.Injective (fun e => ({s e,t e} : Finset V)))
-    (l r : E → F) (hD : ExactDual s t l r) :
+    (l r : E → F) (hD : d2 s t l r) :
     Fintype.card E ≤ 3 * Fintype.card V := by
   classical
   let D := Finset.univ.image l ∪ Finset.univ.image r
@@ -582,13 +582,13 @@ lemma exactDual_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
   have eq (z : E → ℚ) : Matrix.mulVec M z = net s t z := by
     ext v
     simp [Matrix.mulVec,dotProduct,M,net,push,mul_comm,mul_sub,Finset.sum_sub_distrib]
-  apply euler_of_face_potentials (fun e => ({s e,t e} : Finset V)) (fun e => by simp [different e])
+  apply c6 (fun e => ({s e,t e} : Finset V)) (fun e => by simp [different e])
     simple M _ L R
   · intro f
     rw [eq]
     apply (hD _).mpr
     refine ⟨fun p => atom p f.val,fun e => ?_⟩
-    simp only [faceBoundary,atom]
+    simp only [b4,atom]
     have h₁ : (L e = f) ↔ l e = f.val := Subtype.ext_iff
     have h₂ : (R e = f) ↔ r e = f.val := Subtype.ext_iff
     simp [h₁,h₂]
@@ -605,19 +605,19 @@ lemma exactDual_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
       · simp [M,atom,h,h',Ne.symm h,Ne.symm h']
 
 /-- Extending a finite network along an injective vertex map leaves its cycle space unchanged. -/
-lemma injective_net [Fintype E] [Fintype W] (s t : E → W) (p : W → V)
+lemma g9 [Fintype E] [Fintype W] (s t : E → W) (p : W → V)
     (hp : Function.Injective p) (z : E → ℚ) :
     net (p ∘ s) (p ∘ t) z = 0 ↔ net s t z = 0 := by
-  rw [← net_push]
+  rw [← e8]
   refine ⟨fun h => funext fun w => ?_,fun h => by simp [h]⟩
-  exact (push_inj_apply p hp _ w).symm.trans (congrFun h (p w))
+  exact (c2 p hp _ w).symm.trans (congrFun h (p w))
 
 /-- Exact planar edge bound for any simple grid minor: the finite network has one
     extra edge per desired graph edge and arbitrary connected internal branch edges. -/
-theorem euler_grid_minor [DecidableEq V] [Fintype E] [Fintype J] [Fintype W] [Fintype V]
-    (s t : E ⊕ J → W) (p : W → GridPoint) (hp : Function.Injective p)
-    (key : E ⊕ J → GridEdge) (inj : Function.Injective key)
-    (tail : gridTail ∘ key = p ∘ s) (head : gridHead ∘ key = p ∘ t)
+theorem f4 [DecidableEq V] [Fintype E] [Fintype J] [Fintype W] [Fintype V]
+    (s t : E ⊕ J → W) (p : W → a4) (hp : Function.Injective p)
+    (key : E ⊕ J → a5) (inj : Function.Injective key)
+    (tail : a3 ∘ key = p ∘ s) (head : a7 ∘ key = p ∘ t)
     (π : W → V) (anchor : V → W)
     (internal : ∀ j : J, π (s (.inr j)) = π (t (.inr j)))
     (joined : ∀ w, Relation.EqvGen
@@ -625,14 +625,14 @@ theorem euler_grid_minor [DecidableEq V] [Fintype E] [Fintype J] [Fintype W] [Fi
     (different : ∀ e : E, π (s (.inl e)) ≠ π (t (.inl e)))
     (simple : Function.Injective (fun e : E => ({π (s (.inl e)),π (t (.inl e))} : Finset V))) :
     Fintype.card E ≤ 3 * Fintype.card V := by
-  let l := Quot.mk (missing key) ∘ faceLeft ∘ key
-  let r := Quot.mk (missing key) ∘ faceRight ∘ key
-  have hD : ExactDual s t l r := by
+  let l := Quot.mk (e0 key) ∘ c1 ∘ key
+  let r := Quot.mk (e0 key) ∘ b5 ∘ key
+  have hD : d2 s t l r := by
     intro z
-    have hD := grid_exactDual key inj z
-    rw [tail,head,injective_net s t p hp] at hD
+    have hD := g3 key inj z
+    rw [tail,head,g9 s t p hp] at hD
     exact hD
-  exact exactDual_bound _ _ different simple _ _ (exactDual_contract s t l r hD π anchor internal joined)
+  exact f8 _ _ different simple _ _ (e4 s t l r hD π anchor internal joined)
 
 end OMA.Grid652
 
@@ -645,7 +645,7 @@ namespace OMA.Grid652
 variable {X V E : Type*}
 
 /-- Follow a walk until it first touches the target, retaining its connected prefix. -/
-lemma before_target (G : SimpleGraph X) {C T : Set X} {a b : C}
+lemma h0 (G : SimpleGraph X) {C T : Set X} {a b : C}
     (p : (G.induce C).Walk a b) (ha : a.val ∉ T) (hb : b.val ∈ T) :
     ∃ D : Set X, D ⊆ C ∧ a.val ∈ D ∧ Disjoint D T ∧ (G.induce D).Preconnected ∧
       ∃ x ∈ D, ∃ y ∈ T, G.Adj x y := by
@@ -677,7 +677,7 @@ lemma before_target (G : SimpleGraph X) {C T : Set X} {a b : C}
       · obtain ⟨x,hx,y,hy,hxy⟩ := tail
         exact ⟨x,Or.inr hx,y,hy,hxy⟩
 
-lemma patches_reach {G : SimpleGraph X} {A B : Set X} (h : A ⊆ B)
+lemma c7 {G : SimpleGraph X} {A B : Set X} (h : A ⊆ B)
     {x y : A} (p : (G.induce A).Reachable x y) :
     (G.induce B).Reachable ⟨x.val,h x.property⟩ ⟨y.val,h y.property⟩ := by
   exact p.map (⟨Set.inclusion h,fun {a b} ha => ha⟩ : G.induce A →g G.induce B)
@@ -685,7 +685,7 @@ lemma patches_reach {G : SimpleGraph X} {A B : Set X} (h : A ⊆ B)
 /-- A bipartite incidence model whose connector patches meet only their two prescribed
     end patches can be refined to disjoint connected branch sets with a single adjacency
     for each edge. -/
-theorem shrink_connectors [Finite E] (G : SimpleGraph X) (s t : E → V)
+theorem f0 [Finite E] (G : SimpleGraph X) (s t : E → V)
     (hne : ∀ e, s e ≠ t e) (B : V → Set X) (C : E → Set X)
     (Bfin : ∀ v, (B v).Finite) (Cfin : ∀ e, (C e).Finite)
     (Bne : ∀ v, (B v).Nonempty) (Bconn : ∀ v, (G.induce (B v)).Preconnected)
@@ -702,7 +702,7 @@ theorem shrink_connectors [Finite E] (G : SimpleGraph X) (s t : E → V)
     obtain ⟨y,hy,hyt⟩ := Set.not_disjoint_iff.mp ((touch e (t e)).mpr (Or.inr rfl))
     have hxt := Set.disjoint_left.mp (BB _ _ (hne e)) hxs
     obtain ⟨p⟩ := Cconn e ⟨x,hx⟩ ⟨y,hy⟩
-    obtain ⟨D,hDC,hxD,hdt,hD,htouch⟩ := before_target G p hxt hyt
+    obtain ⟨D,hDC,hxD,hdt,hD,htouch⟩ := h0 G p hxt hyt
     exact ⟨D,hDC,⟨x,hxD,hxs⟩,hdt,hD,htouch⟩
   choose D sub inter avoid conn bridge using expandBranch
   let R (v : V) := B v ∪ ⋃ e : {e // s e = v}, D e.val
@@ -721,11 +721,11 @@ theorem shrink_connectors [Finite E] (G : SimpleGraph X) (s t : E → V)
     obtain ⟨a,ha⟩ := Bne v
     have reaches (p : R v) : (G.induce (R v)).Reachable ⟨a,Bsub v ha⟩ p := by
       rcases p with ⟨p,hp | hp⟩
-      · exact patches_reach (Bsub v) (Bconn v ⟨a,ha⟩ ⟨p,hp⟩)
+      · exact c7 (Bsub v) (Bconn v ⟨a,ha⟩ ⟨p,hp⟩)
       · obtain ⟨⟨e,rfl⟩,he⟩ := Set.mem_iUnion.mp hp
         obtain ⟨d,hd,hb⟩ := inter e
-        exact (patches_reach (Bsub _) (Bconn _ ⟨a,ha⟩ ⟨d,hb⟩)).trans
-          (patches_reach (Dsub e) (conn e ⟨d,hd⟩ ⟨p,he⟩))
+        exact (c7 (Bsub _) (Bconn _ ⟨a,ha⟩ ⟨d,hb⟩)).trans
+          (c7 (Dsub e) (conn e ⟨d,hd⟩ ⟨p,he⟩))
     exact fun p q => (reaches p).symm.trans (reaches q)
   · intro v w hvw
     apply Set.disjoint_left.mpr
@@ -744,8 +744,8 @@ theorem shrink_connectors [Finite E] (G : SimpleGraph X) (s t : E → V)
     exact ⟨x,Dsub e hx,y,Bsub _ hy,h⟩
 
 /-- An undirected grid adjacency has a canonical horizontal or vertical orientation. -/
-lemma grid_arrow {x y : GridPoint} (h : squareGrid.Adj x y) :
-    (∃ d, gridTail d = x ∧ gridHead d = y) ∨ (∃ d, gridTail d = y ∧ gridHead d = x) := by
+lemma g4 {x y : a4} (h : a2.Adj x y) :
+    (∃ d, a3 d = x ∧ a7 d = y) ∨ (∃ d, a3 d = y ∧ a7 d = x) := by
   obtain ⟨i,j⟩ := x
   obtain ⟨k,m⟩ := y
   rcases h with ⟨h,hd⟩ | ⟨h,hd⟩
@@ -753,28 +753,28 @@ lemma grid_arrow {x y : GridPoint} (h : squareGrid.Adj x y) :
     subst k
     change |j - m| = 1 at hd
     rcases abs_choice (j-m) with hab | hab
-    · exact Or.inr ⟨.inr (i,j),Prod.ext rfl (by dsimp [gridTail]; omega),rfl⟩
-    · exact Or.inl ⟨.inr (i,m),Prod.ext rfl (by dsimp [gridTail]; omega),rfl⟩
+    · exact Or.inr ⟨.inr (i,j),Prod.ext rfl (by dsimp [a3]; omega),rfl⟩
+    · exact Or.inl ⟨.inr (i,m),Prod.ext rfl (by dsimp [a3]; omega),rfl⟩
   · change j = m at h
     subst m
     change |i - k| = 1 at hd
     rcases abs_choice (i-k) with hab | hab
-    · exact Or.inr ⟨.inl (i,j),Prod.ext (by dsimp [gridTail]; omega) rfl,rfl⟩
-    · exact Or.inl ⟨.inl (k,j),Prod.ext (by dsimp [gridTail]; omega) rfl,rfl⟩
+    · exact Or.inr ⟨.inl (i,j),Prod.ext (by dsimp [a3]; omega) rfl,rfl⟩
+    · exact Or.inl ⟨.inl (k,j),Prod.ext (by dsimp [a3]; omega) rfl,rfl⟩
 
 /-- Construct the finite grid minor from the branch-set formulation. The orientation of
     each selected bridge follows the canonical orientation of its lattice edge. -/
-theorem grid_branch_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
+theorem f1 [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
     (hne : ∀ e, s e ≠ t e) (simple : Function.Injective (fun e => ({s e,t e} : Finset V)))
-    (R : V → Set GridPoint)
-    (Rprop : ∀ v, (R v).Finite ∧ (R v).Nonempty ∧ (squareGrid.induce (R v)).Preconnected)
+    (R : V → Set a4)
+    (Rprop : ∀ v, (R v).Finite ∧ (R v).Nonempty ∧ (a2.induce (R v)).Preconnected)
     (Rdis : ∀ v w, v ≠ w → Disjoint (R v) (R w))
-    (bridge : ∀ e, ∃ x ∈ R (s e), ∃ y ∈ R (t e), squareGrid.Adj x y) :
+    (bridge : ∀ e, ∃ x ∈ R (s e), ∃ y ∈ R (t e), a2.Adj x y) :
     Fintype.card E ≤ 3 * Fintype.card V := by
   classical
   let (v : V) : Fintype (R v) := (Rprop v).1.fintype
   let W := (v : V) × R v
-  let pos (w : W) : GridPoint := w.2.val
+  let pos (w : W) : a4 := w.2.val
   have posinj : Function.Injective pos := by
     rintro ⟨v,x⟩ ⟨w,y⟩ he
     have hvw : v = w := by
@@ -782,11 +782,11 @@ theorem grid_branch_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V
       exact Set.disjoint_left.mp (Rdis _ _ h) x.property ((show x.val = y.val from he) ▸ y.property)
     subst w
     exact congrArg (Sigma.mk v) (Subtype.ext he)
-  have chooseBridge (e : E) : ∃ (a b : W) (d : GridEdge),
+  have chooseBridge (e : E) : ∃ (a b : W) (d : a5),
       (a.1 = s e ∧ b.1 = t e ∨ a.1 = t e ∧ b.1 = s e) ∧
-      gridTail d = pos a ∧ gridHead d = pos b := by
+      a3 d = pos a ∧ a7 d = pos b := by
     obtain ⟨x,hx,y,hy,hxy⟩ := bridge e
-    rcases grid_arrow hxy with ⟨d,hd1,hd2⟩ | ⟨d,hd1,hd2⟩
+    rcases g4 hxy with ⟨d,hd1,hd2⟩ | ⟨d,hd1,hd2⟩
     · exact ⟨⟨_,x,hx⟩,⟨_,y,hy⟩,d,Or.inl ⟨rfl,rfl⟩,hd1,hd2⟩
     · exact ⟨⟨_,y,hy⟩,⟨_,x,hx⟩,d,Or.inr ⟨rfl,rfl⟩,hd1,hd2⟩
   choose a b d owners tail head using chooseBridge
@@ -798,24 +798,24 @@ theorem grid_branch_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V
     rcases owners e with ⟨ha,hb⟩ | ⟨ha,hb⟩
     · simpa [ha,hb] using hne e
     · simpa [ha,hb] using (hne e).symm
-  let J := {p : W × W // p.1.1 = p.2.1 ∧ ∃ k, gridTail k = pos p.1 ∧ gridHead k = pos p.2}
+  let J := {p : W × W // p.1.1 = p.2.1 ∧ ∃ k, a3 k = pos p.1 ∧ a7 k = pos p.2}
   have hJ (j : J) := j.property.2
   choose d' jt jh using hJ
   let src : E ⊕ J → W := Sum.elim a (fun j => j.val.1)
   let dst : E ⊕ J → W := Sum.elim b (fun j => j.val.2)
-  let key : E ⊕ J → GridEdge := Sum.elim d d'
-  have T (k : E ⊕ J) : gridTail (key k) = pos (src k) := by
+  let key : E ⊕ J → a5 := Sum.elim d d'
+  have T (k : E ⊕ J) : a3 (key k) = pos (src k) := by
     rcases k with e | j
     · exact tail e
     · exact jt j
-  have H (k : E ⊕ J) : gridHead (key k) = pos (dst k) := by
+  have H (k : E ⊕ J) : a7 (key k) = pos (dst k) := by
     rcases k with e | j
     · exact head e
     · exact jh j
   have inj : Function.Injective key := by
     intro k k' he
-    have hs := posinj ((T k).symm.trans ((congrArg gridTail he).trans (T k')))
-    have ht := posinj ((H k).symm.trans ((congrArg gridHead he).trans (H k')))
+    have hs := posinj ((T k).symm.trans ((congrArg a3 he).trans (T k')))
+    have ht := posinj ((H k).symm.trans ((congrArg a7 he).trans (H k')))
     rcases k with e | j <;> rcases k' with f | i
     · apply congrArg Sum.inl
       apply simple
@@ -828,17 +828,17 @@ theorem grid_branch_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V
     · exact congrArg Sum.inr (Subtype.ext (Prod.ext hs ht))
   let anchor (v : V) : W := ⟨v, Classical.choose (Rprop v).2.1, Classical.choose_spec (Rprop v).2.1⟩
   let rel (x y : W) := ∃ j : J, src (.inr j) = x ∧ dst (.inr j) = y
-  have step {v : V} {x y : R v} (adj : (squareGrid.induce (R v)).Adj x y) :
+  have step {v : V} {x y : R v} (adj : (a2.induce (R v)).Adj x y) :
       Relation.EqvGen rel (⟨v,x⟩ : W) ⟨v,y⟩ := by
-    rcases grid_arrow adj with h | h
+    rcases g4 adj with h | h
     · exact .rel _ _ ⟨⟨(⟨v,x⟩,⟨v,y⟩),rfl,h⟩,rfl,rfl⟩
     · exact .symm _ _ (.rel _ _ ⟨⟨(⟨v,y⟩,⟨v,x⟩),rfl,h⟩,rfl,rfl⟩)
-  have joins {v : V} {x y : R v} (p : (squareGrid.induce (R v)).Walk x y) :
+  have joins {v : V} {x y : R v} (p : (a2.induce (R v)).Walk x y) :
       Relation.EqvGen rel (⟨v,x⟩ : W) ⟨v,y⟩ := by
     induction p with
     | nil => exact .refl _
     | cons adj _ ih => exact .trans _ _ _ (step adj) ih
-  apply euler_grid_minor src dst pos posinj key inj (funext T) (funext H) Sigma.fst anchor
+  apply f4 src dst pos posinj key inj (funext T) (funext H) Sigma.fst anchor
     (fun j => j.property.1) _ distinct
   · intro e f he
     exact simple ((pairEq e).symm.trans (he.trans (pairEq f)))
@@ -850,7 +850,7 @@ open scoped EuclideanGeometry
 
 /-- The Euler edge bound directly in terms of disjoint compact connected Euclidean patches
     and disjoint compact connected edge corridors with the prescribed incidence relation. -/
-theorem grid_patch_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
+theorem f5 [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
     (hne : ∀ e, s e ≠ t e) (simple : Function.Injective (fun e => ({s e,t e} : Finset V)))
     (B : V → Set ℝ²) (C : E → Set ℝ²)
     (Bprop : ∀ v, (B v).Nonempty ∧ IsCompact (B v) ∧ IsPreconnected (B v))
@@ -859,19 +859,19 @@ theorem grid_patch_bound [DecidableEq V] [Fintype V] [Fintype E] (s t : E → V)
     (touch : ∀ e v, ¬Disjoint (C e) (B v) ↔ s e = v ∨ t e = v) :
     Fintype.card E ≤ 3 * Fintype.card V := by
   let K : V ⊕ E → Set ℝ² := Sum.elim B C
-  obtain ⟨A,info,dis⟩ := plane_grid_realization K
+  obtain ⟨A,info,dis⟩ := d5 K
     (fun i => by cases i with | inl v => exact (Bprop v).2.1 | inr e => exact (Cprop e).1)
     (fun i => by cases i with | inl v => exact (Bprop v).2.2 | inr e => exact (Cprop e).2)
   have nonempty (v : V) : (A (.inl v)).Nonempty := by
     by_contra! hn
     have hD := (dis (.inl v) (.inl v)).mp (by simp [hn])
     exact (Bprop v).1.ne_empty (disjoint_self.mp hD)
-  obtain ⟨R,hR,hdis,hbridge⟩ := shrink_connectors squareGrid s t hne (A ∘ Sum.inl) (A ∘ Sum.inr)
+  obtain ⟨R,hR,hdis,hbridge⟩ := f0 a2 s t hne (A ∘ Sum.inl) (A ∘ Sum.inr)
     (fun v => (info (.inl v)).1) (fun e => (info (.inr e)).1) nonempty
     (fun v => (info (.inl v)).2) (fun e => (info (.inr e)).2)
     (fun v w h => (dis _ _).mpr (BB v w h)) (fun e f h => (dis _ _).mpr (CC e f h))
     (fun e v => (not_congr (dis (.inr e) (.inl v))).trans (touch e v))
-  exact grid_branch_bound s t hne simple R hR hdis hbridge
+  exact f1 s t hne simple R hR hdis hbridge
 
 end OMA.Grid652
 
@@ -899,12 +899,12 @@ private def DrawArc.tip {Q} (d : DrawArc Q) : Bool → Q
   | false => d.src
   | true => d.dst
 
-private def outerTimes : Bool → Set unitInterval
+private def i3 : Bool → Set unitInterval
   | false => Icc 0 loCut
   | true => Icc hiCut 1
 
 private def DrawArc.outer {Q} (d : DrawArc Q) (b : Bool) : Set ℝ² :=
-  d.path '' outerTimes b
+  d.path '' i3 b
 
 private def DrawArc.middle {Q} (d : DrawArc Q) : Set ℝ² :=
   d.path '' Icc loCut hiCut
@@ -963,7 +963,7 @@ private lemma DrawArc.middle_meets {Q} (d : DrawArc Q) (b : Bool) :
 
 /-- Each branch set consists of its vertex and the adjacent outer thirds. Each
 connector is a middle third. The compact pieces can then be rasterized jointly. -/
-theorem split_drawing (Q : Finset ℝ²) (S : Finset Q) (E : Finset ℕ)
+theorem h3 (Q : Finset ℝ²) (S : Finset Q) (E : Finset ℕ)
     (edge : ℕ → Finset Q) (curve : ℕ → Set ℝ²)
     (hd : ∀ i ∈ E, ∃ x y : Q, x ≠ y ∧ edge i = {x,y} ∧
       ∃ γ : Path (x : ℝ²) (y : ℝ²), Function.Injective γ ∧ curve i = range γ ∧
@@ -1086,13 +1086,13 @@ theorem plane_drawing_bound (Q : Finset ℝ²) (S : Finset Q) (E : Finset ℕ)
     apply inj e.2 f.2
     rw [hed e, hed f]
     simpa using congrArg (Finset.image (Subtype.val : S → Q)) h
-  obtain ⟨B,C,hB,hC,hBB,hCC,ht⟩ := split_drawing Q S E edge curve hd cross
+  obtain ⟨B,C,hB,hC,hBB,hCC,ht⟩ := h3 Q S E edge curve hd cross
   have touch (e : E) (v : S) : ¬ Disjoint (C e) (B v) ↔ s e = v ∨ t e = v := by
     rw [ht, hed e, Finset.mem_insert, Finset.mem_singleton]
     constructor
     · exact fun h => h.imp (fun h => Subtype.ext h.symm) (fun h => Subtype.ext h.symm)
     · exact fun h => h.imp (fun h => congrArg Subtype.val h.symm) (fun h => congrArg Subtype.val h.symm)
-  simpa using grid_patch_bound s t hne simple B C hB hC hBB hCC touch
+  simpa using f5 s t hne simple B C hB hC hBB hCC touch
 
 end OMA.Grid652
 
@@ -1111,7 +1111,7 @@ namespace OMA.Crossing
 
 open Finset
 
-private theorem samples_containing {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ) (A : Finset V) :
+private theorem e5 {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ) (A : Finset V) :
     (univ.filter (fun f : V → Fin (r+1) => A ⊆ (univ.filter (fun v => f v = 0)))).card =
       (r+1)^(Fintype.card V-A.card) := by
   classical
@@ -1135,7 +1135,7 @@ private theorem samples_containing {V : Type*} [Fintype V] [DecidableEq V] (r : 
   rw [prod_ite]
   simp [show (univ.filter fun v => v ∉ A) = Aᶜ by ext; simp, card_compl]
 
-private theorem sum_surviving {V α : Type*} [Fintype V] [DecidableEq V]
+private theorem c8 {V α : Type*} [Fintype V] [DecidableEq V]
     (r j : ℕ) (E : Finset α) (verts : α → Finset V) (hj : ∀ e ∈ E, (verts e).card = j) :
     ∑ f : V → Fin (r+1), (E.filter (fun e => verts e ⊆ (univ.filter (fun v => f v = 0)))).card =
       E.card * (r+1)^(Fintype.card V-j) := by
@@ -1146,15 +1146,15 @@ private theorem sum_surviving {V α : Type*} [Fintype V] [DecidableEq V]
         (s := (univ : Finset (V → Fin (r+1)))) (t := E)
         (fun (f : V → Fin (r+1)) (e : α) => verts e ⊆ univ.filter (fun v => f v = 0))
     _ = _ := by
-      simp only [samples_containing]
+      simp only [e5]
       rw [sum_congr rfl (fun e he => by rw [hj e he])]
       simp
 
 /-- Suppose every induced subdrawing satisfies the linear planarization inequality:
-the number of surviving edges is at most three times the vertices plus the surviving
+the number of a8 edges is at most three times the vertices plus the a8
 crossings. For edges supported on pairs and crossings supported on four distinct vertices,
 sampling a 1/r fraction of the vertices amplifies this to a cubic crossing bound. -/
-theorem sample_crossing_bound {V α β : Type*} [Fintype V] [DecidableEq V]
+theorem d7 {V α β : Type*} [Fintype V] [DecidableEq V]
     (E : Finset α) (C : Finset β) (edge : α → Finset V) (cross : β → Finset V)
     (he : ∀ e ∈ E, (edge e).card = 2) (hc : ∀ c ∈ C, (cross c).card = 4)
     (hV : 4 ≤ Fintype.card V)
@@ -1168,9 +1168,9 @@ theorem sample_crossing_bound {V α β : Type*} [Fintype V] [DecidableEq V]
   have h := sum_le_sum (s := (univ : Finset (V → Fin (r+1)))) (fun f _ => planar ((univ.filter (fun v => f v = 0))))
   have hvertex (f : V → Fin (r+1)) :
       (univ.filter (fun e : V => ({e} : Finset V) ⊆ (univ.filter (fun v => f v = 0)))).card = ((univ.filter (fun v => f v = 0))).card := by simp
-  have hvertices := sum_surviving (V := V) r 1 univ (fun e : V => {e}) (by simp)
+  have hvertices := c8 (V := V) r 1 univ (fun e : V => {e}) (by simp)
   simp_rw [hvertex,card_univ] at hvertices
-  rw [sum_add_distrib, ← mul_sum, hvertices, sum_surviving _ _ _ _ he, sum_surviving _ _ _ _ hc] at h
+  rw [sum_add_distrib, ← mul_sum, hvertices, c8 _ _ _ _ he, c8 _ _ _ _ hc] at h
   have hpow (j : ℕ) (hj : j ≤ 4) :
       (r+1)^(Fintype.card V-j) = (r+1)^(4-j) * (r+1)^(Fintype.card V-4) := by
     rw [← pow_add]; congr 1; omega
@@ -1192,7 +1192,7 @@ theorem cubic_crossing_bound {V α β : Type*} [Fintype V] [DecidableEq V]
   let r := E.card / (6*n)
   have hn : 0 < n := by dsimp [n]; omega
   have hr : 1 ≤ r := (Nat.le_div_iff_mul_le (by omega)).mpr (by dsimp [n] at *; omega)
-  have hsplit := sample_crossing_bound E C edge cross he hc hV planar r hr
+  have hsplit := d7 E C edge cross he hc hV planar r hr
   have hu : r * (6*n) ≤ E.card := Nat.div_mul_le_self _ _
   have hq : E.card ≤ 12*n*r := by
     have hlt : E.card < (r+1)*(6*n) := (Nat.div_lt_iff_lt_mul (by omega)).mp (Nat.lt_succ_self r)
@@ -1356,7 +1356,7 @@ def H1 : Prop :=
   (∀ i ∈ E, ∀ j ∈ E, i ≠ j → curve i ∩ curve j ⊆ Subtype.val '' ((edge i ∩ edge j : Finset Q) : Set Q)) →
   E.card ≤ 3 * S.card
 
-/-- Use arcs between consecutive data points on the concentric circles about each center.
+/-- Use arcs between c4 data points on the concentric circles about each center.
 Cut at all center lines so crossings involve four distinct endpoints. C records the
 ordered exceptional pairs; unlisted pairs meet only at common endpoints. -/
 def H2 : Prop :=
@@ -1372,7 +1372,7 @@ def H2 : Prop :=
   P.card * Q.card ≤ E.card + 4 * P.card^2 * (D+1) ∧ C.card ≤ 2 * (P.card*D)^2
 
 /-- Removing the first edge of each crossing suffices for every induced subdrawing. -/
-theorem induced_edges {Q : Finset ℝ²} (planar : H1) (E : Finset ℕ) (edge : ℕ → Finset Q)
+theorem h4 {Q : Finset ℝ²} (planar : H1) (E : Finset ℕ) (edge : ℕ → Finset Q)
     (curve : ℕ → Set ℝ²) (C : Finset (ℕ × ℕ))
     (drawn : ∀ i ∈ E, ∃ x y : Q, x ≠ y ∧ edge i = {x,y} ∧
       ∃ γ : Path (x : ℝ²) (y : ℝ²), Function.Injective γ ∧ curve i = Set.range γ ∧
@@ -1420,12 +1420,12 @@ theorem main : H1 → H2 → type_of% @Erdos652.erdos_652.variants.mathialagan :
     simp [he,hne]
   have h := OMA.Crossing.cubic_crossing_bound E C edge (fun ij => edge ij.1 ∪ edge ij.2)
     two four (by simpa only [Fintype.card_coe] using hV)
-    (by simpa only [Fintype.card_coe] using hdense) (induced_edges hplanar E edge curve C drawn hinj meet)
+    (by simpa only [Fintype.card_coe] using hdense) (h4 hplanar E edge curve C drawn hinj meet)
   simpa only [Fintype.card_coe] using h
 
 end OMA.R_Erdos652_erdos_652_variants_mathialagan_R1
 
-/- Angular coordinates and consecutive edges of a finite, cut circle. -/
+/- Angular coordinates and c4 edges of a finite, cut circle. -/
 
 namespace OMA.Math652ArcOrder
 
@@ -1439,36 +1439,36 @@ noncomputable def angle (p q : ℝ²) : ℝ := (plane.symm (q-p)).arg
 noncomputable def point (p : ℝ²) (r t : ℝ) : ℝ² :=
   p + plane ((r : ℂ) * Complex.exp (t*Complex.I))
 
-theorem continuous_point (p : ℝ²) (r : ℝ) : Continuous (point p r) := by
+theorem d3 (p : ℝ²) (r : ℝ) : Continuous (point p r) := by
   unfold point
   fun_prop
 
-theorem angle_mem (p q : ℝ²) : angle p q ∈ Set.Ioc (-Real.pi) Real.pi :=
+theorem i9 (p q : ℝ²) : angle p q ∈ Set.Ioc (-Real.pi) Real.pi :=
   Complex.arg_mem_Ioc _
 
-theorem angle_point (p : ℝ²) {r t : ℝ} (hr : 0 < r)
+theorem a6 (p : ℝ²) {r t : ℝ} (hr : 0 < r)
     (ht : t ∈ Set.Ioc (-Real.pi) Real.pi) : angle p (point p r t) = t := by
   simp [angle,point,Complex.exp_mul_I,Complex.arg_mul_cos_add_sin_mul_I hr ht]
 
-theorem point_angle (p q : ℝ²) : point p (dist p q) (angle p q) = q := by
+theorem i1 (p q : ℝ²) : point p (dist p q) (angle p q) = q := by
   have hn : dist p q = ‖plane.symm (q-p)‖ := by rw [LinearIsometryEquiv.norm_map, dist_comm, dist_eq_norm]
   rw [point,angle,hn,Complex.norm_mul_exp_arg_mul_I,LinearIsometryEquiv.apply_symm_apply]
   abel
 
-theorem dist_point (p : ℝ²) {r : ℝ} (hr : 0 ≤ r) (t : ℝ) : dist p (point p r t) = r := by
+theorem e6 (p : ℝ²) {r : ℝ} (hr : 0 ≤ r) (t : ℝ) : dist p (point p r t) = r := by
   rw [dist_comm, dist_eq_norm]
   simp [point, Complex.norm_exp, hr]
 
-noncomputable def arcPath (p : ℝ²) (r s t : ℝ) : Path (point p r s) (point p r t) :=
-  (Path.segment s t).map (continuous_point p r)
+noncomputable def g1 (p : ℝ²) (r s t : ℝ) : Path (point p r s) (point p r t) :=
+  (Path.segment s t).map (d3 p r)
 
-theorem range_arcPath (p : ℝ²) (r : ℝ) {s t : ℝ} (hst : s ≤ t) :
-    Set.range (arcPath p r s t) = point p r '' Set.Icc s t := by
+theorem e2 (p : ℝ²) (r : ℝ) {s t : ℝ} (hst : s ≤ t) :
+    Set.range (g1 p r s t) = point p r '' Set.Icc s t := by
   change Set.range (point p r ∘ (Path.segment s t)) = _
   rw [Set.range_comp,Path.range_segment,segment_eq_Icc hst]
 
-theorem injective_arcPath (p : ℝ²) {r s t : ℝ} (hr : 0 < r) (hst : s < t)
-    (hs : -Real.pi < s) (ht : t ≤ Real.pi) : Function.Injective (arcPath p r s t) := by
+theorem f2 (p : ℝ²) {r s t : ℝ} (hr : 0 < r) (hst : s < t)
+    (hs : -Real.pi < s) (ht : t ≤ Real.pi) : Function.Injective (g1 p r s t) := by
   have hseg (u : unitInterval) : Path.segment s t u ∈ Set.Icc s t := by
     rw [← segment_eq_Icc hst.le, ← Path.range_segment]
     exact Set.mem_range_self _
@@ -1477,23 +1477,23 @@ theorem injective_arcPath (p : ℝ²) {r s t : ℝ} (hr : 0 < r) (hst : s < t)
   change angle p (point p r (Path.segment s t u)) = angle p (point p r (Path.segment s t v)) at eq
   have hangle (u : unitInterval) : Path.segment s t u ∈ Set.Ioc (-Real.pi) Real.pi :=
     ⟨hs.trans_le (hseg u).1,(hseg u).2.trans ht⟩
-  rw [angle_point _ hr (hangle u),angle_point _ hr (hangle v)] at eq
+  rw [a6 _ hr (hangle u),a6 _ hr (hangle v)] at eq
   exact Path.segment_injective_of_ne hst.ne eq
 
-def interval {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (i : Fin m) : Set ℝ :=
+def a1 {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (i : Fin m) : Set ℝ :=
   Set.Icc (θ i.castSucc) (θ i.succ)
 
 noncomputable def hits {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (z : ℝ) : Finset (Fin m) :=
-  univ.filter fun i => z ∈ interval θ i
+  univ.filter fun i => z ∈ a1 θ i
 
-noncomputable def surviving {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (C : Finset ℝ) : Finset (Fin m) :=
+noncomputable def a8 {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (C : Finset ℝ) : Finset (Fin m) :=
   univ \ C.biUnion (hits θ)
 
-/-- At most two consecutive closed intervals contain a fixed cut; their common
+/-- At most two c4 closed intervals contain a fixed cut; their common
 vertex is the only way both can contain it. -/
-theorem card_hits {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (z : ℝ) : (hits θ z).card ≤ 2 := by
+theorem j0 {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (z : ℝ) : (hits θ z).card ≤ 2 := by
   let side (i : Fin m) := decide (θ i.castSucc = z)
-  have diff {i j : Fin m} (h : i < j) (hi : z ∈ interval θ i) (hj : z ∈ interval θ j) :
+  have diff {i j : Fin m} (h : i < j) (hi : z ∈ a1 θ i) (hj : z ∈ a1 θ j) :
       side i ≠ side j := by
     have ord : θ i.succ ≤ θ j.castSucc := θ.monotone (by simpa using h)
     have heq : θ j.castSucc = z := le_antisymm hj.1 (hi.2.trans ord)
@@ -1510,22 +1510,22 @@ theorem card_hits {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (z : ℝ) : (hits θ z).ca
     · exact (diff h hj' hi' eq.symm).elim
   simpa using hc
 
-theorem card_surviving {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (C : Finset ℝ) :
-    m+1 ≤ (surviving θ C).card + 2*C.card+1 := by
+theorem g5 {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (C : Finset ℝ) :
+    m+1 ≤ (a8 θ C).card + 2*C.card+1 := by
   have hu : (C.biUnion (hits θ)).card ≤ C.card*2 :=
-    card_biUnion_le.trans ((sum_le_sum fun t _ => card_hits θ t).trans_eq (by simp))
-  have h : (univ : Finset (Fin m)).card ≤ (surviving θ C).card + (C.biUnion (hits θ)).card :=
+    card_biUnion_le.trans ((sum_le_sum fun t _ => j0 θ t).trans_eq (by simp))
+  have h : (univ : Finset (Fin m)).card ≤ (a8 θ C).card + (C.biUnion (hits θ)).card :=
     card_le_card_sdiff_add_card
   simp only [card_univ,Fintype.card_fin] at h
   omega
 
-theorem avoids_cuts {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (C : Finset ℝ) {i : Fin m}
-    (hi : i ∈ surviving θ C) {z : ℝ} (hz : z ∈ C) : z ∉ interval θ i := by
+theorem i2 {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (C : Finset ℝ) {i : Fin m}
+    (hi : i ∈ a8 θ C) {z : ℝ} (hz : z ∈ C) : z ∉ a1 θ i := by
   intro h
   exact (mem_sdiff.mp hi).2 (mem_biUnion.mpr ⟨z,hz,mem_filter.mpr ⟨mem_univ _,h⟩⟩)
 
-theorem consecutive {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (i : Fin m) (j : Fin (m+1))
-    (h : θ j ∈ interval θ i) : j = i.castSucc ∨ j = i.succ := by
+theorem c4 {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (i : Fin m) (j : Fin (m+1))
+    (h : θ j ∈ a1 θ i) : j = i.castSucc ∨ j = i.succ := by
   have h1 := θ.le_iff_le.mp h.1
   have h2 := θ.le_iff_le.mp h.2
   change i.val ≤ j.val at h1
@@ -1535,15 +1535,15 @@ theorem consecutive {m : ℕ} (θ : Fin (m+1) ↪o ℝ) (i : Fin m) (j : Fin (m+
   · exact Or.inr (Fin.ext (by change j.val = i.val+1; omega))
 
 /-- The points at radius `r` in the direction of a second center and its opposite. -/
-noncomputable def cutPoints (p b : ℝ²) (r : ℝ) : Finset ℝ² :=
+noncomputable def d4 (p b : ℝ²) (r : ℝ) : Finset ℝ² :=
   {p + (r / dist p b) • (b-p), p + (-(r / dist p b)) • (b-p)}
 
-noncomputable def lineSide (p b z : ℝ²) : ℝ :=
+noncomputable def a0 (p b z : ℝ²) : ℝ :=
   (b 0 - p 0)*(z 1 - p 1) - (b 1 - p 1)*(z 0 - p 0)
 
-private theorem point_on_line {p b z : ℝ²} (hb : p ≠ b) (hz : lineSide p b z = 0) :
+private theorem h5 {p b z : ℝ²} (hb : p ≠ b) (hz : a0 p b z = 0) :
     ∃ t : ℝ, z = p + t • (b-p) := by
-  unfold lineSide at hz
+  unfold a0 at hz
   by_cases h : b 0 - p 0 = 0
   · have h' : b 1 - p 1 ≠ 0 := by
       intro hy
@@ -1562,9 +1562,9 @@ private theorem point_on_line {p b z : ℝ²} (hb : p ≠ b) (hz : lineSide p b 
     · ring
     · linarith
 
-theorem mem_cutPoints {p b z : ℝ²} {r : ℝ} (hb : p ≠ b) (hr : dist p z = r)
-    (hz : lineSide p b z = 0) : z ∈ cutPoints p b r := by
-  obtain ⟨t,rfl⟩ := point_on_line hb hz
+theorem h6 {p b z : ℝ²} {r : ℝ} (hb : p ≠ b) (hr : dist p z = r)
+    (hz : a0 p b z = 0) : z ∈ d4 p b r := by
+  obtain ⟨t,rfl⟩ := h5 hb hz
   have hp : 0 < dist p b := dist_pos.mpr hb
   have hnorm : |t| * dist p b = r := by
     rw [dist_comm p _,dist_eq_norm] at hr
@@ -1572,49 +1572,49 @@ theorem mem_cutPoints {p b z : ℝ²} {r : ℝ} (hb : p ≠ b) (hr : dist p z = 
   have h := (eq_div_iff hp.ne').mpr hnorm
   rcases le_or_gt 0 t with ht|ht
   · rw [abs_of_nonneg ht] at h
-    simp [cutPoints,h]
+    simp [d4,h]
   · rw [abs_of_neg ht] at h
     have he : t = -(r / dist p b) := by linarith
-    simp [cutPoints,he]
+    simp [d4,he]
 
 noncomputable def cuts (P : Finset ℝ²) (p : ℝ²) (r : ℝ) : Finset ℝ :=
-  (P.erase p).biUnion fun b => (cutPoints p b r).image (angle p)
+  (P.erase p).biUnion fun b => (d4 p b r).image (angle p)
 
-theorem card_cuts (P : Finset ℝ²) {p : ℝ²} (hp : p ∈ P) (r : ℝ) :
+theorem j1 (P : Finset ℝ²) {p : ℝ²} (hp : p ∈ P) (r : ℝ) :
     (cuts P p r).card ≤ (P.card-1)*2 := by
   calc
-    _ ≤ ∑ b ∈ P.erase p, ((cutPoints p b r).image (angle p)).card := card_biUnion_le
+    _ ≤ ∑ b ∈ P.erase p, ((d4 p b r).image (angle p)).card := card_biUnion_le
     _ ≤ ∑ _b ∈ P.erase p, 2 := sum_le_sum fun b _ => card_image_le.trans card_le_two
     _ = _ := by simp [card_erase_of_mem hp]
 
-/-- On every surviving interval, no point of the circle lies on any of the cut lines. -/
-theorem not_on_cut_line (P : Finset ℝ²) {p b : ℝ²} (hb : b ∈ P) (hne : p ≠ b)
+/-- On every a8 a1, no point of the circle lies on any of the cut lines. -/
+theorem f9 (P : Finset ℝ²) {p b : ℝ²} (hb : b ∈ P) (hne : p ≠ b)
     {r : ℝ} (hr : 0 < r) {m : ℕ} (θ : Fin (m+1) ↪o ℝ)
     (hθ : ∀ j, θ j ∈ Set.Ioc (-Real.pi) Real.pi)
-    {i : Fin m} (hi : i ∈ surviving θ (cuts P p r))
-    {t : ℝ} (ht : t ∈ interval θ i) : lineSide p b (point p r t) ≠ 0 := by
+    {i : Fin m} (hi : i ∈ a8 θ (cuts P p r))
+    {t : ℝ} (ht : t ∈ a1 θ i) : a0 p b (point p r t) ≠ 0 := by
   intro hz
-  have hcut := mem_cutPoints hne (dist_point p hr.le t) hz
-  have harg := angle_point p hr (show t ∈ Set.Ioc (-Real.pi) Real.pi from
+  have hcut := h6 hne (e6 p hr.le t) hz
+  have harg := a6 p hr (show t ∈ Set.Ioc (-Real.pi) Real.pi from
     ⟨(hθ _).1.trans_le ht.1,ht.2.trans (hθ _).2⟩)
-  exact avoids_cuts θ _ hi (mem_biUnion.mpr
+  exact i2 θ _ hi (mem_biUnion.mpr
     ⟨b,mem_erase.mpr ⟨hne.symm,hb⟩,mem_image.mpr ⟨_,hcut,harg⟩⟩) ht
 
-/-- Any two points on a retained interval lie in the same open halfplane of every
+/-- Any two points on a retained a1 lie in the same open halfplane of every
 cut line. The determinant defining the halfplane is continuous and never vanishes. -/
-theorem same_side (P : Finset ℝ²) {p b : ℝ²} (hb : b ∈ P) (hne : p ≠ b)
+theorem j2 (P : Finset ℝ²) {p b : ℝ²} (hb : b ∈ P) (hne : p ≠ b)
     {r : ℝ} (hr : 0 < r) {m : ℕ} (θ : Fin (m+1) ↪o ℝ)
     (hθ : ∀ j, θ j ∈ Set.Ioc (-Real.pi) Real.pi)
-    {i : Fin m} (hi : i ∈ surviving θ (cuts P p r)) {t u : ℝ}
-    (ht : t ∈ interval θ i) (hu : u ∈ interval θ i) :
-    0 < lineSide p b (point p r t) * lineSide p b (point p r u) := by
-  let f (s : ℝ) := lineSide p b (point p r s)
+    {i : Fin m} (hi : i ∈ a8 θ (cuts P p r)) {t u : ℝ}
+    (ht : t ∈ a1 θ i) (hu : u ∈ a1 θ i) :
+    0 < a0 p b (point p r t) * a0 p b (point p r u) := by
+  let f (s : ℝ) := a0 p b (point p r s)
   have hcont : Continuous f := by
-    unfold f lineSide
-    have hc := continuous_point p r
+    unfold f a0
+    have hc := d3 p r
     fun_prop
-  have hn (s : ℝ) (hs : s ∈ interval θ i) : f s ≠ 0 := not_on_cut_line P hb hne hr θ hθ hi hs
-  have same {a b : ℝ} (ha : a ∈ interval θ i) (hb : b ∈ interval θ i) (h : f a < 0) : f b < 0 := by
+  have hn (s : ℝ) (hs : s ∈ a1 θ i) : f s ≠ 0 := f9 P hb hne hr θ hθ hi hs
+  have same {a b : ℝ} (ha : a ∈ a1 θ i) (hb : b ∈ a1 θ i) (h : f a < 0) : f b < 0 := by
     by_contra! h'
     obtain ⟨s,hs,he⟩ := isPreconnected_Icc.intermediate_value ha hb hcont.continuousOn
       (show (0 : ℝ) ∈ Set.Icc (f a) (f b) from ⟨h.le,h'⟩)
@@ -1635,12 +1635,12 @@ structure LayerOrder (Q : Finset ℝ²) (p : ℝ²) (r : ℝ) (n : ℕ) where
   range_angle : ∀ j, θ j ∈ Set.Ioc (-Real.pi) Real.pi
   members : ∀ q, q ∈ layer Q p r ↔ ∃ j, point p r (θ j) = q
 
-noncomputable def orderLayer (Q : Finset ℝ²) (p : ℝ²) (r : ℝ) {n : ℕ}
+noncomputable def i4 (Q : Finset ℝ²) (p : ℝ²) (r : ℝ) {n : ℕ}
     (hN : (layer Q p r).card = n) : LayerOrder Q p r n := by
   let A := layer Q p r
   let T := A.image (angle p)
   have hr {q : ℝ²} (hq : q ∈ A) : dist p q = r := (mem_filter.mp hq).2
-  have hpt {q : ℝ²} (hq : q ∈ A) : point p r (angle p q) = q := hr hq ▸ point_angle p q
+  have hpt {q : ℝ²} (hq : q ∈ A) : point p r (angle p q) = q := hr hq ▸ i1 p q
   have hinj : Set.InjOn (angle p) (A : Set ℝ²) := by
     intro x hx y hy eq
     rw [← hpt hx,eq,hpt hy]
@@ -1651,7 +1651,7 @@ noncomputable def orderLayer (Q : Finset ℝ²) (p : ℝ²) (r : ℝ) {n : ℕ}
   · intro j
     obtain ⟨q,_,he⟩ := mem_image.mp (hθ j)
     rw [← he]
-    exact angle_mem _ _
+    exact i9 _ _
   · intro q
     constructor
     · intro hq
@@ -1666,20 +1666,20 @@ noncomputable def orderLayer (Q : Finset ℝ²) (p : ℝ²) (r : ℝ) {n : ℕ}
 
 theorem LayerOrder.avoids {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} (hr : 0 < r) {m : ℕ}
     (L : LayerOrder Q p r (m+1)) (i : Fin m) {q : ℝ²} (hq : q ∈ Q)
-    (h : q ∈ Set.range (arcPath p r (L.θ i.castSucc) (L.θ i.succ))) :
+    (h : q ∈ Set.range (g1 p r (L.θ i.castSucc) (L.θ i.succ))) :
     q = point p r (L.θ i.castSucc) ∨ q = point p r (L.θ i.succ) := by
-  rw [range_arcPath p r (L.θ.strictMono Fin.castSucc_lt_succ).le] at h
+  rw [e2 p r (L.θ.strictMono Fin.castSucc_lt_succ).le] at h
   obtain ⟨t,ht,rfl⟩ := h
-  have hq' : point p r t ∈ layer Q p r := mem_filter.mpr ⟨hq,dist_point p hr.le t⟩
+  have hq' : point p r t ∈ layer Q p r := mem_filter.mpr ⟨hq,e6 p hr.le t⟩
   obtain ⟨j,hj⟩ := (L.members _).mp hq'
   have h' := congrArg (angle p) hj
   have ht' : t ∈ Set.Ioc (-Real.pi) Real.pi := ⟨(L.range_angle _).1.trans_le ht.1,ht.2.trans (L.range_angle _).2⟩
-  rw [angle_point _ hr (L.range_angle j),angle_point _ hr ht'] at h'
-  rcases consecutive L.θ i j (h' ▸ ht) with he|he
+  rw [a6 _ hr (L.range_angle j),a6 _ hr ht'] at h'
+  rcases c4 L.θ i j (h' ▸ ht) with he|he
   · exact Or.inl (he ▸ hj.symm)
   · exact Or.inr (he ▸ hj.symm)
 
-/-- All local data contributed by a single circle, indexed by its surviving edges. -/
+/-- All local data contributed by a single circle, indexed by its a8 edges. -/
 structure CircleChain (P Q : Finset ℝ²) (p : ℝ²) (r : ℝ) where
   n : ℕ
   edge : Fin n → Finset Q
@@ -1691,7 +1691,7 @@ structure CircleChain (P Q : Finset ℝ²) (p : ℝ²) (r : ℝ) where
   onCircle : ∀ i z, z ∈ curve i → dist p z = r
   uniqueOutside : ∀ i j z, z ∉ Q → z ∈ curve i → z ∈ curve j → i = j
   halfplanes : ∀ i b, b ∈ P → p ≠ b → ∀ x y, x ∈ curve i → y ∈ curve i →
-    0 < lineSide p b x * lineSide p b y
+    0 < a0 p b x * a0 p b y
   count : (layer Q p r).card ≤ n + 4*(P.card-1)+1
 
 private noncomputable def emptyChain (P Q : Finset ℝ²) (p : ℝ²) (r : ℝ)
@@ -1710,22 +1710,22 @@ private noncomputable def vertex {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} {n : �
     (L : LayerOrder Q p r n) (j : Fin n) : Q :=
   ⟨point p r (L.θ j),(mem_filter.mp ((L.members _).mpr ⟨j,rfl⟩)).1⟩
 
-private theorem vertex_injective {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} (hr : 0 < r) {n : ℕ}
+private theorem b1 {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} (hr : 0 < r) {n : ℕ}
     (L : LayerOrder Q p r n) : Function.Injective (vertex L) := by
   intro i j eq
   have h := congrArg (fun q : Q => angle p q) eq
   change angle p (point p r (L.θ i)) = angle p (point p r (L.θ j)) at h
-  rwa [angle_point p hr (L.range_angle _),angle_point p hr (L.range_angle _),L.θ.injective.eq_iff] at h
+  rwa [a6 p hr (L.range_angle _),a6 p hr (L.range_angle _),L.θ.injective.eq_iff] at h
 
-private theorem interval_inside {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} {m : ℕ}
-    (L : LayerOrder Q p r (m+1)) {i : Fin m} {s : ℝ} (hs : s ∈ interval L.θ i) :
+private theorem d6 {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} {m : ℕ}
+    (L : LayerOrder Q p r (m+1)) {i : Fin m} {s : ℝ} (hs : s ∈ a1 L.θ i) :
     s ∈ Set.Ioc (-Real.pi) Real.pi := ⟨(L.range_angle _).1.trans_le hs.1,hs.2.trans (L.range_angle _).2⟩
 
-private theorem unique_interval {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} {m : ℕ}
+private theorem g0 {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} {m : ℕ}
     (L : LayerOrder Q p r (m+1)) {i j : Fin m} {s : ℝ} (hs : point p r s ∉ Q)
-    (hi : s ∈ interval L.θ i) (hj : s ∈ interval L.θ j) : i = j := by
-  have forbidden {i j : Fin m} (hlt : i < j) (hi : s ∈ interval L.θ i)
-      (hj : s ∈ interval L.θ j) : False := by
+    (hi : s ∈ a1 L.θ i) (hj : s ∈ a1 L.θ j) : i = j := by
+  have forbidden {i j : Fin m} (hlt : i < j) (hi : s ∈ a1 L.θ i)
+      (hj : s ∈ a1 L.θ j) : False := by
     have ord : L.θ i.succ ≤ L.θ j.castSucc := L.θ.monotone (by simpa using hlt)
     exact hs (le_antisymm hj.1 (hi.2.trans ord) ▸ (vertex L j.castSucc).property)
   rcases lt_trichotomy i j with h|h|h
@@ -1734,28 +1734,28 @@ private theorem unique_interval {Q : Finset ℝ²} {p : ℝ²} {r : ℝ} {m : �
   · exact (forbidden h hj hi).elim
 
 /-- Construct the data on every radius, including empty and radius-zero layers. -/
-noncomputable def circleChain (P Q : Finset ℝ²) (p : ℝ²) (hp : p ∈ P) (r : ℝ) :
+noncomputable def b7 (P Q : Finset ℝ²) (p : ℝ²) (hp : p ∈ P) (r : ℝ) :
     CircleChain P Q p r := by
   by_cases hr : 0 < r
   · cases hm : (layer Q p r).card with
     | zero => exact emptyChain P Q p r (by omega)
     | succ m =>
-      let L := orderLayer Q p r hm
-      let E := surviving L.θ (cuts P p r)
+      let L := i4 Q p r hm
+      let E := a8 L.θ (cuts P p r)
       let idx (i : Fin E.card) : Fin m := E.equivFin.symm i
       have hi (i : Fin E.card) : idx i ∈ E := (E.equivFin.symm i).property
       have hidx : Function.Injective idx := Subtype.val_injective.comp E.equivFin.symm.injective
       let x (i : Fin E.card) := vertex L (idx i).castSucc
       let y (i : Fin E.card) := vertex L (idx i).succ
-      let γ (i : Fin E.card) := arcPath p r (L.θ (idx i).castSucc) (L.θ (idx i).succ)
-      have hγ (i : Fin E.card) : Set.range (γ i) = point p r '' interval L.θ (idx i) :=
-        range_arcPath p r (L.θ.strictMono Fin.castSucc_lt_succ).le
+      let γ (i : Fin E.card) := g1 p r (L.θ (idx i).castSucc) (L.θ (idx i).succ)
+      have hγ (i : Fin E.card) : Set.range (γ i) = point p r '' a1 L.θ (idx i) :=
+        e2 p r (L.θ.strictMono Fin.castSucc_lt_succ).le
       refine {
         n := E.card, edge := fun i => {x i,y i}, curve := fun i => Set.range (γ i)
         drawn := ?_, simple := ?_, onCircle := ?_, uniqueOutside := ?_, halfplanes := ?_, count := ?_ }
       · intro i
-        refine ⟨x i,y i,(vertex_injective hr L).ne Fin.castSucc_lt_succ.ne,rfl,γ i,?_,rfl,?_⟩
-        · exact injective_arcPath p hr (L.θ.strictMono Fin.castSucc_lt_succ) (L.range_angle _).1 (L.range_angle _).2
+        refine ⟨x i,y i,(b1 hr L).ne Fin.castSucc_lt_succ.ne,rfl,γ i,?_,rfl,?_⟩
+        · exact f2 p hr (L.θ.strictMono Fin.castSucc_lt_succ) (L.range_angle _).1 (L.range_angle _).2
         · intro v hv
           rcases L.avoids hr (idx i) v.property hv with h | h
           · rw [show v = x i from Subtype.ext h]
@@ -1767,28 +1767,28 @@ noncomputable def circleChain (P Q : Finset ℝ²) (p : ℝ²) (hp : p ∈ P) (r
         change (({x i,y i} : Finset Q) : Set Q) = (({x j,y j} : Finset Q) : Set Q) at he
         simp only [coe_pair,Set.pair_eq_pair_iff] at he
         rcases he with ⟨h,_⟩|⟨h,h'⟩
-        · exact hidx (Fin.ext (congrArg (fun v : Fin (m+1) => v.val) (vertex_injective hr L h)))
-        · have h₁ := congrArg Fin.val (vertex_injective hr L h)
-          have h₂ := congrArg Fin.val (vertex_injective hr L h')
+        · exact hidx (Fin.ext (congrArg (fun v : Fin (m+1) => v.val) (b1 hr L h)))
+        · have h₁ := congrArg Fin.val (b1 hr L h)
+          have h₂ := congrArg Fin.val (b1 hr L h')
           change (idx i).val = (idx j).val+1 at h₁
           change (idx i).val+1 = (idx j).val at h₂
           omega
       · intro i z hz
         obtain ⟨t,_,rfl⟩ := hγ i ▸ hz
-        exact dist_point p hr.le t
+        exact e6 p hr.le t
       · intro i j z hz hi hj
         obtain ⟨t,ht,rfl⟩ := hγ i ▸ hi
         obtain ⟨u,hu,htu⟩ := hγ j ▸ hj
         have he := congrArg (angle p) htu
-        rw [angle_point p hr (interval_inside L hu),angle_point p hr (interval_inside L ht)] at he
-        exact hidx (unique_interval L hz ht (he ▸ hu))
+        rw [a6 p hr (d6 L hu),a6 p hr (d6 L ht)] at he
+        exact hidx (g0 L hz ht (he ▸ hu))
       · intro i b hb hne z w hz hw
         obtain ⟨t,ht,rfl⟩ := hγ i ▸ hz
         obtain ⟨u,hu,rfl⟩ := hγ i ▸ hw
-        exact same_side P hb hne hr L.θ L.range_angle (hi i) ht hu
-      · have h := card_surviving L.θ (cuts P p r)
-        have h' := card_cuts P hp r
-        change (layer Q p r).card ≤ (surviving L.θ (cuts P p r)).card + 4*(P.card-1)+1
+        exact j2 P hb hne hr L.θ L.range_angle (hi i) ht hu
+      · have h := g5 L.θ (cuts P p r)
+        have h' := j1 P hp r
+        change (layer Q p r).card ≤ (a8 L.θ (cuts P p r)).card + 4*(P.card-1)+1
         omega
   · apply emptyChain P Q p r
     apply card_le_one.mpr
@@ -1799,7 +1799,7 @@ noncomputable def circleChain (P Q : Finset ℝ²) (p : ℝ²) (hp : p ∈ P) (r
 
 theorem eq_of_dist_eq_in_same_halfplane {a b x y : ℝ²} (hab : a ≠ b)
     (ha : dist x a = dist y a) (hb : dist x b = dist y b)
-    (hs : 0 < lineSide a b x * lineSide a b y) : x = y := by
+    (hs : 0 < a0 a b x * a0 a b y) : x = y := by
   have hdist (u v : ℝ²) : dist u v ^ 2 = (u 0-v 0)^2 + (u 1-v 1)^2 := by
     simp [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs]
   have hE := congrArg (fun z : ℝ => z^2) ha
@@ -1810,15 +1810,15 @@ theorem eq_of_dist_eq_in_same_halfplane {a b x y : ℝ²} (hab : a ≠ b)
   let dot (z : ℝ²) := u*(z 0-a 0) + v*(z 1-a 1)
   have hd : dot x = dot y := by
     dsimp [dot,u,v]; linear_combination (hE - hF)/2
-  have hid (z : ℝ²) : dot z ^ 2 + lineSide a b z ^ 2 =
-      (u^2+v^2)*((z 0-a 0)^2+(z 1-a 1)^2) := by dsimp [lineSide,dot,u,v]; ring
+  have hid (z : ℝ²) : dot z ^ 2 + a0 a b z ^ 2 =
+      (u^2+v^2)*((z 0-a 0)^2+(z 1-a 1)^2) := by dsimp [a0,dot,u,v]; ring
   have hh := hid x
   rw [hd,hE,← hid y] at hh
-  have hside : lineSide a b x = lineSide a b y := by
+  have hside : a0 a b x = a0 a b y := by
     rcases sq_eq_sq_iff_eq_or_eq_neg.mp (add_left_cancel hh) with he | he
     · exact he
     · rw [he] at hs
-      nlinarith only [hs,sq_nonneg (lineSide a b y)]
+      nlinarith only [hs,sq_nonneg (a0 a b y)]
   have huv : u^2+v^2 ≠ 0 := by
     intro hz
     obtain ⟨hu2,hv2⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg u) (sq_nonneg v)).mp hz
@@ -1896,13 +1896,13 @@ theorem crossing_pair_eq (L : CircleChain P Q p r) (M : CircleChain P Q b s)
     (hb : b ∈ P) (hne : p ≠ b) {i i' : Fin L.n} {j j' : Fin M.n} {x y : ℝ²}
     (hx : x ∉ Q) (hy : y ∉ Q) (hxi : x ∈ L.curve i) (hxj : x ∈ M.curve j)
     (hyi : y ∈ L.curve i') (hyj : y ∈ M.curve j')
-    (hsgn : decide (0 < lineSide p b x) = decide (0 < lineSide p b y)) : i = i' ∧ j = j' := by
+    (hsgn : decide (0 < a0 p b x) = decide (0 < a0 p b y)) : i = i' ∧ j = j' := by
   have hx' := L.halfplanes i b hb hne x x hxi hxi
   have hy' := L.halfplanes i' b hb hne y y hyi hyi
-  have hs : 0 < lineSide p b x * lineSide p b y := by
-    by_cases h : 0 < lineSide p b x
+  have hs : 0 < a0 p b x * a0 p b y := by
+    by_cases h : 0 < a0 p b x
     · exact mul_pos h (by simpa [h] using hsgn)
-    · have h' : ¬ 0 < lineSide p b y := by simpa [h] using hsgn
+    · have h' : ¬ 0 < a0 p b y := by simpa [h] using hsgn
       apply mul_pos_of_neg_of_neg
       · exact lt_of_le_of_ne (le_of_not_gt h) (fun e => by simp [e] at hx')
       · exact lt_of_le_of_ne (le_of_not_gt h') (fun e => by simp [e] at hy')
@@ -1921,20 +1921,20 @@ namespace OMA.Math652ArcOrder
 open Finset
 open scoped EuclideanGeometry Classical
 
-private abbrev RingTag (P Q : Finset ℝ²) := (p : P) × (Q.image (dist (p : ℝ²)))
+private abbrev b2 (P Q : Finset ℝ²) := (p : P) × (Q.image (dist (p : ℝ²)))
 
-private noncomputable abbrev chain {P Q : Finset ℝ²} (a : RingTag P Q) :=
-  circleChain P Q a.1 a.1.property a.2
+private noncomputable abbrev chain {P Q : Finset ℝ²} (a : b2 P Q) :=
+  b7 P Q a.1 a.1.property a.2
 
-private abbrev EdgeTag (P Q : Finset ℝ²) := (a : RingTag P Q) × Fin (chain a).n
+private abbrev a9 (P Q : Finset ℝ²) := (a : b2 P Q) × Fin (chain a).n
 
-private noncomputable abbrev drawEdge {P Q : Finset ℝ²} (e : EdgeTag P Q) := (chain e.1).edge e.2
-private noncomputable abbrev drawCurve {P Q : Finset ℝ²} (e : EdgeTag P Q) := (chain e.1).curve e.2
+private noncomputable abbrev drawEdge {P Q : Finset ℝ²} (e : a9 P Q) := (chain e.1).edge e.2
+private noncomputable abbrev drawCurve {P Q : Finset ℝ²} (e : a9 P Q) := (chain e.1).curve e.2
 
-private theorem tagged_simple {P Q : Finset ℝ²} : Function.Injective (@drawEdge P Q) := by
+private theorem h7 {P Q : Finset ℝ²} : Function.Injective (@drawEdge P Q) := by
   rintro ⟨⟨⟨p,hp⟩,⟨r,hr⟩⟩,i⟩ ⟨⟨⟨b,hb⟩,⟨s,hs⟩⟩,j⟩ eq
-  let L := circleChain P Q p hp r
-  let M := circleChain P Q b hb s
+  let L := b7 P Q p hp r
+  let M := b7 P Q b hb s
   change L.edge i = M.edge j at eq
   have same : p = b := by by_contra h; exact L.edge_ne M hb h i j eq
   subst b
@@ -1947,32 +1947,32 @@ private theorem tagged_simple {P Q : Finset ℝ²} : Function.Injective (@drawEd
   subst j
   rfl
 
-private noncomputable def badPairs (P Q : Finset ℝ²) : Finset (EdgeTag P Q × EdgeTag P Q) :=
+private noncomputable def badPairs (P Q : Finset ℝ²) : Finset (a9 P Q × a9 P Q) :=
   univ.filter fun e => e.1 ≠ e.2 ∧ ∃ z : ℝ², z ∉ Q ∧ z ∈ drawCurve e.1 ∧ z ∈ drawCurve e.2
 
-private theorem centers_ne {P Q : Finset ℝ²} {a b : EdgeTag P Q} (h : (a,b) ∈ badPairs P Q) :
+private theorem g6 {P Q : Finset ℝ²} {a b : a9 P Q} (h : (a,b) ∈ badPairs P Q) :
     (a.1.1 : ℝ²) ≠ b.1.1 := by
   rcases a with ⟨⟨⟨p,hp⟩,⟨r,hr⟩⟩,i⟩
   rcases b with ⟨⟨⟨p',hp'⟩,⟨s,hs⟩⟩,j⟩
   obtain ⟨hne,z,hz,hi,hj⟩ := (mem_filter.mp h).2
   change p ≠ p'
   rintro rfl
-  let L := circleChain P Q p hp r
-  let M := circleChain P Q p hp' s
+  let L := b7 P Q p hp r
+  let M := b7 P Q p hp' s
   have hrs := (L.onCircle i z hi).symm.trans (M.onCircle j z hj)
   subst s
   obtain rfl := L.uniqueOutside i j z hz hi hj
   exact hne rfl
 
-private theorem card_badPairs {P Q : Finset ℝ²} :
-    (badPairs P Q).card ≤ (Fintype.card (RingTag P Q))^2*2 := by
+private theorem h8 {P Q : Finset ℝ²} :
+    (badPairs P Q).card ≤ (Fintype.card (b2 P Q))^2*2 := by
   let B := badPairs P Q
   have hv (u : B) : ∃ z : ℝ², z ∉ Q ∧ z ∈ drawCurve u.val.1 ∧ z ∈ drawCurve u.val.2 :=
     (mem_filter.mp u.property).2.2
   let w (u : B) : ℝ² := (hv u).choose
   have hw (u : B) : w u ∉ Q ∧ w u ∈ drawCurve u.val.1 ∧ w u ∈ drawCurve u.val.2 := (hv u).choose_spec
-  let sgn (u : B) := decide (0 < lineSide u.val.1.1.1 u.val.2.1.1 (w u))
-  let code (u : B) : (RingTag P Q × RingTag P Q) × Bool := ((u.val.1.1,u.val.2.1),sgn u)
+  let sgn (u : B) := decide (0 < a0 u.val.1.1.1 u.val.2.1.1 (w u))
+  let code (u : B) : (b2 P Q × b2 P Q) × Bool := ((u.val.1.1,u.val.2.1),sgn u)
   have inj : Function.Injective code := by
     rintro u v he
     have hc₁ : u.val.1.1 = v.val.1.1 := congrArg (fun t => t.1.1) he
@@ -1980,7 +1980,7 @@ private theorem card_badPairs {P Q : Finset ℝ²} :
     have hsg : sgn u = sgn v := congrArg Prod.snd he
     obtain ⟨hu,hui,huj⟩ := hw u
     obtain ⟨hv',hvi,hvj⟩ := hw v
-    have hne := centers_ne u.property
+    have hne := g6 u.property
     rcases u with ⟨⟨⟨a,i⟩,⟨b,j⟩⟩,hu'⟩
     rcases v with ⟨⟨⟨a',i'⟩,⟨b',j'⟩⟩,hv''⟩
     change a = a' at hc₁
@@ -1990,46 +1990,46 @@ private theorem card_badPairs {P Q : Finset ℝ²} :
     rfl
   simpa [B,pow_two] using Fintype.card_le_of_injective code inj
 
-private theorem tag_counts (P Q : Finset ℝ²) (D : ℕ) (hk : 2 ≤ P.card)
+private theorem i5 (P Q : Finset ℝ²) (D : ℕ) (hk : 2 ≤ P.card)
     (hD : ∀ p ∈ P, (Q.image (dist p)).card ≤ D) :
-    Fintype.card (RingTag P Q) ≤ P.card*D ∧
-    P.card*Q.card ≤ Fintype.card (EdgeTag P Q) + 4*P.card^2*(D+1) := by
-  have hrings : Fintype.card (RingTag P Q) ≤ P.card*D := by
+    Fintype.card (b2 P Q) ≤ P.card*D ∧
+    P.card*Q.card ≤ Fintype.card (a9 P Q) + 4*P.card^2*(D+1) := by
+  have hrings : Fintype.card (b2 P Q) ≤ P.card*D := by
     rw [Fintype.card_sigma]
     calc _ ≤ ∑ _p : P, D := sum_le_sum fun p _ => by simpa using hD (p : ℝ²) p.property
          _ = _ := by simp
-  have htotal : (∑ c : RingTag P Q, (layer Q c.1 c.2).card) = P.card*Q.card := by
+  have htotal : (∑ c : b2 P Q, (layer Q c.1 c.2).card) = P.card*Q.card := by
     rw [Fintype.sum_sigma]
     have hf (p : P) : (∑ r : Q.image (dist (p : ℝ²)), (layer Q p r).card) = Q.card := by
       exact (sum_coe_sort (Q.image (dist (p : ℝ²))) (fun r : ℝ => (layer Q p r).card)).trans
         (card_eq_sum_card_image (dist (p : ℝ²)) Q).symm
     calc _ = ∑ _p : P, Q.card := sum_congr rfl fun p _ => hf p
          _ = _ := by simp
-  have htag : (∑ c : RingTag P Q, (chain c).n) = Fintype.card (EdgeTag P Q) := by
+  have htag : (∑ c : b2 P Q, (chain c).n) = Fintype.card (a9 P Q) := by
     rw [Fintype.card_sigma]; simp
-  have hsum := sum_le_sum (s := (univ : Finset (RingTag P Q))) fun c _ => (chain c).count
+  have hsum := sum_le_sum (s := (univ : Finset (b2 P Q))) fun c _ => (chain c).count
   simp only [sum_add_distrib,htotal,htag,sum_const,card_univ,nsmul_eq_mul,Nat.cast_id,Nat.mul_one] at hsum
   refine ⟨hrings,hsum.trans ?_⟩
-  calc _ = Fintype.card (EdgeTag P Q) + Fintype.card (RingTag P Q) * (4*(P.card-1)+1) := by ring
-       _ ≤ Fintype.card (EdgeTag P Q) + (P.card*D) * (4*P.card) :=
+  calc _ = Fintype.card (a9 P Q) + Fintype.card (b2 P Q) * (4*(P.card-1)+1) := by ring
+       _ ≤ Fintype.card (a9 P Q) + (P.card*D) * (4*P.card) :=
          Nat.add_le_add_left (Nat.mul_le_mul hrings (by omega)) _
        _ ≤ _ := by nlinarith
 
 /-- The cut-circle drawing gives the geometric input to the Mathialagan reduction. -/
 theorem global_circle_drawing : OMA.R_Erdos652_erdos_652_variants_mathialagan_R1.H2 := by
   intro P Q D hk _ hD
-  let encode (a : EdgeTag P Q) : ℕ := (Fintype.equivFin (EdgeTag P Q) a).val
+  let encode (a : a9 P Q) : ℕ := (Fintype.equivFin (a9 P Q) a).val
   have inj : Function.Injective encode := Fin.val_injective.comp (Fintype.equivFin _).injective
   let both := Prod.map encode encode
   let E := univ.image encode
   let C := (badPairs P Q).image both
   let edge := Function.extend encode drawEdge (fun _ => ∅)
   let curve := Function.extend encode drawCurve (fun _ => ∅)
-  have e_eq (a : EdgeTag P Q) : edge (encode a) = drawEdge a := inj.extend_apply _ _ a
-  have c_eq (a : EdgeTag P Q) : curve (encode a) = drawCurve a := inj.extend_apply _ _ a
-  have hE : E.card = Fintype.card (EdgeTag P Q) :=
+  have e_eq (a : a9 P Q) : edge (encode a) = drawEdge a := inj.extend_apply _ _ a
+  have c_eq (a : a9 P Q) : curve (encode a) = drawCurve a := inj.extend_apply _ _ a
+  have hE : E.card = Fintype.card (a9 P Q) :=
     (card_image_of_injective univ inj).trans card_univ
-  obtain ⟨hrings,hcount⟩ := tag_counts P Q D hk hD
+  obtain ⟨hrings,hcount⟩ := i5 P Q D hk hD
   refine ⟨E,edge,curve,C,?_,?_,?_,?_,hE ▸ hcount,?_⟩
   · intro i hi
     obtain ⟨a,_,rfl⟩ := mem_image.mp hi
@@ -2039,7 +2039,7 @@ theorem global_circle_drawing : OMA.R_Erdos652_erdos_652_variants_mathialagan_R1
     obtain ⟨a,_,rfl⟩ := mem_image.mp hi
     obtain ⟨b,_,rfl⟩ := mem_image.mp hj
     rw [e_eq,e_eq] at he
-    exact congrArg encode (tagged_simple he)
+    exact congrArg encode (h7 he)
   · intro i hi j hj hne he z hz
     obtain ⟨a,_,rfl⟩ := mem_image.mp hi
     obtain ⟨b,_,rfl⟩ := mem_image.mp hj
@@ -2056,9 +2056,9 @@ theorem global_circle_drawing : OMA.R_Erdos652_erdos_652_variants_mathialagan_R1
     obtain ⟨z,hz,ha,hb⟩ := (mem_filter.mp hab).2.2
     change (edge (encode a) ∪ edge (encode b)).card = 4
     rw [e_eq,e_eq]
-    exact (chain a.1).four_ends (chain b.1) b.1.1.property (centers_ne hab) hz ha hb
+    exact (chain a.1).four_ends (chain b.1) b.1.1.property (g6 hab) hz ha hb
   · calc C.card ≤ (badPairs P Q).card := card_image_le
-         _ ≤ (Fintype.card (RingTag P Q))^2*2 := card_badPairs
+         _ ≤ (Fintype.card (b2 P Q))^2*2 := h8
          _ ≤ (P.card*D)^2*2 := by gcongr
          _ = 2*(P.card*D)^2 := Nat.mul_comm _ _
 
