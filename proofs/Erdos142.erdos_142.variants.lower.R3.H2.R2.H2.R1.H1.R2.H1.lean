@@ -90,11 +90,7 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (c₁ * d)]
         refine sum_congr rfl fun y _ => ?_
-        have e1 : y - c₁ * d + c₁ * d = y := by ring
-        have e2 : y - c₁ * d + c₂ * d = y + (c₂ - c₁) * d := by ring
-        have e3 : y - c₁ * d + c₃ * d = y + (c₃ - c₁) * d := by ring
-        have e4 : y - c₁ * d + c₄ * d = y + (c₄ - c₁) * d := by ring
-        rw [e1, e2, e3, e4]; ring
+        ring_nf
       rw [hre, sum_comm]
       exact sum_congr rfl fun y _ => (mul_sum _ _ _).symm
     have hcs1 : S ^ 2 ≤ (p : ℝ) * ∑ y : ZMod p,
@@ -148,10 +144,7 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (c₂ * d)]
         refine sum_congr rfl fun y _ => ?_
-        have e1 : y - c₂ * d + c₂ * d = y := by ring
-        have e2 : y - c₂ * d + c₃ * d = y + (c₃ - c₂) * d := by ring
-        have e3 : y - c₂ * d + c₄ * d = y + (c₄ - c₂) * d := by ring
-        rw [e1, e2, e3]; ring
+        ring_nf
       rw [hre, sum_comm]
       exact sum_congr rfl fun y _ => (mul_sum _ _ _).symm
     have hcs2 : T₁ ^ 2 ≤ (p : ℝ) ^ 2 * ∑ h₁ : ZMod p, ∑ y : ZMod p,
@@ -213,9 +206,7 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
         refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (c₃ * d)]
         refine sum_congr rfl fun y _ => ?_
-        have e1 : y - c₃ * d + c₃ * d = y := by ring
-        have e2 : y - c₃ * d + c₄ * d = y + (c₄ - c₃) * d := by ring
-        rw [e1, e2]; ring
+        ring_nf
       rw [hre, sum_comm]
       exact sum_congr rfl fun y _ => (mul_sum _ _ _).symm
     have hcs3 : T₂ ^ 2 ≤ (p : ℝ) ^ 3 * ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ y : ZMod p,
@@ -340,11 +331,7 @@ private lemma gvn4 {p : ℕ} [Fact p.Prime] (f u₁ u₂ u₃ u₄ : ZMod p → 
     have hF3_eq : ∀ h₁ h₂ h₃ x, F₃ h₁ h₂ h₃ x = B3 ((-c₁) * h₁) ((-c₂) * h₂) ((-c₃) * h₃) x := by
       intro h₁ h₂ h₃ x
       dsimp only [F₃, F₂, F₁, B3]
-      have e1 : x + (-c₂) * h₂ + (-c₁) * h₁ = x + (-c₁) * h₁ + (-c₂) * h₂ := by ring
-      have e2 : x + (-c₃) * h₃ + (-c₁) * h₁ = x + (-c₁) * h₁ + (-c₃) * h₃ := by ring
-      have e3 : x + (-c₃) * h₃ + (-c₂) * h₂ = x + (-c₂) * h₂ + (-c₃) * h₃ := by ring
-      have e4 : x + (-c₂) * h₂ + (-c₃) * h₃ + (-c₁) * h₁ = x + (-c₁) * h₁ + (-c₂) * h₂ + (-c₃) * h₃ := by ring
-      rw [e1, e2, e3, e4]; ring
+      ring_nf
     have hU1 : U = ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p, ∑ h₄ : ZMod p, ∑ x : ZMod p,
         B3 ((-c₁) * h₁) ((-c₂) * h₂) ((-c₃) * h₃) x *
         B3 ((-c₁) * h₁) ((-c₂) * h₂) ((-c₃) * h₃) (x + (-c₄) * h₄) := by
@@ -476,12 +463,7 @@ theorem u4_nonuniformity :
         refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum d]
         refine sum_congr rfl fun y _ => ?_
-        have e1 : y - d + d = y := by ring
-        have e2 : y - d + 2 * d = y + 1 * d := by ring
-        have e3 : y - d + 3 * d = y + 2 * d := by ring
-        have e4 : y - d + 4 * d = y + 3 * d := by ring
-        have e0 : y - d = y + (-1 : ZMod p) * d := by ring
-        rw [e1, e2, e3, e4, e0]; ring
+        ring_nf
       rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα g g g hcα_bd hg_bd hg_bd hg_bd (-1) 1 2 3 (neg_ne_zero.mpr hc1) hc1 hc2 hc3
@@ -496,12 +478,7 @@ theorem u4_nonuniformity :
         refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (2 * d)]
         refine sum_congr rfl fun y _ => ?_
-        have e1 : y - 2 * d + d = y + (-1 : ZMod p) * d := by ring
-        have e2 : y - 2 * d + 2 * d = y := by ring
-        have e3 : y - 2 * d + 3 * d = y + 1 * d := by ring
-        have e4 : y - 2 * d + 4 * d = y + 2 * d := by ring
-        have e0 : y - 2 * d = y + (-2 : ZMod p) * d := by ring
-        rw [e1, e2, e3, e4, e0]; ring
+        ring_nf
       rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα cα g g hcα_bd hcα_bd hg_bd hg_bd (-2) (-1) 1 2
@@ -517,12 +494,7 @@ theorem u4_nonuniformity :
         refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (3 * d)]
         refine sum_congr rfl fun y _ => ?_
-        have e1 : y - 3 * d + d = y + (-2 : ZMod p) * d := by ring
-        have e2 : y - 3 * d + 2 * d = y + (-1 : ZMod p) * d := by ring
-        have e3 : y - 3 * d + 3 * d = y := by ring
-        have e4 : y - 3 * d + 4 * d = y + 1 * d := by ring
-        have e0 : y - 3 * d = y + (-3 : ZMod p) * d := by ring
-        rw [e1, e2, e3, e4, e0]; ring
+        ring_nf
       rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα cα cα g hcα_bd hcα_bd hcα_bd hg_bd (-3) (-2) (-1) 1
@@ -540,12 +512,7 @@ theorem u4_nonuniformity :
         refine sum_congr rfl fun d _ => ?_
         rw [← shift_sub_sum (4 * d)]
         refine sum_congr rfl fun y _ => ?_
-        have e1 : y - 4 * d + d = y + (-3 : ZMod p) * d := by ring
-        have e2 : y - 4 * d + 2 * d = y + (-2 : ZMod p) * d := by ring
-        have e3 : y - 4 * d + 3 * d = y + (-1 : ZMod p) * d := by ring
-        have e4 : y - 4 * d + 4 * d = y := by ring
-        have e0 : y - 4 * d = y + (-4 : ZMod p) * d := by ring
-        rw [e1, e2, e3, e4, e0]; ring
+        ring_nf
       rw [hre, sum_comm]
     rw [heq]
     exact gvn4 f cα cα cα cα hcα_bd hcα_bd hcα_bd hcα_bd (-4) (-3) (-2) (-1)
