@@ -134,7 +134,6 @@ theorem mk_push (a : Symbol) (xs : List Symbol) :
 def Position.view (c : Position) : Cfg Symbol State :=
   ⟨some c.state, ⟨c.head, ListBlank.mk c.ls, ListBlank.mk c.rs⟩⟩
 
-theorem view_start : startPos.view = Machine.init [] := rfl
 
 def Move.command (m : Move) : Option (Option State × Stmt Symbol) :=
   some (some m.state, Stmt.write m.write (if m.left then Dir.left else Dir.right))
@@ -698,10 +697,9 @@ theorem certificate_sound {tb : Table} {val : ℕ}
 def swap23 : Equiv.Perm State := Equiv.swap (2 : State) (3 : State)
 
 theorem swap23_0 : swap23 0 = 0 := by decide
-theorem swap23_1 : swap23 1 = 1 := by decide
-theorem swap23_2 : swap23 2 = 3 := by decide
+
+
 theorem swap23_3 : swap23 3 = 2 := by decide
-theorem swap23_inv (q : State) : swap23.symm q = swap23 q := by fin_cases q <;> decide
 
 def reindex23 (M : Machine4) : Machine4 :=
   fun q a => (M (swap23 q) a).map fun (s, b) => (s.map swap23, b)
@@ -1160,80 +1158,54 @@ theorem branch_one {tb : Table} {used2 : Bool} {rem : ℕ} {cur : HistItem} {pre
       fin_cases q' <;> simp_all [m]
     exact ⟨usesOnly01_set h01 hq01 hm01, hprev01⟩
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b0 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 0, false⟩, none, none, none, none, none⟩ false 106 ⟨1, 129, ⟨1, [], 0, []⟩⟩ [⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 6) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b4 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨1, 0, false⟩, none, none, none, none, none⟩ false 106 ⟨1, 129, ⟨1, [], 0, []⟩⟩ [⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 6) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b1 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 0, true⟩, none, none, none, none, none⟩ false 106 ⟨1, 129, ⟨1, [], 0, []⟩⟩ [⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 6) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b5 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨1, 0, true⟩, none, none, none, none, none⟩ false 106 ⟨1, 129, ⟨1, [], 0, []⟩⟩ [⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 6) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b2 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, false⟩, none, none, none, none, none⟩ false 106 ⟨1, 129, ⟨1, [], 0, []⟩⟩ [⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 6) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b6 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨1, 1, false⟩, none, none, none, none, none⟩ false 106 ⟨1, 129, ⟨1, [], 0, []⟩⟩ [⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 6) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_0 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨0, 0, false⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_1 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨0, 0, true⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_2 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨0, 1, false⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_3 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨0, 1, true⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_4 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨1, 0, false⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_5 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨1, 0, true⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_6 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨1, 1, false⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := [581109144422496, 581109144422496, 580628108150880, 565226355427424, 580613075765344, 88038308972640, 
     564326525075489, 564326525075489, 564326525075489, 564332967526433, 564332967526433, 1461596415859588229274168971387781693606640225698, 
@@ -1277,14 +1249,10 @@ private theorem tv_b3_6 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 
     565226488604001, 565295140970849, 571789165076769, 571789165076769]) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_7 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨1, 1, true⟩, none, none, none, none⟩ false 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := []) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_8 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨2, 0, false⟩, none, none, none, none⟩ true 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := [565427177554977, 580681864448224, 565427177554977, 581094181243104, 580613144905952, 580613144905952, 
     158606838466784, 564326525108257, 564326525108257, 564326525108257, 567633784154593, 158606838466784, 
@@ -1306,8 +1274,6 @@ private theorem tv_b3_8 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 
     46385726981044820237992771771979780935496768930, 1046199806413757721292132953433353256466842702591735998440965672284004502372244827601535580070773412]) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_9 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨2, 0, true⟩, none, none, none, none⟩ true 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := [565432513792096, 565432513792096, 565191995623520, 215574208054305, 145273109610529, 145273109610529, 
     290829551018273, 290829551018273, 290554673373473, 290554673373473, 565191995623520, 565226355361888, 
@@ -1316,8 +1282,6 @@ private theorem tv_b3_9 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 
     290554673373473, 36567487357217, 36567487357217, 145419138507169]) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_10 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨2, 1, false⟩, none, none, none, none⟩ true 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := [580615292389600, 88236950094881, 580617442101472, 580684011931872, 265785434843201353880842708301710276394937755331885218706106391932234076389357765642913003459002261188, 265785434843669645873327073648629838204349005505444810729100944476668953281599786954287430198738575044, 
     265752994540108411252272281178803296057984686439969978397743290674732530520570601884281285423588728516, 368230612510777939390525540809631618146343453091, 1461864025804172166962968141256550210702026483106, 565253399382113, 567521309889697, 564085168276513, 
@@ -1365,8 +1329,6 @@ private theorem tv_b3_10 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0,
     283957737818209, 281758714560545, 3864655464910453568257511072522472795374019957926804551958585385415209227539367910602160259954495839082935926337352543737251365070445916081295318867984488941961159495014182, 290554807591201]) (b := []) (by decide) ?_
   decide +kernel
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b3_11 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1, true⟩, some ⟨2, 1, true⟩, none, none, none, none⟩ true 104 ⟨3, 129, ⟨1, [], 1, []⟩⟩ [⟨2, 128, ⟨0, [], 0, [1]⟩⟩, ⟨1, 129, ⟨1, [], 0, []⟩⟩, ⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 5) (a := [44540020172065, 88031799543904, 580681864448224, 158469399513312, 88238024886368, 158606838270176, 
     158606838466784, 290554673373473, 286156626862497, 290554673373473, 88244467337312, 88244467337312, 
@@ -1402,8 +1364,6 @@ private theorem tv_b3 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨0, 1,
   · exact tv_b3_10
   · exact tv_b3_11
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
 private theorem tv_b7 : TreeValid ⟨some ⟨1, 0, false⟩, none, some ⟨1, 1, true⟩, none, none, none, none, none⟩ false 106 ⟨1, 129, ⟨1, [], 0, []⟩⟩ [⟨0, 128, ⟨0, [], 0, []⟩⟩] := by
   refine checkTree_sound (holesLeft := 6) (a := []) (b := []) (by decide) ?_
   decide +kernel
@@ -1414,12 +1374,12 @@ def baseTable : Table := Table.empty.set 0 0 ⟨1, 0, false⟩
 def h0 : HistItem := ⟨0, 128, startPos⟩
 def h1 : HistItem := ⟨1, 129, startPos.move ⟨1, 0, false⟩⟩
 
-private theorem solve_0R (M : Machine4) (hG : GoodMachine M)
+private theorem solve (M : Machine4) (hG : GoodMachine M)
     (hm0 : Matches M baseTable) (hv : HistValid M [h1, h0])
-    (q' : State) (hq01 : q' = 0 ∨ q' = 1)
-    (hM10 : M 1 0 = some (some q', Stmt.write 0 Dir.right)) : False := by
-  let m : Move := ⟨q', 0, false⟩
-  have hm_cmd : M 1 0 = m.command := hM10
+    (q' : State) (hq01 : q' = 0 ∨ q' = 1) (w : Symbol) (d : Dir)
+    (hM10 : M 1 0 = some (some q', Stmt.write w d)) : False := by
+  let m : Move := ⟨q', w, match d with | .left => true | .right => false⟩
+  have hm_cmd : M 1 0 = m.command := by cases d <;> simpa [m, Move.command] using hM10
   have hm1 : Matches M (baseTable.set 1 0 m) := matches_set hm0 hm_cmd
   have h01_base : UsesOnly01 baseTable := by
     refine ⟨rfl, rfl, rfl, rfl, ?_⟩
@@ -1432,75 +1392,19 @@ private theorem solve_0R (M : Machine4) (hG : GoodMachine M)
     rcases hh with rfl | rfl <;> simp [h0, h1, startPos, Position.move]
   rcases hq01 with rfl | rfl
   · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inl rfl)
-    exact tv_b0 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+    fin_cases w <;> cases d <;>
+      first
+        | exact tv_b0 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+        | exact tv_b1 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+        | exact tv_b2 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+        | exact tv_b3 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
   · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inr rfl)
-    exact tv_b4 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
-
-private theorem solve_0L (M : Machine4) (hG : GoodMachine M)
-    (hm0 : Matches M baseTable) (hv : HistValid M [h1, h0])
-    (q' : State) (hq01 : q' = 0 ∨ q' = 1)
-    (hM10 : M 1 0 = some (some q', Stmt.write 0 Dir.left)) : False := by
-  let m : Move := ⟨q', 0, true⟩
-  have hm_cmd : M 1 0 = m.command := hM10
-  have hm1 : Matches M (baseTable.set 1 0 m) := matches_set hm0 hm_cmd
-  have h01_base : UsesOnly01 baseTable := by
-    refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-    intro q a m' hget
-    fin_cases q <;> fin_cases a <;> simp [baseTable, Table.set, Table.empty, Table.get] at hget
-    subst hget; exact Or.inr rfl
-  have hprev01 : ∀ h ∈ [h1, h0], h.c.state = 0 ∨ h.c.state = 1 := by
-    intro h hh
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
-    rcases hh with rfl | rfl <;> simp [h0, h1, startPos, Position.move]
-  rcases hq01 with rfl | rfl
-  · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inl rfl)
-    exact tv_b1 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
-  · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inr rfl)
-    exact tv_b5 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
-
-private theorem solve_1R (M : Machine4) (hG : GoodMachine M)
-    (hm0 : Matches M baseTable) (hv : HistValid M [h1, h0])
-    (q' : State) (hq01 : q' = 0 ∨ q' = 1)
-    (hM10 : M 1 0 = some (some q', Stmt.write 1 Dir.right)) : False := by
-  let m : Move := ⟨q', 1, false⟩
-  have hm_cmd : M 1 0 = m.command := hM10
-  have hm1 : Matches M (baseTable.set 1 0 m) := matches_set hm0 hm_cmd
-  have h01_base : UsesOnly01 baseTable := by
-    refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-    intro q a m' hget
-    fin_cases q <;> fin_cases a <;> simp [baseTable, Table.set, Table.empty, Table.get] at hget
-    subst hget; exact Or.inr rfl
-  have hprev01 : ∀ h ∈ [h1, h0], h.c.state = 0 ∨ h.c.state = 1 := by
-    intro h hh
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
-    rcases hh with rfl | rfl <;> simp [h0, h1, startPos, Position.move]
-  rcases hq01 with rfl | rfl
-  · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inl rfl)
-    exact tv_b2 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
-  · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inr rfl)
-    exact tv_b6 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
-
-private theorem solve_1L (M : Machine4) (hG : GoodMachine M)
-    (hm0 : Matches M baseTable) (hv : HistValid M [h1, h0])
-    (q' : State) (hq01 : q' = 0 ∨ q' = 1)
-    (hM10 : M 1 0 = some (some q', Stmt.write 1 Dir.left)) : False := by
-  let m : Move := ⟨q', 1, true⟩
-  have hm_cmd : M 1 0 = m.command := hM10
-  have hm1 : Matches M (baseTable.set 1 0 m) := matches_set hm0 hm_cmd
-  have h01_base : UsesOnly01 baseTable := by
-    refine ⟨rfl, rfl, rfl, rfl, ?_⟩
-    intro q a m' hget
-    fin_cases q <;> fin_cases a <;> simp [baseTable, Table.set, Table.empty, Table.get] at hget
-    subst hget; exact Or.inr rfl
-  have hprev01 : ∀ h ∈ [h1, h0], h.c.state = 0 ∨ h.c.state = 1 := by
-    intro h hh
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
-    rcases hh with rfl | rfl <;> simp [h0, h1, startPos, Position.move]
-  rcases hq01 with rfl | rfl
-  · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inl rfl)
-    exact tv_b3 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
-  · have h01_1 : UsesOnly01 (baseTable.set 1 0 m) := usesOnly01_set h01_base (Or.inr rfl) (Or.inr rfl)
-    exact tv_b7 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+    fin_cases w <;> cases d <;>
+      first
+        | exact tv_b4 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+        | exact tv_b5 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+        | exact tv_b6 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
+        | exact tv_b7 M hG hm1 rfl hv (fun _ => ⟨h01_1, hprev01⟩)
 
 theorem step_proof : OMA.R_BusyBeaver_BB_4_R1_H2_R1_H1_R1_H3_R1_H2_R1.H1 := by
   intro M hFirst ⟨q', hq01, ⟨w, d⟩, hM10⟩ hRun _hUsed hForm hMissing hLoop hHalts
@@ -1520,11 +1424,11 @@ theorem step_proof : OMA.R_BusyBeaver_BB_4_R1_H2_R1_H1_R1_H3_R1_H2_R1.H1 := by
     · exact ⟨by decide, rfl⟩
   fin_cases w
   · cases d with
-    | right => exact solve_0R M hG hm0 hv q' hq01 hM10
-    | left => exact solve_0L M hG hm0 hv q' hq01 hM10
+    | right => exact solve M hG hm0 hv q' hq01 0 .right hM10
+    | left => exact solve M hG hm0 hv q' hq01 0 .left hM10
   · cases d with
-    | right => exact solve_1R M hG hm0 hv q' hq01 hM10
-    | left => exact solve_1L M hG hm0 hv q' hq01 hM10
+    | right => exact solve M hG hm0 hv q' hq01 1 .right hM10
+    | left => exact solve M hG hm0 hv q' hq01 1 .left hM10
 
 end OMA.BB4H1
 
