@@ -13,51 +13,51 @@ namespace OpenMath.A401673
 
 open OMA.S_oeis_a401673
 
-private def evenRow {n j : ℕ} (hj : j < n) : Fin (2 * n) := ⟨2 * j, by omega⟩
-private def oddRow {n j : ℕ} (hj : j < n) : Fin (2 * n) := ⟨2 * j + 1, by omega⟩
+private def q2 {n j : ℕ} (hj : j < n) : Fin (2 * n) := ⟨2 * j, by omega⟩
+private def q8 {n j : ℕ} (hj : j < n) : Fin (2 * n) := ⟨2 * j + 1, by omega⟩
 
 /-- Without horizontal pieces, matching partners stay in successive pairs of rows. -/
-theorem partners_share_row_pair {n : ℕ} (mate : Cell n → Cell n)
+theorem q16 {n : ℕ} (mate : Cell n → Cell n)
     (hinv : Function.Involutive mate)
     (hstep : ∀ v, Nat.dist (mate v).1.val v.1.val = 1)
     (j : ℕ) (hj : j < n) :
-    (∀ c, (mate (evenRow hj, c)).1 = oddRow hj) ∧
-    (∀ c, (mate (oddRow hj, c)).1 = evenRow hj) := by
+    (∀ c, (mate (q2 hj, c)).1 = q8 hj) ∧
+    (∀ c, (mate (q8 hj, c)).1 = q2 hj) := by
   induction j using Nat.strong_induction_on with
   | h j ih =>
-    have forward (c : Fin (2 * n)) : (mate (evenRow hj,c)).1 = oddRow hj := by
+    have forward (c : Fin (2 * n)) : (mate (q2 hj,c)).1 = q8 hj := by
       apply Fin.ext
-      have hs := hstep (evenRow hj,c)
+      have hs := hstep (q2 hj,c)
       unfold Nat.dist at hs
-      change ((mate (evenRow hj,c)).1.val - 2*j) +
-        (2*j - (mate (evenRow hj,c)).1.val) = 1 at hs
-      change (mate (evenRow hj,c)).1.val = 2*j+1
+      change ((mate (q2 hj,c)).1.val - 2*j) +
+        (2*j - (mate (q2 hj,c)).1.val) = 1 at hs
+      change (mate (q2 hj,c)).1.val = 2*j+1
       by_contra hbad
       have hjpos : 0 < j := by omega
       have hp : j - 1 < n := by omega
-      have he : (mate (evenRow hj,c)).1 = oddRow hp := by
+      have he : (mate (q2 hj,c)).1 = q8 hp := by
         apply Fin.ext
-        change (mate (evenRow hj,c)).1.val = 2 * (j - 1) + 1
+        change (mate (q2 hj,c)).1.val = 2 * (j - 1) + 1
         omega
-      have hb := (ih (j - 1) (by omega) hp).2 (mate (evenRow hj,c)).2
-      have hv : mate (evenRow hj, c) = (oddRow hp,(mate (evenRow hj,c)).2) :=
+      have hb := (ih (j - 1) (by omega) hp).2 (mate (q2 hj,c)).2
+      have hv : mate (q2 hj, c) = (q8 hp,(mate (q2 hj,c)).2) :=
         Prod.ext he rfl
       rw [← hv, hinv] at hb
       have hv' : 2 * j = 2 * (j - 1) :=
         congrArg Fin.val hb
       omega
     refine ⟨forward, ?_⟩
-    let f (c : Fin (2 * n)) := (mate (evenRow hj,c)).2
+    let f (c : Fin (2 * n)) := (mate (q2 hj,c)).2
     have hf : Function.Injective f := by
       intro a b hab
-      have hab' : mate (evenRow hj,a) = mate (evenRow hj,b) :=
+      have hab' : mate (q2 hj,a) = mate (q2 hj,b) :=
         Prod.ext ((forward a).trans (forward b).symm) hab
       exact congrArg Prod.snd (hinv.injective hab')
     have hsurj := Finite.injective_iff_surjective.mp hf
     intro c
     obtain ⟨b,hb⟩ := hsurj c
-    have hmatch : mate (evenRow hj,b) = (oddRow hj,c) := Prod.ext (forward b) hb
-    have hinv' := hinv (evenRow hj,b)
+    have hmatch : mate (q2 hj,b) = (q8 hj,c) := Prod.ext (forward b) hb
+    have hinv' := hinv (q2 hj,b)
     rw [hmatch] at hinv'
     exact congrArg Prod.fst hinv'
 
@@ -66,36 +66,36 @@ theorem partners_share_row_pair {n : ℕ} (mate : Cell n → Cell n)
 theorem adjacent_permutation {n : ℕ} (f : Fin (2 * n) → Fin (2 * n))
     (hinj : Function.Injective f) (hstep : ∀ v, Nat.dist (f v).val v.val = 1)
     (j : ℕ) (hj : j < n) :
-    f (evenRow hj) = oddRow hj ∧ f (oddRow hj) = evenRow hj := by
+    f (q2 hj) = q8 hj ∧ f (q8 hj) = q2 hj := by
   induction j using Nat.strong_induction_on with
   | h j ih =>
-    have heven : f (evenRow hj) = oddRow hj := by
+    have heven : f (q2 hj) = q8 hj := by
       apply Fin.ext
-      have hs := hstep (evenRow hj)
+      have hs := hstep (q2 hj)
       unfold Nat.dist at hs
-      change ((f (evenRow hj)).val - 2*j) + (2*j - (f (evenRow hj)).val) = 1 at hs
-      change (f (evenRow hj)).val = 2*j+1
+      change ((f (q2 hj)).val - 2*j) + (2*j - (f (q2 hj)).val) = 1 at hs
+      change (f (q2 hj)).val = 2*j+1
       by_contra hbad
       have hp : j - 1 < n := by omega
-      have hh : f (evenRow hj) = oddRow hp := by
+      have hh : f (q2 hj) = q8 hp := by
         apply Fin.ext
-        change (f (evenRow hj)).val = 2 * (j - 1) + 1
+        change (f (q2 hj)).val = 2 * (j - 1) + 1
         omega
       have hr := hinj (hh.trans (ih (j - 1) (by omega) hp).1.symm)
       have hvals : 2 * j = 2 * (j - 1) := congrArg Fin.val hr
       omega
     refine ⟨heven, ?_⟩
-    obtain ⟨v,hv⟩ := Finite.injective_iff_surjective.mp hinj (evenRow hj)
+    obtain ⟨v,hv⟩ := Finite.injective_iff_surjective.mp hinj (q2 hj)
     have hs := hstep v
     rw [hv] at hs
     unfold Nat.dist at hs
     change (2*j - v.val) + (v.val - 2*j) = 1 at hs
-    have hpre : v = oddRow hj := by
+    have hpre : v = q8 hj := by
       apply Fin.ext
       change v.val = 2*j+1
       by_contra hbad
       have hp : j - 1 < n := by omega
-      have hh : v = oddRow hp := by
+      have hh : v = q8 hp := by
         apply Fin.ext
         change v.val = 2 * (j - 1) + 1
         omega
@@ -108,19 +108,19 @@ private def flip {n : ℕ} (c : Fin (2 * n)) : Fin (2 * n) :=
   ⟨if c.val % 2 = 0 then c.val + 1 else c.val - 1, by
     split <;> have := c.isLt <;> omega⟩
 
-private theorem flip_even {n j : ℕ} (hj : j < n) : flip (evenRow hj) = oddRow hj := by
+private theorem flip_even {n j : ℕ} (hj : j < n) : flip (q2 hj) = q8 hj := by
   apply Fin.ext
   change (if (2*j) % 2 = 0 then 2*j+1 else 2*j-1) = 2*j+1
   simp
 
-private theorem flip_odd {n j : ℕ} (hj : j < n) : flip (oddRow hj) = evenRow hj := by
+private theorem flip_odd {n j : ℕ} (hj : j < n) : flip (q8 hj) = q2 hj := by
   apply Fin.ext
   change (if (2*j+1) % 2 = 0 then 2*j+2 else 2*j+1-1) = 2*j
   rw [if_neg (by omega)]
   omega
 
-private theorem pair_coordinate {n : ℕ} (u : Fin (2*n)) :
-    ∃ j : ℕ, ∃ hj : j < n, u = evenRow hj ∨ u = oddRow hj := by
+private theorem q12 {n : ℕ} (u : Fin (2*n)) :
+    ∃ j : ℕ, ∃ hj : j < n, u = q2 hj ∨ u = q8 hj := by
   have h := u.isLt
   refine ⟨u.val / 2, by omega, ?_⟩
   by_cases he : u.val % 2 = 0
@@ -133,14 +133,14 @@ private theorem pair_coordinate {n : ℕ} (u : Fin (2*n)) :
     change u.val = 2 * (u.val / 2) + 1
     omega
 
-private theorem flip_involutive {n : ℕ} : Function.Involutive (flip (n := n)) := by
+private theorem q17 {n : ℕ} : Function.Involutive (flip (n := n)) := by
   intro u
-  obtain ⟨j,hj, hu | hu⟩ := pair_coordinate u
+  obtain ⟨j,hj, hu | hu⟩ := q12 u
   · rw [hu, flip_even, flip_odd]
   · rw [hu, flip_odd, flip_even]
 
 private theorem flip_step {n : ℕ} (u : Fin (2*n)) : Nat.dist (flip u).val u.val = 1 := by
-  obtain ⟨j,hj, hu | hu⟩ := pair_coordinate u
+  obtain ⟨j,hj, hu | hu⟩ := q12 u
   · rw [hu, flip_even]
     change Nat.dist (2*j+1) (2*j) = 1
     unfold Nat.dist
@@ -152,7 +152,7 @@ private theorem flip_step {n : ℕ} (u : Fin (2*n)) : Nat.dist (flip u).val u.va
 
 private def canonical (n : ℕ) : AllDiagonal n :=
   ⟨fun u => (flip u.1, flip u.2), ⟨fun u => Prod.ext
-    (flip_involutive u.1) (flip_involutive u.2),
+    (q17 u.1) (q17 u.2),
     fun u => ⟨flip_step u.1, flip_step u.2⟩⟩⟩
 
 private theorem fixed_row {n : ℕ} (mate : AllDiagonal n) (r s : Fin (2*n))
@@ -165,7 +165,7 @@ private theorem fixed_row {n : ℕ} (mate : AllDiagonal n) (r s : Fin (2*n))
     exact congrArg Prod.snd (mate.property.1.injective hv)
   have ht (u : Fin (2*n)) : Nat.dist (f u).val u.val = 1 :=
     (mate.property.2 (r,u)).2
-  obtain ⟨j,hj,hc | hc⟩ := pair_coordinate c
+  obtain ⟨j,hj,hc | hc⟩ := q12 c
   · rw [hc, flip_even]
     exact (adjacent_permutation f hi ht j hj).1
   · rw [hc, flip_odd]
@@ -175,13 +175,13 @@ private theorem eq_canonical {n : ℕ} (mate : AllDiagonal n) : mate = canonical
   apply Subtype.ext
   funext u
   obtain ⟨r,c⟩ := u
-  obtain ⟨j,hj,hr | hr⟩ := pair_coordinate r
+  obtain ⟨j,hj,hr | hr⟩ := q12 r
   · subst r
-    let h := (partners_share_row_pair mate.val mate.property.1
+    let h := (q16 mate.val mate.property.1
       (fun v => (mate.property.2 v).1) j hj).1
     exact Prod.ext ((h c).trans (flip_even hj).symm) (fixed_row mate _ _ h c)
   · subst r
-    let h := (partners_share_row_pair mate.val mate.property.1
+    let h := (q16 mate.val mate.property.1
       (fun v => (mate.property.2 v).1) j hj).2
     exact Prod.ext ((h c).trans (flip_odd hj).symm) (fixed_row mate _ _ h c)
 
@@ -233,7 +233,7 @@ theorem near_permutation_involutive {w : ℕ} (f : Fin w → Fin w)
 
 open Finset
 
-private def rowColour (n i : ℕ) : Finset (Cell n) :=
+private def q6 (n i : ℕ) : Finset (Cell n) :=
   univ.filter fun v => v.1.val % 2 = i
 
 private theorem flip_parity {a b : ℕ} (h : Nat.dist a b = 1) :
@@ -241,13 +241,13 @@ private theorem flip_parity {a b : ℕ} (h : Nat.dist a b = 1) :
   unfold Nat.dist at h
   omega
 
-private theorem equal_row_colour (n : ℕ) : (rowColour n 0).card = (rowColour n 1).card := by
+private theorem equal_row_colour (n : ℕ) : (q6 n 0).card = (q6 n 1).card := by
   let f (u : Cell n) : Cell n := (flip u.1,u.2)
-  have hi : Function.Involutive f := fun u => Prod.ext (flip_involutive u.1) rfl
+  have hi : Function.Involutive f := fun u => Prod.ext (q17 u.1) rfl
   let e : Cell n ≃ Cell n := ⟨f,f,hi,hi⟩
   apply Finset.card_equiv e
   intro u
-  simp only [rowColour, mem_filter, mem_univ, true_and]
+  simp only [q6, mem_filter, mem_univ, true_and]
   change u.1.val % 2 = 0 ↔ (flip u.1).val % 2 = 1
   exact flip_parity (flip_step u.1)
 
@@ -260,15 +260,15 @@ private theorem isHorizontal_mate {n : ℕ} {mate : Cell n → Cell n}
 
 private theorem balance_horizontal {n : ℕ} (mate : Cell n → Cell n)
     (hinv : Function.Involutive mate) (hrow : ∀ u, Nat.dist (mate u).1.val u.1.val ≤ 1) :
-    ((rowColour n 0).filter (isHorizontal mate)).card =
-      ((rowColour n 1).filter (isHorizontal mate)).card := by
+    ((q6 n 0).filter (isHorizontal mate)).card =
+      ((q6 n 1).filter (isHorizontal mate)).card := by
   have hc :
-      ((rowColour n 0).filter fun u => ¬ isHorizontal mate u).card =
-        ((rowColour n 1).filter fun u => ¬ isHorizontal mate u).card := by
+      ((q6 n 0).filter fun u => ¬ isHorizontal mate u).card =
+        ((q6 n 1).filter fun u => ¬ isHorizontal mate u).card := by
     let e : Cell n ≃ Cell n := ⟨mate,mate,hinv,hinv⟩
     apply Finset.card_equiv e
     intro u
-    simp only [rowColour, mem_filter, mem_univ, true_and]
+    simp only [q6, mem_filter, mem_univ, true_and]
     change u.1.val % 2 = 0 ∧ ¬ isHorizontal mate u ↔
       (mate u).1.val % 2 = 1 ∧ ¬ isHorizontal mate (mate u)
     rw [isHorizontal_mate hinv]
@@ -280,21 +280,21 @@ private theorem balance_horizontal {n : ℕ} (mate : Cell n → Cell n)
       unfold Nat.dist at *
       omega
     exact flip_parity hs
-  have h0 := Finset.card_filter_add_card_filter_not (s := rowColour n 0) (isHorizontal mate)
-  have h1 := Finset.card_filter_add_card_filter_not (s := rowColour n 1) (isHorizontal mate)
+  have h0 := Finset.card_filter_add_card_filter_not (s := q6 n 0) (isHorizontal mate)
+  have h1 := Finset.card_filter_add_card_filter_not (s := q6 n 1) (isHorizontal mate)
   have hn := equal_row_colour n
   omega
 
 private theorem horizontal_not_singleton {n i : ℕ} (mate : Cell n → Cell n)
     (hinv : Function.Involutive mate) (hfix : ∀ u, mate u ≠ u) :
-    ((rowColour n i).filter (isHorizontal mate)).card ≠ 1 := by
+    ((q6 n i).filter (isHorizontal mate)).card ≠ 1 := by
   intro h
   obtain ⟨u,hu⟩ := Finset.card_eq_one.mp h
-  have hmem : u ∈ (rowColour n i).filter (isHorizontal mate) := by rw [hu]; simp only [mem_singleton]
+  have hmem : u ∈ (q6 n i).filter (isHorizontal mate) := by rw [hu]; simp only [mem_singleton]
   have hdata := Finset.mem_filter.mp hmem
-  have hm : mate u ∈ (rowColour n i).filter (isHorizontal mate) := by
+  have hm : mate u ∈ (q6 n i).filter (isHorizontal mate) := by
     refine Finset.mem_filter.mpr ⟨?_, (isHorizontal_mate hinv u).2 hdata.2⟩
-    simp only [rowColour, mem_filter, mem_univ, true_and] at *
+    simp only [q6, mem_filter, mem_univ, true_and] at *
     rw [show (mate u).1 = u.1 from hdata.2]
     exact hdata.1
   rw [hu, Finset.mem_singleton] at hm
@@ -316,13 +316,13 @@ theorem two_ordinary_uniform {n : ℕ} (mate : Cell n → Cell n)
   have heq := balance_horizontal mate hinv hrow
   have hone := horizontal_not_singleton (i := 0) mate hinv hfix
   have hh0 : allH.filter (fun u => u.1.val % 2 = 0) =
-      (rowColour n 0).filter (isHorizontal mate) := by
+      (q6 n 0).filter (isHorizontal mate) := by
     ext u
-    simp only [allH, rowColour, mem_filter, mem_univ, true_and, and_comm]
+    simp only [allH, q6, mem_filter, mem_univ, true_and, and_comm]
   have hh1 : allH.filter (fun u => ¬ u.1.val % 2 = 0) =
-      (rowColour n 1).filter (isHorizontal mate) := by
+      (q6 n 1).filter (isHorizontal mate) := by
     ext u
-    simp only [allH, rowColour, mem_filter, mem_univ, true_and, and_comm]
+    simp only [allH, q6, mem_filter, mem_univ, true_and, and_comm]
     rw [show (¬ u.1.val % 2 = 0) ↔ u.1.val % 2 = 1 by omega]
   have hs := Finset.card_filter_add_card_filter_not (s := allH)
     (fun u => u.1.val % 2 = 0)
@@ -353,7 +353,7 @@ theorem two_ordinary_uniform {n : ℕ} (mate : Cell n → Cell n)
     omega
 
 /-- A row-partner permutation in a row pair with only vertical and diagonal moves. -/
-abbrev RowMatching (n : ℕ) :=
+abbrev q4 (n : ℕ) :=
   {f : Fin (2*n) → Fin (2*n) // Function.Involutive f ∧ ∀ c, Nat.dist (f c).val c.val ≤ 1}
 
 /-- A tiling using vertical and diagonal moves only. -/
@@ -361,98 +361,98 @@ abbrev CrossRow (n : ℕ) :=
   {mate : Cell n → Cell n // Function.Involutive mate ∧ ∀ u,
     Nat.dist (mate u).1.val u.1.val = 1 ∧ Nat.dist (mate u).2.val u.2.val ≤ 1}
 
-private def rowIndex {n : ℕ} (r : Fin (2*n)) : Fin n :=
+private def q11 {n : ℕ} (r : Fin (2*n)) : Fin n :=
   ⟨r.val / 2, by have := r.isLt; omega⟩
 
 private theorem rowIndex_even {n j : ℕ} (hj : j < n) :
-    rowIndex (evenRow hj) = ⟨j,hj⟩ := by
+    q11 (q2 hj) = ⟨j,hj⟩ := by
   apply Fin.ext
   change (2*j) / 2 = j
   omega
 
 private theorem rowIndex_odd {n j : ℕ} (hj : j < n) :
-    rowIndex (oddRow hj) = ⟨j,hj⟩ := by
+    q11 (q8 hj) = ⟨j,hj⟩ := by
   apply Fin.ext
   change (2*j+1) / 2 = j
   omega
 
-private theorem rowIndex_flip {n : ℕ} (r : Fin (2*n)) : rowIndex (flip r) = rowIndex r := by
-  obtain ⟨j,hj, hr | hr⟩ := pair_coordinate r
+private theorem rowIndex_flip {n : ℕ} (r : Fin (2*n)) : q11 (flip r) = q11 r := by
+  obtain ⟨j,hj, hr | hr⟩ := q12 r
   · rw [hr, flip_even, rowIndex_even, rowIndex_odd]
   · rw [hr, flip_odd, rowIndex_even, rowIndex_odd]
 
-private def assemble {n : ℕ} (rows : Fin n → RowMatching n) : CrossRow n :=
-  ⟨fun u => (flip u.1, (rows (rowIndex u.1)).val u.2),
-    ⟨fun u => Prod.ext (flip_involutive u.1)
-         (by change (rows (rowIndex (flip u.1))).val
-              ((rows (rowIndex u.1)).val u.2) = u.2
+private def assemble {n : ℕ} (rows : Fin n → q4 n) : CrossRow n :=
+  ⟨fun u => (flip u.1, (rows (q11 u.1)).val u.2),
+    ⟨fun u => Prod.ext (q17 u.1)
+         (by change (rows (q11 (flip u.1))).val
+              ((rows (q11 u.1)).val u.2) = u.2
              rw [rowIndex_flip]
-             exact (rows (rowIndex u.1)).property.1 u.2),
-     fun u => ⟨flip_step u.1, (rows (rowIndex u.1)).property.2 u.2⟩⟩⟩
+             exact (rows (q11 u.1)).property.1 u.2),
+     fun u => ⟨flip_step u.1, (rows (q11 u.1)).property.2 u.2⟩⟩⟩
 
 private theorem cross_row_pair {n : ℕ} (m : CrossRow n) (j : Fin n) :
-    (∀ c, (m.val (evenRow j.isLt,c)).1 = oddRow j.isLt) ∧
-    (∀ c, (m.val (oddRow j.isLt,c)).1 = evenRow j.isLt) :=
-  partners_share_row_pair m.val m.property.1 (fun u => (m.property.2 u).1) j.val j.isLt
+    (∀ c, (m.val (q2 j.isLt,c)).1 = q8 j.isLt) ∧
+    (∀ c, (m.val (q8 j.isLt,c)).1 = q2 j.isLt) :=
+  q16 m.val m.property.1 (fun u => (m.property.2 u).1) j.val j.isLt
 
-private def extract {n : ℕ} (m : CrossRow n) (j : Fin n) : RowMatching n := by
-  let f (c : Fin (2*n)) : Fin (2*n) := (m.val (evenRow j.isLt,c)).2
+private def extract {n : ℕ} (m : CrossRow n) (j : Fin n) : q4 n := by
+  let f (c : Fin (2*n)) : Fin (2*n) := (m.val (q2 j.isLt,c)).2
   have hp := (cross_row_pair m j).1
   have hstep (c : Fin (2*n)) : Nat.dist (f c).val c.val ≤ 1 :=
-    (m.property.2 (evenRow j.isLt,c)).2
+    (m.property.2 (q2 j.isLt,c)).2
   have hi : Function.Injective f := by
     intro x y hxy
-    have he : m.val (evenRow j.isLt,x) = m.val (evenRow j.isLt,y) :=
+    have he : m.val (q2 j.isLt,x) = m.val (q2 j.isLt,y) :=
       Prod.ext ((hp x).trans (hp y).symm) hxy
     exact congrArg Prod.snd (m.property.1.injective he)
   exact ⟨f, near_permutation_involutive f hi hstep, hstep⟩
 
-private theorem extract_assemble {n : ℕ} (rows : Fin n → RowMatching n) :
+private theorem extract_assemble {n : ℕ} (rows : Fin n → q4 n) :
     extract (assemble rows) = rows := by
   funext j
   apply Subtype.ext
   funext c
-  change (rows (rowIndex (evenRow j.isLt))).val c = (rows j).val c
+  change (rows (q11 (q2 j.isLt))).val c = (rows j).val c
   rw [rowIndex_even]
 
 private theorem assemble_extract {n : ℕ} (m : CrossRow n) : assemble (extract m) = m := by
   apply Subtype.ext
   funext u
   obtain ⟨r,c⟩ := u
-  obtain ⟨j,hj,hr | hr⟩ := pair_coordinate r
+  obtain ⟨j,hj,hr | hr⟩ := q12 r
   · subst r
     apply Prod.ext
-    · change flip (evenRow hj) = (m.val (evenRow hj,c)).1
+    · change flip (q2 hj) = (m.val (q2 hj,c)).1
       rw [flip_even]
       exact ((cross_row_pair m ⟨j,hj⟩).1 c).symm
-    · change (extract m (rowIndex (evenRow hj))).val c = (m.val (evenRow hj,c)).2
+    · change (extract m (q11 (q2 hj))).val c = (m.val (q2 hj,c)).2
       rw [rowIndex_even]
       rfl
   · subst r
-    let c' := (m.val (oddRow hj,c)).2
-    have hm : m.val (oddRow hj,c) = (evenRow hj,c') :=
+    let c' := (m.val (q8 hj,c)).2
+    have hm : m.val (q8 hj,c) = (q2 hj,c') :=
       Prod.ext ((cross_row_pair m ⟨j,hj⟩).2 c) rfl
-    have hinv := m.property.1 (oddRow hj,c)
+    have hinv := m.property.1 (q8 hj,c)
     rw [hm] at hinv
     apply Prod.ext
-    · change flip (oddRow hj) = (m.val (oddRow hj,c)).1
+    · change flip (q8 hj) = (m.val (q8 hj,c)).1
       rw [flip_odd]
       exact ((cross_row_pair m ⟨j,hj⟩).2 c).symm
-    · change (extract m (rowIndex (oddRow hj))).val c = c'
+    · change (extract m (q11 (q8 hj))).val c = c'
       rw [rowIndex_odd]
       have hc : (extract m ⟨j,hj⟩).val c' = c := congrArg Prod.snd hinv
       rw [← hc]
       exact (extract m ⟨j,hj⟩).property.1 c'
 
 /-- A vertical-and-diagonal tiling is exactly one local permutation per row pair. -/
-def verticalEquiv (n : ℕ) : CrossRow n ≃ (Fin n → RowMatching n) :=
+def verticalEquiv (n : ℕ) : CrossRow n ≃ (Fin n → q4 n) :=
   ⟨extract, assemble, assemble_extract, extract_assemble⟩
 
-def fixedColumns {w : ℕ} (f : Fin w → Fin w) : Finset (Fin w) :=
+def q0 {w : ℕ} (f : Fin w → Fin w) : Finset (Fin w) :=
   Finset.univ.filter fun c => f c = c
 
 private theorem fixed_parity {w : ℕ} (f : Fin w → Fin w)
-    (hinv : Function.Involutive f) : (fixedColumns f).card % 2 = w % 2 := by
+    (hinv : Function.Involutive f) : (q0 f).card % 2 = w % 2 := by
   let upper : Finset (Fin w) := univ.filter fun v => v.val < (f v).val
   let lower : Finset (Fin w) := univ.filter fun v => (f v).val < v.val
   let moved : Finset (Fin w) := univ.filter fun v => f v ≠ v
@@ -480,7 +480,7 @@ private theorem fixed_parity {w : ℕ} (f : Fin w → Fin w)
   have hm := Finset.card_filter_add_card_filter_not (s := moved) (fun v => v.val < (f v).val)
   rw [hu,hl] at hm
   have hf := Finset.card_filter_add_card_filter_not (s := (univ : Finset (Fin w))) (fun v => f v = v)
-  change (fixedColumns f).card + moved.card = (univ : Finset (Fin w)).card at hf
+  change (q0 f).card + moved.card = (univ : Finset (Fin w)).card at hf
   rw [Finset.card_univ, Fintype.card_fin] at hf
   omega
 
@@ -521,19 +521,19 @@ private theorem prefix_fixed_iff {w : ℕ} (f : Fin w → Fin w) (v : Fin w)
 
 theorem two_fixed_columns_parity {w : ℕ} (f : Fin w → Fin w)
     (hinv : Function.Involutive f) (hstep : ∀ u, Nat.dist (f u).val u.val ≤ 1)
-    (a b : Fin w) (hab : a.val < b.val) (hfixed : fixedColumns f = {a,b}) :
+    (a b : Fin w) (hab : a.val < b.val) (hfixed : q0 f = {a,b}) :
     a.val % 2 = 0 ∧ b.val % 2 = 1 := by
-  have ha : a ∈ fixedColumns f := by rw [hfixed]; simp
-  have hb : b ∈ fixedColumns f := by rw [hfixed]; simp
+  have ha : a ∈ q0 f := by rw [hfixed]; simp
+  have hb : b ∈ q0 f := by rw [hfixed]; simp
   have hfa := (Finset.mem_filter.mp ha).2
   have hfb := (Finset.mem_filter.mp hb).2
   let fa := prefixMate f a hfa hinv.injective hstep
   let fb := prefixMate f b hfb hinv.injective hstep
-  have ha0 : fixedColumns fa = ∅ := by
+  have ha0 : q0 fa = ∅ := by
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro u hu
     let v : Fin w := ⟨u.val, u.isLt.trans a.isLt⟩
-    have hv : v ∈ fixedColumns f :=
+    have hv : v ∈ q0 f :=
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, (prefix_fixed_iff f a hfa hinv hstep u).1
         (Finset.mem_filter.mp hu).2⟩
     rw [hfixed, Finset.mem_insert, Finset.mem_singleton] at hv
@@ -544,15 +544,15 @@ theorem two_fixed_columns_parity {w : ℕ} (f : Fin w → Fin w)
     · have hv' : u.val = b.val := congrArg Fin.val hv
       have := u.isLt
       omega
-  have hb1 : fixedColumns fb = {⟨a.val,hab⟩} := by
+  have hb1 : q0 fb = {⟨a.val,hab⟩} := by
     ext u
-    simp only [fixedColumns, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
     change prefixMate f b hfb hinv.injective hstep u = u ↔ u = ⟨a.val,hab⟩
     rw [prefix_fixed_iff f b hfb hinv hstep]
     constructor
     · intro hu
       let v : Fin w := ⟨u.val, u.isLt.trans b.isLt⟩
-      have hv : v ∈ fixedColumns f := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩
+      have hv : v ∈ q0 f := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩
       rw [hfixed, Finset.mem_insert, Finset.mem_singleton] at hv
       rcases hv with hv | hv
       · exact Fin.ext (congrArg (fun x : Fin w => x.val) hv)
@@ -603,50 +603,50 @@ theorem row_matching_ext {w : ℕ} (f g : Fin w → Fin w)
   funext v
   exact main v.val v.isLt
 
-private def moveWithFixed (a b v : ℕ) : ℕ :=
+private def q7 (a b v : ℕ) : ℕ :=
   if v = a ∨ v = b then v
   else if a < v ∧ v < b then
     if v % 2 = 0 then v - 1 else v + 1
   else if v % 2 = 0 then v + 1 else v - 1
 
 private theorem move_bound {n a b v : ℕ} (hb : b < 2*n) (hv : v < 2*n) :
-    moveWithFixed a b v < 2*n := by
-  unfold moveWithFixed
+    q7 a b v < 2*n := by
+  unfold q7
   split_ifs <;> omega
 
 private theorem move_inverse {a b v : ℕ} (ha : a % 2 = 0) (hb : b % 2 = 1) (hab : a < b) :
-    moveWithFixed a b (moveWithFixed a b v) = v := by
-  unfold moveWithFixed
+    q7 a b (q7 a b v) = v := by
+  unfold q7
   split_ifs <;> omega
 
-private theorem move_dist {a b v : ℕ} : Nat.dist (moveWithFixed a b v) v ≤ 1 := by
-  unfold moveWithFixed Nat.dist
+private theorem move_dist {a b v : ℕ} : Nat.dist (q7 a b v) v ≤ 1 := by
+  unfold q7 Nat.dist
   split_ifs <;> omega
 
 private theorem move_fixed {a b v : ℕ} :
-    moveWithFixed a b v = v ↔ v = a ∨ v = b := by
-  unfold moveWithFixed
+    q7 a b v = v ↔ v = a ∨ v = b := by
+  unfold q7
   split_ifs <;> omega
 
 private def withFixedPair {n : ℕ} (a b : Fin (2*n))
-    (ha : a.val % 2 = 0) (hb : b.val % 2 = 1) (hab : a.val < b.val) : RowMatching n :=
-  ⟨fun c => ⟨moveWithFixed a.val b.val c.val, move_bound b.isLt c.isLt⟩,
+    (ha : a.val % 2 = 0) (hb : b.val % 2 = 1) (hab : a.val < b.val) : q4 n :=
+  ⟨fun c => ⟨q7 a.val b.val c.val, move_bound b.isLt c.isLt⟩,
     ⟨fun _ => Fin.ext (move_inverse ha hb hab), fun _ => move_dist⟩⟩
 
 private theorem withFixedPair_columns {n : ℕ} (a b : Fin (2*n))
     (ha : a.val % 2 = 0) (hb : b.val % 2 = 1) (hab : a.val < b.val) :
-    fixedColumns (withFixedPair a b ha hb hab).val = {a,b} := by
+    q0 (withFixedPair a b ha hb hab).val = {a,b} := by
   ext c
-  simp only [fixedColumns, mem_filter, mem_univ, true_and, Finset.mem_insert,
+  simp only [q0, mem_filter, mem_univ, true_and, Finset.mem_insert,
     Finset.mem_singleton, Fin.ext_iff]
   exact move_fixed
 
 abbrev OrderedPair (n : ℕ) := {p : Fin n × Fin n // p.1 ≤ p.2}
-abbrev TwoFixedRow (n : ℕ) := {f : RowMatching n // (fixedColumns f.val).card = 2}
+abbrev q14 (n : ℕ) := {f : q4 n // (q0 f.val).card = 2}
 
-private def pairRow {n : ℕ} (p : OrderedPair n) : TwoFixedRow n := by
-  let a := evenRow p.val.1.isLt
-  let b := oddRow p.val.2.isLt
+private def pairRow {n : ℕ} (p : OrderedPair n) : q14 n := by
+  let a := q2 p.val.1.isLt
+  let b := q8 p.val.2.isLt
   have ha : a.val % 2 = 0 := by change (2 * p.val.1.val) % 2 = 0; omega
   have hb : b.val % 2 = 1 := by change (2 * p.val.2.val + 1) % 2 = 1; omega
   have hab : a.val < b.val := by
@@ -658,17 +658,17 @@ private def pairRow {n : ℕ} (p : OrderedPair n) : TwoFixedRow n := by
   exact (Finset.card_eq_two.mpr ⟨a,b,fun e => by rw [e,hb] at ha; omega,rfl⟩)
 
 private theorem pairRow_columns {n : ℕ} (p : OrderedPair n) :
-    fixedColumns (pairRow p).val.val = {evenRow p.val.1.isLt, oddRow p.val.2.isLt} :=
+    q0 (pairRow p).val.val = {q2 p.val.1.isLt, q8 p.val.2.isLt} :=
   by simp only [pairRow, withFixedPair_columns]
 
 private theorem pairRow_injective {n : ℕ} : Function.Injective (pairRow (n := n)) := by
   intro p q hpq
-  have hs := congrArg (fun f : TwoFixedRow n => fixedColumns f.val.val) hpq
+  have hs := congrArg (fun f : q14 n => q0 f.val.val) hpq
   rw [pairRow_columns, pairRow_columns] at hs
-  have he : evenRow p.val.1.isLt ∈ ({evenRow q.val.1.isLt, oddRow q.val.2.isLt} : Finset (Fin (2*n))) := by
+  have he : q2 p.val.1.isLt ∈ ({q2 q.val.1.isLt, q8 q.val.2.isLt} : Finset (Fin (2*n))) := by
     rw [← hs]
     simp
-  have ho : oddRow p.val.2.isLt ∈ ({evenRow q.val.1.isLt, oddRow q.val.2.isLt} : Finset (Fin (2*n))) := by
+  have ho : q8 p.val.2.isLt ∈ ({q2 q.val.1.isLt, q8 q.val.2.isLt} : Finset (Fin (2*n))) := by
     rw [← hs]
     simp
   simp only [Finset.mem_insert, Finset.mem_singleton] at he ho
@@ -686,8 +686,8 @@ private theorem pairRow_injective {n : ℕ} : Function.Injective (pairRow (n := 
       omega
 
 private theorem sorted_fixed_columns {w : ℕ} (f : Fin w → Fin w)
-    (hf : (fixedColumns f).card = 2) :
-    ∃ a b : Fin w, a.val < b.val ∧ fixedColumns f = {a,b} := by
+    (hf : (q0 f).card = 2) :
+    ∃ a b : Fin w, a.val < b.val ∧ q0 f = {a,b} := by
   obtain ⟨a,b,hab,he⟩ := Finset.card_eq_two.mp hf
   rcases lt_or_gt_of_ne (fun h : a.val = b.val => hab (Fin.ext h)) with h | h
   · exact ⟨a,b,h,he⟩
@@ -701,15 +701,15 @@ private theorem pairRow_surjective {n : ℕ} : Function.Surjective (pairRow (n :
   have hbi := b.isLt
   let p : OrderedPair n :=
     ⟨(⟨a.val/2,by omega⟩,⟨b.val/2,by omega⟩), by change a.val/2 ≤ b.val/2; omega⟩
-  have he : evenRow p.val.1.isLt = a := by
+  have he : q2 p.val.1.isLt = a := by
     apply Fin.ext
     change 2 * (a.val/2) = a.val
     omega
-  have ho : oddRow p.val.2.isLt = b := by
+  have ho : q8 p.val.2.isLt = b := by
     apply Fin.ext
     change 2 * (b.val/2) + 1 = b.val
     omega
-  have hsame : fixedColumns (pairRow p).val.val = fixedColumns f.val.val := by
+  have hsame : q0 (pairRow p).val.val = q0 f.val.val := by
     rw [pairRow_columns, he, ho, hs]
   refine ⟨p, ?_⟩
   apply Subtype.ext
@@ -718,21 +718,21 @@ private theorem pairRow_surjective {n : ℕ} : Function.Surjective (pairRow (n :
     (pairRow p).val.property.2 f.val.property.2
   intro u
   have h := congrArg (fun s : Finset (Fin (2*n)) => u ∈ s) hsame
-  simpa [fixedColumns] using Iff.of_eq h
+  simpa [q0] using Iff.of_eq h
 
 /-- The two fixed columns are exactly a weakly ordered pair of half-indices. -/
-noncomputable def twoFixedEquiv (n : ℕ) : OrderedPair n ≃ TwoFixedRow n :=
+noncomputable def twoFixedEquiv (n : ℕ) : OrderedPair n ≃ q14 n :=
   Equiv.ofBijective pairRow ⟨pairRow_injective, pairRow_surjective⟩
 
-def fixedEntries {n : ℕ} (rows : Fin n → RowMatching n) : Finset (Fin n × Fin (2*n)) :=
+def q15 {n : ℕ} (rows : Fin n → q4 n) : Finset (Fin n × Fin (2*n)) :=
   univ.filter fun p => (rows p.1).val p.2 = p.2
 
-private theorem mem_fixedEntries {n : ℕ} {rows : Fin n → RowMatching n} (j : Fin n) (c : Fin (2*n)) :
-    (j,c) ∈ fixedEntries rows ↔ c ∈ fixedColumns (rows j).val := by
-  simp [fixedEntries, fixedColumns]
+private theorem mem_fixedEntries {n : ℕ} {rows : Fin n → q4 n} (j : Fin n) (c : Fin (2*n)) :
+    (j,c) ∈ q15 rows ↔ c ∈ q0 (rows j).val := by
+  simp [q15, q0]
 
 private def rowCoordinates (n : ℕ) : Cell n ≃ Fin 2 × (Fin n × Fin (2*n)) where
-  toFun u := (⟨u.1.val%2, by omega⟩, (rowIndex u.1,u.2))
+  toFun u := (⟨u.1.val%2, by omega⟩, (q11 u.1,u.2))
   invFun p := (⟨2*p.2.1.val+p.1.val, by
     have := p.1.isLt
     have := p.2.1.isLt
@@ -751,16 +751,16 @@ private def rowCoordinates (n : ℕ) : Cell n ≃ Fin 2 × (Fin n × Fin (2*n)) 
         omega
       · rfl
 
-private theorem ordinary_assemble {n : ℕ} (rows : Fin n → RowMatching n) :
-    (ordinaryCells (assemble rows).val).card = 2 * (fixedEntries rows).card := by
+private theorem ordinary_assemble {n : ℕ} (rows : Fin n → q4 n) :
+    (ordinaryCells (assemble rows).val).card = 2 * (q15 rows).card := by
   have he : (ordinaryCells (assemble rows).val).card =
-      ((univ : Finset (Fin 2)) ×ˢ fixedEntries rows).card := by
+      ((univ : Finset (Fin 2)) ×ˢ q15 rows).card := by
     apply Finset.card_equiv (rowCoordinates n)
     intro u
-    simp only [ordinaryCells, fixedEntries, mem_filter, mem_univ, true_and,
+    simp only [ordinaryCells, q15, mem_filter, mem_univ, true_and,
       Finset.mem_product]
-    change (flip u.1 = u.1 ∨ (rows (rowIndex u.1)).val u.2 = u.2) ↔
-      (rows (rowIndex u.1)).val u.2 = u.2
+    change (flip u.1 = u.1 ∨ (rows (q11 u.1)).val u.2 = u.2) ↔
+      (rows (q11 u.1)).val u.2 = u.2
     have hne : flip u.1 ≠ u.1 := by
       intro he
       have h := flip_step u.1
@@ -769,11 +769,11 @@ private theorem ordinary_assemble {n : ℕ} (rows : Fin n → RowMatching n) :
     simp only [hne, false_or]
   rw [he, Finset.card_product, Finset.card_univ, Fintype.card_fin]
 
-private def transpositionsOnly (n : ℕ) : RowMatching n :=
-  ⟨flip,flip_involutive,fun u => (flip_step u).le⟩
+private def q3 (n : ℕ) : q4 n :=
+  ⟨flip,q17,fun u => (flip_step u).le⟩
 
 private theorem default_empty (n : ℕ) :
-    fixedColumns (transpositionsOnly n).val = ∅ := by
+    q0 (q3 n).val = ∅ := by
   apply Finset.eq_empty_iff_forall_notMem.mpr
   intro c hc
   have hf : flip c = c := (Finset.mem_filter.mp hc).2
@@ -781,46 +781,46 @@ private theorem default_empty (n : ℕ) :
   rw [hf, Nat.dist_self] at h
   omega
 
-private theorem eq_default_of_empty {n : ℕ} (f : RowMatching n)
-    (hf : fixedColumns f.val = ∅) : f = transpositionsOnly n := by
+private theorem eq_default_of_empty {n : ℕ} (f : q4 n)
+    (hf : q0 f.val = ∅) : f = q3 n := by
   apply Subtype.ext
-  apply row_matching_ext _ _ f.property.1 (transpositionsOnly n).property.1
-    f.property.2 (transpositionsOnly n).property.2
+  apply row_matching_ext _ _ f.property.1 (q3 n).property.1
+    f.property.2 (q3 n).property.2
   intro c
   have h := congrArg (fun s : Finset (Fin (2*n)) => c ∈ s) (hf.trans (default_empty n).symm)
-  simpa [fixedColumns] using Iff.of_eq h
+  simpa [q0] using Iff.of_eq h
 
-abbrev TwoFixedRows (n : ℕ) := {rows : Fin n → RowMatching n // (fixedEntries rows).card = 2}
+abbrev TwoFixedRows (n : ℕ) := {rows : Fin n → q4 n // (q15 rows).card = 2}
 
-private def selectFunction {n : ℕ} (p : Fin n × TwoFixedRow n) : Fin n → RowMatching n :=
-  fun r => if r = p.1 then p.2.val else transpositionsOnly n
+private def q5 {n : ℕ} (p : Fin n × q14 n) : Fin n → q4 n :=
+  fun r => if r = p.1 then p.2.val else q3 n
 
-private theorem selected_entries {n : ℕ} (p : Fin n × TwoFixedRow n) :
-    fixedEntries (selectFunction p) = ({p.1} : Finset (Fin n)) ×ˢ fixedColumns p.2.val.val := by
+private theorem selected_entries {n : ℕ} (p : Fin n × q14 n) :
+    q15 (q5 p) = ({p.1} : Finset (Fin n)) ×ˢ q0 p.2.val.val := by
   ext x
   obtain ⟨j,c⟩ := x
   rw [mem_fixedEntries]
   by_cases hj : j = p.1
   · subst j
-    rw [show selectFunction p p.1 = p.2.val by simp [selectFunction]]
+    rw [show q5 p p.1 = p.2.val by simp [q5]]
     simp
-  · rw [show selectFunction p j = transpositionsOnly n by simp [selectFunction, hj],
+  · rw [show q5 p j = q3 n by simp [q5, hj],
       default_empty]
     simp [Ne.symm hj]
 
-private def selectRows {n : ℕ} (p : Fin n × TwoFixedRow n) : TwoFixedRows n :=
-  ⟨selectFunction p, by rw [selected_entries, card_product, card_singleton, one_mul, p.2.property]⟩
+private def selectRows {n : ℕ} (p : Fin n × q14 n) : TwoFixedRows n :=
+  ⟨q5 p, by rw [selected_entries, card_product, card_singleton, one_mul, p.2.property]⟩
 
 private theorem select_injective {n : ℕ} : Function.Injective (selectRows (n := n)) := by
   intro p q he
-  have hfun : selectFunction p = selectFunction q :=
+  have hfun : q5 p = q5 q :=
     congrArg (fun r : TwoFixedRows n => r.val) he
   have hpq : p.1 = q.1 := by
     by_contra hne
     have he' := congrFun hfun p.1
-    simp [selectFunction, hne] at he'
-    have hc : fixedColumns p.2.val.val = fixedColumns (transpositionsOnly n).val :=
-      congrArg (fun f : RowMatching n => fixedColumns f.val) he'
+    simp [q5, hne] at he'
+    have hc : q0 p.2.val.val = q0 (q3 n).val :=
+      congrArg (fun f : q4 n => q0 f.val) he'
     rw [default_empty] at hc
     have := p.2.property
     rw [hc, card_empty] at this
@@ -828,14 +828,14 @@ private theorem select_injective {n : ℕ} : Function.Injective (selectRows (n :
   apply Prod.ext hpq
   apply Subtype.ext
   have h := congrFun hfun p.1
-  simpa [selectFunction, hpq] using h
+  simpa [q5, hpq] using h
 
 private theorem select_surjective {n : ℕ} : Function.Surjective (selectRows (n := n)) := by
   intro s
   obtain ⟨a,b,hne,hs⟩ := Finset.card_eq_two.mp s.property
   have hrow : a.1 = b.1 := by
     by_contra hh
-    have hset : fixedColumns (s.val a.1).val = {a.2} := by
+    have hset : q0 (s.val a.1).val = {a.2} := by
       ext c
       rw [← mem_fixedEntries (rows := s.val) a.1 c, hs]
       simp only [Finset.mem_insert, mem_singleton]
@@ -850,7 +850,7 @@ private theorem select_surjective {n : ℕ} : Function.Surjective (selectRows (n
     have hp := fixed_parity (s.val a.1).val (s.val a.1).property.1
     rw [hset, Finset.card_singleton] at hp
     omega
-  have hset : fixedColumns (s.val a.1).val = {a.2,b.2} := by
+  have hset : q0 (s.val a.1).val = {a.2,b.2} := by
     ext c
     rw [← mem_fixedEntries (rows := s.val) a.1 c, hs]
     simp only [Finset.mem_insert, mem_singleton]
@@ -863,13 +863,13 @@ private theorem select_surjective {n : ℕ} : Function.Surjective (selectRows (n
       rcases h with h | h
       · exact Or.inl (Prod.ext rfl h)
       · exact Or.inr (Prod.ext hrow h)
-  have hf : (fixedColumns (s.val a.1).val).card = 2 := by
+  have hf : (q0 (s.val a.1).val).card = 2 := by
     rw [hset]
     exact Finset.card_eq_two.mpr ⟨a.2,b.2,fun hh => hne (Prod.ext hrow hh),rfl⟩
   refine ⟨(a.1, ⟨s.val a.1,hf⟩), ?_⟩
   apply Subtype.ext
   funext j
-  change (if j = a.1 then s.val a.1 else transpositionsOnly n) = s.val j
+  change (if j = a.1 then s.val a.1 else q3 n) = s.val j
   by_cases hj : j = a.1
   · rw [if_pos hj, hj]
   · rw [if_neg hj]
@@ -884,12 +884,12 @@ private theorem select_surjective {n : ℕ} : Function.Surjective (selectRows (n
     · exact hj ((congrArg Prod.fst he).trans hrow.symm)
 
 /-- Exactly one row pair has the two fixed columns. -/
-noncomputable def selectedRowsEquiv (n : ℕ) : (Fin n × TwoFixedRow n) ≃ TwoFixedRows n :=
+noncomputable def selectedRowsEquiv (n : ℕ) : (Fin n × q14 n) ≃ TwoFixedRows n :=
   Equiv.ofBijective selectRows ⟨select_injective,select_surjective⟩
 
-abbrev TwoOrdinaryVertical (n : ℕ) := {m : CrossRow n // (ordinaryCells m.val).card = 4}
+abbrev q1 (n : ℕ) := {m : CrossRow n // (ordinaryCells m.val).card = 4}
 
-private def verticalWithTwoEquiv (n : ℕ) : TwoOrdinaryVertical n ≃ TwoFixedRows n where
+private def verticalWithTwoEquiv (n : ℕ) : q1 n ≃ TwoFixedRows n where
   toFun m := ⟨extract m.val, by
     have eq := ordinary_assemble (extract m.val)
     rw [assemble_extract, m.property] at eq
@@ -904,11 +904,11 @@ private def rowsCross {n : ℕ} (m : TwoOrdinary n) : Prop :=
 private def columnsCross {n : ℕ} (m : TwoOrdinary n) : Prop :=
   ∀ u, Nat.dist (m.val u).2.val u.2.val = 1
 
-private def transposeMate {n : ℕ} (m : Cell n → Cell n) (u : Cell n) : Cell n :=
+private def q10 {n : ℕ} (m : Cell n → Cell n) (u : Cell n) : Cell n :=
   (m u.swap).swap
 
 private theorem transpose_cells {n : ℕ} (m : Cell n → Cell n) :
-    (ordinaryCells (transposeMate m)).card = (ordinaryCells m).card := by
+    (ordinaryCells (q10 m)).card = (ordinaryCells m).card := by
   apply Finset.card_equiv (Equiv.prodComm _ _)
   intro u
   simp only [ordinaryCells, mem_filter, mem_univ, true_and]
@@ -916,36 +916,36 @@ private theorem transpose_cells {n : ℕ} (m : Cell n → Cell n) :
     ((m u.swap).1 = u.2 ∨ (m u.swap).2 = u.1)
   exact or_comm
 
-private def transpose {n : ℕ} (m : TwoOrdinary n) : TwoOrdinary n :=
-  ⟨transposeMate m.val, ⟨fun u => by
+private def q9 {n : ℕ} (m : TwoOrdinary n) : TwoOrdinary n :=
+  ⟨q10 m.val, ⟨fun u => by
       have h := congrArg Prod.swap (m.property.1 u.swap)
-      simpa [transposeMate] using h,
+      simpa [q10] using h,
     fun u h => by
       have hh := congrArg Prod.swap h
-      exact (m.property.2.1 u.swap) (by simpa [transposeMate] using hh),
+      exact (m.property.2.1 u.swap) (by simpa [q10] using hh),
     fun u => m.property.2.2.2.1 u.swap,
     fun u => m.property.2.2.1 u.swap,
     by rw [transpose_cells, m.property.2.2.2.2]⟩⟩
 
 private theorem transpose_involutive {n : ℕ} (m : TwoOrdinary n) :
-    transpose (transpose m) = m := by
+    q9 (q9 m) = m := by
   apply Subtype.ext
   funext u
-  change transposeMate (transposeMate m.val) u = m.val u
-  simp [transposeMate]
+  change q10 (q10 m.val) u = m.val u
+  simp [q10]
 
 private theorem transpose_rows {n : ℕ} (m : TwoOrdinary n) :
-    rowsCross (transpose m) ↔ columnsCross m := by
+    rowsCross (q9 m) ↔ columnsCross m := by
   constructor
   · intro h u
     have hu := h u.swap
-    simpa [transpose, transposeMate] using hu
+    simpa [q9, q10] using hu
   · intro h u
     exact h u.swap
 
 private theorem transpose_columns {n : ℕ} (m : TwoOrdinary n) :
-    columnsCross (transpose m) ↔ rowsCross m := by
-  simpa only [transpose_involutive] using (transpose_rows (transpose m)).symm
+    columnsCross (q9 m) ↔ rowsCross m := by
+  simpa only [transpose_involutive] using (transpose_rows (q9 m)).symm
 
 private theorem not_both_axes {n : ℕ} (m : TwoOrdinary n) (hr : rowsCross m)
     (hc : columnsCross m) : False := by
@@ -966,11 +966,11 @@ private theorem not_both_axes {n : ℕ} (m : TwoOrdinary n) (hr : rowsCross m)
   omega
 
 private def asVertical {n : ℕ} (m : TwoOrdinary n) (hr : rowsCross m) :
-    TwoOrdinaryVertical n :=
+    q1 n :=
   ⟨⟨m.val, ⟨m.property.1, fun u => ⟨hr u,m.property.2.2.2.1 u⟩⟩⟩,
     m.property.2.2.2.2⟩
 
-private def ofVertical {n : ℕ} (m : TwoOrdinaryVertical n) : TwoOrdinary n :=
+private def q13 {n : ℕ} (m : q1 n) : TwoOrdinary n :=
   ⟨m.val.val, ⟨m.val.property.1, fun u h => by
       have hd := (m.val.property.2 u).1
       rw [h, Nat.dist_self] at hd
@@ -979,30 +979,30 @@ private def ofVertical {n : ℕ} (m : TwoOrdinaryVertical n) : TwoOrdinary n :=
     fun u => (m.val.property.2 u).2,
     m.property⟩⟩
 
-private theorem rows_of_vertical {n : ℕ} (m : TwoOrdinaryVertical n) :
-    rowsCross (ofVertical m) :=
+private theorem rows_of_vertical {n : ℕ} (m : q1 n) :
+    rowsCross (q13 m) :=
   fun u => (m.val.property.2 u).1
 
 private theorem to_vertical_back {n : ℕ} (m : TwoOrdinary n) (hr : rowsCross m) :
-    ofVertical (asVertical m hr) = m := Subtype.ext rfl
+    q13 (asVertical m hr) = m := Subtype.ext rfl
 
-private theorem from_vertical_back {n : ℕ} (m : TwoOrdinaryVertical n) :
-    asVertical (ofVertical m) (rows_of_vertical m) = m := Subtype.ext (Subtype.ext rfl)
+private theorem from_vertical_back {n : ℕ} (m : q1 n) :
+    asVertical (q13 m) (rows_of_vertical m) = m := Subtype.ext (Subtype.ext rfl)
 
 private noncomputable def orient {n : ℕ} (m : TwoOrdinary n) :
-    TwoOrdinaryVertical n ⊕ TwoOrdinaryVertical n := by
+    q1 n ⊕ q1 n := by
   classical
   exact if h : rowsCross m then Sum.inl (asVertical m h)
-    else Sum.inr (asVertical (transpose m) ((transpose_rows m).2
+    else Sum.inr (asVertical (q9 m) ((transpose_rows m).2
       ((two_ordinary_uniform m.val m.property.1 m.property.2.1
         m.property.2.2.1 m.property.2.2.2.1 m.property.2.2.2.2).resolve_left h)))
 
-private def disorient {n : ℕ} : TwoOrdinaryVertical n ⊕ TwoOrdinaryVertical n → TwoOrdinary n
-  | Sum.inl m => ofVertical m
-  | Sum.inr m => transpose (ofVertical m)
+private def disorient {n : ℕ} : q1 n ⊕ q1 n → TwoOrdinary n
+  | Sum.inl m => q13 m
+  | Sum.inr m => q9 (q13 m)
 
 private noncomputable def orientationEquiv (n : ℕ) :
-    TwoOrdinary n ≃ (TwoOrdinaryVertical n ⊕ TwoOrdinaryVertical n) where
+    TwoOrdinary n ≃ (q1 n ⊕ q1 n) where
   toFun := orient
   invFun := disorient
   left_inv m := by
@@ -1010,7 +1010,7 @@ private noncomputable def orientationEquiv (n : ℕ) :
     unfold orient
     split_ifs with h
     · exact to_vertical_back m h
-    · change transpose (ofVertical (asVertical (transpose m) _)) = m
+    · change q9 (q13 (asVertical (q9 m) _)) = m
       rw [to_vertical_back, transpose_involutive]
   right_inv q := by
     classical
@@ -1019,16 +1019,16 @@ private noncomputable def orientationEquiv (n : ℕ) :
         unfold disorient orient
         rw [dif_pos (rows_of_vertical m), from_vertical_back]
     | inr m =>
-        have hc : columnsCross (transpose (ofVertical m)) :=
-          (transpose_columns (ofVertical m)).2 (rows_of_vertical m)
-        have hr : ¬ rowsCross (transpose (ofVertical m)) :=
+        have hc : columnsCross (q9 (q13 m)) :=
+          (transpose_columns (q13 m)).2 (rows_of_vertical m)
+        have hr : ¬ rowsCross (q9 (q13 m)) :=
           fun h => not_both_axes _ h hc
         unfold disorient orient
         rw [dif_neg hr]
         apply congrArg Sum.inr
         apply Subtype.ext
         apply Subtype.ext
-        change (transpose (transpose (ofVertical m))).val = m.val.val
+        change (q9 (q9 (q13 m))).val = m.val.val
         rw [transpose_involutive]
         rfl
 
@@ -1076,10 +1076,10 @@ theorem nearCount_formula (n : ℕ) : nearCount n = n^2*(n+1) := by
   classical
   unfold nearCount
   let : Fintype (TwoOrdinary n) := Fintype.ofFinite _
-  let : Fintype (TwoOrdinaryVertical n) := Fintype.ofFinite _
+  let : Fintype (q1 n) := Fintype.ofFinite _
   let : Fintype (TwoFixedRows n) := Fintype.ofFinite _
-  let : Fintype (TwoFixedRow n) := Fintype.ofFinite _
-  have hvert : Fintype.card (TwoOrdinaryVertical n) = n * (n+1).choose 2 := by
+  let : Fintype (q14 n) := Fintype.ofFinite _
+  have hvert : Fintype.card (q1 n) = n * (n+1).choose 2 := by
     rw [Fintype.card_congr (verticalWithTwoEquiv n),
       ← Fintype.card_congr (selectedRowsEquiv n), Fintype.card_prod, Fintype.card_fin,
       ← Fintype.card_congr (twoFixedEquiv n), ordered_pair_count]
