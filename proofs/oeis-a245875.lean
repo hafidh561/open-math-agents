@@ -87,7 +87,7 @@ def Φ (n : ℤ) (e : Bool) : ℕ → Bool → Bool → Bool → Bool → ℤ
          (n - 1 - (if e then 1 else 0)) * Φ n e m false false false false)
     else Φ n e m false E Hb Ha + (if E then 0 else Φ n e m Hb true Hb Hb)
 
-theorem Φ0 (n : ℤ) (e E P Ha Hb : Bool) : Φ n e 0 E P Ha Hb = 1 := rfl
+@[simp] theorem Φ0 (n : ℤ) (e E P Ha Hb : Bool) : Φ n e 0 E P Ha Hb = 1 := rfl
 
 /-- The column sum, as a function of the four flags. -/
 def SS (n : ℕ) (G : Bool → Bool → Bool → Bool → ℤ) (Hb : Bool) : ℤ :=
@@ -220,365 +220,293 @@ theorem a_SS (n : ℕ) : a n = (n + 1 : ℤ) * SS n (Φ n (decide (Even n)) 6) f
   rw [Finset.sum_add_distrib, sum_half]
   simp
 
-theorem Pe1_1111 (n : ℤ) : Φ n true 1 true true true true = n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Pe1_0010 (n : ℤ) : Φ n true 1 false false true false = 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Pe1_0001 (n : ℤ) : Φ n true 1 false false false true = 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Pe1_0100 (n : ℤ) : Φ n true 1 false true false false = n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Pe1_1000 (n : ℤ) : Φ n true 1 true false false false = 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Pe1_0000 (n : ℤ) : Φ n true 1 false false false false = 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Pe2_1111 (n : ℤ) : Φ n true 2 true true true true = 3*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe1_1111, Pe1_0010, Bool.false_eq_true]
-  ring
-
-theorem Pe2_0010 (n : ℤ) : Φ n true 2 false false true false = n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe1_0001, Pe1_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe2_0001 (n : ℤ) : Φ n true 2 false false false true = n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe1_0010, Pe1_1111, Bool.false_eq_true]
-  ring
-
-theorem Pe2_0100 (n : ℤ) : Φ n true 2 false true false false = 3*n := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe1_1000, Pe1_0100, Pe1_0001, Pe1_0000, Bool.false_eq_true]
-  ring
-
-theorem Pe2_1000 (n : ℤ) : Φ n true 2 true false false false = n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe1_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe2_0000 (n : ℤ) : Φ n true 2 false false false false = n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe1_0000, Pe1_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe3_1111 (n : ℤ) : Φ n true 3 true true true true = n^2 + 6*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe2_1111, Pe2_0010, Bool.false_eq_true]
-  ring
-
-theorem Pe3_0010 (n : ℤ) : Φ n true 3 false false true false = 4*n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe2_0001, Pe2_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe3_0001 (n : ℤ) : Φ n true 3 false false false true = 4*n + 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe2_0010, Pe2_1111, Bool.false_eq_true]
-  ring
-
-theorem Pe3_0100 (n : ℤ) : Φ n true 3 false true false false = n^2 + 6*n - 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe2_1000, Pe2_0100, Pe2_0001, Pe2_0000, Bool.false_eq_true]
-  ring
-
-theorem Pe3_1000 (n : ℤ) : Φ n true 3 true false false false = 3*n := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe2_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe3_0000 (n : ℤ) : Φ n true 3 false false false false = 4*n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe2_0000, Pe2_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe4_1111 (n : ℤ) : Φ n true 4 true true true true = 5*n^2 + 9*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe3_1111, Pe3_0010, Bool.false_eq_true]
-  ring
-
-theorem Pe4_0010 (n : ℤ) : Φ n true 4 false false true false = n^2 + 10*n + 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe3_0001, Pe3_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe4_0001 (n : ℤ) : Φ n true 4 false false false true = n^2 + 10*n + 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe3_0010, Pe3_1111, Bool.false_eq_true]
-  ring
-
-theorem Pe4_0100 (n : ℤ) : Φ n true 4 false true false false = 5*n^2 + 8*n - 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe3_1000, Pe3_0100, Pe3_0001, Pe3_0000, Bool.false_eq_true]
-  ring
-
-theorem Pe4_1000 (n : ℤ) : Φ n true 4 true false false false = n^2 + 6*n - 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe3_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe4_0000 (n : ℤ) : Φ n true 4 false false false false = n^2 + 10*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe3_0000, Pe3_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe5_1111 (n : ℤ) : Φ n true 5 true true true true = n^3 + 15*n^2 + 11*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe4_1111, Pe4_0010, Bool.false_eq_true]
-  ring
-
-theorem Pe5_0010 (n : ℤ) : Φ n true 5 false false true false = 6*n^2 + 18*n := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe4_0001, Pe4_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe5_0001 (n : ℤ) : Φ n true 5 false false false true = 6*n^2 + 19*n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe4_0010, Pe4_1111, Bool.false_eq_true]
-  ring
-
-theorem Pe5_0100 (n : ℤ) : Φ n true 5 false true false false = n^3 + 15*n^2 + 5*n - 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe4_1000, Pe4_0100, Pe4_0001, Pe4_0000, Bool.false_eq_true]
-  ring
-
-theorem Pe5_1000 (n : ℤ) : Φ n true 5 true false false false = 5*n^2 + 8*n - 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe4_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe5_0000 (n : ℤ) : Φ n true 5 false false false false = 6*n^2 + 18*n - 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe4_0000, Pe4_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe6_1111 (n : ℤ) : Φ n true 6 true true true true = 7*n^3 + 33*n^2 + 11*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe5_1111, Pe5_0010, Bool.false_eq_true]
-  ring
-
-theorem Pe6_0010 (n : ℤ) : Φ n true 6 false false true false = n^3 + 21*n^2 + 24*n - 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe5_0001, Pe5_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe6_1000 (n : ℤ) : Φ n true 6 true false false false = n^3 + 15*n^2 + 5*n - 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe5_0100, Bool.false_eq_true]
-  ring
-
-theorem Pe6_0100 (n : ℤ) : Φ n true 6 false true false false = 7*n^3 + 32*n^2 - 7*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe5_1000, Pe5_0100, Pe5_0001, Pe5_0000, Bool.false_eq_true]
-  ring
-
-theorem Pe6_0001 (n : ℤ) : Φ n true 6 false false false true = n^3 + 21*n^2 + 29*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe5_0010, Pe5_1111, Bool.false_eq_true]
-  ring
-
-theorem Pe6_0000 (n : ℤ) : Φ n true 6 false false false false = n^3 + 21*n^2 + 23*n - 7 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Pe5_0000, Pe5_0100, Bool.false_eq_true]
-  ring
-
-theorem Po1_1111 (n : ℤ) : Φ n false 1 true true true true = n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Po1_0010 (n : ℤ) : Φ n false 1 false false true false = 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Po1_0001 (n : ℤ) : Φ n false 1 false false false true = 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Po1_0100 (n : ℤ) : Φ n false 1 false true false false = n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Po1_1000 (n : ℤ) : Φ n false 1 true false false false = 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Po1_0000 (n : ℤ) : Φ n false 1 false false false false = 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Bool.false_eq_true]
-  ring
-
-theorem Po2_1111 (n : ℤ) : Φ n false 2 true true true true = 3*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po1_1111, Po1_0010, Bool.false_eq_true]
-  ring
-
-theorem Po2_0010 (n : ℤ) : Φ n false 2 false false true false = n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po1_0001, Po1_0100, Bool.false_eq_true]
-  ring
-
-theorem Po2_0001 (n : ℤ) : Φ n false 2 false false false true = n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po1_0010, Po1_1111, Bool.false_eq_true]
-  ring
-
-theorem Po2_0100 (n : ℤ) : Φ n false 2 false true false false = 3*n := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po1_1000, Po1_0100, Po1_0000, Bool.false_eq_true]
-  ring
-
-theorem Po2_1000 (n : ℤ) : Φ n false 2 true false false false = n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po1_0100, Bool.false_eq_true]
-  ring
-
-theorem Po2_0000 (n : ℤ) : Φ n false 2 false false false false = n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po1_0000, Po1_0100, Bool.false_eq_true]
-  ring
-
-theorem Po3_1111 (n : ℤ) : Φ n false 3 true true true true = n^2 + 6*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po2_1111, Po2_0010, Bool.false_eq_true]
-  ring
-
-theorem Po3_0010 (n : ℤ) : Φ n false 3 false false true false = 4*n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po2_0001, Po2_0100, Bool.false_eq_true]
-  ring
-
-theorem Po3_0001 (n : ℤ) : Φ n false 3 false false false true = 4*n + 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po2_0010, Po2_1111, Bool.false_eq_true]
-  ring
-
-theorem Po3_0100 (n : ℤ) : Φ n false 3 false true false false = n^2 + 6*n - 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po2_1000, Po2_0100, Po2_0000, Bool.false_eq_true]
-  ring
-
-theorem Po3_1000 (n : ℤ) : Φ n false 3 true false false false = 3*n := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po2_0100, Bool.false_eq_true]
-  ring
-
-theorem Po3_0000 (n : ℤ) : Φ n false 3 false false false false = 4*n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po2_0000, Po2_0100, Bool.false_eq_true]
-  ring
-
-theorem Po4_1111 (n : ℤ) : Φ n false 4 true true true true = 5*n^2 + 9*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po3_1111, Po3_0010, Bool.false_eq_true]
-  ring
-
-theorem Po4_0010 (n : ℤ) : Φ n false 4 false false true false = n^2 + 10*n + 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po3_0001, Po3_0100, Bool.false_eq_true]
-  ring
-
-theorem Po4_0001 (n : ℤ) : Φ n false 4 false false false true = n^2 + 10*n + 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po3_0010, Po3_1111, Bool.false_eq_true]
-  ring
-
-theorem Po4_0100 (n : ℤ) : Φ n false 4 false true false false = 5*n^2 + 8*n - 5 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po3_1000, Po3_0100, Po3_0000, Bool.false_eq_true]
-  ring
-
-theorem Po4_1000 (n : ℤ) : Φ n false 4 true false false false = n^2 + 6*n - 2 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po3_0100, Bool.false_eq_true]
-  ring
-
-theorem Po4_0000 (n : ℤ) : Φ n false 4 false false false false = n^2 + 10*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po3_0000, Po3_0100, Bool.false_eq_true]
-  ring
-
-theorem Po5_1111 (n : ℤ) : Φ n false 5 true true true true = n^3 + 15*n^2 + 11*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po4_1111, Po4_0010, Bool.false_eq_true]
-  ring
-
-theorem Po5_0010 (n : ℤ) : Φ n false 5 false false true false = 6*n^2 + 18*n - 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po4_0001, Po4_0100, Bool.false_eq_true]
-  ring
-
-theorem Po5_0001 (n : ℤ) : Φ n false 5 false false false true = 6*n^2 + 19*n + 3 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po4_0010, Po4_1111, Bool.false_eq_true]
-  ring
-
-theorem Po5_0100 (n : ℤ) : Φ n false 5 false true false false = n^3 + 15*n^2 + 5*n - 8 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po4_1000, Po4_0100, Po4_0000, Bool.false_eq_true]
-  ring
-
-theorem Po5_1000 (n : ℤ) : Φ n false 5 true false false false = 5*n^2 + 8*n - 5 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po4_0100, Bool.false_eq_true]
-  ring
-
-theorem Po5_0000 (n : ℤ) : Φ n false 5 false false false false = 6*n^2 + 18*n - 4 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po4_0000, Po4_0100, Bool.false_eq_true]
-  ring
-
-theorem Po6_1111 (n : ℤ) : Φ n false 6 true true true true = 7*n^3 + 33*n^2 + 10*n + 1 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po5_1111, Po5_0010, Bool.false_eq_true]
-  ring
-
-theorem Po6_0010 (n : ℤ) : Φ n false 6 false false true false = n^3 + 21*n^2 + 24*n - 5 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po5_0001, Po5_0100, Bool.false_eq_true]
-  ring
-
-theorem Po6_1000 (n : ℤ) : Φ n false 6 true false false false = n^3 + 15*n^2 + 5*n - 8 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po5_0100, Bool.false_eq_true]
-  ring
-
-theorem Po6_0100 (n : ℤ) : Φ n false 6 false true false false = 7*n^3 + 32*n^2 - 9*n - 9 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po5_1000, Po5_0100, Po5_0000, Bool.false_eq_true]
-  ring
-
-theorem Po6_0001 (n : ℤ) : Φ n false 6 false false false true = n^3 + 21*n^2 + 29*n := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po5_0010, Po5_1111, Bool.false_eq_true]
-  ring
-
-theorem Po6_0000 (n : ℤ) : Φ n false 6 false false false false = n^3 + 21*n^2 + 23*n - 12 := by
-  rw [Φ]
-  simp only [↓reduceIte, Φ0, Po5_0000, Po5_0100, Bool.false_eq_true]
-  ring
+@[simp] theorem Pe1_1111 (n : ℤ) : Φ n true 1 true true true true = n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe1_0010 (n : ℤ) : Φ n true 1 false false true false = 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe1_0001 (n : ℤ) : Φ n true 1 false false false true = 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe1_0100 (n : ℤ) : Φ n true 1 false true false false = n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe1_1000 (n : ℤ) : Φ n true 1 true false false false = 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe1_0000 (n : ℤ) : Φ n true 1 false false false false = 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe2_1111 (n : ℤ) : Φ n true 2 true true true true = 3*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe2_0010 (n : ℤ) : Φ n true 2 false false true false = n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe2_0001 (n : ℤ) : Φ n true 2 false false false true = n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe2_0100 (n : ℤ) : Φ n true 2 false true false false = 3*n := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe2_1000 (n : ℤ) : Φ n true 2 true false false false = n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe2_0000 (n : ℤ) : Φ n true 2 false false false false = n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe3_1111 (n : ℤ) : Φ n true 3 true true true true = n^2 + 6*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe3_0010 (n : ℤ) : Φ n true 3 false false true false = 4*n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe3_0001 (n : ℤ) : Φ n true 3 false false false true = 4*n + 4 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe3_0100 (n : ℤ) : Φ n true 3 false true false false = n^2 + 6*n - 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe3_1000 (n : ℤ) : Φ n true 3 true false false false = 3*n := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe3_0000 (n : ℤ) : Φ n true 3 false false false false = 4*n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe4_1111 (n : ℤ) : Φ n true 4 true true true true = 5*n^2 + 9*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe4_0010 (n : ℤ) : Φ n true 4 false false true false = n^2 + 10*n + 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe4_0001 (n : ℤ) : Φ n true 4 false false false true = n^2 + 10*n + 4 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe4_0100 (n : ℤ) : Φ n true 4 false true false false = 5*n^2 + 8*n - 4 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe4_1000 (n : ℤ) : Φ n true 4 true false false false = n^2 + 6*n - 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe4_0000 (n : ℤ) : Φ n true 4 false false false false = n^2 + 10*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe5_1111 (n : ℤ) : Φ n true 5 true true true true = n^3 + 15*n^2 + 11*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe5_0010 (n : ℤ) : Φ n true 5 false false true false = 6*n^2 + 18*n := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe5_0001 (n : ℤ) : Φ n true 5 false false false true = 6*n^2 + 19*n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe5_0100 (n : ℤ) : Φ n true 5 false true false false = n^3 + 15*n^2 + 5*n - 4 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe5_1000 (n : ℤ) : Φ n true 5 true false false false = 5*n^2 + 8*n - 4 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Pe5_0000 (n : ℤ) : Φ n true 5 false false false false = 6*n^2 + 18*n - 3 := by simp [Φ] <;> ring
+
+
+
+theorem Pe6_1111 (n : ℤ) : Φ n true 6 true true true true = 7*n^3 + 33*n^2 + 11*n + 1 := by simp [Φ] <;> ring
+
+
+
+theorem Pe6_0010 (n : ℤ) : Φ n true 6 false false true false = n^3 + 21*n^2 + 24*n - 1 := by simp [Φ] <;> ring
+
+
+
+theorem Pe6_1000 (n : ℤ) : Φ n true 6 true false false false = n^3 + 15*n^2 + 5*n - 4 := by simp [Φ] <;> ring
+
+
+
+theorem Pe6_0100 (n : ℤ) : Φ n true 6 false true false false = 7*n^3 + 32*n^2 - 7*n + 1 := by simp [Φ] <;> ring
+
+
+
+theorem Pe6_0001 (n : ℤ) : Φ n true 6 false false false true = n^3 + 21*n^2 + 29*n + 1 := by simp [Φ] <;> ring
+
+
+
+theorem Pe6_0000 (n : ℤ) : Φ n true 6 false false false false = n^3 + 21*n^2 + 23*n - 7 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po1_1111 (n : ℤ) : Φ n false 1 true true true true = n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po1_0010 (n : ℤ) : Φ n false 1 false false true false = 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po1_0001 (n : ℤ) : Φ n false 1 false false false true = 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po1_0100 (n : ℤ) : Φ n false 1 false true false false = n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po1_1000 (n : ℤ) : Φ n false 1 true false false false = 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po1_0000 (n : ℤ) : Φ n false 1 false false false false = 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po2_1111 (n : ℤ) : Φ n false 2 true true true true = 3*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po2_0010 (n : ℤ) : Φ n false 2 false false true false = n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po2_0001 (n : ℤ) : Φ n false 2 false false false true = n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po2_0100 (n : ℤ) : Φ n false 2 false true false false = 3*n := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po2_1000 (n : ℤ) : Φ n false 2 true false false false = n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po2_0000 (n : ℤ) : Φ n false 2 false false false false = n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po3_1111 (n : ℤ) : Φ n false 3 true true true true = n^2 + 6*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po3_0010 (n : ℤ) : Φ n false 3 false false true false = 4*n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po3_0001 (n : ℤ) : Φ n false 3 false false false true = 4*n + 4 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po3_0100 (n : ℤ) : Φ n false 3 false true false false = n^2 + 6*n - 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po3_1000 (n : ℤ) : Φ n false 3 true false false false = 3*n := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po3_0000 (n : ℤ) : Φ n false 3 false false false false = 4*n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po4_1111 (n : ℤ) : Φ n false 4 true true true true = 5*n^2 + 9*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po4_0010 (n : ℤ) : Φ n false 4 false false true false = n^2 + 10*n + 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po4_0001 (n : ℤ) : Φ n false 4 false false false true = n^2 + 10*n + 4 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po4_0100 (n : ℤ) : Φ n false 4 false true false false = 5*n^2 + 8*n - 5 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po4_1000 (n : ℤ) : Φ n false 4 true false false false = n^2 + 6*n - 2 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po4_0000 (n : ℤ) : Φ n false 4 false false false false = n^2 + 10*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po5_1111 (n : ℤ) : Φ n false 5 true true true true = n^3 + 15*n^2 + 11*n + 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po5_0010 (n : ℤ) : Φ n false 5 false false true false = 6*n^2 + 18*n - 1 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po5_0001 (n : ℤ) : Φ n false 5 false false false true = 6*n^2 + 19*n + 3 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po5_0100 (n : ℤ) : Φ n false 5 false true false false = n^3 + 15*n^2 + 5*n - 8 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po5_1000 (n : ℤ) : Φ n false 5 true false false false = 5*n^2 + 8*n - 5 := by simp [Φ] <;> ring
+
+
+
+@[simp] theorem Po5_0000 (n : ℤ) : Φ n false 5 false false false false = 6*n^2 + 18*n - 4 := by simp [Φ] <;> ring
+
+
+
+theorem Po6_1111 (n : ℤ) : Φ n false 6 true true true true = 7*n^3 + 33*n^2 + 10*n + 1 := by simp [Φ] <;> ring
+
+
+
+theorem Po6_0010 (n : ℤ) : Φ n false 6 false false true false = n^3 + 21*n^2 + 24*n - 5 := by simp [Φ] <;> ring
+
+
+
+theorem Po6_1000 (n : ℤ) : Φ n false 6 true false false false = n^3 + 15*n^2 + 5*n - 8 := by simp [Φ] <;> ring
+
+
+
+theorem Po6_0100 (n : ℤ) : Φ n false 6 false true false false = 7*n^3 + 32*n^2 - 9*n - 9 := by simp [Φ] <;> ring
+
+
+
+theorem Po6_0001 (n : ℤ) : Φ n false 6 false false false true = n^3 + 21*n^2 + 29*n := by simp [Φ] <;> ring
+
+
+
+theorem Po6_0000 (n : ℤ) : Φ n false 6 false false false false = n^3 + 21*n^2 + 23*n - 12 := by simp [Φ] <;> ring
+
+
 
 
 
