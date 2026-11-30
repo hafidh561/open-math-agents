@@ -80,27 +80,6 @@ private theorem box_fraction (n d : ℕ) :
     exact geom_sum_mul_neg X (n+1)
   rw [←geom,mul_pow,mul_assoc,mul_comm ((1-X)^(d+1)),mk_add_choose_mul_one_sub_pow_eq_one,mul_one]
 
-theorem equal1 (n : ℕ) : (equalCount 1 n:ℚ) = ((n:ℚ)+1) := by
-  rw [equalCount_coeff, show 2*1=1+1 by rfl, box_fraction]
-  let F : PowerSeries ℚ := mk fun j => ((1+j).choose 1:ℚ)
-  change coeff (1*n) (((1-X^(n+1))^(1+1))*F) = _
-  have expand : ((1-X^(n+1))^(1+1))*F = F - (((2 : ℚ)) • (F*X^(1*(n+1)))) + (((1 : ℚ)) • (F*X^(2*(n+1)))) := by
-    simp only [Algebra.smul_def, map_ofNat, map_one]
-    simp only [Nat.mul_comm _ (n+1), pow_mul]
-    ring
-  rw [expand]
-  simp only [map_sub,map_add,map_smul,smul_eq_mul,coeff_mul_X_pow',F,coeff_mk]
-  have choose (m : ℕ) : ((1+m).choose 1:ℚ) = ((m:ℚ)+1)/1 := by
-    simp [add_comm]
-  by_cases hn : 2≤n
-  · have h1 : 1*(n+1) > 1*n := by omega
-    have h2 : 2*(n+1) > 1*n := by omega
-    simp only [if_neg (Nat.not_le.mpr h1),if_neg (Nat.not_le.mpr h2),choose]
-    push_cast
-    ring
-  · have h : n≤1 := by omega
-    interval_cases n <;> norm_num [Nat.choose]
-
 theorem equal2 (n : ℕ) : (equalCount 2 n:ℚ) = (2*((n:ℚ)+1)^3+((n:ℚ)+1))/3 := by
   rw [equalCount_coeff, show 2*2=3+1 by rfl, box_fraction]
   let F : PowerSeries ℚ := mk fun j => ((3+j).choose 3:ℚ)
@@ -292,28 +271,8 @@ theorem a_eq_sum (n : ℕ) : (a n : ℤ) =
   rw [L] at h
   simpa only [a,R] using h
 
-theorem a_eq_sum_rat (n : ℕ) : (a n : ℚ) =
-    ∑ T ∈ (univ : Finset (Fin 10)).powerset, (-1:ℚ)^T.card * (interCount n T:ℚ) := by
-  exact_mod_cast a_eq_sum n
-
-/-- Signed coefficients of the oriented equality. -/
 def coeff (i : Fin 10) (j : Fin 6) : ℤ := if j ∈ triple i then 1 else -1
 
-theorem bad_iff (n : ℕ) (i : Fin 10) (x : Fin 6 → Fin (n+1)) :
-    bad n i x ↔ ∑ j : Fin 6, coeff i j * ((x j).val:ℤ) = 0 := by
-  classical
-  have hin : ∑ j ∈ triple i, coeff i j * ((x j).val:ℤ) =
-      ∑ j ∈ triple i, ((x j).val:ℤ) :=
-    sum_congr rfl fun j hj => by simp [coeff,hj]
-  have hout : ∑ j ∈ (triple i)ᶜ, coeff i j * ((x j).val:ℤ) =
-      -(∑ j ∈ (triple i)ᶜ, ((x j).val:ℤ)) := by
-    rw [← sum_neg_distrib]
-    exact sum_congr rfl fun j hj => by simp [coeff,mem_compl.mp hj]
-  rw [← sum_add_sum_compl (triple i),hin,hout,←sub_eq_add_neg,sub_eq_zero]
-  unfold bad
-  norm_cast
-
-/-- An ordinary ten-bit mask for a subset of the ten equalities. -/
 def mask (m : Fin 1024) : Finset (Fin 10) := univ.filter (fun i => m.val.testBit i.val)
 
 theorem mask_bijective : Function.Bijective mask := by
@@ -668,25 +627,32 @@ private theorem relations0 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
   have h : mask 0 = ∅ := by decide +kernel
   simp [h]
 
-theorem class0 (n : ℕ) : interCount n (mask 0) = (n+1)^6 := by
-  let Y := Fin 6 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0,x 1,x 2,x 3,x 4,x 5]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 1,y 2,y 3,y 4,y 5]
+private def F1 (n : ℕ) : (Fin 6 → Fin (n+1)) → Fin 1 → Fin (n+1) := fun x => ![x 0]
+
+private def G1 (n : ℕ) : (Fin 1 → Fin (n+1)) → Fin 6 → Fin (n+1) :=
+  fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
+
+private lemma interCount_free (n z : ℕ) (m : Finset (Fin 10))
+    (F : (Fin 6 → Fin (n+1)) → Fin z → Fin (n+1))
+    (G : (Fin z → Fin (n+1)) → Fin 6 → Fin (n+1))
+    (h2 : ∀ y, ∀ i ∈ m, bad n i (G y))
+    (h3 : ∀ x, (∀ i ∈ m, bad n i x) → G (F x) = x)
+    (h4 : ∀ y, F (G y) = y) :
+    interCount n m = (n+1)^z := by
   unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 6)
-  · intro x hx
-    rw [relations0] at hx
-    trivial
-  · intro y hy
-    rw [relations0]
-    simp at *
-  · intro x hx
-    rw [relations0] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G]
-  · intro y _
-    funext i; fin_cases i <;> rfl
+  refine (card_transport _ (fun _ : Fin z → Fin (n+1) => True) F G ?_ ?_ ?_ ?_).trans (card_free n z)
+  · intro x hx; trivial
+  · intro y _; exact h2 y
+  · exact h3
+  · intro y _; exact h4 y
+
+theorem class0 (n : ℕ) : interCount n (mask 0) = (n+1)^6 := by
+  let F : (Fin 6 → Fin (n+1)) → Fin 6 → Fin (n+1) := fun x => ![x 0,x 1,x 2,x 3,x 4,x 5]
+  let G : (Fin 6 → Fin (n+1)) → Fin 6 → Fin (n+1) := fun y => ![y 0,y 1,y 2,y 3,y 4,y 5]
+  exact interCount_free n 6 (mask 0) F G
+    (fun y => by rw [relations0]; simp at *)
+    (fun x hx => by rw [relations0] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F, G])
+    (fun y => by funext i; fin_cases i <;> rfl)
 
 private theorem relations1 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 1, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) := by
@@ -803,24 +769,12 @@ private theorem relations21 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
   simp [h, row0, row2, row4]
 
 theorem class21 (n : ℕ) : interCount n (mask 21) = (n+1)^3 := by
-  let Y := Fin 3 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 2,x 1,x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 2,y 1,y 0,y 1,y 0,y 2]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 3)
-  · intro x hx
-    rw [relations21] at hx
-    trivial
-  · intro y hy
-    rw [relations21]
-    simp [G] at * ; omega
-  · intro x hx
-    rw [relations21] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i <;> rfl
+  let F : (Fin 6 → Fin (n+1)) → Fin 3 → Fin (n+1) := fun x => ![x 2,x 1,x 0]
+  let G : (Fin 3 → Fin (n+1)) → Fin 6 → Fin (n+1) := fun y => ![y 2,y 1,y 0,y 1,y 0,y 2]
+  exact interCount_free n 3 (mask 21) F G
+    (fun y => by rw [relations21]; simp [G] at * ; omega)
+    (fun x hx => by rw [relations21] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F, G] <;> omega)
+    (fun y => by funext i; fin_cases i <;> rfl)
 
 private theorem relations23 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 23, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) := by
@@ -828,49 +782,23 @@ private theorem relations23 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
   simp [h, row0, row1, row2, row4]
 
 theorem class23 (n : ℕ) : interCount n (mask 23) = (n+1)^2 := by
-  let Y := Fin 2 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 1,x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 1,y 0,y 0,y 0,y 0,y 1]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 2)
-  · intro x hx
-    rw [relations23] at hx
-    trivial
-  · intro y hy
-    rw [relations23]
-    simp [G] at * ; omega
-  · intro x hx
-    rw [relations23] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i <;> rfl
+  let F : (Fin 6 → Fin (n+1)) → Fin 2 → Fin (n+1) := fun x => ![x 1,x 0]
+  let G : (Fin 2 → Fin (n+1)) → Fin 6 → Fin (n+1) := fun y => ![y 1,y 0,y 0,y 0,y 0,y 1]
+  exact interCount_free n 2 (mask 23) F G
+    (fun y => by rw [relations23]; simp [G] at * ; omega)
+    (fun x hx => by rw [relations23] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F, G] <;> omega)
+    (fun y => by funext i; fin_cases i <;> rfl)
 
 private theorem relations31 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 31, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) := by
   have h : mask 31 = {0,1,2,3,4} := by decide +kernel
   simp [h, row0, row1, row2, row3, row4]
 
-theorem class31 (n : ℕ) : interCount n (mask 31) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations31] at hx
-    trivial
-  · intro y hy
-    rw [relations31]
-    simp [G] at *
-  · intro x hx
-    rw [relations31] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class31 (n : ℕ) : interCount n (mask 31) = (n+1)^1 :=
+  interCount_free n 1 (mask 31) (F1 n) (G1 n)
+    (fun y => by rw [relations31]; simp [G1] at *)
+    (fun x hx => by rw [relations31] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations54 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 54, bad n i x) ↔ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) := by
@@ -878,24 +806,12 @@ private theorem relations54 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
   simp [h, row1, row2, row4, row5]
 
 theorem class54 (n : ℕ) : interCount n (mask 54) = (n+1)^3 := by
-  let Y := Fin 3 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 3,x 1,x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 2,y 1,y 1,y 0,y 0,y 2]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 3)
-  · intro x hx
-    rw [relations54] at hx
-    trivial
-  · intro y hy
-    rw [relations54]
-    simp [G] at * ; omega
-  · intro x hx
-    rw [relations54] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i <;> rfl
+  let F : (Fin 6 → Fin (n+1)) → Fin 3 → Fin (n+1) := fun x => ![x 3,x 1,x 0]
+  let G : (Fin 3 → Fin (n+1)) → Fin 6 → Fin (n+1) := fun y => ![y 2,y 1,y 1,y 0,y 0,y 2]
+  exact interCount_free n 3 (mask 54) F G
+    (fun y => by rw [relations54]; simp [G] at * ; omega)
+    (fun x hx => by rw [relations54] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F, G] <;> omega)
+    (fun y => by funext i; fin_cases i <;> rfl)
 
 private theorem relations55 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 55, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) := by
@@ -903,74 +819,34 @@ private theorem relations55 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
   simp [h, row0, row1, row2, row4, row5]
 
 theorem class55 (n : ℕ) : interCount n (mask 55) = (n+1)^2 := by
-  let Y := Fin 2 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 1,x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 1,y 0,y 0,y 0,y 0,y 1]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 2)
-  · intro x hx
-    rw [relations55] at hx
-    trivial
-  · intro y hy
-    rw [relations55]
-    simp [G] at * ; omega
-  · intro x hx
-    rw [relations55] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i <;> rfl
+  let F : (Fin 6 → Fin (n+1)) → Fin 2 → Fin (n+1) := fun x => ![x 1,x 0]
+  let G : (Fin 2 → Fin (n+1)) → Fin 6 → Fin (n+1) := fun y => ![y 1,y 0,y 0,y 0,y 0,y 1]
+  exact interCount_free n 2 (mask 55) F G
+    (fun y => by rw [relations55]; simp [G] at * ; omega)
+    (fun x hx => by rw [relations55] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F, G] <;> omega)
+    (fun y => by funext i; fin_cases i <;> rfl)
 
 private theorem relations59 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 59, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) := by
   have h : mask 59 = {0,1,3,4,5} := by decide +kernel
   simp [h, row0, row1, row3, row4, row5]
 
-theorem class59 (n : ℕ) : interCount n (mask 59) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations59] at hx
-    trivial
-  · intro y hy
-    rw [relations59]
-    simp [G] at *
-  · intro x hx
-    rw [relations59] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class59 (n : ℕ) : interCount n (mask 59) = (n+1)^1 :=
+  interCount_free n 1 (mask 59) (F1 n) (G1 n)
+    (fun y => by rw [relations59]; simp [G1] at *)
+    (fun x hx => by rw [relations59] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations63 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 63, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) := by
   have h : mask 63 = {0,1,2,3,4,5} := by decide +kernel
   simp [h, row0, row1, row2, row3, row4, row5]
 
-theorem class63 (n : ℕ) : interCount n (mask 63) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations63] at hx
-    trivial
-  · intro y hy
-    rw [relations63]
-    simp [G] at *
-  · intro x hx
-    rw [relations63] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class63 (n : ℕ) : interCount n (mask 63) = (n+1)^1 :=
+  interCount_free n 1 (mask 63) (F1 n) (G1 n)
+    (fun y => by rw [relations63]; simp [G1] at *)
+    (fun x hx => by rw [relations63] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations126 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 126, bad n i x) ↔ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 5).val = (x 1).val + (x 3).val + (x 4).val) := by
@@ -978,174 +854,78 @@ private theorem relations126 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
   simp [h, row1, row2, row3, row4, row5, row6]
 
 theorem class126 (n : ℕ) : interCount n (mask 126) = (n+1)^2 := by
-  let Y := Fin 2 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 1,x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 1,y 0,y 0,y 1,y 1,y 1]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 2)
-  · intro x hx
-    rw [relations126] at hx
-    trivial
-  · intro y hy
-    rw [relations126]
-    simp [G] at * ; omega
-  · intro x hx
-    rw [relations126] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i <;> rfl
+  let F : (Fin 6 → Fin (n+1)) → Fin 2 → Fin (n+1) := fun x => ![x 1,x 0]
+  let G : (Fin 2 → Fin (n+1)) → Fin 6 → Fin (n+1) := fun y => ![y 1,y 0,y 0,y 1,y 1,y 1]
+  exact interCount_free n 2 (mask 126) F G
+    (fun y => by rw [relations126]; simp [G] at * ; omega)
+    (fun x hx => by rw [relations126] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F, G] <;> omega)
+    (fun y => by funext i; fin_cases i <;> rfl)
 
 private theorem relations127 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 127, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 5).val = (x 1).val + (x 3).val + (x 4).val) := by
   have h : mask 127 = {0,1,2,3,4,5,6} := by decide +kernel
   simp [h, row0, row1, row2, row3, row4, row5, row6]
 
-theorem class127 (n : ℕ) : interCount n (mask 127) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations127] at hx
-    trivial
-  · intro y hy
-    rw [relations127]
-    simp [G] at *
-  · intro x hx
-    rw [relations127] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class127 (n : ℕ) : interCount n (mask 127) = (n+1)^1 :=
+  interCount_free n 1 (mask 127) (F1 n) (G1 n)
+    (fun y => by rw [relations127]; simp [G1] at *)
+    (fun x hx => by rw [relations127] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations207 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 207, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 5).val = (x 1).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 3).val + (x 4).val = (x 1).val + (x 2).val + (x 5).val) := by
   have h : mask 207 = {0,1,2,3,6,7} := by decide +kernel
   simp [h, row0, row1, row2, row3, row6, row7]
 
-theorem class207 (n : ℕ) : interCount n (mask 207) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations207] at hx
-    trivial
-  · intro y hy
-    rw [relations207]
-    simp [G] at *
-  · intro x hx
-    rw [relations207] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class207 (n : ℕ) : interCount n (mask 207) = (n+1)^1 :=
+  interCount_free n 1 (mask 207) (F1 n) (G1 n)
+    (fun y => by rw [relations207]; simp [G1] at *)
+    (fun x hx => by rw [relations207] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations223 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 223, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 5).val = (x 1).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 3).val + (x 4).val = (x 1).val + (x 2).val + (x 5).val) := by
   have h : mask 223 = {0,1,2,3,4,6,7} := by decide +kernel
   simp [h, row0, row1, row2, row3, row4, row6, row7]
 
-theorem class223 (n : ℕ) : interCount n (mask 223) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations223] at hx
-    trivial
-  · intro y hy
-    rw [relations223]
-    simp [G] at *
-  · intro x hx
-    rw [relations223] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class223 (n : ℕ) : interCount n (mask 223) = (n+1)^1 :=
+  interCount_free n 1 (mask 223) (F1 n) (G1 n)
+    (fun y => by rw [relations223]; simp [G1] at *)
+    (fun x hx => by rw [relations223] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations255 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 255, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 5).val = (x 1).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 3).val + (x 4).val = (x 1).val + (x 2).val + (x 5).val) := by
   have h : mask 255 = {0,1,2,3,4,5,6,7} := by decide +kernel
   simp [h, row0, row1, row2, row3, row4, row5, row6, row7]
 
-theorem class255 (n : ℕ) : interCount n (mask 255) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations255] at hx
-    trivial
-  · intro y hy
-    rw [relations255]
-    simp [G] at *
-  · intro x hx
-    rw [relations255] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class255 (n : ℕ) : interCount n (mask 255) = (n+1)^1 :=
+  interCount_free n 1 (mask 255) (F1 n) (G1 n)
+    (fun y => by rw [relations255]; simp [G1] at *)
+    (fun x hx => by rw [relations255] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations511 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 511, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 5).val = (x 1).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 3).val + (x 4).val = (x 1).val + (x 2).val + (x 5).val) ∧ ((x 0).val + (x 3).val + (x 5).val = (x 1).val + (x 2).val + (x 4).val) := by
   have h : mask 511 = {0,1,2,3,4,5,6,7,8} := by decide +kernel
   simp [h, row0, row1, row2, row3, row4, row5, row6, row7, row8]
 
-theorem class511 (n : ℕ) : interCount n (mask 511) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations511] at hx
-    trivial
-  · intro y hy
-    rw [relations511]
-    simp [G] at *
-  · intro x hx
-    rw [relations511] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class511 (n : ℕ) : interCount n (mask 511) = (n+1)^1 :=
+  interCount_free n 1 (mask 511) (F1 n) (G1 n)
+    (fun y => by rw [relations511]; simp [G1] at *)
+    (fun x hx => by rw [relations511] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 private theorem relations1023 (n : ℕ) (x : Fin 6 → Fin (n+1)) :
     (∀ i ∈ mask 1023, bad n i x) ↔ ((x 0).val + (x 1).val + (x 2).val = (x 3).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 3).val = (x 2).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 4).val = (x 2).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 1).val + (x 5).val = (x 2).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 2).val + (x 3).val = (x 1).val + (x 4).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 4).val = (x 1).val + (x 3).val + (x 5).val) ∧ ((x 0).val + (x 2).val + (x 5).val = (x 1).val + (x 3).val + (x 4).val) ∧ ((x 0).val + (x 3).val + (x 4).val = (x 1).val + (x 2).val + (x 5).val) ∧ ((x 0).val + (x 3).val + (x 5).val = (x 1).val + (x 2).val + (x 4).val) ∧ ((x 0).val + (x 4).val + (x 5).val = (x 1).val + (x 2).val + (x 3).val) := by
   have h : mask 1023 = {0,1,2,3,4,5,6,7,8,9} := by decide +kernel
   simp [h, row0, row1, row2, row3, row4, row5, row6, row7, row8, row9]
 
-theorem class1023 (n : ℕ) : interCount n (mask 1023) = (n+1)^1 := by
-  let Y := Fin 1 → Fin (n+1)
-  let F : (Fin 6 → Fin (n+1)) → Y := fun x => ![x 0]
-  let G : Y → (Fin 6 → Fin (n+1)) := fun y => ![y 0,y 0,y 0,y 0,y 0,y 0]
-  unfold interCount
-  refine (card_transport _ (fun _ => True : Y → Prop) F G ?_ ?_ ?_ ?_).trans (card_free n 1)
-  · intro x hx
-    rw [relations1023] at hx
-    trivial
-  · intro y hy
-    rw [relations1023]
-    simp [G] at *
-  · intro x hx
-    rw [relations1023] at hx
-    funext i
-    apply Fin.ext
-    fin_cases i <;> simp [F, G] <;> omega
-  · intro y _
-    funext i; fin_cases i ; rfl
+theorem class1023 (n : ℕ) : interCount n (mask 1023) = (n+1)^1 :=
+  interCount_free n 1 (mask 1023) (F1 n) (G1 n)
+    (fun y => by rw [relations1023]; simp [G1] at *)
+    (fun x hx => by rw [relations1023] at hx; funext i; apply Fin.ext; fin_cases i <;> simp [F1, G1] <;> omega)
+    (fun y => by funext i; fin_cases i ; rfl)
 
 end A247996Classes
 
