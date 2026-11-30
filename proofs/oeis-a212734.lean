@@ -1,5 +1,17 @@
 import OMAStatements.S_oeis_a212734
 
+private abbrev Q (L : ℕ) : ℚ := L
+
+private lemma nzq {L : ℕ} {k : ℕ} (hk : 2 ≤ k) : Q L + k ≠ 0 := by
+  have h1 : (0:ℚ) ≤ Q L := by positivity
+  have h2 : (2:ℚ) ≤ (k:ℚ) := by exact_mod_cast hk
+  intro h; nlinarith
+
+private lemma nzx {x : ℚ} (hx : 0 ≤ x) {k : ℕ} (hk : 2 ≤ k) : x + k ≠ 0 := by
+  have h2 : (2:ℚ) ≤ (k:ℚ) := by exact_mod_cast hk
+  intro h; nlinarith
+
+
 /-!
 OEIS A212734 (R. H. Hardin, May 25 2012): Number of 0..2 arrays of length 2*n+4 with sum less than 2*n in any length 2n subsequence (=less than 50% duty cycle).
 From Vaclav Kotesovec, Jul 31 2013: Empirical: n*(2*n-1)*(13283136*n^6 - 264953520*n^5 + 2147785772*n^4 - 9019996352*n^3 + 20594052913*n^2 - 24090888493*n + 11202753384)*a(n) = (504759168*n^8 - 10692541152*n^7 + 94303861048*n^6 - 448109760340*n^5 + 1240039075502*n^4 - 2015761359053*n^3 + 1843073445627*n^2 - 843009243120*n + 141051002400)*a(n-1) - 9*(292228992*n^8 - 6400152288*n^7 + 58931188760*n^6 - 296092883492*n^5 + 880725021838*n^4 - 1570768747177*n^3 + 1613191469925*n^2 - 846280196028*n + 162004328640)*a(n-2) + 81*(n-4)*(2*n-9)*(13283136*n^6 - 185254704*n^5 + 1022265212*n^4 - 2812725744*n^3 + 3970490329*n^2 - 2616697419*n + 582036840)*a(n-3) Conjecture: a(n) ~ 81/2*9^n.
@@ -224,7 +236,7 @@ lemma T_succ0 (L : ℕ) : T (L + 1) 0 = T L 0 + 2 * T L 1 := by
   ring
 
 lemma T_up (L : ℕ) (j : ℤ) :
-    ((L : ℚ) + j + 1) * T L (j + 1) = -(j : ℚ) * T L j + ((L : ℚ) - j + 1) * T L (j - 1) := by
+    (Q L + j + 1) * T L (j + 1) = -(j : ℚ) * T L j + (Q L - j + 1) * T L (j - 1) := by
   unfold T
   have h := tri_rec L (L + j)
   rw [show (L : ℤ) + j + 1 = L + (j + 1) by ring, show (L : ℤ) + j - 1 = L + (j - 1) by ring] at h
@@ -232,7 +244,7 @@ lemma T_up (L : ℕ) (j : ℤ) :
   push_cast at h'
   linear_combination h'
 
-lemma T_succ1 (L : ℕ) : ((L : ℚ) + 2) * T (L + 1) 1 = ((L : ℚ) + 1) * (2 * T L 0 + T L 1) := by
+lemma T_succ1 (L : ℕ) : (Q L + 2) * T (L + 1) 1 = (Q L + 1) * (2 * T L 0 + T L 1) := by
   have h2 := T_up L 1
   have hs : T (L + 1) 1 = T L 2 + T L 1 + T L 0 := by
     unfold T
@@ -689,12 +701,12 @@ lemma T_le_top (L j d : ℕ) (hj : j ≤ d) : T L j ≤ T (L + d) 0 := by
     linarith
 
 lemma central (L : ℕ) :
-    ((L : ℚ) + 2) * T (L + 2) 0 = (2 * L + 3) * T (L + 1) 0 + 3 * (L + 1) * T L 0 := by
+    (Q L + 2) * T (L + 2) 0 = (2 * L + 3) * T (L + 1) 0 + 3 * (L + 1) * T L 0 := by
   have h1 := T_succ0 (L + 1)
   have h2 := T_succ1 L
   have h3 := T_succ0 L
   rw [show L + 1 + 1 = L + 2 by ring] at h1
-  linear_combination ((L : ℚ) + 2) * h1 + 2 * h2 - ((L : ℚ) + 1) * h3
+  linear_combination (Q L + 2) * h1 + 2 * h2 - (Q L + 1) * h3
 
 /-- The central trinomial coefficients are o(3^L). -/
 lemma P_tendsto : Tendsto (fun L : ℕ => (T L 0 : ℝ) / 3 ^ L) atTop (𝓝 0) := by
@@ -704,7 +716,7 @@ lemma P_tendsto : Tendsto (fun L : ℕ => (T L 0 : ℝ) / 3 ^ L) atTop (𝓝 0) 
   have hR : ∀ L : ℕ, 3 * ((L : ℝ) + 2) * P (L + 2) = (2 * L + 3) * P (L + 1) + (L + 1) * P L := by
     intro L
     have h := central L
-    have h' : ((((L : ℚ) + 2) * T (L + 2) 0 : ℚ) : ℝ) =
+    have h' : (((Q L + 2) * T (L + 2) 0 : ℚ) : ℝ) =
         (((2 * L + 3) * T (L + 1) 0 + 3 * (L + 1) * T L 0 : ℚ) : ℝ) := by rw [h]
     push_cast at h'
     have q0 := hq L
@@ -788,165 +800,115 @@ lemma P_tendsto : Tendsto (fun L : ℕ => (T L 0 : ℝ) / 3 ^ L) atTop (𝓝 0) 
   have h3 := (hQ L).1
   nlinarith [mul_le_mul_of_nonneg_left h1 (show (0 : ℝ) ≤ L + 2 by positivity)]
 
-lemma T2 (L : ℕ) : T L 2 = (((L : ℚ)) * T L 0 + (-1) * T L 1) / (((L : ℚ) + 2)) := by
+lemma T2 (L : ℕ) : T L 2 = ((Q L) * T L 0 + (-1) * T L 1) / ((Q L + 2)) := by
   have h := T_up L 1
   rw [eq_div_iff (by positivity)]
   norm_num at h
   linear_combination h
 
-lemma T3 (L : ℕ) : T L 3 = ((-2 * (L : ℚ)) * T L 0 + ((L : ℚ) + (L : ℚ) ^ 2) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3)) := by
+lemma T3 (L : ℕ) : T L 3 = ((-2 * Q L) * T L 0 + (Q L + Q L ^ 2) * T L 1) / ((Q L + 2) * (Q L + 3)) := by
   have h := T_up L 2
-  have e : T L 3 = (-2 * T L 2 + ((L : ℚ) - 1) * T L 1) / ((L : ℚ) + 3) := by
+  have e : T L 3 = (-2 * T L 2 + (Q L - 1) * T L 1) / (Q L + 3) := by
     rw [eq_div_iff (by positivity)]
     norm_num at h
     linear_combination h
   rw [e, T2 L]
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  field_simp
+  field_simp [nzq]
   ring
 
-lemma T4 (L : ℕ) : T L 4 = (((L : ℚ) ^ 2 + (L : ℚ) ^ 3) * T L 0 + (6 - 4 * (L : ℚ) - 4 * (L : ℚ) ^ 2) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4)) := by
+lemma T4 (L : ℕ) : T L 4 = ((Q L ^ 2 + Q L ^ 3) * T L 0 + (6 - 4 * Q L - 4 * Q L ^ 2) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4)) := by
   have h := T_up L 3
-  have e : T L 4 = (-3 * T L 3 + ((L : ℚ) - 2) * T L 2) / ((L : ℚ) + 4) := by
+  have e : T L 4 = (-3 * T L 3 + (Q L - 2) * T L 2) / (Q L + 4) := by
     rw [eq_div_iff (by positivity)]
     norm_num at h
     linear_combination h
   rw [e, T3 L, T2 L]
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  have h4 : (L : ℚ) + 4 ≠ 0 := by positivity
-  field_simp
+  field_simp [nzq]
   ring
 
 lemma sh1 (L : ℕ) : T (L + 1) 0 = T L 0 + 2 * T L 1 ∧
-    T (L + 1) 1 = ((2 + 2 * (L : ℚ)) * T L 0 + (1 + (L : ℚ)) * T L 1) / (((L : ℚ) + 2)) := by
+    T (L + 1) 1 = ((2 + 2 * Q L) * T L 0 + (1 + Q L) * T L 1) / ((Q L + 2)) := by
   refine ⟨T_succ0 L, ?_⟩
   rw [eq_div_iff (by positivity)]
   linear_combination T_succ1 L
 
-lemma sh2 (L : ℕ) : T (L + 2) 0 = ((6 + 5 * (L : ℚ)) * T L 0 + (6 + 4 * (L : ℚ)) * T L 1) / (((L : ℚ) + 2)) ∧
-      T (L + 2) 1 = ((6 + 4 * (L : ℚ)) * T L 0 + (9 + 5 * (L : ℚ)) * T L 1) / (((L : ℚ) + 3)) := by
+lemma sh2 (L : ℕ) : T (L + 2) 0 = ((6 + 5 * Q L) * T L 0 + (6 + 4 * Q L) * T L 1) / ((Q L + 2)) ∧
+      T (L + 2) 1 = ((6 + 4 * Q L) * T L 0 + (9 + 5 * Q L) * T L 1) / ((Q L + 3)) := by
   obtain ⟨a1, b1⟩ := sh1 (L + 1)
   obtain ⟨a0, b0⟩ := sh1 L
   rw [show L + 1 + 1 = L + 2 by ring] at a1 b1
   rw [a1, b1, a0, b0]
   push_cast
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
   constructor
-  · field_simp
+  · field_simp [nzq]
     ring
-  · field_simp
+  · field_simp [nzq]
     ring
 
-lemma sh4 (L : ℕ) : T (L + 4) 0 = ((456 + 670 * (L : ℚ) + 297 * (L : ℚ) ^ 2 + 41 * (L : ℚ) ^ 3) * T L 0 + (540 + 716 * (L : ℚ) + 300 * (L : ℚ) ^ 2 + 40 * (L : ℚ) ^ 3) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4)) ∧
-      T (L + 4) 1 = ((480 + 692 * (L : ℚ) + 300 * (L : ℚ) ^ 2 + 40 * (L : ℚ) ^ 3) * T L 0 + (594 + 775 * (L : ℚ) + 318 * (L : ℚ) ^ 2 + 41 * (L : ℚ) ^ 3) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 5)) := by
+lemma sh4 (L : ℕ) : T (L + 4) 0 = ((456 + 670 * Q L + 297 * Q L ^ 2 + 41 * Q L ^ 3) * T L 0 + (540 + 716 * Q L + 300 * Q L ^ 2 + 40 * Q L ^ 3) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4)) ∧
+      T (L + 4) 1 = ((480 + 692 * Q L + 300 * Q L ^ 2 + 40 * Q L ^ 3) * T L 0 + (594 + 775 * Q L + 318 * Q L ^ 2 + 41 * Q L ^ 3) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 5)) := by
   obtain ⟨a1, b1⟩ := sh2 (L + 2)
   obtain ⟨a0, b0⟩ := sh2 L
   rw [show L + 2 + 2 = L + 4 by ring] at a1 b1
   rw [a1, b1, a0, b0]
   push_cast
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  have h4 : (L : ℚ) + 4 ≠ 0 := by positivity
-  have h5 : (L : ℚ) + 5 ≠ 0 := by positivity
   constructor
-  · field_simp
+  · field_simp [nzq]
     ring
-  · field_simp
+  · field_simp [nzq]
     ring
 
-lemma sh6 (L : ℕ) : T (L + 6) 0 = ((101520 + 189492 * (L : ℚ) + 129676 * (L : ℚ) ^ 2 + 41515 * (L : ℚ) ^ 3 + 6296 * (L : ℚ) ^ 4 + 365 * (L : ℚ) ^ 5) * T L 0 + (122472 + 211392 * (L : ℚ) + 138026 * (L : ℚ) ^ 2 + 42872 * (L : ℚ) ^ 3 + 6370 * (L : ℚ) ^ 4 + 364 * (L : ℚ) ^ 5) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4) * ((L : ℚ) + 5) * ((L : ℚ) + 6)) ∧
-      T (L + 6) 1 = ((105840 + 196644 * (L : ℚ) + 133742 * (L : ℚ) ^ 2 + 42464 * (L : ℚ) ^ 3 + 6370 * (L : ℚ) ^ 4 + 364 * (L : ℚ) ^ 5) * T L 0 + (128304 + 220446 * (L : ℚ) + 143065 * (L : ℚ) ^ 2 + 44077 * (L : ℚ) ^ 3 + 6479 * (L : ℚ) ^ 4 + 365 * (L : ℚ) ^ 5) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4) * ((L : ℚ) + 5) * ((L : ℚ) + 7)) := by
+lemma sh6 (L : ℕ) : T (L + 6) 0 = ((101520 + 189492 * Q L + 129676 * Q L ^ 2 + 41515 * Q L ^ 3 + 6296 * Q L ^ 4 + 365 * Q L ^ 5) * T L 0 + (122472 + 211392 * Q L + 138026 * Q L ^ 2 + 42872 * Q L ^ 3 + 6370 * Q L ^ 4 + 364 * Q L ^ 5) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4) * (Q L + 5) * (Q L + 6)) ∧
+      T (L + 6) 1 = ((105840 + 196644 * Q L + 133742 * Q L ^ 2 + 42464 * Q L ^ 3 + 6370 * Q L ^ 4 + 364 * Q L ^ 5) * T L 0 + (128304 + 220446 * Q L + 143065 * Q L ^ 2 + 44077 * Q L ^ 3 + 6479 * Q L ^ 4 + 365 * Q L ^ 5) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4) * (Q L + 5) * (Q L + 7)) := by
   obtain ⟨a1, b1⟩ := sh2 (L + 4)
   obtain ⟨a0, b0⟩ := sh4 L
   rw [show L + 4 + 2 = L + 6 by ring] at a1 b1
   rw [a1, b1, a0, b0]
   push_cast
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  have h4 : (L : ℚ) + 4 ≠ 0 := by positivity
-  have h5 : (L : ℚ) + 5 ≠ 0 := by positivity
-  have h6 : (L : ℚ) + 6 ≠ 0 := by positivity
-  have h7 : (L : ℚ) + 7 ≠ 0 := by positivity
   constructor
-  · field_simp
+  · field_simp [nzq]
     ring
-  · field_simp
+  · field_simp [nzq]
     ring
 
 /-- The part of a(n) beyond 3^k 9^n / 2, at L = 2n - k. -/
 def ts (L : ℕ) : ℚ := (-(5207 / 2)) * T L 0 + (-4511) * T L 1 + (-2885) * T L 2 + (-1234) * T L 3 + (-297) * T L 4
 
-lemma ts_eq (L : ℕ) : ts L = ((-62484 - 92439 * (L : ℚ) - (82911 / 2) * (L : ℚ) ^ 2 - (11571 / 2) * (L : ℚ) ^ 3) * T L 0 + (-75426 - 100839 * (L : ℚ) - 42696 * (L : ℚ) ^ 2 - 5745 * (L : ℚ) ^ 3) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4)) := by
+lemma ts_eq (L : ℕ) : ts L = ((-62484 - 92439 * Q L - (82911 / 2) * Q L ^ 2 - (11571 / 2) * Q L ^ 3) * T L 0 + (-75426 - 100839 * Q L - 42696 * Q L ^ 2 - 5745 * Q L ^ 3) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4)) := by
   unfold ts
   rw [T4 L, T3 L, T2 L]
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  have h4 : (L : ℚ) + 4 ≠ 0 := by positivity
-  field_simp
+  field_simp [nzq]
   ring
 
-lemma ts2 (L : ℕ) : ts (L + 2) = ((-14196600 - 26547822 * (L : ℚ) - 18219066 * (L : ℚ) ^ 2 - (11707257 / 2) * (L : ℚ) ^ 3 - 891432 * (L : ℚ) ^ 4 - (103815 / 2) * (L : ℚ) ^ 5) * T L 0 + (-17159688 - 29682036 * (L : ℚ) - 19436196 * (L : ℚ) ^ 2 - 6058299 * (L : ℚ) ^ 3 - 903798 * (L : ℚ) ^ 4 - 51867 * (L : ℚ) ^ 5) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4) * ((L : ℚ) + 5) * ((L : ℚ) + 6)) := by
+lemma ts2 (L : ℕ) : ts (L + 2) = ((-14196600 - 26547822 * Q L - 18219066 * Q L ^ 2 - (11707257 / 2) * Q L ^ 3 - 891432 * Q L ^ 4 - (103815 / 2) * Q L ^ 5) * T L 0 + (-17159688 - 29682036 * Q L - 19436196 * Q L ^ 2 - 6058299 * Q L ^ 3 - 903798 * Q L ^ 4 - 51867 * Q L ^ 5) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4) * (Q L + 5) * (Q L + 6)) := by
   rw [ts_eq (L + 2)]
   obtain ⟨h0, h1⟩ := sh2 L
   rw [h0, h1]
   push_cast
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  have h4 : (L : ℚ) + 4 ≠ 0 := by positivity
-  have h5 : (L : ℚ) + 5 ≠ 0 := by positivity
-  have h6 : (L : ℚ) + 6 ≠ 0 := by positivity
-  field_simp
+  field_simp [nzq]
   ring
 
-lemma ts4 (L : ℕ) : ts (L + 4) = ((-6278852160 - 13525924104 * (L : ℚ) - 11523557094 * (L : ℚ) ^ 2 - 5119399686 * (L : ℚ) ^ 3 - (2589559863 / 2) * (L : ℚ) ^ 4 - (375704625 / 2) * (L : ℚ) ^ 5 - (29117205 / 2) * (L : ℚ) ^ 6 - (934011 / 2) * (L : ℚ) ^ 7) * T L 0 + (-7591984848 - 15290620704 * (L : ℚ) - 12488198430 * (L : ℚ) ^ 2 - 5393900211 * (L : ℚ) ^ 3 - 1337686098 * (L : ℚ) ^ 4 - 191346312 * (L : ℚ) ^ 5 - 14674176 * (L : ℚ) ^ 6 - 466965 * (L : ℚ) ^ 7) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4) * ((L : ℚ) + 5) * ((L : ℚ) + 6) * ((L : ℚ) + 7) * ((L : ℚ) + 8)) := by
+lemma ts4 (L : ℕ) : ts (L + 4) = ((-6278852160 - 13525924104 * Q L - 11523557094 * Q L ^ 2 - 5119399686 * Q L ^ 3 - (2589559863 / 2) * Q L ^ 4 - (375704625 / 2) * Q L ^ 5 - (29117205 / 2) * Q L ^ 6 - (934011 / 2) * Q L ^ 7) * T L 0 + (-7591984848 - 15290620704 * Q L - 12488198430 * Q L ^ 2 - 5393900211 * Q L ^ 3 - 1337686098 * Q L ^ 4 - 191346312 * Q L ^ 5 - 14674176 * Q L ^ 6 - 466965 * Q L ^ 7) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4) * (Q L + 5) * (Q L + 6) * (Q L + 7) * (Q L + 8)) := by
   rw [ts_eq (L + 4)]
   obtain ⟨h0, h1⟩ := sh4 L
   rw [h0, h1]
   push_cast
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  have h4 : (L : ℚ) + 4 ≠ 0 := by positivity
-  have h5 : (L : ℚ) + 5 ≠ 0 := by positivity
-  have h6 : (L : ℚ) + 6 ≠ 0 := by positivity
-  have h7 : (L : ℚ) + 7 ≠ 0 := by positivity
-  have h8 : (L : ℚ) + 8 ≠ 0 := by positivity
-  field_simp
+  field_simp [nzq]
   ring
 
-lemma ts6 (L : ℕ) : ts (L + 6) = ((-4583415715200 - 10889978674320 * (L : ℚ) - 10658048895492 * (L : ℚ) ^ 2 - 5724382565814 * (L : ℚ) ^ 3 - 1877751696363 * (L : ℚ) ^ 4 - (785723481975 / 2) * (L : ℚ) ^ 5 - 52702308978 * (L : ℚ) ^ 6 - 4389569511 * (L : ℚ) ^ 7 - 206674767 * (L : ℚ) ^ 8 - (8405775 / 2) * (L : ℚ) ^ 9) * T L 0 + (-5542228915200 - 12391354570104 * (L : ℚ) - 11660344842288 * (L : ℚ) ^ 2 - 6097170799578 * (L : ℚ) ^ 3 - 1962319575918 * (L : ℚ) ^ 4 - 404856696459 * (L : ℚ) ^ 5 - 53742303732 * (L : ℚ) ^ 6 - 4440017172 * (L : ℚ) ^ 7 - 207723582 * (L : ℚ) ^ 8 - 4202847 * (L : ℚ) ^ 9) * T L 1) / (((L : ℚ) + 2) * ((L : ℚ) + 3) * ((L : ℚ) + 4) * ((L : ℚ) + 5) * ((L : ℚ) + 6) * ((L : ℚ) + 7) * ((L : ℚ) + 8) * ((L : ℚ) + 9) * ((L : ℚ) + 10)) := by
+lemma ts6 (L : ℕ) : ts (L + 6) = ((-4583415715200 - 10889978674320 * Q L - 10658048895492 * Q L ^ 2 - 5724382565814 * Q L ^ 3 - 1877751696363 * Q L ^ 4 - (785723481975 / 2) * Q L ^ 5 - 52702308978 * Q L ^ 6 - 4389569511 * Q L ^ 7 - 206674767 * Q L ^ 8 - (8405775 / 2) * Q L ^ 9) * T L 0 + (-5542228915200 - 12391354570104 * Q L - 11660344842288 * Q L ^ 2 - 6097170799578 * Q L ^ 3 - 1962319575918 * Q L ^ 4 - 404856696459 * Q L ^ 5 - 53742303732 * Q L ^ 6 - 4440017172 * Q L ^ 7 - 207723582 * Q L ^ 8 - 4202847 * Q L ^ 9) * T L 1) / ((Q L + 2) * (Q L + 3) * (Q L + 4) * (Q L + 5) * (Q L + 6) * (Q L + 7) * (Q L + 8) * (Q L + 9) * (Q L + 10)) := by
   rw [ts_eq (L + 6)]
   obtain ⟨h0, h1⟩ := sh6 L
   rw [h0, h1]
   push_cast
-  have h2 : (L : ℚ) + 2 ≠ 0 := by positivity
-  have h3 : (L : ℚ) + 3 ≠ 0 := by positivity
-  have h4 : (L : ℚ) + 4 ≠ 0 := by positivity
-  have h5 : (L : ℚ) + 5 ≠ 0 := by positivity
-  have h6 : (L : ℚ) + 6 ≠ 0 := by positivity
-  have h7 : (L : ℚ) + 7 ≠ 0 := by positivity
-  have h8 : (L : ℚ) + 8 ≠ 0 := by positivity
-  have h9 : (L : ℚ) + 9 ≠ 0 := by positivity
-  have h10 : (L : ℚ) + 10 ≠ 0 := by positivity
-  field_simp
+  field_simp [nzq]
   ring
 
 /-- Kotesovec's recurrence for the part beyond 3^k 9^n / 2, with x = 2n - k - 6, as an identity of
 rational functions. -/
 lemma key (x u v : ℚ) (hx : 0 ≤ x) :
     (1595125980 + (15156758301 / 2) * x + 10540588369 * x ^ 2 + (56566754661 / 8) * x ^ 3 + (20763959639 / 8) * x ^ 4 + (4354258761 / 8) * x ^ 5 + (518157413 / 8) * x ^ 6 + (16233147 / 4) * x ^ 7 + (207549 / 2) * x ^ 8) * (((-4583415715200 - 10889978674320 * x - 10658048895492 * x ^ 2 - 5724382565814 * x ^ 3 - 1877751696363 * x ^ 4 - (785723481975 / 2) * x ^ 5 - 52702308978 * x ^ 6 - 4389569511 * x ^ 7 - 206674767 * x ^ 8 - (8405775 / 2) * x ^ 9) * u + (-5542228915200 - 12391354570104 * x - 11660344842288 * x ^ 2 - 6097170799578 * x ^ 3 - 1962319575918 * x ^ 4 - 404856696459 * x ^ 5 - 53742303732 * x ^ 6 - 4440017172 * x ^ 7 - 207723582 * x ^ 8 - 4202847 * x ^ 9) * v) / ((x + 2) * (x + 3) * (x + 4) * (x + 5) * (x + 6) * (x + 7) * (x + 8) * (x + 9) * (x + 10))) - (28693547100 + (257346122675 / 2) * x + 177033546283 * x ^ 2 + (950749385987 / 8) * x ^ 3 + (352294510001 / 8) * x ^ 4 + (75184035575 / 8) * x ^ 5 + (9174542291 / 8) * x ^ 6 + (296807049 / 4) * x ^ 7 + (3943431 / 2) * x ^ 8) * (((-6278852160 - 13525924104 * x - 11523557094 * x ^ 2 - 5119399686 * x ^ 3 - (2589559863 / 2) * x ^ 4 - (375704625 / 2) * x ^ 5 - (29117205 / 2) * x ^ 6 - (934011 / 2) * x ^ 7) * u + (-7591984848 - 15290620704 * x - 12488198430 * x ^ 2 - 5393900211 * x ^ 3 - 1337686098 * x ^ 4 - 191346312 * x ^ 5 - 14674176 * x ^ 6 - 466965 * x ^ 7) * v) / ((x + 2) * (x + 3) * (x + 4) * (x + 5) * (x + 6) * (x + 7) * (x + 8))) - (-153461796750 - (1228330993023 / 2) * x - (1639772540865 / 2) * x ^ 2 - (4367025149247 / 8) * x ^ 3 - (1628778867921 / 8) * x ^ 4 - (354072987243 / 8) * x ^ 5 - (44421922215 / 8) * x ^ 6 - (1487533329 / 4) * x ^ 7 - (20547351 / 2) * x ^ 8) * (((-14196600 - 26547822 * x - 18219066 * x ^ 2 - (11707257 / 2) * x ^ 3 - 891432 * x ^ 4 - (103815 / 2) * x ^ 5) * u + (-17159688 - 29682036 * x - 19436196 * x ^ 2 - 6058299 * x ^ 3 - 903798 * x ^ 4 - 51867 * x ^ 5) * v) / ((x + 2) * (x + 3) * (x + 4) * (x + 5) * (x + 6))) - (219825695070 + (1259219801961 / 2) * x + (1446696211941 / 2) * x ^ 2 + (3529690226145 / 8) * x ^ 3 + (1260081078039 / 8) * x ^ 4 + (271004640381 / 8) * x ^ 5 + (34396128441 / 8) * x ^ 6 + (1180393155 / 4) * x ^ 7 + (16811469 / 2) * x ^ 8) * (((-62484 - 92439 * x - (82911 / 2) * x ^ 2 - (11571 / 2) * x ^ 3) * u + (-75426 - 100839 * x - 42696 * x ^ 2 - 5745 * x ^ 3) * v) / ((x + 2) * (x + 3) * (x + 4))) = 0 := by
-  have h2 : x + 2 ≠ 0 := by positivity
-  have h3 : x + 3 ≠ 0 := by positivity
-  have h4 : x + 4 ≠ 0 := by positivity
-  have h5 : x + 5 ≠ 0 := by positivity
-  have h6 : x + 6 ≠ 0 := by positivity
-  have h7 : x + 7 ≠ 0 := by positivity
-  have h8 : x + 8 ≠ 0 := by positivity
-  have h9 : x + 9 ≠ 0 := by positivity
-  have h10 : x + 10 ≠ 0 := by positivity
-  field_simp
+  field_simp [nzx hx]
   ring
 
 /-- The outer pair counts for window parts below 2k. -/
@@ -1361,6 +1323,7 @@ theorem recur : ∀ n : ℕ, 4 ≤ n →
           - 9 * (292228992 * (n : ℚ) ^ 8 - 6400152288 * (n : ℚ) ^ 7 + 58931188760 * (n : ℚ) ^ 6 - 296092883492 * (n : ℚ) ^ 5 + 880725021838 * (n : ℚ) ^ 4 - 1570768747177 * (n : ℚ) ^ 3 + 1613191469925 * (n : ℚ) ^ 2 - 846280196028 * (n : ℚ) + 162004328640) * (a (n - 2) : ℚ)
           + 81 * ((n : ℚ) - 4) * (2 * (n : ℚ) - 9) * (13283136 * (n : ℚ) ^ 6 - 185254704 * (n : ℚ) ^ 5 + 1022265212 * (n : ℚ) ^ 4 - 2812725744 * (n : ℚ) ^ 3 + 3970490329 * (n : ℚ) ^ 2 - 2616697419 * (n : ℚ) + 582036840) * (a (n - 3) : ℚ) := by
     rw [r0, r1, r2, r3, p1, p2, p3]
+    simp only [Q] at kq ⊢
     rw [hxq] at kq ⊢
     linear_combination kq
   exact_mod_cast goal
@@ -1428,14 +1391,7 @@ theorem asymp : Asymptotics.IsEquivalent atTop (fun n : ℕ => (a n : ℝ))
   exact h1
 
 /-- Kotesovec's conjectures. -/
-theorem conjecture :
-    (∀ n : ℕ, 4 ≤ n →
-      (n : ℤ) * (2 * (n : ℤ) - 1) * (13283136 * (n : ℤ) ^ 6 - 264953520 * (n : ℤ) ^ 5 + 2147785772 * (n : ℤ) ^ 4 - 9019996352 * (n : ℤ) ^ 3 + 20594052913 * (n : ℤ) ^ 2 - 24090888493 * (n : ℤ) + 11202753384) * (a n : ℤ) =
-          (504759168 * (n : ℤ) ^ 8 - 10692541152 * (n : ℤ) ^ 7 + 94303861048 * (n : ℤ) ^ 6 - 448109760340 * (n : ℤ) ^ 5 + 1240039075502 * (n : ℤ) ^ 4 - 2015761359053 * (n : ℤ) ^ 3 + 1843073445627 * (n : ℤ) ^ 2 - 843009243120 * (n : ℤ) + 141051002400) * (a (n - 1) : ℤ)
-            - 9 * (292228992 * (n : ℤ) ^ 8 - 6400152288 * (n : ℤ) ^ 7 + 58931188760 * (n : ℤ) ^ 6 - 296092883492 * (n : ℤ) ^ 5 + 880725021838 * (n : ℤ) ^ 4 - 1570768747177 * (n : ℤ) ^ 3 + 1613191469925 * (n : ℤ) ^ 2 - 846280196028 * (n : ℤ) + 162004328640) * (a (n - 2) : ℤ)
-            + 81 * ((n : ℤ) - 4) * (2 * (n : ℤ) - 9) * (13283136 * (n : ℤ) ^ 6 - 185254704 * (n : ℤ) ^ 5 + 1022265212 * (n : ℤ) ^ 4 - 2812725744 * (n : ℤ) ^ 3 + 3970490329 * (n : ℤ) ^ 2 - 2616697419 * (n : ℤ) + 582036840) * (a (n - 3) : ℤ)) ∧
-    Asymptotics.IsEquivalent Filter.atTop (fun n : ℕ => (a n : ℝ))
-      (fun n : ℕ => 81 / 2 * (9 : ℝ) ^ n) :=
+theorem conjecture : type_of% @OMA.S_oeis_a212734.main :=
   ⟨recur, asymp⟩
 
 end OMA.S_oeis_a212734
