@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H3_R1_H3_R1_H1_R3
 import Mathlib
-import Mathlib.NumberTheory.LucasLehmer
 
 -- Derived from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H3.R1.H3 for descendant step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H3.R1.H3.R1.H1.R3.H1.
 
@@ -311,39 +310,36 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (geom_bound)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private theorem progression {q b : ℕ} (hq : q.Prime) (hb : Even b) (blocked : ¬(2^(b+1)-1).Prime) (hb3 : 3 ≤ b)
-    (hsize : 2^b < q) (hm : ∃ e, q+1 = 2^e) :
-    ∃ j : ℕ, q+1 = (8*2^b)*4^j := by
-  obtain ⟨e,he⟩ := hm
-  have h8 : 8 ≤ 2^b := by simpa using Nat.pow_le_pow_right (by decide : 0 < 2) hb3
+private lemma two_pow_succ_lt {q b : ℕ} (hq : q.Prime) (hlt : 2^b < q)
+    (hm : ∃ e, q+1 = 2^e) (blocked : ¬(2^(b+1)-1).Prime) : 2^(b+1) < q := by
+  obtain ⟨e, he⟩ := hm
   have hbe : b < e := by
     by_contra! h
     have h' := Nat.pow_le_pow_right (by decide : 0 < 2) h
     omega
-  have heodd : Odd e := by
-    rcases Nat.even_or_odd e with ev | od
-    · obtain ⟨k,hk⟩ := ev
-      have hz : (2:ZMod 3)^e = 1 := by
-        rw [show e=2*k by omega,pow_mul,show (2:ZMod 3)^2=1 by decide,one_pow]
-      have hqz : (q:ZMod 3)+1 = (2:ZMod 3)^e := by
-        simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_pow, Nat.cast_ofNat] using
-          congrArg (fun n : ℕ => (n : ZMod 3)) he
-      have hd : 3 ∣ q := (ZMod.natCast_eq_zero_iff _ _).mp (by linear_combination hqz + hz)
-      have hq3 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hq).mp hd
-      omega
-    · exact od
-  have avoid : e≠b+1 := by
+  have hne : e ≠ b+1 := by
     intro same
-    have qq : q=2^(b+1)-1 := by rw [same] at he; omega
-    exact blocked (qq ▸ hq)
-  have bb := Nat.even_iff.mp hb
-  have ee := Nat.odd_iff.mp heodd
-  let j := (e-b-3)/2
-  have hade : e=b+3+2*j := by dsimp [j]; omega
-  refine ⟨j,?_⟩
-  rw [he,hade,pow_add,pow_add,pow_mul]
-  norm_num
-  ring
+    have hq' : q = 2^(b+1)-1 := by rw [same] at he; omega
+    exact blocked (hq' ▸ hq)
+  have he2 : b+2 ≤ e := by omega
+  have h2 : 2^(b+1) < q := by
+    have h1 : 2^(b+2) ≤ q+1 := by
+      have := Nat.pow_le_pow_right (by decide : 0 < 2) he2
+      rwa [← he] at this
+    have h3 : 2^(b+2) = 2^b*4 := by rw [pow_add]; norm_num
+    have h4 : 2^(b+1) = 2^b*2 := by rw [pow_succ]
+    omega
+  exact h2
+
+private theorem progression {q b : ℕ} (hq : q.Prime) (hb : Even b) (blocked : ¬(2^(b+1)-1).Prime) (hb3 : 3 ≤ b)
+    (hsize : 2^b < q) (hm : ∃ e, q+1 = 2^e) :
+    ∃ j : ℕ, q+1 = (8*2^b)*4^j := by
+  have hbodd : Odd (b+1) := by
+    obtain ⟨k, hk⟩ := hb
+    exact ⟨k, by omega⟩
+  obtain ⟨j, hj⟩ := X2ForestTail.progression hq hbodd (by omega)
+    (two_pow_succ_lt hq hsize hm blocked) hm
+  exact ⟨j, by rw [hj, pow_succ]; ring⟩
 
 /- The Graham bound on a set of Mersenne leaves strictly above a binary threshold.
 The exponents are odd, so the admissible powers form a progression of ratio four. -/
@@ -354,48 +350,23 @@ theorem leaf_bound {b : ℕ} (hb : Even b) (blocked : ¬(2^(b+1)-1).Prime) (hb3 
     (∏ q ∈ L, (((q:ℚ)+1)/(q-1:ℚ))) ≤
       (8*(2:ℚ)^b)/(8*(2:ℚ)^b-3) := by
   classical
-  have witnesses : ∀ q ∈ L, ∃ j : ℕ, q+1=(8*2^b)*4^j := fun q hq =>
-    progression (leaves q hq).1 hb blocked hb3 (leaves q hq).2.1 (leaves q hq).2.2
-  choose! J hJ using witnesses
-  let f (j : ℕ) : ℚ := (8*(2:ℚ)^b*4^j)/(8*(2:ℚ)^b*4^j-2)
-  have hinj : Set.InjOn J L := by
-    intro q hq q' hq' he
-    have h := hJ q hq
-    rw [he, ←hJ q' hq'] at h
-    omega
-  calc
-    _ = ∏ q ∈ L, f (J q) := by
-      apply Finset.prod_congr rfl
-      intro q hq
-      have he : (q:ℚ)+1=8*2^b*4^(J q) := by exact_mod_cast hJ q hq
-      have he' : (q:ℚ)-1=8*2^b*4^(J q)-2 := by linarith
-      simp only [f,he,he']
-    _ = ∏ j ∈ L.image J, f j := (Finset.prod_image hinj).symm
-    _ ≤ _ := by
-      have h := geom_bound (v := 8*2^b) (z := 4) (c := 2) (by decide)
-        (L.image J).card (L.image J) 0 rfl (by
-          have h := Nat.one_le_pow b 2 (by decide)
-          simpa using (show 4 ≤ 8*2^b by omega)) (fun _ _ => Nat.zero_le _)
-      simpa [f, show (2:ℚ)+1=3 by norm_num] using h
+  have hbodd : Odd (b+1) := by
+    obtain ⟨k, hk⟩ := hb
+    exact ⟨k, by omega⟩
+  have h := X2ForestTail.leaf_bound (b := b+1) hbodd (by omega) L
+    (fun q hq => ⟨(leaves q hq).1,
+      two_pow_succ_lt (leaves q hq).1 (leaves q hq).2.1 (leaves q hq).2.2 blocked,
+      (leaves q hq).2.2⟩)
+  have heq : (4*(2:ℚ)^(b+1))/(4*(2:ℚ)^(b+1)-3) = (8*(2:ℚ)^b)/(8*(2:ℚ)^b-3) := by
+    rw [pow_succ]; ring
+  rwa [heq] at h
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 private theorem required_exceeds (B : ℚ) (hB : 8 ≤ B) (u : ℕ) (hu : 2 ≤ u) :
     4*B/(4*B-3) < (1+1/B)/(1+1/B^u) := by
   have hBpos : 0 < B := by linarith
-  have hfirst : 4*B/(4*B-3) < (1+1/B)/(1+1/B^2) := by
-    apply (div_lt_div_iff₀ (by linarith) (by positivity)).mpr
-    have he : 4*B*(1+1/B^2)=4*B+4/B := by field_simp
-    have he' : (1+1/B)*(4*B-3)=4*B+1-3/B := by field_simp; ring
-    rw [he,he']
-    have hseven : 7/B < 1 := (div_lt_one hBpos).mpr (by linarith)
-    simp only [div_eq_mul_inv] at hseven ⊢
-    linarith
-  apply hfirst.trans_le
-  apply div_le_div_of_nonneg_left (by positivity) (by positivity)
-  have hi := one_div_le_one_div_of_le (by positivity : 0 < B^2)
-    (pow_le_pow_right₀ (show 1 ≤ B by linarith) hu)
-  linarith
+  exact X2ForestTail.required_exceeds B hB u hu
 
 /- A zero-valuation component supported by an odd geometric block cannot
 attain its required abundance using only Mersenne terminal primes. -/
@@ -523,44 +494,35 @@ end X2ForestScalar
 
 namespace X2ForestTower
 
+def bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
+def corr (b u : ℕ) : ℚ := bump (b * u) / bump b
+
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem bump_pos :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    ∀ (n : ℕ),
-    0 < bump n := by
-  intro bump n
+theorem bump_pos : ∀ (n : ℕ), 0 < bump n := by
+  intro n
   unfold bump
   positivity
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem bump_one :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    ∀ (n : ℕ),
-    1 ≤ bump n := by
-  intro bump n
+theorem bump_one : ∀ (n : ℕ), 1 ≤ bump n := by
+  intro n
   unfold bump
   have h : 0 ≤ 1 / (2 : ℚ)^n := by positivity
   linarith
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem bump_spec :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    ∀ (n : ℕ),
-    bump n * (2 : ℚ)^n = (2 : ℚ)^n + 1 := by
-  intro bump n
+theorem bump_spec : ∀ (n : ℕ), bump n * (2 : ℚ)^n = (2 : ℚ)^n + 1 := by
+  intro n
   unfold bump
   field_simp
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem bump_anti :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    ∀ {a b : ℕ} (_h : a ≤ b),
-    bump b ≤ bump a := by
-  intro bump a b h
+theorem bump_anti : ∀ {a b : ℕ} (_h : a ≤ b), bump b ≤ bump a := by
+  intro a b h
   unfold bump
   have hh := one_div_le_one_div_of_le (by positivity : (0:ℚ) < 2^a)
     (pow_le_pow_right₀ (by norm_num : (1:ℚ) ≤ 2) h)
@@ -573,12 +535,9 @@ theorem le_mul (b : ℕ) {u : ℕ} (hu : 2 ≤ u) : b ≤ b * u := by
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem corr_bounds :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    let corr (b u : ℕ) : ℚ := bump (b * u) / bump b
-    ∀ {b u : ℕ} (_hb : 5 ≤ b) (_hu : 2 ≤ u),
+theorem corr_bounds : ∀ {b u : ℕ} (_hb : 5 ≤ b) (_hu : 2 ≤ u),
     32 / 33 ≤ corr b u ∧ corr b u ≤ 1 := by
-  intro bump corr b u hb hu
+  intro b u hb hu
   have hbound : bump b ≤ 33/32 := (bump_anti hb).trans (by norm_num [bump])
   constructor
   · apply (le_div_iff₀ (bump_pos b)).2
@@ -587,32 +546,18 @@ theorem corr_bounds :
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem reciprocal :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    let corr (b u : ℕ) : ℚ := bump (b * u) / bump b
-    ∀ (b u : ℕ),
+theorem reciprocal : ∀ (b u : ℕ),
     1 / corr b u = (1 + 1/(2:ℚ)^b) / (1 + 1/((2:ℚ)^b)^u) := by
-  intro bump corr b u
+  intro b u
   simp [corr, bump, pow_mul]
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem stage_data :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    let corr (b u : ℕ) : ℚ := bump (b * u) / bump b
-    ∀ {b u : ℕ} (_hb : 5 ≤ b) (_hu : 2 ≤ u) (_ob : Odd b),
-    corr b u ≤ 1 ∧ ∃ b' u' : ℕ, Odd b' ∧ 3 ≤ b' ∧ 2 ≤ u' ∧
-      1 / corr b u = (1+1/(2:ℚ)^b')/(1+1/((2:ℚ)^b')^u') := by
-  intro bump corr b u hb hu ob
-  exact ⟨(corr_bounds hb hu).2, b, u, ob, by omega, hu, reciprocal b u⟩
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-theorem step_scalar :
-    let bump (n : ℕ) : ℚ := 1 + 1 / (2 : ℚ)^n
-    let corr (b u : ℕ) : ℚ := bump (b * u) / bump b
-    ∀ {b u c : ℕ} (_hu : 2 ≤ u) (_hc : 2^(b*u)+1 = (2^b+1)*c),
+theorem step_scalar : ∀ {b u c : ℕ} (_hu : 2 ≤ u) (_hc : 2^(b*u)+1 = (2^b+1)*c),
     (c:ℚ) = corr b u * (2:ℚ)^(b*u-b) := by
-  intro bump corr b u c hu hc
+  intro b u c hu hc
   have hb := le_mul b hu
   have degrees : (2:ℚ)^b * (2:ℚ)^(b*u-b) = (2:ℚ)^(b*u) := by
     rw [←pow_add, show b+(b*u-b)=b*u by omega]
@@ -1015,14 +960,13 @@ theorem finite_obstruction (L p e : ℕ) (Lbig : 5≤L) (even : Even L)
 end X2TowerObstruction
 
 
-private theorem anc_solved : ∀ (L p e : ℕ), 5 ≤ L → Even L → p.Prime → p ≠ 2 → ∃ j : ℕ, 0 < j ∧ ∀ (S : Finset ℕ), (∀ q ∈ S, q.Prime ∧ 3 < q) → ∀ k extra : ℕ, ¬ ((2 ^ (L * p ^ j) + 1) * extra * ∏ q ∈ S, (q + 1)) ∣ 2 ^ k * 3 ^ e * ∏ q ∈ S, q := X2TowerObstruction.finite_obstruction
 
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4096 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H3_R1_H3_R1_H1_R3.H1 := by
   intro t p _ pp n2
   intros
-  obtain ⟨j, pos, ob⟩ := anc_solved (8 * 2 ^ t) p 764
+  obtain ⟨j, pos, ob⟩ := X2TowerObstruction.finite_obstruction (8 * 2 ^ t) p 764
     (by have := Nat.one_le_pow t 2 (by decide); omega) ((by decide : Even 8).mul_right _) pp n2
   refine ⟨j, pos, fun h => ?_⟩
   obtain ⟨S, ps, k, dv⟩ :=
