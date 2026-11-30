@@ -14,17 +14,17 @@ namespace OMA.Erdos346Proof
 open Filter Topology Set
 
 /-- Index-based finite subset sums of `a` restricted to `I`. -/
-def idxSums (a : ℕ → ℕ) (I : Set ℕ) : Set ℕ :=
+def q11 (a : ℕ → ℕ) (I : Set ℕ) : Set ℕ :=
   {t | ∃ F : Finset ℕ, ↑F ⊆ I ∧ ∑ i ∈ F, a i = t}
 
 lemma idxSums_mono {a : ℕ → ℕ} {I J : Set ℕ} (hIJ : I ⊆ J) :
-    idxSums a I ⊆ idxSums a J := by
+    q11 a I ⊆ q11 a J := by
   rintro t ⟨F, hF, rfl⟩
   exact ⟨F, hF.trans hIJ, rfl⟩
 
 lemma idxSums_add_new {a : ℕ → ℕ} {I J : Set ℕ} {i t : ℕ}
-    (hIJ : I ⊆ J) (hiJ : i ∈ J) (hiI : i ∉ I) (ht : t ∈ idxSums a I) :
-    t + a i ∈ idxSums a J := by
+    (hIJ : I ⊆ J) (hiJ : i ∈ J) (hiI : i ∉ I) (ht : t ∈ q11 a I) :
+    t + a i ∈ q11 a J := by
   obtain ⟨F, hF, hsum⟩ := ht
   have hiF : i ∉ F := fun h => hiI (hF h)
   refine ⟨insert i F, ?_, ?_⟩
@@ -37,8 +37,8 @@ lemma idxSums_add_new {a : ℕ → ℕ} {I J : Set ℕ} {i t : ℕ}
     omega
 
 lemma idxSums_complement {a : ℕ → ℕ} {B : Finset ℕ} {t : ℕ}
-    (ht : t ∈ idxSums a (↑B : Set ℕ)) :
-    (∑ i ∈ B, a i) - t ∈ idxSums a (↑B : Set ℕ) := by
+    (ht : t ∈ q11 a (↑B : Set ℕ)) :
+    (∑ i ∈ B, a i) - t ∈ q11 a (↑B : Set ℕ) := by
   obtain ⟨F, hF, hsum⟩ := ht
   have hFB : F ⊆ B := by simpa using hF
   refine ⟨B \ F, by simp, ?_⟩
@@ -46,8 +46,8 @@ lemma idxSums_complement {a : ℕ → ℕ} {B : Finset ℕ} {t : ℕ}
 
 lemma idxSums_add_disjoint {a : ℕ → ℕ} {I J U : Set ℕ} {x y : ℕ}
     (hI : I ⊆ U) (hJ : J ⊆ U) (hdisj : ∀ i, i ∈ I → i ∈ J → False)
-    (hx : x ∈ idxSums a I) (hy : y ∈ idxSums a J) :
-    x + y ∈ idxSums a U := by
+    (hx : x ∈ q11 a I) (hy : y ∈ q11 a J) :
+    x + y ∈ q11 a U := by
   obtain ⟨F, hF, hsumF⟩ := hx
   obtain ⟨G, hG, hsumG⟩ := hy
   have hFG : Disjoint F G := Finset.disjoint_left.mpr fun i hiF hiG => hdisj i (hF hiF) (hG hiG)
@@ -60,7 +60,7 @@ lemma idxSums_add_disjoint {a : ℕ → ℕ} {I J U : Set ℕ} {x y : ℕ}
   · rw [Finset.sum_union hFG, hsumF, hsumG]
 
 lemma idxSums_congr_on {a c : ℕ → ℕ} {I : Set ℕ}
-    (h : ∀ i, i ∈ I → a i = c i) : idxSums a I = idxSums c I := by
+    (h : ∀ i, i ∈ I → a i = c i) : q11 a I = q11 c I := by
   ext t
   constructor
   · rintro ⟨F, hF, hsum⟩
@@ -73,8 +73,8 @@ lemma term_le_finset_sum (a : ℕ → ℕ) {F : Finset ℕ} {i : ℕ} (hi : i �
   Finset.single_le_sum (fun _ _ => Nat.zero_le _) hi
 
 lemma idxSums_restrict_below {a : ℕ → ℕ} (ha : Monotone a) {m k z : ℕ}
-    (hz : z ∈ idxSums a (Set.Ici m)) (hzk : z < a k) :
-    z ∈ idxSums a (Set.Ico m k) := by
+    (hz : z ∈ q11 a (Set.Ici m)) (hzk : z < a k) :
+    z ∈ q11 a (Set.Ico m k) := by
   obtain ⟨F, hF, hsum⟩ := hz
   refine ⟨F, fun i hi => ⟨hF hi, ?_⟩, hsum⟩
   by_contra hnot
@@ -98,106 +98,106 @@ lemma neg_one_pow_cases (n : ℕ) : (-1 : ℤ) ^ n = 1 ∨ (-1 : ℤ) ^ n = -1 :
   · exact Or.inr (odd_neg_one_pow h)
 
 /-- Alternating unperturbed offset. -/
-def parityPerturbation (n : ℕ) : ℕ := if Even n then 1 else 0
+def q2 (n : ℕ) : ℕ := if Even n then 1 else 0
 
-lemma parityPerturbation_le_one (n : ℕ) : parityPerturbation n ≤ 1 := by
-  unfold parityPerturbation
+lemma parityPerturbation_le_one (n : ℕ) : q2 n ≤ 1 := by
+  unfold q2
   split_ifs <;> omega
 
 lemma parityPerturbation_difference (n : ℕ) :
-    (parityPerturbation (n + 1) : ℤ) - parityPerturbation n = -((-1 : ℤ) ^ n) := by
+    (q2 (n + 1) : ℤ) - q2 n = -((-1 : ℤ) ^ n) := by
   rcases Nat.even_or_odd n with hn | hn
   · have hn1 : ¬ Even (n + 1) := by simp [Nat.even_add_one, hn]
-    simp only [parityPerturbation, if_pos hn, if_neg hn1, even_neg_one_pow hn]
+    simp only [q2, if_pos hn, if_neg hn1, even_neg_one_pow hn]
     norm_num
   · have hn0 : ¬ Even n := Nat.not_even_iff_odd.mpr hn
     have hn1 : Even (n + 1) := hn.add_one
-    simp only [parityPerturbation, if_neg hn0, if_pos hn1, odd_neg_one_pow hn]
+    simp only [q2, if_neg hn0, if_pos hn1, odd_neg_one_pow hn]
     norm_num
 
 /-- Tail-recursive state `(a (r + 3), a 0 + ... + a (r + 2))`. -/
-def generatedState (b : ℕ → ℕ) : ℕ → ℕ × ℕ
+def q1 (b : ℕ → ℕ) : ℕ → ℕ × ℕ
   | 0 => (5, 6)
   | r + 1 =>
-      let s := generatedState b r
+      let s := q1 b r
       (s.2 + b (r + 3), s.2 + s.1)
 
-/-- Sequence generated from perturbation schedule `b`. -/
-def generated (b : ℕ → ℕ) : ℕ → ℕ
+/-- Sequence q8 from perturbation schedule `b`. -/
+def q8 (b : ℕ → ℕ) : ℕ → ℕ
   | 0 => 1
   | 1 => 2
   | 2 => 3
-  | r + 3 => (generatedState b r).1
+  | r + 3 => (q1 b r).1
 
-@[simp] lemma generated_zero (b : ℕ → ℕ) : generated b 0 = 1 := rfl
-@[simp] lemma generated_one (b : ℕ → ℕ) : generated b 1 = 2 := rfl
-@[simp] lemma generated_two (b : ℕ → ℕ) : generated b 2 = 3 := rfl
-@[simp] lemma generated_three (b : ℕ → ℕ) : generated b 3 = 5 := rfl
+@[simp] lemma generated_zero (b : ℕ → ℕ) : q8 b 0 = 1 := rfl
+@[simp] lemma generated_one (b : ℕ → ℕ) : q8 b 1 = 2 := rfl
+@[simp] lemma generated_two (b : ℕ → ℕ) : q8 b 2 = 3 := rfl
+@[simp] lemma generated_three (b : ℕ → ℕ) : q8 b 3 = 5 := rfl
 
 @[simp] lemma generated_add_three (b : ℕ → ℕ) (r : ℕ) :
-    generated b (r + 3) = (generatedState b r).1 := rfl
+    q8 b (r + 3) = (q1 b r).1 := rfl
 
 lemma generatedState_snd (b : ℕ → ℕ) (r : ℕ) :
-    (generatedState b r).2 = ∑ i ∈ Finset.range (r + 3), generated b i := by
+    (q1 b r).2 = ∑ i ∈ Finset.range (r + 3), q8 b i := by
   induction r with
-  | zero => norm_num [generatedState, generated, Finset.sum_range_succ]
+  | zero => norm_num [q1, q8, Finset.sum_range_succ]
   | succ r ih =>
-      rw [generatedState, Finset.sum_range_succ, ih]
+      rw [q1, Finset.sum_range_succ, ih]
       rfl
 
 lemma generated_recurrence (b : ℕ → ℕ) {n : ℕ} (hn : 3 ≤ n) :
-    generated b (n + 1) = (∑ i ∈ Finset.range n, generated b i) + b n := by
+    q8 b (n + 1) = (∑ i ∈ Finset.range n, q8 b i) + b n := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hn
   rw [Nat.add_comm 3 r, show r + 3 + 1 = (r + 1) + 3 by omega, generated_add_three,
-    generatedState, generatedState_snd]
+    q1, generatedState_snd]
 
 lemma generatedState_lower (b : ℕ → ℕ) (r : ℕ) :
-    5 ≤ (generatedState b r).1 ∧ 6 ≤ (generatedState b r).2 := by
+    5 ≤ (q1 b r).1 ∧ 6 ≤ (q1 b r).2 := by
   induction r with
-  | zero => norm_num [generatedState]
+  | zero => norm_num [q1]
   | succ r ih =>
-      simp only [generatedState]
+      simp only [q1]
       omega
 
-lemma generated_pos (b : ℕ → ℕ) (n : ℕ) : 0 < generated b n := by
+lemma generated_pos (b : ℕ → ℕ) (n : ℕ) : 0 < q8 b n := by
   rcases n with _ | _ | _ | r
-  · norm_num [generated]
-  · norm_num [generated]
-  · norm_num [generated]
+  · norm_num [q8]
+  · norm_num [q8]
+  · norm_num [q8]
   · have h := (generatedState_lower b r).1
     rw [generated_add_three]
     omega
 
-lemma generated_ge_four (b : ℕ → ℕ) {n : ℕ} (hn : 3 ≤ n) : 4 ≤ generated b n := by
+lemma generated_ge_four (b : ℕ → ℕ) {n : ℕ} (hn : 3 ≤ n) : 4 ≤ q8 b n := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hn
   have h := (generatedState_lower b r).1
   rw [Nat.add_comm 3 r, generated_add_three]
   omega
 
 /-- Prefix sum `a 0 + ... + a (n - 1)`. -/
-def prefixSum (a : ℕ → ℕ) (n : ℕ) : ℕ := ∑ i ∈ Finset.range n, a i
+def q4 (a : ℕ → ℕ) (n : ℕ) : ℕ := ∑ i ∈ Finset.range n, a i
 
-@[simp] lemma prefixSum_zero (a : ℕ → ℕ) : prefixSum a 0 = 0 := by simp [prefixSum]
+@[simp] lemma prefixSum_zero (a : ℕ → ℕ) : q4 a 0 = 0 := by simp [q4]
 
 lemma prefixSum_succ (a : ℕ → ℕ) (n : ℕ) :
-    prefixSum a (n + 1) = prefixSum a n + a n := by
-  simp [prefixSum, Finset.sum_range_succ]
+    q4 a (n + 1) = q4 a n + a n := by
+  simp [q4, Finset.sum_range_succ]
 
 /-- Sum of `a (N + 1), ..., a (N + q)`. -/
-def tailBlockSum (a : ℕ → ℕ) (N q : ℕ) : ℕ :=
+def q3 (a : ℕ → ℕ) (N q : ℕ) : ℕ :=
   ∑ j ∈ Finset.range q, a (N + 1 + j)
 
-@[simp] lemma tailBlockSum_zero (a : ℕ → ℕ) (N : ℕ) : tailBlockSum a N 0 = 0 := by
-  simp [tailBlockSum]
+@[simp] lemma tailBlockSum_zero (a : ℕ → ℕ) (N : ℕ) : q3 a N 0 = 0 := by
+  simp [q3]
 
 lemma tailBlockSum_succ (a : ℕ → ℕ) (N q : ℕ) :
-    tailBlockSum a N (q + 1) = tailBlockSum a N q + a (N + q + 1) := by
-  simp only [tailBlockSum, Finset.sum_range_succ]
+    q3 a N (q + 1) = q3 a N q + a (N + q + 1) := by
+  simp only [q3, Finset.sum_range_succ]
   congr 2
   omega
 
 lemma prefixSum_add_tailBlockSum (a : ℕ → ℕ) (N q : ℕ) :
-    prefixSum a (N + q + 1) = prefixSum a (N + 1) + tailBlockSum a N q := by
+    q4 a (N + q + 1) = q4 a (N + 1) + q3 a N q := by
   induction q with
   | zero => simp
   | succ q ih =>
@@ -206,7 +206,7 @@ lemma prefixSum_add_tailBlockSum (a : ℕ → ℕ) (N q : ℕ) :
       omega
 
 lemma tailBlockSum_ge_length {a : ℕ → ℕ} (ha : ∀ n, 0 < a n) (N q : ℕ) :
-    q ≤ tailBlockSum a N q := by
+    q ≤ q3 a N q := by
   induction q with
   | zero => simp
   | succ q ih =>
@@ -220,12 +220,12 @@ lemma interval_certificate_propagates
     (a b : ℕ → ℕ) {m N u L : ℕ}
     (hmN : m ≤ N)
     (ha_mono : Monotone a)
-    (hrec : ∀ n, N ≤ n → a (n + 1) = prefixSum a n + b n)
+    (hrec : ∀ n, N ≤ n → a (n + 1) = q4 a n + b n)
     (hadm : ∀ n, N ≤ n → 4 * b n ≤ a n)
-    (hinterval : ∀ t, u ≤ t → t ≤ u + L → t ∈ idxSums a (Set.Icc m N))
-    (hlock : 4 * prefixSum a (N + 1) ≤ 4 * (L + 1) + 3 * a N) :
-    ∀ q t, u ≤ t → t ≤ u + L + tailBlockSum a N q →
-      t ∈ idxSums a (Set.Icc m (N + q)) := by
+    (hinterval : ∀ t, u ≤ t → t ≤ u + L → t ∈ q11 a (Set.Icc m N))
+    (hlock : 4 * q4 a (N + 1) ≤ 4 * (L + 1) + 3 * a N) :
+    ∀ q t, u ≤ t → t ≤ u + L + q3 a N q →
+      t ∈ q11 a (Set.Icc m (N + q)) := by
   intro q
   induction q with
   | zero =>
@@ -236,12 +236,12 @@ lemma interval_certificate_propagates
       have hNn : N ≤ N + q := Nat.le_add_right N q
       have haN_le : a N ≤ a (N + q) := ha_mono hNn
       have hbn : 4 * b (N + q) ≤ a (N + q) := hadm (N + q) hNn
-      have hpref : prefixSum a (N + 1) + tailBlockSum a N q = prefixSum a (N + q) + a (N + q) := by
+      have hpref : q4 a (N + 1) + q3 a N q = q4 a (N + q) + a (N + q) := by
         rw [← prefixSum_succ, prefixSum_add_tailBlockSum]
-      have hrecn : a (N + q + 1) = prefixSum a (N + q) + b (N + q) := hrec (N + q) hNn
-      have hoverlap : a (N + q + 1) ≤ L + tailBlockSum a N q + 1 := by omega
+      have hrecn : a (N + q + 1) = q4 a (N + q) + b (N + q) := hrec (N + q) hNn
+      have hoverlap : a (N + q + 1) ≤ L + q3 a N q + 1 := by omega
       rw [tailBlockSum_succ] at htu
-      by_cases hold : t ≤ u + L + tailBlockSum a N q
+      by_cases hold : t ≤ u + L + q3 a N q
       · exact idxSums_mono (Set.Icc_subset_Icc_right (by omega)) (ih t hut hold)
       · have hrep := ih (t - a (N + q + 1)) (by omega) (by omega)
         have hadd := idxSums_add_new
@@ -258,31 +258,31 @@ lemma permanent_interval_certificate
     (hmN : m ≤ N)
     (ha_pos : ∀ n, 0 < a n)
     (ha_mono : Monotone a)
-    (hrec : ∀ n, N ≤ n → a (n + 1) = prefixSum a n + b n)
+    (hrec : ∀ n, N ≤ n → a (n + 1) = q4 a n + b n)
     (hadm : ∀ n, N ≤ n → 4 * b n ≤ a n)
-    (hinterval : ∀ t, u ≤ t → t ≤ u + L → t ∈ idxSums a (Set.Icc m N))
-    (hlock : 4 * prefixSum a (N + 1) ≤ 4 * (L + 1) + 3 * a N) :
-    ∃ H, ∀ t, H ≤ t → t ∈ idxSums a (Set.Ici m) := by
+    (hinterval : ∀ t, u ≤ t → t ≤ u + L → t ∈ q11 a (Set.Icc m N))
+    (hlock : 4 * q4 a (N + 1) ≤ 4 * (L + 1) + 3 * a N) :
+    ∃ H, ∀ t, H ≤ t → t ∈ q11 a (Set.Ici m) := by
   refine ⟨u, fun t hut => ?_⟩
   let q := t - u
-  have hq : q ≤ tailBlockSum a N q := tailBlockSum_ge_length ha_pos N q
+  have hq : q ≤ q3 a N q := tailBlockSum_ge_length ha_pos N q
   have hrep := interval_certificate_propagates a b hmN ha_mono hrec hadm
     hinterval hlock q t hut (by omega)
   exact idxSums_mono (fun i hi => hi.1) hrep
 
 lemma generatedState_congr {b c : ℕ → ℕ} {r : ℕ}
     (hbc : ∀ n, 3 ≤ n → n < r + 3 → b n = c n) :
-    generatedState b r = generatedState c r := by
+    q1 b r = q1 c r := by
   induction r with
   | zero => rfl
   | succ r ih =>
-      rw [generatedState, generatedState]
-      have hs : generatedState b r = generatedState c r := ih fun n hn hlt => hbc n hn (by omega)
+      rw [q1, q1]
+      have hs : q1 b r = q1 c r := ih fun n hn hlt => hbc n hn (by omega)
       rw [hs, hbc (r + 3) (by omega) (by omega)]
 
 lemma generated_congr {b c : ℕ → ℕ} {N : ℕ}
     (hbc : ∀ n, 3 ≤ n → n < N → b n = c n) :
-    ∀ n < N + 1, generated b n = generated c n := by
+    ∀ n < N + 1, q8 b n = q8 c n := by
   intro n hn
   by_cases hn3 : n < 3
   · interval_cases n <;> rfl
@@ -291,23 +291,23 @@ lemma generated_congr {b c : ℕ → ℕ} {N : ℕ}
     exact congrArg Prod.fst (generatedState_congr fun i hi hil => hbc i hi (by omega))
 
 lemma generated_second_order (b : ℕ → ℕ) {n : ℕ} (hn : 3 ≤ n) :
-    generated b (n + 2) + b n = generated b (n + 1) + generated b n + b (n + 1) := by
+    q8 b (n + 2) + b n = q8 b (n + 1) + q8 b n + b (n + 1) := by
   rw [generated_recurrence b hn, generated_recurrence b (show 3 ≤ n + 1 by omega),
     Finset.sum_range_succ]
   omega
 
 lemma generated_strictMono (b : ℕ → ℕ)
-    (hb : ∀ n, 3 ≤ n → 4 * b n ≤ generated b n) : StrictMono (generated b) := by
+    (hb : ∀ n, 3 ≤ n → 4 * b n ≤ q8 b n) : StrictMono (q8 b) := by
   apply strictMono_nat_of_lt_succ
   intro n
   by_cases hn : n < 4
   · interval_cases n
-    · norm_num [generated]
-    · norm_num [generated]
-    · norm_num [generated, generatedState]
+    · norm_num [q8]
+    · norm_num [q8]
+    · norm_num [q8, q1]
     · rw [generated_recurrence b (n := 3) (by omega)]
-      have h3 : (∑ i ∈ Finset.range 3, generated b i) = 6 := by
-        norm_num [generated, Finset.sum_range_succ]
+      have h3 : (∑ i ∈ Finset.range 3, q8 b i) = 6 := by
+        norm_num [q8, Finset.sum_range_succ]
       rw [h3]
       simp only [generated_three]
       omega
@@ -322,12 +322,12 @@ structure Approximation where
   b : ℕ → ℕ
   cut : ℕ
   cut_ge : 3 ≤ cut
-  admissible : ∀ n, 3 ≤ n → 4 * b n ≤ generated b n
-  eventualParity : ∀ n, cut ≤ n → b n = parityPerturbation n
+  admissible : ∀ n, 3 ≤ n → 4 * b n ≤ q8 b n
+  eventualParity : ∀ n, cut ≤ n → b n = q2 n
 
 namespace Approximation
 
-def seq (s : Approximation) : ℕ → ℕ := generated s.b
+def seq (s : Approximation) : ℕ → ℕ := q8 s.b
 
 lemma seq_pos (s : Approximation) (n : ℕ) : 0 < s.seq n := generated_pos s.b n
 
@@ -335,34 +335,34 @@ lemma seq_strictMono (s : Approximation) : StrictMono s.seq :=
   generated_strictMono s.b s.admissible
 
 def initial : Approximation where
-  b := parityPerturbation
+  b := q2
   cut := 3
   cut_ge := by omega
   admissible := fun n hn =>
     (Nat.mul_le_mul_left 4 (parityPerturbation_le_one n)).trans (generated_ge_four _ hn)
   eventualParity := fun _ _ => rfl
 
-def modifiedB (s : Approximation) (K n : ℕ) : ℕ :=
+def q12 (s : Approximation) (K n : ℕ) : ℕ :=
   if n < K then s.b n
   else if n = K then s.seq K / 4
-  else parityPerturbation n
+  else q2 n
 
 lemma modifiedB_before (s : Approximation) {K n : ℕ} (hn : n < K) :
-    modifiedB s K n = s.b n := by simp [modifiedB, hn]
+    q12 s K n = s.b n := by simp [q12, hn]
 
-lemma modifiedB_at (s : Approximation) (K : ℕ) : modifiedB s K K = s.seq K / 4 := by
-  simp [modifiedB]
+lemma modifiedB_at (s : Approximation) (K : ℕ) : q12 s K K = s.seq K / 4 := by
+  simp [q12]
 
 lemma modifiedB_after (s : Approximation) {K n : ℕ} (hn : K < n) :
-    modifiedB s K n = parityPerturbation n := by
-  simp [modifiedB, Nat.not_lt_of_ge hn.le, hn.ne']
+    q12 s K n = q2 n := by
+  simp [q12, Nat.not_lt_of_ge hn.le, hn.ne']
 
 lemma generated_modifiedB_eq (s : Approximation) {K n : ℕ} (hn : n ≤ K) :
-    generated (modifiedB s K) n = s.seq n :=
+    q8 (q12 s K) n = s.seq n :=
   generated_congr (N := K) (fun _ _ hil => modifiedB_before s hil) n (by omega)
 
 def extend (s : Approximation) (K : ℕ) (hK : s.cut ≤ K) : Approximation where
-  b := modifiedB s K
+  b := q12 s K
   cut := K + 1
   cut_ge := s.cut_ge.trans (hK.trans (Nat.le_add_right K 1))
   admissible := by
@@ -371,7 +371,7 @@ def extend (s : Approximation) (K : ℕ) (hK : s.cut ≤ K) : Approximation wher
     · rw [modifiedB_before s hlt, generated_modifiedB_eq s hlt.le]
       exact s.admissible n hn
     · rw [modifiedB_at, generated_modifiedB_eq s (le_refl n), seq]
-      exact Nat.mul_div_le (generated s.b n) 4
+      exact Nat.mul_div_le (q8 s.b n) 4
     · rw [modifiedB_after s hgt]
       exact (Nat.mul_le_mul_left 4 (parityPerturbation_le_one n)).trans (generated_ge_four _ hn)
   eventualParity := fun n hn => modifiedB_after s (by omega)
@@ -455,7 +455,7 @@ lemma graham_odd_block (x : ℕ → ℕ) (K r q : ℕ)
 lemma graham_odd_term_sub_mem (x : ℕ → ℕ) (K m r t : ℕ)
     (hrec : ∀ n, K ≤ n → (x (n + 2) : ℤ) = x (n + 1) + x n - (-1 : ℤ) ^ n)
     (hr : 1 ≤ r) (hKr : K ≤ 2 * r - 1) (hmr : m ≤ 2 * r - 1) :
-    x (2 * (r + t) - 1) - t ∈ idxSums x (Set.Ici m) := by
+    x (2 * (r + t) - 1) - t ∈ q11 x (Set.Ici m) := by
   let E : Finset ℕ := (Finset.range t).image (fun k => 2 * (r + k))
   have hnot : 2 * r - 1 ∉ E := by
     intro hmem
@@ -484,7 +484,7 @@ lemma graham_even_term_sub_mem (x : ℕ → ℕ) (K m l s t : ℕ)
     (hrec : ∀ n, K ≤ n → (x (n + 2) : ℤ) = x (n + 1) + x n - (-1 : ℤ) ^ n)
     (hKL : K ≤ 2 * l + 1) (hmL : m ≤ 2 * l + 1) (ht : t < x (2 * l + 2)) :
     let d := x (2 * l + 2) - 1 - t
-    x (2 * (l + 2 + s + d)) - t ∈ idxSums x (Set.Ici m) := by
+    x (2 * (l + 2 + s + d)) - t ∈ q11 x (Set.Ici m) := by
   dsimp only
   let d := x (2 * l + 2) - 1 - t
   let h := l + 2 + s
@@ -533,7 +533,7 @@ lemma graham_even_term_sub_mem (x : ℕ → ℕ) (K m l s t : ℕ)
 lemma graham_even_term_add_mem (x : ℕ → ℕ) (K m r t : ℕ)
     (hrec : ∀ n, K ≤ n → (x (n + 2) : ℤ) = x (n + 1) + x n - (-1 : ℤ) ^ n)
     (hKr : K ≤ 2 * r) (hmr : m ≤ 2 * r) :
-    x (2 * (r + t)) + t ∈ idxSums x (Set.Ici m) := by
+    x (2 * (r + t)) + t ∈ q11 x (Set.Ici m) := by
   let E : Finset ℕ := (Finset.range t).image (fun k => 2 * (r + 1 + k) - 1)
   have hnot : 2 * r ∉ E := by
     intro hmem
@@ -563,7 +563,7 @@ lemma graham_odd_term_add_mem (x : ℕ → ℕ) (K m L r t : ℕ)
     (hrec : ∀ n, K ≤ n → (x (n + 2) : ℤ) = x (n + 1) + x n - (-1 : ℤ) ^ n)
     (hmL : m ≤ L) (ht : t ≤ x L) (hLr : L < 2 * r - 1) (hKr : K ≤ 2 * r - 1) :
     let d := x L - t
-    x (2 * (r + d) - 1) + t ∈ idxSums x (Set.Ici m) := by
+    x (2 * (r + d) - 1) + t ∈ q11 x (Set.Ici m) := by
   dsimp only
   let d := x L - t
   let E : Finset ℕ := (Finset.range d).image (fun k => 2 * (r + k))
@@ -607,7 +607,7 @@ lemma strictMono_nat_lower {a : ℕ → ℕ} (ha : StrictMono a) (ha0 : 0 < a 0)
       omega
 
 lemma Approximation.eventually_lower_neighborhood (s : Approximation) (m R : ℕ) :
-    ∃ H, ∀ n, H ≤ n → ∀ t, t ≤ R → s.seq n - t ∈ idxSums s.seq (Set.Ici m) := by
+    ∃ H, ∀ n, H ≤ n → ∀ t, t ≤ R → s.seq n - t ∈ q11 s.seq (Set.Ici m) := by
   let l := max s.cut m + R + 1
   let X := s.seq (2 * l + 2)
   let E := l + 2 + X
@@ -638,7 +638,7 @@ lemma Approximation.eventually_lower_neighborhood (s : Approximation) (m R : ℕ
     rwa [hindex] at hmem
 
 lemma Approximation.eventually_upper_neighborhood (s : Approximation) (m R : ℕ) :
-    ∃ H, ∀ n, H ≤ n → ∀ t, t ≤ R → s.seq n + t ∈ idxSums s.seq (Set.Ici m) := by
+    ∃ H, ∀ n, H ≤ n → ∀ t, t ≤ R → s.seq n + t ∈ q11 s.seq (Set.Ici m) := by
   let L := max s.cut m + R + 1
   let X := s.seq L
   let E := L + X + R + 3
@@ -673,7 +673,7 @@ lemma Approximation.eventually_upper_neighborhood (s : Approximation) (m R : ℕ
 
 lemma Approximation.eventually_full_neighborhood (s : Approximation) (m R : ℕ) :
     ∃ H, ∀ n, H ≤ n → ∀ z, s.seq n - R ≤ z → z ≤ s.seq n + R →
-      z ∈ idxSums s.seq (Set.Ici m) := by
+      z ∈ q11 s.seq (Set.Ici m) := by
   obtain ⟨Hlo, hlo⟩ := s.eventually_lower_neighborhood m R
   obtain ⟨Hhi, hhi⟩ := s.eventually_upper_neighborhood m R
   refine ⟨max Hlo Hhi, fun n hn z hzl hzu => ?_⟩
@@ -684,40 +684,40 @@ lemma Approximation.eventually_full_neighborhood (s : Approximation) (m R : ℕ)
     rwa [show s.seq n + (z - s.seq n) = z by omega] at hmem
 
 /-- Sum of `a i` for `m ≤ i ≤ r`. -/
-def blockTotal (a : ℕ → ℕ) (m r : ℕ) : ℕ := ∑ i ∈ Finset.Ico m (r + 1), a i
+def q5 (a : ℕ → ℕ) (m r : ℕ) : ℕ := ∑ i ∈ Finset.Ico m (r + 1), a i
 
 lemma prefixSum_add_blockTotal (a : ℕ → ℕ) {m r : ℕ} (hmr : m ≤ r + 1) :
-    prefixSum a m + blockTotal a m r = prefixSum a (r + 1) := by
-  simpa [prefixSum, blockTotal] using Finset.sum_range_add_sum_Ico a hmr
+    q4 a m + q5 a m r = q4 a (r + 1) := by
+  simpa [q4, q5] using Finset.sum_range_add_sum_Ico a hmr
 
 lemma blockTotal_succ (a : ℕ → ℕ) {m r : ℕ} (hmr : m ≤ r + 1) :
-    blockTotal a m (r + 1) = blockTotal a m r + a (r + 1) := by
-  simpa [blockTotal, Nat.add_assoc] using Finset.sum_Ico_succ_top hmr a
+    q5 a m (r + 1) = q5 a m r + a (r + 1) := by
+  simpa [q5, Nat.add_assoc] using Finset.sum_Ico_succ_top hmr a
 
 lemma blockTotal_ge_last (a : ℕ → ℕ) {m r : ℕ} (hmr : m ≤ r) :
-    a r ≤ blockTotal a m r :=
+    a r ≤ q5 a m r :=
   term_le_finset_sum a (Finset.mem_Ico.mpr ⟨hmr, Nat.lt_succ_self r⟩)
 
 lemma Approximation.eventually_next_le_blockTotal (s : Approximation) (m : ℕ) :
-    ∃ R, m ≤ R ∧ ∀ r, R ≤ r → s.seq (r + 1) ≤ blockTotal s.seq m r := by
-  let R := max s.cut (max m (prefixSum s.seq m))
+    ∃ R, m ≤ R ∧ ∀ r, R ≤ r → s.seq (r + 1) ≤ q5 s.seq m r := by
+  let R := max s.cut (max m (q4 s.seq m))
   refine ⟨R, by simp [R], fun r hRr => ?_⟩
   have hcut : s.cut ≤ r := (le_max_left _ _).trans hRr
   have hm : m ≤ r := (le_max_of_le_right (le_max_left _ _)).trans hRr
-  have hpm : prefixSum s.seq m ≤ r := (le_max_of_le_right (le_max_right _ _)).trans hRr
+  have hpm : q4 s.seq m ≤ r := (le_max_of_le_right (le_max_right _ _)).trans hRr
   have hpref := prefixSum_add_blockTotal s.seq (m := m) (r := r) (by omega)
   rw [prefixSum_succ] at hpref
   have hrec := generated_recurrence s.b (s.cut_ge.trans hcut)
-  change s.seq (r + 1) = prefixSum s.seq r + s.b r at hrec
+  change s.seq (r + 1) = q4 s.seq r + s.b r at hrec
   have hble : s.b r ≤ 1 := s.eventualParity r hcut ▸ parityPerturbation_le_one r
   have har := strictMono_nat_lower s.seq_strictMono (s.seq_pos 0) r
   omega
 
 lemma finite_gap_extend (a : ℕ → ℕ) {m r T w : ℕ}
-    (hmr : m ≤ r + 1) (hT : T = blockTotal a m r) (hnext : a (r + 1) ≤ T)
-    (hcover : ∀ n, n ≤ T → ∃ z, z ∈ idxSums a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w) :
-    ∀ n, n ≤ blockTotal a m (r + 1) →
-      ∃ z, z ∈ idxSums a (Set.Ico m (r + 2)) ∧ n ≤ z ∧ z ≤ n + w := by
+    (hmr : m ≤ r + 1) (hT : T = q5 a m r) (hnext : a (r + 1) ≤ T)
+    (hcover : ∀ n, n ≤ T → ∃ z, z ∈ q11 a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w) :
+    ∀ n, n ≤ q5 a m (r + 1) →
+      ∃ z, z ∈ q11 a (Set.Ico m (r + 2)) ∧ n ≤ z ∧ z ≤ n + w := by
   intro n hn
   rw [blockTotal_succ a hmr, ← hT] at hn
   by_cases hnT : n ≤ T
@@ -729,20 +729,20 @@ lemma finite_gap_extend (a : ℕ → ℕ) {m r T w : ℕ}
       (by constructor <;> omega) (by simp) hz
 
 lemma Approximation.bounded_gap (s : Approximation) (m : ℕ) :
-    ∃ w, ∀ n, ∃ z, z ∈ idxSums s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + w := by
+    ∃ w, ∀ n, ∃ z, z ∈ q11 s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + w := by
   obtain ⟨R, hmR, hnext⟩ := s.eventually_next_le_blockTotal m
-  let w := blockTotal s.seq m R
-  have hblocks : ∀ q n, n ≤ blockTotal s.seq m (R + q) →
-      ∃ z, z ∈ idxSums s.seq (Set.Ico m (R + q + 1)) ∧ n ≤ z ∧ z ≤ n + w := by
+  let w := q5 s.seq m R
+  have hblocks : ∀ q n, n ≤ q5 s.seq m (R + q) →
+      ∃ z, z ∈ q11 s.seq (Set.Ico m (R + q + 1)) ∧ n ≤ z ∧ z ≤ n + w := by
     intro q
     induction q with
     | zero =>
         intro n hn
-        exact ⟨w, ⟨Finset.Ico m (R + 1), by simp, by simp [w, blockTotal]⟩, by omega, by omega⟩
+        exact ⟨w, ⟨Finset.Ico m (R + 1), by simp, by simp [w, q5]⟩, by omega, by omega⟩
     | succ q ih =>
         intro n hn
         have hext := finite_gap_extend s.seq (m := m) (r := R + q)
-          (T := blockTotal s.seq m (R + q)) (w := w) (by omega) rfl (hnext (R + q) (by omega)) ih
+          (T := q5 s.seq m (R + q)) (w := w) (by omega) rfl (hnext (R + q) (by omega)) ih
         simpa [Nat.add_assoc] using hext n hn
   refine ⟨w, fun n => ?_⟩
   have hlast := blockTotal_ge_last s.seq (hmR.trans (Nat.le_add_right R n))
@@ -751,26 +751,26 @@ lemma Approximation.bounded_gap (s : Approximation) (m : ℕ) :
   exact ⟨z, idxSums_mono (fun i hi => hi.1) hz, hnz, hzw⟩
 
 lemma block_gap_complement (a : ℕ → ℕ) {m r H A B w : ℕ}
-    (hQ : ∀ n, H ≤ n → n ≤ A → ∃ z, z ∈ idxSums a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w)
-    (hB : B = blockTotal a m r) (hHB : H + w ≤ B) (hAB : A + w ≤ B) :
+    (hQ : ∀ n, H ≤ n → n ≤ A → ∃ z, z ∈ q11 a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w)
+    (hB : B = q5 a m r) (hHB : H + w ≤ B) (hAB : A + w ≤ B) :
     ∀ n, B - A - w ≤ n → n ≤ B - H - w →
-      ∃ z, z ∈ idxSums a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w := by
+      ∃ z, z ∈ q11 a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w := by
   intro n hnlo hnhi
   let p := B - (n + w)
   obtain ⟨z, hz, hpz, hzp⟩ := hQ p (by dsimp [p]; omega) (by dsimp [p]; omega)
-  have hz' : z ∈ idxSums a (↑(Finset.Ico m (r + 1)) : Set ℕ) := by simpa using hz
+  have hz' : z ∈ q11 a (↑(Finset.Ico m (r + 1)) : Set ℕ) := by simpa using hz
   have hzcomp := idxSums_complement hz'
-  have htotal : (∑ i ∈ Finset.Ico m (r + 1), a i) = B := by simpa [blockTotal] using hB.symm
+  have htotal : (∑ i ∈ Finset.Ico m (r + 1), a i) = B := by simpa [q5] using hB.symm
   rw [htotal] at hzcomp
   refine ⟨B - z, by simpa using hzcomp, ?_, ?_⟩ <;> (dsimp [p] at hpz hzp; omega)
 
 lemma translated_gap_decreases (a : ℕ → ℕ) {m r H B u w : ℕ}
     (hw : 1 ≤ w) (hmr : m ≤ r + 1)
-    (hQ : ∀ n, H ≤ n → n ≤ B → ∃ z, z ∈ idxSums a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w)
-    (hu : u ∈ idxSums a (Set.Ici (r + 1)))
-    (hu1 : u + 1 ∈ idxSums a (Set.Ici (r + 1))) :
+    (hQ : ∀ n, H ≤ n → n ≤ B → ∃ z, z ∈ q11 a (Set.Ico m (r + 1)) ∧ n ≤ z ∧ z ≤ n + w)
+    (hu : u ∈ q11 a (Set.Ici (r + 1)))
+    (hu1 : u + 1 ∈ q11 a (Set.Ici (r + 1))) :
     ∀ n, H + u + 1 ≤ n → n ≤ B + u →
-      ∃ z, z ∈ idxSums a (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
+      ∃ z, z ∈ q11 a (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
   intro n hnlo hnhi
   let p := n - u - 1
   obtain ⟨z, hz, hpz, hzw⟩ := hQ p (by dsimp [p]; omega) (by dsimp [p]; omega)
@@ -794,11 +794,11 @@ lemma Approximation.graham_lower_step (s : Approximation) {n : ℕ} (hn : s.cut 
 
 lemma Approximation.consecutive_translations (s : Approximation) {r : ℕ}
     (hcut : s.cut ≤ r + 1) :
-    ∃ u, u ∈ idxSums s.seq (Set.Ici (r + 1)) ∧ u + 1 ∈ idxSums s.seq (Set.Ici (r + 1)) ∧
+    ∃ u, u ∈ q11 s.seq (Set.Ici (r + 1)) ∧ u + 1 ∈ q11 s.seq (Set.Ici (r + 1)) ∧
       u ≤ s.seq (r + 3) ∧ s.seq (r + 3) ≤ u + 1 := by
-  have hone : s.seq (r + 3) ∈ idxSums s.seq (Set.Ici (r + 1)) :=
+  have hone : s.seq (r + 3) ∈ q11 s.seq (Set.Ici (r + 1)) :=
     ⟨{r + 3}, fun i hi => by simp only [Finset.mem_coe, Finset.mem_singleton] at hi; subst i; change r + 1 ≤ r + 3; omega, by simp⟩
-  have hpair : s.seq (r + 1) + s.seq (r + 2) ∈ idxSums s.seq (Set.Ici (r + 1)) := by
+  have hpair : s.seq (r + 1) + s.seq (r + 2) ∈ q11 s.seq (Set.Ici (r + 1)) := by
     refine ⟨{r + 1, r + 2}, ?_, Finset.sum_pair (by omega)⟩
     intro i hi
     simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hi
@@ -814,7 +814,7 @@ lemma Approximation.consecutive_translations (s : Approximation) {r : ℕ}
     exact ⟨s.seq (r + 1) + s.seq (r + 2), hpair, heq.symm ▸ hone, by omega, by omega⟩
 
 lemma Approximation.eventually_blockTotal_add_le_two_next (s : Approximation) (m C : ℕ) :
-    ∃ R, m ≤ R ∧ ∀ r, R ≤ r → blockTotal s.seq m r + C ≤ 2 * s.seq (r + 1) := by
+    ∃ R, m ≤ R ∧ ∀ r, R ≤ r → q5 s.seq m r + C ≤ 2 * s.seq (r + 1) := by
   let R := max (s.cut + 1) (max m (C + 2))
   refine ⟨R, by simp [R], fun r hR => ?_⟩
   have hcutPrev : s.cut ≤ r - 1 := by dsimp [R] at hR; omega
@@ -827,27 +827,27 @@ lemma Approximation.eventually_blockTotal_add_le_two_next (s : Approximation) (m
   have hupper := s.graham_upper_step hcut
   have hpref := prefixSum_add_blockTotal s.seq (m := m) (r := r) (by omega)
   have hgen := generated_recurrence s.b (n := r + 1) (s.cut_ge.trans (by omega))
-  change s.seq (r + 2) = prefixSum s.seq (r + 1) + s.b (r + 1) at hgen
+  change s.seq (r + 2) = q4 s.seq (r + 1) + s.b (r + 1) at hgen
   omega
 
 lemma Approximation.gap_descent (s : Approximation) (m H w : ℕ) (hw : 1 ≤ w)
-    (hgap : ∀ n, H ≤ n → ∃ z, z ∈ idxSums s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + w) :
-    ∃ H', ∀ n, H' ≤ n → ∃ z, z ∈ idxSums s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
-  let C := prefixSum s.seq m + H + w + 6
+    (hgap : ∀ n, H ≤ n → ∃ z, z ∈ q11 s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + w) :
+    ∃ H', ∀ n, H' ≤ n → ∃ z, z ∈ q11 s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
+  let C := q4 s.seq m + H + w + 6
   obtain ⟨Hnear, hnear⟩ := s.eventually_full_neighborhood m C
   obtain ⟨Rmargin, _, hmargin⟩ := s.eventually_blockTotal_add_le_two_next m (w + 1)
   obtain ⟨Rnext, _, hnext⟩ := s.eventually_next_le_blockTotal m
   let R := max Rmargin (max Rnext (max Hnear (H + w + m + s.cut + C + 3)))
   have hmR : m ≤ R := by dsimp [R]; omega
   have hlocal : ∀ r, R ≤ r → ∀ n, s.seq (r + 3) - C ≤ n → n ≤ s.seq (r + 4) - C →
-      ∃ z, z ∈ idxSums s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
+      ∃ z, z ∈ q11 s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
     intro r hRr n hnlo hnhi
     have hrMargin : Rmargin ≤ r := (le_max_left _ _).trans hRr
     have hrNext : Rnext ≤ r := (le_max_of_le_right (le_max_left _ _)).trans hRr
     have hrNear : Hnear ≤ r + 3 := by dsimp [R] at hRr; omega
     have hm : m ≤ r := hmR.trans hRr
     have hcut : s.cut ≤ r + 1 := by dsimp [R] at hRr; omega
-    let T := blockTotal s.seq m r
+    let T := q5 s.seq m r
     let A := s.seq (r + 1) - w - 1
     let B := T - H - w
     have hlast : s.seq r ≤ T := blockTotal_ge_last s.seq hm
@@ -862,14 +862,14 @@ lemma Approximation.gap_descent (s : Approximation) (m H w : ℕ) (hw : 1 ≤ w)
       dsimp [A, T]
       omega
     have hQlow : ∀ p, H ≤ p → p ≤ A →
-        ∃ z, z ∈ idxSums s.seq (Set.Ico m (r + 1)) ∧ p ≤ z ∧ z ≤ p + w := by
+        ∃ z, z ∈ q11 s.seq (Set.Ico m (r + 1)) ∧ p ≤ z ∧ z ≤ p + w := by
       intro p hpH hpA
       obtain ⟨z, hz, hpz, hzw⟩ := hgap p hpH
       exact ⟨z, idxSums_restrict_below s.seq_strictMono.monotone hz (by dsimp [A] at hpA; omega),
         hpz, hzw⟩
     have hQhigh := block_gap_complement s.seq hQlow (B := T) rfl hHT hAT
     have hcentral : ∀ p, H ≤ p → p ≤ B →
-        ∃ z, z ∈ idxSums s.seq (Set.Ico m (r + 1)) ∧ p ≤ z ∧ z ≤ p + w := by
+        ∃ z, z ∈ q11 s.seq (Set.Ico m (r + 1)) ∧ p ≤ z ∧ z ≤ p + w := by
       intro p hpH hpB
       by_cases hpA : p ≤ A
       · exact hQlow p hpH hpA
@@ -882,7 +882,7 @@ lemma Approximation.gap_descent (s : Approximation) (m H w : ℕ) (hw : 1 ≤ w)
       have hpref := prefixSum_add_blockTotal s.seq (m := m) (r := r) (by omega)
       have hble : s.b (r + 1) ≤ 1 := s.eventualParity (r + 1) hcut ▸ parityPerturbation_le_one _
       have hgen := generated_recurrence s.b (n := r + 1) (s.cut_ge.trans hcut)
-      change s.seq (r + 2) = prefixSum s.seq (r + 1) + s.b (r + 1) at hgen
+      change s.seq (r + 2) = q4 s.seq (r + 1) + s.b (r + 1) at hgen
       have hupper := s.graham_upper_step (show s.cut ≤ r + 2 by omega)
       rw [show r + 2 + 2 = r + 4 by omega, show r + 2 + 1 = r + 3 by omega] at hupper
       dsimp [B, T, C]
@@ -893,7 +893,7 @@ lemma Approximation.gap_descent (s : Approximation) (m H w : ℕ) (hw : 1 ≤ w)
   let H' := s.seq (R + 3) - C
   refine ⟨H', ?_⟩
   have hchain : ∀ q n, H' ≤ n → n ≤ s.seq (R + q + 4) - C →
-      ∃ z, z ∈ idxSums s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
+      ∃ z, z ∈ q11 s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + (w - 1) := by
     intro q
     induction q with
     | zero => exact fun n hnlo hnhi => hlocal R (le_refl R) n hnlo (by simpa using hnhi)
@@ -910,8 +910,8 @@ lemma Approximation.gap_descent (s : Approximation) (m H w : ℕ) (hw : 1 ≤ w)
   exact hchain q n hn (by dsimp [q] at hlower ⊢; omega)
 
 lemma Approximation.gap_bound_to_completeness (s : Approximation) (m : ℕ) :
-    ∀ w H, (∀ n, H ≤ n → ∃ z, z ∈ idxSums s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + w) →
-      ∃ H', ∀ n, H' ≤ n → n ∈ idxSums s.seq (Set.Ici m)
+    ∀ w H, (∀ n, H ≤ n → ∃ z, z ∈ q11 s.seq (Set.Ici m) ∧ n ≤ z ∧ z ≤ n + w) →
+      ∃ H', ∀ n, H' ≤ n → n ∈ q11 s.seq (Set.Ici m)
   | 0, H, hgap => by
       refine ⟨H, fun n hn => ?_⟩
       obtain ⟨z, hz, hnz, hzn⟩ := hgap n hn
@@ -922,7 +922,7 @@ lemma Approximation.gap_bound_to_completeness (s : Approximation) (m : ℕ) :
       exact s.gap_bound_to_completeness m w H' (by simpa using hgap')
 
 lemma Approximation.every_tail_complete (s : Approximation) (m : ℕ) :
-    ∃ H, ∀ n, H ≤ n → n ∈ idxSums s.seq (Set.Ici m) := by
+    ∃ H, ∀ n, H ≤ n → n ∈ q11 s.seq (Set.Ici m) := by
   obtain ⟨w, hgap⟩ := s.bounded_gap m
   exact s.gap_bound_to_completeness m w 0 (by simpa using hgap)
 
@@ -934,24 +934,24 @@ structure PermanentCertificate (s : Approximation) (m : ℕ) where
   L : ℕ
   start_le : m ≤ N
   three_le : 3 ≤ N
-  interval : ∀ t, u ≤ t → t ≤ u + L → t ∈ idxSums s.seq (Set.Icc m N)
-  lock : 4 * prefixSum s.seq (N + 1) ≤ 4 * (L + 1) + 3 * s.seq N
+  interval : ∀ t, u ≤ t → t ≤ u + L → t ∈ q11 s.seq (Set.Icc m N)
+  lock : 4 * q4 s.seq (N + 1) ≤ 4 * (L + 1) + 3 * s.seq N
 
 lemma Approximation.certificate_nonempty (s : Approximation) (m : ℕ) :
     Nonempty (PermanentCertificate s m) := by
   obtain ⟨H, hcomplete⟩ := s.every_tail_complete m
-  let N := max m (max (2 * H) (4 * (prefixSum s.seq m + 2 * H) + s.cut + 4))
+  let N := max m (max (2 * H) (4 * (q4 s.seq m + 2 * H) + s.cut + 4))
   have hmN : m ≤ N := le_max_left _ _
   have hcut1 : s.cut + 1 ≤ N := by dsimp [N]; omega
   have hcutN : s.cut ≤ N := by omega
   have h2HN : 2 * H ≤ N := by dsimp [N]; omega
-  have hLockN : 4 * (prefixSum s.seq m + 2 * H) ≤ N := by dsimp [N]; omega
-  let T := blockTotal s.seq m N
-  have hpref : prefixSum s.seq m + T = prefixSum s.seq (N + 1) :=
+  have hLockN : 4 * (q4 s.seq m + 2 * H) ≤ N := by dsimp [N]; omega
+  let T := q5 s.seq m N
+  have hpref : q4 s.seq m + T = q4 s.seq (N + 1) :=
     prefixSum_add_blockTotal s.seq (by omega)
-  -- Elementary bound: prefixSum s.seq (N + 1) < 2 * s.seq (N + 1)
+  -- Elementary bound: q4 s.seq (N + 1) < 2 * s.seq (N + 1)
   have hgen2 := generated_recurrence s.b (n := N + 1) (s.cut_ge.trans (by omega))
-  change s.seq (N + 2) = prefixSum s.seq (N + 1) + s.b (N + 1) at hgen2
+  change s.seq (N + 2) = q4 s.seq (N + 1) + s.b (N + 1) at hgen2
   have hupper := s.graham_upper_step hcutN
   have hlowPrev := s.graham_lower_step (n := N - 1) (by omega)
   rw [Nat.sub_add_cancel (by omega : 1 ≤ N), show N - 1 + 2 = N + 1 by omega] at hlowPrev
@@ -966,13 +966,13 @@ lemma Approximation.certificate_nonempty (s : Approximation) (m : ℕ) :
   have hsets : Set.Ico m (N + 1) = Set.Icc m N := by
     ext i; simp only [Set.mem_Ico, Set.mem_Icc]; omega
   have hfirst : ∀ t, H ≤ t → t ≤ s.seq (N + 1) - 1 →
-      t ∈ idxSums s.seq (Set.Ico m (N + 1)) := fun t htH hta =>
+      t ∈ q11 s.seq (Set.Ico m (N + 1)) := fun t htH hta =>
     idxSums_restrict_below s.seq_strictMono.monotone (hcomplete t htH) (by omega)
   have hsecond : ∀ t, T - s.seq (N + 1) + 1 ≤ t → t ≤ T - H →
-      t ∈ idxSums s.seq (Set.Ico m (N + 1)) := by
+      t ∈ q11 s.seq (Set.Ico m (N + 1)) := by
     intro t htlo hthi
     let q := T - t
-    have hqmem : q ∈ idxSums s.seq (↑(Finset.Ico m (N + 1)) : Set ℕ) := by
+    have hqmem : q ∈ q11 s.seq (↑(Finset.Ico m (N + 1)) : Set ℕ) := by
       simpa using hfirst q (by dsimp [q]; omega) (by dsimp [q]; omega)
     have hcomp := idxSums_complement hqmem
     have htotal : ∑ i ∈ Finset.Ico m (N + 1), s.seq i = T := rfl
@@ -980,7 +980,7 @@ lemma Approximation.certificate_nonempty (s : Approximation) (m : ℕ) :
     simpa using hcomp
   refine ⟨⟨N, H, L, hmN, s.cut_ge.trans hcutN, ?_, ?_⟩⟩
   · intro t htH htu
-    have htmem : t ∈ idxSums s.seq (Set.Ico m (N + 1)) := by
+    have htmem : t ∈ q11 s.seq (Set.Ico m (N + 1)) := by
       by_cases hta : t ≤ s.seq (N + 1) - 1
       · exact hfirst t htH hta
       · exact hsecond t (by omega) (by omega)
@@ -992,61 +992,61 @@ noncomputable def Approximation.certificate (s : Approximation) (m : ℕ) :
 
 /- Stagewise diagonal construction with explicit perturbation indices -/
 
-noncomputable def stageStep (j : ℕ) (s : Approximation) : Approximation × ℕ :=
+noncomputable def q10 (j : ℕ) (s : Approximation) : Approximation × ℕ :=
   let cert := s.certificate j
   let K := max s.cut cert.N + j + 70
   (s.extend K (by dsimp [K]; omega), K)
 
-noncomputable def stages : ℕ → Approximation
+noncomputable def q9 : ℕ → Approximation
   | 0 => Approximation.initial
-  | j + 1 => (stageStep j (stages j)).1
+  | j + 1 => (q10 j (q9 j)).1
 
-noncomputable def perturbationIndex (j : ℕ) : ℕ :=
-  max (stages j).cut ((stages j).certificate j).N + j + 70
+noncomputable def q0 (j : ℕ) : ℕ :=
+  max (q9 j).cut ((q9 j).certificate j).N + j + 70
 
 lemma stages_succ (j : ℕ) :
-    stages (j + 1) = (stages j).extend (perturbationIndex j)
-      (by dsimp [perturbationIndex]; omega) := rfl
+    q9 (j + 1) = (q9 j).extend (q0 j)
+      (by dsimp [q0]; omega) := rfl
 
-lemma stages_cut_succ (j : ℕ) : (stages (j + 1)).cut = perturbationIndex j + 1 := rfl
+lemma stages_cut_succ (j : ℕ) : (q9 (j + 1)).cut = q0 j + 1 := rfl
 
-lemma stages_seq_succ_eq (j : ℕ) {n : ℕ} (hn : n ≤ perturbationIndex j) :
-    (stages (j + 1)).seq n = (stages j).seq n :=
-  Approximation.extend_seq_eq (stages j) (perturbationIndex j)
-    (by dsimp [perturbationIndex]; omega) hn
+lemma stages_seq_succ_eq (j : ℕ) {n : ℕ} (hn : n ≤ q0 j) :
+    (q9 (j + 1)).seq n = (q9 j).seq n :=
+  Approximation.extend_seq_eq (q9 j) (q0 j)
+    (by dsimp [q0]; omega) hn
 
-lemma perturbationIndex_strictMono : StrictMono perturbationIndex := by
+lemma perturbationIndex_strictMono : StrictMono q0 := by
   apply strictMono_nat_of_lt_succ
   intro j
-  have hcut : (stages (j + 1)).cut ≤ perturbationIndex (j + 1) := by
-    dsimp [perturbationIndex]; omega
+  have hcut : (q9 (j + 1)).cut ≤ q0 (j + 1) := by
+    dsimp [q0]; omega
   rw [stages_cut_succ] at hcut
   omega
 
-lemma stages_cut_mono : Monotone (fun j => (stages j).cut) := by
+lemma stages_cut_mono : Monotone (fun j => (q9 j).cut) := by
   apply monotone_nat_of_le_succ
   intro j
   rw [stages_cut_succ]
-  dsimp [perturbationIndex]
+  dsimp [q0]
   omega
 
-lemma stages_cut_ge_index (j : ℕ) : j + 3 ≤ (stages j).cut := by
+lemma stages_cut_ge_index (j : ℕ) : j + 3 ≤ (q9 j).cut := by
   induction j with
   | zero => decide
   | succ j ih =>
       rw [stages_cut_succ]
-      dsimp [perturbationIndex]
+      dsimp [q0]
       omega
 
-lemma stages_b_succ_eq (j : ℕ) {n : ℕ} (hn : n < (stages j).cut) :
-    (stages (j + 1)).b n = (stages j).b n := by
+lemma stages_b_succ_eq (j : ℕ) {n : ℕ} (hn : n < (q9 j).cut) :
+    (q9 (j + 1)).b n = (q9 j).b n := by
   rw [stages_succ]
   apply Approximation.modifiedB_before
-  dsimp [perturbationIndex]
+  dsimp [q0]
   omega
 
-lemma stages_b_stable {j k n : ℕ} (hjk : j ≤ k) (hn : n < (stages j).cut) :
-    (stages k).b n = (stages j).b n := by
+lemma stages_b_stable {j k n : ℕ} (hjk : j ≤ k) (hn : n < (q9 j).cut) :
+    (q9 k).b n = (q9 j).b n := by
   induction k with
   | zero =>
       obtain rfl : j = 0 := by omega
@@ -1057,62 +1057,62 @@ lemma stages_b_stable {j k n : ℕ} (hjk : j ≤ k) (hn : n < (stages j).cut) :
       · have hjk' : j ≤ k := by omega
         rw [stages_b_succ_eq k (hn.trans_le (stages_cut_mono hjk')), ih hjk']
 
-noncomputable def finalB (n : ℕ) : ℕ := (stages (n + 1)).b n
+noncomputable def q7 (n : ℕ) : ℕ := (q9 (n + 1)).b n
 
-noncomputable def finalSeq : ℕ → ℕ := generated finalB
+noncomputable def q6 : ℕ → ℕ := q8 q7
 
-lemma finalB_eq_stage {j n : ℕ} (hn : n < (stages j).cut) : finalB n = (stages j).b n := by
+lemma finalB_eq_stage {j n : ℕ} (hn : n < (q9 j).cut) : q7 n = (q9 j).b n := by
   by_cases hj : j ≤ n + 1
   · exact stages_b_stable hj hn
-  · have hncut : n < (stages (n + 1)).cut := by have := stages_cut_ge_index (n + 1); omega
+  · have hncut : n < (q9 (n + 1)).cut := by have := stages_cut_ge_index (n + 1); omega
     exact (stages_b_stable (by omega) hncut).symm
 
-lemma finalSeq_eq_stage {j n : ℕ} (hn : n < (stages j).cut) :
-    finalSeq n = (stages j).seq n :=
+lemma finalSeq_eq_stage {j n : ℕ} (hn : n < (q9 j).cut) :
+    q6 n = (q9 j).seq n :=
   generated_congr (N := n) (fun _ _ hin => finalB_eq_stage (hin.trans hn)) n (by omega)
 
-lemma finalSeq_eq_at_perturbation (j : ℕ) {n : ℕ} (hn : n ≤ perturbationIndex j) :
-    finalSeq n = (stages j).seq n :=
+lemma finalSeq_eq_at_perturbation (j : ℕ) {n : ℕ} (hn : n ≤ q0 j) :
+    q6 n = (q9 j).seq n :=
   (finalSeq_eq_stage (j := j + 1) (by rw [stages_cut_succ]; omega)).trans
     (stages_seq_succ_eq j hn)
 
-lemma final_admissible (n : ℕ) (hn : 3 ≤ n) : 4 * finalB n ≤ finalSeq n := by
-  have hncut : n < (stages (n + 1)).cut := by have := stages_cut_ge_index (n + 1); omega
-  rw [finalB, finalSeq_eq_stage hncut]
-  exact (stages (n + 1)).admissible n hn
+lemma final_admissible (n : ℕ) (hn : 3 ≤ n) : 4 * q7 n ≤ q6 n := by
+  have hncut : n < (q9 (n + 1)).cut := by have := stages_cut_ge_index (n + 1); omega
+  rw [q7, finalSeq_eq_stage hncut]
+  exact (q9 (n + 1)).admissible n hn
 
-lemma finalSeq_pos (n : ℕ) : 0 < finalSeq n := generated_pos finalB n
+lemma finalSeq_pos (n : ℕ) : 0 < q6 n := generated_pos q7 n
 
-lemma finalSeq_strictMono : StrictMono finalSeq := generated_strictMono finalB final_admissible
+lemma finalSeq_strictMono : StrictMono q6 := generated_strictMono q7 final_admissible
 
-/- Verification of the four Erdos 346 properties for finalSeq -/
+/- Verification of the four Erdos 346 properties for q6 -/
 
-lemma final_isAddStronglyCompleteNatSeq : IsAddStronglyCompleteNatSeq finalSeq := by
+lemma final_isAddStronglyCompleteNatSeq : IsAddStronglyCompleteNatSeq q6 := by
   intro m
-  let cert := (stages m).certificate m
-  have hNle : cert.N ≤ perturbationIndex m := by dsimp [perturbationIndex, cert]; omega
-  have heq : ∀ i, i ∈ Set.Icc m cert.N → finalSeq i = (stages m).seq i :=
+  let cert := (q9 m).certificate m
+  have hNle : cert.N ≤ q0 m := by dsimp [q0, cert]; omega
+  have heq : ∀ i, i ∈ Set.Icc m cert.N → q6 i = (q9 m).seq i :=
     fun i hi => finalSeq_eq_at_perturbation m (hi.2.trans hNle)
   have hinterval : ∀ t, cert.u ≤ t → t ≤ cert.u + cert.L →
-      t ∈ idxSums finalSeq (Set.Icc m cert.N) := by
+      t ∈ q11 q6 (Set.Icc m cert.N) := by
     intro t htu hut
     rw [idxSums_congr_on heq]
     exact cert.interval t htu hut
-  have hpref : prefixSum finalSeq (cert.N + 1) = prefixSum (stages m).seq (cert.N + 1) := by
+  have hpref : q4 q6 (cert.N + 1) = q4 (q9 m).seq (cert.N + 1) := by
     apply Finset.sum_congr rfl
     intro i hi
     have hiLt : i < cert.N + 1 := Finset.mem_range.mp hi
     exact finalSeq_eq_at_perturbation m (by omega)
-  have hseqN : finalSeq cert.N = (stages m).seq cert.N := finalSeq_eq_at_perturbation m hNle
-  obtain ⟨H, htail⟩ := permanent_interval_certificate finalSeq finalB cert.start_le finalSeq_pos
+  have hseqN : q6 cert.N = (q9 m).seq cert.N := finalSeq_eq_at_perturbation m hNle
+  obtain ⟨H, htail⟩ := permanent_interval_certificate q6 q7 cert.start_le finalSeq_pos
     finalSeq_strictMono.monotone
-    (fun n hn => generated_recurrence finalB (cert.three_le.trans hn))
+    (fun n hn => generated_recurrence q7 (cert.three_le.trans hn))
     (fun n hn => final_admissible n (cert.three_le.trans hn))
     hinterval (by rw [hpref, hseqN]; exact cert.lock)
   rw [IsAddComplete, Filter.eventually_atTop]
   refine ⟨H, fun t ht => ?_⟩
   obtain ⟨F, hF, hsum⟩ := htail t ht
-  refine ⟨F.image finalSeq, ?_, ?_⟩
+  refine ⟨F.image q6, ?_, ?_⟩
   · intro x hx
     obtain ⟨i, hiF, rfl⟩ := Finset.mem_image.mp hx
     have hmi : m ≤ i := hF hiF
@@ -1121,72 +1121,72 @@ lemma final_isAddStronglyCompleteNatSeq : IsAddStronglyCompleteNatSeq finalSeq :
     rw [show m + (i - m) = i by omega]
   · rw [Finset.sum_image (fun i _ j _ hij => finalSeq_strictMono.injective hij), hsum]
 
-lemma final_infinite_diff_not_complete {B : Set ℕ} (hB : B ⊆ Set.range finalSeq) (hB' : B.Infinite) :
-    ¬ IsAddComplete (Set.range finalSeq \ B) := by
+lemma final_infinite_diff_not_complete {B : Set ℕ} (hB : B ⊆ Set.range q6) (hB' : B.Infinite) :
+    ¬ IsAddComplete (Set.range q6 \ B) := by
   refine not_isAddComplete_range_diff_of_sum_range_le (n₀ := 3)
     (fun i j hij => finalSeq_strictMono (by omega)) (fun m hm => ?_) hB hB'
-  have hrec := generated_recurrence finalB hm
-  change finalSeq (m + 1) = (∑ i ∈ Finset.range m, finalSeq i) + finalB m at hrec
+  have hrec := generated_recurrence q7 hm
+  change q6 (m + 1) = (∑ i ∈ Finset.range m, q6 i) + q7 m at hrec
   omega
 
-lemma final_growth_nat {n : ℕ} (hn5 : 5 ≤ n) : 6 * finalSeq n ≤ 5 * finalSeq (n + 1) := by
-  have hrec0 := generated_second_order finalB (n := n - 2) (by omega)
-  have hrec1 := generated_second_order finalB (n := n - 1) (by omega)
+lemma final_growth_nat {n : ℕ} (hn5 : 5 ≤ n) : 6 * q6 n ≤ 5 * q6 (n + 1) := by
+  have hrec0 := generated_second_order q7 (n := n - 2) (by omega)
+  have hrec1 := generated_second_order q7 (n := n - 1) (by omega)
   rw [show n - 2 + 2 = n by omega, show n - 2 + 1 = n - 1 by omega] at hrec0
   rw [show n - 1 + 2 = n + 1 by omega, Nat.sub_add_cancel (by omega : 1 ≤ n)] at hrec1
-  change finalSeq n + finalB (n - 2) =
-    finalSeq (n - 1) + finalSeq (n - 2) + finalB (n - 1) at hrec0
-  change finalSeq (n + 1) + finalB (n - 1) =
-    finalSeq n + finalSeq (n - 1) + finalB n at hrec1
+  change q6 n + q7 (n - 2) =
+    q6 (n - 1) + q6 (n - 2) + q7 (n - 1) at hrec0
+  change q6 (n + 1) + q7 (n - 1) =
+    q6 n + q6 (n - 1) + q7 n at hrec1
   have hmono := finalSeq_strictMono (show n - 2 < n - 1 by omega)
   have hadmPrev := final_admissible (n - 1) (by omega)
   omega
 
-lemma final_isLacunary : IsLacunary finalSeq := by
+lemma final_isLacunary : IsLacunary q6 := by
   refine ⟨11 / 10, by norm_num, Filter.eventually_atTop.mpr ⟨5, fun n hn => ?_⟩⟩
   have hg := final_growth_nat hn
   have hp := finalSeq_pos n
-  have hstrict : 11 * finalSeq n < 10 * finalSeq (n + 1) := by omega
-  have hR : (11 : ℝ) * finalSeq n < 10 * finalSeq (n + 1) := by exact_mod_cast hstrict
+  have hstrict : 11 * q6 n < 10 * q6 (n + 1) := by omega
+  have hR : (11 : ℝ) * q6 n < 10 * q6 (n + 1) := by exact_mod_cast hstrict
   linarith
 
 lemma finalB_at_perturbation (j : ℕ) :
-    finalB (perturbationIndex j) = finalSeq (perturbationIndex j) / 4 := by
+    q7 (q0 j) = q6 (q0 j) / 4 := by
   calc
-    finalB (perturbationIndex j) = (stages (j + 1)).b (perturbationIndex j) :=
+    q7 (q0 j) = (q9 (j + 1)).b (q0 j) :=
       finalB_eq_stage (by rw [stages_cut_succ]; omega)
-    _ = (stages j).seq (perturbationIndex j) / 4 := by
+    _ = (q9 j).seq (q0 j) / 4 := by
       rw [stages_succ]
       exact Approximation.modifiedB_at _ _
-    _ = finalSeq (perturbationIndex j) / 4 := by
+    _ = q6 (q0 j) / 4 := by
       rw [finalSeq_eq_at_perturbation j (le_refl _)]
 
 lemma perturbation_jump_nat (j : ℕ) :
-    17 * finalSeq (perturbationIndex j) ≤ 10 * finalSeq (perturbationIndex j + 1) := by
-  let s := stages j
-  let K := perturbationIndex j
-  have hcut4 : s.cut + 4 ≤ K := by dsimp [K, s, perturbationIndex]; omega
-  have hK70 : 70 ≤ K := by dsimp [K, perturbationIndex]; omega
+    17 * q6 (q0 j) ≤ 10 * q6 (q0 j + 1) := by
+  let s := q9 j
+  let K := q0 j
+  have hcut4 : s.cut + 4 ≤ K := by dsimp [K, s, q0]; omega
+  have hK70 : 70 ≤ K := by dsimp [K, q0]; omega
   have hK3 : 3 ≤ K := by have := s.cut_ge; omega
-  -- Relate finalSeq at K - 2, K - 1, K, K + 1 to stage j
-  have heqK : finalSeq K = s.seq K := finalSeq_eq_at_perturbation j (le_refl _)
-  have heqK1 : finalSeq (K - 1) = s.seq (K - 1) :=
+  -- Relate q6 at K - 2, K - 1, K, K + 1 to stage j
+  have heqK : q6 K = s.seq K := finalSeq_eq_at_perturbation j (le_refl _)
+  have heqK1 : q6 (K - 1) = s.seq (K - 1) :=
     finalSeq_eq_at_perturbation j (Nat.sub_le _ _)
-  have hprefEq : prefixSum finalSeq K = prefixSum s.seq K :=
+  have hprefEq : q4 q6 K = q4 s.seq K :=
     Finset.sum_congr rfl fun i hi =>
       finalSeq_eq_at_perturbation j (Finset.mem_range.mp hi).le
-  have hrecNext : finalSeq (K + 1) = prefixSum s.seq K + s.seq K / 4 := by
-    have hr := generated_recurrence finalB hK3
-    change finalSeq (K + 1) = prefixSum finalSeq K + finalB K at hr
+  have hrecNext : q6 (K + 1) = q4 s.seq K + s.seq K / 4 := by
+    have hr := generated_recurrence q7 hK3
+    change q6 (K + 1) = q4 q6 K + q7 K at hr
     rw [hr, hprefEq, finalB_at_perturbation, heqK]
   -- Unperturbed bounds at K - 2 and K - 1
-  have hrecK : s.seq K = prefixSum s.seq (K - 1) + s.b (K - 1) := by
+  have hrecK : s.seq K = q4 s.seq (K - 1) + s.b (K - 1) := by
     have hr := generated_recurrence s.b (n := K - 1) (by omega)
     rw [Nat.sub_add_cancel (by omega : 1 ≤ K)] at hr
     exact hr
   have hbK1 : s.b (K - 1) ≤ 1 :=
     s.eventualParity (K - 1) (by omega) ▸ parityPerturbation_le_one _
-  have hps : prefixSum s.seq K = prefixSum s.seq (K - 1) + s.seq (K - 1) := by
+  have hps : q4 s.seq K = q4 s.seq (K - 1) + s.seq (K - 1) := by
     have hp := prefixSum_succ s.seq (K - 1)
     rwa [Nat.sub_add_cancel (by omega : 1 ≤ K)] at hp
   have hupK : s.seq K ≤ s.seq (K - 1) + s.seq (K - 2) + 1 := by
@@ -1205,7 +1205,7 @@ lemma perturbation_jump_nat (j : ℕ) :
   omega
 
 lemma final_not_tendsto_goldenRatio :
-    ¬ Tendsto (fun n => (finalSeq (n + 1) : ℝ) / (finalSeq n : ℝ))
+    ¬ Tendsto (fun n => (q6 (n + 1) : ℝ) / (q6 n : ℝ))
       atTop (𝓝 ((1 + √5) / 2)) := by
   intro hTendsto
   have h12 : √((12 / 5 : ℝ) ^ 2) = 12 / 5 := Real.sqrt_sq (by norm_num)
@@ -1213,19 +1213,19 @@ lemma final_not_tendsto_goldenRatio :
     rw [← h12]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   have hlt17 : (1 + √5) / 2 < (17 : ℝ) / 10 := by linarith
-  have hsub : Tendsto (fun j => (finalSeq (perturbationIndex j + 1) : ℝ) /
-      (finalSeq (perturbationIndex j) : ℝ)) atTop (𝓝 ((1 + √5) / 2)) :=
+  have hsub : Tendsto (fun j => (q6 (q0 j + 1) : ℝ) /
+      (q6 (q0 j) : ℝ)) atTop (𝓝 ((1 + √5) / 2)) :=
     hTendsto.comp perturbationIndex_strictMono.tendsto_atTop
   have hev := Filter.eventually_atTop.mp (hsub.eventually_lt_const hlt17)
   obtain ⟨j, hj⟩ := hev
   have hlt := hj j (le_refl j)
   have hjump := perturbation_jump_nat j
-  have hjumpR : (17 : ℝ) * finalSeq (perturbationIndex j) ≤
-      10 * finalSeq (perturbationIndex j + 1) := by exact_mod_cast hjump
-  have hpos : (0 : ℝ) < finalSeq (perturbationIndex j) := by
-    exact_mod_cast finalSeq_pos (perturbationIndex j)
+  have hjumpR : (17 : ℝ) * q6 (q0 j) ≤
+      10 * q6 (q0 j + 1) := by exact_mod_cast hjump
+  have hpos : (0 : ℝ) < q6 (q0 j) := by
+    exact_mod_cast finalSeq_pos (q0 j)
   have hge17 : (17 : ℝ) / 10 ≤
-      (finalSeq (perturbationIndex j + 1) : ℝ) / finalSeq (perturbationIndex j) := by
+      (q6 (q0 j + 1) : ℝ) / q6 (q0 j) := by
     rw [div_le_div_iff₀ (by norm_num) hpos]
     linarith
   linarith
