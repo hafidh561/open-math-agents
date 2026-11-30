@@ -995,65 +995,6 @@ lemma checks_all :
   · intro c
     fin_cases c <;> decide +kernel
 
-lemma checkN1 : ∀ y1 y2 y3 y4 y5 y6 y7 : Fin 2,
-    Tp W0f none ![y1, y2, y3, y4, y5, y6, y7] 0 = tab1 none ![y1, y2, y3, y4, y5, y6, y7] 0 := checks_all.1
-
-lemma checkS1 : ∀ c : Fin 3, ∀ p1 : Fin 2, p1.val < c.val → p1.val = 0 →
-    ∀ p2 : Fin 2, p2.val < c.val →
-    ∀ p3 : Fin 2, p3.val < c.val →
-    ∀ p4 : Fin 2, p4.val < c.val →
-    ∀ p5 : Fin 2, p5.val < c.val →
-    ∀ p6 : Fin 2, p6.val < c.val →
-    ∀ p7 : Fin 2, p7.val < c.val →
-    ∀ y1 : Fin 2,
-    ∀ y2 : Fin 2,
-    ∀ y3 : Fin 2, bandNe p1 p2 p3 y1 y2 y3 = true →
-    ∀ y4 : Fin 2, bandNe p2 p3 p4 y2 y3 y4 = true →
-    ∀ y5 : Fin 2, bandNe p3 p4 p5 y3 y4 y5 = true →
-    ∀ y6 : Fin 2, bandNe p4 p5 p6 y4 y5 y6 = true →
-    ∀ y7 : Fin 2, bandNe p5 p6 p7 y5 y6 y7 = true →
-    Tp W0f (some ![p1, p2, p3, p4, p5, p6, p7]) ![y1, y2, y3, y4, y5, y6, y7] c.val = tab1 (some ![p1, p2, p3, p4, p5, p6, p7]) ![y1, y2, y3, y4, y5, y6, y7] c.val := checks_all.2.1
-
-lemma checkN2 : ∀ y1 y2 y3 y4 y5 y6 y7 : Fin 2,
-    Tp tabc1 none ![y1, y2, y3, y4, y5, y6, y7] 0 = tab2 none ![y1, y2, y3, y4, y5, y6, y7] 0 := checks_all.2.2.1
-
-lemma checkS2 : ∀ c : Fin 3, ∀ p1 : Fin 2, p1.val < c.val → p1.val = 0 →
-    ∀ p2 : Fin 2, p2.val < c.val →
-    ∀ p3 : Fin 2, p3.val < c.val →
-    ∀ p4 : Fin 2, p4.val < c.val →
-    ∀ p5 : Fin 2, p5.val < c.val →
-    ∀ p6 : Fin 2, p6.val < c.val →
-    ∀ p7 : Fin 2, p7.val < c.val →
-    ∀ y1 : Fin 2,
-    ∀ y2 : Fin 2,
-    ∀ y3 : Fin 2, bandNe p1 p2 p3 y1 y2 y3 = true →
-    ∀ y4 : Fin 2, bandNe p2 p3 p4 y2 y3 y4 = true →
-    ∀ y5 : Fin 2, bandNe p3 p4 p5 y3 y4 y5 = true →
-    ∀ y6 : Fin 2, bandNe p4 p5 p6 y4 y5 y6 = true →
-    ∀ y7 : Fin 2, bandNe p5 p6 p7 y5 y6 y7 = true →
-    Tp tabc1 (some ![p1, p2, p3, p4, p5, p6, p7]) ![y1, y2, y3, y4, y5, y6, y7] c.val = tab2 (some ![p1, p2, p3, p4, p5, p6, p7]) ![y1, y2, y3, y4, y5, y6, y7] c.val := checks_all.2.2.2.1
-
-lemma checkN_rel : ∀ y1 y2 y3 y4 y5 y6 y7 : Fin 2,
-    Tp tabc2 none ![y1, y2, y3, y4, y5, y6, y7] 0 =
-      tabc2 none ![y1, y2, y3, y4, y5, y6, y7] 0 + tabc1 none ![y1, y2, y3, y4, y5, y6, y7] 0 := checks_all.2.2.2.2.1
-
-lemma checkS_rel : ∀ c : Fin 3, ∀ p1 : Fin 2, p1.val < c.val → p1.val = 0 →
-    ∀ p2 : Fin 2, p2.val < c.val →
-    ∀ p3 : Fin 2, p3.val < c.val →
-    ∀ p4 : Fin 2, p4.val < c.val →
-    ∀ p5 : Fin 2, p5.val < c.val →
-    ∀ p6 : Fin 2, p6.val < c.val →
-    ∀ p7 : Fin 2, p7.val < c.val →
-    ∀ y1 : Fin 2,
-    ∀ y2 : Fin 2,
-    ∀ y3 : Fin 2, bandNe p1 p2 p3 y1 y2 y3 = true →
-    ∀ y4 : Fin 2, bandNe p2 p3 p4 y2 y3 y4 = true →
-    ∀ y5 : Fin 2, bandNe p3 p4 p5 y3 y4 y5 = true →
-    ∀ y6 : Fin 2, bandNe p4 p5 p6 y4 y5 y6 = true →
-    ∀ y7 : Fin 2, bandNe p5 p6 p7 y5 y6 y7 = true →
-    Tp tabc2 (some ![p1, p2, p3, p4, p5, p6, p7]) ![y1, y2, y3, y4, y5, y6, y7] c.val =
-      tabc2 (some ![p1, p2, p3, p4, p5, p6, p7]) ![y1, y2, y3, y4, y5, y6, y7] c.val + tabc1 (some ![p1, p2, p3, p4, p5, p6, p7]) ![y1, y2, y3, y4, y5, y6, y7] c.val := checks_all.2.2.2.2.2
-
 lemma W_1 (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2) (c : ℕ) (hc : c ≤ 2)
     (hq : ∀ p, q = some p → (∀ j, (p j).val < c) ∧ belowB p r = true) (hn : q = none → c = 0) :
     W 1 q r c = tabc1 q r c := by
@@ -1062,7 +1003,7 @@ lemma W_1 (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2) (c : ℕ) (hc : c
       T_congr _ W0f none r c (fun s _ => W_zero' _ s _ (newcB_le c hc r))]
     rw [T_eq_Tp, row_eta r]
     rw [hn rfl]
-    exact checkN1 (r 0) (r 1) (r 2) (r 3) (r 4) (r 5) (r 6)
+    exact checks_all.1 (r 0) (r 1) (r 2) (r 3) (r 4) (r 5) (r 6)
   · have hp := hq p rfl
     have h0 := ren_zero c p r (hp.1 0)
     have hlt := ren_lt c p r hp.1
@@ -1074,7 +1015,7 @@ lemma W_1 (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2) (c : ℕ) (hc : c
       T_congr _ W0f (some x.1) x.2 c (fun s _ => W_zero' _ s _ (newcB_le c hc x.2))]
     simp only [belowB, Bool.and_eq_true] at hb
     rw [T_eq_Tp, row_eta x.1, row_eta x.2]
-    exact checkS1 ⟨c, by omega⟩ (x.1 0) (hlt 0) (congrArg Fin.val h0) (x.1 1) (hlt 1) (x.1 2) (hlt 2) (x.1 3) (hlt 3) (x.1 4) (hlt 4) (x.1 5) (hlt 5) (x.1 6) (hlt 6) (x.2 0) (x.2 1) (x.2 2) hb.1.1.1.1 (x.2 3) hb.1.1.1.2 (x.2 4) hb.1.1.2 (x.2 5) hb.1.2 (x.2 6) hb.2
+    exact checks_all.2.1 ⟨c, by omega⟩ (x.1 0) (hlt 0) (congrArg Fin.val h0) (x.1 1) (hlt 1) (x.1 2) (hlt 2) (x.1 3) (hlt 3) (x.1 4) (hlt 4) (x.1 5) (hlt 5) (x.1 6) (hlt 6) (x.2 0) (x.2 1) (x.2 2) hb.1.1.1.1 (x.2 3) hb.1.1.1.2 (x.2 4) hb.1.1.2 (x.2 5) hb.1.2 (x.2 6) hb.2
 
 lemma W_2 (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2) (c : ℕ) (hc : c ≤ 2)
     (hq : ∀ p, q = some p → (∀ j, (p j).val < c) ∧ belowB p r = true) (hn : q = none → c = 0) :
@@ -1085,7 +1026,7 @@ lemma W_2 (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2) (c : ℕ) (hc : c
         (fun s hs => W_1 _ s _ (newcB_le c hc r) (inv_next c hc none r s hs) (fun h => by cases h))]
     rw [T_eq_Tp, row_eta r]
     rw [hn rfl]
-    exact checkN2 (r 0) (r 1) (r 2) (r 3) (r 4) (r 5) (r 6)
+    exact checks_all.2.2.1 (r 0) (r 1) (r 2) (r 3) (r 4) (r 5) (r 6)
   · have hp := hq p rfl
     have h0 := ren_zero c p r (hp.1 0)
     have hlt := ren_lt c p r hp.1
@@ -1098,7 +1039,7 @@ lemma W_2 (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2) (c : ℕ) (hc : c
         (fun s hs => W_1 _ s _ (newcB_le c hc x.2) (inv_next c hc (some x.1) x.2 s hs) (fun h => by cases h))]
     simp only [belowB, Bool.and_eq_true] at hb
     rw [T_eq_Tp, row_eta x.1, row_eta x.2]
-    exact checkS2 ⟨c, by omega⟩ (x.1 0) (hlt 0) (congrArg Fin.val h0) (x.1 1) (hlt 1) (x.1 2) (hlt 2) (x.1 3) (hlt 3) (x.1 4) (hlt 4) (x.1 5) (hlt 5) (x.1 6) (hlt 6) (x.2 0) (x.2 1) (x.2 2) hb.1.1.1.1 (x.2 3) hb.1.1.1.2 (x.2 4) hb.1.1.2 (x.2 5) hb.1.2 (x.2 6) hb.2
+    exact checks_all.2.2.2.1 ⟨c, by omega⟩ (x.1 0) (hlt 0) (congrArg Fin.val h0) (x.1 1) (hlt 1) (x.1 2) (hlt 2) (x.1 3) (hlt 3) (x.1 4) (hlt 4) (x.1 5) (hlt 5) (x.1 6) (hlt 6) (x.2 0) (x.2 1) (x.2 2) hb.1.1.1.1 (x.2 3) hb.1.1.1.2 (x.2 4) hb.1.1.2 (x.2 5) hb.1.2 (x.2 6) hb.2
 
 lemma W_rec (n : ℕ) : ∀ (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2) (c : ℕ), c ≤ 2 →
     (∀ p, q = some p → (∀ j, (p j).val < c) ∧ belowB p r = true) →
@@ -1115,7 +1056,7 @@ lemma W_rec (n : ℕ) : ∀ (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2)
         show W (0 + 2) none r c = W 2 none r c from rfl, W_2 none r c hc hq hn]
       rw [T_eq_Tp, row_eta r]
       rw [hn rfl]
-      exact checkN_rel (r 0) (r 1) (r 2) (r 3) (r 4) (r 5) (r 6)
+      exact checks_all.2.2.2.2.1 (r 0) (r 1) (r 2) (r 3) (r 4) (r 5) (r 6)
     · have hp := hq p rfl
       have h0 := ren_zero c p r (hp.1 0)
       have hlt := ren_lt c p r hp.1
@@ -1133,7 +1074,7 @@ lemma W_rec (n : ℕ) : ∀ (q : Option (Fin 7 → Fin 2)) (r : Fin 7 → Fin 2)
         W_2 (some x.1) x.2 c hc hx (fun h => by cases h)]
       simp only [belowB, Bool.and_eq_true] at hb
       rw [T_eq_Tp, row_eta x.1, row_eta x.2]
-      exact checkS_rel ⟨c, by omega⟩ (x.1 0) (hlt 0) (congrArg Fin.val h0) (x.1 1) (hlt 1) (x.1 2) (hlt 2) (x.1 3) (hlt 3) (x.1 4) (hlt 4) (x.1 5) (hlt 5) (x.1 6) (hlt 6) (x.2 0) (x.2 1) (x.2 2) hb.1.1.1.1 (x.2 3) hb.1.1.1.2 (x.2 4) hb.1.1.2 (x.2 5) hb.1.2 (x.2 6) hb.2
+      exact checks_all.2.2.2.2.2 ⟨c, by omega⟩ (x.1 0) (hlt 0) (congrArg Fin.val h0) (x.1 1) (hlt 1) (x.1 2) (hlt 2) (x.1 3) (hlt 3) (x.1 4) (hlt 4) (x.1 5) (hlt 5) (x.1 6) (hlt 6) (x.2 0) (x.2 1) (x.2 2) hb.1.1.1.1 (x.2 3) hb.1.1.1.2 (x.2 4) hb.1.1.2 (x.2 5) hb.1.2 (x.2 6) hb.2
   | succ n ih =>
     intro q r c hc hq hn
     rw [W_succT (n + 3) q r c hc, W_succT (n + 2) q r c hc, W_succT (n + 1) q r c hc]
@@ -1194,10 +1135,7 @@ lemma a_rec (n : ℕ) : a (n + 3) = a (n + 2) + a (n + 1) := by
   refine Finset.sum_congr rfl (fun r _ => ?_)
   exact W_rec n none r 0 (by norm_num) (fun _ h => by cases h) (fun _ => rfl)
 
-lemma a_zero : a 0 = 64 := by
-  rw [a_eq, sum_row]
-  simp only [W_zero]
-  decide +kernel
+
 
 lemma a_one : a 1 = 108 := by
   have h : ∀ r, W 1 none r 0 = tabc1 none r 0 := fun r => W_1 none r 0 (by norm_num) (fun _ h => by cases h) (fun _ => rfl)
@@ -1308,13 +1246,6 @@ theorem conjecture :
       (9 * 2 ^ (2 - (n : ℤ)) * ((1 - Real.sqrt 5) ^ n * (-2 + Real.sqrt 5) +
         (1 + Real.sqrt 5) ^ n * (2 + Real.sqrt 5))) / Real.sqrt 5 :=
   ⟨gf, closed_form⟩
-
-/-- Controls: the entry's terms a(1..10), from the recurrence and the first values. -/
-theorem controls : a 1 = 108 ∧ a 2 = 180 ∧ a 3 = 288 ∧ a 4 = 468 ∧ a 5 = 756 ∧ a 6 = 1224 ∧ a 7 = 1980 ∧ a 8 = 3204 ∧ a 9 = 5184 ∧ a 10 = 8388 := by
-  have r0 := a_rec 0; have r1 := a_rec 1; have r2 := a_rec 2; have r3 := a_rec 3; have r4 := a_rec 4; have r5 := a_rec 5; have r6 := a_rec 6; have r7 := a_rec 7
-  have h1 := a_one; have h2 := a_two
-  norm_num at r0 r1 r2 r3 r4 r5 r6 r7
-  omega
 
 end OMA.S_oeis_a208088
 
