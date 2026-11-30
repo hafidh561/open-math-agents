@@ -226,108 +226,47 @@ private lemma card_sample_eq (M : ℕ) :
   push_cast
   rfl
 
-private lemma count_clique_samples {M : ℕ} (S : Finset (Fin M)) :
-    ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e = 0)).card : ℝ) ≤
-      (7 / 8 : ℝ) ^ (cliqueEdges S).card * (Fintype.card (Sample M) : ℝ) := by
-  have hcount : ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e = 0)).card : ℝ) =
+private lemma count_all {M : ℕ} (S : Finset (Fin M)) (P : Fin 8 → Prop) [DecidablePred P] :
+    ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, P (ω e))).card : ℝ) =
+      ((Finset.univ.filter P).card : ℝ) ^ (cliqueEdges S).card *
+        (8 : ℝ) ^ (Fintype.card (Edge M) - (cliqueEdges S).card) := by
+  have hset : (Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, P (ω e))) =
+      Fintype.piFinset (fun e : Edge M => if e ∈ cliqueEdges S then Finset.univ.filter P else Finset.univ) := by
+    ext ω
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fintype.mem_piFinset]
+    exact ⟨fun h e => by split_ifs <;> simp [*], fun h e he => by simpa [he] using h e⟩
+  rw [hset, Fintype.card_piFinset, Nat.cast_prod]
+  simp_rw [apply_ite (fun s : Finset (Fin 8) => (s.card : ℝ)), Finset.card_univ, Fintype.card_fin, Nat.cast_ofNat]
+  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun e : Edge M => e ∈ cliqueEdges S)]
+  have h1 : ∏ e ∈ Finset.univ.filter (fun e : Edge M => e ∈ cliqueEdges S),
+      (if e ∈ cliqueEdges S then ((Finset.univ.filter P).card : ℝ) else 8) =
+      ((Finset.univ.filter P).card : ℝ) ^ (cliqueEdges S).card := by
+    rw [Finset.prod_congr rfl (fun e he => if_pos (Finset.mem_filter.mp he).2), Finset.prod_const]
+    congr 1
+    rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
+  have h2 : ∏ e ∈ Finset.univ.filter (fun e : Edge M => e ∉ cliqueEdges S),
+      (if e ∈ cliqueEdges S then ((Finset.univ.filter P).card : ℝ) else 8) =
       (8 : ℝ) ^ (Fintype.card (Edge M) - (cliqueEdges S).card) := by
-    have hsum : ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e = 0)).card : ℝ) =
-        ∑ ω : Sample M, ∏ e : Edge M, (if e ∈ cliqueEdges S then (if ω e = 0 then (1 : ℝ) else 0) else 1) := by
-      rw [Finset.card_filter, Nat.cast_sum]
-      refine Finset.sum_congr rfl fun ω _ => ?_
-      simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-      split_ifs with h
-      · refine (Finset.prod_eq_one fun e _ => ?_).symm
-        by_cases he : e ∈ cliqueEdges S
-        · simp [he, h e he]
-        · simp [he]
-      · push Not at h
-        rcases h with ⟨e, he, hne⟩
-        symm
-        refine Finset.prod_eq_zero (Finset.mem_univ e) ?_
-        simp [he, hne]
-    rw [hsum, ← Fintype.prod_sum (fun (e : Edge M) (c : Fin 8) =>
-      if e ∈ cliqueEdges S then (if c = 0 then (1 : ℝ) else 0) else 1)]
-    have hinner : ∀ e : Edge M,
-        (∑ c : Fin 8, if e ∈ cliqueEdges S then (if c = 0 then (1 : ℝ) else 0) else 1) =
-          if e ∈ cliqueEdges S then (1 : ℝ) else 8 := by
-      intro e
-      split_ifs <;> simp
-    simp_rw [hinner]
-    rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun e : Edge M => e ∈ cliqueEdges S)]
-    have h1 : ∏ e ∈ Finset.univ.filter (fun e : Edge M => e ∈ cliqueEdges S),
-        (if e ∈ cliqueEdges S then (1 : ℝ) else 8) = 1 :=
-      Finset.prod_eq_one fun e he => by rw [if_pos (Finset.mem_filter.mp he).2]
-    have h2 : ∏ e ∈ Finset.univ.filter (fun e : Edge M => e ∉ cliqueEdges S),
-        (if e ∈ cliqueEdges S then (1 : ℝ) else 8) =
-        (8 : ℝ) ^ (Fintype.card (Edge M) - (cliqueEdges S).card) := by
-      rw [Finset.prod_congr rfl (fun e he => if_neg (Finset.mem_filter.mp he).2), Finset.prod_const]
-      congr 1
-      have hsum := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Edge M))) (fun e => e ∈ cliqueEdges S)
-      rw [Finset.card_univ, Finset.filter_mem_eq_inter, Finset.univ_inter] at hsum
-      omega
-    rw [h1, h2, one_mul]
-  rw [hcount, card_sample_eq]
-  have hle : (cliqueEdges S).card ≤ Fintype.card (Edge M) := by
-    simpa [Finset.card_univ] using Finset.card_le_univ (cliqueEdges S)
-  have h8 : (8 : ℝ) ^ (Fintype.card (Edge M) - (cliqueEdges S).card) =
-      (1 / 8 : ℝ) ^ (cliqueEdges S).card * (8 : ℝ) ^ (Fintype.card (Edge M)) := by
-    rw [one_div, inv_pow, ← div_eq_inv_mul, eq_div_iff (by positivity)]
-    rw [← pow_add, Nat.sub_add_cancel hle]
-  rw [h8]
-  gcongr
-  norm_num
+    rw [Finset.prod_congr rfl (fun e he => if_neg (Finset.mem_filter.mp he).2), Finset.prod_const]
+    congr 1
+    have hsum := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Edge M))) (fun e => e ∈ cliqueEdges S)
+    rw [Finset.card_univ, Finset.filter_mem_eq_inter, Finset.univ_inter] at hsum
+    omega
+  rw [h1, h2]
 
-private lemma count_indep_samples {M : ℕ} (S : Finset (Fin M)) :
-    ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e ≠ 0)).card : ℝ) ≤
+private lemma count_bound {M : ℕ} (S : Finset (Fin M)) (P : Fin 8 → Prop) [DecidablePred P]
+    (hP : (Finset.univ.filter P).card ≤ 7) :
+    ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, P (ω e))).card : ℝ) ≤
       (7 / 8 : ℝ) ^ (cliqueEdges S).card * (Fintype.card (Sample M) : ℝ) := by
-  have hcount : ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e ≠ 0)).card : ℝ) =
-      (7 : ℝ) ^ (cliqueEdges S).card * (8 : ℝ) ^ (Fintype.card (Edge M) - (cliqueEdges S).card) := by
-    have hsum : ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e ≠ 0)).card : ℝ) =
-        ∑ ω : Sample M, ∏ e : Edge M, (if e ∈ cliqueEdges S then (if ω e ≠ 0 then (1 : ℝ) else 0) else 1) := by
-      rw [Finset.card_filter, Nat.cast_sum]
-      refine Finset.sum_congr rfl fun ω _ => ?_
-      simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-      split_ifs with h
-      · refine (Finset.prod_eq_one fun e _ => ?_).symm
-        by_cases he : e ∈ cliqueEdges S
-        · simp [he, h e he]
-        · simp [he]
-      · push Not at h
-        rcases h with ⟨e, he, heq⟩
-        symm
-        refine Finset.prod_eq_zero (Finset.mem_univ e) ?_
-        simp [he, heq]
-    rw [hsum, ← Fintype.prod_sum (fun (e : Edge M) (c : Fin 8) =>
-      if e ∈ cliqueEdges S then (if c ≠ 0 then (1 : ℝ) else 0) else 1)]
-    have hinner : ∀ e : Edge M,
-        (∑ c : Fin 8, if e ∈ cliqueEdges S then (if c ≠ 0 then (1 : ℝ) else 0) else 1) =
-          if e ∈ cliqueEdges S then (7 : ℝ) else 8 := by
-      intro e
-      split_ifs
-      · simp [Fin.sum_univ_eight]; norm_num
-      · simp
-    simp_rw [hinner]
-    rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun e : Edge M => e ∈ cliqueEdges S)]
-    have h1 : ∏ e ∈ Finset.univ.filter (fun e : Edge M => e ∈ cliqueEdges S),
-        (if e ∈ cliqueEdges S then (7 : ℝ) else 8) = (7 : ℝ) ^ (cliqueEdges S).card := by
-      rw [Finset.prod_congr rfl (fun e he => if_pos (Finset.mem_filter.mp he).2), Finset.prod_const]
-      congr 1
-      rw [Finset.filter_mem_eq_inter, Finset.univ_inter]
-    have h2 : ∏ e ∈ Finset.univ.filter (fun e : Edge M => e ∉ cliqueEdges S),
-        (if e ∈ cliqueEdges S then (7 : ℝ) else 8) =
-        (8 : ℝ) ^ (Fintype.card (Edge M) - (cliqueEdges S).card) := by
-      rw [Finset.prod_congr rfl (fun e he => if_neg (Finset.mem_filter.mp he).2), Finset.prod_const]
-      congr 1
-      have hsum := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Edge M))) (fun e => e ∈ cliqueEdges S)
-      rw [Finset.card_univ, Finset.filter_mem_eq_inter, Finset.univ_inter] at hsum
-      omega
-    rw [h1, h2]
-  rw [hcount, card_sample_eq]
-  have hle : (cliqueEdges S).card ≤ Fintype.card (Edge M) := by
-    simpa [Finset.card_univ] using Finset.card_le_univ (cliqueEdges S)
-  rw [div_pow, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hle]
+  rw [count_all S P, card_sample_eq]
+  have hp : ((Finset.univ.filter P).card : ℝ) ≤ 7 := by exact_mod_cast hP
+  calc ((Finset.univ.filter P).card : ℝ) ^ (cliqueEdges S).card *
+        (8 : ℝ) ^ (Fintype.card (Edge M) - (cliqueEdges S).card)
+      ≤ 7 ^ (cliqueEdges S).card * 8 ^ (Fintype.card (Edge M) - (cliqueEdges S).card) := by
+        gcongr
+    _ = (7 / 8 : ℝ) ^ (cliqueEdges S).card * 8 ^ (Fintype.card (Edge M)) := by
+        rw [div_pow, div_mul_eq_mul_div, eq_div_iff (by positivity)]
+        rw [mul_assoc, ← pow_add, Nat.sub_add_cancel (by simpa [Finset.card_univ] using Finset.card_le_univ (cliqueEdges S))]
 
 private lemma badDeg_bound (M : ℕ) :
     ((Finset.univ.filter (fun ω : Sample M => ∃ v : Fin M, M ≤ 5 * (graphOf ω).degree v)).card : ℝ) ≤
@@ -491,6 +430,17 @@ private lemma ramsey_prob_lt (M : ℕ) (hM : 3 ≤ M) :
           linarith
         exact inv_lt_of_inv_lt₀ (by norm_num) (by linarith)
 
+private lemma exists_card_subset {M : ℕ} {s : Set (Fin M)} {k : ℕ} (h : k ≤ s.ncard) :
+    ∃ S : Finset (Fin M), (∀ x ∈ S, x ∈ s) ∧ S.card = k := by
+  classical
+  have hcard : (Finset.univ.filter (· ∈ s)).card = s.ncard := by
+    rw [← Set.ncard_coe_finset]
+    congr 1
+    ext x
+    simp
+  obtain ⟨S, hSs, hScard⟩ := Finset.exists_subset_card_eq (by omega : k ≤ (Finset.univ.filter (· ∈ s)).card)
+  exact ⟨S, fun x hx => (Finset.mem_filter.mp (hSs hx)).2, hScard⟩
+
 private lemma exists_sparse_ramsey_graph :
     ∀ᶠ M : ℕ in atTop, ∃ H : SimpleGraph (Fin M), ∃ _ : DecidableRel H.Adj,
       (∀ v : Fin M, 5 * H.degree v < M) ∧
@@ -503,17 +453,17 @@ private lemma exists_sparse_ramsey_graph :
     (fun S => Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e = 0))
   let badIndep := (Finset.univ.powersetCard k).biUnion
     (fun S => Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e ≠ 0))
-  have hbadC : (badClique.card : ℝ) < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) := by
-    calc (badClique.card : ℝ)
-        ≤ ∑ S ∈ Finset.univ.powersetCard k,
-            ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e = 0)).card : ℝ) := by
+  have badU : ∀ K : Finset (Fin M) → Finset (Sample M),
+      (∀ S ∈ Finset.univ.powersetCard k,
+        ((K S).card : ℝ) ≤ (7 / 8 : ℝ) ^ (k * (k - 1) / 2) * (Fintype.card (Sample M) : ℝ)) →
+      (((Finset.univ.powersetCard k).biUnion K).card : ℝ) < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) := by
+    intro K hK
+    calc (((Finset.univ.powersetCard k).biUnion K).card : ℝ)
+        ≤ ∑ S ∈ Finset.univ.powersetCard k, ((K S).card : ℝ) := by
           exact_mod_cast Finset.card_biUnion_le
       _ ≤ ∑ _S ∈ Finset.univ.powersetCard k,
-            (7 / 8 : ℝ) ^ (k * (k - 1) / 2) * (Fintype.card (Sample M) : ℝ) := by
-          refine Finset.sum_le_sum fun S hS => ?_
-          have hScard : S.card = k := (Finset.mem_powersetCard.mp hS).2
-          have hce : (cliqueEdges S).card = k * (k - 1) / 2 := by rw [cliqueEdges_card, hScard]
-          simpa [hce] using count_clique_samples S
+            (7 / 8 : ℝ) ^ (k * (k - 1) / 2) * (Fintype.card (Sample M) : ℝ) :=
+          Finset.sum_le_sum hK
       _ = ((Nat.choose M k : ℝ) * (7 / 8 : ℝ) ^ (k * (k - 1) / 2)) * (Fintype.card (Sample M) : ℝ) := by
           rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
       _ ≤ ((M : ℝ) ^ k * (7 / 8 : ℝ) ^ (k * (k - 1) / 2)) * (Fintype.card (Sample M) : ℝ) := by
@@ -522,25 +472,14 @@ private lemma exists_sparse_ramsey_graph :
       _ < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) := by
           have hΩpos : (0 : ℝ) < Fintype.card (Sample M) := by positivity
           exact mul_lt_mul_of_pos_right (ramsey_prob_lt M hM3) hΩpos
-  have hbadI : (badIndep.card : ℝ) < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) := by
-    calc (badIndep.card : ℝ)
-        ≤ ∑ S ∈ Finset.univ.powersetCard k,
-            ((Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e ≠ 0)).card : ℝ) := by
-          exact_mod_cast Finset.card_biUnion_le
-      _ ≤ ∑ _S ∈ Finset.univ.powersetCard k,
-            (7 / 8 : ℝ) ^ (k * (k - 1) / 2) * (Fintype.card (Sample M) : ℝ) := by
-          refine Finset.sum_le_sum fun S hS => ?_
-          have hScard : S.card = k := (Finset.mem_powersetCard.mp hS).2
-          have hce : (cliqueEdges S).card = k * (k - 1) / 2 := by rw [cliqueEdges_card, hScard]
-          simpa [hce] using count_indep_samples S
-      _ = ((Nat.choose M k : ℝ) * (7 / 8 : ℝ) ^ (k * (k - 1) / 2)) * (Fintype.card (Sample M) : ℝ) := by
-          rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
-      _ ≤ ((M : ℝ) ^ k * (7 / 8 : ℝ) ^ (k * (k - 1) / 2)) * (Fintype.card (Sample M) : ℝ) := by
-          gcongr
-          exact_mod_cast Nat.choose_le_pow M k
-      _ < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) := by
-          have hΩpos : (0 : ℝ) < Fintype.card (Sample M) := by positivity
-          exact mul_lt_mul_of_pos_right (ramsey_prob_lt M hM3) hΩpos
+  have hbadC : (badClique.card : ℝ) < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) :=
+    badU (fun S => Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e = 0))
+      fun S hS => by
+        simpa [cliqueEdges_card, (Finset.mem_powersetCard.mp hS).2] using count_bound S (fun c : Fin 8 => c = 0) (by decide)
+  have hbadI : (badIndep.card : ℝ) < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) :=
+    badU (fun S => Finset.univ.filter (fun ω : Sample M => ∀ e ∈ cliqueEdges S, ω e ≠ 0))
+      fun S hS => by
+        simpa [cliqueEdges_card, (Finset.mem_powersetCard.mp hS).2] using count_bound S (fun c : Fin 8 => c ≠ 0) (by decide)
   have hbadD : (badDeg.card : ℝ) < (1 / 3 : ℝ) * (Fintype.card (Sample M) : ℝ) := by
     have hΩpos : (0 : ℝ) < Fintype.card (Sample M) := by positivity
     exact lt_of_le_of_lt (badDeg_bound M) (mul_lt_mul_of_pos_right hdeg hΩpos)
@@ -578,14 +517,7 @@ private lemma exists_sparse_ramsey_graph :
     by_contra hle
     push Not at hle
     classical
-    have hfin : (Finset.univ.filter (· ∈ s)).card ≥ k := by
-      have hcard : (Finset.univ.filter (· ∈ s)).card = s.ncard := by
-        rw [← Set.ncard_coe_finset]
-        congr 1
-        ext x
-        simp
-      omega
-    rcases Finset.exists_subset_card_eq hfin with ⟨S, hSs, hScard⟩
+    obtain ⟨S, hSs, hScard⟩ := exists_card_subset (s := s) (by omega)
     apply hnotC
     dsimp only [badClique]
     rw [Finset.mem_biUnion]
@@ -596,21 +528,14 @@ private lemma exists_sparse_ramsey_graph :
       have huS : u ∈ S := (Finset.mem_filter.mp he).2 u (Sym2.mem_iff.mpr (Or.inl rfl))
       have hvS : v ∈ S := (Finset.mem_filter.mp he).2 v (Sym2.mem_iff.mpr (Or.inr rfl))
       have huv : u ≠ v := by simpa [Sym2.mk_isDiag_iff] using he_diag
-      have hus : u ∈ s := (Finset.mem_filter.mp (hSs huS)).2
-      have hvs : v ∈ s := (Finset.mem_filter.mp (hSs hvS)).2
+      have hus : u ∈ s := hSs u huS
+      have hvs : v ∈ s := hSs v hvS
       exact (hs hus hvs huv).2
   · intro s hs
     by_contra hle
     push Not at hle
     classical
-    have hfin : (Finset.univ.filter (· ∈ s)).card ≥ k := by
-      have hcard : (Finset.univ.filter (· ∈ s)).card = s.ncard := by
-        rw [← Set.ncard_coe_finset]
-        congr 1
-        ext x
-        simp
-      omega
-    rcases Finset.exists_subset_card_eq hfin with ⟨S, hSs, hScard⟩
+    obtain ⟨S, hSs, hScard⟩ := exists_card_subset (s := s) (by omega)
     apply hnotI
     dsimp only [badIndep]
     rw [Finset.mem_biUnion]
@@ -621,8 +546,8 @@ private lemma exists_sparse_ramsey_graph :
       have huS : u ∈ S := (Finset.mem_filter.mp he).2 u (Sym2.mem_iff.mpr (Or.inl rfl))
       have hvS : v ∈ S := (Finset.mem_filter.mp he).2 v (Sym2.mem_iff.mpr (Or.inr rfl))
       have huv : u ≠ v := by simpa [Sym2.mk_isDiag_iff] using he_diag
-      have hus : u ∈ s := (Finset.mem_filter.mp (hSs huS)).2
-      have hvs : v ∈ s := (Finset.mem_filter.mp (hSs hvS)).2
+      have hus : u ∈ s := hSs u huS
+      have hvs : v ∈ s := hSs v hvS
       exact hs hus hvs huv ⟨huv, h0⟩
 
 private lemma degree_compl_add {V : Type*} [Fintype V] [DecidableEq V]
