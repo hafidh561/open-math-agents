@@ -19,74 +19,74 @@ open OMA.S_oeis_a389524 Finset PowerSeries
 
 /-! ### Part 1: Recurrence for `triangle` and reduction of Identity 3 to Identity 1 -/
 
-private lemma triangle_zero_right (n : ℕ) : triangle n 0 = 0 := by
+private lemma q34 (n : ℕ) : triangle n 0 = 0 := by
   rw [triangle]; simp
 
-private lemma triangle_one_right (n : ℕ) : triangle n 1 = if n = 1 then 1 else 0 := by
+private lemma q13 (n : ℕ) : triangle n 1 = if n = 1 then 1 else 0 := by
   rw [triangle]; simp
 
-private lemma triangle_eq_zero_of_lt {n k : ℕ} (h : n < k) : triangle n k = 0 := by
+private lemma q6 {n k : ℕ} (h : n < k) : triangle n k = 0 := by
   rw [triangle]
   split_ifs <;> omega
 
-private lemma triangle_zero_left (k : ℕ) : triangle 0 k = 0 := by
+private lemma q12 (k : ℕ) : triangle 0 k = 0 := by
   cases k with
-  | zero => exact triangle_zero_right 0
-  | succ k => exact triangle_eq_zero_of_lt (Nat.succ_pos k)
+  | zero => exact q34 0
+  | succ k => exact q6 (Nat.succ_pos k)
 
-private def colSum (n k : ℕ) : ℤ :=
+private def q14 (n k : ℕ) : ℤ :=
   ∑ j ∈ range n, triangle (j + 1) k
 
-private lemma colSum_succ (n k : ℕ) :
-    colSum (n + 1) k = colSum n k + triangle (n + 1) k := by
-  unfold colSum
+private lemma q27 (n k : ℕ) :
+    q14 (n + 1) k = q14 n k + triangle (n + 1) k := by
+  unfold q14
   rw [sum_range_succ]
 
-private lemma colSum_eq_of_ge {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
-    colSum n k = 1 + ∑ i ∈ range (k - 1), triangle (n - (i + 1)) (k - 1) := by
+private lemma q19 {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
+    q14 n k = 1 + ∑ i ∈ range (k - 1), triangle (n - (i + 1)) (k - 1) := by
   have hn1 : n = (n - 1) + 1 := by omega
   have htri : triangle n k =
       1 + (∑ i : Fin (k - 1), triangle (n - (i.val + 1)) (k - 1)) -
       (∑ i : Fin (n - 1), triangle (i.val + 1) k) := by
     conv_lhs => rw [triangle]
     simp only [show k ≠ 0 by omega, show k ≠ 1 by omega, hkn, ↓reduceIte]
-  have hcol : colSum n k = colSum (n - 1) k + triangle n k := by
-    conv_lhs => rw [hn1, colSum_succ]
+  have hcol : q14 n k = q14 (n - 1) k + triangle n k := by
+    conv_lhs => rw [hn1, q27]
     rw [← hn1]
   have hsum1 : (∑ i : Fin (k - 1), triangle (n - (i.val + 1)) (k - 1)) =
       ∑ i ∈ range (k - 1), triangle (n - (i + 1)) (k - 1) :=
     Fin.sum_univ_eq_sum_range (fun i => triangle (n - (i + 1)) (k - 1)) (k - 1)
-  have hsum2 : (∑ i : Fin (n - 1), triangle (i.val + 1) k) = colSum (n - 1) k :=
+  have hsum2 : (∑ i : Fin (n - 1), triangle (i.val + 1) k) = q14 (n - 1) k :=
     Fin.sum_univ_eq_sum_range (fun i => triangle (i + 1) k) (n - 1)
   rw [hcol, htri, hsum1, hsum2]
   ring
 
-private lemma colSum_eq_zero_of_lt {n k : ℕ} (h : n < k) : colSum n k = 0 := by
-  unfold colSum
+private lemma q28 {n k : ℕ} (h : n < k) : q14 n k = 0 := by
+  unfold q14
   refine Finset.sum_eq_zero fun j hj => ?_
   have hjlt : j < n := mem_range.mp hj
-  exact triangle_eq_zero_of_lt (by omega)
+  exact q6 (by omega)
 
-private lemma triangle_diag (k : ℕ) (hk : 1 ≤ k) : triangle k k = k := by
+private lemma q22 (k : ℕ) (hk : 1 ≤ k) : triangle k k = k := by
   induction k with
   | zero => omega
   | succ k ih =>
     cases k with
     | zero =>
-      rw [triangle_one_right]; simp
+      rw [q13]; simp
     | succ k =>
       have hge2 : 2 ≤ k + 2 := by omega
-      have hcol := colSum_eq_of_ge hge2 (le_refl (k + 2))
-      have hcol_prev : colSum (k + 1) (k + 2) = 0 := colSum_eq_zero_of_lt (by omega)
-      have htri : triangle (k + 2) (k + 2) = colSum (k + 2) (k + 2) - colSum (k + 1) (k + 2) := by
-        rw [colSum_succ]; ring
+      have hcol := q19 hge2 (le_refl (k + 2))
+      have hcol_prev : q14 (k + 1) (k + 2) = 0 := q28 (by omega)
+      have htri : triangle (k + 2) (k + 2) = q14 (k + 2) (k + 2) - q14 (k + 1) (k + 2) := by
+        rw [q27]; ring
       rw [htri, hcol, hcol_prev, sub_zero]
       have hsum : ∑ i ∈ range (k + 2 - 1), triangle (k + 2 - (i + 1)) (k + 2 - 1) =
           triangle (k + 1) (k + 1) := by
         rw [Finset.sum_eq_single 0]
         · simp
         · intro i _ hi0
-          exact triangle_eq_zero_of_lt (by omega)
+          exact q6 (by omega)
         · intro h0
           have : 0 ∈ range (k + 2 - 1) := mem_range.mpr (by omega)
           exact absurd this h0
@@ -94,13 +94,13 @@ private lemma triangle_diag (k : ℕ) (hk : 1 ≤ k) : triangle k k = k := by
       push_cast
       ring
 
-private lemma triangle_rec_gt {n k : ℕ} (hk : 2 ≤ k) (hkn : k < n) :
+private lemma q25 {n k : ℕ} (hk : 2 ≤ k) (hkn : k < n) :
     triangle n k = triangle (n - 1) (k - 1) - triangle (n - k) (k - 1) := by
   have hn1 : n = (n - 1) + 1 := by omega
-  have hdiff : triangle n k = colSum n k - colSum (n - 1) k := by
-    conv_rhs => rw [hn1, colSum_succ]
+  have hdiff : triangle n k = q14 n k - q14 (n - 1) k := by
+    conv_rhs => rw [hn1, q27]
     rw [← hn1]; ring
-  rw [hdiff, colSum_eq_of_ge hk (by omega), colSum_eq_of_ge hk (by omega)]
+  rw [hdiff, q19 hk (by omega), q19 hk (by omega)]
   set m := k - 1
   have hm1 : 1 ≤ m := by omega
   have hrm : range m = range ((m - 1) + 1) := by congr 1; omega
@@ -117,29 +117,29 @@ private lemma triangle_rec_gt {n k : ℕ} (hk : 2 ≤ k) (hkn : k < n) :
   rw [h1, h2]
   ring
 
-private lemma triangle_rec (n k : ℕ) (hk : 2 ≤ k) :
+private lemma q37 (n k : ℕ) (hk : 2 ≤ k) :
     triangle n k = (if n = k then 1 else 0) + triangle (n - 1) (k - 1) - triangle (n - k) (k - 1) := by
   by_cases hlt : n < k
-  · have h1 : triangle n k = 0 := triangle_eq_zero_of_lt hlt
-    have h2 : triangle (n - 1) (k - 1) = 0 := triangle_eq_zero_of_lt (by omega)
+  · have h1 : triangle n k = 0 := q6 hlt
+    have h2 : triangle (n - 1) (k - 1) = 0 := q6 (by omega)
     have h3 : triangle (n - k) (k - 1) = 0 := by
       have : n - k = 0 := by omega
-      rw [this]; exact triangle_zero_left _
+      rw [this]; exact q12 _
     simp [h1, h2, h3, show n ≠ k by omega]
   · by_cases heq : n = k
     · subst heq
-      have h1 : triangle n n = n := triangle_diag n (by omega)
-      have h2 : triangle (n - 1) (n - 1) = (n - 1 : ℕ) := triangle_diag (n - 1) (by omega)
-      have h3 : triangle (n - n) (n - 1) = 0 := by rw [Nat.sub_self]; exact triangle_zero_left _
+      have h1 : triangle n n = n := q22 n (by omega)
+      have h2 : triangle (n - 1) (n - 1) = (n - 1 : ℕ) := q22 (n - 1) (by omega)
+      have h3 : triangle (n - n) (n - 1) = 0 := by rw [Nat.sub_self]; exact q12 _
       simp only [↓reduceIte, h1, h2, h3, sub_zero]
       have : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by omega
       linarith
     · simp only [heq, ↓reduceIte, zero_add]
-      exact triangle_rec_gt hk (by omega)
+      exact q25 hk (by omega)
 
 /-- Telescoping formula: for `m ≥ 1` and `k ≥ 1`,
 `triangle (m + k) k = - ∑ j ∈ range (k - 1), triangle m (j + 1)`. -/
-private lemma triangle_shift_eq_neg_sum (m : ℕ) (hm : 1 ≤ m) :
+private lemma q21 (m : ℕ) (hm : 1 ≤ m) :
     ∀ k : ℕ, 1 ≤ k →
       triangle (m + k) k = - ∑ j ∈ range (k - 1), triangle m (j + 1) := by
   intro k hk
@@ -148,9 +148,9 @@ private lemma triangle_shift_eq_neg_sum (m : ℕ) (hm : 1 ≤ m) :
   | succ k ih =>
     cases k with
     | zero =>
-      simp [triangle_one_right]; omega
+      simp [q13]; omega
     | succ k =>
-      have hrec := triangle_rec_gt (n := m + (k + 2)) (k := k + 2) (by omega) (by omega)
+      have hrec := q25 (n := m + (k + 2)) (k := k + 2) (by omega) (by omega)
       have hsub1 : m + (k + 2) - 1 = m + (k + 1) := by omega
       have hsub2 : m + (k + 2) - (k + 2) = m := by omega
       have hsub3 : k + 2 - 1 = k + 1 := by omega
@@ -160,16 +160,16 @@ private lemma triangle_shift_eq_neg_sum (m : ℕ) (hm : 1 ≤ m) :
       rw [hidx]
       ring
 
-private lemma identity3_of_identity1 (n : ℕ) (hn : 0 < n)
+private lemma q24 (n : ℕ) (hn : 0 < n)
     (h1 : (∑ i ∈ range n, triangle n (i + 1)) = (n.divisors.card : ℤ)) :
     triangle (2 * n) n = (n : ℤ) - (n.divisors.card : ℤ) := by
-  have hshift := triangle_shift_eq_neg_sum n (by omega) n (by omega)
+  have hshift := q21 n (by omega) n (by omega)
   have h2n : 2 * n = n + n := by omega
   have hsplit : ∑ i ∈ range n, triangle n (i + 1) =
       (∑ i ∈ range (n - 1), triangle n (i + 1)) + triangle n n := by
     have hn1 : n = (n - 1) + 1 := by omega
     conv_lhs => rw [hn1, sum_range_succ, ← hn1]
-  have hdiag : triangle n n = n := triangle_diag n (by omega)
+  have hdiag : triangle n n = n := q22 n (by omega)
   rw [h2n, hshift]
   linarith
 
@@ -256,7 +256,7 @@ private lemma DualPS.snd_sum {ι : Type*} (s : Finset ι) (f : ι → DualPS) :
 private noncomputable def qD : DualPS := ⟨X, 0⟩
 private noncomputable def vD : DualPS := ⟨1, 1⟩
 
-private lemma qD_pow (k : ℕ) : qD ^ k = ⟨X ^ k, 0⟩ := by
+private lemma q29 (k : ℕ) : qD ^ k = ⟨X ^ k, 0⟩ := by
   induction k with
   | zero => exact DualPS.ext (by simp [DualPS.fst_one]) rfl
   | succ k ih =>
@@ -264,7 +264,7 @@ private lemma qD_pow (k : ℕ) : qD ^ k = ⟨X ^ k, 0⟩ := by
     exact DualPS.ext (by simp [DualPS.fst_mul, qD, pow_succ])
       (by simp [DualPS.snd_mul, qD])
 
-private lemma vD_pow (k : ℕ) : vD ^ k = ⟨1, (k : PowerSeries ℤ)⟩ := by
+private lemma q43 (k : ℕ) : vD ^ k = ⟨1, (k : PowerSeries ℤ)⟩ := by
   induction k with
   | zero => exact DualPS.ext rfl (by simp [DualPS.snd_one])
   | succ k ih =>
@@ -272,20 +272,20 @@ private lemma vD_pow (k : ℕ) : vD ^ k = ⟨1, (k : PowerSeries ℤ)⟩ := by
     exact DualPS.ext (by simp [DualPS.fst_mul, vD])
       (by simp [DualPS.snd_mul, vD, add_comm])
 
-private noncomputable def geomPS (j : ℕ) : PowerSeries ℤ :=
+private noncomputable def q2 (j : ℕ) : PowerSeries ℤ :=
   PowerSeries.mk (fun n => if j ∣ n then 1 else 0)
 
-private lemma coeff_geomPS (j n : ℕ) :
-    PowerSeries.coeff n (geomPS j) = if j ∣ n then 1 else 0 := by
-  simp [geomPS]
+private lemma q15 (j n : ℕ) :
+    PowerSeries.coeff n (q2 j) = if j ∣ n then 1 else 0 := by
+  simp [q2]
 
-private lemma one_sub_X_pow_mul_geomPS (j : ℕ) (hj : 1 ≤ j) :
-    (1 - (X : PowerSeries ℤ) ^ j) * geomPS j = 1 := by
+private lemma q7 (j : ℕ) (hj : 1 ≤ j) :
+    (1 - (X : PowerSeries ℤ) ^ j) * q2 j = 1 := by
   rw [sub_mul, one_mul]
   ext n
-  rw [map_sub, PowerSeries.coeff_X_pow_mul', coeff_geomPS, PowerSeries.coeff_one]
+  rw [map_sub, PowerSeries.coeff_X_pow_mul', q15, PowerSeries.coeff_one]
   by_cases hle : j ≤ n
-  · simp only [hle, ↓reduceIte, coeff_geomPS]
+  · simp only [hle, ↓reduceIte, q15]
     have hiff : j ∣ n - j ↔ j ∣ n := by
       constructor
       · rintro ⟨t, ht⟩; exact ⟨t + 1, by rw [mul_add, mul_one]; omega⟩
@@ -299,49 +299,49 @@ private lemma one_sub_X_pow_mul_geomPS (j : ℕ) (hj : 1 ≤ j) :
       simp [hn0, hndvd]
 
 private noncomputable def invVQ (j : ℕ) : DualPS :=
-  ⟨geomPS j, X ^ j * (geomPS j) ^ 2⟩
+  ⟨q2 j, X ^ j * (q2 j) ^ 2⟩
 
-private lemma one_sub_vD_mul_qD_pow_mul_invVQ (j : ℕ) (hj : 1 ≤ j) :
+private lemma q3 (j : ℕ) (hj : 1 ≤ j) :
     (1 - vD * qD ^ j) * invVQ j = 1 := by
   have h1 : (1 - vD * qD ^ j).fst = 1 - X ^ j := by
-    simp [DualPS.fst_sub, DualPS.fst_one, DualPS.fst_mul, vD, qD_pow]
+    simp [DualPS.fst_sub, DualPS.fst_one, DualPS.fst_mul, vD, q29]
   have h2 : (1 - vD * qD ^ j).snd = -X ^ j := by
-    simp [DualPS.snd_sub, DualPS.snd_one, DualPS.snd_mul, vD, qD_pow]
+    simp [DualPS.snd_sub, DualPS.snd_one, DualPS.snd_mul, vD, q29]
   apply DualPS.ext
   · rw [DualPS.fst_mul, h1, invVQ, DualPS.fst_one]
-    exact one_sub_X_pow_mul_geomPS j hj
+    exact q7 j hj
   · rw [DualPS.snd_mul, h1, h2, invVQ, DualPS.snd_one]
-    have hmul := one_sub_X_pow_mul_geomPS j hj
+    have hmul := q7 j hj
     calc
-      (1 - X ^ j) * (X ^ j * geomPS j ^ 2) + -X ^ j * geomPS j
-          = X ^ j * ((1 - X ^ j) * geomPS j) * geomPS j - X ^ j * geomPS j := by ring
-      _ = X ^ j * 1 * geomPS j - X ^ j * geomPS j := by rw [hmul]
+      (1 - X ^ j) * (X ^ j * q2 j ^ 2) + -X ^ j * q2 j
+          = X ^ j * ((1 - X ^ j) * q2 j) * q2 j - X ^ j * q2 j := by ring
+      _ = X ^ j * 1 * q2 j - X ^ j * q2 j := by rw [hmul]
       _ = 0 := by ring
 
 /-! ### Part 3: Order-of-vanishing helper and finite truncation identities -/
 
-private def VanishesBelow (d : ℕ) (x : DualPS) : Prop :=
+private def q1 (d : ℕ) (x : DualPS) : Prop :=
   ∀ r < d, PowerSeries.coeff r x.fst = 0 ∧ PowerSeries.coeff r x.snd = 0
 
-private lemma vanishesBelow_zero_val (d : ℕ) : VanishesBelow d 0 := by
+private lemma q8 (d : ℕ) : q1 d 0 := by
   intro r _
   simp [DualPS.fst_zero, DualPS.snd_zero]
 
-private lemma vanishesBelow_zero (x : DualPS) : VanishesBelow 0 x := by
+private lemma vanishesBelow_zero (x : DualPS) : q1 0 x := by
   intro r hr; omega
 
-private lemma vanishesBelow_add {d : ℕ} {x y : DualPS}
-    (hx : VanishesBelow d x) (hy : VanishesBelow d y) : VanishesBelow d (x + y) := by
+private lemma q11 {d : ℕ} {x y : DualPS}
+    (hx : q1 d x) (hy : q1 d y) : q1 d (x + y) := by
   intro r hr
   simp [DualPS.fst_add, DualPS.snd_add, (hx r hr).1, (hx r hr).2, (hy r hr).1, (hy r hr).2]
 
-private lemma vanishesBelow_sub {d : ℕ} {x y : DualPS}
-    (hx : VanishesBelow d x) (hy : VanishesBelow d y) : VanishesBelow d (x - y) := by
+private lemma q9 {d : ℕ} {x y : DualPS}
+    (hx : q1 d x) (hy : q1 d y) : q1 d (x - y) := by
   intro r hr
   simp [DualPS.fst_sub, DualPS.snd_sub, (hx r hr).1, (hx r hr).2, (hy r hr).1, (hy r hr).2]
 
-private lemma vanishesBelow_mul_right {d : ℕ} {x : DualPS} (y : DualPS)
-    (hx : VanishesBelow d x) : VanishesBelow d (x * y) := by
+private lemma q4 {d : ℕ} {x : DualPS} (y : DualPS)
+    (hx : q1 d x) : q1 d (x * y) := by
   intro r hr
   have hps : ∀ (p q : PowerSeries ℤ), (∀ t ≤ r, PowerSeries.coeff t p = 0) →
       PowerSeries.coeff r (p * q) = 0 := by
@@ -359,8 +359,8 @@ private lemma vanishesBelow_mul_right {d : ℕ} {x : DualPS} (y : DualPS)
     rw [hps x.fst y.snd (fun t ht => (hx t (by omega)).1),
       hps x.snd y.fst (fun t ht => (hx t (by omega)).2), add_zero]
 
-private lemma vanishesBelow_mul_add {d1 d2 : ℕ} {x y : DualPS}
-    (hx : VanishesBelow d1 x) (hy : VanishesBelow d2 y) : VanishesBelow (d1 + d2) (x * y) := by
+private lemma q16 {d1 d2 : ℕ} {x y : DualPS}
+    (hx : q1 d1 x) (hy : q1 d2 y) : q1 (d1 + d2) (x * y) := by
   intro r hr
   have hps : ∀ (p q : PowerSeries ℤ),
       (∀ t < d1, PowerSeries.coeff t p = 0) →
@@ -380,37 +380,37 @@ private lemma vanishesBelow_mul_add {d1 d2 : ℕ} {x y : DualPS}
     rw [hps x.fst y.snd (fun t ht => (hx t ht).1) (fun t ht => (hy t ht).2),
       hps x.snd y.fst (fun t ht => (hx t ht).2) (fun t ht => (hy t ht).1), add_zero]
 
-private lemma vanishesBelow_qD_pow (d : ℕ) : VanishesBelow d (qD ^ d) := by
+private lemma q30 (d : ℕ) : q1 d (qD ^ d) := by
   intro r hr
-  rw [qD_pow]
+  rw [q29]
   simp [PowerSeries.coeff_X_pow, show r ≠ d by omega]
 
-private lemma vanishesBelow_mono {d1 d2 : ℕ} {x : DualPS} (h : d1 ≤ d2)
-    (hx : VanishesBelow d2 x) : VanishesBelow d1 x :=
+private lemma q5 {d1 d2 : ℕ} {x : DualPS} (h : d1 ≤ d2)
+    (hx : q1 d2 x) : q1 d1 x :=
   fun r hr => hx r (by omega)
 
-private lemma vanishesBelow_vD_qD_pow (m k : ℕ) :
-    VanishesBelow (k * (m + 1)) ((vD * qD ^ (m + 1)) ^ k) := by
+private lemma q10 (m k : ℕ) :
+    q1 (k * (m + 1)) ((vD * qD ^ (m + 1)) ^ k) := by
   rw [mul_pow, ← pow_mul, mul_comm (vD ^ k)]
   have hrew : (m + 1) * k = k * (m + 1) := mul_comm _ _
   rw [hrew]
-  exact vanishesBelow_mul_right (vD ^ k) (vanishesBelow_qD_pow _)
+  exact q4 (vD ^ k) (q30 _)
 
 /-- Left family `G k` = generating series of column `k` of `triangle`. -/
 private noncomputable def GD (k : ℕ) : DualPS :=
   ⟨PowerSeries.mk (fun n => triangle n k), 0⟩
 
-private lemma GD_one : GD 1 = qD := by
+private lemma q44 : GD 1 = qD := by
   apply DualPS.ext
   · ext n
-    simp [GD, qD, triangle_one_right, PowerSeries.coeff_X]
+    simp [GD, qD, q13, PowerSeries.coeff_X]
   · rfl
 
-private lemma GD_rec (k : ℕ) (hk : 1 ≤ k) :
+private lemma q45 (k : ℕ) (hk : 1 ≤ k) :
     GD (k + 1) = qD ^ (k + 1) + (qD - qD ^ (k + 1)) * GD k := by
   apply DualPS.ext
   · ext n
-    rw [DualPS.fst_add, DualPS.fst_mul, DualPS.fst_sub, qD_pow]
+    rw [DualPS.fst_add, DualPS.fst_mul, DualPS.fst_sub, q29]
     simp only [GD, qD, PowerSeries.coeff_mk, map_add, PowerSeries.coeff_X_pow]
     rw [sub_mul, map_sub]
     have hX1 : PowerSeries.coeff n (X * PowerSeries.mk (fun m => triangle m k)) =
@@ -422,29 +422,29 @@ private lemma GD_rec (k : ℕ) (hk : 1 ≤ k) :
       simpa [PowerSeries.coeff_mk] using
         PowerSeries.coeff_X_pow_mul' (R := ℤ) (p := PowerSeries.mk (fun m => triangle m k)) (n := k + 1) (d := n)
     rw [hX1, hXk]
-    have hrec := triangle_rec n (k + 1) (by omega)
+    have hrec := q37 n (k + 1) (by omega)
     simp only [Nat.add_sub_cancel] at hrec
     rw [hrec]
     by_cases hn0 : n = 0
     · subst hn0
-      simp [triangle_zero_left]
+      simp [q12]
     · have h1le : 1 ≤ n := by omega
       simp only [h1le, ↓reduceIte]
       by_cases hkle : k + 1 ≤ n
       · simp [hkle]; ring
       · have hsub0 : n - (k + 1) = 0 := by omega
-        simp [hkle, hsub0, triangle_zero_left]
-  · rw [DualPS.snd_add, DualPS.snd_mul, DualPS.snd_sub, qD_pow]
+        simp [hkle, hsub0, q12]
+  · rw [DualPS.snd_add, DualPS.snd_mul, DualPS.snd_sub, q29]
     simp [GD, qD]
 
-private lemma vanishesBelow_GD (k : ℕ) : VanishesBelow k (GD k) := by
+private lemma q23 (k : ℕ) : q1 k (GD k) := by
   intro r hr
-  simp [GD, triangle_eq_zero_of_lt hr]
+  simp [GD, q6 hr]
 
 private noncomputable def gSum (m K : ℕ) : DualPS :=
   ∑ k ∈ range K, (vD * qD ^ m) ^ (k + 1) * GD (k + 1)
 
-private lemma gSum_func_eq (m K : ℕ) :
+private lemma q38 (m K : ℕ) :
     (1 - vD * qD ^ (m + 1)) * gSum m (K + 1) + (vD * qD ^ (m + 1)) * gSum (m + 1) K =
       (∑ k ∈ range (K + 1), (vD * qD ^ (m + 1)) ^ (k + 1)) -
         (vD * qD ^ (m + 1)) * ((vD * qD ^ m) ^ (K + 1) * GD (K + 1)) := by
@@ -453,7 +453,7 @@ private lemma gSum_func_eq (m K : ℕ) :
   have hfirst : gSum m (K + 1) =
       vD * qD ^ (m + 1) + ∑ k ∈ range K, (vD * qD ^ m) ^ (k + 2) * GD (k + 2) := by
     unfold gSum
-    rw [sum_range_succ', pow_one, GD_one, add_comm]
+    rw [sum_range_succ', pow_one, q44, add_comm]
     congr 1
     rw [mul_assoc, ← pow_succ]
   have hmain : gSum m (K + 1) - (vD * qD ^ (m + 1)) * gSum m K + (vD * qD ^ (m + 1)) * gSum (m + 1) K =
@@ -465,7 +465,7 @@ private lemma gSum_func_eq (m K : ℕ) :
     conv_rhs => rw [sum_range_succ', pow_one, add_comm]
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
-    have hrec := GD_rec (k + 1) (by omega)
+    have hrec := q45 (k + 1) (by omega)
     rw [hrec]
     have hpow1 : (vD * qD ^ (m + 1)) * ((vD * qD ^ m) ^ (k + 1) * GD (k + 1)) =
         (vD * qD ^ m) ^ (k + 2) * (qD * GD (k + 1)) := by
@@ -500,12 +500,12 @@ private noncomputable def invPochVQ (m : ℕ) : ℕ → DualPS
   | 0 => 1
   | k + 1 => invPochVQ m k * invVQ (m + 1 + k)
 
-private lemma invPochVQ_shift (m k : ℕ) :
+private lemma q26 (m k : ℕ) :
     (1 - vD * qD ^ (m + 1)) * invPochVQ m (k + 1) = invPochVQ (m + 1) k := by
   induction k with
   | zero =>
     simp only [invPochVQ, one_mul, add_zero]
-    exact one_sub_vD_mul_qD_pow_mul_invVQ (m + 1) (by omega)
+    exact q3 (m + 1) (by omega)
   | succ k ih =>
     conv_lhs => rw [invPochVQ]
     rw [← mul_assoc, ih]
@@ -515,14 +515,14 @@ private lemma invPochVQ_shift (m k : ℕ) :
 private noncomputable def ED (m k : ℕ) : DualPS :=
   (vD * qD ^ (m + 1)) ^ k * pochQ k * invPochVQ m (k + 1)
 
-private lemma ED_telescope (m k : ℕ) :
+private lemma q39 (m k : ℕ) :
     ED m k - ED m (k + 1) =
       (vD * qD ^ (m + 1)) ^ k * pochQ k * invPochVQ (m + 1) (k + 1) := by
   unfold ED
   have hmul : invPochVQ m (k + 1) = (1 - vD * qD ^ (m + 1 + (k + 1))) * invPochVQ m (k + 2) := by
     conv_rhs => rw [invPochVQ]
     rw [mul_left_comm (1 - vD * qD ^ (m + 1 + (k + 1))) (invPochVQ m (k + 1)),
-      one_sub_vD_mul_qD_pow_mul_invVQ (m + 1 + (k + 1)) (by omega), mul_one]
+      q3 (m + 1 + (k + 1)) (by omega), mul_one]
   have hcancel : (1 - vD * qD ^ (m + 1 + (k + 1))) - (vD * qD ^ (m + 1)) * (1 - qD ^ (k + 1)) =
       1 - vD * qD ^ (m + 1) := by
     have hpow : qD ^ (m + 1 + (k + 1)) = qD ^ (m + 1) * qD ^ (k + 1) := pow_add _ _ _
@@ -540,12 +540,12 @@ private lemma ED_telescope (m k : ℕ) :
     _ = (vD * qD ^ (m + 1)) ^ k * pochQ k * ((1 - vD * qD ^ (m + 1)) * invPochVQ m (k + 2)) := by
           rw [hcancel]
     _ = (vD * qD ^ (m + 1)) ^ k * pochQ k * invPochVQ (m + 1) (k + 1) := by
-          rw [invPochVQ_shift]
+          rw [q26]
 
 private noncomputable def rSum (m K : ℕ) : DualPS :=
   ∑ k ∈ range K, (vD * qD ^ (m + 1)) ^ (k + 1) * pochQ k * invPochVQ m (k + 1)
 
-private lemma rSum_func_eq (m K : ℕ) :
+private lemma q40 (m K : ℕ) :
     (1 - vD * qD ^ (m + 1)) * rSum m (K + 1) + (vD * qD ^ (m + 1)) * rSum (m + 1) K =
       (vD * qD ^ (m + 1)) * invVQ (m + 1) - (vD * qD ^ (m + 1)) ^ 2 * ED m K := by
   set u := vD * qD ^ (m + 1)
@@ -556,13 +556,13 @@ private lemma rSum_func_eq (m K : ℕ) :
     have h0 : (1 - u) * (u ^ 1 * pochQ 0 * invPochVQ m 1) = u := by
       simp only [pow_one, pochQ, mul_one, invPochVQ, one_mul, add_zero]
       rw [mul_left_comm (1 - u) u (invVQ (m + 1))]
-      have := one_sub_vD_mul_qD_pow_mul_invVQ (m + 1) (by omega)
+      have := q3 (m + 1) (by omega)
       change u * ((1 - u) * invVQ (m + 1)) = u
       rw [this, mul_one]
     rw [add_comm, h0]
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
-    have hsh := invPochVQ_shift m (k + 1)
+    have hsh := q26 m (k + 1)
     calc
       (1 - u) * (u ^ (k + 2) * pochQ (k + 1) * invPochVQ m (k + 2))
           = u ^ (k + 2) * pochQ (k + 1) * ((1 - u) * invPochVQ m (k + 2)) := by ring
@@ -582,7 +582,7 @@ private lemma rSum_func_eq (m K : ℕ) :
         u ^ (k + 2) * qD ^ (k + 1) * pochQ k * invPochVQ (m + 1) (k + 1) =
       u ^ 2 * (ED m k - ED m (k + 1)) := by
     intro k _
-    rw [ED_telescope m k, pochQ]
+    rw [q39 m k, pochQ]
     have hpow : u ^ (k + 2) = u ^ 2 * u ^ k := by rw [← pow_add]; congr 1; omega
     rw [hpow]
     ring
@@ -597,7 +597,7 @@ private lemma rSum_func_eq (m K : ℕ) :
   have hE0 : ED m 0 = invVQ (m + 1) := by
     simp [ED, pochQ, invPochVQ]
   have hbase : u + u ^ 2 * invVQ (m + 1) = u * invVQ (m + 1) := by
-    have h1 := one_sub_vD_mul_qD_pow_mul_invVQ (m + 1) (by omega)
+    have h1 := q3 (m + 1) (by omega)
     change (1 - u) * invVQ (m + 1) = 1 at h1
     calc
       u + u ^ 2 * invVQ (m + 1) = u * (1 + u * invVQ (m + 1)) := by ring
@@ -606,8 +606,8 @@ private lemma rSum_func_eq (m K : ℕ) :
   rw [hE0, ← add_sub_assoc, hbase]
 
 /-- Geometric series difference: `(v*q^(m+1)) * invVQ (m+1) - ∑_{k=1}^{K+1} (v*q^(m+1))^k` vanishes below `K + 2`. -/
-private lemma geom_diff_vanishes (m K : ℕ) :
-    VanishesBelow (K + 2)
+private lemma q35 (m K : ℕ) :
+    q1 (K + 2)
       ((vD * qD ^ (m + 1)) * invVQ (m + 1) - ∑ k ∈ range (K + 1), (vD * qD ^ (m + 1)) ^ (k + 1)) := by
   set u := vD * qD ^ (m + 1)
   have hgeom : (1 - u) * (∑ k ∈ range (K + 1), u ^ (k + 1)) = u - u ^ (K + 2) := by
@@ -616,7 +616,7 @@ private lemma geom_diff_vanishes (m K : ℕ) :
     | succ K ih =>
       rw [sum_range_succ, mul_add, ih, pow_succ]
       ring
-  have hinv : (1 - u) * invVQ (m + 1) = 1 := one_sub_vD_mul_qD_pow_mul_invVQ (m + 1) (by omega)
+  have hinv : (1 - u) * invVQ (m + 1) = 1 := q3 (m + 1) (by omega)
   have hEq : u * invVQ (m + 1) - ∑ k ∈ range (K + 1), u ^ (k + 1) = u ^ (K + 2) * invVQ (m + 1) := by
     have h1 : (1 - u) * (u * invVQ (m + 1) - ∑ k ∈ range (K + 1), u ^ (k + 1)) = u ^ (K + 2) := by
       rw [mul_sub, mul_left_comm (1 - u) u (invVQ (m + 1)), hinv, mul_one, hgeom]
@@ -629,62 +629,62 @@ private lemma geom_diff_vanishes (m K : ℕ) :
             ring
       _ = u ^ (K + 2) * invVQ (m + 1) := by rw [h1]
   rw [hEq]
-  have h1 := vanishesBelow_vD_qD_pow m (K + 2)
-  have h2 := vanishesBelow_mono (show K + 2 ≤ (K + 2) * (m + 1) by nlinarith) h1
-  exact vanishesBelow_mul_right (invVQ (m + 1)) h2
+  have h1 := q10 m (K + 2)
+  have h2 := q5 (show K + 2 ≤ (K + 2) * (m + 1) by nlinarith) h1
+  exact q4 (invVQ (m + 1)) h2
 
 /-- Stability of `gSum` and `rSum` for `K ≥ d`. -/
-private lemma gSum_stable (m d K : ℕ) (hK : d ≤ K) :
-    VanishesBelow (d + 1) (gSum m K - gSum m d) := by
+private lemma q31 (m d K : ℕ) (hK : d ≤ K) :
+    q1 (d + 1) (gSum m K - gSum m d) := by
   induction K with
   | zero =>
     have hd : d = 0 := by omega
-    subst hd; rw [sub_self]; exact vanishesBelow_zero_val _
+    subst hd; rw [sub_self]; exact q8 _
   | succ K ih =>
     by_cases hEq : d = K + 1
-    · subst hEq; rw [sub_self]; exact vanishesBelow_zero_val _
+    · subst hEq; rw [sub_self]; exact q8 _
     · have hle : d ≤ K := by omega
       have hsplit : gSum m (K + 1) - gSum m d =
           (gSum m K - gSum m d) + (vD * qD ^ m) ^ (K + 1) * GD (K + 1) := by
         unfold gSum; rw [sum_range_succ]; ring
       rw [hsplit]
-      refine vanishesBelow_add (ih hle) ?_
-      have hG := vanishesBelow_mono (show d + 1 ≤ K + 1 by omega) (vanishesBelow_GD (K + 1))
+      refine q11 (ih hle) ?_
+      have hG := q5 (show d + 1 ≤ K + 1 by omega) (q23 (K + 1))
       rw [mul_comm]
-      exact vanishesBelow_mul_right _ hG
+      exact q4 _ hG
 
-private lemma rSum_stable (m d K : ℕ) (hK : d ≤ K) :
-    VanishesBelow (d + 1) (rSum m K - rSum m d) := by
+private lemma q32 (m d K : ℕ) (hK : d ≤ K) :
+    q1 (d + 1) (rSum m K - rSum m d) := by
   induction K with
   | zero =>
     have hd : d = 0 := by omega
-    subst hd; rw [sub_self]; exact vanishesBelow_zero_val _
+    subst hd; rw [sub_self]; exact q8 _
   | succ K ih =>
     by_cases hEq : d = K + 1
-    · subst hEq; rw [sub_self]; exact vanishesBelow_zero_val _
+    · subst hEq; rw [sub_self]; exact q8 _
     · have hle : d ≤ K := by omega
       have hsplit : rSum m (K + 1) - rSum m d =
           (rSum m K - rSum m d) + (vD * qD ^ (m + 1)) ^ (K + 1) * pochQ K * invPochVQ m (K + 1) := by
         unfold rSum; rw [sum_range_succ]; ring
       rw [hsplit]
-      refine vanishesBelow_add (ih hle) ?_
-      have hu := vanishesBelow_mono (show d + 1 ≤ (K + 1) * (m + 1) by nlinarith)
-        (vanishesBelow_vD_qD_pow m (K + 1))
-      exact vanishesBelow_mul_right _ (vanishesBelow_mul_right _ hu)
+      refine q11 (ih hle) ?_
+      have hu := q5 (show d + 1 ≤ (K + 1) * (m + 1) by nlinarith)
+        (q10 m (K + 1))
+      exact q4 _ (q4 _ hu)
 
 /-- Main uniqueness theorem: `gSum m n` and `rSum m n` agree on all coefficients up to `n`, for every `m`! -/
-private lemma gSum_eq_rSum_below :
-    ∀ n m : ℕ, VanishesBelow (n + 1) (gSum m n - rSum m n) := by
+private lemma q20 :
+    ∀ n m : ℕ, q1 (n + 1) (gSum m n - rSum m n) := by
   intro n
   induction n with
   | zero =>
     intro m
     have h0 : gSum m 0 - rSum m 0 = 0 := by simp [gSum, rSum]
-    rw [h0]; exact vanishesBelow_zero_val _
+    rw [h0]; exact q8 _
   | succ n ih =>
     intro m
-    have hg := gSum_func_eq m (n + 1)
-    have hr := rSum_func_eq m (n + 1)
+    have hg := q38 m (n + 1)
+    have hr := q40 m (n + 1)
     set u := vD * qD ^ (m + 1)
     have hdiff_eq :
         (1 - u) * (gSum m (n + 2) - rSum m (n + 2)) + u * (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1)) =
@@ -699,11 +699,11 @@ private lemma gSum_eq_rSum_below :
         _ = (u ^ 2 * ED m (n + 1) - (u * invVQ (m + 1) - ∑ k ∈ range (n + 2), u ^ (k + 1))) -
               u * ((vD * qD ^ m) ^ (n + 2) * GD (n + 2)) := by ring
     -- Show RHS of `hdiff_eq` vanishes below `n + 2`!
-    have hrhs_van : VanishesBelow (n + 2)
+    have hrhs_van : q1 (n + 2)
         ((1 - u) * (gSum m (n + 2) - rSum m (n + 2)) +
           u * (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1))) := by
       rw [hdiff_eq]
-      refine vanishesBelow_sub (vanishesBelow_sub ?_ ?_) ?_
+      refine q9 (q9 ?_ ?_) ?_
       · -- `u ^ 2 * ED m (n + 1)` has factor `u ^ (n + 3)`
         have hE : u ^ 2 * ED m (n + 1) = u ^ (n + 3) * (pochQ (n + 1) * invPochVQ m (n + 2)) := by
           unfold ED
@@ -711,82 +711,82 @@ private lemma gSum_eq_rSum_below :
             rw [show n + 3 = 2 + (n + 1) by omega, pow_add]
           rw [hpow]; dsimp [u]; ring
         rw [hE]
-        have hu := vanishesBelow_mono (show n + 2 ≤ (n + 3) * (m + 1) by nlinarith)
-          (vanishesBelow_vD_qD_pow m (n + 3))
-        exact vanishesBelow_mul_right _ hu
-      · exact vanishesBelow_mono (show n + 2 ≤ n + 3 by omega) (geom_diff_vanishes m (n + 1))
-      · have hG := vanishesBelow_GD (n + 2)
+        have hu := q5 (show n + 2 ≤ (n + 3) * (m + 1) by nlinarith)
+          (q10 m (n + 3))
+        exact q4 _ hu
+      · exact q5 (show n + 2 ≤ n + 3 by omega) (q35 m (n + 1))
+      · have hG := q23 (n + 2)
         have hrew : u * ((vD * qD ^ m) ^ (n + 2) * GD (n + 2)) =
             GD (n + 2) * (u * (vD * qD ^ m) ^ (n + 2)) := by ring
         rw [hrew]
-        exact vanishesBelow_mul_right _ hG
+        exact q4 _ hG
     -- By IH + stability, both `gSum m (n + 2) - rSum m (n + 2)` and `gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1)`
     -- vanish below `n + 1`!
-    have hvan1 : VanishesBelow (n + 1) (gSum m (n + 2) - rSum m (n + 2)) := by
+    have hvan1 : q1 (n + 1) (gSum m (n + 2) - rSum m (n + 2)) := by
       have hrew : gSum m (n + 2) - rSum m (n + 2) =
           (gSum m (n + 2) - gSum m n) + ((gSum m n - rSum m n) - (rSum m (n + 2) - rSum m n)) := by ring
       rw [hrew]
-      exact vanishesBelow_add (gSum_stable m n (n + 2) (by omega))
-        (vanishesBelow_sub (ih m) (rSum_stable m n (n + 2) (by omega)))
-    have hvan2 : VanishesBelow (n + 1) (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1)) := by
+      exact q11 (q31 m n (n + 2) (by omega))
+        (q9 (ih m) (q32 m n (n + 2) (by omega)))
+    have hvan2 : q1 (n + 1) (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1)) := by
       have hrew : gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1) =
           (gSum (m + 1) (n + 1) - gSum (m + 1) n) +
             ((gSum (m + 1) n - rSum (m + 1) n) - (rSum (m + 1) (n + 1) - rSum (m + 1) n)) := by ring
       rw [hrew]
-      exact vanishesBelow_add (gSum_stable (m + 1) n (n + 1) (by omega))
-        (vanishesBelow_sub (ih (m + 1)) (rSum_stable (m + 1) n (n + 1) (by omega)))
+      exact q11 (q31 (m + 1) n (n + 1) (by omega))
+        (q9 (ih (m + 1)) (q32 (m + 1) n (n + 1) (by omega)))
     -- Since `u` vanishes below `1`, `u * (...)` vanishes below `1 + (n + 1) = n + 2`!
-    have hu1 : VanishesBelow 1 u := by
-      have := vanishesBelow_vD_qD_pow m 1
+    have hu1 : q1 1 u := by
+      have := q10 m 1
       rw [pow_one, one_mul] at this
-      exact vanishesBelow_mono (by omega) this
-    have hu_van1 : VanishesBelow (n + 2) (u * (gSum m (n + 2) - rSum m (n + 2))) :=
-      vanishesBelow_mono (by omega) (vanishesBelow_mul_add hu1 hvan1)
-    have hu_van2 : VanishesBelow (n + 2) (u * (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1))) :=
-      vanishesBelow_mono (by omega) (vanishesBelow_mul_add hu1 hvan2)
+      exact q5 (by omega) this
+    have hu_van1 : q1 (n + 2) (u * (gSum m (n + 2) - rSum m (n + 2))) :=
+      q5 (by omega) (q16 hu1 hvan1)
+    have hu_van2 : q1 (n + 2) (u * (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1))) :=
+      q5 (by omega) (q16 hu1 hvan2)
     -- Hence `gSum m (n + 2) - rSum m (n + 2)` vanishes below `n + 2`!
-    have hvan_big : VanishesBelow (n + 2) (gSum m (n + 2) - rSum m (n + 2)) := by
+    have hvan_big : q1 (n + 2) (gSum m (n + 2) - rSum m (n + 2)) := by
       have hrew : gSum m (n + 2) - rSum m (n + 2) =
           ((1 - u) * (gSum m (n + 2) - rSum m (n + 2)) +
             u * (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1))) +
           (u * (gSum m (n + 2) - rSum m (n + 2)) -
             u * (gSum (m + 1) (n + 1) - rSum (m + 1) (n + 1))) := by ring
       rw [hrew]
-      exact vanishesBelow_add hrhs_van (vanishesBelow_sub hu_van1 hu_van2)
+      exact q11 hrhs_van (q9 hu_van1 hu_van2)
     -- Transfer back from `n + 2` to `n + 1` via stability!
     have hback : gSum m (n + 1) - rSum m (n + 1) =
         (gSum m (n + 2) - rSum m (n + 2)) -
           ((gSum m (n + 2) - gSum m (n + 1)) - (rSum m (n + 2) - rSum m (n + 1))) := by ring
     rw [hback]
-    exact vanishesBelow_sub hvan_big
-      (vanishesBelow_sub (gSum_stable m (n + 1) (n + 2) (by omega))
-        (rSum_stable m (n + 1) (n + 2) (by omega)))
+    exact q9 hvan_big
+      (q9 (q31 m (n + 1) (n + 2) (by omega))
+        (q32 m (n + 1) (n + 2) (by omega)))
 
 /-! ### Part 4: Extract Identities 1, 2, 3 and bijection for `orphans` -/
 
-private lemma poch_invPoch_zero (k : ℕ) :
+private lemma q36 (k : ℕ) :
     pochQ k * invPochVQ 0 k =
-      ⟨1, ∑ j ∈ range k, X ^ (j + 1) * geomPS (j + 1)⟩ := by
+      ⟨1, ∑ j ∈ range k, X ^ (j + 1) * q2 (j + 1)⟩ := by
   induction k with
   | zero =>
     simp only [pochQ, invPochVQ, mul_one, range_zero, sum_empty]
     exact DualPS.ext rfl rfl
   | succ k ih =>
-    have hfac : (1 - qD ^ (k + 1)) * invVQ (k + 1) = ⟨1, X ^ (k + 1) * geomPS (k + 1)⟩ := by
+    have hfac : (1 - qD ^ (k + 1)) * invVQ (k + 1) = ⟨1, X ^ (k + 1) * q2 (k + 1)⟩ := by
       have h1 : (1 - qD ^ (k + 1)).fst = 1 - X ^ (k + 1) := by
-        simp [DualPS.fst_sub, DualPS.fst_one, qD_pow]
+        simp [DualPS.fst_sub, DualPS.fst_one, q29]
       have h2 : (1 - qD ^ (k + 1)).snd = 0 := by
-        simp [DualPS.snd_sub, DualPS.snd_one, qD_pow]
+        simp [DualPS.snd_sub, DualPS.snd_one, q29]
       apply DualPS.ext
       · rw [DualPS.fst_mul, h1, invVQ]
-        exact one_sub_X_pow_mul_geomPS (k + 1) (by omega)
+        exact q7 (k + 1) (by omega)
       · rw [DualPS.snd_mul, h1, h2, invVQ, zero_mul, add_zero]
-        have hmul := one_sub_X_pow_mul_geomPS (k + 1) (by omega)
+        have hmul := q7 (k + 1) (by omega)
         calc
-          (1 - X ^ (k + 1)) * (X ^ (k + 1) * geomPS (k + 1) ^ 2)
-              = X ^ (k + 1) * ((1 - X ^ (k + 1)) * geomPS (k + 1)) * geomPS (k + 1) := by ring
-          _ = X ^ (k + 1) * 1 * geomPS (k + 1) := by rw [hmul]
-          _ = X ^ (k + 1) * geomPS (k + 1) := by ring
+          (1 - X ^ (k + 1)) * (X ^ (k + 1) * q2 (k + 1) ^ 2)
+              = X ^ (k + 1) * ((1 - X ^ (k + 1)) * q2 (k + 1)) * q2 (k + 1) := by ring
+          _ = X ^ (k + 1) * 1 * q2 (k + 1) := by rw [hmul]
+          _ = X ^ (k + 1) * q2 (k + 1) := by ring
     have hrew : pochQ (k + 1) * invPochVQ 0 (k + 1) =
         (pochQ k * invPochVQ 0 k) * ((1 - qD ^ (k + 1)) * invVQ (k + 1)) := by
       rw [pochQ, invPochVQ]
@@ -797,46 +797,46 @@ private lemma poch_invPoch_zero (k : ℕ) :
     · simp [DualPS.fst_mul]
     · simp only [DualPS.snd_mul, one_mul, mul_one, sum_range_succ, add_comm]
 
-private lemma rSum_zero_components (K : ℕ) :
-    (rSum 0 K).fst = ∑ k ∈ range K, X ^ (k + 1) * geomPS (k + 1) ∧
-    (rSum 0 K).snd = ∑ k ∈ range K, ∑ j ∈ range (k + 1), (X ^ (k + 1) * geomPS (k + 1)) * geomPS (j + 1) := by
+private lemma q17 (K : ℕ) :
+    (rSum 0 K).fst = ∑ k ∈ range K, X ^ (k + 1) * q2 (k + 1) ∧
+    (rSum 0 K).snd = ∑ k ∈ range K, ∑ j ∈ range (k + 1), (X ^ (k + 1) * q2 (k + 1)) * q2 (j + 1) := by
   unfold rSum
   rw [DualPS.fst_sum, DualPS.snd_sum]
   have hterm : ∀ k : ℕ,
       (vD * qD ^ (0 + 1)) ^ (k + 1) * pochQ k * invPochVQ 0 (k + 1) =
-      ⟨X ^ (k + 1) * geomPS (k + 1),
-        ∑ j ∈ range (k + 1), (X ^ (k + 1) * geomPS (k + 1)) * geomPS (j + 1)⟩ := by
+      ⟨X ^ (k + 1) * q2 (k + 1),
+        ∑ j ∈ range (k + 1), (X ^ (k + 1) * q2 (k + 1)) * q2 (j + 1)⟩ := by
     intro k
     have hrew : (vD * qD ^ (0 + 1)) ^ (k + 1) * pochQ k * invPochVQ 0 (k + 1) =
         ((vD ^ (k + 1) * qD ^ (k + 1)) * invVQ (k + 1)) * (pochQ k * invPochVQ 0 k) := by
       rw [invPochVQ, zero_add, pow_one, mul_pow]
       have : 1 + k = k + 1 := by omega
       rw [this]; ring
-    rw [hrew, poch_invPoch_zero k, vD_pow, qD_pow]
+    rw [hrew, q36 k, q43, q29]
     have h1 : ((⟨1, ((k + 1 : ℕ) : PowerSeries ℤ)⟩ : DualPS) * ⟨X ^ (k + 1), 0⟩) =
         ⟨X ^ (k + 1), ((k + 1 : ℕ) : PowerSeries ℤ) * X ^ (k + 1)⟩ := by
       apply DualPS.ext <;> simp [DualPS.fst_mul, DualPS.snd_mul]
     rw [h1]
     have h2 : ((⟨X ^ (k + 1), ((k + 1 : ℕ) : PowerSeries ℤ) * X ^ (k + 1)⟩ : DualPS) * invVQ (k + 1)) =
-        ⟨X ^ (k + 1) * geomPS (k + 1),
-          X ^ (k + 1) * (X ^ (k + 1) * geomPS (k + 1) ^ 2) +
-            ((k + 1 : ℕ) : PowerSeries ℤ) * X ^ (k + 1) * geomPS (k + 1)⟩ := by
+        ⟨X ^ (k + 1) * q2 (k + 1),
+          X ^ (k + 1) * (X ^ (k + 1) * q2 (k + 1) ^ 2) +
+            ((k + 1 : ℕ) : PowerSeries ℤ) * X ^ (k + 1) * q2 (k + 1)⟩ := by
       apply DualPS.ext <;> simp [DualPS.fst_mul, DualPS.snd_mul, invVQ]
     rw [h2]
     apply DualPS.ext
     · simp [DualPS.fst_mul]
     · simp only [DualPS.snd_mul, mul_one]
-      have hgeom1 : ∀ r : ℕ, 1 ≤ r → 1 + X ^ r * geomPS r = geomPS r := by
+      have hgeom1 : ∀ r : ℕ, 1 ≤ r → 1 + X ^ r * q2 r = q2 r := by
         intro r hr
-        have hmul := one_sub_X_pow_mul_geomPS r hr
+        have hmul := q7 r hr
         calc
-          1 + X ^ r * geomPS r = (1 - X ^ r) * geomPS r + X ^ r * geomPS r := by rw [hmul]
-          _ = geomPS r := by ring
-      have hsum_geom : ∑ j ∈ range (k + 1), geomPS (j + 1) =
-          ((k + 1 : ℕ) : PowerSeries ℤ) + X ^ (k + 1) * geomPS (k + 1) +
-            ∑ j ∈ range k, X ^ (j + 1) * geomPS (j + 1) := by
-        have hstep : ∑ j ∈ range (k + 1), geomPS (j + 1) =
-            ∑ j ∈ range (k + 1), (1 + X ^ (j + 1) * geomPS (j + 1)) :=
+          1 + X ^ r * q2 r = (1 - X ^ r) * q2 r + X ^ r * q2 r := by rw [hmul]
+          _ = q2 r := by ring
+      have hsum_geom : ∑ j ∈ range (k + 1), q2 (j + 1) =
+          ((k + 1 : ℕ) : PowerSeries ℤ) + X ^ (k + 1) * q2 (k + 1) +
+            ∑ j ∈ range k, X ^ (j + 1) * q2 (j + 1) := by
+        have hstep : ∑ j ∈ range (k + 1), q2 (j + 1) =
+            ∑ j ∈ range (k + 1), (1 + X ^ (j + 1) * q2 (j + 1)) :=
           Finset.sum_congr rfl fun j _ => (hgeom1 (j + 1) (by omega)).symm
         rw [hstep, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
           mul_one, sum_range_succ]
@@ -849,7 +849,7 @@ private lemma rSum_zero_components (K : ℕ) :
   · refine Finset.sum_congr rfl fun k _ => ?_
     rw [hterm k]
 
-private lemma gSum_zero_components (K : ℕ) :
+private lemma q18 (K : ℕ) :
     (gSum 0 K).fst = ∑ k ∈ range K, PowerSeries.mk (fun n => triangle n (k + 1)) ∧
     (gSum 0 K).snd = ∑ k ∈ range K, ((k + 1 : ℕ) : PowerSeries ℤ) * PowerSeries.mk (fun n => triangle n (k + 1)) := by
   unfold gSum
@@ -858,7 +858,7 @@ private lemma gSum_zero_components (K : ℕ) :
       ⟨PowerSeries.mk (fun n => triangle n (k + 1)),
         ((k + 1 : ℕ) : PowerSeries ℤ) * PowerSeries.mk (fun n => triangle n (k + 1))⟩ := by
     intro k
-    rw [pow_zero, mul_one, vD_pow, GD]
+    rw [pow_zero, mul_one, q43, GD]
     apply DualPS.ext <;> simp [DualPS.fst_mul, DualPS.snd_mul]
   constructor
   · refine Finset.sum_congr rfl fun k _ => ?_
@@ -866,22 +866,22 @@ private lemma gSum_zero_components (K : ℕ) :
   · refine Finset.sum_congr rfl fun k _ => ?_
     rw [hterm k]
 
-private lemma identity1 (n : ℕ) (hn : 0 < n) :
+private lemma q41 (n : ℕ) (hn : 0 < n) :
     (∑ i ∈ range n, triangle n (i + 1)) = (n.divisors.card : ℤ) := by
-  have hvan := (gSum_eq_rSum_below n 0 n (by omega)).1
+  have hvan := (q20 n 0 n (by omega)).1
   rw [DualPS.fst_sub, map_sub, sub_eq_zero] at hvan
-  rw [(gSum_zero_components n).1, (rSum_zero_components n).1, map_sum, map_sum] at hvan
+  rw [(q18 n).1, (q17 n).1, map_sum, map_sum] at hvan
   have hlhs : ∑ k ∈ range n, PowerSeries.coeff n (PowerSeries.mk (fun m => triangle m (k + 1))) =
       ∑ i ∈ range n, triangle n (i + 1) := by
     refine Finset.sum_congr rfl fun k _ => by simp
-  have hrhs : ∑ k ∈ range n, PowerSeries.coeff n (X ^ (k + 1) * geomPS (k + 1)) =
+  have hrhs : ∑ k ∈ range n, PowerSeries.coeff n (X ^ (k + 1) * q2 (k + 1)) =
       (n.divisors.card : ℤ) := by
     have hterm : ∀ k ∈ range n,
-        PowerSeries.coeff n (X ^ (k + 1) * geomPS (k + 1)) = if (k + 1) ∣ n then 1 else 0 := by
+        PowerSeries.coeff n (X ^ (k + 1) * q2 (k + 1)) = if (k + 1) ∣ n then 1 else 0 := by
       intro k hk
       have hkle : k + 1 ≤ n := by have := mem_range.mp hk; omega
       rw [PowerSeries.coeff_X_pow_mul']
-      simp only [hkle, ↓reduceIte, coeff_geomPS]
+      simp only [hkle, ↓reduceIte, q15]
       have hiff : (k + 1) ∣ n - (k + 1) ↔ (k + 1) ∣ n := by
         constructor
         · rintro ⟨t, ht⟩; exact ⟨t + 1, by rw [mul_add, mul_one]; omega⟩
@@ -902,18 +902,18 @@ private lemma identity1 (n : ℕ) (hn : 0 < n) :
       simpa [show d - 1 + 1 = d by omega] using hd'.1
   rw [← hlhs, hvan, hrhs]
 
-private lemma coeff_natCast_mul_ps (c : ℕ) (p : PowerSeries ℤ) (n : ℕ) :
+private lemma q33 (c : ℕ) (p : PowerSeries ℤ) (n : ℕ) :
     PowerSeries.coeff n ((c : PowerSeries ℤ) * p) = (c : ℤ) * PowerSeries.coeff n p := by
   have h : ((c : PowerSeries ℤ) * p) = (c : ℤ) • p := by
     rw [zsmul_eq_mul]; simp
   rw [h, map_zsmul, zsmul_eq_mul]
   simp
 
-private lemma identity2 (n : ℕ) (_hn : 0 < n) :
+private lemma q42 (n : ℕ) (_hn : 0 < n) :
     (∑ i ∈ range n, triangle n (n - i) * ((n - i : ℕ) : ℤ)) = (orphans n : ℤ) := by
-  have hvan := (gSum_eq_rSum_below n 0 n (by omega)).2
+  have hvan := (q20 n 0 n (by omega)).2
   rw [DualPS.snd_sub, map_sub, sub_eq_zero] at hvan
-  rw [(gSum_zero_components n).2, (rSum_zero_components n).2, map_sum, map_sum] at hvan
+  rw [(q18 n).2, (q17 n).2, map_sum, map_sum] at hvan
   -- Rewrite LHS sum by reflection `i ↦ n - 1 - i`
   have hlhs : ∑ k ∈ range n, PowerSeries.coeff n
         (((k + 1 : ℕ) : PowerSeries ℤ) * PowerSeries.mk (fun m => triangle m (k + 1))) =
@@ -922,7 +922,7 @@ private lemma identity2 (n : ℕ) (_hn : 0 < n) :
         (((k + 1 : ℕ) : PowerSeries ℤ) * PowerSeries.mk (fun m => triangle m (k + 1))) =
         ∑ k ∈ range n, triangle n (k + 1) * ((k + 1 : ℕ) : ℤ) := by
       refine Finset.sum_congr rfl fun k _ => ?_
-      rw [coeff_natCast_mul_ps, PowerSeries.coeff_mk, mul_comm]
+      rw [q33, PowerSeries.coeff_mk, mul_comm]
     rw [h1, ← Finset.sum_range_reflect (fun k => triangle n (k + 1) * ((k + 1 : ℕ) : ℤ)) n]
     refine Finset.sum_congr rfl fun i hi => ?_
     have hilt : i < n := mem_range.mp hi
@@ -933,22 +933,22 @@ private lemma identity2 (n : ℕ) (_hn : 0 < n) :
     ((range n ×ˢ range n) ×ˢ (range n ×ˢ range (n + 1))).filter
       (fun x => x.1.2 ≤ x.1.1 ∧ (x.1.1 + 1) * (x.2.1 + 1) + (x.1.2 + 1) * x.2.2 = n)
   have hrhs : ∑ k ∈ range n, PowerSeries.coeff n
-        (∑ j ∈ range (k + 1), (X ^ (k + 1) * geomPS (k + 1)) * geomPS (j + 1)) =
+        (∑ j ∈ range (k + 1), (X ^ (k + 1) * q2 (k + 1)) * q2 (j + 1)) =
       (Qset.card : ℤ) := by
     have hpair : ∀ k ∈ range n, ∀ j ∈ range (k + 1),
-        PowerSeries.coeff n ((X ^ (k + 1) * geomPS (k + 1)) * geomPS (j + 1)) =
+        PowerSeries.coeff n ((X ^ (k + 1) * q2 (k + 1)) * q2 (j + 1)) =
         (((range n ×ˢ range (n + 1)).filter
           (fun rs => (k + 1) * (rs.1 + 1) + (j + 1) * rs.2 = n)).card : ℤ) := by
       intro k hk j hj
       have hklt : k < n := mem_range.mp hk
       rw [PowerSeries.coeff_mul]
       have hterm : ∀ ab ∈ Finset.antidiagonal n,
-          PowerSeries.coeff ab.1 (X ^ (k + 1) * geomPS (k + 1)) * PowerSeries.coeff ab.2 (geomPS (j + 1)) =
+          PowerSeries.coeff ab.1 (X ^ (k + 1) * q2 (k + 1)) * PowerSeries.coeff ab.2 (q2 (j + 1)) =
           if (k + 1 ≤ ab.1 ∧ (k + 1) ∣ ab.1 ∧ (j + 1) ∣ ab.2) then 1 else 0 := by
         intro ab _
-        rw [PowerSeries.coeff_X_pow_mul', coeff_geomPS]
+        rw [PowerSeries.coeff_X_pow_mul', q15]
         by_cases hle : k + 1 ≤ ab.1
-        · simp only [hle, ↓reduceIte, coeff_geomPS, true_and]
+        · simp only [hle, ↓reduceIte, q15, true_and]
           have hiff : (k + 1) ∣ ab.1 - (k + 1) ↔ (k + 1) ∣ ab.1 := by
             constructor
             · rintro ⟨t, ht⟩; exact ⟨t + 1, by rw [mul_add, mul_one]; omega⟩
@@ -991,7 +991,7 @@ private lemma identity2 (n : ℕ) (_hn : 0 < n) :
           · simp [Nat.mul_div_right _ (Nat.succ_pos k)]
           · simp [Nat.mul_div_right _ (Nat.succ_pos j)]
     have hsum1 : ∑ k ∈ range n, PowerSeries.coeff n
-        (∑ j ∈ range (k + 1), (X ^ (k + 1) * geomPS (k + 1)) * geomPS (j + 1)) =
+        (∑ j ∈ range (k + 1), (X ^ (k + 1) * q2 (k + 1)) * q2 (j + 1)) =
         ∑ k ∈ range n, ∑ j ∈ range (k + 1),
           (((range n ×ˢ range (n + 1)).filter
             (fun rs => (k + 1) * (rs.1 + 1) + (j + 1) * rs.2 = n)).card : ℤ) := by
@@ -1108,8 +1108,8 @@ private lemma main_proof : ∀ n : ℕ, 0 < n →
     (∑ i ∈ range n, triangle n (n - i) * ((n - i : ℕ) : ℤ)) = (orphans n : ℤ) ∧
     triangle (2 * n) n = (n : ℤ) - (n.divisors.card : ℤ) := by
   intro n hn
-  have h1 := identity1 n hn
-  exact ⟨h1, identity2 n hn, identity3_of_identity1 n hn h1⟩
+  have h1 := q41 n hn
+  exact ⟨h1, q42 n hn, q24 n hn h1⟩
 
 end OMA_A389524
 
