@@ -21,69 +21,69 @@ abbrev P (h : ℕ) := MvPolynomial (Fin h × Fin 3) K
 
 def degree (d : E h) (b : Fin h) : ℕ := ∑ j, d (b, j)
 
-@[simp] theorem degree_zero (b : Fin h) : degree 0 b = 0 := by
+@[simp] theorem q0 (b : Fin h) : degree 0 b = 0 := by
   simp [degree]
 
-@[simp] theorem degree_add (a d : E h) (b : Fin h) :
+@[simp] theorem q1 (a d : E h) (b : Fin h) :
     degree (a + d) b = degree a b + degree d b := by
   simp [degree, Finsupp.add_apply, Finset.sum_add_distrib]
 
-def Balanced (d : E h) : Prop := ∃ t : ℕ, ∀ b, degree d b = t
+def q2 (d : E h) : Prop := ∃ t : ℕ, ∀ b, degree d b = t
 
-theorem balanced_zero : Balanced (0 : E h) := ⟨0, by simp⟩
+theorem q3 : q2 (0 : E h) := ⟨0, by simp⟩
 
-theorem balanced_add {a d : E h} (ha : Balanced a) (hd : Balanced d) :
-    Balanced (a + d) := by
+theorem q4 {a d : E h} (ha : q2 a) (hd : q2 d) :
+    q2 (a + d) := by
   obtain ⟨t, ht⟩ := ha
   obtain ⟨u, hu⟩ := hd
-  exact ⟨t + u, fun b => by rw [degree_add, ht, hu]⟩
+  exact ⟨t + u, fun b => by rw [q1, ht, hu]⟩
 
-theorem balanced_cancel {a d : E h} (ha : Balanced a) (had : Balanced (a + d)) :
-    Balanced d := by
+theorem q5 {a d : E h} (ha : q2 a) (had : q2 (a + d)) :
+    q2 d := by
   obtain ⟨t, ht⟩ := ha
   obtain ⟨u, hu⟩ := had
   refine ⟨u - t, fun b => ?_⟩
   specialize ht b
   specialize hu b
-  rw [degree_add] at hu
+  rw [q1] at hu
   omega
 
-def Supported (T : E h → Prop) (p : P h) : Prop :=
+def q6 (T : E h → Prop) (p : P h) : Prop :=
   ∀ d, coeff d p ≠ 0 → T d
 
-theorem supported_monomial {T : E h → Prop} {d : E h} (hd : T d) (c : K) :
-    Supported T (monomial d c) := by
+theorem q7 {T : E h → Prop} {d : E h} (hd : T d) (c : K) :
+    q6 T (monomial d c) := by
   intro e he
   by_cases hde : d = e
   · exact hde ▸ hd
   · classical
     exact (he (by simp [coeff_monomial, hde])).elim
 
-theorem supported_C {T : E h → Prop} (hT : T 0) (c : K) :
-    Supported T (C c) := supported_monomial hT c
+theorem q8 {T : E h → Prop} (hT : T 0) (c : K) :
+    q6 T (C c) := q7 hT c
 
-theorem supported_add {T : E h → Prop} {a b : P h}
-    (ha : Supported T a) (hb : Supported T b) : Supported T (a + b) := by
+theorem q9 {T : E h → Prop} {a b : P h}
+    (ha : q6 T a) (hb : q6 T b) : q6 T (a + b) := by
   intro d hd
   classical
   by_cases he : coeff d a = 0
   · exact hb d (by simpa [he] using hd)
   · exact ha d he
 
-theorem supported_sum {ι : Type*} {T : E h → Prop}
-    (s : Finset ι) (p : ι → P h) (hp : ∀ i ∈ s, Supported T (p i)) :
-    Supported T (∑ i ∈ s, p i) := by
+theorem q10 {ι : Type*} {T : E h → Prop}
+    (s : Finset ι) (p : ι → P h) (hp : ∀ i ∈ s, q6 T (p i)) :
+    q6 T (∑ i ∈ s, p i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [Supported]
+  | empty => simp [q6]
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
-    exact supported_add (hp a (Finset.mem_insert_self _ _))
+    exact q9 (hp a (Finset.mem_insert_self _ _))
       (ih fun i hi => hp i (Finset.mem_insert_of_mem hi))
 
-theorem supported_mul {S T U : E h → Prop} {a b : P h}
-    (ha : Supported S a) (hb : Supported T b)
-    (hU : ∀ d e, S d → T e → U (d + e)) : Supported U (a * b) := by
+theorem q11 {S T U : E h → Prop} {a b : P h}
+    (ha : q6 S a) (hb : q6 T b)
+    (hU : ∀ d e, S d → T e → U (d + e)) : q6 U (a * b) := by
   classical
   intro d hd
   by_contra hn
@@ -98,37 +98,37 @@ theorem supported_mul {S T U : E h → Prop} {a b : P h}
   · simp [hf]
   exact (hn (hdf ▸ hU e f (ha e he) (hb f hf))).elim
 
-def chooseExp (w : Fin h → Fin 3) : E h :=
+def q12 (w : Fin h → Fin 3) : E h :=
   Finsupp.equivFunOnFinite.symm (fun x => if x.2 = w x.1 then 1 else 0)
 
-@[simp] theorem chooseExp_apply (w : Fin h → Fin 3) (b : Fin h) (j : Fin 3) :
-    chooseExp w (b,j) = if j = w b then 1 else 0 := by
+@[simp] theorem q13 (w : Fin h → Fin 3) (b : Fin h) (j : Fin 3) :
+    q12 w (b,j) = if j = w b then 1 else 0 := by
   exact congrFun ((Finsupp.equivFunOnFinite (α := Fin h × Fin 3) (M := ℕ)).apply_symm_apply
     (fun x => if x.2 = w x.1 then 1 else 0)) (b,j)
 
-@[simp] theorem chooseExp_degree (w : Fin h → Fin 3) (b : Fin h) :
-    degree (chooseExp w) b = 1 := by
+@[simp] theorem q14 (w : Fin h → Fin 3) (b : Fin h) :
+    degree (q12 w) b = 1 := by
   simp [degree]
 
-def segre (w : Fin h → Fin 3) : P h := monomial (chooseExp w) 1
+def segre (w : Fin h → Fin 3) : P h := monomial (q12 w) 1
 
 def diagonal (h : ℕ) : Subalgebra K (P h) := Algebra.adjoin K (Set.range segre)
 
-theorem segre_mem (w : Fin h → Fin 3) : segre w ∈ diagonal h :=
+theorem q15 (w : Fin h → Fin 3) : segre w ∈ diagonal h :=
   Algebra.subset_adjoin ⟨w, rfl⟩
 
-theorem diagonal_supported {p : P h} (hp : p ∈ diagonal h) :
-    Supported Balanced p := by
-  refine Algebra.adjoin_induction (p := fun a _ => Supported Balanced a) ?_ ?_ ?_ ?_ hp
+theorem q16 {p : P h} (hp : p ∈ diagonal h) :
+    q6 q2 p := by
+  refine Algebra.adjoin_induction (p := fun a _ => q6 q2 a) ?_ ?_ ?_ ?_ hp
   · rintro _ ⟨w, rfl⟩
-    exact supported_monomial ⟨1, chooseExp_degree w⟩ _
-  · exact supported_C balanced_zero
-  · exact fun _ _ _ _ hx hy => supported_add hx hy
-  · exact fun _ _ _ _ hx hy => supported_mul hx hy fun _ _ => balanced_add
+    exact q7 ⟨1, q14 w⟩ _
+  · exact q8 q3
+  · exact fun _ _ _ _ hx hy => q9 hx hy
+  · exact fun _ _ _ _ hx hy => q11 hx hy fun _ _ => q4
 
-theorem chooseExp_le {d : E h} {t : ℕ} (ht : 0 < t)
+theorem q17 {d : E h} {t : ℕ} (ht : 0 < t)
     (hd : ∀ b, degree d b = t) :
-    ∃ w : Fin h → Fin 3, chooseExp w ≤ d := by
+    ∃ w : Fin h → Fin 3, q12 w ≤ d := by
   classical
   have hw (b : Fin h) : ∃ j, 0 < d (b,j) := by
     by_contra! hz
@@ -138,17 +138,17 @@ theorem chooseExp_le {d : E h} {t : ℕ} (ht : 0 < t)
   choose w hw using hw
   refine ⟨w, Finsupp.le_def.mpr ?_⟩
   rintro ⟨b,j⟩
-  rw [chooseExp_apply]
+  rw [q13]
   split
   · subst j
     exact hw b
   · exact Nat.zero_le _
 
-theorem degree_tsub (a d : E h) (had : a ≤ d) (b : Fin h) :
+theorem q18 (a d : E h) (had : a ≤ d) (b : Fin h) :
     degree (d - a) b + degree a b = degree d b := by
-  rw [← degree_add, tsub_add_cancel_of_le had]
+  rw [← q1, tsub_add_cancel_of_le had]
 
-theorem diagonal_monomial {d : E h} (hd : Balanced d) (c : K) :
+theorem q19 {d : E h} (hd : q2 d) (c : K) :
     monomial d c ∈ diagonal h := by
   obtain ⟨t, hd⟩ := hd
   induction t generalizing d with
@@ -161,62 +161,62 @@ theorem diagonal_monomial {d : E h} (hd : Balanced d) (c : K) :
     subst d
     exact (diagonal h).algebraMap_mem c
   | succ t ih =>
-    obtain ⟨w, hw⟩ := chooseExp_le (Nat.succ_pos _) hd
-    have hh (b) : degree (d - chooseExp w) b = t := by
-      have := degree_tsub _ _ hw b
-      rw [chooseExp_degree, hd] at this
+    obtain ⟨w, hw⟩ := q17 (Nat.succ_pos _) hd
+    have hh (b) : degree (d - q12 w) b = t := by
+      have := q18 _ _ hw b
+      rw [q14, hd] at this
       omega
-    have he : segre w * monomial (d - chooseExp w) c = monomial d c := by
+    have he : segre w * monomial (d - q12 w) c = monomial d c := by
       rw [segre, monomial_mul, one_mul, add_comm, tsub_add_cancel_of_le hw]
     rw [← he]
-    exact mul_mem (segre_mem w) (ih hh)
+    exact mul_mem (q15 w) (ih hh)
 
-theorem supported_diagonal {p : P h} (hp : Supported Balanced p) : p ∈ diagonal h := by
+theorem q20 {p : P h} (hp : q6 q2 p) : p ∈ diagonal h := by
   have hs : (∑ d ∈ p.support, monomial d (coeff d p)) ∈ diagonal h :=
-    sum_mem fun d hd => diagonal_monomial (hp d (mem_support_iff.mp hd)) _
+    sum_mem fun d hd => q19 (hp d (mem_support_iff.mp hd)) _
   exact p.as_sum.symm ▸ hs
 
-def projection (p : P h) : P h := by
+def q21 (p : P h) : P h := by
   classical
-  exact AddMonoidAlgebra.ofCoeff (Finsupp.filter Balanced (AddMonoidAlgebra.coeff p))
+  exact AddMonoidAlgebra.ofCoeff (Finsupp.filter q2 (AddMonoidAlgebra.coeff p))
 
-@[simp] theorem coeff_projection (p : P h) (d : E h) :
-    coeff d (projection p) = @ite K (Balanced d) (Classical.propDecidable _) (coeff d p) 0 := by
+@[simp] theorem q22 (p : P h) (d : E h) :
+    coeff d (q21 p) = @ite K (q2 d) (Classical.propDecidable _) (coeff d p) 0 := by
   exact @Finsupp.filter_apply _ _ _ _ (Classical.decPred _) _ _
 
-theorem projection_mem (p : P h) : projection p ∈ diagonal h := by
-  apply supported_diagonal
+theorem q23 (p : P h) : q21 p ∈ diagonal h := by
+  apply q20
   intro d hd
   classical
   by_contra hn
   simp [hn] at hd
 
-theorem projection_fix {p : P h} (hp : p ∈ diagonal h) : projection p = p := by
+theorem q24 {p : P h} (hp : p ∈ diagonal h) : q21 p = p := by
   ext d
   classical
-  by_cases hd : Balanced d
+  by_cases hd : q2 d
   · simp [hd]
-  · have he : coeff d p = 0 := by by_contra he; exact hd (diagonal_supported hp d he)
+  · have he : coeff d p = 0 := by by_contra he; exact hd (q16 hp d he)
     simp [hd, he]
 
-theorem projection_add (a b : P h) : projection (a + b) = projection a + projection b := by
+theorem q25 (a b : P h) : q21 (a + b) = q21 a + q21 b := by
   ext d
   classical
-  by_cases hd : Balanced d <;> simp [hd, coeff_add]
+  by_cases hd : q2 d <;> simp [hd, coeff_add]
 
-theorem projection_mul {a : P h} (ha : a ∈ diagonal h) (b : P h) :
-    projection (a * b) = a * projection b := by
+theorem q26 {a : P h} (ha : a ∈ diagonal h) (b : P h) :
+    q21 (a * b) = a * q21 b := by
   classical
   ext d
-  rw [coeff_projection, coeff_mul, coeff_mul]
-  by_cases hd : Balanced d
+  rw [q22, coeff_mul, coeff_mul]
+  by_cases hd : q2 d
   · rw [if_pos hd]
     refine Finset.sum_congr rfl ?_
     intro (e,f) hef
     have he : e + f = d := Finset.HasAntidiagonal.mem_antidiagonal.mp hef
     by_cases hz : coeff e a = 0
     · simp [hz]
-    have hf := balanced_cancel (diagonal_supported ha e hz) (he.symm ▸ hd)
+    have hf := q5 (q16 ha e hz) (he.symm ▸ hd)
     simp [hf]
   · rw [if_neg hd]
     symm
@@ -225,16 +225,16 @@ theorem projection_mul {a : P h} (ha : a ∈ diagonal h) (b : P h) :
     have he : e + f = d := Finset.HasAntidiagonal.mem_antidiagonal.mp hef
     by_cases hz : coeff e a = 0
     · simp [hz]
-    have hf : ¬ Balanced f := fun hf =>
-      hd (he ▸ balanced_add (diagonal_supported ha e hz) hf)
+    have hf : ¬ q2 f := fun hf =>
+      hd (he ▸ q4 (q16 ha e hz) hf)
     simp [hf]
 
-theorem diagonal_contract (J : Ideal (diagonal h)) (x : diagonal h)
+theorem q27 (J : Ideal (diagonal h)) (x : diagonal h)
     (hx : x.1 ∈ J.map (diagonal h).val.toRingHom) : x ∈ J := by
   let pr : P h →ₗ[diagonal h] diagonal h :=
-    { toFun := fun p => ⟨projection p, projection_mem p⟩
-      map_add' := fun a b => Subtype.ext (projection_add a b)
-      map_smul' := fun a b => Subtype.ext (projection_mul a.property b) }
+    { toFun := fun p => ⟨q21 p, q23 p⟩
+      map_add' := fun a b => Subtype.ext (q25 a b)
+      map_smul' := fun a b => Subtype.ext (q26 a.property b) }
   have hp (p : P h) (hp : p ∈ J.map (diagonal h).val.toRingHom) :
       ∀ a : P h, pr (a * p) ∈ J := by
     induction hp using Submodule.span_induction with
@@ -253,38 +253,38 @@ theorem diagonal_contract (J : Ideal (diagonal h)) (x : diagonal h)
       intro b
       exact (mul_assoc b a p) ▸ hp (b * a)
   have hy := hp _ hx 1
-  rw [one_mul, show pr x.1 = x from Subtype.ext (projection_fix x.property)] at hy
+  rw [one_mul, show pr x.1 = x from Subtype.ext (q24 x.property)] at hy
   exact hy
 
-theorem segre_prod (w : Fin h → Fin 3) :
+theorem q28 (w : Fin h → Fin 3) :
     segre w = ∏ b, (X (b, w b) : P h) := by
   rw [segre, monomial_eq, C_1, one_mul, Finsupp.prod_fintype _ _ (fun _ => pow_zero _),
     Fintype.prod_prod_type]
   refine Finset.prod_congr rfl fun b _ => ?_
-  simp [chooseExp_apply]
+  simp [q13]
 
-def variableIndex (x : Fin h × Fin 3) : ℕ :=
+def q29 (x : Fin h × Fin 3) : ℕ :=
   if x.2 = 0 then 2 * h else 2 * x.1.val + (x.2.val - 1)
 
-theorem variableIndex_le (x : Fin h × Fin 3) : variableIndex x ≤ 2 * h := by
-  unfold variableIndex
+theorem q30 (x : Fin h × Fin 3) : q29 x ≤ 2 * h := by
+  unfold q29
   have hb := x.1.isLt
   have hj := x.2.isLt
   split <;> omega
 
 def mask (i : ℕ) (x : Fin h × Fin 3) : P h :=
-  if variableIndex x < i then 0 else X x
+  if q29 x < i then 0 else X x
 
 def cutoff (h i : ℕ) : Ideal (diagonal h) :=
   RingHom.ker ((bind₁ (mask i : Fin h × Fin 3 → P h)).toRingHom.comp (diagonal h).val.toRingHom)
 
 instance cutoff_prime (i : ℕ) : (cutoff h i).IsPrime := RingHom.ker_isPrime _
 
-theorem cutoff_mono {i j : ℕ} (hij : i ≤ j) : cutoff h i ≤ cutoff h j := by
+theorem q31 {i j : ℕ} (hij : i ≤ j) : cutoff h i ≤ cutoff h j := by
   have hc : (bind₁ (mask j : Fin h × Fin 3 → P h)).comp (bind₁ (mask i)) = bind₁ (mask j) := by
     apply MvPolynomial.algHom_ext
     intro x
-    by_cases hi : variableIndex x < i
+    by_cases hi : q29 x < i
     · simp [mask, hi, lt_of_lt_of_le hi hij]
     · simp [mask, hi]
   intro p hp
@@ -294,14 +294,14 @@ theorem cutoff_mono {i j : ℕ} (hij : i ≤ j) : cutoff h i ≤ cutoff h j := b
   change bind₁ (mask j) (bind₁ (mask i) p.1) = 0
   rw [hp, map_zero]
 
-theorem cutoff_step (hh : 0 < h) {i : ℕ} (hi : i ≤ 2 * h) :
+theorem q32 (hh : 0 < h) {i : ℕ} (hi : i ≤ 2 * h) :
     cutoff h i < cutoff h (i + 1) := by
   classical
   have hw : ∃ w : Fin h → Fin 3,
-      (∀ b, i ≤ variableIndex (b,w b)) ∧ (∃ b, variableIndex (b,w b) = i) := by
+      (∀ b, i ≤ q29 (b,w b)) ∧ (∃ b, q29 (b,w b) = i) := by
     rcases eq_or_lt_of_le hi with he | he
     · subst i
-      exact ⟨fun _ => 0, fun _ => by simp [variableIndex], ⟨⟨0, hh⟩, by simp [variableIndex]⟩⟩
+      exact ⟨fun _ => 0, fun _ => by simp [q29], ⟨⟨0, hh⟩, by simp [q29]⟩⟩
     · let b : Fin h := ⟨i / 2, by omega⟩
       let j : Fin 3 := ⟨i % 2 + 1, by omega⟩
       have hj : j ≠ 0 := by
@@ -309,50 +309,50 @@ theorem cutoff_step (hh : 0 < h) {i : ℕ} (hi : i ≤ 2 * h) :
         have := congrArg Fin.val hj
         change i % 2 + 1 = 0 at this
         omega
-      have hij : variableIndex (b,j) = i := by
-        simp [variableIndex, hj, b, j]
+      have hij : q29 (b,j) = i := by
+        simp [q29, hj, b, j]
         omega
       refine ⟨fun x => if x = b then j else 0, ?_, ⟨b, by simp [hij]⟩⟩
       intro x
       by_cases hx : x = b
       · simp [hx, hij]
-      · simpa [hx, variableIndex] using hi
+      · simpa [hx, q29] using hi
   obtain ⟨w, hw, b, hb⟩ := hw
-  refine lt_of_le_of_ne (cutoff_mono (Nat.le_succ i)) ?_
+  refine lt_of_le_of_ne (q31 (Nat.le_succ i)) ?_
   intro he
-  let z : diagonal h := ⟨segre w, segre_mem w⟩
+  let z : diagonal h := ⟨segre w, q15 w⟩
   have hz : z ∈ cutoff h (i+1) := by
     change bind₁ (mask (i+1)) (segre w) = 0
-    rw [segre_prod, map_prod]
+    rw [q28, map_prod]
     apply Finset.prod_eq_zero (Finset.mem_univ b)
     simp [mask, hb]
   have hn : z ∉ cutoff h i := by
     change bind₁ (mask i) (segre w) ≠ 0
-    rw [segre_prod, map_prod]
+    rw [q28, map_prod]
     apply Finset.prod_ne_zero_iff.mpr
     intro b _
     simp [mask, not_lt.mpr (hw b), X_ne_zero]
   exact hn (he.symm ▸ hz)
 
-def irrelevant (h : ℕ) : Ideal (diagonal h) := cutoff h (2*h+1)
+def q33 (h : ℕ) : Ideal (diagonal h) := cutoff h (2*h+1)
 
-instance irrelevant_prime : (irrelevant h).IsPrime := cutoff_prime _
+instance irrelevant_prime : (q33 h).IsPrime := cutoff_prime _
 
-theorem irrelevant_height (hh : 0 < h) : (↑(2*h+1) : ℕ∞) ≤ (irrelevant h).height := by
+theorem q34 (hh : 0 < h) : (↑(2*h+1) : ℕ∞) ≤ (q33 h).height := by
   have hl (i : ℕ) (hi : i ≤ 2*h+1) : (i : ℕ∞) ≤ (cutoff h i).height := by
     induction i with
     | zero => simp
     | succ i ih =>
-      have hm := Ideal.height_add_one_le_of_lt_of_isPrime (cutoff_step hh (i := i) (by omega))
+      have hm := Ideal.height_add_one_le_of_lt_of_isPrime (q32 hh (i := i) (by omega))
       rw [ENat.natCast_add]
       exact (add_le_add_left (ih (by omega)) 1).trans hm
   exact hl _ le_rfl
 
-theorem mem_irrelevant (p : diagonal h) :
-    p ∈ irrelevant h ↔ coeff 0 p.1 = 0 := by
+theorem q35 (p : diagonal h) :
+    p ∈ q33 h ↔ coeff 0 p.1 = 0 := by
   have hm : (mask (2*h+1) : Fin h × Fin 3 → P h) = 0 := by
     funext x
-    exact if_pos (Nat.lt_succ_of_le (variableIndex_le x))
+    exact if_pos (Nat.lt_succ_of_le (q30 x))
   change bind₁ (mask _) p.1 = 0 ↔ _
   rw [hm]
   have hc : (bind₁ (0 : Fin h × Fin 3 → P h)) =
@@ -366,18 +366,18 @@ theorem mem_irrelevant (p : diagonal h) :
   rw [eval_zero, constantCoeff_eq]
   exact ⟨fun hz => C_injective (Fin h × Fin 3) K (hz.trans C_0.symm), fun hz => hz.symm ▸ C_0⟩
 
-def segreIn (w : Fin h → Fin 3) : diagonal h := ⟨segre w, segre_mem w⟩
+def segreIn (w : Fin h → Fin 3) : diagonal h := ⟨segre w, q15 w⟩
 
-theorem irrelevant_span (hh : 0 < h) : irrelevant h = Ideal.span (Set.range (segreIn (h := h))) := by
+theorem q36 (hh : 0 < h) : q33 h = Ideal.span (Set.range (segreIn (h := h))) := by
   apply le_antisymm
   · intro p hp
     let J : Ideal (diagonal h) := Ideal.span (Set.range (segreIn (h := h)))
     have hm (d : E h) (hd : d ∈ p.1.support) :
         ∃ x : diagonal h, x ∈ J ∧ x.1 = monomial d (coeff d p.1) := by
-      obtain ⟨t, ht⟩ := diagonal_supported p.property d (mem_support_iff.mp hd)
+      obtain ⟨t, ht⟩ := q16 p.property d (mem_support_iff.mp hd)
       have h0 : d ≠ 0 := by
         rintro rfl
-        exact (mem_support_iff.mp hd) ((mem_irrelevant p).mp hp)
+        exact (mem_support_iff.mp hd) ((q35 p).mp hp)
       have ht0 : 0 < t := by
         by_contra! hz
         apply h0
@@ -388,14 +388,14 @@ theorem irrelevant_span (hh : 0 < h) : irrelevant h = Ideal.span (Set.range (seg
         unfold degree at hzb
         change d (b,j) = 0
         omega
-      obtain ⟨w, hw⟩ := chooseExp_le ht0 ht
-      have hbal : Balanced (d - chooseExp w) := ⟨t-1, fun b => by
-        have := degree_tsub _ _ hw b
-        rw [ht, chooseExp_degree] at this
+      obtain ⟨w, hw⟩ := q17 ht0 ht
+      have hbal : q2 (d - q12 w) := ⟨t-1, fun b => by
+        have := q18 _ _ hw b
+        rw [ht, q14] at this
         omega⟩
-      let y : diagonal h := ⟨monomial (d - chooseExp w) (coeff d p.1), diagonal_monomial hbal _⟩
+      let y : diagonal h := ⟨monomial (d - q12 w) (coeff d p.1), q19 hbal _⟩
       refine ⟨segreIn w * y, J.mul_mem_right y (Ideal.subset_span ⟨w, rfl⟩), ?_⟩
-      change segre w * monomial (d - chooseExp w) _ = _
+      change segre w * monomial (d - q12 w) _ = _
       rw [segre, monomial_mul, one_mul, add_comm, tsub_add_cancel_of_le hw]
     classical
     let g (d : E h) : diagonal h := if hd : d ∈ p.1.support then (hm d hd).choose else 0
@@ -410,17 +410,17 @@ theorem irrelevant_span (hh : 0 < h) : irrelevant h = Ideal.span (Set.range (seg
     exact sum_mem fun d hd => by simpa only [g, dif_pos hd] using (hm d hd).choose_spec.1
   · apply Ideal.span_le.mpr
     rintro _ ⟨w, rfl⟩
-    change _ ∈ irrelevant h
-    rw [mem_irrelevant]
-    have he : chooseExp w ≠ 0 := by
+    change _ ∈ q33 h
+    rw [q35]
+    have he : q12 w ≠ 0 := by
       intro he
-      have := chooseExp_degree w ⟨0, hh⟩
+      have := q14 w ⟨0, hh⟩
       simp [he] at this
     simp [segreIn, segre, coeff_monomial, he]
 
-theorem common_zero {q r : ℕ} (hh : 0 < h) (hr : 0 < r) (hq : q ≤ 2*h)
+theorem q37 {q r : ℕ} (hh : 0 < h) (hr : 0 < r) (hq : q ≤ 2*h)
     (f : Fin q → P h)
-    (hf : ∀ i, Supported (fun d => ∀ b, degree d b = r) (f i)) :
+    (hf : ∀ i, q6 (fun d => ∀ b, degree d b = r) (f i)) :
     ∃ ξ : Fin h × Fin 3 → K,
       (∀ i, aeval ξ (f i) = 0) ∧ ∀ b, ∃ j, ξ (b,j) ≠ 0 := by
   classical
@@ -428,18 +428,18 @@ theorem common_zero {q r : ℕ} (hh : 0 < h) (hr : 0 < r) (hq : q ≤ 2*h)
   have hfin : (Set.range (segre (h := h))).Finite := Set.finite_range _
   let _ : Algebra.FiniteType K A := Algebra.FiniteType.adjoin_of_finite hfin
   let _ : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing K A
-  let g (i : Fin q) : A := ⟨f i, supported_diagonal fun d hd => ⟨r, hf i d hd⟩⟩
+  let g (i : Fin q) : A := ⟨f i, q20 fun d hd => ⟨r, hf i d hd⟩⟩
   let s : Finset A := Finset.univ.image g
   let J : Ideal A := Ideal.span (s : Set A)
   have hs : s.card ≤ q := by simpa [s] using (Finset.card_image_le (s := Finset.univ) (f := g))
   have hgi (i : Fin q) : g i ∈ J :=
     Ideal.subset_span (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩)
-  have hJ : J ≤ irrelevant h := by
+  have hJ : J ≤ q33 h := by
     apply Ideal.span_le.mpr
     intro z hz
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
-    change g i ∈ irrelevant h
-    rw [mem_irrelevant]
+    change g i ∈ q33 h
+    rw [q35]
     by_contra h0
     have := hf i 0 h0 ⟨0, hh⟩
     simp at this
@@ -449,14 +449,14 @@ theorem common_zero {q r : ℕ} (hh : 0 < h) (hr : 0 < r) (hq : q ≤ 2*h)
   have hpP : p.IsPrime := hp.1.1
   have hht : p.height ≤ (q : ℕ∞) :=
     (Ideal.height_le_card_of_mem_minimalPrimes_span_finset hp).trans (by exact_mod_cast hs)
-  have hn : ¬ irrelevant h ≤ p := by
+  have hn : ¬ q33 h ≤ p := by
     intro hn
-    have hh0 := (irrelevant_height hh).trans ((Ideal.height_mono hn).trans hht)
+    have hh0 := (q34 hh).trans ((Ideal.height_mono hn).trans hht)
     exact (Nat.not_succ_le_self (2*h)) ((by exact_mod_cast hh0 : 2*h+1 ≤ q).trans hq)
   have hw : ∃ w, segreIn (h := h) w ∉ p := by
     by_contra! hw
     apply hn
-    rw [irrelevant_span hh, Ideal.span_le]
+    rw [q36 hh, Ideal.span_le]
     rintro _ ⟨w, rfl⟩
     exact hw w
   obtain ⟨w, hw⟩ := hw
@@ -465,7 +465,7 @@ theorem common_zero {q r : ℕ} (hh : 0 < h) (hr : 0 < r) (hq : q ≤ 2*h)
     rintro ⟨n, hn⟩
     apply hw
     apply hpP.mem_of_pow_mem n
-    exact hpJ (diagonal_contract J (segreIn w ^ n) hn)
+    exact hpJ (q27 J (segreIn w ^ n) hn)
   rw [← MvPolynomial.vanishingIdeal_zeroLocus_eq_radical (K := K)] at hm
   simp only [MvPolynomial.mem_vanishingIdeal_iff, not_forall] at hm
   obtain ⟨ξ, hξ, hwξ⟩ := hm
@@ -473,7 +473,7 @@ theorem common_zero {q r : ℕ} (hh : 0 < h) (hr : 0 < r) (hq : q ≤ 2*h)
   · exact (MvPolynomial.mem_zeroLocus_iff.mp hξ) _ (Ideal.mem_map_of_mem A.val.toRingHom (hgi i))
   · intro hz
     apply hwξ
-    rw [segre_prod, map_prod]
+    rw [q28, map_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ b) (by simpa using hz)
 
 end CommonZero
@@ -507,43 +507,43 @@ def segment {M : Type*} [Monoid M] (a : ℕ → M) (i : ℕ) : ℕ → M
   | 0 => 1
   | n+1 => segment a i n * a (i+n)
 
-@[simp] theorem segment_zero {M : Type*} [Monoid M] (a : ℕ → M) (i : ℕ) :
+@[simp] theorem q38 {M : Type*} [Monoid M] (a : ℕ → M) (i : ℕ) :
     segment a i 0 = 1 := rfl
 
-theorem segment_succ {M : Type*} [Monoid M] (a : ℕ → M) (i n : ℕ) :
+theorem q39 {M : Type*} [Monoid M] (a : ℕ → M) (i n : ℕ) :
     segment a i (n+1) = segment a i n * a (i+n) := rfl
 
-theorem segment_add {M : Type*} [Monoid M] (a : ℕ → M) (i n m : ℕ) :
+theorem q40 {M : Type*} [Monoid M] (a : ℕ → M) (i n m : ℕ) :
     segment a i (n+m) = segment a i n * segment a (i+n) m := by
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [← Nat.add_assoc, segment_succ, ih, segment_succ, mul_assoc, Nat.add_assoc]
+    rw [← Nat.add_assoc, q39, ih, q39, mul_assoc, Nat.add_assoc]
 
-theorem segment_first {M : Type*} [Monoid M] (a : ℕ → M) (i n : ℕ) :
+theorem q41 {M : Type*} [Monoid M] (a : ℕ → M) (i n : ℕ) :
     segment a i (n+1) = a i * segment a (i+1) n := by
-  rw [Nat.add_comm, segment_add, segment_succ, segment_zero, one_mul, Nat.add_zero]
+  rw [Nat.add_comm, q40, q39, q38, one_mul, Nat.add_zero]
 
-theorem segment_congr {M : Type*} [Monoid M] {a b : ℕ → M} {i n : ℕ}
+theorem q42 {M : Type*} [Monoid M] {a b : ℕ → M} {i n : ℕ}
     (h : ∀ j, j < n → a (i+j) = b (i+j)) : segment a i n = segment b i n := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [segment_succ, segment_succ, ih (fun j hj => h j (by omega)), h n (by omega)]
+    rw [q39, q39, ih (fun j hj => h j (by omega)), h n (by omega)]
 
-theorem segment_map {M N : Type*} [Monoid M] [Monoid N] (f : M →* N)
+theorem q43 {M N : Type*} [Monoid M] [Monoid N] (f : M →* N)
     (a : ℕ → M) (i n : ℕ) : f (segment a i n) = segment (fun j => f (a j)) i n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [segment_succ, map_mul, ih, segment_succ]
+  | succ n ih => rw [q39, map_mul, ih, q39]
 
-theorem det_submatrix_noninjective {R : Type*} [CommRing R] {s r : ℕ}
+theorem q44 {R : Type*} [CommRing R] {s r : ℕ}
     (A : Matrix (Fin s) (Fin s) R) (I J : Fin r → Fin s)
     (hI : ¬ Function.Injective I) : (A.submatrix I J).det = 0 := by
   obtain ⟨x,y,hxy,hne⟩ := Function.not_injective_iff.mp hI
   exact Matrix.det_zero_of_row_eq hne (funext fun j => congrArg (fun i => A i (J j)) hxy)
 
-theorem det_submatrix_mul_rows {R : Type*} [CommRing R] {s r : ℕ}
+theorem q45 {R : Type*} [CommRing R] {s r : ℕ}
     (A B : Matrix (Fin s) (Fin s) R) (I J : Fin r → Fin s) :
     ((A * B).submatrix I J).det =
       ∑ f : Fin r → Fin s, (∏ i, A (I i) (f i)) * (B.submatrix f J).det := by
@@ -560,7 +560,7 @@ theorem det_submatrix_mul_rows {R : Type*} [CommRing R] {s r : ℕ}
   rw [F.map_smul_univ]
   rfl
 
-theorem sum_natDegree_le {R : Type*} [Semiring R] {ι : Type*} (s : Finset ι)
+theorem q46 {R : Type*} [Semiring R] {ι : Type*} (s : Finset ι)
     (a : ι → Polynomial R) (d : ℕ) (ha : ∀ i ∈ s, (a i).natDegree ≤ d) :
     (∑ i ∈ s, a i).natDegree ≤ d := by
   classical
@@ -571,11 +571,11 @@ theorem sum_natDegree_le {R : Type*} [Semiring R] {ι : Type*} (s : Finset ι)
     exact (Polynomial.natDegree_add_le _ _).trans (max_le
       (ha i (Finset.mem_insert_self _ _)) (ih fun j hj => ha j (Finset.mem_insert_of_mem hj)))
 
-theorem pencil_degree {R : Type*} [CommRing R] [Algebra K R] {s : ℕ}
+theorem q47 {R : Type*} [CommRing R] [Algebra K R] {s : ℕ}
     (p : Pencil s) (z : Fin 3 → R) (i j : Fin s) :
     (pencil p z i j).natDegree ≤ if i.val = 0 then 1 else 0 := by
   simp only [pencil, Matrix.of_apply]
-  apply sum_natDegree_le
+  apply q46
   intro t _
   refine Polynomial.natDegree_mul_le.trans ?_
   rw [Polynomial.natDegree_C, zero_add]
@@ -586,15 +586,15 @@ theorem pencil_degree {R : Type*} [CommRing R] [Algebra K R] {s : ℕ}
     · exact Polynomial.natDegree_mul_le.trans (by simp [Polynomial.natDegree_X_le])
   · simp
 
-theorem segment_minor_degree {R : Type*} [CommRing R] [Algebra K R] {s r : ℕ}
+theorem q48 {R : Type*} [CommRing R] [Algebra K R] {s r : ℕ}
     (p : Pencil s) (z : ℕ → Fin 3 → R) (start n : ℕ) (I J : Fin r → Fin s) :
     ((segment (fun i => pencil p (z i)) start n).submatrix I J).det.natDegree ≤ n := by
   classical
   induction n generalizing start I J with
   | zero =>
-    simp only [segment_zero]
+    simp only [q38]
     rw [Matrix.det_apply']
-    apply sum_natDegree_le
+    apply q46
     intro σ _
     refine Polynomial.natDegree_mul_le.trans ?_
     have h (i : Fin r) :
@@ -608,12 +608,12 @@ theorem segment_minor_degree {R : Type*} [CommRing R] [Algebra K R] {s r : ℕ}
     simpa using hprod
   | succ n ih =>
     by_cases hi : Function.Injective I
-    · rw [segment_first, det_submatrix_mul_rows]
-      apply sum_natDegree_le
+    · rw [q41, q45]
+      apply q46
       intro f _
       have hf : (∏ i, pencil p (z start) (I i) (f i)).natDegree ≤ 1 := by
         refine (Polynomial.natDegree_prod_le _ _).trans ?_
-        refine (Finset.sum_le_sum (fun i _ => pencil_degree p (z start) (I i) (f i))).trans ?_
+        refine (Finset.sum_le_sum (fun i _ => q47 p (z start) (I i) (f i))).trans ?_
         by_cases hs : ∃ i, (I i).val = 0
         · obtain ⟨i,hi0⟩ := hs
           have hh (j : Fin r) : (I j).val = 0 ↔ j = i := by
@@ -628,14 +628,14 @@ theorem segment_minor_degree {R : Type*} [CommRing R] [Algebra K R] {s r : ℕ}
       exact Polynomial.natDegree_mul_le.trans (by
         have := ih (start+1) f J
         omega)
-    · rw [det_submatrix_noninjective _ I J hi]
+    · rw [q44 _ I J hi]
       simp
 
 section Minors
 
 variable {F : Type*} [Field F] {s r : ℕ}
 
-theorem factor_of_minors (A : Matrix (Fin s) (Fin s) F) (I J : Fin r → Fin s)
+theorem q49 (A : Matrix (Fin s) (Fin s) F) (I J : Fin r → Fin s)
     (hB : (A.submatrix I J).det ≠ 0)
     (hA : ∀ i j : Fin (r+1) → Fin s, (A.submatrix i j).det = 0) :
     A = A.submatrix id J * (A.submatrix I J)⁻¹ * A.submatrix I id := by
@@ -657,7 +657,7 @@ theorem factor_of_minors (A : Matrix (Fin s) (Fin s) F) (I J : Fin r → Fin s)
   rw [Matrix.det_unique, Matrix.sub_apply, sub_eq_zero] at hn
   simpa [E, D, C, B, Matrix.mul_apply] using hn
 
-theorem minors_sandwich (A T : Matrix (Fin s) (Fin s) F) (I J : Fin r → Fin s)
+theorem q50 (A T : Matrix (Fin s) (Fin s) F) (I J : Fin r → Fin s)
     (hB : (A.submatrix I J).det ≠ 0)
     (hA : ∀ i j : Fin (r+1) → Fin s, (A.submatrix i j).det = 0)
     (h : ((A * T * A).submatrix I J).det = 0) :
@@ -666,7 +666,7 @@ theorem minors_sandwich (A T : Matrix (Fin s) (Fin s) F) (I J : Fin r → Fin s)
   let B := A.submatrix I J
   let X := A.submatrix id J
   let Y := A.submatrix I id
-  have hA' : A = X * B⁻¹ * Y := factor_of_minors A I J hB hA
+  have hA' : A = X * B⁻¹ * Y := q49 A I J hB hA
   have hT (i j : Fin r → Fin s) :
       (A * T * A).submatrix i j = A.submatrix i id * T * A.submatrix id j := by
     rw [Matrix.submatrix_mul _ _ _ id _ Function.bijective_id,
@@ -697,25 +697,25 @@ section Homogeneous
 variable {h : ℕ}
 
 def Hom (b : Fin h) (n : ℕ) (p : P h) : Prop :=
-  Supported (fun d => degree d b = n) p
+  q6 (fun d => degree d b = n) p
 
 def PolyHom (b : Fin h) (n : ℕ) (p : Polynomial (P h)) : Prop :=
   ∀ a, Hom b n (p.coeff a)
 
-theorem hom_zero (b : Fin h) (n : ℕ) : Hom b n 0 := by simp [Hom, Supported]
+theorem q51 (b : Fin h) (n : ℕ) : Hom b n 0 := by simp [Hom, q6]
 
 theorem hom_mul {b : Fin h} {n m : ℕ} {a c : P h}
     (ha : Hom b n a) (hc : Hom b m c) : Hom b (n+m) (a*c) :=
-  supported_mul ha hc fun d e hd he => by
-    rw [degree_add, hd, he]
+  q11 ha hc fun d e hd he => by
+    rw [q1, hd, he]
 
-theorem hom_constant (b : Fin h) (c : K) : Hom b 0 (algebraMap K (P h) c) :=
-  supported_C (degree_zero b) c
+theorem q52 (b : Fin h) (c : K) : Hom b 0 (algebraMap K (P h) c) :=
+  q8 (q0 b) c
 
-theorem hom_variable (b c : Fin h) (j : Fin 3) :
+theorem q53 (b c : Fin h) (j : Fin 3) :
     Hom b (if c = b then 1 else 0) (MvPolynomial.X (c,j) : P h) := by
   classical
-  apply supported_monomial
+  apply q7
   by_cases hb : c = b
   · subst c
     have he (i : Fin 3) : Finsupp.single (b,j) 1 (b,i) = (if i = j then 1 else 0 : ℕ) := by
@@ -725,133 +725,133 @@ theorem hom_variable (b c : Fin h) (j : Fin 3) :
       simp [Ne.symm hb]
     simp [degree, he, hb]
 
-theorem polyHom_zero (b : Fin h) (n : ℕ) : PolyHom b n 0 := by
+theorem q54 (b : Fin h) (n : ℕ) : PolyHom b n 0 := by
   intro a
-  simpa using hom_zero b n
+  simpa using q51 b n
 
-theorem polyHom_monomial {b : Fin h} {n : ℕ} {p : P h}
+theorem q55 {b : Fin h} {n : ℕ} {p : P h}
     (hp : Hom b n p) (a : ℕ) : PolyHom b n (Polynomial.monomial a p) := by
   intro c
   rw [Polynomial.coeff_monomial]
   split
   · exact hp
-  · exact hom_zero _ _
+  · exact q51 _ _
 
-theorem polyHom_C {b : Fin h} {n : ℕ} {p : P h}
-    (hp : Hom b n p) : PolyHom b n (Polynomial.C p) := polyHom_monomial hp 0
+theorem q56 {b : Fin h} {n : ℕ} {p : P h}
+    (hp : Hom b n p) : PolyHom b n (Polynomial.C p) := q55 hp 0
 
-theorem polyHom_X (b : Fin h) : PolyHom b 0 Polynomial.X :=
-  polyHom_monomial (hom_constant b 1) 1
+theorem q57 (b : Fin h) : PolyHom b 0 Polynomial.X :=
+  q55 (q52 b 1) 1
 
-theorem polyHom_one (b : Fin h) : PolyHom b 0 1 :=
-  polyHom_C (hom_constant b 1)
+theorem q58 (b : Fin h) : PolyHom b 0 1 :=
+  q56 (q52 b 1)
 
-theorem polyHom_mul {b : Fin h} {n m : ℕ} {a c : Polynomial (P h)}
+theorem q59 {b : Fin h} {n m : ℕ} {a c : Polynomial (P h)}
     (ha : PolyHom b n a) (hc : PolyHom b m c) : PolyHom b (n+m) (a*c) := by
   intro t
   rw [Polynomial.coeff_mul]
-  exact supported_sum _ _ fun i _ => hom_mul (ha i.1) (hc i.2)
+  exact q10 _ _ fun i _ => hom_mul (ha i.1) (hc i.2)
 
-theorem polyHom_add {b : Fin h} {n : ℕ} {a c : Polynomial (P h)}
+theorem q60 {b : Fin h} {n : ℕ} {a c : Polynomial (P h)}
     (ha : PolyHom b n a) (hc : PolyHom b n c) : PolyHom b n (a+c) := by
   intro t
   rw [Polynomial.coeff_add]
-  exact supported_add (ha t) (hc t)
+  exact q9 (ha t) (hc t)
 
-theorem polyHom_sum {ι : Type*} {b : Fin h} {n : ℕ} (s : Finset ι)
+theorem q61 {ι : Type*} {b : Fin h} {n : ℕ} (s : Finset ι)
     (a : ι → Polynomial (P h)) (ha : ∀ i ∈ s, PolyHom b n (a i)) :
     PolyHom b n (∑ i ∈ s, a i) := by
   intro t
   rw [Polynomial.finsetSum_coeff]
-  exact supported_sum _ _ fun i hi => ha i hi t
+  exact q10 _ _ fun i hi => ha i hi t
 
-theorem polyHom_prod {ι : Type*} {b : Fin h} {n : ℕ} (s : Finset ι)
+theorem q62 {ι : Type*} {b : Fin h} {n : ℕ} (s : Finset ι)
     (a : ι → Polynomial (P h)) (ha : ∀ i ∈ s, PolyHom b n (a i)) :
     PolyHom b (s.card*n) (∏ i ∈ s, a i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using polyHom_one b
+  | empty => simpa using q58 b
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, Nat.add_mul, one_mul, add_comm]
-    exact polyHom_mul (ha i (Finset.mem_insert_self _ _))
+    exact q59 (ha i (Finset.mem_insert_self _ _))
       (ih fun j hj => ha j (Finset.mem_insert_of_mem hj))
 
-theorem polyHom_det {b : Fin h} {n r : ℕ}
+theorem q63 {b : Fin h} {n r : ℕ}
     (A : Matrix (Fin r) (Fin r) (Polynomial (P h)))
     (ha : ∀ i j, PolyHom b n (A i j)) : PolyHom b (r*n) A.det := by
   classical
   rw [Matrix.det_apply']
-  apply polyHom_sum
+  apply q61
   intro σ _
   have hs : PolyHom b 0 (↑↑(Equiv.Perm.sign σ)) := by
     rw [← map_intCast (Polynomial.C : P h →+* Polynomial (P h)), ← map_intCast (algebraMap K (P h))]
-    exact polyHom_C (hom_constant b _)
-  simpa using polyHom_mul hs (polyHom_prod Finset.univ _ fun i _ => ha (σ i) i)
+    exact q56 (q52 b _)
+  simpa using q59 hs (q62 Finset.univ _ fun i _ => ha (σ i) i)
 
-theorem pencil_hom {b : Fin h} {n s : ℕ}
+theorem q64 {b : Fin h} {n s : ℕ}
     (p : Pencil s) (z : Fin 3 → P h) (hz : ∀ t, Hom b n (z t)) (i j : Fin s) :
     PolyHom b n (pencil p z i j) := by
   simp only [pencil, Matrix.of_apply]
-  apply polyHom_sum
+  apply q61
   intro t _
-  have hc := polyHom_C (hom_constant b (algebraMap ℚ K (p.constant t i j)))
-  have hd := polyHom_C (hom_constant b (algebraMap ℚ K (p.linear t j)))
+  have hc := q56 (q52 b (algebraMap ℚ K (p.constant t i j)))
+  have hd := q56 (q52 b (algebraMap ℚ K (p.linear t j)))
   have hlin : PolyHom b 0 (if i.val = 0 then Polynomial.X *
       Polynomial.C (algebraMap K (P h) (algebraMap ℚ K (p.linear t j))) else 0) := by
     split
-    · exact polyHom_mul (polyHom_X b) hd
-    · exact polyHom_zero _ _
-  simpa using polyHom_mul (polyHom_C (hz t)) (polyHom_add hc hlin)
+    · exact q59 (q57 b) hd
+    · exact q54 _ _
+  simpa using q59 (q56 (hz t)) (q60 hc hlin)
 
-theorem matrix_hom_mul {b : Fin h} {n m s : ℕ}
+theorem q65 {b : Fin h} {n m s : ℕ}
     {A B : Matrix (Fin s) (Fin s) (Polynomial (P h))}
     (ha : ∀ i j, PolyHom b n (A i j)) (hb : ∀ i j, PolyHom b m (B i j)) (i j : Fin s) :
     PolyHom b (n+m) ((A * B) i j) := by
   rw [Matrix.mul_apply]
-  exact polyHom_sum _ _ fun t _ => polyHom_mul (ha i t) (hb t j)
+  exact q61 _ _ fun t _ => q59 (ha i t) (hb t j)
 
-theorem segment_hom_zero {b : Fin h} {s : ℕ} (p : Pencil s) (z : ℕ → Fin 3 → P h)
+theorem q66 {b : Fin h} {s : ℕ} (p : Pencil s) (z : ℕ → Fin 3 → P h)
     (start n : ℕ) (hz : ∀ i < n, ∀ t, Hom b 0 (z (start+i) t)) (i j : Fin s) :
     PolyHom b 0 (segment (fun k => pencil p (z k)) start n i j) := by
   induction n generalizing i j with
   | zero =>
-    rw [segment_zero, Matrix.one_apply]
+    rw [q38, Matrix.one_apply]
     split
-    · exact polyHom_one _
-    · exact polyHom_zero _ _
+    · exact q58 _
+    · exact q54 _ _
   | succ n ih =>
-    rw [segment_succ]
-    exact matrix_hom_mul (n := 0) (m := 0)
+    rw [q39]
+    exact q65 (n := 0) (m := 0)
       (A := segment (fun k => pencil p (z k)) start n) (B := pencil p (z (start+n)))
       (fun i j => ih (fun k hk => hz k (by omega)) i j)
-      (pencil_hom p _ (hz n (by omega))) i j
+      (q64 p _ (hz n (by omega))) i j
 
-theorem segment_hom_one {b : Fin h} {s : ℕ} (p : Pencil s) (z : ℕ → Fin 3 → P h)
+theorem q67 {b : Fin h} {s : ℕ} (p : Pencil s) (z : ℕ → Fin 3 → P h)
     (n a : ℕ) (ha : a < n) (hz : ∀ i < n, ∀ t, Hom b (if i = a then 1 else 0) (z i t))
     (i j : Fin s) : PolyHom b 1 (segment (fun k => pencil p (z k)) 0 n i j) := by
   have he : n = a+1+(n-a-1) := by omega
   have hs : segment (fun k => pencil p (z k)) 0 n =
       (segment (fun k => pencil p (z k)) 0 a * pencil p (z a)) *
         segment (fun k => pencil p (z k)) (a+1) (n-a-1) := by
-    conv_lhs => rw [he, segment_add, segment_succ]
+    conv_lhs => rw [he, q40, q39]
     simp
   rw [hs]
-  apply matrix_hom_mul (n := 1) (m := 0)
-  · apply matrix_hom_mul (n := 0) (m := 1)
+  apply q65 (n := 1) (m := 0)
+  · apply q65 (n := 0) (m := 1)
     · intro i j
-      apply segment_hom_zero
+      apply q66
       intro k hk t
       simpa [show k ≠ a by omega] using hz k (by omega) t
     · intro i j
-      apply pencil_hom
+      apply q64
       intro t
       simpa using hz a ha t
   · intro i j
-    apply segment_hom_zero
+    apply q66
     intro k hk t
     simpa [show a+1+k ≠ a by omega] using hz (0+a+1+k) (by omega) t
 
-theorem map_pencil {s : ℕ} (p : Pencil s) (ξ : Fin h × Fin 3 → K) (z : Fin 3 → P h) :
+theorem q68 {s : ℕ} (p : Pencil s) (ξ : Fin h × Fin 3 → K) (z : Fin 3 → P h) :
     (pencil p z).map (Polynomial.map (MvPolynomial.aeval ξ).toRingHom) =
       pencil p (fun t => MvPolynomial.aeval ξ (z t)) := by
   ext i j : 1
@@ -867,7 +867,7 @@ section Prescriptions
 
 abbrev Letter := {z : Fin 3 → K // z ≠ 0}
 
-def initialLetter : Letter := ⟨fun _ => 1, fun h => one_ne_zero (congrFun h 0)⟩
+def q69 : Letter := ⟨fun _ => 1, fun h => one_ne_zero (congrFun h 0)⟩
 
 structure Prescription where
   period : ℕ
@@ -878,7 +878,7 @@ structure Prescription where
 def Prescription.atPos (D : Prescription) (i : ℕ) : Option Letter :=
   D.slots ⟨i % D.period, Nat.mod_lt _ D.positive⟩
 
-theorem prescription_period (D : Prescription) {n : ℕ} (hn : D.period ∣ n) (i : ℕ) :
+theorem q70 (D : Prescription) {n : ℕ} (hn : D.period ∣ n) (i : ℕ) :
     D.atPos (n+i) = D.atPos i := by
   unfold Prescription.atPos
   congr 1
@@ -886,55 +886,55 @@ theorem prescription_period (D : Prescription) {n : ℕ} (hn : D.period ∣ n) (
   change (n+i)%D.period = i%D.period
   rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hn, zero_add, Nat.mod_mod]
 
-def Compatible (D : Prescription) (w : ℕ → Letter) (n : ℕ) : Prop :=
+def q71 (D : Prescription) (w : ℕ → Letter) (n : ℕ) : Prop :=
   ∀ i < n, ∀ z, D.atPos i = some z → w i = z
 
-def appendSeq {α : Type*} (u : ℕ → α) (n : ℕ) (v : ℕ → α) (i : ℕ) : α :=
+def q72 {α : Type*} (u : ℕ → α) (n : ℕ) (v : ℕ → α) (i : ℕ) : α :=
   if i < n then u i else v (i-n)
 
-theorem segment_translate {M : Type*} [Monoid M] (a : ℕ → M) (i n : ℕ) :
+theorem q73 {M : Type*} [Monoid M] (a : ℕ → M) (i n : ℕ) :
     segment a i n = segment (fun j => a (i+j)) 0 n := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [segment_succ, segment_succ, ← ih, Nat.zero_add]
+  | succ n ih => rw [q39, q39, ← ih, Nat.zero_add]
 
-theorem segment_append {α M : Type*} [Monoid M] (f : α → M)
+theorem q74 {α M : Type*} [Monoid M] (f : α → M)
     (u v : ℕ → α) (n m : ℕ) :
-    segment (fun i => f (appendSeq u n v i)) 0 (n+m) =
+    segment (fun i => f (q72 u n v i)) 0 (n+m) =
       segment (fun i => f (u i)) 0 n * segment (fun i => f (v i)) 0 m := by
-  rw [segment_add, segment_translate (fun i => f (appendSeq u n v i)) (0+n), Nat.zero_add]
+  rw [q40, q73 (fun i => f (q72 u n v i)) (0+n), Nat.zero_add]
   congr 1
-  · apply segment_congr
+  · apply q42
     intro i hi
-    simp [appendSeq, hi]
-  · apply segment_congr
+    simp [q72, hi]
+  · apply q42
     intro i _
-    simp [appendSeq, show ¬ n+i < n by omega]
+    simp [q72, show ¬ n+i < n by omega]
 
-theorem compatible_append {D : Prescription} {w u : ℕ → Letter} {n m : ℕ}
-    (hn : D.period ∣ n) (hw : Compatible D w n) (hu : Compatible D u m) :
-    Compatible D (appendSeq w n u) (n+m) := by
+theorem q75 {D : Prescription} {w u : ℕ → Letter} {n m : ℕ}
+    (hn : D.period ∣ n) (hw : q71 D w n) (hu : q71 D u m) :
+    q71 D (q72 w n u) (n+m) := by
   intro i hi z hz
   by_cases hin : i < n
-  · simpa [appendSeq, hin] using hw i hin z hz
-  · rw [appendSeq, if_neg hin]
+  · simpa [q72, hin] using hw i hin z hz
+  · rw [q72, if_neg hin]
     apply hu _ (by omega)
-    rw [← prescription_period D hn (i-n), show n+(i-n) = i by omega]
+    rw [← q70 D hn (i-n), show n+(i-n) = i by omega]
     exact hz
 
 abbrev Free (D : Prescription) := {i : Fin D.period // D.slots i = none}
 
-abbrev FreePosition (D : Prescription) (m : ℕ) :=
+abbrev q76 (D : Prescription) (m : ℕ) :=
   {i : Fin (m * D.period) // D.atPos i.val = none}
 
-theorem freePosition_card (D : Prescription) (m : ℕ) :
-    Fintype.card (FreePosition D m) = m * Fintype.card (Free D) := by
+theorem q77 (D : Prescription) (m : ℕ) :
+    Fintype.card (q76 D m) = m * Fintype.card (Free D) := by
   classical
   let e : Fin (m*D.period) ≃ Fin m × Fin D.period := finProdFinEquiv.symm
   have he (i : Fin (m*D.period)) : D.atPos i.val = D.slots (e i).2 := by
     rw [show e i = (i.divNat, i.modNat) from finProdFinEquiv_symm_apply i]
     rfl
-  let f : FreePosition D m ≃ Fin m × Free D :=
+  let f : q76 D m ≃ Fin m × Free D :=
     { toFun := fun i => ((e i.1).1, ⟨(e i.1).2, (he i.1).symm.trans i.2⟩)
       invFun := fun j => ⟨e.symm (j.1,j.2.1), by rw [he, e.apply_symm_apply]; exact j.2.2⟩
       left_inv := fun i => Subtype.ext (e.symm_apply_apply i.1)
@@ -949,59 +949,59 @@ def value {s : ℕ} (p : Pencil s) (w : ℕ → Letter) (n : ℕ) :
     Matrix (Fin s) (Fin s) (Polynomial K) :=
   segment (fun i => pencil p (w i).1) 0 n
 
-theorem value_append {s : ℕ} (p : Pencil s) (w u : ℕ → Letter) (n m : ℕ) :
-    value p (appendSeq w n u) (n+m) = value p w n * value p u m :=
-  segment_append (fun a : Letter => pencil p a.1) w u n m
+theorem q78 {s : ℕ} (p : Pencil s) (w u : ℕ → Letter) (n m : ℕ) :
+    value p (q72 w n u) (n+m) = value p w n * value p u m :=
+  q74 (fun a : Letter => pencil p a.1) w u n m
 
-theorem vanish_minor {s r : ℕ} (D : Prescription) (p : Pencil s)
+theorem q79 {s r : ℕ} (D : Prescription) (p : Pencil s)
     (w : ℕ → Letter) (n : ℕ) (hr : 0 < r) (I J : Fin r → Fin s) :
-    ∃ m : ℕ, 0 < m ∧ ∃ u : ℕ → Letter, Compatible D u (m*D.period) ∧
+    ∃ m : ℕ, 0 < m ∧ ∃ u : ℕ → Letter, q71 D u (m*D.period) ∧
       ((value p w n * value p u (m*D.period) * value p w n).submatrix I J).det = 0 := by
   classical
   let m := 2*n+1
   let L := m*D.period
-  let H := Fintype.card (FreePosition D m)
-  have hH : H = m * Fintype.card (Free D) := freePosition_card D m
+  let H := Fintype.card (q76 D m)
+  have hH : H = m * Fintype.card (Free D) := q77 D m
   have hcount : n+(L+n)+1 ≤ 2*H := by
     have hd := Nat.mul_le_mul_left m (Nat.succ_le_of_lt D.sparse)
     dsimp [L, m] at *
     rw [hH]
     nlinarith
   have hh : 0 < H := by omega
-  let e : Fin H ≃ FreePosition D m := (Fintype.equivFin _).symm
+  let e : Fin H ≃ q76 D m := (Fintype.equivFin _).symm
   let c (i : ℕ) (j : Fin 3) : P H := algebraMap K (P H) ((w i).1 j)
   let z (i : ℕ) (j : Fin 3) : P H :=
     if hi : i < L then
       if hf : D.atPos i = none then
         MvPolynomial.X (e.symm ⟨⟨i,hi⟩,hf⟩,j)
-      else algebraMap K (P H) (((D.atPos i).getD initialLetter).1 j)
+      else algebraMap K (P H) (((D.atPos i).getD q69).1 j)
     else 0
-  let Z := appendSeq c n (appendSeq z L c)
+  let Z := q72 c n (q72 z L c)
   let Δ := ((segment (fun t => pencil p (Z t)) 0 (n+(L+n))).submatrix I J).det
-  have hdeg := segment_minor_degree p Z 0 (n+(L+n)) I J
+  have hdeg := q48 p Z 0 (n+(L+n)) I J
   have hhom (b : Fin H) : PolyHom b r Δ := by
     have hb : (e b).1.val < L := (e b).1.isLt
     have hpos : n+(e b).1.val < n+(L+n) := by omega
     have he (i : ℕ) (_hi : i < n+(L+n)) (t : Fin 3) :
         Hom b (if i = n+(e b).1.val then 1 else 0) (Z i t) := by
       by_cases hn : i < n
-      · simp only [Z, appendSeq, if_pos hn, if_neg (show i ≠ n+(e b).1.val by omega)]
-        exact hom_constant b _
+      · simp only [Z, q72, if_pos hn, if_neg (show i ≠ n+(e b).1.val by omega)]
+        exact q52 b _
       have hn' : i = n+(i-n) := by omega
       by_cases hL : i-n < L
-      · simp only [Z, appendSeq, if_neg hn, if_pos hL, z, dif_pos hL]
+      · simp only [Z, q72, if_neg hn, if_pos hL, z, dif_pos hL]
         by_cases hF : D.atPos (i-n) = none
         · rw [dif_pos hF]
           have hbe : e.symm ⟨⟨i-n,hL⟩,hF⟩ = b ↔ i = n+(e b).1.val := by
             rw [Equiv.symm_apply_eq]
             constructor
             · intro he
-              have := congrArg (fun x : FreePosition D m => x.1.val) he
+              have := congrArg (fun x : q76 D m => x.1.val) he
               dsimp at this
               omega
             · intro he
               exact Subtype.ext (Fin.ext (by dsimp; omega))
-          simpa only [hbe] using hom_variable b (e.symm ⟨⟨i-n,hL⟩,hF⟩) t
+          simpa only [hbe] using q53 b (e.symm ⟨⟨i-n,hL⟩,hF⟩) t
         · rw [dif_neg hF]
           have hne : i ≠ n+(e b).1.val := by
             intro he
@@ -1009,15 +1009,15 @@ theorem vanish_minor {s r : ℕ} (D : Prescription) (p : Pencil s)
             rw [show i-n = (e b).1.val by omega]
             exact (e b).2
           rw [if_neg hne]
-          exact hom_constant b _
-      · simp only [Z, appendSeq, if_neg hn, if_neg hL,
+          exact q52 b _
+      · simp only [Z, q72, if_neg hn, if_neg hL,
           if_neg (show i ≠ n+(e b).1.val by omega)]
-        exact hom_constant b _
-    have hdet := polyHom_det (b := b) (n := 1)
+        exact q52 b _
+    have hdet := q63 (b := b) (n := 1)
       ((segment (fun t => pencil p (Z t)) 0 (n+(L+n))).submatrix I J)
-      (fun i j => segment_hom_one p Z _ _ hpos he (I i) (J j))
+      (fun i j => q67 p Z _ _ hpos he (I i) (J j))
     simpa only [Nat.mul_one] using hdet
-  obtain ⟨ξ,hξ,hξne⟩ := common_zero hh hr hcount
+  obtain ⟨ξ,hξ,hξne⟩ := q37 hh hr hcount
     (fun i => Δ.coeff i.val) (fun i d hd b => hhom b i.val d hd)
   let f : P H →+* K := (MvPolynomial.aeval ξ).toRingHom
   have hΔ : Polynomial.map f Δ = 0 := by
@@ -1033,12 +1033,12 @@ theorem vanish_minor {s r : ℕ} (D : Prescription) (p : Pencil s)
       apply hj
       simpa [z, hi, hF, f] using congrFun hz j
     · intro hz
-      apply ((D.atPos i).getD initialLetter).2
+      apply ((D.atPos i).getD q69).2
       funext j
       simpa [z, hi, hF, f] using congrFun hz j
   let u (i : ℕ) : Letter := if hi : i < L then ⟨fun j => f (z i j), hnonzero i hi⟩
-    else initialLetter
-  have hu : Compatible D u L := by
+    else q69
+  have hu : q71 D u L := by
     intro i hi a ha
     apply Subtype.ext
     funext j
@@ -1049,23 +1049,23 @@ theorem vanish_minor {s r : ℕ} (D : Prescription) (p : Pencil s)
         segment (fun i => pencil p (fun j => f (v i j))) 0 N := by
     change ((Polynomial.mapRingHom f).mapMatrix (m := Fin s)).toMonoidHom
       (segment (fun i => pencil p (v i)) 0 N) = _
-    rw [segment_map]
-    apply segment_congr
+    rw [q43]
+    apply q42
     intro i _
-    exact map_pencil p ξ (v (0+i))
+    exact q68 p ξ (v (0+i))
   have hc : segment (fun i => pencil p (fun j => f (c i j))) 0 n = value p w n := by
-    apply segment_congr
+    apply q42
     intro i _
     congr 1
     funext j
     simp [c, f]
   have hz : segment (fun i => pencil p (fun j => f (z i j))) 0 L = value p u L := by
-    apply segment_congr
+    apply q42
     intro i hi
     simp [u, hi]
   change Polynomial.mapRingHom f Δ = 0 at hΔ
   unfold Δ Z at hΔ
-  rw [segment_append, segment_append, ← Matrix.mul_assoc, RingHom.map_det] at hΔ
+  rw [q74, q74, ← Matrix.mul_assoc, RingHom.map_det] at hΔ
   change (((Polynomial.mapRingHom f).mapMatrix
     ((segment (fun i => pencil p (c i)) 0 n *
       segment (fun i => pencil p (z i)) 0 L *
@@ -1081,21 +1081,21 @@ end Prescriptions
 
 section UniformWords
 
-def MinorsVanish {s : ℕ} (M : Matrix (Fin s) (Fin s) (Polynomial K)) (r : ℕ) : Prop :=
+def q80 {s : ℕ} (M : Matrix (Fin s) (Fin s) (Polynomial K)) (r : ℕ) : Prop :=
   ∀ I J : Fin r → Fin s, (M.submatrix I J).det = 0
 
-theorem compatible_zero {s : ℕ} (D : Prescription) (p : Pencil s) :
-    ∃ k : ℕ, 0 < k ∧ ∃ w : ℕ → Letter, Compatible D w (k*D.period) ∧
+theorem q81 {s : ℕ} (D : Prescription) (p : Pencil s) :
+    ∃ k : ℕ, 0 < k ∧ ∃ w : ℕ → Letter, q71 D w (k*D.period) ∧
       value p w (k*D.period) = 0 := by
   classical
   let good (r : ℕ) := ∃ k : ℕ, 0 < k ∧ ∃ w : ℕ → Letter,
-    Compatible D w (k*D.period) ∧ MinorsVanish (value p w (k*D.period)) (r+1)
+    q71 D w (k*D.period) ∧ q80 (value p w (k*D.period)) (r+1)
   have hex : ∃ r, good r := by
-    refine ⟨s, 1, by omega, fun i => (D.atPos i).getD initialLetter, ?_, ?_⟩
+    refine ⟨s, 1, by omega, fun i => (D.atPos i).getD q69, ?_, ?_⟩
     · intro i _ z hz
       simp [hz]
     · intro I J
-      apply det_submatrix_noninjective
+      apply q44
       intro hI
       have := Fintype.card_le_of_injective I hI
       simp at this
@@ -1104,58 +1104,58 @@ theorem compatible_zero {s : ℕ} (D : Prescription) (p : Pencil s) :
   by_cases hr : r = 0
   · refine ⟨k,hk,w,hw,?_⟩
     ext i j : 1
-    have hvan' : MinorsVanish (value p w (k*D.period)) 1 := by simpa [hr] using hvan
+    have hvan' : q80 (value p w (k*D.period)) 1 := by simpa [hr] using hvan
     have hz := hvan' (fun _ => i) (fun _ => j)
     rw [Matrix.det_unique] at hz
     exact hz
   have hr0 : 0 < r := Nat.pos_of_ne_zero hr
-  have hn : ¬ MinorsVanish (value p w (k*D.period)) r := by
+  have hn : ¬ q80 (value p w (k*D.period)) r := by
     intro h
     have hg : good (r-1) := ⟨k,hk,w,hw,by simpa only [Nat.sub_add_cancel hr0] using h⟩
     have : r ≤ r-1 := Nat.find_min' hex hg
     omega
-  unfold MinorsVanish at hn
+  unfold q80 at hn
   simp only [not_forall] at hn
   obtain ⟨I,J,hIJ⟩ := hn
   let n := k*D.period
-  obtain ⟨m,hm,u,hu,hmiddle⟩ := vanish_minor D p w n hr0 I J
+  obtain ⟨m,hm,u,hu,hmiddle⟩ := q79 D p w n hr0 I J
   let F := FractionRing (Polynomial K)
   let f := algebraMap (Polynomial K) F
   have hf : Function.Injective f := IsFractionRing.injective _ _
   have lift {A : Matrix (Fin s) (Fin s) (Polynomial K)} {l : ℕ} (i j : Fin l → Fin s) :
       ((f.mapMatrix A).submatrix i j).det = f (A.submatrix i j).det :=
     (f.map_det _).symm
-  have hv : MinorsVanish (value p w n * value p u (m*D.period) * value p w n) r := by
+  have hv : q80 (value p w n * value p u (m*D.period) * value p w n) r := by
     intro i j
     apply hf
     rw [map_zero, ← lift, map_mul, map_mul]
-    apply minors_sandwich _ _ I J
+    apply q50 _ _ I J
     · rw [lift]
       exact fun h => hIJ (hf (h.trans (map_zero f).symm))
     · intro i j
       rw [lift, hvan i j, map_zero]
     · rw [← map_mul, ← map_mul, lift, hmiddle, map_zero]
-  let v := appendSeq w n (appendSeq u (m*D.period) w)
+  let v := q72 w n (q72 u (m*D.period) w)
   have he : (k+(m+k))*D.period = n+(m*D.period+n) := by simp [n, Nat.add_mul]
   have hg : good (r-1) := by
     refine ⟨k+(m+k), by omega, v, ?_, ?_⟩
     · rw [he]
-      exact compatible_append (dvd_mul_left _ _) hw
-        (compatible_append (dvd_mul_left _ _) hu hw)
-    · rw [he, show r-1+1 = r by omega, value_append, value_append, ← Matrix.mul_assoc]
+      exact q75 (dvd_mul_left _ _) hw
+        (q75 (dvd_mul_left _ _) hu hw)
+    · rw [he, show r-1+1 = r by omega, q78, q78, ← Matrix.mul_assoc]
       exact hv
   have : r ≤ r-1 := Nat.find_min' hex hg
   omega
 
-def extendPrescription (D : Prescription) (w : ℕ → Letter) (n : ℕ) : Prescription := by
+def q82 (D : Prescription) (w : ℕ → Letter) (n : ℕ) : Prescription := by
   classical
   let m := 2*n+1
   let Q := m*D.period
   let slots (i : Fin Q) := if i.val < n then some (w i.val) else D.atPos i.val
   refine ⟨Q, Nat.mul_pos (by dsimp [m]; omega) D.positive, slots, ?_⟩
   have hcard : m * Fintype.card (Free D) ≤ n + Fintype.card {i : Fin Q // slots i = none} := by
-    rw [← freePosition_card]
-    let inj (i : FreePosition D m) : Fin n ⊕ {i : Fin Q // slots i = none} :=
+    rw [← q77]
+    let inj (i : q76 D m) : Fin n ⊕ {i : Fin Q // slots i = none} :=
       if hi : i.1.val < n then Sum.inl ⟨i.1.val,hi⟩
       else Sum.inr ⟨i.1, by simp [slots, hi, i.2]⟩
     have hi : Function.Injective inj := by
@@ -1175,12 +1175,12 @@ def extendPrescription (D : Prescription) (w : ℕ → Letter) (n : ℕ) : Presc
   dsimp [Q, m] at *
   nlinarith
 
-theorem extend_period (D : Prescription) (w : ℕ → Letter) (n : ℕ) :
-    (extendPrescription D w n).period = (2*n+1)*D.period := rfl
+theorem q83 (D : Prescription) (w : ℕ → Letter) (n : ℕ) :
+    (q82 D w n).period = (2*n+1)*D.period := rfl
 
-theorem extend_keeps (D : Prescription) (w : ℕ → Letter) (n : ℕ) (hw : Compatible D w n)
+theorem q84 (D : Prescription) (w : ℕ → Letter) (n : ℕ) (hw : q71 D w n)
     (i : ℕ) (z : Letter) (hz : D.atPos i = some z) :
-    (extendPrescription D w n).atPos i = some z := by
+    (q82 D w n).atPos i = some z := by
   let Q := (2*n+1)*D.period
   have hd : D.period ∣ Q := dvd_mul_left _ _
   have hmod : D.atPos (i%Q) = D.atPos i := by
@@ -1194,20 +1194,20 @@ theorem extend_keeps (D : Prescription) (w : ℕ → Letter) (n : ℕ) (hw : Com
     rw [hw _ hi z (hmod.trans hz)]
   · exact hz
 
-theorem extend_records (D : Prescription) (w : ℕ → Letter) {n a i : ℕ}
+theorem q85 (D : Prescription) (w : ℕ → Letter) {n a i : ℕ}
     (hi : i < n) :
-    (extendPrescription D w n).atPos (a*(extendPrescription D w n).period+i) = some (w i) := by
-  let Q := (extendPrescription D w n).period
+    (q82 D w n).atPos (a*(q82 D w n).period+i) = some (w i) := by
+  let Q := (q82 D w n).period
   have hQ : n < Q := by
     dsimp [Q]
-    rw [extend_period]
+    rw [q83]
     have := Nat.le_mul_of_pos_right (2*n+1) D.positive
     omega
-  rw [prescription_period _ (dvd_mul_left _ _)]
+  rw [q70 _ (dvd_mul_left _ _)]
   change (if i%Q < n then some (w (i%Q)) else D.atPos (i%Q)) = some (w i)
   rw [Nat.mod_eq_of_lt (hi.trans hQ), if_pos hi]
 
-def emptyPrescription : Prescription where
+def q86 : Prescription where
   period := 1
   positive := by decide
   slots := fun _ => none
@@ -1216,31 +1216,31 @@ def emptyPrescription : Prescription where
       simp
     omega
 
-abbrev SomePencil := Σ s : ℕ, Pencil s
+abbrev q87 := Σ s : ℕ, Pencil s
 
-instance : Nonempty SomePencil := ⟨⟨0, ⟨fun _ => 0, fun _ _ => 0⟩⟩⟩
+instance : Nonempty q87 := ⟨⟨0, ⟨fun _ => 0, fun _ _ => 0⟩⟩⟩
 
-theorem uniform_pencils :
+theorem q88 :
     ∃ v : ℕ → Letter, ∀ (s : ℕ) (p : Pencil s), ∃ N : ℕ, 0 < N ∧
       ∀ i, segment (fun a => pencil p (v a).1) i N = 0 := by
   classical
-  obtain ⟨enumerate,hsurj⟩ := exists_surjective_nat SomePencil
+  obtain ⟨enumerate,hsurj⟩ := exists_surjective_nat q87
   let witness (D : Prescription) (j : ℕ) :=
-    compatible_zero D (enumerate j).2
+    q81 D (enumerate j).2
   let k (D : Prescription) (j : ℕ) := (witness D j).choose
   let w (D : Prescription) (j : ℕ) := (witness D j).choose_spec.2.choose
   let D : ℕ → Prescription := fun j =>
-    Nat.rec emptyPrescription (fun a T => extendPrescription T (w T a) (k T a*T.period)) j
+    Nat.rec q86 (fun a T => q82 T (w T a) (k T a*T.period)) j
   let n (j : ℕ) := k (D j) j * (D j).period
-  have hD (j : ℕ) : D (j+1) = extendPrescription (D j) (w (D j) j) (n j) := rfl
+  have hD (j : ℕ) : D (j+1) = q82 (D j) (w (D j) j) (n j) := rfl
   have hk (j : ℕ) : 0 < k (D j) j := (witness (D j) j).choose_spec.1
-  have hw (j : ℕ) : Compatible (D j) (w (D j) j) (n j) :=
+  have hw (j : ℕ) : q71 (D j) (w (D j) j) (n j) :=
     (witness (D j) j).choose_spec.2.choose_spec.1
   have hw0 (j : ℕ) : value (enumerate j).2 (w (D j) j) (n j) = 0 :=
     (witness (D j) j).choose_spec.2.choose_spec.2
   have hlen (j : ℕ) : (D j).period ≤ n j := Nat.le_mul_of_pos_left _ (hk j)
   have hnext (j : ℕ) : n j < (D (j+1)).period := by
-    rw [hD, extend_period]
+    rw [hD, q83]
     have := Nat.le_mul_of_pos_right (2*n j+1) (D j).positive
     omega
   have hsize (j : ℕ) : j+1 ≤ (D j).period := by
@@ -1253,19 +1253,19 @@ theorem uniform_pencils :
     | base => exact hz
     | succ b _ ih =>
       rw [hD]
-      exact extend_keeps _ _ _ (hw b) _ _ ih
+      exact q84 _ _ _ (hw b) _ _ ih
   have hi (i : ℕ) : i < n i := by have := hsize i; have := hlen i; omega
   let v (i : ℕ) : Letter := w (D i) i i
   have hvi (i : ℕ) : (D (i+1)).atPos i = some (v i) := by
     rw [hD]
-    simpa using extend_records (D i) (w (D i) i) (a := 0) (hi i)
+    simpa using q85 (D i) (w (D i) i) (a := 0) (hi i)
   have hv (a i : ℕ) (z : Letter) (hz : (D a).atPos i = some z) : v i = z := by
     rcases le_total a (i+1) with h | h
     · exact Option.some.inj ((hvi i).symm.trans (hkeep h hz))
     · exact Option.some.inj ((hkeep h (hvi i)).symm.trans hz)
   refine ⟨v, ?_⟩
   intro s p
-  obtain ⟨j,hj⟩ := hsurj (⟨s,p⟩ : SomePencil)
+  obtain ⟨j,hj⟩ := hsurj (⟨s,p⟩ : q87)
   have hP : ∃ N : ℕ, 0 < N ∧ ∀ i, segment (fun a => pencil (enumerate j).2 (v a).1) i N = 0 := by
     let Q := (D (j+1)).period
     have hQ : 0 < Q := (D (j+1)).positive
@@ -1284,15 +1284,15 @@ theorem uniform_pencils :
     have hd : d ≤ Q := by dsimp [d]; omega
     have ha : i+d = a*Q := by dsimp [d]; omega
     have hz : segment (fun t => pencil (enumerate j).2 (v t).1) (a*Q) L = 0 := by
-      rw [segment_translate, ← hw0 j]
-      apply segment_congr
+      rw [q73, ← hw0 j]
+      apply q42
       intro t ht
       simp only [Nat.zero_add]
-      have hpres := extend_records (D j) (w (D j) j) (a := a) ht
+      have hpres := q85 (D j) (w (D j) j) (a := a) ht
       rw [← hD] at hpres
       rw [hv (j+1) _ _ hpres]
     have hsplit : 2*Q = d+L+(2*Q-d-L) := by omega
-    rw [hsplit, segment_add, segment_add, ha, hz, mul_zero, zero_mul]
+    rw [hsplit, q40, q40, ha, hz, mul_zero, zero_mul]
   rw [show enumerate j = ⟨s,p⟩ from hj] at hP
   exact hP
 
@@ -1336,173 +1336,165 @@ instance bandAlgebra (R : Type*) [CommRing R] : Algebra R (B R) := (banded R).al
 
 def entry {R : Type*} [CommRing R] (a : B R) (i j : ℕ) : R := a.1 i j
 
-theorem band_ext {R : Type*} [CommRing R] {a b : B R}
+theorem q89 {R : Type*} [CommRing R] {a b : B R}
     (h : ∀ i j, entry a i j = entry b i j) : a = b :=
   Subtype.ext (IncidenceAlgebra.ext (fun i j _ => h i j))
 
-@[simp] theorem entry_zero {R : Type*} [CommRing R] (i j : ℕ) :
+@[simp] theorem q90 {R : Type*} [CommRing R] (i j : ℕ) :
     entry (0 : B R) i j = 0 := rfl
 
-@[simp] theorem entry_add {R : Type*} [CommRing R] (a b : B R) (i j : ℕ) :
+@[simp] theorem q91 {R : Type*} [CommRing R] (a b : B R) (i j : ℕ) :
     entry (a+b) i j = entry a i j + entry b i j := rfl
 
-@[simp] theorem entry_sub {R : Type*} [CommRing R] (a b : B R) (i j : ℕ) :
+@[simp] theorem q92 {R : Type*} [CommRing R] (a b : B R) (i j : ℕ) :
     entry (a-b) i j = entry a i j - entry b i j := rfl
 
-@[simp] theorem entry_one {R : Type*} [CommRing R] (i j : ℕ) :
+@[simp] theorem q93 {R : Type*} [CommRing R] (i j : ℕ) :
     entry (1 : B R) i j = if i = j then 1 else 0 := rfl
 
-theorem entry_mul {R : Type*} [CommRing R] (a b : B R) (i j : ℕ) :
+theorem q94 {R : Type*} [CommRing R] (a b : B R) (i j : ℕ) :
     entry (a*b) i j = ∑ t ∈ Finset.Icc i j, entry a i t * entry b t j := rfl
 
-theorem entry_mul_diag {R : Type*} [CommRing R] (a b : B R) (i : ℕ) :
-    entry (a*b) i i = entry a i i * entry b i i := by simp [entry_mul]
-
-theorem entry_band {R : Type*} [CommRing R] (a : B R) :
+theorem q95 {R : Type*} [CommRing R] (a : B R) :
     ∃ d : ℕ, ∀ i j, d < j-i → entry a i j = 0 := a.property
 
-theorem entry_lower {R : Type*} [CommRing R] (a : B R) {i j : ℕ} (h : j < i) :
+theorem q96 {R : Type*} [CommRing R] (a : B R) {i j : ℕ} (h : j < i) :
     entry a i j = 0 := IncidenceAlgebra.apply_eq_zero_of_not_le (by omega) _
 
-def entryHom {R : Type*} [CommRing R] (i j : ℕ) : B R →+ R where
+def q97 {R : Type*} [CommRing R] (i j : ℕ) : B R →+ R where
   toFun a := entry a i j
   map_zero' := rfl
   map_add' _ _ := rfl
 
-@[simp] theorem entry_sum {R : Type*} [CommRing R] {ι : Type*} (s : Finset ι)
+@[simp] theorem q98 {R : Type*} [CommRing R] {ι : Type*} (s : Finset ι)
     (a : ι → B R) (i j : ℕ) :
-    entry (∑ t ∈ s, a t) i j = ∑ t ∈ s, entry (a t) i j := map_sum (entryHom i j) _ _
+    entry (∑ t ∈ s, a t) i j = ∑ t ∈ s, entry (a t) i j := map_sum (q97 i j) _ _
 
-theorem entry_algebraMap {R : Type*} [CommRing R] (c : R) (i j : ℕ) :
-    entry (algebraMap R (B R) c) i j = if i = j then c else 0 := by
-  change c * (if i = j then 1 else 0) = _
-  split <;> simp
-
-theorem entry_smul {R : Type*} [CommRing R] (c : R) (a : B R) (i j : ℕ) :
+theorem q99 {R : Type*} [CommRing R] (c : R) (a : B R) (i j : ℕ) :
     entry (c • a) i j = c * entry a i j := rfl
 
 def bandMap {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) : B R →+* B S where
   toFun a :=
-    ⟨⟨fun i j => f (entry a i j), fun i j h => by rw [entry_lower a (by omega), map_zero]⟩,
+    ⟨⟨fun i j => f (entry a i j), fun i j h => by rw [q96 a (by omega), map_zero]⟩,
       by
-        obtain ⟨d,hd⟩ := entry_band a
+        obtain ⟨d,hd⟩ := q95 a
         exact ⟨d, fun i j h => by change f (entry a i j) = 0; rw [hd i j h, map_zero]⟩⟩
   map_one' := by
-    apply band_ext
+    apply q89
     intro i j
     change f (if i = j then 1 else 0) = _
-    rw [entry_one]
+    rw [q93]
     split <;> simp
   map_zero' := by
-    apply band_ext
+    apply q89
     intro i j
     exact map_zero f
   map_add' a b := by
-    apply band_ext
+    apply q89
     intro i j
     exact map_add f _ _
   map_mul' a b := by
-    apply band_ext
+    apply q89
     intro i j
     change f (∑ t ∈ Finset.Icc i j, entry a i t * entry b t j) =
       ∑ t ∈ Finset.Icc i j, f (entry a i t) * f (entry b t j)
     simp only [map_sum, map_mul]
 
-@[simp] theorem entry_bandMap {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+@[simp] theorem q100 {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (a : B R) (i j : ℕ) : entry (bandMap f a) i j = f (entry a i j) := rfl
 
 def shift {R : Type*} [CommRing R] (a : ℕ → R) : B R :=
   ⟨⟨fun i j => if j = i+1 then a i else 0, fun i j hij => if_neg (by omega)⟩,
     ⟨1, fun i j h => if_neg (by omega)⟩⟩
 
-@[simp] theorem entry_shift {R : Type*} [CommRing R] (a : ℕ → R) (i j : ℕ) :
+@[simp] theorem q101 {R : Type*} [CommRing R] (a : ℕ → R) (i j : ℕ) :
     entry (shift a) i j = if j = i+1 then a i else 0 := rfl
 
-theorem shift_mul_entry {R : Type*} [CommRing R] (a : ℕ → R) (b : B R) (i j : ℕ) :
+theorem q102 {R : Type*} [CommRing R] (a : ℕ → R) (b : B R) (i j : ℕ) :
     entry (shift a * b) i j = a i * entry b (i+1) j := by
-  rw [entry_mul]
+  rw [q94]
   by_cases h : i+1 ≤ j
   · rw [Finset.sum_eq_single_of_mem (i+1) (Finset.mem_Icc.mpr ⟨by omega,h⟩)]
     · simp
     · intro t _ ht
       simp [ht]
-  · rw [entry_lower b (by omega), mul_zero]
+  · rw [q96 b (by omega), mul_zero]
     apply Finset.sum_eq_zero
     intro t ht
     have := (Finset.mem_Icc.mp ht).2
     simp [show t ≠ i+1 by omega]
 
-def matrixShift {R : Type*} [CommRing R] {s : ℕ}
+def q103 {R : Type*} [CommRing R] {s : ℕ}
     (a : ℕ → Matrix (Fin s) (Fin s) R) : Matrix (Fin s) (Fin s) (B R) :=
   Matrix.of fun i j => shift (fun n => a n i j)
 
-theorem entry_matrixShift_pow {R : Type*} [CommRing R] {s : ℕ}
+theorem q104 {R : Type*} [CommRing R] {s : ℕ}
     (a : ℕ → Matrix (Fin s) (Fin s) R) (n i j : ℕ) (c d : Fin s) :
-    entry ((matrixShift a ^ n) c d) i j =
+    entry ((q103 a ^ n) c d) i j =
       if j = i+n then segment a i n c d else 0 := by
   induction n generalizing i c with
   | zero =>
-    simp only [pow_zero, segment_zero, Matrix.one_apply, Nat.add_zero]
+    simp only [pow_zero, q38, Matrix.one_apply, Nat.add_zero]
     by_cases h : i = j
     · subst j
       split <;> simp
     · split <;> simp [h, Ne.symm h]
   | succ n ih =>
-    rw [pow_succ', Matrix.mul_apply, entry_sum]
-    simp only [show ∀ t, matrixShift a c t = shift (fun n => a n c t) from fun _ => rfl,
-      shift_mul_entry, ih]
-    rw [segment_first, Matrix.mul_apply]
+    rw [pow_succ', Matrix.mul_apply, q98]
+    simp only [show ∀ t, q103 a c t = shift (fun n => a n c t) from fun _ => rfl,
+      q102, ih]
+    rw [q41, Matrix.mul_apply]
     by_cases h : j = i+(n+1)
     · simp [h, show i + (n+1) = i+1+n by omega]
     · have h' : j ≠ i+1+n := by omega
       simp [h,h']
 
-theorem matrixShift_nil {R : Type*} [CommRing R] {s : ℕ}
+theorem q105 {R : Type*} [CommRing R] {s : ℕ}
     (a : ℕ → Matrix (Fin s) (Fin s) R) {n : ℕ}
     (hz : ∀ i, segment a i n = 0) :
-    matrixShift a ^ n = 0 := by
+    q103 a ^ n = 0 := by
   ext c d : 1
-  apply band_ext
+  apply q89
   intro i j
-  simp [entry_matrixShift_pow, hz]
+  simp [q104, hz]
 
 def Xband : B (Polynomial K) := algebraMap (Polynomial K) _ Polynomial.X
 
-def polynomialBand : Polynomial (B K) →+* B (Polynomial K) :=
+def q106 : Polynomial (B K) →+* B (Polynomial K) :=
   Polynomial.eval₂RingHom' (bandMap Polynomial.C) Xband
     (fun a => (Algebra.commutes _ (bandMap Polynomial.C a)).symm)
 
-@[simp] theorem polynomialBand_C (a : B K) :
-    polynomialBand (Polynomial.C a) = bandMap Polynomial.C a := Polynomial.eval₂_C _ _
+@[simp] theorem q107 (a : B K) :
+    q106 (Polynomial.C a) = bandMap Polynomial.C a := Polynomial.eval₂_C _ _
 
-@[simp] theorem polynomialBand_X : polynomialBand Polynomial.X = Xband :=
+@[simp] theorem q108 : q106 Polynomial.X = Xband :=
   Polynomial.eval₂_X _ _
 
-theorem entry_polynomialBand (p : Polynomial (B K)) (i j n : ℕ) :
-    (entry (polynomialBand p) i j).coeff n = entry (p.coeff n) i j := by
+theorem q109 (p : Polynomial (B K)) (i j n : ℕ) :
+    (entry (q106 p) i j).coeff n = entry (p.coeff n) i j := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-    rw [polynomialBand.map_add, entry_add, Polynomial.coeff_add, hp, hq,
-      Polynomial.coeff_add, entry_add]
+    rw [q106.map_add, q91, Polynomial.coeff_add, hp, hq,
+      Polynomial.coeff_add, q91]
   | monomial m a =>
     have h :
-        polynomialBand (Polynomial.monomial m a) =
+        q106 (Polynomial.monomial m a) =
           (Polynomial.X : Polynomial K) ^ m • bandMap Polynomial.C a := by
       change Polynomial.eval₂ _ _ _ = _
       rw [Polynomial.eval₂_monomial, Algebra.smul_def, Xband,
         ← map_pow (algebraMap (Polynomial K) (B (Polynomial K)))]
       exact (Algebra.commutes _ _).symm
-    rw [h, entry_smul, entry_bandMap, mul_comm, Polynomial.coeff_C_mul_X_pow,
+    rw [h, q99, q100, mul_comm, Polynomial.coeff_C_mul_X_pow,
       Polynomial.coeff_monomial]
     by_cases hn : n = m <;> simp [hn, eq_comm]
 
-theorem polynomialBand_injective : Function.Injective polynomialBand := by
+theorem q110 : Function.Injective q106 := by
   intro p q hpq
   apply Polynomial.ext
   intro n
-  apply band_ext
+  apply q89
   intro i j
-  rw [← entry_polynomialBand, ← entry_polynomialBand, hpq]
+  rw [← q109, ← q109, hpq]
 
 end BandMatrices
 
@@ -1513,42 +1505,42 @@ open Matrix Polynomial
 instance bandRatAlgebra : Algebra ℚ (B K) :=
   Algebra.compHom (B K) (algebraMap ℚ K)
 
-theorem band_rat_smul (q : ℚ) (a : B K) (i j : ℕ) :
+theorem q111 (q : ℚ) (a : B K) (i j : ℕ) :
     entry (q • a) i j = algebraMap ℚ K q * entry a i j := by
   rw [Algebra.smul_def]
   change entry ((algebraMap K (B K) (algebraMap ℚ K q))*a) i j = _
-  rw [← Algebra.smul_def, entry_smul]
+  rw [← Algebra.smul_def, q99]
 
-def generator (v : ℕ → Letter) (t : Fin 3) : B K := shift (fun n => (v n).1 t)
+def q112 (v : ℕ → Letter) (t : Fin 3) : B K := shift (fun n => (v n).1 t)
 
 abbrev Word := Fin 3 × List (Fin 3)
 abbrev Term := ℚ × Word
 
-def wordValue (v : ℕ → Letter) (w : Word) : B K :=
-  generator v w.1 * (w.2.map (generator v)).prod
+def q113 (v : ℕ → Letter) (w : Word) : B K :=
+  q112 v w.1 * (w.2.map (q112 v)).prod
 
-def termValue (v : ℕ → Letter) (w : Term) : B K := w.1 • wordValue v w.2
+def q114 (v : ℕ → Letter) (w : Term) : B K := w.1 • q113 v w.2
 
-theorem wordValue_mul (v : ℕ → Letter) (a b : Word) :
-    wordValue v a * wordValue v b = wordValue v (a.1,a.2 ++ b.1 :: b.2) := by
-  simp [wordValue, List.prod_append, mul_assoc]
+theorem q115 (v : ℕ → Letter) (a b : Word) :
+    q113 v a * q113 v b = q113 v (a.1,a.2 ++ b.1 :: b.2) := by
+  simp [q113, List.prod_append, mul_assoc]
 
-theorem termValue_mul (v : ℕ → Letter) (a b : Term) :
-    termValue v a * termValue v b =
-      termValue v (a.1*b.1,a.2.1,a.2.2 ++ b.2.1 :: b.2.2) := by
-  simp [termValue, smul_smul, wordValue_mul, mul_comm a.1 b.1]
+theorem q116 (v : ℕ → Letter) (a b : Term) :
+    q114 v a * q114 v b =
+      q114 v (a.1*b.1,a.2.1,a.2.2 ++ b.2.1 :: b.2.2) := by
+  simp [q114, smul_smul, q115, mul_comm a.1 b.1]
 
-def HasExpression (v : ℕ → Letter) (x : B K) : Prop :=
-  ∃ l : List Term, x = (l.map (termValue v)).sum
+def q117 (v : ℕ → Letter) (x : B K) : Prop :=
+  ∃ l : List Term, x = (l.map (q114 v)).sum
 
-theorem expression_add {v : ℕ → Letter} {x y : B K}
-    (hx : HasExpression v x) (hy : HasExpression v y) : HasExpression v (x+y) := by
+theorem q118 {v : ℕ → Letter} {x y : B K}
+    (hx : q117 v x) (hy : q117 v y) : q117 v (x+y) := by
   obtain ⟨l,hl⟩ := hx
   obtain ⟨m,hm⟩ := hy
   exact ⟨l++m, by rw [hl, hm, List.map_append, List.sum_append]⟩
 
-theorem expression_mul {v : ℕ → Letter} {x y : B K}
-    (hx : HasExpression v x) (hy : HasExpression v y) : HasExpression v (x*y) := by
+theorem q119 {v : ℕ → Letter} {x y : B K}
+    (hx : q117 v x) (hy : q117 v y) : q117 v (x*y) := by
   obtain ⟨l,rfl⟩ := hx
   obtain ⟨m,rfl⟩ := hy
   induction l with
@@ -1562,71 +1554,71 @@ theorem expression_mul {v : ℕ → Letter} {x y : B K}
     unfold l'
     rw [List.map_map, ← List.sum_map_mul_left]
     congr 1
-    exact List.map_congr_left fun b _ => termValue_mul v a b
+    exact List.map_congr_left fun b _ => q116 v a b
 
-theorem expression_smul {v : ℕ → Letter} {x : B K}
-    (q : ℚ) (hx : HasExpression v x) : HasExpression v (q • x) := by
+theorem q120 {v : ℕ → Letter} {x : B K}
+    (q : ℚ) (hx : q117 v x) : q117 v (q • x) := by
   obtain ⟨l,rfl⟩ := hx
   refine ⟨l.map fun w => (q*w.1,w.2),?_⟩
-  simp [List.map_map, Function.comp_def, termValue, smul_smul, List.smul_sum]
+  simp [List.map_map, Function.comp_def, q114, smul_smul, List.smul_sum]
 
-theorem expression_neg {v : ℕ → Letter} {x : B K} (hx : HasExpression v x) :
-    HasExpression v (-x) := by
+theorem q121 {v : ℕ → Letter} {x : B K} (hx : q117 v x) :
+    q117 v (-x) := by
   have he : (-1 : ℚ) • x = -x := by
     rw [Algebra.smul_def, map_neg, map_one, neg_mul, one_mul]
-  exact he ▸ expression_smul (-1) hx
+  exact he ▸ q120 (-1) hx
 
-def generated (v : ℕ → Letter) : NonUnitalSubring (B K) where
-  carrier := {x | HasExpression v x}
+def q122 (v : ℕ → Letter) : NonUnitalSubring (B K) where
+  carrier := {x | q117 v x}
   zero_mem' := ⟨[],rfl⟩
-  add_mem' := expression_add
-  mul_mem' := expression_mul
-  neg_mem' := expression_neg
+  add_mem' := q118
+  mul_mem' := q119
+  neg_mem' := q121
 
-theorem generator_mem (v : ℕ → Letter) (t : Fin 3) : generator v t ∈ generated v :=
-  ⟨[(1,t,[])], by simp [termValue, wordValue]⟩
+theorem q123 (v : ℕ → Letter) (t : Fin 3) : q112 v t ∈ q122 v :=
+  ⟨[(1,t,[])], by simp [q114, q113]⟩
 
-def shiftPencil {ι : Type*} (v : ℕ → Letter) (root : ι)
+def q124 {ι : Type*} (v : ℕ → Letter) (root : ι)
     (c : Fin 3 → ι → ι → ℚ) (d : Fin 3 → ι → ℚ) [DecidableEq ι] :
     Matrix ι ι (Polynomial (B K)) :=
-  Matrix.of fun i j => ∑ t, (Polynomial.C (c t i j • generator v t) +
-    if i = root then Polynomial.X * Polynomial.C (d t j • generator v t) else 0)
+  Matrix.of fun i j => ∑ t, (Polynomial.C (c t i j • q112 v t) +
+    if i = root then Polynomial.X * Polynomial.C (d t j • q112 v t) else 0)
 
 def Uniform (v : ℕ → Letter) : Prop :=
   ∀ (s : ℕ) (p : Pencil s), ∃ N : ℕ, 0 < N ∧
       ∀ i, segment (fun a => pencil p (v a).1) i N = 0
 
-theorem shiftPencil_nil_fin {s : ℕ} (v : ℕ → Letter) (hv : Uniform v) (p : Pencil s)
+theorem q125 {s : ℕ} (v : ℕ → Letter) (hv : Uniform v) (p : Pencil s)
     (root : Fin s) (hr : root.val = 0) :
-    IsNilpotent (shiftPencil v root (fun t => p.constant t) p.linear) := by
+    IsNilpotent (q124 v root (fun t => p.constant t) p.linear) := by
   classical
   obtain ⟨N,_,hN⟩ := hv s p
-  let T := shiftPencil v root (fun t => p.constant t) p.linear
-  let f : Matrix (Fin s) (Fin s) (Polynomial (B K)) →+* _ := polynomialBand.mapMatrix
+  let T := q124 v root (fun t => p.constant t) p.linear
+  let f : Matrix (Fin s) (Fin s) (Polynomial (B K)) →+* _ := q106.mapMatrix
   have hf : Function.Injective f := by
     intro A B h
     ext i j : 1
-    apply polynomialBand_injective
+    apply q110
     exact congrArg (fun M => M i j) h
-  have hm : f T = matrixShift (fun i => pencil p (v i).1) := by
+  have hm : f T = q103 (fun i => pencil p (v i).1) := by
     ext c d : 1
-    apply band_ext
+    apply q89
     intro i j
     have hc : c = root ↔ c.val = 0 := by
       rw [← hr, Fin.val_inj]
     have hmC (q : ℚ) (t : Fin 3) :
-        entry (polynomialBand (Polynomial.C (q • generator v t))) i j =
+        entry (q106 (Polynomial.C (q • q112 v t))) i j =
           if j = i+1 then Polynomial.C ((algebraMap ℚ K q) * (v i).1 t) else 0 := by
-      rw [polynomialBand_C, entry_bandMap, band_rat_smul, generator, entry_shift]
+      rw [q107, q100, q111, q112, q101]
       split <;> simp
     have hmX (q : ℚ) (t : Fin 3) :
-        entry (polynomialBand (Polynomial.X * Polynomial.C (q • generator v t))) i j =
-          Polynomial.X * entry (polynomialBand (Polynomial.C (q • generator v t))) i j := by
-      rw [polynomialBand.map_mul, polynomialBand_X, Xband, ← Algebra.smul_def, entry_smul]
-    change entry (polynomialBand (T c d)) i j =
+        entry (q106 (Polynomial.X * Polynomial.C (q • q112 v t))) i j =
+          Polynomial.X * entry (q106 (Polynomial.C (q • q112 v t))) i j := by
+      rw [q106.map_mul, q108, Xband, ← Algebra.smul_def, q99]
+    change entry (q106 (T c d)) i j =
       entry (shift (fun i => pencil p (v i).1 c d)) i j
-    simp only [T, shiftPencil, Matrix.of_apply, map_sum polynomialBand, polynomialBand.map_add,
-      entry_sum, entry_add, hc, entry_shift]
+    simp only [T, q124, Matrix.of_apply, map_sum q106, q106.map_add,
+      q98, q91, hc, q101]
     by_cases h : j = i+1 <;> by_cases h0 : c.val = 0
     · simp only [if_pos h, if_pos h0, hmX, hmC, pencil, Matrix.of_apply,
         Algebra.algebraMap_self, RingHom.id_apply]
@@ -1634,20 +1626,20 @@ theorem shiftPencil_nil_fin {s : ℕ} (v : ℕ → Letter) (hv : Uniform v) (p :
       intro t _
       simp only [map_mul]
       ring
-    · simp only [if_pos h, if_neg h0, hmC, map_zero, entry_zero, add_zero, pencil,
+    · simp only [if_pos h, if_neg h0, hmC, map_zero, q90, add_zero, pencil,
         Matrix.of_apply, Algebra.algebraMap_self, RingHom.id_apply]
       apply Finset.sum_congr rfl
       intro t _
       rw [map_mul, mul_comm]
     · simp only [if_neg h, if_pos h0, hmX, hmC, mul_zero, add_zero, Finset.sum_const_zero]
-    · simp only [if_neg h, if_neg h0, hmC, map_zero, entry_zero, add_zero, Finset.sum_const_zero]
+    · simp only [if_neg h, if_neg h0, hmC, map_zero, q90, add_zero, Finset.sum_const_zero]
   refine ⟨N, hf ?_⟩
   rw [map_pow, hm, map_zero]
-  exact matrixShift_nil _ hN
+  exact q105 _ hN
 
-theorem shiftPencil_nil {ι : Type*} [Fintype ι] [DecidableEq ι] (v : ℕ → Letter)
+theorem q126 {ι : Type*} [Fintype ι] [DecidableEq ι] (v : ℕ → Letter)
     (hv : Uniform v) (root : ι) (c : Fin 3 → ι → ι → ℚ) (d : Fin 3 → ι → ℚ) :
-    IsNilpotent (shiftPencil v root c d) := by
+    IsNilpotent (q124 v root c d) := by
   classical
   let s := Fintype.card ι
   have hs : 0 < s := Fintype.card_pos_iff.mpr ⟨root⟩
@@ -1655,16 +1647,16 @@ theorem shiftPencil_nil {ι : Type*} [Fintype ι] [DecidableEq ι] (v : ℕ → 
   have he : (e root).val = 0 := by simp [e]
   let p : Pencil s := ⟨fun t => Matrix.of fun i j => c t (e.symm i) (e.symm j),
     fun t j => d t (e.symm j)⟩
-  have hT : Matrix.reindexRingEquiv (Polynomial (B K)) e (shiftPencil v root c d) =
-      shiftPencil v (e root) (fun t => p.constant t) p.linear := by
+  have hT : Matrix.reindexRingEquiv (Polynomial (B K)) e (q124 v root c d) =
+      q124 v (e root) (fun t => p.constant t) p.linear := by
     ext i j : 1
-    change shiftPencil v root c d (e.symm i) (e.symm j) = _
-    simp [shiftPencil, p, Equiv.symm_apply_eq]
-  have hnil := shiftPencil_nil_fin v hv p (e root) he
+    change q124 v root c d (e.symm i) (e.symm j) = _
+    simp [q124, p, Equiv.symm_apply_eq]
+  have hnil := q125 v hv p (e root) he
   rw [← hT] at hnil
   simpa using hnil.map (Matrix.reindexRingEquiv (Polynomial (B K)) e).symm
 
-theorem nil_of_polynomial_inverse {R : Type*} [Ring R] (x : R) (u : Polynomial R)
+theorem q127 {R : Type*} [Ring R] (x : R) (u : Polynomial R)
     (hu : (1 - Polynomial.X * Polynomial.C x)*u = 1) : IsNilpotent x := by
   have h : u = 1 + Polynomial.X * (Polynomial.C x*u) := by
     rwa [sub_mul, one_mul, mul_assoc, sub_eq_iff_eq_add] at hu
@@ -1685,28 +1677,28 @@ abbrev Node (l : List Term) := Σ i : Fin l.length, Fin (l.get i).2.2.length
 def target (l : List Term) (i : Fin l.length) (j : ℕ) : Option (Node l) :=
   if h : j < (l.get i).2.2.length then some ⟨i,⟨j,h⟩⟩ else none
 
-def pathConstant (l : List Term) (t : Fin 3) (a b : Option (Node l)) : ℚ :=
+def q128 (l : List Term) (t : Fin 3) (a b : Option (Node l)) : ℚ :=
   match a with
   | none => 0
   | some ⟨i,j⟩ =>
     if t = (l.get i).2.2.get j ∧ b = target l i (j.val+1) then 1 else 0
 
-def pathLinear (l : List Term) (t : Fin 3) (a : Option (Node l)) : ℚ :=
+def q129 (l : List Term) (t : Fin 3) (a : Option (Node l)) : ℚ :=
   ∑ i : Fin l.length, if t = (l.get i).2.1 ∧ a = target l i 0 then (l.get i).1 else 0
 
-theorem single_transition {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem q130 {ι : Type*} [Fintype ι] [DecidableEq ι]
     (v : ℕ → Letter) (q : ι → Polynomial (B K)) (a : ι) (t : Fin 3) (c : ℚ) :
-    (∑ j, (∑ u, Polynomial.C ((if u = t ∧ j = a then c else 0) • generator v u)) * q j) =
-      Polynomial.C (c • generator v t) * q a := by
+    (∑ j, (∑ u, Polynomial.C ((if u = t ∧ j = a then c else 0) • q112 v u)) * q j) =
+      Polynomial.C (c • q112 v t) * q a := by
   classical
   have he (j : ι) :
-      (∑ u, Polynomial.C ((if u = t ∧ j = a then c else 0) • generator v u)) =
-        if j = a then Polynomial.C (c • generator v t) else 0 := by
+      (∑ u, Polynomial.C ((if u = t ∧ j = a then c else 0) • q112 v u)) =
+        if j = a then Polynomial.C (c • q112 v t) else 0 := by
     by_cases h : j = a
     · rw [if_pos h]
       have hf (u : Fin 3) :
-          Polynomial.C ((if u = t ∧ j = a then c else 0) • generator v u) =
-            if u = t then Polynomial.C (c • generator v u) else 0 := by
+          Polynomial.C ((if u = t ∧ j = a then c else 0) • q112 v u) =
+            if u = t then Polynomial.C (c • q112 v u) else 0 := by
         by_cases hu : u = t <;>
           simp only [hu, h, and_self, false_and, if_true, if_false, zero_smul, map_zero]
       simp_rw [hf]
@@ -1718,28 +1710,28 @@ theorem single_transition {ι : Type*} [Fintype ι] [DecidableEq ι]
   · intro b _ hb
     rw [if_neg hb, zero_mul]
 
-theorem path_rows (v : ℕ → Letter) (l : List Term)
+theorem q131 (v : ℕ → Letter) (l : List Term)
     (q : Option (Node l) → Polynomial (B K)) (i : Fin l.length) (j : Fin (l.get i).2.2.length) :
-    (∑ a, shiftPencil v none (pathConstant l) (pathLinear l) (some ⟨i,j⟩) a * q a) =
-      Polynomial.C (generator v ((l.get i).2.2.get j)) * q (target l i (j.val+1)) := by
+    (∑ a, q124 v none (q128 l) (q129 l) (some ⟨i,j⟩) a * q a) =
+      Polynomial.C (q112 v ((l.get i).2.2.get j)) * q (target l i (j.val+1)) := by
   classical
-  simpa [shiftPencil, pathConstant] using
-    (single_transition v q (target l i (j.val+1)) ((l.get i).2.2.get j) 1)
+  simpa [q124, q128] using
+    (q130 v q (target l i (j.val+1)) ((l.get i).2.2.get j) 1)
 
-theorem path_root (v : ℕ → Letter) (l : List Term)
+theorem q132 (v : ℕ → Letter) (l : List Term)
     (q : Option (Node l) → Polynomial (B K)) :
-    (∑ a, shiftPencil v none (pathConstant l) (pathLinear l) none a * q a) =
+    (∑ a, q124 v none (q128 l) (q129 l) none a * q a) =
       Polynomial.X * ∑ i : Fin l.length,
-        Polynomial.C ((l.get i).1 • generator v (l.get i).2.1) * q (target l i 0) := by
+        Polynomial.C ((l.get i).1 • q112 v (l.get i).2.1) * q (target l i 0) := by
   classical
   let F (a : Option (Node l)) (t : Fin 3) (i : Fin l.length) :=
     Polynomial.C ((if t = (l.get i).2.1 ∧ a = target l i 0 then (l.get i).1 else 0) •
-      generator v t)
+      q112 v t)
   have hrow (a : Option (Node l)) :
-      shiftPencil v none (pathConstant l) (pathLinear l) none a =
+      q124 v none (q128 l) (q129 l) none a =
         Polynomial.X * ∑ t, ∑ i, F a t i := by
-    simp only [shiftPencil, Matrix.of_apply, pathConstant, zero_smul, map_zero,
-      if_pos, zero_add, pathLinear, F, Finset.sum_smul, map_sum, Finset.mul_sum]
+    simp only [q124, Matrix.of_apply, q128, zero_smul, map_zero,
+      if_pos, zero_add, q129, F, Finset.sum_smul, map_sum, Finset.mul_sum]
   simp_rw [hrow, mul_assoc]
   rw [← Finset.mul_sum]
   apply congrArg (fun y => Polynomial.X * y)
@@ -1751,27 +1743,23 @@ theorem path_root (v : ℕ → Letter) (l : List Term)
     _ = _ := by
       refine Finset.sum_congr rfl fun i _ => ?_
       simp_rw [← Finset.sum_mul]
-      exact single_transition v q (target l i 0) (l.get i).2.1 (l.get i).1
+      exact q130 v q (target l i 0) (l.get i).2.1 (l.get i).1
 
-def finiteInverse {R : Type*} [Ring R] (x : R) (n : ℕ) : R :=
+def q133 {R : Type*} [Ring R] (x : R) (n : ℕ) : R :=
   ∑ i ∈ Finset.range n, x^i
 
-theorem finiteInverse_left {R : Type*} [Ring R] {x : R} {n : ℕ} (h : x^n = 0) :
-    (1-x)*finiteInverse x n = 1 := by
-  rw [finiteInverse, mul_neg_geom_sum, h, sub_zero]
+theorem q134 {R : Type*} [Ring R] {x : R} {n : ℕ} (h : x^n = 0) :
+    (1-x)*q133 x n = 1 := by
+  rw [q133, mul_neg_geom_sum, h, sub_zero]
 
-theorem finiteInverse_right {R : Type*} [Ring R] {x : R} {n : ℕ} (h : x^n = 0) :
-    finiteInverse x n*(1-x) = 1 := by
-  rw [finiteInverse, geom_sum_mul_neg, h, sub_zero]
-
-theorem nil_expression (v : ℕ → Letter) (hv : Uniform v) (l : List Term) :
-    IsNilpotent (l.map (termValue v)).sum := by
+theorem q135 (v : ℕ → Letter) (hv : Uniform v) (l : List Term) :
+    IsNilpotent (l.map (q114 v)).sum := by
   classical
-  let T := shiftPencil v (none : Option (Node l)) (pathConstant l) (pathLinear l)
-  obtain ⟨n,hn⟩ := shiftPencil_nil v hv none (pathConstant l) (pathLinear l)
-  let G := finiteInverse T n
+  let T := q124 v (none : Option (Node l)) (q128 l) (q129 l)
+  obtain ⟨n,hn⟩ := q126 v hv none (q128 l) (q129 l)
+  let G := q133 T n
   let q (a : Option (Node l)) := G a none
-  have hg : (1-T)*G = 1 := finiteInverse_left hn
+  have hg : (1-T)*G = 1 := q134 hn
   have he (a : Option (Node l)) :
       q a - (∑ j, T a j * q j) = if a = none then 1 else 0 := by
     have h := congrArg (fun M : Matrix (Option (Node l)) (Option (Node l)) (Polynomial (B K)) =>
@@ -1780,18 +1768,18 @@ theorem nil_expression (v : ℕ → Letter) (hv : Uniform v) (l : List Term) :
     exact h
   have hstep (i : Fin l.length) (j : Fin (l.get i).2.2.length) :
       q (some ⟨i,j⟩) =
-        Polynomial.C (generator v ((l.get i).2.2.get j)) * q (target l i (j.val+1)) := by
+        Polynomial.C (q112 v ((l.get i).2.2.get j)) * q (target l i (j.val+1)) := by
     have h := he (some ⟨i,j⟩)
     rw [if_neg (Option.some_ne_none _), show (∑ a, T (some ⟨i,j⟩) a * q a) =
-      Polynomial.C (generator v ((l.get i).2.2.get j)) * q (target l i (j.val+1)) from
-      path_rows v l q i j] at h
+      Polynomial.C (q112 v ((l.get i).2.2.get j)) * q (target l i (j.val+1)) from
+      q131 v l q i j] at h
     exact sub_eq_zero.mp h
   have htail (i : Fin l.length) (j : ℕ) :
       q (target l i j) =
-        Polynomial.C ((((l.get i).2.2.drop j).map (generator v)).prod) * q none := by
+        Polynomial.C ((((l.get i).2.2.drop j).map (q112 v)).prod) * q none := by
     let L := (l.get i).2.2
     have step (d j : ℕ) (hd : L.length-j = d) :
-        q (target l i j) = Polynomial.C (((L.drop j).map (generator v)).prod) * q none := by
+        q (target l i j) = Polynomial.C (((L.drop j).map (q112 v)).prod) * q none := by
       induction d using Nat.strong_induction_on generalizing j with
       | h d ih =>
         by_cases hj : j < L.length
@@ -1805,30 +1793,30 @@ theorem nil_expression (v : ℕ → Letter) (hv : Uniform v) (l : List Term) :
     exact step _ j rfl
   have hsum :
       (∑ i : Fin l.length,
-        Polynomial.C ((l.get i).1 • generator v (l.get i).2.1) * q (target l i 0)) =
-        Polynomial.C ((l.map (termValue v)).sum) * q none := by
+        Polynomial.C ((l.get i).1 • q112 v (l.get i).2.1) * q (target l i 0)) =
+        Polynomial.C ((l.map (q114 v)).sum) * q none := by
     have hvalue (i : Fin l.length) :
-        Polynomial.C ((l.get i).1 • generator v (l.get i).2.1) * q (target l i 0) =
-          Polynomial.C (termValue v (l.get i)) * q none := by
-      rw [htail, List.drop_zero, ← mul_assoc, ← map_mul, smul_mul_assoc, termValue, wordValue]
+        Polynomial.C ((l.get i).1 • q112 v (l.get i).2.1) * q (target l i 0) =
+          Polynomial.C (q114 v (l.get i)) * q none := by
+      rw [htail, List.drop_zero, ← mul_assoc, ← map_mul, smul_mul_assoc, q114, q113]
     simp_rw [hvalue]
     rw [← Finset.sum_mul, ← map_sum, ← List.sum_ofFn]
     exact congrArg (fun w : List (B K) => Polynomial.C w.sum * q none)
-      (List.ofFn_getElem_eq_map l (termValue v))
+      (List.ofFn_getElem_eq_map l (q114 v))
   have hroot := he none
   rw [if_pos rfl, show (∑ a, T none a * q a) =
     Polynomial.X * ∑ i : Fin l.length,
-      Polynomial.C ((l.get i).1 • generator v (l.get i).2.1) * q (target l i 0) from
-    path_root v l q, hsum, ← mul_assoc] at hroot
-  apply nil_of_polynomial_inverse _ (q none)
+      Polynomial.C ((l.get i).1 • q112 v (l.get i).2.1) * q (target l i 0) from
+    q132 v l q, hsum, ← mul_assoc] at hroot
+  apply q127 _ (q none)
   rw [sub_mul, one_mul]
   exact hroot
 
-theorem generated_nil (v : ℕ → Letter) (hv : Uniform v) :
-    ∀ x : B K, x ∈ generated v → IsNilpotent x := by
+theorem q136 (v : ℕ → Letter) (hv : Uniform v) :
+    ∀ x : B K, x ∈ q122 v → IsNilpotent x := by
   intro x hx
-  obtain ⟨l,rfl⟩ := (show HasExpression v x from hx)
-  exact nil_expression v hv l
+  obtain ⟨l,rfl⟩ := (show q117 v x from hx)
+  exact q135 v hv l
 
 end NilAlgebra
 
@@ -1836,15 +1824,15 @@ section Counterexample
 
 open Matrix Polynomial
 
-def weightedPoly (v : ℕ → Letter) : Polynomial (B K) :=
-  Polynomial.C (generator v 0) + Polynomial.X * Polynomial.C (generator v 1) +
-     Polynomial.X^2 * Polynomial.C (generator v 2)
+def q137 (v : ℕ → Letter) : Polynomial (B K) :=
+  Polynomial.C (q112 v 0) + Polynomial.X * Polynomial.C (q112 v 1) +
+     Polynomial.X^2 * Polynomial.C (q112 v 2)
 
 def weight (v : ℕ → Letter) (i : ℕ) : Polynomial K :=
   Polynomial.C ((v i).1 0) + Polynomial.X * Polynomial.C ((v i).1 1) +
      Polynomial.X^2 * Polynomial.C ((v i).1 2)
 
-theorem weight_ne (v : ℕ → Letter) (i : ℕ) : weight v i ≠ 0 := by
+theorem q138 (v : ℕ → Letter) (i : ℕ) : weight v i ≠ 0 := by
   intro h
   apply (v i).2
   funext t
@@ -1853,68 +1841,68 @@ theorem weight_ne (v : ℕ → Letter) (i : ℕ) : weight v i ≠ 0 := by
     simpa [weight, Polynomial.X_mul_C, (Polynomial.commute_X_pow _ 2).eq,
       Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_add] using ht
 
-theorem weightedPoly_map (v : ℕ → Letter) :
-    polynomialBand (weightedPoly v) = shift (weight v) := by
-  apply band_ext
+theorem q139 (v : ℕ → Letter) :
+    q106 (q137 v) = shift (weight v) := by
+  apply q89
   intro i j
   have hsm (x : Polynomial K) (a : B (Polynomial K)) :
       entry (algebraMap (Polynomial K) _ x * a) i j = x * entry a i j := by
-    rw [← Algebra.smul_def, entry_smul]
-  rw [weightedPoly, polynomialBand.map_add, polynomialBand.map_add,
-    polynomialBand.map_mul, polynomialBand.map_mul, polynomialBand.map_pow,
-    polynomialBand_X, polynomialBand_C, polynomialBand_C, polynomialBand_C]
-  change entry (bandMap Polynomial.C (generator v 0) +
-    algebraMap (Polynomial K) _ Polynomial.X * bandMap Polynomial.C (generator v 1) +
-    (algebraMap (Polynomial K) _ Polynomial.X)^2 * bandMap Polynomial.C (generator v 2)) i j = _
+    rw [← Algebra.smul_def, q99]
+  rw [q137, q106.map_add, q106.map_add,
+    q106.map_mul, q106.map_mul, q106.map_pow,
+    q108, q107, q107, q107]
+  change entry (bandMap Polynomial.C (q112 v 0) +
+    algebraMap (Polynomial K) _ Polynomial.X * bandMap Polynomial.C (q112 v 1) +
+    (algebraMap (Polynomial K) _ Polynomial.X)^2 * bandMap Polynomial.C (q112 v 2)) i j = _
   rw [← map_pow (algebraMap (Polynomial K) (B (Polynomial K)))]
-  rw [entry_add, entry_add, hsm, hsm]
+  rw [q91, q91, hsm, hsm]
   by_cases h : j = i+1
-  · simp [generator, h, weight]
-  · simp [generator, h]
+  · simp [q112, h, weight]
+  · simp [q112, h]
 
-theorem weightedPoly_noInverse (v : ℕ → Letter) (Y : Polynomial (B K)) :
-    ((1 : Polynomial (B K))-weightedPoly v)*Y ≠ 1 := by
+theorem q140 (v : ℕ → Letter) (Y : Polynomial (B K)) :
+    ((1 : Polynomial (B K))-q137 v)*Y ≠ 1 := by
   intro he
-  let U := polynomialBand Y
+  let U := q106 Y
   have h : (1-shift (weight v))*U = 1 := by
     calc
-      _ = polynomialBand (((1 : Polynomial (B K))-weightedPoly v)*Y) := by
-        rw [polynomialBand.map_mul]
-        have hsub : polynomialBand ((1 : Polynomial (B K))-weightedPoly v) =
+      _ = q106 (((1 : Polynomial (B K))-q137 v)*Y) := by
+        rw [q106.map_mul]
+        have hsub : q106 ((1 : Polynomial (B K))-q137 v) =
             1-shift (weight v) := by
-          exact (polynomialBand.map_sub _ _).trans
+          exact (q106.map_sub _ _).trans
             (congrArg₂ (fun a b : B (Polynomial K) => a-b)
-              polynomialBand.map_one (weightedPoly_map v))
+              q106.map_one (q139 v))
         exact (congrArg (fun a : B (Polynomial K) => a*U) hsub).symm
-      _ = 1 := by rw [he, polynomialBand.map_one]
+      _ = 1 := by rw [he, q106.map_one]
   have hentry (i j : ℕ) :
       entry U i j - weight v i * entry U (i+1) j = if i = j then 1 else 0 := by
     have hm := congrArg (fun a => entry a i j) h
-    rwa [sub_mul, one_mul, entry_sub, shift_mul_entry, entry_one] at hm
+    rwa [sub_mul, one_mul, q92, q102, q93] at hm
   have hne (n i : ℕ) : entry U i (i+n) ≠ 0 := by
     induction n generalizing i with
     | zero =>
       have hm := hentry i i
-      rw [entry_lower U (i := i+1) (j := i) (by omega), mul_zero, sub_zero, if_pos rfl] at hm
+      rw [q96 U (i := i+1) (j := i) (by omega), mul_zero, sub_zero, if_pos rfl] at hm
       simp [hm]
     | succ n ih =>
       have hm := hentry i (i+n+1)
       rw [if_neg (by omega), sub_eq_zero] at hm
       rw [show i+(n+1) = i+n+1 by omega, hm, show i+n+1 = (i+1)+n by omega]
-      exact mul_ne_zero (weight_ne v i) (ih (i+1))
-  obtain ⟨d,hd⟩ := entry_band U
+      exact mul_ne_zero (q138 v i) (ih (i+1))
+  obtain ⟨d,hd⟩ := q95 U
   exact hne (d+1) 0 (hd 0 (0+(d+1)) (by omega))
 
-def companion {R : Type*} [Ring R] (b c : R) : Matrix (Fin 2) (Fin 2) R :=
+def q141 {R : Type*} [Ring R] (b c : R) : Matrix (Fin 2) (Fin 2) R :=
   !![b,c;1,0]
 
-theorem companion_inverse {R : Type*} [Ring R] (b c : R)
-    (h : IsNilpotent (companion b c)) :
+theorem q142 {R : Type*} [Ring R] (b c : R)
+    (h : IsNilpotent (q141 b c)) :
     ∃ u : Polynomial R,
       (1-Polynomial.X*Polynomial.C b-Polynomial.X^2*Polynomial.C c)*u = 1 := by
   classical
   let f : Matrix (Fin 2) (Fin 2) R →+* _ := Polynomial.C.mapMatrix
-  let M := f (companion b c)
+  let M := f (q141 b c)
   let D : Matrix (Fin 2) (Fin 2) (Polynomial R) := Matrix.diagonal (fun _ => Polynomial.X)
   have hDM : Commute D M := by
     show D*M = M*D
@@ -1927,18 +1915,18 @@ theorem companion_inverse {R : Type*} [Ring R] (b c : R)
     have hM := congrArg f hn
     rw [map_pow, map_zero] at hM
     exact hM ▸ mul_zero (D^n)
-  let G := finiteInverse (D*M) n
-  have hG : (1-D*M)*G = 1 := finiteInverse_left hnil
+  let G := q133 (D*M) n
+  have hG : (1-D*M)*G = 1 := q134 hnil
   let u := G 0 0
   let v := G 1 0
   have h0 : u - (Polynomial.X*Polynomial.C b*u + Polynomial.X*Polynomial.C c*v) = 1 := by
     have hp := congrArg (fun A => A 0 0) hG
     rw [Matrix.sub_mul, one_mul, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two] at hp
-    simpa [u,v,D,M,f,companion, Matrix.diagonal_mul] using hp
+    simpa [u,v,D,M,f,q141, Matrix.diagonal_mul] using hp
   have h1 : v - Polynomial.X*u = 0 := by
     have hp := congrArg (fun A => A 1 0) hG
     rw [Matrix.sub_mul, one_mul, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two] at hp
-    simpa [u,v,D,M,f,companion, Matrix.diagonal_mul] using hp
+    simpa [u,v,D,M,f,q141, Matrix.diagonal_mul] using hp
   have hc : Polynomial.X * Polynomial.C c * (Polynomial.X*u) =
       Polynomial.X^2 * Polynomial.C c * u := by
     calc
@@ -1949,49 +1937,49 @@ theorem companion_inverse {R : Type*} [Ring R] (b c : R)
   rw [sub_mul, sub_mul, one_mul, sub_sub]
   exact h0
 
-theorem companion_not_nil (v : ℕ → Letter) {g : B K}
-    (hg : (1-generator v 0)*g = 1) :
-    ¬ IsNilpotent (companion (g*generator v 1) (g*generator v 2)) := by
+theorem q143 (v : ℕ → Letter) {g : B K}
+    (hg : (1-q112 v 0)*g = 1) :
+    ¬ IsNilpotent (q141 (g*q112 v 1) (g*q112 v 2)) := by
   intro hn
-  obtain ⟨u,hu⟩ := companion_inverse _ _ hn
-  have hC : ((1 : Polynomial (B K))-Polynomial.C (generator v 0))*Polynomial.C g = 1 := by
+  obtain ⟨u,hu⟩ := q142 _ _ hn
+  have hC : ((1 : Polynomial (B K))-Polynomial.C (q112 v 0))*Polynomial.C g = 1 := by
     have hm := congrArg (Polynomial.C : B K →+* Polynomial (B K)) hg
     simpa only [map_mul, map_sub, map_one] using hm
-  have hfac : (1 : Polynomial (B K))-weightedPoly v =
-      ((1 : Polynomial (B K))-Polynomial.C (generator v 0)) *
-        (1-Polynomial.X*Polynomial.C (g*generator v 1)-
-          Polynomial.X^2*Polynomial.C (g*generator v 2)) := by
-    let f : Polynomial (B K) := 1-Polynomial.C (generator v 0)
-    have hgb : f * (Polynomial.X * Polynomial.C (g*generator v 1)) =
-        Polynomial.X * Polynomial.C (generator v 1) := by
+  have hfac : (1 : Polynomial (B K))-q137 v =
+      ((1 : Polynomial (B K))-Polynomial.C (q112 v 0)) *
+        (1-Polynomial.X*Polynomial.C (g*q112 v 1)-
+          Polynomial.X^2*Polynomial.C (g*q112 v 2)) := by
+    let f : Polynomial (B K) := 1-Polynomial.C (q112 v 0)
+    have hgb : f * (Polynomial.X * Polynomial.C (g*q112 v 1)) =
+        Polynomial.X * Polynomial.C (q112 v 1) := by
       rw [← mul_assoc, (Polynomial.commute_X f).symm.eq, mul_assoc, map_mul,
         ← mul_assoc f, show f * Polynomial.C g = 1 from hC, one_mul]
-    have hgc : f * (Polynomial.X^2 * Polynomial.C (g*generator v 2)) =
-        Polynomial.X^2 * Polynomial.C (generator v 2) := by
+    have hgc : f * (Polynomial.X^2 * Polynomial.C (g*q112 v 2)) =
+        Polynomial.X^2 * Polynomial.C (q112 v 2) := by
       rw [← mul_assoc, (Polynomial.commute_X_pow f 2).symm.eq, mul_assoc, map_mul,
         ← mul_assoc f, show f * Polynomial.C g = 1 from hC, one_mul]
-    change (1 : Polynomial (B K))-weightedPoly v = f*(1-Polynomial.X*Polynomial.C (g*generator v 1)-
-      Polynomial.X^2*Polynomial.C (g*generator v 2))
+    change (1 : Polynomial (B K))-q137 v = f*(1-Polynomial.X*Polynomial.C (g*q112 v 1)-
+      Polynomial.X^2*Polynomial.C (g*q112 v 2))
     rw [mul_sub, mul_sub, mul_one, hgb, hgc]
-    unfold f weightedPoly
+    unfold f q137
     abel
-  apply weightedPoly_noInverse v (u * Polynomial.C g)
+  apply q140 v (u * Polynomial.C g)
   rw [hfac, mul_assoc, ← mul_assoc _ u, hu, one_mul, hC]
 
-def rationalScalar : ℚ →+* B K := algebraMap ℚ (B K)
+def q144 : ℚ →+* B K := algebraMap ℚ (B K)
 
-theorem scalar_mul_mem {v : ℕ → Letter} {x : B K} (q : ℚ) (hx : x ∈ generated v) :
-    rationalScalar q * x ∈ generated v := by
-  change HasExpression v (algebraMap ℚ (B K) q * x)
+theorem q145 {v : ℕ → Letter} {x : B K} (q : ℚ) (hx : x ∈ q122 v) :
+    q144 q * x ∈ q122 v := by
+  change q117 v (algebraMap ℚ (B K) q * x)
   rw [← Algebra.smul_def]
-  exact expression_smul q hx
+  exact q120 q hx
 
-theorem mul_scalar_mem {v : ℕ → Letter} {x : B K} (q : ℚ) (hx : x ∈ generated v) :
-    x * rationalScalar q ∈ generated v :=
-  (Algebra.commutes q x) ▸ scalar_mul_mem q hx
+theorem q146 {v : ℕ → Letter} {x : B K} (q : ℚ) (hx : x ∈ q122 v) :
+    x * q144 q ∈ q122 v :=
+  (Algebra.commutes q x) ▸ q145 q hx
 
-def withIdentity (v : ℕ → Letter) : Subring (B K) where
-  carrier := {x | ∃ q : ℚ, ∃ y ∈ generated v, x = rationalScalar q + y}
+def q147 (v : ℕ → Letter) : Subring (B K) where
+  carrier := {x | ∃ q : ℚ, ∃ y ∈ q122 v, x = q144 q + y}
   zero_mem' := ⟨0,0,zero_mem _,by simp⟩
   one_mem' := ⟨1,0,zero_mem _,by simp⟩
   add_mem' := by
@@ -2002,112 +1990,57 @@ def withIdentity (v : ℕ → Letter) : Subring (B K) where
     exact ⟨-q,-x,neg_mem hx,by rw [map_neg, neg_add]⟩
   mul_mem' := by
     rintro a b ⟨q,x,hx,rfl⟩ ⟨r,y,hy,rfl⟩
-    refine ⟨q*r,rationalScalar q * y + x * rationalScalar r + x*y,
-      add_mem (add_mem (scalar_mul_mem q hy) (mul_scalar_mem r hx)) (mul_mem hx hy),?_⟩
+    refine ⟨q*r,q144 q * y + x * q144 r + x*y,
+      add_mem (add_mem (q145 q hy) (q146 r hx)) (mul_mem hx hy),?_⟩
     rw [map_mul, add_mul, mul_add, mul_add]
     abel
 
-def nilIdeal (v : ℕ → Letter) : TwoSidedIdeal (withIdentity v) :=
-  TwoSidedIdeal.mk' {x | x.val ∈ generated v}
-    (show (0 : B K) ∈ generated v from zero_mem _)
-    (fun {a b} ha hb => show a.val + b.val ∈ generated v from add_mem ha hb)
-    (fun {a} ha => show -a.val ∈ generated v from neg_mem ha)
+def q148 (v : ℕ → Letter) : TwoSidedIdeal (q147 v) :=
+  TwoSidedIdeal.mk' {x | x.val ∈ q122 v}
+    (show (0 : B K) ∈ q122 v from zero_mem _)
+    (fun {a b} ha hb => show a.val + b.val ∈ q122 v from add_mem ha hb)
+    (fun {a} ha => show -a.val ∈ q122 v from neg_mem ha)
     (by
       intro a b hb
       obtain ⟨q,y,hy,ha⟩ := a.property
-      change a.val*b.val ∈ generated v
+      change a.val*b.val ∈ q122 v
       rw [ha, add_mul]
-      exact add_mem (scalar_mul_mem q hb) (mul_mem hy hb))
+      exact add_mem (q145 q hb) (mul_mem hy hb))
     (by
       intro a b ha
       obtain ⟨q,y,hy,hb⟩ := b.property
-      change a.val*b.val ∈ generated v
+      change a.val*b.val ∈ q122 v
       rw [hb, mul_add]
-      exact add_mem (mul_scalar_mem q ha) (mul_mem ha hy))
+      exact add_mem (q146 q ha) (mul_mem ha hy))
 
-@[simp] theorem mem_nilIdeal (v : ℕ → Letter) (x : withIdentity v) :
-    x ∈ nilIdeal v ↔ x.val ∈ generated v := by
-  simp [nilIdeal]
+@[simp] theorem q149 (v : ℕ → Letter) (x : q147 v) :
+    x ∈ q148 v ↔ x.val ∈ q122 v := by
+  simp [q148]
 
-theorem concrete :
-    ∃ (R : Type) (_inst : Ring R), ∃ (I : TwoSidedIdeal R) (W : Matrix (Fin 2) (Fin 2) R),
-      Koethe.IsNil I ∧ W ∈ TwoSidedIdeal.matrix (Fin 2) I ∧ ¬ IsNilpotent W := by
-  classical
-  obtain ⟨v,hv⟩ := uniform_pencils
-  let R := withIdentity v
-  let φ : R →+* B K := R.subtype
-  let I := nilIdeal v
-  have hI : Koethe.IsNil I := by
-    intro x hx
-    obtain ⟨m,hm⟩ := generated_nil v hv x.val ((mem_nilIdeal v x).mp hx)
-    refine ⟨m, Subtype.ext ?_⟩
-    exact hm
-  let a (t : Fin 3) : R :=
-    ⟨generator v t, ⟨0,generator v t,generator_mem v t,by simp⟩⟩
-  have ha (t : Fin 3) : a t ∈ I := (mem_nilIdeal v (a t)).mpr (generator_mem v t)
-  have hφa (t : Fin 3) : φ (a t) = generator v t := rfl
-  obtain ⟨n,hn⟩ := hI (a 0) (ha 0)
-  let g : R := finiteInverse (a 0) n
-  have hg : (1 - a 0)*g = 1 := finiteInverse_left hn
-  let b := g*a 1
-  let c := g*a 2
-  have hb : b ∈ I := I.mul_mem_left _ _ (ha 1)
-  have hc : c ∈ I := I.mul_mem_left _ _ (ha 2)
-  let W : Matrix (Fin 2) (Fin 2) R := !![b^2+c,b*c;b,c]
-  have hW : companion b c ^ 2 = W := by
-    ext i j : 1
-    fin_cases i <;> fin_cases j <;>
-      simp [pow_two, W, companion, Matrix.mul_apply, Fin.sum_univ_two]
-  have hWI : W ∈ TwoSidedIdeal.matrix (Fin 2) I := by
-    rw [TwoSidedIdeal.mem_matrix]
-    intro i j
-    fin_cases i <;> fin_cases j
-    · have hb2 : b^2 ∈ I := by rw [pow_two]; exact I.mul_mem_right b b hb
-      exact I.add_mem hb2 hc
-    · exact I.mul_mem_left _ _ hc
-    · exact hb
-    · exact hc
-  refine ⟨R,inferInstance,I,W,hI,hWI,?_⟩
-  intro hw
-  obtain ⟨m,hm⟩ := hw
-  have hH : IsNilpotent (companion b c) := ⟨2*m, by rw [pow_mul, hW, hm]⟩
-  have hMapped := hH.map φ.mapMatrix
-  have hφg : (1-generator v 0)*φ g = 1 := by
-    have hp := congrArg φ hg
-    simpa only [map_mul, map_sub, map_one, hφa] using hp
-  apply companion_not_nil v hφg
-  have hcomp : φ.mapMatrix (companion b c) =
-      companion (φ g*generator v 1) (φ g*generator v 2) := by
-    ext i j : 1
-    fin_cases i <;> fin_cases j <;>
-      simp [companion, b,c, hφa, RingHom.mapMatrix_apply]
-  exact hcomp ▸ hMapped
-
-
-private theorem companion_pow_of_poly_inv {A : Type*} [Ring A] (b c : A) (Q : Polynomial A)
+private theorem q150 {A : Type*} [Ring A] (b c : A) (Q : Polynomial A)
     (hq0 : Q.coeff 0 = 1) (hq1 : Q.coeff 1 = b)
     (hqrec : ∀ k, Q.coeff (k + 2) = b * Q.coeff (k + 1) + c * Q.coeff k) (k : ℕ) :
-    companion b c ^ (k + 1) =
+    q141 b c ^ (k + 1) =
       !![Q.coeff (k + 1), Q.coeff k * c; Q.coeff k, if k = 0 then 0 else Q.coeff (k - 1) * c] := by
   induction k with
   | zero =>
     ext i j : 1
-    fin_cases i <;> fin_cases j <;> simp [companion, hq0, hq1]
+    fin_cases i <;> fin_cases j <;> simp [q141, hq0, hq1]
   | succ k ih =>
     rw [pow_succ', ih]
     ext i j : 1
     fin_cases i <;> fin_cases j
-    · simp [companion, Matrix.mul_apply, Fin.sum_univ_two, hqrec k]
+    · simp [q141, Matrix.mul_apply, Fin.sum_univ_two, hqrec k]
     · cases k with
-      | zero => simp [companion, Matrix.mul_apply, Fin.sum_univ_two, hq0, hq1]
+      | zero => simp [q141, Matrix.mul_apply, Fin.sum_univ_two, hq0, hq1]
       | succ k' =>
-        simp [companion, Matrix.mul_apply, Fin.sum_univ_two, hqrec k', add_mul, mul_assoc]
-    · simp [companion, Matrix.mul_apply, Fin.sum_univ_two]
+        simp [q141, Matrix.mul_apply, Fin.sum_univ_two, hqrec k', add_mul, mul_assoc]
+    · simp [q141, Matrix.mul_apply, Fin.sum_univ_two]
     · cases k with
-      | zero => simp [companion, Matrix.mul_apply, Fin.sum_univ_two, hq0]
-      | succ k' => simp [companion, Matrix.mul_apply, Fin.sum_univ_two]
+      | zero => simp [q141, Matrix.mul_apply, Fin.sum_univ_two, hq0]
+      | succ k' => simp [q141, Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem one_sub_mul_geom_sum {A : Type*} [Ring A] (p : A) (M : ℕ) :
+private theorem q151 {A : Type*} [Ring A] (p : A) (M : ℕ) :
     (1 - p) * (∑ m ∈ Finset.range M, p ^ m) = 1 - p ^ M := by
   rw [Finset.mul_sum]
   have hterm : ∀ m, (1 - p) * p ^ m = p ^ m - p ^ (m + 1) := by
@@ -2124,21 +2057,21 @@ theorem concrete_amitsur :
     ∃ (R : Type) (_inst : Ring R) (I : TwoSidedIdeal R),
       Koethe.IsNil I ∧ ¬ Koethe.IsNil (TwoSidedIdeal.map (Polynomial.C (R := R)) I) := by
   classical
-  obtain ⟨v, hv⟩ := uniform_pencils
-  let R := withIdentity v
+  obtain ⟨v, hv⟩ := q88
+  let R := q147 v
   let φ : R →+* B K := R.subtype
-  let I := nilIdeal v
+  let I := q148 v
   have hI : Koethe.IsNil I := by
     intro x hx
-    obtain ⟨m, hm⟩ := generated_nil v hv x.val ((mem_nilIdeal v x).mp hx)
+    obtain ⟨m, hm⟩ := q136 v hv x.val ((q149 v x).mp hx)
     exact ⟨m, Subtype.ext hm⟩
   let a (t : Fin 3) : R :=
-    ⟨generator v t, ⟨0, generator v t, generator_mem v t, by simp⟩⟩
-  have ha (t : Fin 3) : a t ∈ I := (mem_nilIdeal v (a t)).mpr (generator_mem v t)
-  have hφa (t : Fin 3) : φ (a t) = generator v t := rfl
+    ⟨q112 v t, ⟨0, q112 v t, q123 v t, by simp⟩⟩
+  have ha (t : Fin 3) : a t ∈ I := (q149 v (a t)).mpr (q123 v t)
+  have hφa (t : Fin 3) : φ (a t) = q112 v t := rfl
   obtain ⟨n, hn⟩ := hI (a 0) (ha 0)
-  let g : R := finiteInverse (a 0) n
-  have hg : (1 - a 0) * g = 1 := finiteInverse_left hn
+  let g : R := q133 (a 0) n
+  have hg : (1 - a 0) * g = 1 := q134 hn
   let b := g * a 1
   let c := g * a 2
   have hb : b ∈ I := I.mul_mem_left _ _ (ha 1)
@@ -2154,7 +2087,7 @@ theorem concrete_amitsur :
   obtain ⟨M, hM⟩ := hPoly p hp
   let Q : Polynomial R := ∑ m ∈ Finset.range M, p ^ m
   have hQ : (1 - p) * Q = 1 := by
-    rw [one_sub_mul_geom_sum p M, hM, sub_zero]
+    rw [q151 p M, hM, sub_zero]
   have hcoeff : ∀ k, Q.coeff k - (if 1 ≤ k then b * Q.coeff (k - 1) else 0) -
       (if 2 ≤ k then c * Q.coeff (k - 2) else 0) = if k = 0 then 1 else 0 := by
     intro k
@@ -2205,22 +2138,22 @@ theorem concrete_amitsur :
           (b * Q.coeff (k + 1) + c * Q.coeff k) := by abel
       _ = 0 + (b * Q.coeff (k + 1) + c * Q.coeff k) := by rw [h]
       _ = b * Q.coeff (k + 1) + c * Q.coeff k := zero_add _
-  have hHnil : IsNilpotent (companion b c) := by
+  have hHnil : IsNilpotent (q141 b c) := by
     refine ⟨Q.natDegree + 3, ?_⟩
-    rw [companion_pow_of_poly_inv b c Q hq0 hq1 hqrec (Q.natDegree + 2)]
+    rw [q150 b c Q hq0 hq1 hqrec (Q.natDegree + 2)]
     have hd1 : Q.coeff (Q.natDegree + 3) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
     have hd2 : Q.coeff (Q.natDegree + 2) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
     have hd3 : Q.coeff (Q.natDegree + 1) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
     ext i j : 1
     fin_cases i <;> fin_cases j <;> simp [hd1, hd2, hd3]
   have hMapped := hHnil.map φ.mapMatrix
-  have hφg : (1 - generator v 0) * φ g = 1 := by
+  have hφg : (1 - q112 v 0) * φ g = 1 := by
     have hp' := congrArg φ hg
     simpa only [map_mul, map_sub, map_one, hφa] using hp'
-  apply companion_not_nil v hφg
-  have hcomp : φ.mapMatrix (companion b c) = companion (φ g * generator v 1) (φ g * generator v 2) := by
+  apply q143 v hφg
+  have hcomp : φ.mapMatrix (q141 b c) = q141 (φ g * q112 v 1) (φ g * q112 v 2) := by
     ext i j : 1
-    fin_cases i <;> fin_cases j <;> simp [companion, b, c, hφa, RingHom.mapMatrix_apply]
+    fin_cases i <;> fin_cases j <;> simp [q141, b, c, hφa, RingHom.mapMatrix_apply]
   exact hcomp ▸ hMapped
 end Counterexample
 end
