@@ -405,7 +405,7 @@ def fam2Set (N : ℕ) : Finset (Fin N → Fin 4) :=
 
 lemma card_fam1Set (N : ℕ) : (fam1Set N).card = N * 2 ^ N := by
   have hcard : (univ : Finset (Fin N × (Fin N → Bool))).card = N * 2 ^ N := by
-    simp [Fintype.card_prod, Fintype.card_pi, Fintype.card_bool]
+    simp
   rw [← hcard]
   symm
   refine Finset.card_bij
@@ -424,9 +424,9 @@ lemma card_fam1Set (N : ℕ) : (fam1Set N).card = N * 2 ^ N := by
     have hdisj : Disjoint (univ.filter (fun j => w j = 1)) (univ.filter (fun j => w j = 3)) := by
       rw [Finset.disjoint_left]
       intro j h1 h3
-      simp only [mem_filter, mem_univ, true_and] at h1 h3
+      simp at h1 h3
       rw [h1] at h3; cases h3
-    simp only [fam1Set, mem_filter, mem_univ, true_and]
+    simp [fam1Set]
     unfold cnt
     rw [← Finset.card_union_of_disjoint hdisj, h13, Finset.card_singleton]
   · rintro ⟨i1, b1⟩ _ ⟨i2, b2⟩ _ heq
@@ -445,12 +445,12 @@ lemma card_fam1Set (N : ℕ) : (fam1Set N).card = N * 2 ^ N := by
       · cases h1 : b1 j <;> cases h2 : b2 j <;> simp_all
     subst hb; rfl
   · intro w hw
-    simp only [fam1Set, mem_filter, mem_univ, true_and] at hw
+    simp [fam1Set] at hw
     unfold cnt at hw
     have hdisj : Disjoint (univ.filter (fun j => w j = 1)) (univ.filter (fun j => w j = 3)) := by
       rw [Finset.disjoint_left]
       intro j h1 h3
-      simp only [mem_filter, mem_univ, true_and] at h1 h3
+      simp at h1 h3
       rw [h1] at h3; cases h3
     have hcard1 : ((univ.filter (fun j => w j = 1)) ∪ (univ.filter (fun j => w j = 3))).card = 1 := by
       rw [Finset.card_union_of_disjoint hdisj, hw]
@@ -469,72 +469,39 @@ lemma card_fam1Set (N : ℕ) : (fam1Set N).card = N * 2 ^ N := by
       generalize hr : w j = r at hne ⊢
       fin_cases r <;> simp_all
 
-lemma card_fam2Set (N : ℕ) : (fam2Set N).card = N * 2 ^ N := by
-  have hcard : (univ : Finset (Fin N × (Fin N → Bool))).card = N * 2 ^ N := by
-    simp [Fintype.card_prod, Fintype.card_pi, Fintype.card_bool]
-  rw [← hcard]
-  symm
-  refine Finset.card_bij
-    (fun p _ => fun j : Fin N =>
-      if j = p.1 then (if p.2 j then 0 else 2) else (if p.2 j then 1 else 3)) ?_ ?_ ?_
-  · rintro ⟨i, b⟩ _
-    set w : Fin N → Fin 4 := fun j =>
-      if j = i then (if b j then 0 else 2) else (if b j then 1 else 3)
-    have h02 : (univ.filter (fun j => w j = 0)) ∪ (univ.filter (fun j => w j = 2)) = {i} := by
-      ext j
-      simp only [mem_union, mem_filter, mem_univ, true_and, mem_singleton, w]
-      by_cases hj : j = i
-      · subst hj; cases b j <;> simp
-      · simp only [hj, ↓reduceIte, iff_false, not_or]
-        cases b j <;> decide
-    have hdisj : Disjoint (univ.filter (fun j => w j = 0)) (univ.filter (fun j => w j = 2)) := by
-      rw [Finset.disjoint_left]
-      intro j h0 h2
-      simp only [mem_filter, mem_univ, true_and] at h0 h2
-      rw [h0] at h2; cases h2
-    simp only [fam2Set, mem_filter, mem_univ, true_and]
-    unfold cnt
-    rw [← Finset.card_union_of_disjoint hdisj, h02, Finset.card_singleton]
-  · rintro ⟨i1, b1⟩ _ ⟨i2, b2⟩ _ heq
-    have hi : i1 = i2 := by
-      by_contra hne
-      have h := congrFun heq i1
-      dsimp only at h
-      simp only [↓reduceIte, hne] at h
-      cases h1 : b1 i1 <;> cases h2 : b2 i1 <;> simp [h1, h2] at h
-    subst hi
-    have hb : b1 = b2 := by
-      funext j
-      have h := congrFun heq j
-      by_cases hj : j = i1
-      · subst hj; cases h1 : b1 j <;> cases h2 : b2 j <;> simp_all
-      · cases h1 : b1 j <;> cases h2 : b2 j <;> simp_all
-    subst hb; rfl
-  · intro w hw
-    simp only [fam2Set, mem_filter, mem_univ, true_and] at hw
-    unfold cnt at hw
-    have hdisj : Disjoint (univ.filter (fun j => w j = 0)) (univ.filter (fun j => w j = 2)) := by
-      rw [Finset.disjoint_left]
-      intro j h0 h2
-      simp only [mem_filter, mem_univ, true_and] at h0 h2
-      rw [h0] at h2; cases h2
-    have hcard1 : ((univ.filter (fun j => w j = 0)) ∪ (univ.filter (fun j => w j = 2))).card = 1 := by
-      rw [Finset.card_union_of_disjoint hdisj, hw]
-    obtain ⟨i, hi⟩ := Finset.card_eq_one.mp hcard1
-    refine ⟨(i, fun j => decide (w j = 0 ∨ w j = 1)), mem_univ _, ?_⟩
-    funext j
-    have hmem : ∀ x, (w x = 0 ∨ w x = 2) ↔ x = i := by
-      intro x
-      have hx := Finset.ext_iff.mp hi x
-      simpa [mem_union, mem_filter, mem_singleton] using hx
-    by_cases hj : j = i
-    · subst hj
-      have hwi : w j = 0 ∨ w j = 2 := (hmem j).mpr rfl
-      rcases hwi with h | h <;> simp [h]
-    · have hne : ¬ (w j = 0 ∨ w j = 2) := fun h => hj ((hmem j).mp h)
-      generalize hr : w j = r at hne ⊢
-      fin_cases r <;> simp_all
+def sw : Fin 4 → Fin 4 := ![1, 0, 3, 2]
 
+@[simp] lemma sw_0 : sw 0 = 1 := rfl
+
+@[simp] lemma sw_1 : sw 1 = 0 := rfl
+
+@[simp] lemma sw_2 : sw 2 = 3 := rfl
+
+@[simp] lemma sw_3 : sw 3 = 2 := rfl
+
+lemma sw_sw (x : Fin 4) : sw (sw x) = x := by fin_cases x <;> rfl
+
+lemma sw_inj : Function.Injective sw := by intro x y h; fin_cases x <;> fin_cases y <;> simp_all [sw]
+
+lemma cnt_sw {N : ℕ} (w : Fin N → Fin 4) (r : Fin 4) :
+    cnt (fun j => sw (w j)) r = cnt w (sw r) := by
+  unfold cnt
+  congr 1
+  ext j
+  simp
+  generalize hx : w j = x
+  fin_cases r <;> fin_cases x <;> decide
+
+lemma card_fam2Set (N : ℕ) : (fam2Set N).card = N * 2 ^ N := by
+  rw [← card_fam1Set N]
+  refine Finset.card_bij (fun w _ => fun j => sw (w j)) ?_ ?_ ?_
+  · intro w hw
+    simpa [fam1Set, fam2Set, cnt_sw] using hw
+  · intro w1 _ w2 _ h
+    exact funext fun j => sw_inj (congrFun h j)
+  · intro w hw
+    refine ⟨fun j => sw (w j), by simpa [fam2Set, fam1Set, cnt_sw] using hw, ?_⟩
+    exact funext fun j => sw_sw (w j)
 def fam3Set (N : ℕ) : Finset (Fin N → Fin 4) :=
   (fam3List N).toFinset.biUnion (fun t => fiber N t.1 t.2.1 t.2.2.1 t.2.2.2)
 
@@ -642,7 +609,7 @@ private lemma card_filter_add_neg {α : Type*} [Fintype α] [DecidableEq α]
   have hdisj : Disjoint (univ.filter P) (univ.filter (fun x => ¬ P x)) := by
     rw [Finset.disjoint_left]
     intro x h1 h2
-    simp only [mem_filter, mem_univ, true_and] at h1 h2
+    simp at h1 h2
     exact h2 h1
   have hunion : univ.filter P ∪ univ.filter (fun x => ¬ P x) = univ := by
     ext x; simp [em]
