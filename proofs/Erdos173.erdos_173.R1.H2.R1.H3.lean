@@ -16,8 +16,6 @@ namespace OAI
 
 namespace EuclideanFiveColor
 
-def ProperColoring (k : ℕ) (c : ℂ → Fin k) : Prop :=
-  ∀ x y : ℂ, ‖x - y‖ = 1 → c x ≠ c y
 
 end EuclideanFiveColor
 
@@ -26,19 +24,14 @@ open MeasureTheory
 namespace EuclideanFiveColor
 instance anglePeriodPositive : Fact (0 < 2*Real.pi) := ⟨by positivity⟩
 abbrev Angles := AddCircle (2*Real.pi)
-def angularMeasure : Measure Angles := AddCircle.haarAddCircle
-def direction (t : Angles) : ℂ := AddCircle.toCircle t
-instance : IsProbabilityMeasure angularMeasure := inferInstanceAs (IsProbabilityMeasure (AddCircle.haarAddCircle (T := 2*Real.pi)))
-instance : angularMeasure.IsAddHaarMeasure := inferInstanceAs (AddCircle.haarAddCircle (T := 2*Real.pi)).IsAddHaarMeasure
-lemma direction_continuous : Continuous direction := continuous_subtype_val.comp AddCircle.continuous_toCircle
-@[simp] lemma direction_norm (t : Angles) : ‖direction t‖ = 1 := Circle.norm_coe _
-@[simp] lemma direction_real (t : ℝ) : direction (t : Angles) = (Circle.exp t : ℂ) := by
-  simp [direction,AddCircle.toCircle_apply_mk,Real.pi_ne_zero]
-/-- Exactly the manuscript weak measurable condition, using normalized Haar angular measure.
-A function is understood up to a plane-null set; no regularity is imposed on a proper coloring. -/
-def WeakColoring (k : ℕ) (c : ℂ → Fin k) : Prop :=
-  AEMeasurable c (volume : Measure ℂ) ∧ ∀ᵐ p ∂(volume : Measure ℂ).prod angularMeasure,
-    c p.1 ≠ c (p.1+direction p.2)
+def am : Measure Angles := AddCircle.haarAddCircle
+def dir (t : Angles) : ℂ := AddCircle.toCircle t
+instance : IsProbabilityMeasure am := inferInstanceAs (IsProbabilityMeasure (AddCircle.haarAddCircle (T := 2*Real.pi)))
+instance : am.IsAddHaarMeasure := inferInstanceAs (AddCircle.haarAddCircle (T := 2*Real.pi)).IsAddHaarMeasure
+lemma direction_continuous : Continuous dir := continuous_subtype_val.comp AddCircle.continuous_toCircle
+@[simp] lemma direction_norm (t : Angles) : ‖dir t‖ = 1 := Circle.norm_coe _
+@[simp] lemma direction_real (t : ℝ) : dir (t : Angles) = (Circle.exp t : ℂ) := by
+  simp [dir,AddCircle.toCircle_apply_mk,Real.pi_ne_zero]
 
 end EuclideanFiveColor
 end
@@ -73,44 +66,23 @@ open MeasureTheory OAI.EuclideanFiveColor
 /-- The sixth root of unity `ζ = e^{iπ/3} = 1/2 + (√3/2) i`. -/
 def ζ : ℂ := ⟨1 / 2, √3 / 2⟩
 
-/-- `ζ` lies on the unit circle. -/
-lemma norm_ζ : ‖ζ‖ = 1 := by
-  rw [Complex.norm_def, Real.sqrt_eq_one]
-  simp [ζ, Complex.normSq]
-  ring_nf
-  norm_num
 
-/-- `ζ̄ = 1 - ζ` lies on the unit circle. -/
-lemma norm_one_sub_ζ : ‖1 - ζ‖ = 1 := by
-  rw [Complex.norm_def, Real.sqrt_eq_one]
-  simp [ζ, Complex.normSq]
-  ring_nf
-  norm_num
 
-/-- `-ζ̄ = ζ - 1` lies on the unit circle. -/
-lemma norm_ζ_sub_one : ‖ζ - 1‖ = 1 := by
-  rw [norm_sub_rev, norm_one_sub_ζ]
 
 /-- Directions add angles: `e^{i(s+t)} = e^{is} e^{it}`. -/
-lemma direction_add (s t : Angles) : direction (s + t) = direction s * direction t := by
-  simp [direction, AddCircle.toCircle_add]
+lemma direction_add (s t : Angles) : dir (s + t) = dir s * dir t := by
+  simp [dir, AddCircle.toCircle_add]
 
 /-- The copy `(p, p + u a, p + u b)` of the template `(0, a, b)` is monochromatic. -/
 def MonoCopy (c : ℂ → Fin 2) (a b p u : ℂ) : Prop :=
   c (p + u * a) = c p ∧ c (p + u * b) = c p
 
-/-- No orientation-preserving copy of the template `(0, a, b)` is monochromatic. -/
-def Avoids (c : ℂ → Fin 2) (a b : ℂ) : Prop :=
-  ∀ p u : ℂ, ‖u‖ = 1 → ¬ MonoCopy c a b p u
 
 /-- Almost no orientation-preserving copy of the template `(0, a, b)` is
 monochromatic, for area times normalized arc length. -/
 def WeaklyAvoids (c : ℂ → Fin 2) (a b : ℂ) : Prop :=
-  ∀ᵐ q ∂(volume : Measure ℂ).prod angularMeasure, ¬ MonoCopy c a b q.1 (direction q.2)
+  ∀ᵐ q ∂(volume : Measure ℂ).prod am, ¬ MonoCopy c a b q.1 (dir q.2)
 
-/-- No equilateral triangle of side `r` is monochromatic. -/
-def AvoidsEq (c : ℂ → Fin 2) (r : ℝ) : Prop :=
-  Avoids c r (r * ζ)
 
 /-- Almost no equilateral triangle of side `r` is monochromatic. -/
 def WeaklyAvoidsEq (c : ℂ → Fin 2) (r : ℝ) : Prop :=
@@ -150,14 +122,14 @@ namespace Port173
 open MeasureTheory Metric Set Filter Topology OAI.EuclideanFiveColor
 
 /-- The set `K` has density zero at `p`: `|K ∩ B(p, ρ)| = o(ρ²)` as `ρ → 0`. -/
-def DensityZero (K : Set ℂ) (p : ℂ) : Prop :=
+def DZ (K : Set ℂ) (p : ℂ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ ρ, 0 < ρ → ρ < δ →
     volume (K ∩ closedBall p ρ) ≤ ENNReal.ofReal (ε * ρ ^ 2)
 
 /-- The boundary of a two-coloring: the points at which neither class has density
 zero. -/
 def boundary (c : ℂ → Fin 2) : Set ℂ :=
-  {p | ∀ i, ¬ DensityZero {z | c z = i} p}
+  {p | ∀ i, ¬ DZ {z | c z = i} p}
 
 /-- The measure of `K ∩ B(p, ρ)` is measurable in `p`. -/
 lemma measurable_measure_inter_closedBall {K : Set ℂ} (hK : MeasurableSet K) (ρ : ℝ) :
@@ -172,7 +144,7 @@ lemma densityZero_of_seq {K : Set ℂ} {p : ℂ}
     (h : ∀ n : ℕ, ∃ m : ℕ, ∀ k, m ≤ k →
       volume (K ∩ closedBall p (1 / (k + 1))) ≤
         ENNReal.ofReal (1 / (n + 1) * (1 / (k + 1)) ^ 2)) :
-    DensityZero K p := by
+    DZ K p := by
   intro ε hε
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt (by positivity : 0 < ε / 4)
   obtain ⟨m, hm⟩ := h n
@@ -220,8 +192,8 @@ lemma densityZero_of_seq {K : Set ℂ} {p : ℂ}
 
 /-- The points at which a measurable set has density zero form a measurable set. -/
 theorem measurableSet_densityZero {K : Set ℂ} (hK : MeasurableSet K) :
-    MeasurableSet {p | DensityZero K p} := by
-  have heq : {p | DensityZero K p} = ⋂ n : ℕ, ⋃ m : ℕ, ⋂ k : ℕ, ⋂ (_ : m ≤ k),
+    MeasurableSet {p | DZ K p} := by
+  have heq : {p | DZ K p} = ⋂ n : ℕ, ⋃ m : ℕ, ⋂ k : ℕ, ⋂ (_ : m ≤ k),
       {p | volume (K ∩ closedBall p (1 / (k + 1))) ≤
         ENNReal.ofReal (1 / (n + 1) * (1 / (k + 1)) ^ 2)} := by
     ext p
@@ -241,7 +213,7 @@ theorem measurableSet_densityZero {K : Set ℂ} (hK : MeasurableSet K) :
 /-- Lebesgue's density theorem: a measurable set has density zero at almost every
 point outside it. -/
 theorem ae_densityZero {K : Set ℂ} (hK : MeasurableSet K) :
-    ∀ᵐ p, p ∉ K → DensityZero K p := by
+    ∀ᵐ p, p ∉ K → DZ K p := by
   filter_upwards [Besicovitch.ae_tendsto_measure_inter_div_of_measurableSet volume hK]
     with p hp hpK
   rw [indicator_of_notMem hpK] at hp
@@ -268,7 +240,7 @@ theorem ae_densityZero {K : Set ℂ} (hK : MeasurableSet K) :
 /-- The boundary of a measurable two-coloring is measurable. -/
 theorem measurableSet_boundary {c : ℂ → Fin 2} (hc : Measurable c) :
     MeasurableSet (boundary c) := by
-  have : boundary c = ⋂ i, {p | DensityZero {z | c z = i} p}ᶜ := by
+  have : boundary c = ⋂ i, {p | DZ {z | c z = i} p}ᶜ := by
     ext p; simp [boundary]
   rw [this]
   exact MeasurableSet.iInter fun i =>
@@ -276,7 +248,7 @@ theorem measurableSet_boundary {c : ℂ → Fin 2} (hc : Measurable c) :
 
 /-- The boundary of a measurable two-coloring is null. -/
 theorem volume_boundary {c : ℂ → Fin 2} (hc : Measurable c) : volume (boundary c) = 0 := by
-  have h : ∀ᵐ p, ∀ i, p ∉ {z | c z = i} → DensityZero {z | c z = i} p :=
+  have h : ∀ᵐ p, ∀ i, p ∉ {z | c z = i} → DZ {z | c z = i} p :=
     ae_all_iff.2 fun i => ae_densityZero (measurableSet_eq_fun hc measurable_const)
   refine measure_mono_null (fun p hp => ?_) (ae_iff.1 h)
   intro hall
@@ -289,7 +261,7 @@ theorem volume_boundary {c : ℂ → Fin 2} (hc : Measurable c) : volume (bounda
 of copies. -/
 lemma ae_prod_add_notMem {N : Set ℂ} (hN : MeasurableSet N) (hN0 : volume N = 0)
     {w : Angles → ℂ} (hw : Continuous w) :
-    ∀ᵐ q ∂(volume : Measure ℂ).prod angularMeasure, q.1 + w q.2 ∉ N := by
+    ∀ᵐ q ∂(volume : Measure ℂ).prod am, q.1 + w q.2 ∉ N := by
   rw [ae_iff]
   simp only [not_not]
   have hm : MeasurableSet {q : ℂ × Angles | q.1 + w q.2 ∈ N} :=
@@ -307,24 +279,24 @@ theorem volume_ne_zero_of_weaklyAvoids {c : ℂ → Fin 2} (hc : Measurable c) {
   intro h0
   have hN : MeasurableSet {z | c z = i} := measurableSet_eq_fun hc measurable_const
   have h1 := ae_prod_add_notMem hN h0 (w := fun _ => 0) continuous_const
-  have h2 := ae_prod_add_notMem hN h0 (w := fun t => direction t * a)
+  have h2 := ae_prod_add_notMem hN h0 (w := fun t => dir t * a)
     (direction_continuous.mul continuous_const)
-  have h3 := ae_prod_add_notMem hN h0 (w := fun t => direction t * b)
+  have h3 := ae_prod_add_notMem hN h0 (w := fun t => dir t * b)
     (direction_continuous.mul continuous_const)
-  have hfalse : ∀ᵐ _q ∂(volume : Measure ℂ).prod angularMeasure, False := by
+  have hfalse : ∀ᵐ _q ∂(volume : Measure ℂ).prod am, False := by
     filter_upwards [h, h1, h2, h3] with q hq hq1 hq2 hq3
     apply hq
     simp only [add_zero] at hq1 hq2 hq3
     constructor
-    · generalize c (q.1 + direction q.2 * a) = x at hq2
+    · generalize c (q.1 + dir q.2 * a) = x at hq2
       generalize c q.1 = y at hq1
       fin_cases i <;> fin_cases x <;> fin_cases y <;> simp_all
-    · generalize c (q.1 + direction q.2 * b) = x at hq3
+    · generalize c (q.1 + dir q.2 * b) = x at hq3
       generalize c q.1 = y at hq1
       fin_cases i <;> fin_cases x <;> fin_cases y <;> simp_all
   rw [ae_iff] at hfalse
   simp only [not_false_eq_true] at hfalse
-  have huniv : (volume.prod angularMeasure) (univ : Set (ℂ × Angles)) = 0 := hfalse
+  have huniv : (volume.prod am) (univ : Set (ℂ × Angles)) = 0 := hfalse
   rw [← univ_prod_univ, Measure.prod_prod] at huniv
   simp at huniv
 
@@ -339,7 +311,7 @@ end
 # The apex lemma
 
 Let a measurable two-coloring `c` weakly avoid the triangle `(0, a, b)`, let the
-class `i` have positive upper density at `p`, and let `u₀` be a direction. Then
+class `i` have positive upper density at `p`, and let `u₀` be a dir. Then
 `p + u₀ a` and `p + u₀ b` are not both density points of the class `i`.
 
 Otherwise take a radius `h` at which `|K ∩ B(p, h)| > ε h²`, where `K` is the
@@ -360,16 +332,16 @@ namespace Port173
 open MeasureTheory Metric Set Filter OAI.EuclideanFiveColor
 
 /-- The apex lemma: if `c` weakly avoids `(0, a, b)` and the class `i` has
-positive upper density at `p`, then for no direction `u₀` are both `p + u₀ a` and
+positive upper density at `p`, then for no dir `u₀` are both `p + u₀ a` and
 `p + u₀ b` density points of the class `i`. -/
 theorem apex_density {c : ℂ → Fin 2} (hc : Measurable c) {a b : ℂ} (h : WeaklyAvoids c a b)
-    {i : Fin 2} {p : ℂ} (hp : ¬ DensityZero {z | c z = i} p) (t₀ : Angles)
-    (ha : DensityZero {z | c z ≠ i} (p + direction t₀ * a))
-    (hb : DensityZero {z | c z ≠ i} (p + direction t₀ * b)) : False := by
+    {i : Fin 2} {p : ℂ} (hp : ¬ DZ {z | c z = i} p) (t₀ : Angles)
+    (ha : DZ {z | c z ≠ i} (p + dir t₀ * a))
+    (hb : DZ {z | c z ≠ i} (p + dir t₀ * b)) : False := by
   set K : Set ℂ := {z | c z = i} with hK
   set L : ℝ := ‖a‖ + ‖b‖ + 1 with hL
   have hL0 : 0 < L := by rw [hL]; positivity
-  unfold DensityZero at hp
+  unfold DZ at hp
   push Not at hp
   obtain ⟨ε, hε, hp⟩ := hp
   obtain ⟨δa, hδa, ha⟩ := ha (ε / 16) (by positivity)
@@ -377,21 +349,21 @@ theorem apex_density {c : ℂ → Fin 2} (hc : Measurable c) {a b : ℂ} (h : We
   obtain ⟨r, hr, hrδ, hgood⟩ := hp (min δa δb / 2) (by positivity)
   have h2a : 2 * r < δa := by have := min_le_left δa δb; linarith
   have h2b : 2 * r < δb := by have := min_le_right δa δb; linarith
-  set T : Set Angles := {t | dist (direction t) (direction t₀) < r / L} with hT
+  set T : Set Angles := {t | dist (dir t) (dir t₀) < r / L} with hT
   have hTo : IsOpen T :=
     isOpen_lt (direction_continuous.dist continuous_const) continuous_const
-  have hTpos : angularMeasure T ≠ 0 :=
+  have hTpos : am T ≠ 0 :=
     (hTo.measure_pos _ ⟨t₀, by simp only [hT, mem_ofPred_eq, dist_self]; positivity⟩).ne'
-  have hTfin : angularMeasure T ≠ ⊤ := measure_ne_top _ _
+  have hTfin : am T ≠ ⊤ := measure_ne_top _ _
   -- the copies whose vertex `q + u w` leaves the class `i`
   have hbad : ∀ w : ℂ, ‖w‖ ≤ L → ∀ C,
-      volume ({z | c z ≠ i} ∩ closedBall (p + direction t₀ * w) (2 * r)) ≤ C →
-      (volume.prod angularMeasure)
-        {q : ℂ × Angles | q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + direction q.2 * w) ≠ i}
-        ≤ C * angularMeasure T := by
+      volume ({z | c z ≠ i} ∩ closedBall (p + dir t₀ * w) (2 * r)) ≤ C →
+      (volume.prod am)
+        {q : ℂ × Angles | q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + dir q.2 * w) ≠ i}
+        ≤ C * am T := by
     intro w hw C hC
     have hm : MeasurableSet {q : ℂ × Angles |
-        q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + direction q.2 * w) ≠ i} := by
+        q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + dir q.2 * w) ≠ i} := by
       refine (measurableSet_closedBall.preimage measurable_fst).inter
         ((hTo.measurableSet.preimage measurable_snd).inter ?_)
       refine (measurableSet_eq_fun (hc.comp ?_) measurable_const).compl
@@ -401,18 +373,18 @@ theorem apex_density {c : ℂ → Fin 2} (hc : Measurable c) {a b : ℂ} (h : We
     refine lintegral_mono fun t => ?_
     by_cases ht : t ∈ T
     · rw [indicator_of_mem ht]
-      refine le_trans (measure_mono (t := (· + direction t * w) ⁻¹'
-        ({z | c z ≠ i} ∩ closedBall (p + direction t₀ * w) (2 * r))) ?_) ?_
+      refine le_trans (measure_mono (t := (· + dir t * w) ⁻¹'
+        ({z | c z ≠ i} ∩ closedBall (p + dir t₀ * w) (2 * r))) ?_) ?_
       · rintro x ⟨hx, -, hcx⟩
         refine ⟨hcx, ?_⟩
         rw [mem_closedBall] at hx ⊢
-        have htd : dist (direction t) (direction t₀) < r / L := ht
-        calc dist (x + direction t * w) (p + direction t₀ * w)
-            ≤ dist x p + dist (direction t * w) (direction t₀ * w) := dist_add_add_le _ _ _ _
+        have htd : dist (dir t) (dir t₀) < r / L := ht
+        calc dist (x + dir t * w) (p + dir t₀ * w)
+            ≤ dist x p + dist (dir t * w) (dir t₀ * w) := dist_add_add_le _ _ _ _
           _ ≤ r + r := by
             gcongr
             rw [dist_eq_norm, ← sub_mul, norm_mul, ← dist_eq_norm]
-            calc dist (direction t) (direction t₀) * ‖w‖ ≤ r / L * L := by
+            calc dist (dir t) (dir t₀) * ‖w‖ ≤ r / L * L := by
                   gcongr
               _ = r := by field_simp
           _ = 2 * r := by ring
@@ -420,28 +392,28 @@ theorem apex_density {c : ℂ → Fin 2} (hc : Measurable c) {a b : ℂ} (h : We
         exact hC
     · rw [indicator_of_notMem ht]
       exact le_of_eq (measure_mono_null (fun x hx => (ht hx.2.1).elim) measure_empty)
-  have hmono : (volume.prod angularMeasure)
-      {q : ℂ × Angles | MonoCopy c a b q.1 (direction q.2)} = 0 := by
+  have hmono : (volume.prod am)
+      {q : ℂ × Angles | MonoCopy c a b q.1 (dir q.2)} = 0 := by
     simpa using ae_iff.1 h
   set C := ENNReal.ofReal (ε / 16 * (2 * r) ^ 2) with hC
   have hA := hbad a (by rw [hL]; linarith [norm_nonneg b]) C (ha (2 * r) (by positivity) h2a)
   have hB := hbad b (by rw [hL]; linarith [norm_nonneg a]) C (hb (2 * r) (by positivity) h2b)
   have hsub : (K ∩ closedBall p r) ×ˢ T ⊆
-      {q : ℂ × Angles | MonoCopy c a b q.1 (direction q.2)} ∪
-        {q : ℂ × Angles | q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + direction q.2 * a) ≠ i} ∪
-        {q : ℂ × Angles | q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + direction q.2 * b) ≠ i} := by
+      {q : ℂ × Angles | MonoCopy c a b q.1 (dir q.2)} ∪
+        {q : ℂ × Angles | q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + dir q.2 * a) ≠ i} ∪
+        {q : ℂ × Angles | q.1 ∈ closedBall p r ∧ q.2 ∈ T ∧ c (q.1 + dir q.2 * b) ≠ i} := by
     rintro ⟨x, t⟩ ⟨⟨hxK, hxr⟩, ht⟩
     by_contra hq
     simp only [mem_union, mem_ofPred_eq, not_or, not_and, not_not] at hq
     obtain ⟨⟨hm, hqa⟩, hqb⟩ := hq
     have hxK' : c x = i := hxK
     exact hm ⟨(hqa hxr ht).trans hxK'.symm, (hqb hxr ht).trans hxK'.symm⟩
-  have hle : volume (K ∩ closedBall p r) * angularMeasure T ≤ (C + C) * angularMeasure T := by
+  have hle : volume (K ∩ closedBall p r) * am T ≤ (C + C) * am T := by
     rw [← Measure.prod_prod, add_mul]
     calc _ ≤ _ := measure_mono hsub
       _ ≤ _ := measure_union_le _ _
       _ ≤ _ := add_le_add_left (measure_union_le _ _) _
-      _ ≤ 0 + C * angularMeasure T + C * angularMeasure T := by
+      _ ≤ 0 + C * am T + C * am T := by
         rw [hmono]
         gcongr
       _ = _ := by rw [zero_add]
@@ -736,8 +708,8 @@ lemma exists_balanced_subsquare {A : Set ℂ} (hA : MeasurableSet A) {p : ℂ} {
 /-- If the complement of a measurable set `A` has density zero at some point and
 `A` has density zero at another, then at some point neither has density zero. -/
 theorem exists_not_densityZero {A : Set ℂ} (hA : MeasurableSet A) {a b : ℂ}
-    (ha : DensityZero Aᶜ a) (hb : DensityZero A b) :
-    ∃ z, ¬ DensityZero A z ∧ ¬ DensityZero Aᶜ z := by
+    (ha : DZ Aᶜ a) (hb : DZ A b) :
+    ∃ z, ¬ DZ A z ∧ ¬ DZ Aᶜ z := by
   -- a square containing a point where `K` has density zero has little of `K`
   have hsmall : ∀ (K : Set ℂ) (x : ℂ) (δ : ℝ),
       (∀ ρ, 0 < ρ → ρ < δ → volume (K ∩ closedBall x ρ) ≤ ENNReal.ofReal (1 / 16 * ρ ^ 2)) →
@@ -788,7 +760,7 @@ theorem exists_not_densityZero {A : Set ℂ} (hA : MeasurableSet A) {a b : ℂ}
   rw [mem_iInter] at hz
   -- both `A` and `Aᶜ` fill half of every square, so neither has density zero at `z`
   have hnot : ∀ K : Set ℂ, (∀ n, (volume (K ∩ square (seq n) (s / 2 ^ n))).toReal =
-      (s / 2 ^ n) ^ 2 / 2) → ¬ DensityZero K z := by
+      (s / 2 ^ n) ^ 2 / 2) → ¬ DZ K z := by
     intro K hK hz0
     obtain ⟨δ, hδ, hzδ⟩ := hz0 (1 / 16) (by norm_num)
     obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show 0 < δ / (2 * s) by positivity)
@@ -842,40 +814,40 @@ open MeasureTheory Set Real OAI.EuclideanFiveColor
 
 /-- If `R ∩ (R - s)` is null, then `R - s ⊆ Rᶜ` up to a null set. -/
 lemma preimage_add_ae_le_compl {R : Set Angles} {s : Angles}
-    (h : angularMeasure (R ∩ (· + s) ⁻¹' R) = 0) :
-    (· + s) ⁻¹' R ≤ᵐ[angularMeasure] Rᶜ := by
+    (h : am (R ∩ (· + s) ⁻¹' R) = 0) :
+    (· + s) ⁻¹' R ≤ᵐ[am] Rᶜ := by
   exact (ae_le_set (s := (· + s) ⁻¹' R) (t := Rᶜ)).2 (by simpa only [sdiff_compl, inter_comm] using h)
 
 /-- Alternation on a circle: the three null intersections force `γ / π` to be
 rational. -/
 theorem circle_alternation {R : Set Angles} (hR : MeasurableSet R) {γ : ℝ}
     (hγ : Irrational (γ / π))
-    (h₁ : angularMeasure (R ∩ (· + ((π / 3 : ℝ) : Angles)) ⁻¹' R) = 0)
-    (h₂ : angularMeasure (Rᶜ ∩ (· + ((π / 3 : ℝ) : Angles)) ⁻¹' Rᶜ) = 0)
-    (h₃ : angularMeasure (R ∩ (· + (γ : Angles)) ⁻¹' R) = 0) : False := by
+    (h₁ : am (R ∩ (· + ((π / 3 : ℝ) : Angles)) ⁻¹' R) = 0)
+    (h₂ : am (Rᶜ ∩ (· + ((π / 3 : ℝ) : Angles)) ⁻¹' Rᶜ) = 0)
+    (h₃ : am (R ∩ (· + (γ : Angles)) ⁻¹' R) = 0) : False := by
   set s : Angles := ((π / 3 : ℝ) : Angles) with hs
   set g : Angles := (γ : Angles) with hg
-  have hmp : ∀ x : Angles, MeasurePreserving (· + x) angularMeasure angularMeasure :=
-    fun x => measurePreserving_add_right angularMeasure x
-  have hmeas : ∀ x : Angles, angularMeasure ((· + x) ⁻¹' R) = angularMeasure R :=
+  have hmp : ∀ x : Angles, MeasurePreserving (· + x) am am :=
+    fun x => measurePreserving_add_right am x
+  have hmeas : ∀ x : Angles, am ((· + x) ⁻¹' R) = am R :=
     fun x => (hmp x).measure_preimage hR.nullMeasurableSet
-  have hmeas' : ∀ x : Angles, angularMeasure ((· + x) ⁻¹' Rᶜ) = angularMeasure Rᶜ :=
+  have hmeas' : ∀ x : Angles, am ((· + x) ⁻¹' Rᶜ) = am Rᶜ :=
     fun x => (hmp x).measure_preimage hR.compl.nullMeasurableSet
   have hle₁ := preimage_add_ae_le_compl h₁
-  have hle₂ : (· + s) ⁻¹' Rᶜ ≤ᵐ[angularMeasure] R := by
+  have hle₂ : (· + s) ⁻¹' Rᶜ ≤ᵐ[am] R := by
     filter_upwards [preimage_add_ae_le_compl h₂] with q hq
     exact fun hq' => Classical.byContradiction (hq hq')
-  have hRc : angularMeasure R ≤ angularMeasure Rᶜ := (hmeas s).symm.le.trans (measure_mono_ae hle₁)
-  have hcR : angularMeasure Rᶜ ≤ angularMeasure R := (hmeas' s).symm.le.trans (measure_mono_ae hle₂)
-  have hnull : ∀ x : Angles, NullMeasurableSet ((· + x) ⁻¹' R) angularMeasure :=
+  have hRc : am R ≤ am Rᶜ := (hmeas s).symm.le.trans (measure_mono_ae hle₁)
+  have hcR : am Rᶜ ≤ am R := (hmeas' s).symm.le.trans (measure_mono_ae hle₂)
+  have hnull : ∀ x : Angles, NullMeasurableSet ((· + x) ⁻¹' R) am :=
     fun x => (hR.preimage (measurable_add_const x)).nullMeasurableSet
-  have heq_s : (· + s) ⁻¹' R =ᵐ[angularMeasure] Rᶜ :=
+  have heq_s : (· + s) ⁻¹' R =ᵐ[am] Rᶜ :=
     ae_eq_of_ae_subset_of_measure_ge hle₁ ((hmeas s).symm ▸ hcR) (hnull s) (measure_ne_top _ _)
-  have heq_g : (· + g) ⁻¹' R =ᵐ[angularMeasure] Rᶜ :=
+  have heq_g : (· + g) ⁻¹' R =ᵐ[am] Rᶜ :=
     ae_eq_of_ae_subset_of_measure_ge (preimage_add_ae_le_compl h₃) ((hmeas g).symm ▸ hcR)
       (hnull g) (measure_ne_top _ _)
   -- `R` is invariant up to a null set under the rotation by `γ - π/3`
-  have hinv : (fun x => (g - s) + x) ⁻¹' R =ᵐ[angularMeasure] R := by
+  have hinv : (fun x => (g - s) + x) ⁻¹' R =ᵐ[am] R := by
     have h := (hmp (-s)).quasiMeasurePreserving.preimage_ae_eq (heq_g.trans heq_s.symm)
     have e1 : (· + -s) ⁻¹' ((· + g) ⁻¹' R) = (fun x => (g - s) + x) ⁻¹' R := by
       ext t; simp only [mem_preimage]; congr! 1; abel
@@ -889,10 +861,10 @@ theorem circle_alternation {R : Set Angles} (hR : MeasurableSet R) {γ : ℝ}
     convert h' using 1
     field_simp
     ring
-  have herg := ergodic_add_left_of_denseRange_zsmul hdense angularMeasure
-  have hsum : angularMeasure R + angularMeasure Rᶜ = 1 := by
+  have herg := ergodic_add_left_of_denseRange_zsmul hdense am
+  have hsum : am R + am Rᶜ = 1 := by
     rw [measure_add_measure_compl hR, measure_univ]
-  have hRR : angularMeasure Rᶜ = angularMeasure R := le_antisymm hcR hRc
+  have hRR : am Rᶜ = am R := le_antisymm hcR hRc
   rw [hRR] at hsum
   rcases herg.ae_empty_or_univ_of_preimage_ae_le hR.nullMeasurableSet hinv.le with h0 | h1
   · rw [measure_congr h0, measure_empty] at hsum
@@ -1271,7 +1243,7 @@ open MeasureTheory Set Real OAI.EuclideanFiveColor
 /-- A measurable set of angles is null if its lift to `(-π, π]` is null. -/
 lemma angularMeasure_eq_zero_of_volume_preimage {Y : Set Angles} (hY : MeasurableSet Y)
     (h : volume ((QuotientAddGroup.mk : ℝ → Angles) ⁻¹' Y ∩ Ioc (-π) π) = 0) :
-    angularMeasure Y = 0 := by
+    am Y = 0 := by
   have hmp := AddCircle.measurePreserving_mk (2 * π) (-π)
   have hvol : (volume : Measure Angles) Y = 0 := by
     rw [← hmp.measure_preimage hY.nullMeasurableSet,
@@ -1285,12 +1257,12 @@ lemma angularMeasure_eq_zero_of_volume_preimage {Y : Set Angles} (hY : Measurabl
 /-- Rotating a circle: the directions `t` with `e^{it} w ∈ N` have the measure
 of those with `|w| e^{it} ∈ N`. -/
 lemma angularMeasure_mul_mem (N : Set ℂ) (w : ℂ) :
-    angularMeasure {t | direction t * w ∈ N} =
-      angularMeasure {t | (‖w‖ : ℂ) * direction t ∈ N} := by
-  have hw : w = (‖w‖ : ℂ) * direction (Complex.arg w : Angles) := by
+    am {t | dir t * w ∈ N} =
+      am {t | (‖w‖ : ℂ) * dir t ∈ N} := by
+  have hw : w = (‖w‖ : ℂ) * dir (Complex.arg w : Angles) := by
     rw [direction_real, Circle.coe_exp, Complex.norm_mul_exp_arg_mul_I]
-  have : {t | direction t * w ∈ N} =
-      (· + (Complex.arg w : Angles)) ⁻¹' {t | (‖w‖ : ℂ) * direction t ∈ N} := by
+  have : {t | dir t * w ∈ N} =
+      (· + (Complex.arg w : Angles)) ⁻¹' {t | (‖w‖ : ℂ) * dir t ∈ N} := by
     ext t
     simp only [mem_ofPred_eq, mem_preimage, direction_add]
     conv_lhs => rw [hw]
@@ -1316,8 +1288,8 @@ lemma norm_one_add_exp {α : ℝ} (h₁ : -π ≤ α) (h₂ : α ≤ π) :
 /-- The directions `u` for which `|1 + e^{iu}|` lies in a null set of radii form a
 null set. -/
 lemma angularMeasure_norm_one_add_mem {Z : Set ℝ} (hZ : MeasurableSet Z)
-    (h0 : volume Z = 0) : angularMeasure {u | ‖1 + direction u‖ ∈ Z} = 0 := by
-  have hmeas : MeasurableSet {u : Angles | ‖1 + direction u‖ ∈ Z} :=
+    (h0 : volume Z = 0) : am {u | ‖1 + dir u‖ ∈ Z} = 0 := by
+  have hmeas : MeasurableSet {u : Angles | ‖1 + dir u‖ ∈ Z} :=
     hZ.preimage (continuous_const.add direction_continuous).norm.measurable
   refine angularMeasure_eq_zero_of_volume_preimage hmeas ?_
   set Z₀ := Z ∩ Ioo (-2) 2 with hZ₀
@@ -1362,7 +1334,7 @@ lemma angularMeasure_norm_one_add_mem {Z : Set ℝ} (hZ : MeasurableSet Z)
 /-- Polar coordinates: almost every circle about the origin meets a null set in a
 null set of directions. -/
 lemma ae_angularMeasure_mul_mem {N : Set ℂ} (hN : MeasurableSet N) (h0 : volume N = 0) :
-    ∀ᵐ ρ : ℝ, 0 < ρ → angularMeasure {t | (ρ : ℂ) * direction t ∈ N} = 0 := by
+    ∀ᵐ ρ : ℝ, 0 < ρ → am {t | (ρ : ℂ) * dir t ∈ N} = 0 := by
   set F : ℝ × ℝ → ℂ := fun p => (p.1 : ℂ) * (Real.cos p.2 + Real.sin p.2 * Complex.I) with hF
   have hFm : Measurable F := by fun_prop
   have hint := Complex.lintegral_comp_polarCoord_symm (N.indicator 1)
@@ -1391,7 +1363,7 @@ lemma ae_angularMeasure_mul_mem {N : Set ℂ} (hN : MeasurableSet N) (h0 : volum
     exact (ENNReal.ofReal_pos.2 hp1).ne'
   rw [Measure.volume_eq_prod, Measure.measure_prod_null hWm] at hW0
   filter_upwards [hW0] with ρ hρ hρpos
-  have hY : MeasurableSet {t : Angles | (ρ : ℂ) * direction t ∈ N} :=
+  have hY : MeasurableSet {t : Angles | (ρ : ℂ) * dir t ∈ N} :=
     hN.preimage (continuous_const.mul direction_continuous).measurable
   refine angularMeasure_eq_zero_of_volume_preimage hY ?_
   refine measure_mono_null (t := Prod.mk ρ ⁻¹' W ∪ {π}) ?_
@@ -1407,15 +1379,15 @@ lemma ae_angularMeasure_mul_mem {N : Set ℂ} (hN : MeasurableSet N) (h0 : volum
 
 /-- The map `(t, u) ↦ e^{it} + e^{iu}` pulls null sets back to null sets. -/
 lemma angularMeasure_prod_add_mem {N : Set ℂ} (hN : MeasurableSet N) (h0 : volume N = 0) :
-    (angularMeasure.prod angularMeasure)
-      {q : Angles × Angles | direction q.1 + direction q.2 ∈ N} = 0 := by
-  have hX : MeasurableSet {q : Angles × Angles | direction q.1 + direction q.2 ∈ N} :=
+    (am.prod am)
+      {q : Angles × Angles | dir q.1 + dir q.2 ∈ N} = 0 := by
+  have hX : MeasurableSet {q : Angles × Angles | dir q.1 + dir q.2 ∈ N} :=
     hN.preimage ((direction_continuous.comp continuous_fst).add
       (direction_continuous.comp continuous_snd)).measurable
-  rw [← (measurePreserving_prod_add angularMeasure angularMeasure).measure_preimage
+  rw [← (measurePreserving_prod_add am am).measure_preimage
     hX.nullMeasurableSet]
   have hY : MeasurableSet ((fun z : Angles × Angles => (z.1, z.1 + z.2)) ⁻¹'
-      {q : Angles × Angles | direction q.1 + direction q.2 ∈ N}) :=
+      {q : Angles × Angles | dir q.1 + dir q.2 ∈ N}) :=
     hX.preimage (measurable_fst.prodMk (measurable_fst.add measurable_snd))
   rw [Measure.prod_apply_symm hY]
   refine (lintegral_congr_ae ?_).trans lintegral_zero
@@ -1428,8 +1400,8 @@ lemma angularMeasure_prod_add_mem {N : Set ℂ} (hN : MeasurableSet N) (h0 : vol
   refine measure_mono_null (fun u hu => ?_) hbad
   simp only [mem_ofPred_eq] at hu
   have hsec : (fun t => (t, u)) ⁻¹' ((fun z : Angles × Angles => (z.1, z.1 + z.2)) ⁻¹'
-      {q : Angles × Angles | direction q.1 + direction q.2 ∈ N}) =
-        {t | direction t * (1 + direction u) ∈ N} := by
+      {q : Angles × Angles | dir q.1 + dir q.2 ∈ N}) =
+        {t | dir t * (1 + dir u) ∈ N} := by
     ext t
     simp only [mem_preimage, mem_ofPred_eq, direction_add]
     ring_nf
@@ -1438,34 +1410,34 @@ lemma angularMeasure_prod_add_mem {N : Set ℂ} (hN : MeasurableSet N) (h0 : vol
   by_contra hno
   push Not at hno
   apply hu
-  have hpos : 0 < ‖1 + direction u‖ := (norm_nonneg _).lt_of_ne (Ne.symm hno.2)
+  have hpos : 0 < ‖1 + dir u‖ := (norm_nonneg _).lt_of_ne (Ne.symm hno.2)
   by_contra hne
   exact hno.1 (hZsub (by simp only [mem_ofPred_eq, _root_.not_imp]; exact ⟨hpos, hne⟩))
 
 /-- A null measurable set which every one of its points sees in positive arc
 length on the circle of radius `r` is empty. -/
 theorem eq_empty_of_selfSupporting {S : Set ℂ} (hS : MeasurableSet S) (h0 : volume S = 0)
-    {r : ℝ} (hr : 0 < r) (h : ∀ p ∈ S, angularMeasure {t | p + r * direction t ∈ S} ≠ 0) :
+    {r : ℝ} (hr : 0 < r) (h : ∀ p ∈ S, am {t | p + r * dir t ∈ S} ≠ 0) :
     S = ∅ := by
   by_contra hne
   obtain ⟨p, hp⟩ := nonempty_iff_ne_empty.2 hne
-  have hcont : Continuous fun t : Angles => p + r * direction t :=
+  have hcont : Continuous fun t : Angles => p + r * dir t :=
     continuous_const.add (continuous_const.mul direction_continuous)
   set E : Set (Angles × Angles) :=
-    {q | p + r * direction q.1 ∈ S ∧ p + r * direction q.1 + r * direction q.2 ∈ S} with hE
+    {q | p + r * dir q.1 ∈ S ∧ p + r * dir q.1 + r * dir q.2 ∈ S} with hE
   have hEm : MeasurableSet E :=
     (hS.preimage (hcont.comp continuous_fst).measurable).inter
       (hS.preimage ((hcont.comp continuous_fst).add
         (continuous_const.mul (direction_continuous.comp continuous_snd))).measurable)
   -- the pairs of steps from `p` that stay in `S` have positive measure
-  have hpos : (angularMeasure.prod angularMeasure) E ≠ 0 := by
+  have hpos : (am.prod am) E ≠ 0 := by
     rw [Measure.prod_apply hEm]
     intro hzero
     rw [lintegral_eq_zero_iff (measurable_measure_prodMk_left hEm), Filter.EventuallyEq,
       ae_iff] at hzero
     refine h p hp (measure_mono_null (fun t ht => ?_) hzero)
     simp only [mem_ofPred_eq, Pi.zero_apply]
-    have : Prod.mk t ⁻¹' E = {u | (p + r * direction t) + r * direction u ∈ S} := by
+    have : Prod.mk t ⁻¹' E = {u | (p + r * dir t) + r * dir u ∈ S} := by
       ext u
       simp only [hE, mem_preimage, mem_ofPred_eq, and_iff_right_iff_imp]
       exact fun _ => ht
@@ -1527,26 +1499,26 @@ namespace EightPoint
 /-- Composing a placement with a fixed rotation and a translation along the placed frame
 preserves area times normalized arc length. -/
 lemma ae_motion {P : ℂ → ℂ → Prop} (X w : ℂ) (hw : ‖w‖ = 1)
-    (h : ∀ᵐ q ∂(volume : Measure ℂ).prod angularMeasure, P q.1 (direction q.2)) :
-    ∀ᵐ q ∂(volume : Measure ℂ).prod angularMeasure,
-      P (q.1 + direction q.2 * X) (direction q.2 * w) := by
+    (h : ∀ᵐ q ∂(volume : Measure ℂ).prod am, P q.1 (dir q.2)) :
+    ∀ᵐ q ∂(volume : Measure ℂ).prod am,
+      P (q.1 + dir q.2 * X) (dir q.2 * w) := by
   obtain ⟨t, ht⟩ := Circle.exp_surjective (⟨w, mem_sphere_zero_iff_norm.2 hw⟩ : Circle)
   set φ : Angles := (t : Angles)
-  have hφ : direction φ = w := by simp [φ, ht]
-  have hS : MeasurePreserving (fun q : Angles × ℂ => (q.1 + φ, q.2 + direction q.1 * X))
-      (angularMeasure.prod (volume : Measure ℂ)) (angularMeasure.prod volume) :=
-    (measurePreserving_add_right angularMeasure φ).skew_product
-      (g := fun θ p => p + direction θ * X)
+  have hφ : dir φ = w := by simp [φ, ht]
+  have hS : MeasurePreserving (fun q : Angles × ℂ => (q.1 + φ, q.2 + dir q.1 * X))
+      (am.prod (volume : Measure ℂ)) (am.prod volume) :=
+    (measurePreserving_add_right am φ).skew_product
+      (g := fun θ p => p + dir θ * X)
       (by
         have := direction_continuous
         exact Continuous.measurable (by fun_prop))
       (Filter.Eventually.of_forall fun θ => map_add_right_eq_self volume _)
   have hT : MeasurePreserving
-      (fun q : ℂ × Angles => (q.1 + direction q.2 * X, q.2 + φ))
-      ((volume : Measure ℂ).prod angularMeasure) ((volume : Measure ℂ).prod angularMeasure) :=
+      (fun q : ℂ × Angles => (q.1 + dir q.2 * X, q.2 + φ))
+      ((volume : Measure ℂ).prod am) ((volume : Measure ℂ).prod am) :=
     Measure.measurePreserving_swap.comp (hS.comp Measure.measurePreserving_swap)
   filter_upwards [hT.quasiMeasurePreserving.tendsto_ae.eventually h] with q hq
-  simpa [direction, AddCircle.toCircle_add, ← hφ] using hq
+  simpa [dir, AddCircle.toCircle_add, ← hφ] using hq
 
 /-- The copy of `(0, a, b)` with multiplier `m` and translation `t`, placed by `(p, u)`. -/
 lemma monoCopy_iff (c : ℂ → Fin 2) (a b p u t m x y : ℂ) (hx : t + m * a = x)
@@ -1558,12 +1530,6 @@ lemma monoCopy_iff (c : ℂ → Fin 2) (a b p u t m x y : ℂ) (hx : t + m * a =
   have e₂ : p + u * t + u * m * b = p + u * (t + m * b) := by ring
   simp only [MonoCopy, e₁, e₂]
 
-/-- The color bookkeeping of part (i). -/
-lemma forcing_i : ∀ A B C D B' A' C' D' : Fin 2, B = A → C = A →
-    ¬ (B = A ∧ D = A) → ¬ (C = A ∧ B' = A) → ¬ (C = B ∧ D' = B) →
-    ¬ (B' = A' ∧ D' = A') → ¬ (C' = A' ∧ B = A') → ¬ (C' = B' ∧ D = B') → False := by
-  intro A B C D B' A' C' D'
-  omega
 
 /-- The color bookkeeping of part (ii). -/
 lemma forcing_ii : ∀ A B C D B' A' C' D' : Fin 2, B = A → D = A →
@@ -1576,28 +1542,6 @@ end EightPoint
 
 open EightPoint
 
-/-- Part (i): a monochromatic equilateral triangle of side `a` forces a
-monochromatic copy of every triangle with a side `a`. -/
-theorem not_avoids_of_not_avoidsEq (c : ℂ → Fin 2) {a : ℝ} {z : ℂ}
-    (h : ¬ AvoidsEq c a) : ¬ Avoids c a z := by
-  intro hav
-  simp only [AvoidsEq, Avoids, not_forall, not_not] at h
-  obtain ⟨p, u, hu, hABC⟩ := h
-  have key : ∀ t m x y : ℂ, ‖m‖ = 1 → t + m * a = x → t + m * z = y →
-      ¬ (c (p + u * x) = c (p + u * t) ∧ c (p + u * y) = c (p + u * t)) := by
-    intro t m x y hm hx hy
-    rw [← monoCopy_iff c a z p u t m x y hx hy]
-    exact hav _ _ (by rw [norm_mul, hu, hm, one_mul])
-  -- `BAD`, `CAB'`, `CBD'`, `B'A'D'`, `C'A'B`, `C'B'D`
-  have h₁ := key 0 1 a z (by simp) (by ring) (by ring)
-  have h₂ := key 0 ζ (a * ζ) (ζ * z) norm_ζ (by ring) (by ring)
-  have h₃ := key a (ζ - 1) (a * ζ) (a - (1 - ζ) * z) norm_ζ_sub_one (by ring) (by ring)
-  have h₄ := key (a + ζ * z) (-1) (ζ * z) (a - (1 - ζ) * z) (by simp) (by ring) (by ring)
-  have h₅ := key (a + ζ * z) (-ζ) (a * (1 - ζ) + ζ * z) a (by simp [norm_ζ]) (by ring)
-    (by ring)
-  have h₆ := key (ζ * z) (1 - ζ) (a * (1 - ζ) + ζ * z) z norm_one_sub_ζ (by ring) (by ring)
-  simp only [mul_zero, add_zero] at h₁ h₂
-  exact forcing_i _ _ _ _ _ _ _ _ hABC.1 hABC.2 h₁ h₂ h₃ h₄ h₅ h₆
 
 /-- Part (ii), in measure form: if almost no equilateral triangle of side `a`,
 `|z|` or `|z - a|` is monochromatic, then almost no copy of `(0, a, z)` is. -/
@@ -1605,16 +1549,16 @@ theorem weaklyAvoids_of_weaklyAvoidsEq (c : ℂ → Fin 2) {a : ℝ} (ha : 0 < a
     (hz0 : z ≠ 0) (hza : z ≠ a) (h₁ : WeaklyAvoidsEq c a) (h₂ : WeaklyAvoidsEq c ‖z‖)
     (h₃ : WeaklyAvoidsEq c ‖z - a‖) : WeaklyAvoids c a z := by
   have key : ∀ {s : ℝ}, 0 < s → WeaklyAvoidsEq c s → ∀ X Y Z : ℂ, ‖Y - X‖ = s →
-      Z = X + ζ * (Y - X) → ∀ᵐ q ∂(volume : Measure ℂ).prod angularMeasure,
-        ¬ (c (q.1 + direction q.2 * Y) = c (q.1 + direction q.2 * X) ∧
-          c (q.1 + direction q.2 * Z) = c (q.1 + direction q.2 * X)) := by
+      Z = X + ζ * (Y - X) → ∀ᵐ q ∂(volume : Measure ℂ).prod am,
+        ¬ (c (q.1 + dir q.2 * Y) = c (q.1 + dir q.2 * X) ∧
+          c (q.1 + dir q.2 * Z) = c (q.1 + dir q.2 * X)) := by
     intro s hs h X Y Z hY hZ
     have hs' : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
     have hw : ‖(Y - X) / s‖ = 1 := by
       rw [norm_div, hY, Complex.norm_real, Real.norm_of_nonneg hs.le, div_self hs.ne']
     filter_upwards [ae_motion (P := fun p u => ¬ MonoCopy c s (s * ζ) p u) X _ hw h]
       with q hq
-    rwa [monoCopy_iff c s (s * ζ) q.1 (direction q.2) X ((Y - X) / s) Y Z
+    rwa [monoCopy_iff c s (s * ζ) q.1 (dir q.2) X ((Y - X) / s) Y Z
       (by field_simp; ring) (by rw [hZ]; field_simp)] at hq
   have hz : 0 < ‖z‖ := norm_pos_iff.2 hz0
   have hza' : 0 < ‖z - a‖ := norm_pos_iff.2 (sub_ne_zero.2 hza)
@@ -1670,8 +1614,8 @@ namespace Port173
 
 open MeasureTheory Set Real OAI.EuclideanFiveColor
 
-/-- The direction `e^{iπ/3}` is `ζ`. -/
-lemma direction_pi_div_three : direction ((π / 3 : ℝ) : Angles) = ζ := by
+/-- The dir `e^{iπ/3}` is `ζ`. -/
+lemma direction_pi_div_three : dir ((π / 3 : ℝ) : Angles) = ζ := by
   rw [direction_real, Circle.coe_exp]
   apply Complex.ext
   · rw [Complex.exp_ofReal_mul_I_re, cos_pi_div_three]; simp [ζ]
@@ -1679,7 +1623,7 @@ lemma direction_pi_div_three : direction ((π / 3 : ℝ) : Angles) = ζ := by
 
 /-- The chord `|e^{2iA} - 1| = 2 sin A` for `0 ≤ sin A`. -/
 lemma norm_direction_two_mul_sub_one {A : ℝ} (hA : 0 ≤ sin A) :
-    ‖direction ((2 * A : ℝ) : Angles) - 1‖ = 2 * sin A := by
+    ‖dir ((2 * A : ℝ) : Angles) - 1‖ = 2 * sin A := by
   rw [direction_real, Circle.coe_exp, Complex.norm_def]
   have hre : (Complex.exp (↑(2 * A) * Complex.I) - 1).re = cos (2 * A) - 1 := by
     rw [Complex.sub_re, Complex.exp_ofReal_mul_I_re, Complex.one_re]
@@ -1695,8 +1639,8 @@ lemma norm_direction_two_mul_sub_one {A : ℝ} (hA : 0 ≤ sin A) :
 equilateral triangle of side `r` and the isosceles triangle with legs `r` and
 apex angle `γ`, when `γ / π` is irrational. -/
 theorem circle_core {c : ℂ → Fin 2} (hc : Measurable c) {r γ : ℝ} (hr : 0 < r)
-    (hγ : Irrational (γ / π)) (h₁ : WeaklyAvoids c r (r * direction ((π / 3 : ℝ) : Angles)))
-    (h₂ : WeaklyAvoids c r (r * direction (γ : Angles))) : False := by
+    (hγ : Irrational (γ / π)) (h₁ : WeaklyAvoids c r (r * dir ((π / 3 : ℝ) : Angles)))
+    (h₂ : WeaklyAvoids c r (r * dir (γ : Angles))) : False := by
   set S := boundary c with hSdef
   have hS : MeasurableSet S := measurableSet_boundary hc
   have hS0 : volume S = 0 := volume_boundary hc
@@ -1704,41 +1648,41 @@ theorem circle_core {c : ℂ → Fin 2} (hc : Measurable c) {r γ : ℝ} (hr : 0
     ext z; simp only [mem_ofPred_eq]; generalize c z = a; fin_cases a <;> decide
   have hcompl1 : {z | c z ≠ 1} = {z | c z = 0} := by
     ext z; simp only [mem_ofPred_eq]; generalize c z = a; fin_cases a <;> decide
-  have hmemS : ∀ q, ¬ DensityZero {z | c z ≠ 0} q → ¬ DensityZero {z | c z ≠ 1} q → q ∈ S := by
+  have hmemS : ∀ q, ¬ DZ {z | c z ≠ 0} q → ¬ DZ {z | c z ≠ 1} q → q ∈ S := by
     intro q h0 h1
     refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
     · rw [← hcompl1]; exact h1
     · rw [← hcompl0]; exact h0
   -- the circle of radius `r` about a boundary point meets the boundary in positive length
-  have hsupp : ∀ p ∈ S, angularMeasure {t | p + r * direction t ∈ S} ≠ 0 := by
+  have hsupp : ∀ p ∈ S, am {t | p + r * dir t ∈ S} ≠ 0 := by
     intro p hp hΘ
-    have hcont : Continuous fun t : Angles => p + r * direction t :=
+    have hcont : Continuous fun t : Angles => p + r * dir t :=
       continuous_const.add (continuous_const.mul direction_continuous)
-    set R : Fin 2 → Set Angles := fun i => {t | DensityZero {z | c z ≠ i} (p + r * direction t)}
+    set R : Fin 2 → Set Angles := fun i => {t | DZ {z | c z ≠ i} (p + r * dir t)}
       with hRdef
     have hRm : ∀ i, MeasurableSet (R i) := fun i =>
       (measurableSet_densityZero (measurableSet_eq_fun hc measurable_const).compl).preimage
         hcont.measurable
     -- no two density points of one class at angular distance `x` on the circle
-    have hdisj : ∀ (i : Fin 2) (x : Angles), WeaklyAvoids c r (r * direction x) →
+    have hdisj : ∀ (i : Fin 2) (x : Angles), WeaklyAvoids c r (r * dir x) →
         R i ∩ (· + x) ⁻¹' R i = ∅ := by
       intro i x hx
       refine eq_empty_iff_forall_notMem.2 fun t ⟨ht, htx⟩ => ?_
       refine apex_density hc hx (hp i) t ?_ ?_
-      · have ht' : DensityZero {z | c z ≠ i} (p + r * direction t) := ht
+      · have ht' : DZ {z | c z ≠ i} (p + r * dir t) := ht
         rwa [mul_comm] at ht'
-      · have htx' : DensityZero {z | c z ≠ i} (p + r * direction (t + x)) := htx
-        have : p + r * direction (t + x) = p + direction t * (↑r * direction x) := by
+      · have htx' : DZ {z | c z ≠ i} (p + r * dir (t + x)) := htx
+        have : p + r * dir (t + x) = p + dir t * (↑r * dir x) := by
           rw [direction_add]; ring
         rwa [this] at htx'
-    have hΘ' : ∀ x : Angles, angularMeasure ((· + x) ⁻¹' {t | p + r * direction t ∈ S}) = 0 :=
-      fun x => ((measurePreserving_add_right angularMeasure x).measure_preimage
+    have hΘ' : ∀ x : Angles, am ((· + x) ⁻¹' {t | p + r * dir t ∈ S}) = 0 :=
+      fun x => ((measurePreserving_add_right am x).measure_preimage
         (hS.preimage hcont.measurable).nullMeasurableSet).trans hΘ
     refine circle_alternation (hRm 0) hγ ?_ ?_ ?_
     · rw [hdisj 0 _ h₁, measure_empty]
     · refine measure_mono_null (t := (R 1 ∩ (· + ((π / 3 : ℝ) : Angles)) ⁻¹' R 1) ∪
-        {t | p + r * direction t ∈ S} ∪
-          (· + ((π / 3 : ℝ) : Angles)) ⁻¹' {t | p + r * direction t ∈ S}) ?_ ?_
+        {t | p + r * dir t ∈ S} ∪
+          (· + ((π / 3 : ℝ) : Angles)) ⁻¹' {t | p + r * dir t ∈ S}) ?_ ?_
       · rintro t ⟨ht, htx⟩
         by_cases h1 : t ∈ R 1
         · by_cases h2 : t + ((π / 3 : ℝ) : Angles) ∈ R 1
@@ -1751,7 +1695,7 @@ theorem circle_core {c : ℂ → Fin 2} (hc : Measurable c) {r γ : ℝ} (hr : 0
     · rw [hdisj 0 _ h₂, measure_empty]
   have hempty := eq_empty_of_selfSupporting hS hS0 hr hsupp
   -- both classes have density points
-  have hpt : ∀ i : Fin 2, ∃ q, DensityZero {z | c z ≠ i} q := by
+  have hpt : ∀ i : Fin 2, ∃ q, DZ {z | c z ≠ i} q := by
     intro i
     have hK : MeasurableSet {z | c z ≠ i} := (measurableSet_eq_fun hc measurable_const).compl
     have hpos := volume_ne_zero_of_weaklyAvoids hc h₁ i
@@ -1782,11 +1726,11 @@ theorem circle_exclusion {x : ℝ} (hx₁ : 2 / 3 < x) (hx₂ : x < 3 / 2) (hx :
   · -- the circle of radius `1`, with apex angle `2 arcsin (x / 2)`
     set A := arcsin (x / 2) with hA
     have hsinA : sin A = x / 2 := sin_arcsin (by linarith) (by linarith)
-    have hchord : ‖direction ((2 * A : ℝ) : Angles) - 1‖ = x := by
+    have hchord : ‖dir ((2 * A : ℝ) : Angles) - 1‖ = x := by
       rw [norm_direction_two_mul_sub_one (by rw [hsinA]; positivity), hsinA]; ring
-    have hchord' : ‖direction ((2 * A : ℝ) : Angles) - ((1 : ℝ) : ℂ)‖ = x := by
+    have hchord' : ‖dir ((2 * A : ℝ) : Angles) - ((1 : ℝ) : ℂ)‖ = x := by
       rw [Complex.ofReal_one]; exact hchord
-    have hiso : WeaklyAvoids c (1 : ℝ) (direction ((2 * A : ℝ) : Angles)) :=
+    have hiso : WeaklyAvoids c (1 : ℝ) (dir ((2 * A : ℝ) : Angles)) :=
       weaklyAvoids_of_weaklyAvoidsEq c one_pos
         (by intro h0; simpa [h0] using direction_norm ((2 * A : ℝ) : Angles))
         (by intro h1; rw [h1, sub_self, norm_zero] at hchord'; linarith)
@@ -1802,13 +1746,13 @@ theorem circle_exclusion {x : ℝ} (hx₁ : 2 / 3 < x) (hx₂ : x < 3 / 2) (hx :
           have : 0 < 1 / (2 * x) := by positivity
           linarith)
         (by rw [div_le_one (by positivity)]; linarith)
-    have hchord : ‖direction ((2 * B : ℝ) : Angles) - 1‖ = 1 / x := by
+    have hchord : ‖dir ((2 * B : ℝ) : Angles) - 1‖ = 1 / x := by
       rw [norm_direction_two_mul_sub_one (by rw [hsinB]; positivity), hsinB]; field_simp
-    set z : ℂ := x * direction ((2 * B : ℝ) : Angles) with hz
+    set z : ℂ := x * dir ((2 * B : ℝ) : Angles) with hz
     have hzn : ‖z‖ = x := by rw [hz, norm_mul, direction_norm]; simp [abs_of_pos hx0]
     have hzx : ‖z - x‖ = 1 := by
-      rw [hz, show (x : ℂ) * direction ((2 * B : ℝ) : Angles) - x =
-        x * (direction ((2 * B : ℝ) : Angles) - 1) by ring, norm_mul, hchord]
+      rw [hz, show (x : ℂ) * dir ((2 * B : ℝ) : Angles) - x =
+        x * (dir ((2 * B : ℝ) : Angles) - 1) by ring, norm_mul, hchord]
       simp [abs_of_pos hx0, hx0.ne']
     have hiso : WeaklyAvoids c x z :=
       weaklyAvoids_of_weaklyAvoidsEq c hx0
