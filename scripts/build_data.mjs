@@ -199,10 +199,7 @@ function texPlain(s) {
 // ---- cards.json ----------------------------------------------------------------------------------------
 const sources = Array.from(new Set(all.map((p) => p.source))).sort();
 const KINDS = ["open", "known", "warmup", "unformalized"];
-// From the MathOverflow dump, not from the questions still listed: a question that moves to the core tables (its
-// statement merged) must not change the bucket count, or every bucket row changes and the incremental D1 import
-// (scripts/d1sync.mjs) rewrites all of them. Buckets hold a little under 20 questions as questions move out.
-const MO_BUCKETS = Math.max(1, Math.ceil(e3.rows.length / 20));
+const MO_BUCKETS = Math.max(1, Math.ceil(mo.length / 20));
 // id, title, source index, kind index, fields, tags, difficulty, fame, prize, forumPosts, erdos, decl, shard (0 core, 1 MathOverflow)
 // Statement excerpts are not kept in memory: list pages read them from D1 for the rows they show.
 const rows = all.map((p) => [
