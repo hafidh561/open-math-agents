@@ -1428,3 +1428,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a335711.main := by
       show 2 ≤ M + 5 by omega, show 2 ≤ M + 4 by omega, show 2 ≤ M + 3 by omega,
       show 2 ≤ M + 2 by omega]
     linear_combination r
+test
