@@ -859,45 +859,27 @@ theorem OMA.solution : OMA.R_InscribedSquare_exists_inscribed_rectangle_of_smoot
       fun t => congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v.ofLp i) (InscribedSquareR2H1.periodic_two_pi_comp_exp γ t)
     exact InscribedSquareR2H1.approx_real_trig_poly_of_periodic hproj hper (by positivity)
   choose P hP_val hP_der using hex
-  refine ⟨P, hvel_cont, hvel_nz, ?_, ?_, ?_, ?_⟩
-  · -- Differentiability of `f n ∘ Circle.exp`
-    intro n
-    have hcoord (i : Fin 2) : Differentiable ℝ (fun t => InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t)) :=
-      InscribedSquareR2H1.differentiable_evalCircle_exp (P n i)
-    exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.differentiable.comp (differentiable_pi.mpr hcoord)
-  · -- Uniform convergence of `f n` to `γ`
-    rw [Metric.tendstoUniformly_iff]
-    intro ε hε
-    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
-    filter_upwards [Filter.eventually_ge_atTop N] with n hn z
-    obtain ⟨t, rfl⟩ := Circle.exp_surjective z
-    rw [dist_comm, dist_eq_norm, EuclideanSpace.norm_eq]
+  -- Squaring an absolute-error bound at a fixed `n`
+  have sqb (n : ℕ) (x : ℝ) (hx : |x| ≤ min ε₀ (1 / ((n : ℝ) + 1)) / 2) :
+      |x| ^ 2 ≤ (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 :=
+    pow_le_pow_left₀ (abs_nonneg x) hx 2
+  -- Position error of the approximation at `(n, t)`
+  have hval (n : ℕ) (t : ℝ) :
+      √(∑ i : Fin 2, ‖InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i‖ ^ 2) ≤
+        min ε₀ (1 / ((n : ℝ) + 1)) := by
     have hsum : ∑ i : Fin 2, ‖InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i‖ ^ 2 ≤
         2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
-      have hle (i : Fin 2) : ‖InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i‖ ^ 2 ≤
-          (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
-        rw [Real.norm_eq_abs]
-        exact sq_le_sq' (by linarith [abs_nonneg (InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i), hP_val n i t]) (hP_val n i t)
-      calc ∑ i : Fin 2, ‖InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i‖ ^ 2
-          ≤ ∑ _i : Fin 2, (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := Finset.sum_le_sum fun i _ => hle i
+      calc _ ≤ ∑ _i : Fin 2, (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 :=
+            Finset.sum_le_sum fun i _ => by rw [Real.norm_eq_abs]; exact sqb n _ (hP_val n i t)
         _ = 2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by simp
-    have hsqrt : √(∑ i : Fin 2, ‖InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i‖ ^ 2) ≤
+    calc _ ≤ √(2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2) := Real.sqrt_le_sqrt hsum
+      _ ≤ √((min ε₀ (1 / ((n : ℝ) + 1))) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (min ε₀ (1 / ((n : ℝ) + 1)))])
+      _ = min ε₀ (1 / ((n : ℝ) + 1)) := Real.sqrt_sq (by positivity)
+  -- Velocity error of the approximation at `(n, t)`
+  have hvel (n : ℕ) (t : ℝ) :
+      √(∑ i : Fin 2, ‖(deriv (fun s => WithLp.toLp 2 (fun j : Fin 2 =>
+          InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t - deriv (γ ∘ Circle.exp) t).ofLp i‖ ^ 2) ≤
         min ε₀ (1 / ((n : ℝ) + 1)) := by
-      calc _ ≤ √(2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2) := Real.sqrt_le_sqrt hsum
-        _ ≤ √((min ε₀ (1 / ((n : ℝ) + 1))) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (min ε₀ (1 / ((n : ℝ) + 1)))])
-        _ = min ε₀ (1 / ((n : ℝ) + 1)) := Real.sqrt_sq (by positivity)
-    have hlt : 1 / ((n : ℝ) + 1) < ε := by
-      have hn' : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-      rw [div_lt_iff₀ (by positivity)]
-      have h1 := (div_lt_iff₀ hε).mp hN
-      nlinarith
-    exact lt_of_le_of_lt (hsqrt.trans (min_le_right _ _)) hlt
-  · -- Uniform convergence of velocities
-    rw [Metric.tendstoUniformly_iff]
-    intro ε hε
-    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
-    filter_upwards [Filter.eventually_ge_atTop N] with n hn t
-    rw [dist_comm, dist_eq_norm, EuclideanSpace.norm_eq]
     have hfd_f (i : Fin 2) :
         (deriv (fun s => WithLp.toLp 2 (fun j : Fin 2 => InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t).ofLp i =
         deriv (fun s => InscribedSquareR2H1.evalCircle (P n i) (Circle.exp s)) t := by
@@ -905,33 +887,51 @@ theorem OMA.solution : OMA.R_InscribedSquare_exists_inscribed_rectangle_of_smoot
           InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t :=
         ((EuclideanSpace.equiv (Fin 2) ℝ).symm.differentiable.comp
           (differentiable_pi.mpr fun j => InscribedSquareR2H1.differentiable_evalCircle_exp (P n j))) t
-      have hcomp := (EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t hd.hasDerivAt
-      exact hcomp.deriv.symm
+      exact ((EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t hd.hasDerivAt).deriv.symm
     have hfd_γ (i : Fin 2) :
-        (deriv (γ ∘ Circle.exp) t).ofLp i = deriv (fun s => (γ (Circle.exp s)).ofLp i) t := by
-      have hd : DifferentiableAt ℝ (γ ∘ Circle.exp) t := (hcd.differentiable (by simp)) t
-      have hcomp := (EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t hd.hasDerivAt
-      exact hcomp.deriv.symm
+        (deriv (γ ∘ Circle.exp) t).ofLp i = deriv (fun s => (γ (Circle.exp s)).ofLp i) t :=
+      ((EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t ((hcd.differentiable (by simp)) t).hasDerivAt).deriv.symm
     have hsum : ∑ i : Fin 2, ‖(deriv (fun s => WithLp.toLp 2 (fun j : Fin 2 =>
           InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t - deriv (γ ∘ Circle.exp) t).ofLp i‖ ^ 2 ≤
         2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
       calc _ ≤ ∑ _i : Fin 2, (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
             refine Finset.sum_le_sum fun i _ => ?_
             rw [PiLp.sub_apply, hfd_f i, hfd_γ i, Real.norm_eq_abs]
-            exact sq_le_sq' (by linarith [abs_nonneg (deriv (fun s => InscribedSquareR2H1.evalCircle (P n i) (Circle.exp s)) t - deriv (fun s => (γ (Circle.exp s)).ofLp i) t), hP_der n i t]) (hP_der n i t)
+            exact sqb n _ (hP_der n i t)
         _ = 2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by simp
-    have hsqrt : √(∑ i : Fin 2, ‖(deriv (fun s => WithLp.toLp 2 (fun j : Fin 2 =>
-          InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t - deriv (γ ∘ Circle.exp) t).ofLp i‖ ^ 2) ≤
-        min ε₀ (1 / ((n : ℝ) + 1)) := by
-      calc _ ≤ √(2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2) := Real.sqrt_le_sqrt hsum
-        _ ≤ √((min ε₀ (1 / ((n : ℝ) + 1))) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (min ε₀ (1 / ((n : ℝ) + 1)))])
-        _ = min ε₀ (1 / ((n : ℝ) + 1)) := Real.sqrt_sq (by positivity)
+    calc _ ≤ √(2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2) := Real.sqrt_le_sqrt hsum
+      _ ≤ √((min ε₀ (1 / ((n : ℝ) + 1))) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (min ε₀ (1 / ((n : ℝ) + 1)))])
+      _ = min ε₀ (1 / ((n : ℝ) + 1)) := Real.sqrt_sq (by positivity)
+  refine ⟨P, hvel_cont, hvel_nz, ?_, ?_, ?_, ?_⟩
+  · -- Differentiability of `f n ∘ Circle.exp`
+    intro n
+    exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.differentiable.comp
+      (differentiable_pi.mpr fun i => InscribedSquareR2H1.differentiable_evalCircle_exp (P n i))
+  · -- Uniform convergence of `f n` to `γ`
+    rw [Metric.tendstoUniformly_iff]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+    filter_upwards [Filter.eventually_ge_atTop N] with n hn z
+    obtain ⟨t, rfl⟩ := Circle.exp_surjective z
+    rw [dist_comm, dist_eq_norm, EuclideanSpace.norm_eq]
     have hlt : 1 / ((n : ℝ) + 1) < ε := by
       have hn' : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
       rw [div_lt_iff₀ (by positivity)]
       have h1 := (div_lt_iff₀ hε).mp hN
       nlinarith
-    exact lt_of_le_of_lt (hsqrt.trans (min_le_right _ _)) hlt
+    exact lt_of_le_of_lt ((hval n t).trans (min_le_right _ _)) hlt
+  · -- Uniform convergence of velocities
+    rw [Metric.tendstoUniformly_iff]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+    filter_upwards [Filter.eventually_ge_atTop N] with n hn t
+    rw [dist_comm, dist_eq_norm, EuclideanSpace.norm_eq]
+    have hlt : 1 / ((n : ℝ) + 1) < ε := by
+      have hn' : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+      rw [div_lt_iff₀ (by positivity)]
+      have h1 := (div_lt_iff₀ hε).mp hN
+      nlinarith
+    exact lt_of_le_of_lt ((hvel n t).trans (min_le_right _ _)) hlt
   · -- Positive bi-Lipschitz chord bound for every `n`
     intro n
     refine ⟨m₀, hm₀, hchord _ ?_ ?_ ?_⟩
@@ -940,42 +940,7 @@ theorem OMA.solution : OMA.R_InscribedSquare_exists_inscribed_rectangle_of_smoot
     · intro z
       obtain ⟨t, rfl⟩ := Circle.exp_surjective z
       rw [dist_eq_norm, EuclideanSpace.norm_eq]
-      have hsum : ∑ i : Fin 2, ‖InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i‖ ^ 2 ≤
-          2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
-        calc _ ≤ ∑ _i : Fin 2, (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
-              refine Finset.sum_le_sum fun i _ => ?_
-              rw [Real.norm_eq_abs]
-              exact sq_le_sq' (by linarith [abs_nonneg (InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i), hP_val n i t]) (hP_val n i t)
-          _ = 2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by simp
-      calc √(∑ i : Fin 2, ‖InscribedSquareR2H1.evalCircle (P n i) (Circle.exp t) - (γ (Circle.exp t)).ofLp i‖ ^ 2)
-          ≤ √(2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2) := Real.sqrt_le_sqrt hsum
-        _ ≤ √((min ε₀ (1 / ((n : ℝ) + 1))) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (min ε₀ (1 / ((n : ℝ) + 1)))])
-        _ = min ε₀ (1 / ((n : ℝ) + 1)) := Real.sqrt_sq (by positivity)
-        _ ≤ ε₀ := min_le_left _ _
+      exact (hval n t).trans (min_le_left _ _)
     · intro t
       rw [EuclideanSpace.norm_eq]
-      have hfd_f (i : Fin 2) :
-          (deriv (fun s => WithLp.toLp 2 (fun j : Fin 2 => InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t).ofLp i =
-          deriv (fun s => InscribedSquareR2H1.evalCircle (P n i) (Circle.exp s)) t := by
-        have hd : DifferentiableAt ℝ (fun s => WithLp.toLp 2 (fun j : Fin 2 =>
-            InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t :=
-          ((EuclideanSpace.equiv (Fin 2) ℝ).symm.differentiable.comp
-            (differentiable_pi.mpr fun j => InscribedSquareR2H1.differentiable_evalCircle_exp (P n j))) t
-        exact ((EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t hd.hasDerivAt).deriv.symm
-      have hfd_γ (i : Fin 2) :
-          (deriv (γ ∘ Circle.exp) t).ofLp i = deriv (fun s => (γ (Circle.exp s)).ofLp i) t := by
-        exact ((EuclideanSpace.proj i).hasFDerivAt.comp_hasDerivAt t ((hcd.differentiable (by simp)) t).hasDerivAt).deriv.symm
-      have hsum : ∑ i : Fin 2, ‖(deriv (fun s => WithLp.toLp 2 (fun j : Fin 2 =>
-            InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t - deriv (γ ∘ Circle.exp) t).ofLp i‖ ^ 2 ≤
-          2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
-        calc _ ≤ ∑ _i : Fin 2, (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by
-              refine Finset.sum_le_sum fun i _ => ?_
-              rw [PiLp.sub_apply, hfd_f i, hfd_γ i, Real.norm_eq_abs]
-              exact sq_le_sq' (by linarith [abs_nonneg (deriv (fun s => InscribedSquareR2H1.evalCircle (P n i) (Circle.exp s)) t - deriv (fun s => (γ (Circle.exp s)).ofLp i) t), hP_der n i t]) (hP_der n i t)
-          _ = 2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2 := by simp
-      calc √(∑ i : Fin 2, ‖(deriv (fun s => WithLp.toLp 2 (fun j : Fin 2 =>
-            InscribedSquareR2H1.evalCircle (P n j) (Circle.exp s))) t - deriv (γ ∘ Circle.exp) t).ofLp i‖ ^ 2)
-          ≤ √(2 * (min ε₀ (1 / ((n : ℝ) + 1)) / 2) ^ 2) := Real.sqrt_le_sqrt hsum
-        _ ≤ √((min ε₀ (1 / ((n : ℝ) + 1))) ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (min ε₀ (1 / ((n : ℝ) + 1)))])
-        _ = min ε₀ (1 / ((n : ℝ) + 1)) := Real.sqrt_sq (by positivity)
-        _ ≤ ε₀ := min_le_left _ _
+      exact (hvel n t).trans (min_le_left _ _)
