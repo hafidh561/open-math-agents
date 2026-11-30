@@ -48,26 +48,8 @@ theorem ite_sum_zero {p : Prop} [Decidable p] (s : Finset ℕ) (f : ℕ → ℝ)
     (if p then (∑ x ∈ s, f x) else 0) = ∑ x ∈ s, if p then f x else 0 := by
   split_ifs <;> simp
 
-theorem conv_lambda_sq_larger_sum (f : ℕ → ℕ → ℕ → ℝ) (n : ℕ) :
-    (∑ d ∈ n.divisors,
-        ∑ d1 ∈ d.divisors,
-          ∑ d2 ∈ d.divisors, if d = Nat.lcm d1 d2 then f d1 d2 d else 0) =
-      ∑ d ∈ n.divisors,
-        ∑ d1 ∈ n.divisors,
-          ∑ d2 ∈ n.divisors, if d = Nat.lcm d1 d2 then f d1 d2 d else 0 := by
-  apply sum_congr rfl; intro d hd
-  rw [mem_divisors] at hd
-  simp_rw [←Nat.divisors_filter_dvd_of_dvd hd.2 hd.1, sum_filter, ←ite_and, ite_sum_zero,
-    ←ite_and]
-  congr with d1
-  congr with d2
-  congr
-  rw [eq_iff_iff]
-  refine ⟨fun ⟨_, _, h⟩ ↦ h, ?_⟩
-  rintro rfl
-  exact ⟨Nat.dvd_lcm_left d1 d2, Nat.dvd_lcm_right d1 d2, rfl⟩
 
-theorem moebius_inv_dvd_lower_bound (l m : ℕ) (hm : Squarefree m) :
+theorem q83 (l m : ℕ) (hm : Squarefree m) :
     (∑ d ∈ m.divisors, if l ∣ d then (μ d:ℤ) else 0) = if l = m then (μ l:ℤ) else 0 := by
   have hm_pos : 0 < m := Nat.pos_of_ne_zero hm.ne_zero
   revert hm
@@ -90,9 +72,9 @@ theorem moebius_inv_dvd_lower_bound (l m : ℕ) (hm : Squarefree m) :
     by_contra h; rw [←h] at hd; exact hl (dvd_of_mem_divisors hd)
 
 
-theorem moebius_inv_dvd_lower_bound' {P : ℕ} (hP : Squarefree P) (l m : ℕ) (hm : m ∣ P) :
+theorem q83' {P : ℕ} (hP : Squarefree P) (l m : ℕ) (hm : m ∣ P) :
     (∑ d ∈ P.divisors, if l ∣ d ∧ d ∣ m then μ d else 0) = if l = m then μ l else 0 := by
-  rw [←moebius_inv_dvd_lower_bound _ _ (Squarefree.squarefree_of_dvd hm hP),
+  rw [←q83 _ _ (Squarefree.squarefree_of_dvd hm hP),
     sum_over_dvd_ite hP.ne_zero hm]
   simp_rw[ite_and, ←sum_filter, filter_comm]
 
@@ -100,21 +82,9 @@ theorem moebius_inv_dvd_lower_bound_real {P : ℕ} (hP : Squarefree P) (l m : �
     (∑ d ∈ P.divisors, if l ∣ d ∧ d ∣ m then (μ d : ℝ) else 0) =
       if l = m then (μ l : ℝ) else 0 := by
   norm_cast
-  apply moebius_inv_dvd_lower_bound' hP l m hm
+  apply q83' hP l m hm
 
-theorem multiplicative_zero_of_zero_dvd (f : ArithmeticFunction ℝ) (h_mult : IsMultiplicative f)
-    {m n : ℕ} (h_sq : Squarefree n) (hmn : m ∣ n) (h_zero : f m = 0) : f n = 0 := by
-  rcases hmn with ⟨k, rfl⟩
-  simp only [MulZeroClass.zero_mul,
-    h_mult.map_mul_of_coprime (coprime_of_squarefree_mul h_sq), h_zero]
 
-theorem div_mult_of_dvd_squarefree (f : ArithmeticFunction ℝ) (h_mult : IsMultiplicative f)
-    (l d : ℕ) (hdl : d ∣ l) (hl : Squarefree l) (hd : f d ≠ 0) : f l / f d = f (l / d) := by
-  apply div_eq_of_eq_mul hd
-  rw [← h_mult.right, Nat.div_mul_cancel hdl]
-  apply coprime_of_squarefree_mul
-  convert hl
-  exact Nat.div_mul_cancel hdl
 
 theorem inv_sub_antitoneOn_gt
     {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] (c : R) :
@@ -132,9 +102,6 @@ theorem inv_sub_antitoneOn_Icc
   · exact inv_sub_antitoneOn_gt c |>.mono <| (Set.Icc_subset_Ioi_iff hab).mpr ha
   · simp [hab, Set.Subsingleton.antitoneOn]
 
-theorem inv_antitoneOn_pos {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] :
-    AntitoneOn (fun x:R ↦ x⁻¹) (Set.Ioi 0) := by
-  convert inv_sub_antitoneOn_gt (R:=R) 0; ring
 
 theorem inv_antitoneOn_Icc {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
     (a b : R) (ha : 0 < a) :
@@ -191,7 +158,7 @@ theorem sum_inv_le_log_real (y : ℝ) (hy : 1 ≤ y) :
   · apply floor_le; linarith
 
 -- Lemma 3.1 in Heath-Brown's notes
-theorem sum_pow_cardDistinctFactors_div_self_le_log_pow {P k : ℕ} (x : ℝ) (hx : 1 ≤ x)
+theorem q85 {P k : ℕ} (x : ℝ) (hx : 1 ≤ x)
     (hP : Squarefree P) :
     (∑ d ∈ P.divisors, if d ≤ x then (k:ℝ) ^ (ω d) / (d : ℝ) else (0 : ℝ))
     ≤ (1 + Real.log x) ^ k := by
@@ -259,7 +226,7 @@ theorem sum_pow_cardDistinctFactors_div_self_le_log_pow {P k : ℕ} (x : ℝ) (h
     apply sum_inv_le_log_real
     linarith
 
-theorem sum_pow_cardDistinctFactors_le_self_mul_log_pow {P h : ℕ} (x : ℝ) (hx : 1 ≤ x)
+theorem q86 {P h : ℕ} (x : ℝ) (hx : 1 ≤ x)
     (hP : Squarefree P) :
     (∑ d ∈ P.divisors, if ↑d ≤ x then (h : ℝ) ^ ω d else (0 : ℝ)) ≤
       x * (1 + Real.log x) ^ h := by
@@ -275,7 +242,7 @@ theorem sum_pow_cardDistinctFactors_le_self_mul_log_pow {P h : ℕ} (x : ℝ) (h
     apply one_le_div (by norm_cast; apply Nat.pos_of_mem_divisors hi.1) |>.mpr hi.2
   rw [←mul_sum];
   gcongr
-  apply sum_pow_cardDistinctFactors_div_self_le_log_pow x hx hP
+  apply q85 x hx hP
 
 
 end Aux
@@ -299,7 +266,7 @@ open Finset Real Nat ArithmeticFunction BoundingSieve
 
 namespace BoundingSieve
 
-private theorem lambdaSquared_eq_zero_of_support_wlog {w : ℕ → ℝ} {y : ℝ}
+private theorem q88 {w : ℕ → ℝ} {y : ℝ}
     (hw : ∀ (d : ℕ), ¬d ^ 2 ≤ y → w d = 0)
     {d : ℕ} (hd : ¬↑d ≤ y) (d1 : ℕ) (d2 : ℕ) (h : d = Nat.lcm d1 d2) (hle : d1 ≤ d2) :
     w d1 * w d2 = 0 := by
@@ -333,9 +300,9 @@ theorem lambdaSquared_eq_zero_of_support (w : ℕ → ℝ) (y : ℝ)
   swap
   · rfl
   rcases Nat.le_or_le d1 d2 with hle | hle
-  · apply lambdaSquared_eq_zero_of_support_wlog hw hd d1 d2 h hle
+  · apply q88 hw hd d1 d2 h hle
   · rw [mul_comm]
-    apply lambdaSquared_eq_zero_of_support_wlog hw hd d2 d1
+    apply q88 hw hd d2 d1
       (Nat.lcm_comm d1 d2 ▸ h) hle
 
 end BoundingSieve
@@ -345,13 +312,13 @@ namespace SelbergSieve
 variable (s : SelbergSieve)
 
 @[simp]
-def selbergBoundingSum : ℝ :=
+def q71 : ℝ :=
   ∑ l ∈ divisors s.prodPrimes, if l ^ 2 ≤ s.level then s.selbergTerms l else 0
 
 
 theorem selbergBoundingSum_pos :
-    0 < s.selbergBoundingSum := by
-  dsimp only [selbergBoundingSum]
+    0 < s.q71 := by
+  dsimp only [q71]
   rw [← sum_filter]
   apply sum_pos;
   · intro l hl
@@ -363,27 +330,27 @@ theorem selbergBoundingSum_pos :
     rw [cast_one, one_pow]
     exact s.one_le_level
 
-theorem selbergBoundingSum_ne_zero : s.selbergBoundingSum ≠ 0 := by
+theorem selbergBoundingSum_ne_zero : s.q71 ≠ 0 := by
   apply _root_.ne_of_gt
   exact s.selbergBoundingSum_pos
 
-theorem selbergBoundingSum_nonneg : 0 ≤ s.selbergBoundingSum := _root_.le_of_lt s.selbergBoundingSum_pos
+theorem selbergBoundingSum_nonneg : 0 ≤ s.q71 := _root_.le_of_lt s.selbergBoundingSum_pos
 
-def selbergWeights : ℕ → ℝ := fun d =>
+def q72 : ℕ → ℝ := fun d =>
   if d ∣ s.prodPrimes then
-    (s.nu d)⁻¹ * s.selbergTerms d * μ d * s.selbergBoundingSum⁻¹ *
+    (s.nu d)⁻¹ * s.selbergTerms d * μ d * s.q71⁻¹ *
       ∑ m ∈ divisors s.prodPrimes, if (d * m) ^ 2 ≤ s.level ∧ m.Coprime d then s.selbergTerms m else 0
   else 0
 
 -- This notation traditionally uses λ, which is unavailable in lean
 
 theorem selbergWeights_eq_zero_of_not_dvd {d : ℕ} (hd : ¬ d ∣ s.prodPrimes) :
-    s.selbergWeights d = 0 := by
-  rw [selbergWeights, if_neg hd]
+    s.q72 d = 0 := by
+  rw [q72, if_neg hd]
 
 theorem selbergWeights_eq_zero (d : ℕ) (hd : ¬d ^ 2 ≤ s.level) :
-    s.selbergWeights d = 0 := by
-  dsimp only [selbergWeights]
+    s.q72 d = 0 := by
+  dsimp only [q72]
   split_ifs with h
   · rw [mul_eq_zero_of_right _]
     apply Finset.sum_eq_zero
@@ -397,10 +364,10 @@ theorem selbergWeights_eq_zero (d : ℕ) (hd : ¬d ^ 2 ≤ s.level) :
   · rfl
 
 theorem selbergWeights_mul_mu_nonneg (d : ℕ) (hdP : d ∣ s.prodPrimes) :
-    0 ≤ s.selbergWeights d * μ d := by
-  dsimp only [selbergWeights]
+    0 ≤ s.q72 d * μ d := by
+  dsimp only [q72]
   rw [if_pos hdP, mul_assoc]
-  trans ((μ d :ℝ)^2 * (s.nu d)⁻¹ * s.selbergTerms d * s.selbergBoundingSum⁻¹ * ∑ m ∈ divisors s.prodPrimes,
+  trans ((μ d :ℝ)^2 * (s.nu d)⁻¹ * s.selbergTerms d * s.q71⁻¹ * ∑ m ∈ divisors s.prodPrimes,
           if (d * m) ^ 2 ≤ s.level ∧ Coprime m d then s.selbergTerms m else 0)
   swap
   · apply le_of_eq; ring
@@ -457,18 +424,18 @@ lemma sum_mul_subst (k n : ℕ) {f : ℕ → ℝ} (h : ∀ l, l ∣ n → ¬ k �
 
 --Important facts about the selberg weights
 theorem selbergWeights_eq_dvds_sum (d : ℕ) :
-    s.nu d * s.selbergWeights d =
-      s.selbergBoundingSum⁻¹ * μ d *
+    s.nu d * s.q72 d =
+      s.q71⁻¹ * μ d *
         ∑ l ∈ divisors s.prodPrimes, if d ∣ l ∧ l ^ 2 ≤ s.level then s.selbergTerms l else 0 := by
   by_cases h_dvd : d ∣ s.prodPrimes
   swap
-  · dsimp only [selbergWeights]; rw [if_neg h_dvd]
+  · dsimp only [q72]; rw [if_neg h_dvd]
     rw [sum_eq_zero]
     · ring
     intro l hl; rw [mem_divisors] at hl
     rw [if_neg]; push Not; intro h
     exfalso; exact h_dvd (dvd_trans h hl.left)
-  dsimp only [selbergWeights]
+  dsimp only [q72]
   rw [if_pos h_dvd]
   repeat rw [mul_sum]
   -- change of variables l=m*d
@@ -489,7 +456,7 @@ theorem selbergWeights_eq_dvds_sum (d : ℕ) :
         exact ⟨ Coprime.mul_dvd_of_dvd_of_dvd h.2 h_dvd (dvd_of_mem_divisors hm),
           Nat.dvd_mul_right d m, h.1⟩
     · intro h
-      trans ((s.nu d)⁻¹ * (s.nu d) * s.selbergTerms d * μ d / s.selbergBoundingSum * s.selbergTerms m)
+      trans ((s.nu d)⁻¹ * (s.nu d) * s.selbergTerms d * μ d / s.q71 * s.selbergTerms m)
       · rw [inv_mul_cancel₀ (nu_ne_zero h_dvd),
           BoundingSieve.selbergTerms_isMultiplicative.map_mul_of_coprime <| coprime_comm.mp h.2]
         ring
@@ -499,12 +466,12 @@ theorem selbergWeights_eq_dvds_sum (d : ℕ) :
     push Not; intro h; contradiction
 
 theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrimes) :
-    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * s.selbergWeights d else 0) =
-      if l ^ 2 ≤ s.level then s.selbergTerms l * μ l * s.selbergBoundingSum⁻¹ else 0 := by
+    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * s.q72 d else 0) =
+      if l ^ 2 ≤ s.level then s.selbergTerms l * μ l * s.q71⁻¹ else 0 := by
   calc
-    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * s.selbergWeights d else 0) =
+    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * s.q72 d else 0) =
         ∑ d ∈ divisors s.prodPrimes, ∑ k ∈ divisors s.prodPrimes,
-          if l ∣ d ∧ d ∣ k ∧ k ^ 2 ≤ s.level then s.selbergTerms k * s.selbergBoundingSum⁻¹ * (μ d:ℝ) else 0 := by
+          if l ∣ d ∧ d ∣ k ∧ k ^ 2 ≤ s.level then s.selbergTerms k * s.q71⁻¹ * (μ d:ℝ) else 0 := by
       apply sum_congr rfl; intro d _
       rw [selbergWeights_eq_dvds_sum, ← boole_mul, mul_sum, mul_sum]
       apply sum_congr rfl; intro k _
@@ -512,7 +479,7 @@ theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrim
       apply if_ctx_congr Iff.rfl _ (fun _ => rfl);
       intro _; ring
     _ = ∑ k ∈ divisors s.prodPrimes, if k ^ 2 ≤ s.level then
-            (∑ d ∈ divisors s.prodPrimes, if l ∣ d ∧ d ∣ k then (μ d:ℝ) else 0) * s.selbergTerms k * s.selbergBoundingSum⁻¹
+            (∑ d ∈ divisors s.prodPrimes, if l ∣ d ∧ d ∣ k then (μ d:ℝ) else 0) * s.selbergTerms k * s.q71⁻¹
           else 0 := by
       rw [sum_comm]; apply sum_congr rfl; intro k _
       apply symm
@@ -522,8 +489,8 @@ theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrim
       apply if_ctx_congr _ _ (fun _ => rfl)
       · tauto
       intro _; ring
-    _ = if l ^ 2 ≤ s.level then s.selbergTerms l * μ l * s.selbergBoundingSum⁻¹ else 0 := by
-      rw [← sum_ite_eq_of_mem' (divisors s.prodPrimes) l (fun _ => if l^2 ≤ s.level then s.selbergTerms l * μ l * s.selbergBoundingSum⁻¹ else 0) hl]
+    _ = if l ^ 2 ≤ s.level then s.selbergTerms l * μ l * s.q71⁻¹ else 0 := by
+      rw [← sum_ite_eq_of_mem' (divisors s.prodPrimes) l (fun _ => if l^2 ≤ s.level then s.selbergTerms l * μ l * s.q71⁻¹ else 0) hl]
       apply sum_congr rfl; intro k hk
       rw [Aux.moebius_inv_dvd_lower_bound_real s.prodPrimes_squarefree l _ (dvd_of_mem_divisors hk),
         ←ite_and, ite_zero_mul, ite_zero_mul, ← ite_and]
@@ -532,48 +499,48 @@ theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrim
         intro heq; rw [heq]
       · intro h; rw [h.1]; ring
 
-def selbergMuPlus : ℕ → ℝ :=
-  BoundingSieve.lambdaSquared s.selbergWeights
+def q73 : ℕ → ℝ :=
+  BoundingSieve.lambdaSquared s.q72
 
 
-theorem weight_one_of_selberg : s.selbergWeights 1 = 1 := by
-  dsimp only [selbergWeights]
+theorem weight_one_of_selberg : s.q72 1 = 1 := by
+  dsimp only [q72]
   rw [if_pos (one_dvd s.prodPrimes), s.nu_mult.left, BoundingSieve.selbergTerms_isMultiplicative.map_one]
   simp only [inv_one, mul_one, isUnit_one, IsUnit.squarefree, moebius_apply_of_squarefree,
-    cardFactors_one, _root_.pow_zero, Int.cast_one, selbergBoundingSum, one_mul,
+    cardFactors_one, _root_.pow_zero, Int.cast_one, q71, one_mul,
     coprime_one_right_eq_true, and_true, cast_one]
   rw [inv_mul_cancel₀]
   convert! s.selbergBoundingSum_ne_zero
 
-theorem selbergμPlus_eq_zero (d : ℕ) (hd : ¬d ≤ s.level) : s.selbergMuPlus d = 0 := by
+theorem selbergμPlus_eq_zero (d : ℕ) (hd : ¬d ≤ s.level) : s.q73 d = 0 := by
   apply BoundingSieve.lambdaSquared_eq_zero_of_support _ s.level _ d hd
   apply s.selbergWeights_eq_zero
 
-theorem selbergMuPlus_isUpperMoebius : BoundingSieve.IsUpperMoebius s.selbergMuPlus :=
-  BoundingSieve.upperMoebius_lambdaSquared s.selbergWeights s.weight_one_of_selberg
+theorem selbergMuPlus_isUpperMoebius : BoundingSieve.IsUpperMoebius s.q73 :=
+  BoundingSieve.upperMoebius_lambdaSquared s.q72 s.weight_one_of_selberg
 
 -- proved for general lambda squared sieves
 theorem mainSum_eq_diag_quad_form :
-    mainSum (s := s.toBoundingSieve) s.selbergMuPlus =
+    mainSum (s := s.toBoundingSieve) s.q73 =
       ∑ l ∈ divisors s.prodPrimes,
         (s.selbergTerms l)⁻¹ *
-          (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * s.selbergWeights d else 0) ^ 2 :=
+          (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * s.q72 d else 0) ^ 2 :=
   by apply BoundingSieve.mainSum_lambdaSquared_eq_sum_mul_sum_sq
 
 theorem selberg_bound_simple_mainSum :
-    mainSum (s := s.toBoundingSieve) s.selbergMuPlus = s.selbergBoundingSum⁻¹ := by
+    mainSum (s := s.toBoundingSieve) s.q73 = s.q71⁻¹ := by
   rw [mainSum_eq_diag_quad_form]
-  trans (∑ l ∈ divisors s.prodPrimes, (if l ^ 2 ≤ s.level then s.selbergTerms l * (s.selbergBoundingSum⁻¹) ^ 2 else 0))
+  trans (∑ l ∈ divisors s.prodPrimes, (if l ^ 2 ≤ s.level then s.selbergTerms l * (s.q71⁻¹) ^ 2 else 0))
   · apply sum_congr rfl; intro l hl
     rw [s.selbergWeights_diagonalisation l hl, ite_pow, zero_pow two_ne_zero, mul_ite_zero]
     apply if_congr Iff.rfl _ rfl
-    trans ((s.selbergTerms l)⁻¹ * s.selbergTerms l * s.selbergTerms l * (μ l:ℝ)^2  * (s.selbergBoundingSum⁻¹) ^ 2)
+    trans ((s.selbergTerms l)⁻¹ * s.selbergTerms l * s.selbergTerms l * (μ l:ℝ)^2  * (s.q71⁻¹) ^ 2)
     · ring
     norm_cast; rw [moebius_sq_eq_one_of_squarefree <| squarefree_of_mem_divisors_prodPrimes hl]
     rw [inv_mul_cancel₀ <| _root_.ne_of_gt <| BoundingSieve.selbergTerms_pos <| dvd_of_mem_divisors hl]
     ring
   conv => {lhs; congr; {skip}; {ext i; rw [← ite_zero_mul]}}
-  dsimp only [selbergBoundingSum]
+  dsimp only [q71]
   rw [←sum_mul, sq, ←mul_assoc, mul_inv_cancel₀]
   · ring
   · apply _root_.ne_of_gt; apply selbergBoundingSum_pos
@@ -608,10 +575,10 @@ private lemma _helper {k m d : ℕ} (hkd : k ∣ d) (hk : k ∈ divisors s.prodP
     · exact h.1
 
 theorem selbergBoundingSum_ge {d : ℕ} (hdP : d ∣ s.prodPrimes) :
-    s.selbergBoundingSum ≥ s.selbergWeights d * ↑(μ d) * s.selbergBoundingSum := by
+    s.q71 ≥ s.q72 d * ↑(μ d) * s.q71 := by
   calc
   _ = (∑ k ∈ divisors s.prodPrimes, ∑ l ∈ divisors s.prodPrimes, if k = d.gcd l ∧ l ^ 2 ≤ s.level then s.selbergTerms l else 0) := by
-    dsimp only [selbergBoundingSum]
+    dsimp only [q71]
     rw [sum_comm, sum_congr rfl]; intro l _
     simp_rw [ite_and]
     rw [sum_ite_eq_of_mem']
@@ -668,23 +635,23 @@ theorem selbergBoundingSum_ge {d : ℕ} (hdP : d ∣ s.prodPrimes) :
   _ = _ := by
     conv => enter [1, 2, k]; rw [← ite_zero_mul]
     rw [←sum_mul, BoundingSieve.sum_divisors_selbergTerms_eq_selbergTerms_mul_nu_inv hdP]
-    trans (s.selbergBoundingSum * s.selbergBoundingSum⁻¹ * (μ d:ℝ)^2 * (s.nu d)⁻¹ * s.selbergTerms d * (∑ m ∈ divisors s.prodPrimes, if (d*m) ^ 2 ≤ s.level ∧
+    trans (s.q71 * s.q71⁻¹ * (μ d:ℝ)^2 * (s.nu d)⁻¹ * s.selbergTerms d * (∑ m ∈ divisors s.prodPrimes, if (d*m) ^ 2 ≤ s.level ∧
       Coprime m d then s.selbergTerms m else 0))
     · rw [mul_inv_cancel₀, ←Int.cast_pow, moebius_sq_eq_one_of_squarefree]
       · ring
       · exact Squarefree.squarefree_of_dvd hdP s.prodPrimes_squarefree
       · exact _root_.ne_of_gt <| s.selbergBoundingSum_pos
-    dsimp only [selbergWeights]; rw [if_pos hdP]
+    dsimp only [q72]; rw [if_pos hdP]
     ring
 
-theorem selberg_bound_weights (d : ℕ) : |s.selbergWeights d| ≤ 1 := by
+theorem selberg_bound_weights (d : ℕ) : |s.q72 d| ≤ 1 := by
   by_cases hdP : d ∣ s.prodPrimes
   swap
   · rw [s.selbergWeights_eq_zero_of_not_dvd hdP]; simp only [zero_le_one, abs_zero]
-  have : 1*s.selbergBoundingSum ≥ s.selbergWeights d * ↑(μ d) * s.selbergBoundingSum := by
+  have : 1*s.q71 ≥ s.q72 d * ↑(μ d) * s.q71 := by
     rw[one_mul]
     exact s.selbergBoundingSum_ge hdP
-  replace this : s.selbergWeights d * μ d ≤ 1 := by
+  replace this : s.q72 d * μ d ≤ 1 := by
     apply le_of_mul_le_mul_of_pos_right this (s.selbergBoundingSum_pos)
   convert this using 1
   rw [← abs_of_nonneg <| s.selbergWeights_mul_mu_nonneg d hdP,
@@ -693,13 +660,13 @@ theorem selberg_bound_weights (d : ℕ) : |s.selbergWeights d| ≤ 1 := by
 
 
 theorem selberg_bound_muPlus (n : ℕ) (hn : n ∈ divisors s.prodPrimes) :
-    |s.selbergMuPlus n| ≤ (3:ℝ) ^ ω n := by
+    |s.q73 n| ≤ (3:ℝ) ^ ω n := by
   let f : ℕ → ℕ → ℝ := fun x z : ℕ => if n = x.lcm z then 1 else 0
-  dsimp only [selbergMuPlus, BoundingSieve.lambdaSquared]
+  dsimp only [q73, BoundingSieve.lambdaSquared]
   calc
-    |∑ d1 ∈ n.divisors, ∑ d2 ∈ n.divisors, if n = d1.lcm d2 then s.selbergWeights d1 * s.selbergWeights d2 else 0| ≤
-        ∑ d1 ∈ n.divisors, |∑ d2 ∈ n.divisors, if n = d1.lcm d2 then s.selbergWeights d1 * s.selbergWeights d2 else 0| := ?_
-    _ ≤ ∑ d1 ∈ n.divisors, ∑ d2 ∈ n.divisors, |if n = d1.lcm d2 then s.selbergWeights d1 * s.selbergWeights d2 else 0| := ?_
+    |∑ d1 ∈ n.divisors, ∑ d2 ∈ n.divisors, if n = d1.lcm d2 then s.q72 d1 * s.q72 d2 else 0| ≤
+        ∑ d1 ∈ n.divisors, |∑ d2 ∈ n.divisors, if n = d1.lcm d2 then s.q72 d1 * s.q72 d2 else 0| := ?_
+    _ ≤ ∑ d1 ∈ n.divisors, ∑ d2 ∈ n.divisors, |if n = d1.lcm d2 then s.q72 d1 * s.q72 d2 else 0| := ?_
     _ ≤ ∑ d1 ∈ n.divisors, ∑ d2 ∈ n.divisors, f d1 d2 := ?_
     _ = (n.divisors ×ˢ n.divisors).sum fun p => f p.fst p.snd := ?_
     _ = Finset.card ((n.divisors ×ˢ n.divisors).filter fun p : ℕ × ℕ => n = p.fst.lcm p.snd) := ?_
@@ -712,7 +679,7 @@ theorem selberg_bound_muPlus (n : ℕ) (hn : n ∈ divisors s.prodPrimes) :
     simp only [f]
     by_cases h : n = d1.lcm d2
     · rw [if_pos h, if_pos h]
-      exact (mul_le_of_le_one_left (abs_nonneg <| s.selbergWeights d2) (s.selberg_bound_weights d1)).trans
+      exact (mul_le_of_le_one_left (abs_nonneg <| s.q72 d2) (s.selberg_bound_weights d1)).trans
         (s.selberg_bound_weights d2)
     rw [if_neg h, if_neg h]
   · rw [← Finset.sum_product']
@@ -722,7 +689,7 @@ theorem selberg_bound_muPlus (n : ℕ) (hn : n ∈ divisors s.prodPrimes) :
   norm_num
 
 theorem selberg_bound_simple_errSum :
-    errSum (s := s.toBoundingSieve) s.selbergMuPlus ≤
+    errSum (s := s.toBoundingSieve) s.q73 ≤
       ∑ d ∈ divisors s.prodPrimes, if (d : ℝ) ≤ s.level then (3:ℝ) ^ ω d * |s.rem d| else 0 := by
   dsimp only [errSum]
   gcongr with d hd
@@ -734,11 +701,11 @@ theorem selberg_bound_simple_errSum :
 
 theorem selberg_bound_simple :
     siftedSum (s := s.toBoundingSieve) ≤
-      s.totalMass / s.selbergBoundingSum +
+      s.totalMass / s.q71 +
         ∑ d ∈ divisors s.prodPrimes, if (d : ℝ) ≤ s.level then (3:ℝ) ^ ω d * |s.rem d| else 0 := by
   calc
-    siftedSum ≤ s.totalMass * mainSum s.selbergMuPlus + errSum s.selbergMuPlus :=
-      BoundingSieve.siftedSum_le_mainSum_errSum_of_upperMoebius s.selbergMuPlus s.selbergMuPlus_isUpperMoebius
+    siftedSum ≤ s.totalMass * mainSum s.q73 + errSum s.q73 :=
+      BoundingSieve.siftedSum_le_mainSum_errSum_of_upperMoebius s.q73 s.selbergMuPlus_isUpperMoebius
     _ ≤ _ := ?_
   gcongr
   · rw [s.selberg_bound_simple_mainSum, div_eq_mul_inv]
@@ -778,16 +745,7 @@ lemma primorial_squarefree (n : ℕ) : Squarefree (primorial n) := by
   simp_rw [Finset.mem_filter];
   exact fun _ h => h.2
 
-theorem zeta_pos_of_prime : ∀ (p : ℕ), Nat.Prime p → (0:ℝ) < (↑ζ:ArithmeticFunction ℝ) p := by
-  intro p hp
-  rw [ArithmeticFunction.natCoe_apply, ArithmeticFunction.zeta_apply, if_neg (Nat.Prime.ne_zero hp)]
-  norm_num
 
-theorem zeta_lt_self_of_prime : ∀ (p : ℕ), Nat.Prime p → (↑ζ:ArithmeticFunction ℝ) p < (p:ℝ) := by
-  intro p hp
-  rw [ArithmeticFunction.natCoe_apply, ArithmeticFunction.zeta_apply, if_neg (Nat.Prime.ne_zero hp)]
-  norm_num;
-  exact Nat.succ_le_iff.mp (Nat.Prime.two_le hp)
 
 theorem prime_dvd_primorial_iff (n p : ℕ) (hp : p.Prime) :
     p ∣ primorial n ↔ p ≤ n := by
@@ -841,50 +799,50 @@ theorem siftedSum_eq (s : SelbergSieve) (hw : ∀ i ∈ s.support, s.weights i =
   simp only [Finset.mem_filter] at hx
   apply hw x hx.1
 
-def CompletelyMultiplicative (f : ArithmeticFunction ℝ) : Prop :=
+def q74 (f : ArithmeticFunction ℝ) : Prop :=
   f 1 = 1 ∧ ∀ a b, f (a*b) = f a * f b
 
-namespace CompletelyMultiplicative
+namespace q74
 open ArithmeticFunction
-theorem zeta : CompletelyMultiplicative ζ := by
-  unfold CompletelyMultiplicative
+theorem zeta : q74 ζ := by
+  unfold q74
   simp_rw [ArithmeticFunction.natCoe_apply, ArithmeticFunction.zeta_apply, one_ne_zero, ite_false,
     mul_eq_zero, Nat.cast_ite, Nat.cast_one, CharP.cast_eq_zero, mul_ite, mul_zero, mul_one,
     true_and, ← ite_or, or_comm, implies_true]
 
-theorem id : CompletelyMultiplicative ArithmeticFunction.id := by
+theorem id : q74 ArithmeticFunction.id := by
     constructor <;> simp
 
-theorem pmul (f g : ArithmeticFunction ℝ) (hf : CompletelyMultiplicative f)
-    (hg : CompletelyMultiplicative g) :
-    CompletelyMultiplicative (ArithmeticFunction.pmul f g) := by
+theorem pmul (f g : ArithmeticFunction ℝ) (hf : q74 f)
+    (hg : q74 g) :
+    q74 (ArithmeticFunction.pmul f g) := by
   constructor
   · rw [pmul_apply, hf.1, hg.1, mul_one]
   intro a b
   simp_rw [pmul_apply, hf.2, hg.2]; ring
 
-theorem pdiv {f g : ArithmeticFunction ℝ} (hf : CompletelyMultiplicative f)
-    (hg : CompletelyMultiplicative g) :
-    CompletelyMultiplicative (ArithmeticFunction.pdiv f g) := by
+theorem pdiv {f g : ArithmeticFunction ℝ} (hf : q74 f)
+    (hg : q74 g) :
+    q74 (ArithmeticFunction.pdiv f g) := by
   constructor
   · rw [pdiv_apply, hf.1, hg.1, div_one]
   intro a b
   simp_rw [pdiv_apply, hf.2, hg.2]; ring
 
-theorem isMultiplicative {f : ArithmeticFunction ℝ} (hf : CompletelyMultiplicative f) :
+theorem isMultiplicative {f : ArithmeticFunction ℝ} (hf : q74 f) :
     ArithmeticFunction.IsMultiplicative f :=
   ⟨hf.1, fun _ => hf.2 _ _⟩
 
-theorem apply_pow (f : ArithmeticFunction ℝ) (hf : CompletelyMultiplicative f) (a n : ℕ) :
+theorem apply_pow (f : ArithmeticFunction ℝ) (hf : q74 f) (a n : ℕ) :
     f (a^n) = f a ^ n := by
   induction n with
   | zero => simp_rw [pow_zero, hf.1]
   | succ n' ih => simp_rw [pow_succ, hf.2, ih]
 
-end CompletelyMultiplicative
+end q74
 
 theorem prod_factors_one_div_compMult_ge (M : ℕ) (f : ArithmeticFunction ℝ)
-    (hf : CompletelyMultiplicative f) (hf_nonneg : ∀ n, 0 ≤ f n) (d : ℕ) (hd : Squarefree d)
+    (hf : q74 f) (hf_nonneg : ∀ n, 0 ≤ f n) (d : ℕ) (hd : Squarefree d)
     (hf_size : ∀ n, n.Prime → n ∣ d → f n < 1) :
     f d * ∏ p ∈ d.primeFactors, (1 - f p)⁻¹
     ≥ ∏ p ∈ d.primeFactors, ∑ n ∈ Finset.Icc 1 M, f (p^n) := by
@@ -917,7 +875,7 @@ theorem prod_factors_one_div_compMult_ge (M : ℕ) (f : ArithmeticFunction ℝ)
      simp_rw [hf.apply_pow]
 
 theorem prod_factors_sum_pow_compMult (M : ℕ) (hM : M ≠ 0) (f : ArithmeticFunction ℝ)
-    (hf : CompletelyMultiplicative f) (d : ℕ) (hd : Squarefree d) :
+    (hf : q74 f) (d : ℕ) (hd : Squarefree d) :
     ∏ p ∈ d.primeFactors, ∑ n ∈ Finset.Icc 1 M, f (p^n)
     = ∑ m ∈ (d^M).divisors.filter (d ∣ ·), f m := by
   rw [Finset.prod_sum]
@@ -1083,17 +1041,17 @@ lemma Nat.squarefree_dvd_pow (a b N : ℕ) (ha : Squarefree a) (hab : a ∣ b ^ 
 Proposed generalisation :
 
 theorem selbergBoundingSum_ge_sum_div (s : SelbergSieve)
-    (hnu : CompletelyMultiplicative s.nuDivSelf) (hnu_nonneg : ∀ n, 0 ≤ s.nuDivSelf n)
+    (hnu : q74 s.nuDivSelf) (hnu_nonneg : ∀ n, 0 ≤ s.nuDivSelf n)
     (hnu_lt : ∀ p, p.Prime → p ∣ s.prodPrimes → s.nuDivSelf p < 1):
-    s.selbergBoundingSum ≥ ∑ m in
+    s.q71 ≥ ∑ m in
       (Finset.Icc 1 (Nat.floor <| Real.sqrt s.level)).filter (fun m => ∀ p, p.Prime → p ∣ m → p ∣ s.prodPrimes),
       s.nu m
 -/
 
 theorem selbergBoundingSum_ge_sum_div (s : SelbergSieve) (hP : ∀ p:ℕ, p.Prime → (p:ℝ) ≤ s.level → p ∣ s.prodPrimes)
-  (hnu : CompletelyMultiplicative s.nu) (hnu_nonneg : ∀ n, 0 ≤ s.nu n) (hnu_lt : ∀ p, p.Prime → p ∣ s.prodPrimes → s.nu p < 1):
-    s.selbergBoundingSum ≥ ∑ m ∈ Finset.Icc 1 (Nat.floor <| Real.sqrt s.level), s.nu m := by
-  unfold selbergBoundingSum
+  (hnu : q74 s.nu) (hnu_nonneg : ∀ n, 0 ≤ s.nu n) (hnu_lt : ∀ p, p.Prime → p ∣ s.prodPrimes → s.nu p < 1):
+    s.q71 ≥ ∑ m ∈ Finset.Icc 1 (Nat.floor <| Real.sqrt s.level), s.nu m := by
+  unfold q71
   calc ∑ l ∈ s.prodPrimes.divisors, (if l ^ 2 ≤ s.level then BoundingSieve.selbergTerms l else 0)
      ≥ ∑ l ∈ s.prodPrimes.divisors.filter (fun (l:ℕ) => l^2 ≤ s.level),
         ∑ m ∈ (l^(Nat.floor s.level)).divisors.filter (l ∣ ·), s.nu m         := ?_
@@ -1192,14 +1150,14 @@ theorem selbergBoundingSum_ge_sum_div (s : SelbergSieve) (hP : ∀ p:ℕ, p.Prim
 
 theorem boundingSum_ge_sum (s : SelbergSieve) (hnu : s.nu = (ζ : ArithmeticFunction ℝ).pdiv .id)
   (hP : ∀ p:ℕ, p.Prime → (p:ℝ) ≤ s.level → p ∣ s.prodPrimes) :
-    s.selbergBoundingSum ≥ ∑ m ∈ Finset.Icc 1 (Nat.floor <| Real.sqrt s.level), 1 / (m:ℝ) := by
+    s.q71 ≥ ∑ m ∈ Finset.Icc 1 (Nat.floor <| Real.sqrt s.level), 1 / (m:ℝ) := by
   trans ∑ m ∈ Finset.Icc 1 (Nat.floor <| Real.sqrt s.level), (ζ : ArithmeticFunction ℝ).pdiv .id m
   · rw[←hnu]
     apply selbergBoundingSum_ge_sum_div
     · intro p hpp hple
       apply hP p hpp hple
     · rw[hnu]
-      exact CompletelyMultiplicative.zeta.pdiv CompletelyMultiplicative.id
+      exact q74.zeta.pdiv q74.id
     · intro n
       rw[hnu]
       apply div_nonneg
@@ -1224,7 +1182,7 @@ theorem boundingSum_ge_sum (s : SelbergSieve) (hnu : s.nu = (ζ : ArithmeticFunc
 
 theorem boundingSum_ge_log (s : SelbergSieve) (hnu : s.nu = (ζ : ArithmeticFunction ℝ).pdiv .id)
   (hP : ∀ p:ℕ, p.Prime → (p:ℝ) ≤ s.level → p ∣ s.prodPrimes)  :
-    s.selbergBoundingSum ≥ Real.log (s.level) / 2 := by
+    s.q71 ≥ Real.log (s.level) / 2 := by
   trans (∑ m ∈ Finset.Icc 1 (Nat.floor <| Real.sqrt s.level), 1 / (m:ℝ))
   · exact boundingSum_ge_sum s hnu hP
   trans (Real.log <| Real.sqrt s.level)
@@ -1251,7 +1209,7 @@ theorem rem_sum_le_of_const (s : SelbergSieve) (C : ℝ) (hrem : ∀ d > 0, |rem
   gcongr
   · linarith [abs_nonneg <| rem (s := s.toBoundingSieve) 1, hrem 1 (by norm_num)]
   rw [Finset.sum_filter]
-  apply Aux.sum_pow_cardDistinctFactors_le_self_mul_log_pow (hx := s.one_le_level)
+  apply Aux.q86 (hx := s.one_le_level)
   apply prodPrimes_squarefree
 
 end Sieve
@@ -1267,7 +1225,7 @@ open scoped Nat ArithmeticFunction BigOperators ArithmeticFunction.zeta Arithmet
 namespace BrunTitchmarsh
 
 /-- Sifting primes ≤ z from the interval [x, x+y] -/
-def primeInterSieve (x y z : ℝ) (hz : 1 ≤ z) : SelbergSieve where
+def q77 (x y z : ℝ) (hz : 1 ≤ z) : SelbergSieve where
   support := Finset.Icc (Nat.ceil x) (Nat.floor (x+y))
   prodPrimes := primorial (Nat.floor z)
   prodPrimes_squarefree := primorial_squarefree _
@@ -1288,14 +1246,14 @@ def primeInterSieve (x y z : ℝ) (hz : 1 ≤ z) : SelbergSieve where
   one_le_level := hz
 
 /-- The number of primes in the interval [a, b] -/
-def primesBetween (a b : ℝ) : ℕ :=
+def q76 (a b : ℝ) : ℕ :=
   (Finset.Icc (Nat.ceil a) (Nat.floor b)).filter Nat.Prime |>.card
 
 variable (x y z : ℝ) (hx : 0 < x) (hy : 0 < y) (hz : 1 ≤ z)
 
 open Classical in
 theorem siftedSum_eq_card :
-    siftedSum (s := toBoundingSieve (self := primeInterSieve x y z hz)) =
+    siftedSum (s := toBoundingSieve (self := q77 x y z hz)) =
       ((Finset.Icc (Nat.ceil x) (Nat.floor (x+y))).filter
         (fun d ↦ ∀ p : ℕ, p.Prime → p ≤ z → ¬p ∣ d)).card := by
   apply Sieve.siftedSum_eq
@@ -1323,13 +1281,13 @@ theorem primesBetween_subset :
     exact hpz hqz
 
 theorem primesBetween_le_siftedSum_add :
-    primesBetween x (x+y) ≤
-      siftedSum (s := toBoundingSieve (self := primeInterSieve x y z hz)) + z := by
+    q76 x (x+y) ≤
+      siftedSum (s := toBoundingSieve (self := q77 x y z hz)) + z := by
   classical
   trans ↑((Finset.Icc (Nat.ceil x) (Nat.floor (x+y))).filter
       (fun d ↦ ∀ p : ℕ, p.Prime → p ≤ z → ¬p ∣ d) ∪
       (Finset.Icc 1 (Nat.floor z))).card
-  · rw [primesBetween]
+  · rw [q76]
     exact_mod_cast Finset.card_le_card (primesBetween_subset _ _ _)
   trans ↑((Finset.Icc (Nat.ceil x) (Nat.floor (x+y))).filter
       (fun d ↦ ∀ p : ℕ, p.Prime → p ≤ z → ¬p ∣ d)).card +
@@ -1366,10 +1324,10 @@ theorem card_Ioc_filter_dvd (d a b : ℕ) (hd : d ≠ 0) :
 
 include hx in
 theorem multSum_eq (d : ℕ) (hd : d ≠ 0) :
-    multSum (s := toBoundingSieve (self := primeInterSieve x y z hz)) d =
+    multSum (s := toBoundingSieve (self := q77 x y z hz)) d =
       ↑(⌊x + y⌋₊ / d - (⌈x⌉₊ - 1) / d) := by
   unfold multSum
-  rw [primeInterSieve]
+  rw [q77]
   simp only [Finset.sum_boole, Nat.cast_inj]
   trans ↑(Finset.Ioc (Nat.ceil x - 1) (Nat.floor (x+y)) |>.filter (d ∣ ·) |>.card)
   · rw [← Finset.Icc_add_one_left_eq_Ioc, Nat.sub_add_cancel (Nat.one_le_ceil_iff.mpr hx)]
@@ -1377,11 +1335,11 @@ theorem multSum_eq (d : ℕ) (hd : d ≠ 0) :
 
 include hx in
 theorem rem_eq (d : ℕ) (hd : d ≠ 0) :
-    rem (s := toBoundingSieve (self := primeInterSieve x y z hz)) d =
+    rem (s := toBoundingSieve (self := q77 x y z hz)) d =
       ↑(⌊x + y⌋₊ / d - (⌈x⌉₊ - 1) / d) - (↑d)⁻¹ * y := by
   unfold rem
   rw [multSum_eq x y z hx hz d hd]
-  simp [primeInterSieve, if_neg hd]
+  simp [q77, if_neg hd]
 
 theorem Nat.ceil_le_self_add_one (x : ℝ) (hx : 0 ≤ x) : Nat.ceil x ≤ x + 1 := by
   trans Nat.floor x + 1
@@ -1425,7 +1383,7 @@ theorem floor_div_approx (x : ℝ) (hx : 0 ≤ x) (d : ℕ) :
 
 include hx hy in
 theorem abs_rem_le {d : ℕ} (hd : d ≠ 0) :
-    |rem (s := toBoundingSieve (self := primeInterSieve x y z hz)) d| ≤ 5 := by
+    |rem (s := toBoundingSieve (self := q77 x y z hz)) d| ≤ 5 := by
   rw [rem_eq _ _ _ hx hz _ hd]
   have hpush : ↑(⌊x + y⌋₊ / d - (⌈x⌉₊ - 1) / d) =
       (↑(⌊x + y⌋₊ / d) - ↑((⌈x⌉₊ - 1) / d) : ℝ) := by
@@ -1460,7 +1418,7 @@ theorem abs_rem_le {d : ℕ} (hd : d ≠ 0) :
 
 end Remainder
 
-theorem boudingSum_ge : (primeInterSieve x y z hz).selbergBoundingSum ≥ Real.log z / 2 := by
+theorem boudingSum_ge : (q77 x y z hz).q71 ≥ Real.log z / 2 := by
   apply boundingSum_ge_log
   · exact rfl
   · intro p hpp hp
@@ -1470,16 +1428,16 @@ theorem boudingSum_ge : (primeInterSieve x y z hz).selbergBoundingSum ≥ Real.l
 
 include hx hy in
 theorem primeSieve_rem_sum_le :
-    ∑ d ∈ (primeInterSieve x y z hz).prodPrimes.divisors,
+    ∑ d ∈ (q77 x y z hz).prodPrimes.divisors,
         (if (d : ℝ) ≤ z then (3:ℝ) ^ ω d *
-          |rem (s := toBoundingSieve (self := primeInterSieve x y z hz)) d| else 0)
+          |rem (s := toBoundingSieve (self := q77 x y z hz)) d| else 0)
       ≤ 5 * z * (1 + Real.log z) ^ 3 := by
-  refine rem_sum_le_of_const (primeInterSieve x y z hz) 5 (fun d hd ↦ ?_)
+  refine rem_sum_le_of_const (q77 x y z hz) 5 (fun d hd ↦ ?_)
   apply abs_rem_le _ _ _ <;> linarith
 
 include hx hy in
 theorem siftedSum_le (hz : 1 < z) :
-    siftedSum (s := toBoundingSieve (self := primeInterSieve x y z (le_of_lt hz)))
+    siftedSum (s := toBoundingSieve (self := q77 x y z (le_of_lt hz)))
       ≤ 2 * y / Real.log z + 5 * z * (1 + Real.log z) ^ 3 := by
   apply le_trans (SelbergSieve.selberg_bound_simple ..)
   calc _ ≤ y / (Real.log z / 2) + 5 * z * (1 + Real.log z) ^ 3 := ?_
@@ -1492,7 +1450,7 @@ theorem siftedSum_le (hz : 1 < z) :
 
 include hx hy in
 theorem primesBetween_le (hz : 1 < z) :
-    primesBetween x (x+y) ≤ 2 * y / Real.log z + 6 * z * (1 + Real.log z) ^ 3 := by
+    q76 x (x+y) ≤ 2 * y / Real.log z + 6 * z * (1 + Real.log z) ^ 3 := by
   have : z ≤ z * (1 + Real.log z) ^ 3 := by
     apply le_mul_of_one_le_right
     · linarith
@@ -1501,8 +1459,8 @@ theorem primesBetween_le (hz : 1 < z) :
   linarith [siftedSum_le _ _ _ hx hy hz, primesBetween_le_siftedSum_add x y z hz.le]
 
 theorem primesBetween_one (n : ℕ) :
-    primesBetween 1 n = ((Finset.range (n+1)).filter Nat.Prime).card := by
-  rw [primesBetween]
+    q76 1 n = ((Finset.range (n+1)).filter Nat.Prime).card := by
+  rw [q76]
   congr 1
   ext p
   simp only [Nat.ceil_one, Nat.floor_natCast, Finset.mem_filter, Finset.mem_Icc, Finset.mem_range,
@@ -1511,8 +1469,8 @@ theorem primesBetween_one (n : ℕ) :
     fun h ↦ ⟨by have := hp.pos; omega, by omega⟩⟩
 
 theorem primesBetween_mono_right (a b c : ℝ) (hbc : b ≤ c) :
-    primesBetween a b ≤ primesBetween a c := by
-  dsimp only [primesBetween]
+    q76 a b ≤ q76 a c := by
+  dsimp only [q76]
   refine Finset.card_le_card fun p ↦ ?_
   simp only [Finset.mem_filter, Finset.mem_Icc, Nat.ceil_le, and_imp]
   exact fun ha hb hp ↦ ⟨⟨ha, hb.trans (Nat.floor_mono hbc)⟩, hp⟩
@@ -1527,17 +1485,17 @@ theorem tmp (N : ℕ) :
     exact fun hnN hp ↦ ⟨by omega, hp⟩
   rw [← primesBetween_one]
   by_cases hN : N = 0
-  · simp [hN, primesBetween]
+  · simp [hN, q76]
   by_cases hN : N = 1
-  · simp [hN, primesBetween]; rw [Finset.filter_singleton]; simp [Nat.not_prime_one]
-  have h : primesBetween 1 (1 + N) ≤
+  · simp [hN, q76]; rw [Finset.filter_singleton]; simp [Nat.not_prime_one]
+  have h : q76 1 (1 + N) ≤
       2 * (N / Real.log (N ^ (1/2 : ℝ))) +
         6 * (N ^ (1 / 2 : ℝ) * (1 + Real.log (N ^ (1/2 : ℝ))) ^ 3) := by
     convert (primesBetween_le 1 N (N ^ (1/2 : ℝ)) (by norm_num) (by norm_cast; omega)
       (Real.one_lt_rpow (by norm_cast; omega) (by norm_num))) using 1
     ring
   calc
-    _ ≤ (primesBetween 1 (1+N):ℝ) := by
+    _ ≤ (q76 1 (1+N):ℝ) := by
       norm_cast
       apply primesBetween_mono_right
       norm_cast
@@ -1547,7 +1505,7 @@ theorem tmp (N : ℕ) :
       convert h using 2
       ring
 
-theorem rpow_mul_rpow_log_isBigO_id_div_log (k : ℝ) {r : ℝ} (hr : r < 1) :
+theorem q87 (k : ℝ) {r : ℝ} (hr : r < 1) :
     (fun x ↦ (x : ℝ) ^ (r : ℝ) * (Real.log x) ^ k) =O[atTop]
       (fun x ↦ x / Real.log x) := calc
   (fun x ↦ (x : ℝ) ^ (r : ℝ) * (Real.log x) ^ k) =O[atTop]
@@ -1580,7 +1538,7 @@ theorem err_isBigO :
         (Real.isLittleO_const_log_atTop.isBigO.add
           ((isBigO_refl ..).const_mul_left ..) |>.pow _)
     _ =O[atTop] _ := by
-      convert rpow_mul_rpow_log_isBigO_id_div_log 3 (?_) <;> norm_num
+      convert q87 3 (?_) <;> norm_num
 
 theorem card_range_filter_prime_isBigO :
     (fun N ↦ ((Finset.range N).filter Nat.Prime).card : ℕ → ℝ) =O[atTop]
@@ -1709,7 +1667,7 @@ theorem pow_half_mul_one_add_log_div_isBigO :
     · apply isBigO_refl
     apply one_add_log_div_log_two_isBigO
   _ =O[atTop] (fun N ↦ (N : ℝ)/(Real.log N)) := by
-    convert rpow_mul_rpow_log_isBigO_id_div_log 1 (show 1/2 < (1:ℝ) by norm_num) using 1
+    convert q87 1 (show 1/2 < (1:ℝ) by norm_num) using 1
     simp
 
 theorem card_pows_aux :
@@ -1750,20 +1708,6 @@ theorem card_isPrimePow_isBigO :
   _ =O[atTop] fun N ↦ N / Real.log N :=
     IsBigO.add (card_range_filter_prime_isBigO) card_pows_aux
 
-theorem card_range_filter_isPrimePow_le :
-    ∃ C, ∀ N, ((Finset.range N).filter IsPrimePow).card ≤ C * (N / Real.log N) := by
-  convert_to (fun N ↦ ((Finset.range N).filter IsPrimePow).card : ℕ → ℝ) =O[⊤]
-      (fun N ↦ (N / Real.log N))
-  · simp only [isBigO_top, RCLike.norm_natCast, norm_div, Real.norm_eq_abs]
-    congr! 3 with C N
-    by_cases hN : N = 0
-    · simp [hN]
-    rw [abs_of_nonneg]
-    apply Real.log_nonneg
-    norm_cast; omega
-  apply IsBigO.nat_Top_of_atTop _ _ card_isPrimePow_isBigO
-  have (a : ℕ) : (a : ℝ) ≠ -1 := by linarith [show 0 ≤ (a : ℝ) by positivity]
-  simp [this, not_isPrimePow_zero]
 
 end BrunTitchmarsh
 
@@ -1782,23 +1726,23 @@ noncomputable def residue (x p : ℕ) : ℝ :=
 noncomputable def weight (x p : ℕ) : ℝ :=
   Real.exp (-residue x p) / p * (residue x p + Real.log p / ((p : ℝ) - 1))
 
-noncomputable def primeCutoff (x : ℕ) : ℕ :=
+noncomputable def q79 (x : ℕ) : ℕ :=
   ⌊(Real.log (x : ℝ)) ^ 2⌋₊
 
-def primeBases (x : ℕ) : Finset ℕ :=
+def q75 (x : ℕ) : Finset ℕ :=
   (Finset.range (x + 1)).filter Nat.Prime
 
-noncomputable def harmonicAnswer (x : ℕ) : ℝ :=
-  (x : ℝ) * ∑ p ∈ primeBases (primeCutoff x), weight x p
+noncomputable def q81 (x : ℕ) : ℝ :=
+  (x : ℝ) * ∑ p ∈ q75 (q79 x), weight x p
 
 end Erdos878PartV
 
 namespace Erdos878PartV
 
-private noncomputable def primeContribution (x p : ℕ) : ℝ :=
+private noncomputable def q78 (x p : ℕ) : ℝ :=
   ∑ m ∈ Finset.Ico 1 ⌈(x : ℝ) / p⌉₊, (p : ℝ) ^ Nat.log p m / m
 
-private lemma one_div_succ_le_log_sub_le_one_div (m : ℕ) (hm : 0 < m) :
+private lemma q84 (m : ℕ) (hm : 0 < m) :
     1 / ((m : ℝ) + 1) ≤ Real.log ((m : ℝ) + 1) - Real.log m ∧
       Real.log ((m : ℝ) + 1) - Real.log m ≤ 1 / (m : ℝ) := by
   have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
@@ -1828,13 +1772,13 @@ private lemma harmonic_Ico_error {a b : ℕ} (ha : 0 < a) (hab : a ≤ b) :
     intro i hi
     have hpos := ha.trans_le (Finset.mem_Ico.mp hi).1
     simpa only [Nat.cast_add, Nat.cast_one, sub_nonneg] using
-      (one_div_succ_le_log_sub_le_one_div i hpos).2
+      (q84 i hpos).2
   · calc
       _ ≤ ∑ i ∈ Finset.Ico a b, (-(1 / ((i + 1 : ℕ) : ℝ)) - -(1 / (i : ℝ))) := by
         apply Finset.sum_le_sum
         intro i hi
         have hpos := ha.trans_le (Finset.mem_Ico.mp hi).1
-        have := (one_div_succ_le_log_sub_le_one_div i hpos).1
+        have := (q84 i hpos).1
         push_cast
         linarith
       _ ≤ _ := by
@@ -1872,19 +1816,19 @@ private lemma scaled_harmonic_error {a : ℕ} {y : ℝ} (ha : 0 < a) (hay : (a :
   simpa [mul_div_cancel₀ _ ha'.ne'] using mul_le_mul_of_nonneg_left h₄ ha'.le
 
 private lemma H_eq_sum_primeContribution (x : ℕ) :
-    Erdos878.H x = ∑ p ∈ primeBases x, primeContribution x p := by
+    Erdos878.H x = ∑ p ∈ q75 x, q78 x p := by
   classical
   unfold Erdos878.H
   calc
-    _ = ∑ n ∈ Finset.Ico 1 x, ∑ p ∈ primeBases x with p ∣ n,
+    _ = ∑ n ∈ Finset.Ico 1 x, ∑ p ∈ q75 x with p ∣ n,
         (p : ℝ) ^ Nat.log p n / n := by
       apply Finset.sum_congr rfl
       intro n hn
       have hnr := Finset.mem_Ico.mp hn
       have hn0 : n ≠ 0 := by omega
-      have hset : n.primeFactors = (primeBases x).filter (· ∣ n) := by
+      have hset : n.primeFactors = (q75 x).filter (· ∣ n) := by
         ext p
-        simp only [Nat.mem_primeFactors, Finset.mem_filter, primeBases, Finset.mem_range]
+        simp only [Nat.mem_primeFactors, Finset.mem_filter, q75, Finset.mem_range]
         constructor
         · rintro ⟨hp, hpn, _⟩
           exact ⟨⟨(Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) hpn).trans_lt
@@ -1892,7 +1836,7 @@ private lemma H_eq_sum_primeContribution (x : ℕ) :
         · rintro ⟨⟨_, hp⟩, hpn⟩
           exact ⟨hp, hpn, hn0⟩
       simp only [Erdos878.f, Nat.cast_sum, Nat.cast_pow, Finset.sum_div, hset]
-    _ = ∑ p ∈ primeBases x, ∑ n ∈ Finset.Ico 1 x with p ∣ n,
+    _ = ∑ p ∈ q75 x, ∑ n ∈ Finset.Ico 1 x with p ∣ n,
         (p : ℝ) ^ Nat.log p n / n := by
       simp only [Finset.sum_filter]
       rw [Finset.sum_comm]
@@ -1904,7 +1848,7 @@ private lemma H_eq_sum_primeContribution (x : ℕ) :
       have hlt (m : ℕ) : m < ⌈(x : ℝ) / p⌉₊ ↔ m * p < x := by
         rw [Nat.lt_ceil, lt_div_iff₀ hp']
         exact_mod_cast Iff.rfl
-      unfold primeContribution
+      unfold q78
       symm
       refine Finset.sum_bij (fun m _ ↦ m * p) ?_ ?_ ?_ ?_
       · intro m hm
@@ -1928,13 +1872,13 @@ private lemma H_eq_sum_primeContribution (x : ℕ) :
         rw [Nat.log_mul_base hprime.one_lt hmpos.ne', Nat.cast_mul, pow_succ]
         field_simp
 
-private noncomputable def harmonicBlock (p j b : ℕ) : ℝ :=
+private noncomputable def q82 (p j b : ℕ) : ℝ :=
   (p : ℝ) ^ j * (∑ m ∈ Finset.Ico (p ^ j) b, 1 / (m : ℝ))
 
 private lemma sum_power_block {p j b : ℕ} (hb : b ≤ p ^ (j + 1)) :
     (∑ m ∈ Finset.Ico (p ^ j) b, (p : ℝ) ^ Nat.log p m / m) =
-      harmonicBlock p j b := by
-  rw [harmonicBlock, Finset.mul_sum]
+      q82 p j b := by
+  rw [q82, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro m hm
   rcases Finset.mem_Ico.mp hm with ⟨hlo, hhi⟩
@@ -1943,7 +1887,7 @@ private lemma sum_power_block {p j b : ℕ} (hb : b ≤ p ^ (j + 1)) :
 
 private lemma sum_full_blocks (p : ℕ) (hp : 1 < p) (k : ℕ) :
     (∑ m ∈ Finset.Ico 1 (p ^ k), (p : ℝ) ^ Nat.log p m / m) =
-      ∑ j ∈ Finset.range k, harmonicBlock p j (p ^ (j + 1)) := by
+      ∑ j ∈ Finset.range k, q82 p j (p ^ (j + 1)) := by
   induction k with
   | zero => simp
   | succ k ih =>
@@ -1954,7 +1898,7 @@ private lemma sum_full_blocks (p : ℕ) (hp : 1 < p) (k : ℕ) :
       Finset.sum_range_succ, ih, sum_power_block le_rfl]
 
 private lemma full_block_error {p : ℕ} (hp : 1 < p) (j : ℕ) :
-    |harmonicBlock p j (p ^ (j + 1)) - (p : ℝ) ^ j * Real.log p| ≤ 1 := by
+    |q82 p j (p ^ (j + 1)) - (p : ℝ) ^ j * Real.log p| ≤ 1 := by
   have hpos : 0 < p := by omega
   have hpow : p ^ j ≤ p ^ (j + 1) := Nat.pow_le_pow_right hpos (Nat.le_succ j)
   have hp' : 0 < (p : ℝ) := by exact_mod_cast hpos
@@ -1965,11 +1909,11 @@ private lemma full_block_error {p : ℕ} (hp : 1 < p) (j : ℕ) :
   obtain ⟨hlow, hupp⟩ := harmonic_Ico_error (pow_pos hpos j) hpow
   rw [hl] at hlow hupp
   push_cast at hupp
-  rw [harmonicBlock, ← mul_sub, abs_of_nonneg (mul_nonneg hpj.le hlow)]
+  rw [q82, ← mul_sub, abs_of_nonneg (mul_nonneg hpj.le hlow)]
   simpa [hpj.ne'] using mul_le_mul_of_nonneg_left hupp hpj.le
 
 private lemma primeContribution_error {x p : ℕ} (hp : 1 < p) (hpx : p ≤ x) :
-    |primeContribution x p - (x : ℝ) * weight x p| ≤ (Nat.log p x : ℝ) + 2 := by
+    |q78 x p - (x : ℝ) * weight x p| ≤ (Nat.log p x : ℝ) + 2 := by
   let k : ℕ := Nat.log p x - 1
   let y : ℝ := (x : ℝ) / p
   have hp' : 1 < (p : ℝ) := by exact_mod_cast hp
@@ -1991,10 +1935,10 @@ private lemma primeContribution_error {x p : ℕ} (hp : 1 < p) (hpx : p ≤ x) :
       exact Nat.lt_pow_succ_log_self hp _
     rw [pow_succ] at hn
     exact_mod_cast hn.le
-  have hs : primeContribution x p =
-      (∑ j ∈ Finset.range k, harmonicBlock p j (p ^ (j + 1))) +
-        harmonicBlock p k ⌈y⌉₊ := by
-    unfold primeContribution
+  have hs : q78 x p =
+      (∑ j ∈ Finset.range k, q82 p j (p ^ (j + 1))) +
+        q82 p k ⌈y⌉₊ := by
+    unfold q78
     change (∑ m ∈ Finset.Ico 1 ⌈y⌉₊, (p : ℝ) ^ Nat.log p m / m) = _
     rw [← Finset.sum_Ico_consecutive _ (Nat.one_le_pow k p (by omega))
       (show p ^ k ≤ ⌈y⌉₊ by exact_mod_cast hylo.trans (Nat.le_ceil y)),
@@ -2003,11 +1947,11 @@ private lemma primeContribution_error {x p : ℕ} (hp : 1 < p) (hpx : p ≤ x) :
     rw [residue, ← hk, Nat.cast_pow, Real.log_pow, Nat.cast_add, Nat.cast_one]
     rw [show y = (x : ℝ) / p from rfl, Real.log_div hx0.ne' hp0.ne']
     ring
-  have hpartial : |harmonicBlock p k ⌈y⌉₊ - (p : ℝ) ^ k * residue x p| ≤ 2 := by
+  have hpartial : |q82 p k ⌈y⌉₊ - (p : ℝ) ^ k * residue x p| ≤ 2 := by
     have h := scaled_harmonic_error (a := p ^ k) (pow_pos (by omega) k) hylo
     rw [hr, Nat.cast_pow] at h
     exact h
-  have hfull : |(∑ j ∈ Finset.range k, harmonicBlock p j (p ^ (j + 1))) -
+  have hfull : |(∑ j ∈ Finset.range k, q82 p j (p ^ (j + 1))) -
       ∑ j ∈ Finset.range k, (p : ℝ) ^ j * Real.log p| ≤ (k : ℝ) := by
     rw [← Finset.sum_sub_distrib]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -2029,18 +1973,18 @@ private lemma primeContribution_error {x p : ℕ} (hp : 1 < p) (hpx : p ≤ x) :
     have hpos : 0 < (p : ℝ) - 1 := sub_pos.mpr hp'
     rw [abs_of_nonneg (div_nonneg (Real.log_nonneg hp'.le) hpos.le), div_le_iff₀ hpos]
     simpa using Real.log_le_sub_one_of_pos hp0
-  have htotal : |primeContribution x p - ((x : ℝ) * weight x p -
+  have htotal : |q78 x p - ((x : ℝ) * weight x p -
       Real.log p / ((p : ℝ) - 1))| ≤ (k : ℝ) + 2 := by
     rw [hs, ← hphase, add_sub_add_comm]
     exact (abs_add_le _ _).trans (add_le_add hfull hpartial)
   calc
-    _ ≤ |primeContribution x p - ((x : ℝ) * weight x p -
+    _ ≤ |q78 x p - ((x : ℝ) * weight x p -
         Real.log p / ((p : ℝ) - 1))| + |Real.log p / ((p : ℝ) - 1)| := by
-      rw [show primeContribution x p - (x : ℝ) * weight x p =
-        (primeContribution x p - ((x : ℝ) * weight x p - Real.log p / ((p : ℝ) - 1))) -
+      rw [show q78 x p - (x : ℝ) * weight x p =
+        (q78 x p - ((x : ℝ) * weight x p - Real.log p / ((p : ℝ) - 1))) -
           Real.log p / ((p : ℝ) - 1) by ring]
       simpa only [sub_eq_add_neg, abs_neg] using
-        abs_add_le (primeContribution x p - ((x : ℝ) * weight x p -
+        abs_add_le (q78 x p - ((x : ℝ) * weight x p -
           Real.log p / ((p : ℝ) - 1))) (-(Real.log p / ((p : ℝ) - 1)))
     _ ≤ (k : ℝ) + 2 + 1 := add_le_add htotal hshift
     _ = _ := by rw [← hk, Nat.cast_add, Nat.cast_one]; ring
@@ -2048,8 +1992,8 @@ private lemma primeContribution_error {x p : ℕ} (hp : 1 < p) (hpx : p ≤ x) :
 /-- Expanding the harmonic sum into its full prime-range phase sum costs at most
     the number of prime-power blocks plus two terms per prime. -/
 theorem abs_H_sub_weight_le (x : ℕ) :
-    |Erdos878.H x - (x : ℝ) * ∑ p ∈ primeBases x, weight x p| ≤
-      ∑ p ∈ primeBases x, ((Nat.log p x : ℝ) + 2) := by
+    |Erdos878.H x - (x : ℝ) * ∑ p ∈ q75 x, weight x p| ≤
+      ∑ p ∈ q75 x, ((Nat.log p x : ℝ) + 2) := by
   rw [H_eq_sum_primeContribution, Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p hp ↦ ?_)
   have hmem := Finset.mem_filter.mp hp
@@ -2105,7 +2049,7 @@ private theorem exponent_le {L : ℝ} (hL : 1 < L) {p : ℕ} (hp : L ^ 2 < p) :
 /-- A uniform upper bound for the number of primes in a real interval. -/
 theorem primeIntervalUpper :
     ∃ C > 0, ∃ A > 1, ∀ a h : ℝ, 0 < a → A ≤ h →
-      (BrunTitchmarsh.primesBetween a (a + h) : ℝ) ≤ C * (h / log h) := by
+      (BrunTitchmarsh.q76 a (a + h) : ℝ) ≤ C * (h / log h) := by
   have hO := BrunTitchmarsh.err_isBigO
   obtain ⟨C, hCpos, hC⟩ := hO.exists_pos
   obtain ⟨A, hA⟩ := eventually_atTop.1 hC.bound
@@ -2212,7 +2156,7 @@ private theorem window_mem {L : ℝ} {j k p : ℕ} (hk : 0 < k)
 
 private theorem window_sum {C A : ℝ} (hC : 0 < C) (hA : 1 < A)
     (hB : ∀ a h : ℝ, 0 < a → A ≤ h →
-      (BrunTitchmarsh.primesBetween a (a + h) : ℝ) ≤ C * (h / log h))
+      (BrunTitchmarsh.q76 a (a + h) : ℝ) ≤ C * (h / log h))
     {L : ℝ} (hL : exp 1 ≤ L) (hAL : A ≤ L)
     {j k : ℕ} (hj : (j : ℝ) ≤ L / 2)
     (hk : 0 < k) (hkL : (k : ℝ) ≤ L / (2 * log L))
@@ -2251,8 +2195,8 @@ private theorem window_sum {C A : ℝ} (hC : 0 < C) (hA : 1 < A)
       rw [exp_sub, inv_div]]
     simp only [← one_div]
     exact one_div_le_one_div_of_le (exp_pos _) hlow
-  have hscard : s.card ≤ BrunTitchmarsh.primesBetween V U := by
-    unfold BrunTitchmarsh.primesBetween
+  have hscard : s.card ≤ BrunTitchmarsh.q76 V U := by
+    unfold BrunTitchmarsh.q76
     refine card_le_card (fun p hp ↦ ?_)
     rw [mem_filter, mem_Icc, Nat.ceil_le, Nat.le_floor_iff (exp_nonneg _)]
     exact ⟨⟨(hinterval p hp).1.le, (hinterval p hp).2⟩, (hs p hp).1⟩
@@ -2275,7 +2219,7 @@ private theorem window_sum {C A : ℝ} (hC : 0 < C) (hA : 1 < A)
     _ = (s.card : ℝ) * (exp 1 / U) := by simp
     _ ≤ C * (h / log h) * (exp 1 / U) := by
       exact mul_le_mul_of_nonneg_right
-        ((show (s.card : ℝ) ≤ BrunTitchmarsh.primesBetween V U by exact_mod_cast hscard).trans hcard)
+        ((show (s.card : ℝ) ≤ BrunTitchmarsh.q76 V U by exact_mod_cast hscard).trans hcard)
         (by positivity)
     _ ≤ _ := (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hratio hC.le) (by positivity)).trans hlast
@@ -2303,7 +2247,7 @@ private theorem weight_summable :
 
 private theorem phase_sum_low {C A : ℝ} (hC : 0 < C) (hA : 1 < A)
     (hB : ∀ a h : ℝ, 0 < a → A ≤ h →
-      (BrunTitchmarsh.primesBetween a (a + h) : ℝ) ≤ C * (h / log h))
+      (BrunTitchmarsh.q76 a (a + h) : ℝ) ≤ C * (h / log h))
     {L : ℝ} (hL : exp 1 ≤ L) (hAL : A ≤ L) (s : Finset ℕ)
     (hs : ∀ p ∈ s, p.Prime ∧ L ^ 2 < (p : ℝ) ∧ (p : ℝ) ≤ exp L ∧
       (⌊phase L p⌋₊ : ℝ) ≤ L / 2) :
@@ -2524,7 +2468,7 @@ namespace Erdos878PartV
 
 /-- The normalized contribution from primes above the square-logarithm cutoff. -/
 theorem primeTail_isBigO :
-    (fun x : ℕ ↦ ∑ p ∈ (primeBases x).filter (primeCutoff x < ·), weight x p)
+    (fun x : ℕ ↦ ∑ p ∈ (q75 x).filter (q79 x < ·), weight x p)
       =O[atTop] (fun x : ℕ ↦ (Real.log (Real.log (x : ℝ)))⁻¹) := by
   obtain ⟨C, hC, A, hA⟩ := Tail.all_tail_bound
   refine Asymptotics.IsBigO.of_bound C ?_
@@ -2535,7 +2479,7 @@ theorem primeTail_isBigO :
   let L := Real.log (x : ℝ)
   have hxpos : (0 : ℝ) < x := by exact_mod_cast (show 0 < x from hx1)
   have hL : 1 < L := (by norm_num : (1 : ℝ) < 2).trans_le ((le_max_right A 2).trans hx)
-  let s := (primeBases x).filter (primeCutoff x < ·)
+  let s := (q75 x).filter (q79 x < ·)
   have hs (p : ℕ) (hp : p ∈ s) : p.Prime ∧ L ^ 2 < (p : ℝ) ∧ (p : ℝ) ≤ exp L := by
     obtain ⟨hp', hpC⟩ := mem_filter.mp hp
     have hpx : p ≤ x := Nat.lt_succ_iff.mp (mem_range.mp (mem_filter.mp hp').1)
@@ -2567,16 +2511,16 @@ open scoped Topology
 
 namespace Erdos878PartV
 
-private lemma mem_primeBases {x p : ℕ} : p ∈ primeBases x ↔ p.Prime ∧ p ≤ x := by
-  unfold primeBases
+private lemma mem_primeBases {x p : ℕ} : p ∈ q75 x ↔ p.Prime ∧ p ≤ x := by
+  unfold q75
   simp [and_comm]
 
 private lemma sum_log_le_card_primePowers (x : ℕ) :
-    ∑ p ∈ primeBases x, Nat.log p x ≤ ((Finset.range (x + 1)).filter IsPrimePow).card := by
+    ∑ p ∈ q75 x, Nat.log p x ≤ ((Finset.range (x + 1)).filter IsPrimePow).card := by
   classical
   let pairs : Finset (Σ _ : ℕ, ℕ) :=
-    (primeBases x).sigma (fun p ↦ Finset.Icc 1 (Nat.log p x))
-  have hc : pairs.card = ∑ p ∈ primeBases x, Nat.log p x := by
+    (q75 x).sigma (fun p ↦ Finset.Icc 1 (Nat.log p x))
+  have hc : pairs.card = ∑ p ∈ q75 x, Nat.log p x := by
     simp [pairs, Finset.card_sigma, Nat.card_Icc]
   rw [← hc]
   apply Finset.card_le_card_of_injOn (fun z : Σ _ : ℕ, ℕ ↦ z.1 ^ z.2)
@@ -2597,7 +2541,7 @@ private lemma sum_log_le_card_primePowers (x : ℕ) :
     rfl
 
 private lemma regroup_error_isLittleO :
-    (fun x : ℕ ↦ ∑ p ∈ primeBases x, ((Nat.log p x : ℝ) + 2)) =o[atTop]
+    (fun x : ℕ ↦ ∑ p ∈ q75 x, ((Nat.log p x : ℝ) + 2)) =o[atTop]
       (fun x : ℕ ↦ (x : ℝ)) := by
   have hsucc : Tendsto (fun x : ℕ ↦ x + 1) atTop atTop :=
     tendsto_atTop_mono (fun x ↦ Nat.le_succ x) tendsto_id
@@ -2617,13 +2561,13 @@ private lemma regroup_error_isLittleO :
       have hx' : (1 : ℝ) ≤ x := by exact_mod_cast hx
       linarith
     simpa [div_eq_mul_inv] using hlin.mul_isLittleO hinv
-  have hsum : (fun x : ℕ ↦ ∑ p ∈ primeBases x, ((Nat.log p x : ℝ) + 2)) =O[atTop]
+  have hsum : (fun x : ℕ ↦ ∑ p ∈ q75 x, ((Nat.log p x : ℝ) + 2)) =O[atTop]
       (fun x : ℕ ↦ (((Finset.range (x + 1)).filter IsPrimePow).card : ℝ)) := by
     apply Asymptotics.IsBigO.of_bound 3
     filter_upwards with x
     rw [Real.norm_eq_abs, abs_of_nonneg (Finset.sum_nonneg fun _ _ ↦ by positivity), Real.norm_natCast]
     calc
-      _ ≤ ∑ p ∈ primeBases x, 3 * (Nat.log p x : ℝ) := by
+      _ ≤ ∑ p ∈ q75 x, 3 * (Nat.log p x : ℝ) := by
         apply Finset.sum_le_sum
         intro p hmem
         obtain ⟨hp', hpx⟩ := mem_primeBases.mp hmem
@@ -2650,7 +2594,7 @@ private lemma residue_bounds {x p : ℕ} (hp : p.Prime) (hpx : p ≤ x) :
   unfold residue
   constructor <;> linarith
 
-private lemma eventually_cutoff_bounds : ∀ᶠ x : ℕ in atTop, 2 ≤ primeCutoff x ∧ primeCutoff x ≤ x := by
+private lemma eventually_cutoff_bounds : ∀ᶠ x : ℕ in atTop, 2 ≤ q79 x ∧ q79 x ≤ x := by
   have ht := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hlog := (isLittleO_log_rpow_atTop (show 0 < (1 / 2 : ℝ) by norm_num)).comp_tendsto
     (show Tendsto (fun x : ℕ ↦ (x : ℝ)) atTop atTop from tendsto_natCast_atTop_atTop)
@@ -2659,7 +2603,7 @@ private lemma eventually_cutoff_bounds : ∀ᶠ x : ℕ in atTop, 2 ≤ primeCut
   have hpos : 0 ≤ Real.log (x : ℝ) := by linarith
   simp only [Function.comp_apply, Real.norm_eq_abs, one_mul, ← Real.sqrt_eq_rpow,
     abs_of_nonneg hpos, abs_of_nonneg (Real.sqrt_nonneg _)] at h
-  unfold primeCutoff
+  unfold q79
   constructor
   · apply (Nat.le_floor_iff (by positivity)).2
     norm_num
@@ -2669,12 +2613,12 @@ private lemma eventually_cutoff_bounds : ∀ᶠ x : ℕ in atTop, 2 ≤ primeCut
             _ = (x : ℝ) := Real.sq_sqrt (by positivity))
 
 private lemma id_isBigO_harmonicAnswer :
-    (fun x : ℕ ↦ (x : ℝ)) =O[atTop] harmonicAnswer := by
+    (fun x : ℕ ↦ (x : ℝ)) =O[atTop] q81 := by
   have hlog₂ : 0 < Real.log 2 := Real.log_pos (by norm_num)
   apply Asymptotics.IsBigO.of_bound (4 / Real.log 2)
   filter_upwards [eventually_cutoff_bounds] with x hx
-  have ht : 2 ∈ primeBases (primeCutoff x) := mem_primeBases.mpr ⟨Nat.prime_two, hx.1⟩
-  have hn : ∀ p ∈ primeBases (primeCutoff x), 0 ≤ weight x p := by
+  have ht : 2 ∈ q75 (q79 x) := mem_primeBases.mpr ⟨Nat.prime_two, hx.1⟩
+  have hn : ∀ p ∈ q75 (q79 x), 0 ≤ weight x p := by
     intro p hp
     obtain ⟨hpp, hpx⟩ := mem_primeBases.mp hp
     have hp₀ : 0 < (p : ℝ) := by exact_mod_cast hpp.pos
@@ -2693,19 +2637,19 @@ private lemma id_isBigO_harmonicAnswer :
     calc
       Real.log 2 / 4 = ((1 / 2 : ℝ) / 2) * Real.log 2 := by ring
       _ ≤ _ := by gcongr; linarith [hr.1]
-  have hsum : (x : ℝ) * (Real.log 2 / 4) ≤ harmonicAnswer x := by
-    unfold harmonicAnswer
+  have hsum : (x : ℝ) * (Real.log 2 / 4) ≤ q81 x := by
+    unfold q81
     exact mul_le_mul_of_nonneg_left (htwo.trans (Finset.single_le_sum hn ht)) (by positivity)
-  have hnonneg : 0 ≤ harmonicAnswer x := le_trans (by positivity) hsum
+  have hnonneg : 0 ≤ q81 x := le_trans (by positivity) hsum
   rw [Real.norm_natCast, Real.norm_eq_abs, abs_of_nonneg hnonneg]
   rw [div_mul_eq_mul_div, le_div_iff₀ hlog₂]
   linarith
 
 /-- The truncated prime sum is an asymptotic equivalent for the average in part (v). -/
-theorem part_v : Erdos878.H ~[atTop] harmonicAnswer := by
-  change (Erdos878.H - harmonicAnswer) =o[atTop] harmonicAnswer
+theorem part_v : Erdos878.H ~[atTop] q81 := by
+  change (Erdos878.H - q81) =o[atTop] q81
   apply IsLittleO.trans_isBigO _ id_isBigO_harmonicAnswer
-  let full (x : ℕ) : ℝ := (x : ℝ) * ∑ p ∈ primeBases x, weight x p
+  let full (x : ℕ) : ℝ := (x : ℝ) * ∑ p ∈ q75 x, weight x p
   have hregroup : (Erdos878.H - full) =o[atTop] (fun x : ℕ ↦ (x : ℝ)) := by
     apply IsBigO.trans_isLittleO _ regroup_error_isLittleO
     apply isBigO_of_le
@@ -2718,25 +2662,25 @@ theorem part_v : Erdos878.H ~[atTop] harmonicAnswer := by
     exact (isLittleO_one_iff ℝ).2 (by simpa [Function.comp_def] using tendsto_inv_atTop_zero.comp ht)
   have htail := (isBigO_refl (fun x : ℕ ↦ (x : ℝ)) atTop).mul_isLittleO
     (primeTail_isBigO.trans_isLittleO hinv)
-  have heq : (full - harmonicAnswer) =ᶠ[atTop]
-      (fun x : ℕ ↦ (x : ℝ) * ∑ p ∈ (primeBases x).filter (primeCutoff x < ·), weight x p) := by
+  have heq : (full - q81) =ᶠ[atTop]
+      (fun x : ℕ ↦ (x : ℝ) * ∑ p ∈ (q75 x).filter (q79 x < ·), weight x p) := by
     classical
     filter_upwards [eventually_cutoff_bounds] with x hx
-    have hfilter : (primeBases x).filter (fun p ↦ ¬primeCutoff x < p) = primeBases (primeCutoff x) := by
+    have hfilter : (q75 x).filter (fun p ↦ ¬q79 x < p) = q75 (q79 x) := by
       ext p
       simp only [Finset.mem_filter, mem_primeBases, not_lt]
       exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, h.2.trans hx.2⟩, h.2⟩⟩
-    have hsplit := Finset.sum_filter_add_sum_filter_not (s := primeBases x)
-      (p := (primeCutoff x < ·)) (f := weight x)
+    have hsplit := Finset.sum_filter_add_sum_filter_not (s := q75 x)
+      (p := (q79 x < ·)) (f := weight x)
     rw [hfilter] at hsplit
-    simp only [Pi.sub_apply, full, harmonicAnswer]
+    simp only [Pi.sub_apply, full, q81]
     rw [← hsplit]
     ring
-  have hadd : (fun x ↦ (Erdos878.H - full) x + (full - harmonicAnswer) x) =o[atTop]
+  have hadd : (fun x ↦ (Erdos878.H - full) x + (full - q81) x) =o[atTop]
       (fun x : ℕ ↦ (x : ℝ)) := by
     apply hregroup.add
     simpa using (htail.congr' heq.symm EventuallyEq.rfl)
-  change (fun x ↦ Erdos878.H x - harmonicAnswer x) =o[atTop] (fun x : ℕ ↦ (x : ℝ))
+  change (fun x ↦ Erdos878.H x - q81 x) =o[atTop] (fun x : ℕ ↦ (x : ℝ))
   simpa [sub_add_sub_cancel] using hadd
 
 end Erdos878PartV
