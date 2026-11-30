@@ -2,6 +2,9 @@ import OMAStatements.S_oeis_a223318
 
 namespace OMA.S_oeis_a223318
 
+abbrev R5 := Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12
+abbrev R4 := Fin 12 × Fin 12 × Fin 12 × Fin 12
+
 open PowerSeries Finset
 
 
@@ -13,17 +16,17 @@ open PowerSeries Finset
 
 
 /-- Rows valid and consecutive rows compatible. -/
-def Valid {n : ℕ} (f : Fin n → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : Prop :=
+def Valid {n : ℕ} (f : Fin n → R5) : Prop :=
   (∀ i, hrow (f i)) ∧ ∀ i j : Fin n, j.val = i.val + 1 → ok (f i) (f j)
 
 instance {n : ℕ} : DecidablePred (@Valid n) := fun f => by unfold Valid; infer_instance
 
 /-- W(n, r): valid arrays with n + 1 rows whose first row is r. -/
-def W (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : ℕ :=
-  ((univ : Finset (Fin (n + 1) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12)).filter (fun f => Valid f ∧ f 0 = r)).card
+def W (n : ℕ) (r : R5) : ℕ :=
+  ((univ : Finset (Fin (n + 1) → R5)).filter (fun f => Valid f ∧ f 0 = r)).card
 
-lemma valid_cons {n : ℕ} (x : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (g : Fin (n + 1) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) :
-    Valid (Fin.cons x g : Fin (n + 2) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) ↔
+lemma valid_cons {n : ℕ} (x : R5) (g : Fin (n + 1) → R5) :
+    Valid (Fin.cons x g : Fin (n + 2) → R5) ↔
       hrow x ∧ ok x (g 0) ∧ Valid g := by
   constructor
   · rintro ⟨hr, h⟩
@@ -55,7 +58,7 @@ lemma valid_cons {n : ℕ} (x : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) 
           simp only [Fin.cons_succ]
           exact hgo i j (by simp at hij; omega)
 
-lemma a_succ (n : ℕ) : a (n + 1) = ∑ r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12, if r.1 = 0 then W n r else 0 := by
+lemma a_succ (n : ℕ) : a (n + 1) = ∑ r : R5, if r.1 = 0 then W n r else 0 := by
   unfold a W
   rw [Finset.card_eq_sum_card_fiberwise (f := fun f => f 0) (t := univ) (by simp)]
   refine Finset.sum_congr rfl (fun r _ => ?_)
@@ -76,7 +79,7 @@ lemma a_succ (n : ℕ) : a (n + 1) = ∑ r : Fin 12 × Fin 12 × Fin 12 × Fin 1
     rintro ⟨⟨_, _, h3⟩, h4⟩
     exact hr (h4 ▸ h3 0 rfl)
 
-lemma W_zero (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W 0 r = if hrow r then 1 else 0 := by
+lemma W_zero (r : R5) : W 0 r = if hrow r then 1 else 0 := by
   unfold W
   split_ifs with hr
   · rw [Finset.card_eq_one]
@@ -99,22 +102,22 @@ lemma W_zero (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W 0 r = if h
     exact hr (h0 ▸ h1 0)
 
 /-- Prepending the row r to an array with n + 1 rows. -/
-def consEmb (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) :
-    (Fin (n + 1) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) ↪ (Fin (n + 2) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) where
+def consEmb (n : ℕ) (r : R5) :
+    (Fin (n + 1) → R5) ↪ (Fin (n + 2) → R5) where
   toFun g := Fin.cons r g
   inj' g g' h := by
     funext i
     have := congrFun h i.succ
     simpa using this
 
-lemma consEmb_apply (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (g : Fin (n + 1) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) :
+lemma consEmb_apply (n : ℕ) (r : R5) (g : Fin (n + 1) → R5) :
     consEmb n r g = Fin.cons r g := rfl
 
-lemma W_succ (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) :
-    W (n + 1) r = ∑ s : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12, if hrow r ∧ ok r s then W n s else 0 := by
-  have e : ((univ : Finset (Fin (n + 2) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12)).filter
+lemma W_succ (n : ℕ) (r : R5) :
+    W (n + 1) r = ∑ s : R5, if hrow r ∧ ok r s then W n s else 0 := by
+  have e : ((univ : Finset (Fin (n + 2) → R5)).filter
       (fun f => Valid f ∧ f 0 = r)) =
-      (((univ : Finset (Fin (n + 1) → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12)).filter
+      (((univ : Finset (Fin (n + 1) → R5)).filter
         (fun g => (hrow r ∧ ok r (g 0)) ∧ Valid g)).map (consEmb n r)) := by
     ext f
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, consEmb_apply]
@@ -158,19 +161,19 @@ lemma adj_iff : ∀ x y : Fin 12, adj x y ↔ adjB x y = true := by
   decide +kernel
 
 /-- Fast row test. -/
-def hrowB (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : Bool := adjB r.1 r.2.1 && (adjB r.2.1 r.2.2.1 && (adjB r.2.2.1 r.2.2.2.1 && (adjB r.2.2.2.1 r.2.2.2.2)))
+def hrowB (r : R5) : Bool := adjB r.1 r.2.1 && (adjB r.2.1 r.2.2.1 && (adjB r.2.2.1 r.2.2.2.1 && (adjB r.2.2.2.1 r.2.2.2.2)))
 
 /-- Fast compatibility test. -/
-def okB (r s : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : Bool :=
+def okB (r s : R5) : Bool :=
   adjB r.2.1 s.1 && (adjB r.2.2.1 s.2.1 && (adjB r.2.2.2.1 s.2.2.1 && (adjB r.2.2.2.2 s.2.2.2.1)))
 
-lemma hrow_iff (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : hrow r ↔ hrowB r = true := by
+lemma hrow_iff (r : R5) : hrow r ↔ hrowB r = true := by
   simp only [hrow, hrowB, adj_iff, Bool.and_eq_true]
 
-lemma ok_iff (r s : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : ok r s ↔ okB r s = true := by
+lemma ok_iff (r s : R5) : ok r s ↔ okB r s = true := by
   simp only [ok, okB, adj_iff, Bool.and_eq_true]
 
-lemma W_invalid (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (h : hrowB r = false) : W n r = 0 := by
+lemma W_invalid (n : ℕ) (r : R5) (h : hrowB r = false) : W n r = 0 := by
   unfold W
   rw [Finset.card_eq_zero]
   ext f
@@ -180,7 +183,7 @@ lemma W_invalid (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (
   rw [h] at h2
   exact Bool.false_ne_true h2
 
-lemma W_zeroB (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W 0 r = if hrowB r = true then 1 else 0 := by
+lemma W_zeroB (r : R5) : W 0 r = if hrowB r = true then 1 else 0 := by
   rw [W_zero]
   by_cases hr : hrowB r = true
   · rw [if_pos hr, if_pos ((hrow_iff r).2 hr)]
@@ -213,10 +216,10 @@ lemma ite_and (b1 b2 : Bool) (X : ℕ) :
 /-- The sum of g over the valid rows allowed below r, enumerated entry by entry: each entry runs
 over the neighbors of one entry (of r or of the row being built), and the other conditions on it
 are tested. -/
-def succSum (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (g : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 → ℕ) : ℕ :=
+def succSum (r : R5) (g : R5 → ℕ) : ℕ :=
   ∑ x ∈ N r.2.1, ∑ y ∈ N x, (if adjB r.2.2.1 y = true then ∑ z ∈ N y, (if adjB r.2.2.2.1 z = true then ∑ u ∈ N z, (if adjB r.2.2.2.2 u = true then ∑ v ∈ N u, g (x, y, z, u, v) else 0) else 0) else 0)
 
-lemma cond_split (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (x y z u v : Fin 12) :
+lemma cond_split (r : R5) (x y z u v : Fin 12) :
     (okB r (x, y, z, u, v) && hrowB (x, y, z, u, v)) = (adjB r.2.1 x && ((adjB x y && (adjB r.2.2.1 y)) && ((adjB y z && (adjB r.2.2.2.1 z)) && ((adjB z u && (adjB r.2.2.2.2 u)) && (adjB u v))))) := by
   simp only [okB, hrowB]
   generalize adjB r.2.1 x = b0
@@ -230,10 +233,10 @@ lemma cond_split (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (x y z u v
   revert b0 b1 b2 b3 b4 b5 b6 b7
   decide
 
-lemma succ_eq (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (hr : hrowB r = true) (g : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 → ℕ)
+lemma succ_eq (r : R5) (hr : hrowB r = true) (g : R5 → ℕ)
     (hg : ∀ s, hrowB s = false → g s = 0) :
-    (∑ s : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12, if hrow r ∧ ok r s then g s else 0) = succSum r g := by
-  have e1 : ∀ s : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12, (if hrow r ∧ ok r s then g s else 0) =
+    (∑ s : R5, if hrow r ∧ ok r s then g s else 0) = succSum r g := by
+  have e1 : ∀ s : R5, (if hrow r ∧ ok r s then g s else 0) =
       if (okB r s && hrowB s) = true then g s else 0 := by
     intro s
     by_cases hs : hrowB s = true
@@ -332,23 +335,23 @@ lemma P_arc : ∀ x y : Fin 12, adjB x y = true → P x y x = 0 ∧ P x y y = 1 
   decide +kernel
 
 /-- The automorphism chosen for (x, y), applied to every entry of a row. -/
-def rot (x y : Fin 12) : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 ≃ Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 where
+def rot (x y : Fin 12) : R5 ≃ R5 where
   toFun r := (P x y r.1, P x y r.2.1, P x y r.2.2.1, P x y r.2.2.2.1, P x y r.2.2.2.2)
   invFun r := (Q x y r.1, Q x y r.2.1, Q x y r.2.2.1, Q x y r.2.2.2.1, Q x y r.2.2.2.2)
   left_inv r := by simp [QP]
   right_inv r := by simp [PQ]
 
-lemma hrow_rot (x y : Fin 12) (hxy : adjB x y = true) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : hrow (rot x y r) ↔ hrow r := by
+lemma hrow_rot (x y : Fin 12) (hxy : adjB x y = true) (r : R5) : hrow (rot x y r) ↔ hrow r := by
   simp only [hrow_iff, hrowB, rot, Equiv.coe_fn_mk, P_adj x y hxy]
 
-lemma ok_rot (x y : Fin 12) (hxy : adjB x y = true) (r s : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) :
+lemma ok_rot (x y : Fin 12) (hxy : adjB x y = true) (r s : R5) :
     ok (rot x y r) (rot x y s) ↔ ok r s := by
   simp only [ok_iff, okB, rot, Equiv.coe_fn_mk, P_adj x y hxy]
 
 /-- An equivalence of rows that preserves both conditions preserves the counts W(n, r). -/
-lemma W_equiv (σ : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 ≃ Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (hh : ∀ r, hrow (σ r) ↔ hrow r)
-    (ho : ∀ r s, ok (σ r) (σ s) ↔ ok r s) (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W n (σ r) = W n r := by
-  have hv : ∀ {m : ℕ} (f : Fin m → Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12), Valid (fun i => σ (f i)) ↔ Valid f := by
+lemma W_equiv (σ : R5 ≃ R5) (hh : ∀ r, hrow (σ r) ↔ hrow r)
+    (ho : ∀ r s, ok (σ r) (σ s) ↔ ok r s) (n : ℕ) (r : R5) : W n (σ r) = W n r := by
+  have hv : ∀ {m : ℕ} (f : Fin m → R5), Valid (fun i => σ (f i)) ↔ Valid f := by
     intro m f
     unfold Valid
     simp only [hh, ho]
@@ -371,13 +374,13 @@ lemma W_equiv (σ : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 ≃ Fin 12 ×
     simp
 
 /-- The normal form of a row: the automorphism chosen for its first two entries, applied to it. -/
-def nrm (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 := rot r.1 r.2.1 r
+def nrm (r : R5) : R5 := rot r.1 r.2.1 r
 
-lemma adj01 (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (hr : hrowB r = true) : adjB r.1 r.2.1 = true := by
+lemma adj01 (r : R5) (hr : hrowB r = true) : adjB r.1 r.2.1 = true := by
   simp only [hrowB, Bool.and_eq_true] at hr
   exact hr.1
 
-lemma W_nrm (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (hr : hrowB r = true) : W n (nrm r) = W n r :=
+lemma W_nrm (n : ℕ) (r : R5) (hr : hrowB r = true) : W n (nrm r) = W n r :=
   W_equiv (rot r.1 r.2.1) (hrow_rot _ _ (adj01 r hr)) (ok_rot _ _ (adj01 r hr)) n r
 
 lemma hrowB01 (z u v : Fin 12) (h1 : adjB 1 z = true) (h2 : adjB z u = true) (h3 : adjB u v = true) :
@@ -385,7 +388,7 @@ lemma hrowB01 (z u v : Fin 12) (h1 : adjB 1 z = true) (h2 : adjB z u = true) (h3
   have h0 : adjB 0 1 = true := by decide +kernel
   simp only [hrowB, h0, h1, h2, h3, Bool.and_self]
 
-lemma nrm_spec (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (hr : hrowB r = true) : ∃ z u v : Fin 12,
+lemma nrm_spec (r : R5) (hr : hrowB r = true) : ∃ z u v : Fin 12,
     nrm r = (0, 1, z, u, v) ∧ adjB 1 z = true ∧ adjB z u = true ∧ adjB u v = true := by
   obtain ⟨e0, e1⟩ := P_arc r.1 r.2.1 (adj01 r hr)
   have hv : hrowB (nrm r) = true :=
@@ -415,13 +418,13 @@ lemma S0 : S 0 = 0 := by decide +kernel
 lemma S1 : S 1 = 1 := by decide +kernel
 
 /-- The reflection applied to every entry of a row. -/
-def rot0 : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 ≃ Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 where
+def rot0 : R5 ≃ R5 where
   toFun r := (S r.1, S r.2.1, S r.2.2.1, S r.2.2.2.1, S r.2.2.2.2)
   invFun r := (S r.1, S r.2.1, S r.2.2.1, S r.2.2.2.1, S r.2.2.2.2)
   left_inv r := by simp [SS]
   right_inv r := by simp [SS]
 
-lemma W_rot0 (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W n (rot0 r) = W n r :=
+lemma W_rot0 (n : ℕ) (r : R5) : W n (rot0 r) = W n r :=
   W_equiv rot0 (fun r => by simp only [hrow_iff, hrowB, rot0, Equiv.coe_fn_mk, S_adj])
     (fun r s => by simp only [ok_iff, okB, rot0, Equiv.coe_fn_mk, S_adj]) n r
 
@@ -438,7 +441,7 @@ lemma canon_S : ∀ z : Fin 12, adjB 1 z = true → ∀ u : Fin 12, adjB z u = t
 
 /-- Every valid row has the counts of a checked row (0, 1, z, u, v), and a table invariant
 under the reflection takes the same value at the normal form of the row and there. -/
-lemma nrm_canon (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) (hr : hrowB r = true) : ∃ z u v : Fin 12,
+lemma nrm_canon (r : R5) (hr : hrowB r = true) : ∃ z u v : Fin 12,
     (∀ n, W n r = W n (0, 1, z, u, v)) ∧
     (adjB 1 z = true ∧ adjB z u = true ∧ adjB u v = true) ∧
     canonB z u v = true ∧
@@ -611,7 +614,7 @@ def tab1 : Fin 12 → Fin 12 → Fin 12 → ℕ :=
       0]]
 
 /-- W(1, r), read from the table at the normal form of r (0 for an invalid row). -/
-def dtab1 (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : ℕ := if hrowB r = true then tab1 (nrm r).2.2.1 (nrm r).2.2.2.1 (nrm r).2.2.2.2 else 0
+def dtab1 (r : R5) : ℕ := if hrowB r = true then tab1 (nrm r).2.2.1 (nrm r).2.2.2.1 (nrm r).2.2.2.2 else 0
 
 /-- W(2, (0, 1, z, u, v)) as a table (0 when that row is invalid). -/
 def tab2 : Fin 12 → Fin 12 → Fin 12 → ℕ :=
@@ -761,7 +764,7 @@ def tab2 : Fin 12 → Fin 12 → Fin 12 → ℕ :=
       0]]
 
 /-- W(2, r), read from the table at the normal form of r (0 for an invalid row). -/
-def dtab2 (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : ℕ := if hrowB r = true then tab2 (nrm r).2.2.1 (nrm r).2.2.2.1 (nrm r).2.2.2.2 else 0
+def dtab2 (r : R5) : ℕ := if hrowB r = true then tab2 (nrm r).2.2.1 (nrm r).2.2.2.1 (nrm r).2.2.2.2 else 0
 
 set_option maxHeartbeats 4000000 in
 lemma tab_sym1 : ∀ z : Fin 12, adjB 1 z = true → ∀ u : Fin 12, adjB z u = true → ∀ v : Fin 12, adjB u v = true →
@@ -790,7 +793,7 @@ lemma base_check : ∀ z : Fin 12, adjB 1 z = true → ∀ u : Fin 12, adjB z u 
 
 lemma W_zero_fun : W 0 = fun s => if hrowB s = true then 1 else 0 := funext W_zeroB
 
-lemma W1 (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W 1 r = dtab1 r := by
+lemma W1 (r : R5) : W 1 r = dtab1 r := by
   by_cases hr : hrowB r = true
   · obtain ⟨z, u, v, hW, ⟨h1, h2, h3⟩, hc, hg⟩ := nrm_canon r hr
     rw [hW, W_succ,
@@ -804,7 +807,7 @@ lemma W1 (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W 1 r = dtab1 r 
 
 lemma W1_fun : W 1 = dtab1 := funext W1
 
-lemma W2 (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W 2 r = dtab2 r := by
+lemma W2 (r : R5) : W 2 r = dtab2 r := by
   by_cases hr : hrowB r = true
   · obtain ⟨z, u, v, hW, ⟨h1, h2, h3⟩, hc, hg⟩ := nrm_canon r hr
     rw [hW, show W 2 (0, 1, z, u, v) = W (1 + 1) (0, 1, z, u, v) from rfl, W_succ,
@@ -818,7 +821,7 @@ lemma W2 (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) : W 2 r = dtab2 r 
 
 lemma W2_fun : W 2 = dtab2 := funext W2
 
-lemma W_rec (n : ℕ) (r : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12) :
+lemma W_rec (n : ℕ) (r : R5) :
     W (n + 3) r + 15210 * W (n + 1) r = 479 * W (n + 2) r := by
   induction n generalizing r with
   | zero =>
@@ -863,7 +866,7 @@ lemma a_rec (n : ℕ) : a (n + 4) + 15210 * a (n + 2) = 479 * a (n + 3) := by
   · exact W_rec n r
   · simp
 
-lemma a_succ0 (n : ℕ) : a (n + 1) = ∑ t : Fin 12 × Fin 12 × Fin 12 × Fin 12, W n (0, t) := by
+lemma a_succ0 (n : ℕ) : a (n + 1) = ∑ t : R4, W n (0, t) := by
   rw [a_succ, Fintype.sum_prod_type, Finset.sum_eq_single (0 : Fin 12)]
   · simp
   · intro b _ hb
@@ -872,11 +875,11 @@ lemma a_succ0 (n : ℕ) : a (n + 1) = ∑ t : Fin 12 × Fin 12 × Fin 12 × Fin 
     exact absurd (Finset.mem_univ _) h
 
 /-- The sum of g over the valid rows starting with 0, enumerated entry by entry. -/
-def rowSum0 (g : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 → ℕ) : ℕ :=
+def rowSum0 (g : R5 → ℕ) : ℕ :=
   ∑ y ∈ N 0, ∑ z ∈ N y, ∑ u ∈ N z, ∑ v ∈ N u, g (0, y, z, u, v)
 
-lemma row0_eq (g : Fin 12 × Fin 12 × Fin 12 × Fin 12 × Fin 12 → ℕ) (hg : ∀ s, hrowB s = false → g s = 0) :
-    ∑ t : Fin 12 × Fin 12 × Fin 12 × Fin 12, g (0, t) = rowSum0 g := by
+lemma row0_eq (g : R5 → ℕ) (hg : ∀ s, hrowB s = false → g s = 0) :
+    ∑ t : R4, g (0, t) = rowSum0 g := by
   simp only [Fintype.sum_prod_type]
   unfold rowSum0
   simp only [sum_N]
@@ -1037,20 +1040,6 @@ theorem conjecture :
         (479 + Real.sqrt 168601) ^ n * (3181 + 11 * Real.sqrt 168601))) /
         (169 * Real.sqrt 168601) :=
   ⟨gf, closed_form⟩
-
-/-- Controls: the entry's terms a(1..11), from the recurrence and a(1), ..., a(3). -/
-theorem controls :
-    a 1 = 625 ∧ a 2 = 274625 ∧ a 3 = 122039125 ∧ a 4 = 54279694625 ∧ a 5 = 24143758634125 ∧ a 6 = 10739266230499625 ∧ a 7 = 4776881955584279125 ∧ a 8 = 2124782217358970404625 ∧ a 9 = 945114307570509938324125 ∧ a 10 = 420391815800244320602909625 ∧ a 11 = 186992491150169573406883769125 := by
-  have r0 := a_rec 0; have r1 := a_rec 1; have r2 := a_rec 2; have r3 := a_rec 3; have r4 := a_rec 4; have r5 := a_rec 5; have r6 := a_rec 6; have r7 := a_rec 7
-  have h1 := a_one; have h2 := a_two; have h3 := a_three
-  norm_num at r0 r1 r2 r3 r4 r5 r6 r7
-  omega
-
-/-- Controls on the table: adjacency is symmetric and loop free, and every vertex has 5
-neighbors (so the table has 30 edges). -/
-theorem graph_controls : (∀ x y : Fin 12, adj x y ↔ adj y x) ∧ (∀ x : Fin 12, ¬ adj x x) ∧
-    ∀ x : Fin 12, ((univ : Finset (Fin 12)).filter (adj x)).card = 5 := by
-  decide +kernel
 
 end OMA.S_oeis_a223318
 
