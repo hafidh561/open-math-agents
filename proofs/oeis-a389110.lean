@@ -75,15 +75,6 @@ theorem upT_eq_loT (m k : ℕ) (hk : k ≤ m) (p : ℝ) : upT m k p = loT m (m -
       show 1 - (1 - p) = p by ring]
     ring
 
-theorem upT_monotoneOn (m k : ℕ) : MonotoneOn (upT m k) (Set.Icc (0:ℝ) 1) := by
-  intro p hp q hq hpq
-  by_cases hk : k ≤ m
-  · rw [upT_eq_loT m k hk, upT_eq_loT m k hk]
-    apply loT_antitoneOn m (m - k) _ _ (sub_le_sub_left hpq 1)
-    · exact ⟨sub_nonneg.mpr hq.2, sub_le_self _ hq.1⟩
-    · exact ⟨sub_nonneg.mpr hp.2, sub_le_self _ hp.1⟩
-  · simp [upT, Finset.Icc_eq_empty_of_lt (Nat.lt_of_not_ge hk)]
-
 theorem glue_loT_zero (m k : ℕ) : loT m k 0 = 1 := by
   unfold loT
   rw [Finset.sum_eq_single 0]
@@ -123,13 +114,6 @@ theorem le_U_of (m k : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0:ℝ) 1) (h : (1/40:
   rw [glue_U_def]
   exact le_csSup ⟨1, fun _ hx => hx.1.2⟩ ⟨hp, h⟩
 
-theorem le_L_of (m k : ℕ) (hk : k ≤ m) {r : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) (h : upT m k r < 1/40) : r ≤ L m k := by
-  rw [glue_L_def]
-  apply le_csInf (glue_L_nonempty m k hk)
-  intro p hp
-  by_contra! hpr
-  exact (not_lt_of_ge (hp.2.trans (upT_monotoneOn m k hp.1 hr hpr.le))) h
-
 theorem L_le_of (m k : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0:ℝ) 1) (h : (1/40:ℝ) ≤ upT m k p) : L m k ≤ p := by
   rw [glue_L_def]
   exact csInf_le ⟨0, fun _ hx => hx.1.1⟩ ⟨hp, h⟩
@@ -137,7 +121,7 @@ theorem L_le_of (m k : ℕ) {p : ℝ} (hp : p ∈ Set.Icc (0:ℝ) 1) (h : (1/40:
 theorem glue_refl_mem {p : ℝ} (hp : p ∈ Set.Icc (0:ℝ) 1) :
     1 - p ∈ Set.Icc (0:ℝ) 1 := ⟨sub_nonneg.mpr hp.2, sub_le_self _ hp.1⟩
 
-theorem L_eq_one_sub_U (m k : ℕ) (hk : k ≤ m) : L m k = 1 - U m (m - k) := by
+theorem q5 (m k : ℕ) (hk : k ≤ m) : L m k = 1 - U m (m - k) := by
   apply le_antisymm
   · apply le_sub_comm.mp
     rw [glue_U_def]
@@ -153,18 +137,9 @@ theorem L_eq_one_sub_U (m k : ℕ) (hk : k ≤ m) : L m k = 1 - U m (m - k) := b
     apply le_U_of m (m - k) (glue_refl_mem hp.1)
     simpa only [upT_eq_loT m k hk] using hp.2
 
-theorem width_le_of (m k : ℕ) (hk : k ≤ m) {q r : ℝ} (hq : q ∈ Set.Icc (0:ℝ) 1) (hr : r ∈ Set.Icc (0:ℝ) 1)
-    (h1 : loT m k q < 1/40) (h2 : upT m k r < 1/40) : U m k - L m k ≤ q - r := by
-  exact sub_le_sub (U_le_of m k hq h1) (le_L_of m k hk hr h2)
-
 theorem lt_width_of (m k : ℕ) (hk : k ≤ m) {p1 p2 : ℝ} (hp1 : p1 ∈ Set.Icc (0:ℝ) 1) (hp2 : p2 ∈ Set.Icc (0:ℝ) 1)
     (h1 : (1/40:ℝ) ≤ loT m k p1) (h2 : (1/40:ℝ) ≤ upT m k p2) : p1 - p2 ≤ U m k - L m k := by
   exact sub_le_sub (le_U_of m k hp1 h1) (L_le_of m k hp2 h2)
-
-theorem width_le_of_refl (m k : ℕ) (hk : k ≤ m) {q q' : ℝ} (hq : q ∈ Set.Icc (0:ℝ) 1) (hq' : q' ∈ Set.Icc (0:ℝ) 1)
-    (h1 : loT m k q < 1/40) (h2 : loT m (m - k) q' < 1/40) : U m k - L m k ≤ q + q' - 1 := by
-  rw [L_eq_one_sub_U m k hk]
-  linarith [U_le_of m k hq h1, U_le_of m (m - k) hq' h2]
 
 theorem W_le_of (m : ℕ) {w : ℝ} (h : ∀ k ≤ m, U m k - L m k ≤ w) : W m ≤ w := by
   unfold W
@@ -245,13 +220,6 @@ theorem le_loT_of_nat (m k a b : ℕ) (hab : 0 < a + b)
   unfold loT
   rw [glue_sum_rat _ m a b hab]
   exact glue_rat_le (pow_pos hab m) h
-
-theorem upT_lt_of_nat (m k a b : ℕ) (hab : 0 < a + b)
-    (h : 40 * ∑ j ∈ Finset.Icc k m, m.choose j * a ^ j * b ^ (m - j) < (a + b) ^ m) :
-    upT m k ((a : ℝ) / ((a : ℝ) + b)) < 1 / 40 := by
-  unfold upT
-  rw [glue_sum_rat _ m a b hab]
-  exact glue_rat_lt (pow_pos hab m) h
 
 theorem le_upT_of_nat (m k a b : ℕ) (hab : 0 < a + b)
     (h : (a + b) ^ m ≤ 40 * ∑ j ∈ Finset.Icc k m, m.choose j * a ^ j * b ^ (m - j)) :
@@ -488,7 +456,7 @@ lemma core_T_deriv {m r p : ℝ} (hm : 0 < m) (hr : r ∈ Ioo (0:ℝ) 1)
     · filter_upwards [lt_mem_nhds h] with x hx
       simp [core_T,hx.not_gt]
 
-lemma core_ratio_pos {m r p : ℝ} (hm : 0 < m) (hr : r ∈ Ioo (0:ℝ) 1)
+lemma q4 {m r p : ℝ} (hm : 0 < m) (hr : r ∈ Ioo (0:ℝ) 1)
     (hp : p ∈ Ioo (0:ℝ) 1) (hne : p ≠ r) : 0 < core_T m r p / core_u r p := by
   have hk : 0 < core_K r p := lt_of_lt_of_le
     (mul_pos (by norm_num) (sq_pos_of_ne_zero (sub_ne_zero.mpr hne))) (core_pinsker hr hp)
@@ -516,7 +484,7 @@ lemma core_ratio_anti {m r p q : ℝ} (hm : 0 < m) (hr : r ∈ Ioo (0:ℝ) 1)
       (2*m)*(core_K r x / (core_u r x)^2) := by rw [div_pow,core_T_sq hm hr hx]; ring
   have hs' := mul_le_mul_of_nonneg_left hs (show 0 ≤ 2*m by positivity)
   rw [← he q hq, ← he p hp] at hs'
-  nlinarith [core_ratio_pos hm hr hp hp0, core_ratio_pos hm hr hq hq0]
+  nlinarith [q4 hm hr hp hp0, q4 hm hr hq hq0]
 
 lemma core_K_left {r : ℝ} (hr : 0 < r) : Tendsto (core_K r) (𝓝[>] 0) atTop := by
   have h₁ : Tendsto (fun p : ℝ => Real.log r - Real.log p) (𝓝[>] 0) atTop := by
@@ -595,16 +563,16 @@ lemma core_cross {H G R g : ℝ → ℝ} {r p : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) 
 
 noncomputable def core_g (x : ℝ) : ℝ := Real.exp (-(1/2:ℝ)*x^2)
 
-noncomputable def core_Phi (z : ℝ) : ℝ :=
+noncomputable def q2 (z : ℝ) : ℝ :=
   1/2 + (∫ x in (0:ℝ)..z, core_g x) / Real.sqrt (2*Real.pi)
 
-lemma core_Phi_deriv (x : ℝ) :
-    HasDerivAt core_Phi (core_g x / Real.sqrt (2*Real.pi)) x := by
+lemma q3 (x : ℝ) :
+    HasDerivAt q2 (core_g x / Real.sqrt (2*Real.pi)) x := by
   have hc : Continuous core_g := by unfold core_g; fun_prop
   exact ((intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 x)
     hc.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt).div_const _).const_add _
 
-lemma core_Phi_top : Tendsto core_Phi atTop (𝓝 1) := by
+lemma core_Phi_top : Tendsto q2 atTop (𝓝 1) := by
   have hi : Integrable core_g := integrable_exp_neg_mul_sq (by norm_num : (0:ℝ)<1/2)
   have hd := intervalIntegral_tendsto_integral_Ioi 0 hi.integrableOn (tendsto_id : Tendsto (fun x : ℝ => x) atTop atTop)
   have he : (∫ x in Ioi (0:ℝ), core_g x) = Real.sqrt (2*Real.pi)/2 := by
@@ -617,21 +585,21 @@ lemma core_Phi_top : Tendsto core_Phi atTop (𝓝 1) := by
   rw [← hv]
   exact (hd.div_const _).const_add _
 
-lemma core_Phi_neg (x : ℝ) : core_Phi (-x) = 1-core_Phi x := by
+lemma core_Phi_neg (x : ℝ) : q2 (-x) = 1-q2 x := by
   have h := intervalIntegral.integral_comp_neg (f := core_g) (a := (0:ℝ)) (b := x)
   simp only [core_g, neg_sq, neg_zero] at h
   rw [intervalIntegral.integral_symm 0 (-x)] at h
-  unfold core_Phi core_g
+  unfold q2 core_g
   linear_combination h / Real.sqrt (2*Real.pi)
 
-lemma core_Phi_bot : Tendsto core_Phi atBot (𝓝 0) := by
+lemma core_Phi_bot : Tendsto q2 atBot (𝓝 0) := by
   have h := (core_Phi_top.comp tendsto_neg_atBot_atTop).const_sub (1:ℝ)
   simpa [Function.comp_def,core_Phi_neg] using h
 
-lemma core_Phi_mono : Monotone core_Phi := by
-  apply monotone_of_deriv_nonneg (fun x => (core_Phi_deriv x).differentiableAt)
+lemma core_Phi_mono : Monotone q2 := by
+  apply monotone_of_deriv_nonneg (fun x => (q3 x).differentiableAt)
   intro x
-  rw [(core_Phi_deriv x).deriv]
+  rw [(q3 x).deriv]
   unfold core_g
   positivity
 
@@ -677,12 +645,12 @@ lemma core_Q_deriv (x : ℝ) : HasDerivAt core_Q (core_P (x^2/2)) x := by
   simp only [id_eq, core_P]
   ring
 
-lemma core_normal_cut : 1 - core_Phi (49/25) < 1/40 := by
+lemma core_normal_cut : 1 - q2 (49/25) < 1/40 := by
   let b := Real.sqrt (2*Real.pi)
   have hb : 0 < b := Real.sqrt_pos.2 (by positivity)
-  let f := fun x => b*(core_Phi x-1/2) - core_Q x
+  let f := fun x => b*(q2 x-1/2) - core_Q x
   have d (x : ℝ) : HasDerivAt f (core_g x - core_P (x^2/2)) x := by
-    apply ((((core_Phi_deriv x).sub_const (1/2:ℝ)).const_mul b).sub (core_Q_deriv x)).congr_deriv
+    apply ((((q3 x).sub_const (1/2:ℝ)).const_mul b).sub (core_Q_deriv x)).congr_deriv
     change b*(core_g x/b) - _ = _
     field_simp
   have h := core_inc (show (0:ℝ) ≤ 49/25 by norm_num)
@@ -691,16 +659,16 @@ lemma core_normal_cut : 1 - core_Phi (49/25) < 1/40 := by
       unfold core_g
       rw [show -(1/2:ℝ)*x^2 = -(x^2/2) by ring]
       exact core_P_lower _ (by positivity), d x⟩)
-  have h0 : f 0 = 0 := by norm_num [f,core_Phi,core_Q]
+  have h0 : f 0 = 0 := by norm_num [f,q2,core_Q]
   rw [h0] at h
-  change 0 ≤ b*(core_Phi (49/25)-1/2) - core_Q (49/25) at h
+  change 0 ≤ b*(q2 (49/25)-1/2) - core_Q (49/25) at h
   have bs : b^2 = 2*Real.pi := Real.sq_sqrt (by positivity)
   have hpi := Real.pi_lt_d4
   have hq : 0 < core_Q (49/25) := by norm_num [core_Q]
   have hs : (19/40:ℝ)^2*(2*3.1416) < (core_Q (49/25))^2 := by norm_num [core_Q]
   have hbound : (19/40)*b < core_Q (49/25) := by nlinarith
   by_contra! hn
-  nlinarith [mul_nonneg hb.le (show 0 ≤ (39/40:ℝ) - core_Phi (49/25) by linarith)]
+  nlinarith [mul_nonneg hb.le (show 0 ≤ (39/40:ℝ) - q2 (49/25) by linarith)]
 
 lemma core_exp_kernel {m k : ℕ} {r p : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hp : p ∈ Ioo (0:ℝ) 1)
     (ha : (m:ℝ)*r = (k+1:ℕ)) (hb : (m:ℝ)*(1-r) = (m-k-1:ℕ)) :
@@ -717,7 +685,7 @@ lemma core_exp_kernel {m k : ℕ} {r p : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hp : p
 
 /-- Signed relative entropy transforms the Gaussian density. Its ratio to the binomial derivative is controlled by core_ratio_anti. -/
 lemma core_compare {m k : ℕ} (hk : k+1 < m) {p : ℝ} (hp : p ∈ Ioo (((k:ℝ)+1)/m) 1) :
-    loT m k p ≤ 1 - core_Phi (core_T m (((k:ℝ)+1)/m) p) := by
+    loT m k p ≤ 1 - q2 (core_T m (((k:ℝ)+1)/m) p) := by
   let r : ℝ := ((k:ℝ)+1)/m
   have hm : 0 < (m:ℝ) := by exact_mod_cast (show 0 < m by omega)
   have hr : r ∈ Ioo (0:ℝ) 1 := ⟨by dsimp [r]; positivity, by
@@ -728,7 +696,7 @@ lemma core_compare {m k : ℕ} (hk : k+1 < m) {p : ℝ} (hp : p ∈ Ioo (((k:ℝ
     push_cast at ha
     linarith
   let H := fun x => 1-loT m k x
-  let G := fun x => core_Phi (core_T m r x)
+  let G := fun x => q2 (core_T m r x)
   let B := Real.sqrt (2*Real.pi) * (r^(k+1)*(1-r)^(m-k-1))
   let c := (m.choose k : ℝ)*(m-k : ℕ)*B/m
   let R := fun x => c*(core_T m r x / core_u r x)
@@ -739,7 +707,7 @@ lemma core_compare {m k : ℕ} (hk : k+1 < m) {p : ℝ} (hp : p ∈ Ioo (((k:ℝ
   have hc : 0 ≤ c := by dsimp [c]; positivity
   have dh (x : ℝ) := (core_loT_deriv m k (by omega) x).const_sub 1
   have dg {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) (he : x ≠ r) : HasDerivAt G (g x) x := by
-    apply ((core_Phi_deriv _).comp x (core_T_deriv hm hr hx he)).congr_deriv
+    apply ((q3 _).comp x (core_T_deriv hm hr hx he)).congr_deriv
     have ee : core_g (core_T m r x) = Real.exp (-(m:ℝ)*core_K r x) := by
       unfold core_g
       rw [core_T_sq hm hr hx]
@@ -748,7 +716,7 @@ lemma core_compare {m k : ℕ} (hk : k+1 < m) {p : ℝ} (hp : p ∈ Ioo (((k:ℝ
     rw [ee, core_exp_kernel hr hx ha hb]
     dsimp [g,w,B,core_u]
     have hn : core_T m r x ≠ 0 := fun h => by
-      have h' := core_ratio_pos hm hr hx he; rw [h,zero_div] at h'; exact h'.false
+      have h' := q4 hm hr hx he; rw [h,zero_div] at h'; exact h'.false
     have ht : Real.sqrt (2*Real.pi) ≠ 0 := (Real.sqrt_pos.2 (by positivity)).ne'
     rw [pow_succ x k]
     field_simp [hn,ht,hx.1.ne',hr.1.ne',(sub_pos.mpr hx.2).ne',
@@ -766,10 +734,10 @@ lemma core_compare {m k : ℕ} (hk : k+1 < m) {p : ℝ} (hp : p ∈ Ioo (((k:ℝ
     rw [hone] at ht
     simpa only [G,Function.comp_apply,sub_self] using ht.sub (core_Phi_top.comp (core_T_right hm hr.2))
   · intro x hx
-    exact (dh x).continuousAt.sub ((core_Phi_deriv _).continuousAt.comp (core_T_cont (r := r) hx))
+    exact (dh x).continuousAt.sub ((q3 _).continuousAt.comp (core_T_cont (r := r) hx))
   · intro x hx he
     apply ((dh x).sub (dg hx he)).congr_deriv
-    have hn := (core_ratio_pos hm hr hx he).ne'
+    have hn := (q4 hm hr hx he).ne'
     dsimp only [R,g,c,w]
     generalize core_T (m:ℝ) r x / core_u r x = v at hn ⊢
     field_simp [hB.ne',hn,hm.ne']
@@ -777,7 +745,7 @@ lemma core_compare {m k : ℕ} (hk : k+1 < m) {p : ℝ} (hp : p ∈ Ioo (((k:ℝ
     dsimp [g,w]
     have := hx.1
     have := sub_pos.mpr hx.2
-    have := core_ratio_pos hm hr hx he
+    have := q4 hm hr hx he
     positivity
   · intro x hx y hy hxy he he'
     exact mul_le_mul_of_nonneg_left (core_ratio_anti hm hr hx hy hxy he he') hc
@@ -815,7 +783,7 @@ lemma core_width_bound (m : ℕ) (hm : 0 < m) :
     W m ≤ 49/(25*Real.sqrt m) + 2/m := by
   apply W_le_of
   intro k hk
-  rw [L_eq_one_sub_U m k hk]
+  rw [q5 m k hk]
   have h := add_le_add (core_upper m k hm) (core_upper m (m-k) hm)
   rw [Nat.cast_sub hk] at h
   calc
@@ -1095,7 +1063,7 @@ def fb_check_all (n m d : ℕ) : ℕ → Bool
     | true => fb_check_all n m d k
     | false => false
 
-def fb_check_n (n : ℕ) : Bool :=
+def q1 (n : ℕ) : Bool :=
   let m := 4 * n ^ 2 + n - 2
   let d := 2 * n * (m + 3)
   fb_check_all n m d (m + 1)
@@ -1144,7 +1112,7 @@ lemma fb_U_le_of_check_k (n m k : ℕ) (hn : 1 ≤ n) (hk : k ≤ m)
     have hone : (1 : ℝ) ≤ (a : ℝ) / (d : ℝ) := (one_le_div hd_real).mpr hle_real
     exact le_trans (U_le_one m k) hone
 
-lemma fb_W_le_of_check_n (n : ℕ) (hn : 1 ≤ n) (h : fb_check_n n = true) :
+lemma fb_W_le_of_check_n (n : ℕ) (hn : 1 ≤ n) (h : q1 n = true) :
     W (4 * n ^ 2 + n - 2) ≤ 1 / (n : ℝ) := by
   set m := 4 * n ^ 2 + n - 2
   set d := 2 * n * (m + 3)
@@ -1157,7 +1125,7 @@ lemma fb_W_le_of_check_n (n : ℕ) (hn : 1 ≤ n) (h : fb_check_n n = true) :
     fb_check_all_sound n m d (m + 1) (m - k) h (by omega)
   have hu1 := fb_U_le_of_check_k n m k hn hk hck1
   have hu2 := fb_U_le_of_check_k n m (m - k) hn hmk hck2
-  have hrefl := L_eq_one_sub_U m k hk
+  have hrefl := q5 m k hk
   set a1 := (2 * k + 3) * n + (m + 3)
   set a2 := (2 * (m - k) + 3) * n + (m + 3)
   have hk_sum : (2 * k + 3) + (2 * (m - k) + 3) = 2 * (m + 3) := by omega
@@ -1184,39 +1152,12 @@ lemma fb_W_le_of_check_n (n : ℕ) (hn : 1 ≤ n) (h : fb_check_n n = true) :
     ring
   linarith
 
-lemma fb_cert_6  : fb_check_n 6  = true := by decide +kernel
-lemma fb_cert_7  : fb_check_n 7  = true := by decide +kernel
-lemma fb_cert_8  : fb_check_n 8  = true := by decide +kernel
-lemma fb_cert_9  : fb_check_n 9  = true := by decide +kernel
-lemma fb_cert_10 : fb_check_n 10 = true := by decide +kernel
-lemma fb_cert_11 : fb_check_n 11 = true := by decide +kernel
-lemma fb_cert_12 : fb_check_n 12 = true := by decide +kernel
-lemma fb_cert_13 : fb_check_n 13 = true := by decide +kernel
-lemma fb_cert_14 : fb_check_n 14 = true := by decide +kernel
-lemma fb_cert_15 : fb_check_n 15 = true := by decide +kernel
-lemma fb_cert_16 : fb_check_n 16 = true := by decide +kernel
-lemma fb_cert_17 : fb_check_n 17 = true := by decide +kernel
-lemma fb_cert_18 : fb_check_n 18 = true := by decide +kernel
-lemma fb_cert_19 : fb_check_n 19 = true := by decide +kernel
 
+set_option maxHeartbeats 4000000 in
 theorem fin_big (n : ℕ) (h6 : 6 ≤ n) (h19 : n ≤ 19) :
     W (4 * n ^ 2 + n - 2) ≤ 1 / (n : ℝ) := by
   apply fb_W_le_of_check_n n (by omega)
-  interval_cases n
-  · exact fb_cert_6
-  · exact fb_cert_7
-  · exact fb_cert_8
-  · exact fb_cert_9
-  · exact fb_cert_10
-  · exact fb_cert_11
-  · exact fb_cert_12
-  · exact fb_cert_13
-  · exact fb_cert_14
-  · exact fb_cert_15
-  · exact fb_cert_16
-  · exact fb_cert_17
-  · exact fb_cert_18
-  · exact fb_cert_19
+  interval_cases n <;> decide +kernel
 
 
 end Mod_finbig
@@ -1352,7 +1293,7 @@ lemma fs_upper_of_check (n : ℕ) (hn : 0 < n) (h : fs_checkUpperN n = true) :
   have hall := fs_allLe_true (fs_checkUpperK n X) X h
   have hk1 := fs_upperK_sound n X k hn (hall k hk)
   have hk2 := fs_upperK_sound n X (X - k) hn (hall (X - k) (Nat.sub_le X k))
-  rw [L_eq_one_sub_U X k hk]
+  rw [q5 X k hk]
   have hsum_nat : ((2 * k + 3) * n + (X + 3)) + ((2 * (X - k) + 3) * n + (X + 3)) =
       2 * n * (X + 3) + 2 * (X + 3) := by
     have hkX : k + (X - k) = X := Nat.add_sub_of_le hk
@@ -1457,27 +1398,19 @@ lemma fs_lowerN_sound (n : ℕ) (hn : 2 ≤ n) (h : fs_checkLowerN n = true) :
   rw [Nat.sub_add_cancel hm1] at hm_chk
   exact fs_lower_of_check n m (by omega) hm_chk
 
-def fs_checkN (n : ℕ) : Bool :=
+def q6 (n : ℕ) : Bool :=
   fs_checkUpperN n && fs_checkLowerN n
 
-lemma fs_soundN (n : ℕ) (hn : 2 ≤ n) (h : fs_checkN n = true) :
+lemma fs_soundN (n : ℕ) (hn : 2 ≤ n) (h : q6 n = true) :
     W (4 * n ^ 2 + n - 1) ≤ 1 / (n : ℝ) ∧
       ∀ m : ℕ, 1 ≤ m → m < 4 * n ^ 2 + n - 1 → 1 / (n : ℝ) < W m := by
-  simp only [fs_checkN, Bool.and_eq_true] at h
+  simp only [q6, Bool.and_eq_true] at h
   exact ⟨fs_upper_of_check n (by omega) h.1, fs_lowerN_sound n hn h.2⟩
 
-lemma fs_cert_n2 : fs_checkN 2 = true := by decide +kernel
-lemma fs_cert_n3 : fs_checkN 3 = true := by decide +kernel
-lemma fs_cert_n4 : fs_checkN 4 = true := by decide +kernel
-lemma fs_cert_n5 : fs_checkN 5 = true := by decide +kernel
 
 theorem fin_small (n : ℕ) (h2 : 2 ≤ n) (h5 : n ≤ 5) :
     W (4 * n ^ 2 + n - 1) ≤ 1 / (n : ℝ) ∧ ∀ m : ℕ, 1 ≤ m → m < 4 * n ^ 2 + n - 1 → 1 / (n : ℝ) < W m := by
-  interval_cases n
-  · exact fs_soundN 2 h2 fs_cert_n2
-  · exact fs_soundN 3 h2 fs_cert_n3
-  · exact fs_soundN 4 h2 fs_cert_n4
-  · exact fs_soundN 5 h2 fs_cert_n5
+  interval_cases n <;> exact fs_soundN _ h2 (by decide +kernel)
 
 
 end Mod_finsmall
