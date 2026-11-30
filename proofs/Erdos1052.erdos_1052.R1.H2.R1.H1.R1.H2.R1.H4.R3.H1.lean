@@ -16,6 +16,36 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts three_dvd_two_pow_add_one 
   two_pow_mul_pow_of_odd_primes_eq one_add_le_B B_anti B_nonneg)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 
+private lemma z_dvd_two_pow_absurd {z k : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z) (h : z ∣ 2 ^ k) : False := by
+  have hz2 := (Nat.prime_dvd_prime_iff_eq hz Nat.prime_two).mp (hz.dvd_of_dvd_pow h)
+  omega
+
+private lemma hform_odd {z : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z) {L : Finset ℕ}
+    (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
+    (hleaf : ∀ x ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ x + 1 → c = z) :
+    ∀ x ∈ L.filter (fun x => z ∣ x + 1), ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * z ^ j := by
+  intro x hx
+  obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
+  obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := z) (by omega)
+    (hleaf x hxL)
+  refine ⟨k, j, ?_, ?_, hkj⟩
+  · by_contra hk
+    have hk0 : k = 0 := by omega
+    subst hk0
+    have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
+    have hzo : Odd (z ^ j) := Odd.pow (hz.odd_of_ne_two (by omega))
+    rw [pow_zero, one_mul] at hkj
+    rw [← hkj] at hzo
+    rcases hodd with ⟨u, hu⟩
+    rcases hzo with ⟨v, hv⟩
+    omega
+  · by_contra hj
+    have hj0 : j = 0 := by omega
+    subst hj0
+    rw [pow_zero, mul_one] at hkj
+    rw [hkj] at hxz
+    exact z_dvd_two_pow_absurd hz hz5 hxz
+
 theorem kk_le {z e a b : ℕ} (ha : 1 ≤ a) (hz : a ≤ z) (he : b ≤ e) :
     (((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ)) ≤ ((1 + a ^ b : ℕ) : ℚ) / ((a ^ b : ℕ) : ℚ) := by
   have hab : a ^ b ≤ z ^ e :=
@@ -32,32 +62,7 @@ theorem zleaves_generic {z : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z) {L : Finset ℕ
     ∏ x ∈ L.filter (fun x => z ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
       ((z : ℚ) ^ 2 / ((z : ℚ) ^ 2 - 3)) * ((z : ℚ) / ((z : ℚ) - 2)) := by
   classical
-  have hzpow : ∀ k : ℕ, ¬ z ∣ 2 ^ k := fun k h => by
-    have := (Nat.prime_dvd_prime_iff_eq hz Nat.prime_two).mp (hz.dvd_of_dvd_pow h)
-    omega
-  have hform : ∀ x ∈ L.filter (fun x => z ∣ x + 1),
-      ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * z ^ j := by
-    intro x hx
-    obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := z) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have hzo : Odd (z ^ j) := Odd.pow (hz.odd_of_ne_two (by omega))
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at hzo
-      rcases hodd with ⟨u, hu⟩
-      rcases hzo with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hxz
-      exact hzpow k hxz
+  have hform := hform_odd hz hz5 hLp hleaf
   have hB0 : ∀ x ∈ L, (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
     B_nonneg (hLp x hx).1.one_lt.le
   have hA : ∏ x ∈ (L.filter (fun x => z ∣ x + 1)).filter (fun x => z ^ 2 ∣ x + 1),
@@ -70,7 +75,7 @@ theorem zleaves_generic {z : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z) {L : Finset ℕ
       have hj1 : j = 1 := by omega
       subst hj1
       rw [hkj, pow_one, pow_two] at hzz
-      exact hzpow k (Nat.dvd_of_mul_dvd_mul_right hz.pos hzz))
+      exact z_dvd_two_pow_absurd hz hz5 (Nat.dvd_of_mul_dvd_mul_right hz.pos hzz))
   have hB' : ∏ x ∈ (L.filter (fun x => z ∣ x + 1)).filter (fun x => ¬ z ^ 2 ∣ x + 1),
       (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤ (z : ℚ) / ((z : ℚ) - 2) :=
     fiber_bound (u := z) (by omega) _ (fun x hx => by
@@ -140,32 +145,7 @@ theorem zleaves_skip {z s : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z)
       ((z : ℚ) ^ 2 / ((z : ℚ) ^ 2 - 3)) *
         (((2 ^ s * z : ℕ) : ℚ) / (((2 ^ s * z : ℕ) : ℚ) - 2)) := by
   classical
-  have hzpow : ∀ k : ℕ, ¬ z ∣ 2 ^ k := fun k h => by
-    have := (Nat.prime_dvd_prime_iff_eq hz Nat.prime_two).mp (hz.dvd_of_dvd_pow h)
-    omega
-  have hform : ∀ x ∈ L.filter (fun x => z ∣ x + 1),
-      ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * z ^ j := by
-    intro x hx
-    obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := z) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have hzo : Odd (z ^ j) := Odd.pow (hz.odd_of_ne_two (by omega))
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at hzo
-      rcases hodd with ⟨u, hu⟩
-      rcases hzo with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hxz
-      exact hzpow k hxz
+  have hform := hform_odd hz hz5 hLp hleaf
   have hB0 : ∀ x ∈ L, (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
     B_nonneg (hLp x hx).1.one_lt.le
   have hA : ∏ x ∈ (L.filter (fun x => z ∣ x + 1)).filter (fun x => z ^ 2 ∣ x + 1),
@@ -178,7 +158,7 @@ theorem zleaves_skip {z s : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z)
       have hj1 : j = 1 := by omega
       subst hj1
       rw [hkj, pow_one, pow_two] at hzz
-      exact hzpow k (Nat.dvd_of_mul_dvd_mul_right hz.pos hzz))
+      exact z_dvd_two_pow_absurd hz hz5 (Nat.dvd_of_mul_dvd_mul_right hz.pos hzz))
   have hB' : ∏ x ∈ (L.filter (fun x => z ∣ x + 1)).filter (fun x => ¬ z ^ 2 ∣ x + 1),
       (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
         ((2 ^ s * z : ℕ) : ℚ) / (((2 ^ s * z : ℕ) : ℚ) - 2) :=
@@ -214,30 +194,8 @@ theorem seven_leaves {L : Finset ℕ} (hLp : ∀ x ∈ L, x.Prime ∧ x ≠ 2)
     ∏ x ∈ L.filter (fun x => 7 ∣ x + 1), (((x : ℚ) + 1) / ((x : ℚ) - 1)) ≤
       (49 / 46) * ((14 / 12) * (112 / 110)) := by
   classical
-  have hform : ∀ x ∈ L.filter (fun x => 7 ∣ x + 1), ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 7 ^ j := by
-    intro x hx
-    obtain ⟨hxL, hx7⟩ := Finset.mem_filter.mp hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := 7) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have h7 : Odd (7 ^ j) := Odd.pow (by decide)
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at h7
-      rcases hodd with ⟨u, hu⟩
-      rcases h7 with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hx7
-      have := (Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 7) Nat.prime_two).mp
-        ((by norm_num : Nat.Prime 7).dvd_of_dvd_pow hx7)
-      omega
+  have hform : ∀ x ∈ L.filter (fun x => 7 ∣ x + 1), ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * 7 ^ j :=
+    hform_odd (by norm_num) (by norm_num) hLp hleaf
   have hB0 : ∀ x ∈ L, (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
     B_nonneg (hLp x hx).1.one_lt.le
   
@@ -393,32 +351,7 @@ theorem zleaves_one {z s q0 : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z) (hq0 : 2 ≤ q
         ((((q0 : ℚ) + 1) / ((q0 : ℚ) - 1)) *
           (((2 ^ s * z : ℕ) : ℚ) / (((2 ^ s * z : ℕ) : ℚ) - 2))) := by
   classical
-  have hzpow : ∀ k : ℕ, ¬ z ∣ 2 ^ k := fun k h => by
-    have := (Nat.prime_dvd_prime_iff_eq hz Nat.prime_two).mp (hz.dvd_of_dvd_pow h)
-    omega
-  have hform : ∀ x ∈ L.filter (fun x => z ∣ x + 1),
-      ∃ k j, 1 ≤ k ∧ 1 ≤ j ∧ x + 1 = 2 ^ k * z ^ j := by
-    intro x hx
-    obtain ⟨hxL, hxz⟩ := Finset.mem_filter.mp hx
-    obtain ⟨k, j, hkj⟩ := two_pow_mul_pow_of_odd_primes_eq (M := x + 1) (z := z) (by omega)
-      (hleaf x hxL)
-    refine ⟨k, j, ?_, ?_, hkj⟩
-    · by_contra hk
-      have hk0 : k = 0 := by omega
-      subst hk0
-      have hodd : Odd x := (hLp x hxL).1.odd_of_ne_two (hLp x hxL).2
-      have hzo : Odd (z ^ j) := Odd.pow (hz.odd_of_ne_two (by omega))
-      rw [pow_zero, one_mul] at hkj
-      rw [← hkj] at hzo
-      rcases hodd with ⟨u, hu⟩
-      rcases hzo with ⟨v, hv⟩
-      omega
-    · by_contra hj
-      have hj0 : j = 0 := by omega
-      subst hj0
-      rw [pow_zero, mul_one] at hkj
-      rw [hkj] at hxz
-      exact hzpow k hxz
+  have hform := hform_odd hz hz5 hLp hleaf
   have hB0 : ∀ x ∈ L, (0 : ℚ) ≤ ((x : ℚ) + 1) / ((x : ℚ) - 1) := fun x hx =>
     B_nonneg (hLp x hx).1.one_lt.le
   have hA : ∏ x ∈ (L.filter (fun x => z ∣ x + 1)).filter (fun x => z ^ 2 ∣ x + 1),
@@ -431,7 +364,7 @@ theorem zleaves_one {z s q0 : ℕ} (hz : z.Prime) (hz5 : 5 ≤ z) (hq0 : 2 ≤ q
       have hj1 : j = 1 := by omega
       subst hj1
       rw [hkj, pow_one, pow_two] at hzz
-      exact hzpow k (Nat.dvd_of_mul_dvd_mul_right hz.pos hzz))
+      exact z_dvd_two_pow_absurd hz hz5 (Nat.dvd_of_mul_dvd_mul_right hz.pos hzz))
   have hj1 : ∀ x ∈ (L.filter (fun x => z ∣ x + 1)).filter (fun x => ¬ z ^ 2 ∣ x + 1),
       ∃ k, 1 ≤ k ∧ x + 1 = 2 ^ k * z := by
     intro x hx
