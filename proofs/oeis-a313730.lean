@@ -39,19 +39,18 @@ def Bc (i : Fin 6) : ℤ := tget 867966120 5 16 i.val
 
 def Cc (s : Fin 11) (i : Fin 6) : ℤ := tget (CcT s.val) 5 16 i.val
 
-/-- The same tables in natural numbers, for the kernel checks: each value is stored as value + 16. -/
-def AcN (i : ℕ) : ℕ := tgetN 520668687 5 i
+/-- The potential tables of the distance part as natural numbers. -/
+def AW (i : ℕ) : ℕ := tgetN 520668687 5 i
 
-def BcN (i : ℕ) : ℕ := tgetN 867966120 5 i
+def BW (i : ℕ) : ℕ := tgetN 867966120 5 i
 
-def CcN (s i : ℕ) : ℕ := tgetN (CcT s) 5 i
+def CW (s i : ℕ) : ℕ := tgetN (CcT s) 5 i
 
-theorem Ac_eq (i : Fin 6) : Ac i = (AcN i.val : ℤ) - 16 := rfl
+theorem A_W (i : Fin 6) : Ac i = (AW i.val : ℤ) - 16 := rfl
 
-theorem Bc_eq (i : Fin 6) : Bc i = (BcN i.val : ℤ) - 16 := rfl
+theorem B_W (i : Fin 6) : Bc i = (BW i.val : ℤ) - 16 := rfl
 
-theorem Cc_eq (s : Fin 11) (i : Fin 6) : Cc s i = (CcN s.val i.val : ℤ) - 16 := rfl
-
+theorem C_W (s : Fin 11) (i : Fin 6) : Cc s i = (CW s.val i.val : ℤ) - 16 := rfl
 
 /-- The potential of facet i at v (facets in angular order around the growth polygon). -/
 def pot (v : V) (i : Fin 6) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
@@ -82,12 +81,6 @@ theorem max_ex {v : V} {a b : ℤ} (ha : ∃ i, a = pot v i) (hb : ∃ i, b = po
 
 theorem exists_F (v : V) : ∃ i, F v = pot v i :=
   max_ex (max_ex (max_ex (max_ex (max_ex (⟨0, rfl⟩) ⟨1, rfl⟩) ⟨2, rfl⟩) ⟨3, rfl⟩) ⟨4, rfl⟩) ⟨5, rfl⟩
-
-/-- A statement about every vertex class follows from the statements about each class. -/
-theorem cls (P : Fin 11 → Prop) (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (h5 : P 5) (h6 : P 6) (h7 : P 7) (h8 : P 8) (h9 : P 9) (h10 : P 10) : ∀ s, P s := by
-  intro s
-  fin_cases s
-  exacts [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
 
 /-- The change of the potential of facet j along the edge e. -/
 def dl (e : Fin 11 × Fin 11 × ℤ × ℤ) (j : Fin 6) : ℤ := Ac j * e.2.2.1 + Bc j * e.2.2.2 + Cc e.2.1 j - Cc e.1 j
@@ -222,17 +215,17 @@ def nonadj (i j : Fin 6) : Prop := j ≠ i ∧ j ≠ nxt i ∧ j ≠ prv i
 
 instance : DecidableRel nonadj := fun i j => by unfold nonadj; infer_instance
 
-/-- The x and y parts of the far certificate of (i, j) cancel, in natural numbers (Ac = AcN - 16). -/
+/-- The x and y parts of the far certificate of (i, j) cancel, in natural numbers (Ac = AW - 16). -/
 def farXYN (i j : ℕ) : Bool :=
-  (fdN i j 2 * AcN (fdN i j 0 % 6) + fdN i j 3 * AcN (fdN i j 1 % 6) + fdN i j 5 * AcN i + fdN i j 4 * 16 ==
-      (fdN i j 2 + fdN i j 3 + fdN i j 4) * AcN i + fdN i j 5 * AcN j) &&
-    (fdN i j 2 * BcN (fdN i j 0 % 6) + fdN i j 3 * BcN (fdN i j 1 % 6) + fdN i j 5 * BcN i + fdN i j 4 * 16 ==
-      (fdN i j 2 + fdN i j 3 + fdN i j 4) * BcN i + fdN i j 5 * BcN j)
+  (fdN i j 2 * AW (fdN i j 0 % 6) + fdN i j 3 * AW (fdN i j 1 % 6) + fdN i j 5 * AW i + fdN i j 4 * 16 ==
+      (fdN i j 2 + fdN i j 3 + fdN i j 4) * AW i + fdN i j 5 * AW j) &&
+    (fdN i j 2 * BW (fdN i j 0 % 6) + fdN i j 3 * BW (fdN i j 1 % 6) + fdN i j 5 * BW i + fdN i j 4 * 16 ==
+      (fdN i j 2 + fdN i j 3 + fdN i j 4) * BW i + fdN i j 5 * BW j)
 
 /-- The constants of the far certificate of (i, j) at class s add up to a positive number. -/
 def farCN (s i j : ℕ) : Bool :=
-  Nat.blt ((fdN i j 2 + fdN i j 3 + fdN i j 4) * CcN s i + fdN i j 5 * (CcN s j + 1))
-    (fdN i j 2 * CcN s (fdN i j 0 % 6) + fdN i j 3 * CcN s (fdN i j 1 % 6) + fdN i j 5 * CcN s i +
+  Nat.blt ((fdN i j 2 + fdN i j 3 + fdN i j 4) * CW s i + fdN i j 5 * (CW s j + 1))
+    (fdN i j 2 * CW s (fdN i j 0 % 6) + fdN i j 3 * CW s (fdN i j 1 % 6) + fdN i j 5 * CW s i +
       fdN i j 4 * 25)
 
 /-- j is i or a neighbor of i around the growth polygon. -/
@@ -243,14 +236,14 @@ def farOK : Bool := (List.range 6).all fun i => (List.range 6).all fun j => near
 def farCOK : Bool :=
   (List.range 11).all fun s => (List.range 6).all fun i => (List.range 6).all fun j => nearB i j || farCN s i j
 
-/-- The edge tables agree with E; dl in natural numbers, moved across (Ac = AcN - 16, dx = dxv - 1). -/
+/-- The edge tables agree with E; dl in natural numbers, moved across (Ac = AW - 16, dx = dxv - 1). -/
 def dlOK : Bool :=
   (List.range 54).all fun p =>
     decide ((E.getD p (0, 0, 0, 0)).1.val = srcv p ∧ (E.getD p (0, 0, 0, 0)).2.1.val = dstv p ∧
       (E.getD p (0, 0, 0, 0)).2.2.1 + 1 = (dxv p : ℤ) ∧ (E.getD p (0, 0, 0, 0)).2.2.2 + 1 = (dyv p : ℤ)) &&
     (List.range 6).all fun j =>
-      dlvN p j + 1 * AcN j + 16 * dxv p + 1 * BcN j + 16 * dyv p + CcN (srcv p) j ==
-        AcN j * dxv p + BcN j * dyv p + 32 + CcN (dstv p) j + 8
+      dlvN p j + 1 * AW j + 16 * dxv p + 1 * BW j + 16 * dyv p + CW (srcv p) j ==
+        AW j * dxv p + BW j * dyv p + 32 + CW (dstv p) j + 8
 
 /-- The far certificate of (i, j) at class s, in the integers. -/
 def farCert (s : Fin 11) (i j : Fin 6) : Prop :=
@@ -371,7 +364,7 @@ theorem far_cert (s : Fin 11) (i j : Fin 6) (hij : nonadj i j) : farCert s i j :
   have cB := congrArg (Nat.cast : ℕ → ℤ) hB
   have ck := (Nat.cast_lt (α := ℤ)).mpr hk
   push_cast at cA cB ck
-  simp only [farCert, fm1, fm2, fmj, fm0, fd, Ac_eq, Bc_eq, Cc_eq, fk1, fk2]
+  simp only [farCert, fm1, fm2, fmj, fm0, fd, A_W, B_W, C_W, fk1, fk2]
   refine ⟨by positivity, by positivity, by positivity, by positivity, by linear_combination cA,
     by linear_combination cB, ?_⟩
   ring_nf at ck ⊢
@@ -392,7 +385,7 @@ theorem edge_at (p : ℕ) (hp : p < 54) :
   have ex : dx = (dxv p : ℤ) - 1 := by omega
   have ey : dy = (dyv p : ℤ) - 1 := by omega
   subst ex ey
-  simp only [dlv, dl, Ac_eq, Bc_eq, Cc_eq, h1, h2]
+  simp only [dlv, dl, A_W, B_W, C_W, h1, h2]
   linear_combination hN
 
 theorem edge_tab (p : ℕ) (hp : p < 54) :
@@ -781,18 +774,6 @@ theorem allI_get (a w : ℕ) (f : ℕ → Bool) (h : allI a w f = true) (k : ℕ
   have := (allR_iff _ _).1 h (k - a) (by omega)
   rwa [Nat.add_eq, Nat.add_sub_cancel' h1] at this
 
-/-- The potential tables of the distance part as natural numbers. -/
-def AW (i : ℕ) : ℕ := tgetN 520668687 5 i
-
-def BW (i : ℕ) : ℕ := tgetN 867966120 5 i
-
-def CW (s i : ℕ) : ℕ := tgetN (CcT s) 5 i
-
-theorem A_W (i : Fin 6) : Ac i = (AW i.val : ℤ) - 16 := rfl
-
-theorem B_W (i : Fin 6) : Bc i = (BW i.val : ℤ) - 16 := rfl
-
-theorem C_W (s : Fin 11) (i : Fin 6) : Cc s i = (CW s.val i.val : ℤ) - 16 := rfl
 
 def gcV (k : ℕ) : ℕ := ctabN 1774001 4 k
 
@@ -1560,13 +1541,6 @@ theorem b_shift (n : ℕ) (hn : 1 ≤ n) : b (n + 11) = b n + 1 * dv (n - 1) := 
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 11)]
   ring
 
-/-- b on the residue class of 1 + j mod 11. -/
-theorem b_res (k j : ℕ) (hj : j < 11) : b (11 * k + (1 + j)) = dv j * k + tblV j := by
-  rw [b, if_neg (show ¬ (11 * k + (1 + j) < 1) by omega),
-    show 11 * k + (1 + j) - 1 = j + 11 * k by omega, dv, dv, Nat.add_mul_mod_self_left,
-    Nat.add_mul_div_left _ _ (by norm_num : 0 < 11), Nat.mod_eq_of_lt hj, Nat.div_eq_of_lt hj]
-  ring
-
 /-- The window at n = 7 + r: every piece length is nonnegative, the closed form agrees with b, and
 the growth over 11 terms agrees with the steps. -/
 noncomputable def periodR (r : ℕ) : Bool :=
@@ -1813,87 +1787,6 @@ theorem a_eq_b (n : ℕ) : a n = b n := by
     rw [S_eq_b n h] at h1
     exact_mod_cast h1
 
-def dconst_baseK : PLift (∀ r : ℕ, r < 11 → dtabV r = 54) :=
-  ⟨by decide +kernel⟩
-
-theorem dconst_base : ∀ r : ℕ, r < 11 → dtabV r = 54 := dconst_baseK.down
-
-theorem dv_const : ∀ t : ℕ, dv t = 54 := by
-  intro t
-  rw [dv]
-  exact dconst_base _ (Nat.mod_lt _ (by norm_num))
-
-/-- The step a(n + 11) = a(n) + 54 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 11) = a n + 54 := by
-  rw [a_eq_b, a_eq_b, b_step n hn, dv_const]
-
-/-! The steps and the values on one period, by the kernel in pieces of 8 residues, and the closed form
-per residue on each piece. -/
-
-def closedK0 : PLift (dv 0 = 54 ∧ tblV 0 = 5 ∧ dv 1 = 54 ∧ tblV 1 = 10 ∧ dv 2 = 54 ∧ tblV 2 = 15 ∧ dv 3 = 54 ∧ tblV 3 = 20 ∧ dv 4 = 54 ∧ tblV 4 = 25 ∧ dv 5 = 54 ∧ tblV 5 = 29 ∧ dv 6 = 54 ∧ tblV 6 = 34 ∧ dv 7 = 54 ∧ tblV 7 = 39) :=
-  ⟨by decide +kernel⟩
-
-def closedK1 : PLift (dv 8 = 54 ∧ tblV 8 = 44 ∧ dv 9 = 54 ∧ tblV 9 = 49 ∧ dv 10 = 54 ∧ tblV 10 = 54) :=
-  ⟨by decide +kernel⟩
-
-theorem a_closed0 (k : ℕ) :
-    a (11 * k + 1) = 54 * k + 5 ∧
-    a (11 * k + 2) = 54 * k + 10 ∧
-    a (11 * k + 3) = 54 * k + 15 ∧
-    a (11 * k + 4) = 54 * k + 20 ∧
-    a (11 * k + 5) = 54 * k + 25 ∧
-    a (11 * k + 6) = 54 * k + 29 ∧
-    a (11 * k + 7) = 54 * k + 34 ∧
-    a (11 * k + 8) = 54 * k + 39 := by
-  obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15⟩ := closedK0.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 11 * k + 1 = 11 * k + (1 + 0) from rfl, b_res k 0 (by decide), c0, c1]
-  · rw [show 11 * k + 2 = 11 * k + (1 + 1) from rfl, b_res k 1 (by decide), c2, c3]
-  · rw [show 11 * k + 3 = 11 * k + (1 + 2) from rfl, b_res k 2 (by decide), c4, c5]
-  · rw [show 11 * k + 4 = 11 * k + (1 + 3) from rfl, b_res k 3 (by decide), c6, c7]
-  · rw [show 11 * k + 5 = 11 * k + (1 + 4) from rfl, b_res k 4 (by decide), c8, c9]
-  · rw [show 11 * k + 6 = 11 * k + (1 + 5) from rfl, b_res k 5 (by decide), c10, c11]
-  · rw [show 11 * k + 7 = 11 * k + (1 + 6) from rfl, b_res k 6 (by decide), c12, c13]
-  · rw [show 11 * k + 8 = 11 * k + (1 + 7) from rfl, b_res k 7 (by decide), c14, c15]
-
-theorem a_closed1 (k : ℕ) :
-    a (11 * k + 9) = 54 * k + 44 ∧
-    a (11 * k + 10) = 54 * k + 49 ∧
-    a (11 * k + 11) = 54 * k + 54 := by
-  obtain ⟨c16, c17, c18, c19, c20, c21⟩ := closedK1.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [show 11 * k + 9 = 11 * k + (1 + 8) from rfl, b_res k 8 (by decide), c16, c17]
-  · rw [show 11 * k + 10 = 11 * k + (1 + 9) from rfl, b_res k 9 (by decide), c18, c19]
-  · rw [show 11 * k + 11 = 11 * k + (1 + 10) from rfl, b_res k 10 (by decide), c20, c21]
-
-/-- The closed form per residue of n mod 11, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (11 * k + 1) = 54 * k + 5 ∧
-    a (11 * k + 2) = 54 * k + 10 ∧
-    a (11 * k + 3) = 54 * k + 15 ∧
-    a (11 * k + 4) = 54 * k + 20 ∧
-    a (11 * k + 5) = 54 * k + 25 ∧
-    a (11 * k + 6) = 54 * k + 29 ∧
-    a (11 * k + 7) = 54 * k + 34 ∧
-    a (11 * k + 8) = 54 * k + 39 ∧
-    a (11 * k + 9) = 54 * k + 44 ∧
-    a (11 * k + 10) = 54 * k + 49 ∧
-    a (11 * k + 11) = 54 * k + 54 := by
-  obtain ⟨x0, x1, x2, x3, x4, x5, x6, x7⟩ := a_closed0 k
-  obtain ⟨x8, x9, x10⟩ := a_closed1 k
-  exact ⟨x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10⟩
-
-def controlsK : PLift ((List.range 50).map b = [1, 5, 10, 15, 20, 25, 29, 34, 39, 44, 49, 54, 59, 64, 69, 74, 79, 83, 88, 93, 98, 103, 108, 113, 118, 123, 128, 133, 137, 142, 147, 152, 157, 162, 167, 172, 177, 182, 187, 191, 196, 201, 206, 211, 216, 221, 226, 231, 236, 241]) :=
-  ⟨by decide +kernel⟩
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 5, 10, 15, 20, 25, 29, 34, 39, 44, 49, 54, 59, 64, 69, 74, 79, 83, 88, 93, 98, 103, 108, 113, 118, 123, 128, 133, 137, 142, 147, 152, 157, 162, 167, 172, 177, 182, 187, 191, 196, 201, 206, 211, 216, 221, 226, 231, 236, 241] := by
-  rw [show a = b from funext a_eq_b]
-  exact controlsK.down
-
 /-! The steps satisfy the recurrence, on one period of the residues (negative terms moved across). -/
 
 def drec_baseK : PLift (∀ t : ℕ, t < 11 → dv (t + 12) + dv (t + 0) = dv (t + 11) + dv (t + 1)) :=
@@ -2040,41 +1933,12 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 12 - X ^ 11 - X + 1) =
 end Count
 
 open PowerSeries in
-/-- The generating function. -/
-theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 12 - X ^ 11 - X + 1) =
-      X ^ 12 + 4 * X ^ 11 + 5 * X ^ 10 + 5 * X ^ 9 + 5 * X ^ 8 + 5 * X ^ 7 + 4 * X ^ 6 + 5 * X ^ 5 + 5 * X ^ 4 + 5 * X ^ 3 + 5 * X ^ 2 + 4 * X + 1 := Count.gf
-
-/-- The recurrence. -/
-theorem recur : ∀ n : ℕ, 12 < n → (a n : ℤ) = a (n - 1) + a (n - 11) - a (n - 12) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 5, 10, 15, 20, 25, 29, 34, 39, 44, 49, 54, 59, 64, 69, 74, 79, 83, 88, 93, 98, 103, 108, 113, 118, 123, 128, 133, 137, 142, 147, 152, 157, 162, 167, 172, 177, 182, 187, 191, 196, 201, 206, 211, 216, 221, 226, 231, 236, 241] := Count.controls
-
-/-- The step a(n + 11) = a(n) + 54 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 11) = a n + 54 := Count.a_step n hn
-
-/-- The closed form per residue of n mod 11, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (11 * k + 1) = 54 * k + 5 ∧
-    a (11 * k + 2) = 54 * k + 10 ∧
-    a (11 * k + 3) = 54 * k + 15 ∧
-    a (11 * k + 4) = 54 * k + 20 ∧
-    a (11 * k + 5) = 54 * k + 25 ∧
-    a (11 * k + 6) = 54 * k + 29 ∧
-    a (11 * k + 7) = 54 * k + 34 ∧
-    a (11 * k + 8) = 54 * k + 39 ∧
-    a (11 * k + 9) = 54 * k + 44 ∧
-    a (11 * k + 10) = 54 * k + 49 ∧
-    a (11 * k + 11) = 54 * k + 54 := Count.a_closed k
-
-open PowerSeries in
 /-- main of the statement, word for word. -/
 theorem conjecture :
     PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 12 - X ^ 11 - X + 1) =
       X ^ 12 + 4 * X ^ 11 + 5 * X ^ 10 + 5 * X ^ 9 + 5 * X ^ 8 + 5 * X ^ 7 + 4 * X ^ 6 + 5 * X ^ 5 + 5 * X ^ 4 + 5 * X ^ 3 + 5 * X ^ 2 + 4 * X + 1 ∧
     ∀ n : ℕ, 12 < n → (a n : ℤ) = a (n - 1) + a (n - 11) - a (n - 12) :=
-  ⟨gf, recur⟩
+  ⟨Count.gf, Count.recur⟩
 
 end OMA.S_oeis_a313730
 
