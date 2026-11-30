@@ -243,13 +243,13 @@ instance addVDec {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Dec
     (a : V) (u : Unit) : (addV G T).Adj (Sum.inl a) (Sum.inr u) ↔ a ∈ T := Iff.rfl
 @[simp] lemma addV_adj_rl {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (T : Finset V)
     (b : V) (u : Unit) : (addV G T).Adj (Sum.inr u) (Sum.inl b) ↔ b ∈ T := Iff.rfl
-lemma addV_degree_new {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+lemma q70 {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (T : Finset V) : (addV G T).degree (Sum.inr ()) = T.card := by
   rw [SimpleGraph.degree]
   rw [show (addV G T).neighborFinset (Sum.inr ()) = T.map ⟨Sum.inl, Sum.inl_injective⟩ from ?_]
   · rw [Finset.card_map]
   · ext x; cases x <;> simp [SimpleGraph.mem_neighborFinset]
-lemma addV_degree_old {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+lemma q69 {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (T : Finset V) (a : V) :
     (addV G T).degree (Sum.inl a) = G.degree a + (if a ∈ T then 1 else 0) := by
   rw [SimpleGraph.degree, SimpleGraph.degree]
@@ -261,7 +261,7 @@ lemma addV_degree_old {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     · by_cases h : a ∈ T <;> simp [h]
   · ext x; cases x <;> by_cases h : a ∈ T <;>
       simp [SimpleGraph.mem_neighborFinset, h]
-lemma exists_submultiset_map {α β : Type} (f : α → β) (s : Multiset α) (c : Multiset β)
+lemma q43 {α β : Type} (f : α → β) (s : Multiset α) (c : Multiset β)
     (h : c ≤ s.map f) : ∃ s' ≤ s, s'.map f = c := by
   induction s using Multiset.induction generalizing c with
   | empty => simp only [Multiset.map_zero, Multiset.le_zero] at h; exact ⟨0, le_refl _, by simp [h]⟩
@@ -277,12 +277,12 @@ lemma exists_submultiset_map {α β : Type} (f : α → β) (s : Multiset α) (c
         exact h'
       obtain ⟨s', hs', hs'eq⟩ := ih c hcs
       exact ⟨s', le_trans hs' (Multiset.le_cons_self s a), hs'eq⟩
-lemma graphic_add (t c : Multiset ℕ) (hc : c ≤ t) (h : Graphic t) :
+lemma q76 (t c : Multiset ℕ) (hc : c ≤ t) (h : Graphic t) :
     Graphic (c.card ::ₘ ((t - c) + c.map (· + 1))) := by
   classical
   obtain ⟨V, _, _, G, hGdec, hG⟩ := h
   rw [← hG] at hc
-  obtain ⟨s', hs'le, hs'eq⟩ := exists_submultiset_map (fun v => G.degree v) Finset.univ.val c hc
+  obtain ⟨s', hs'le, hs'eq⟩ := q43 (fun v => G.degree v) Finset.univ.val c hc
   have hnd : s'.Nodup := Multiset.nodup_of_le hs'le Finset.univ.nodup
   refine ⟨V ⊕ Unit, inferInstance, inferInstance, addV G ⟨s', hnd⟩, inferInstance, ?_⟩
   set S : Finset V := ⟨s', hnd⟩ with hS
@@ -295,8 +295,8 @@ lemma graphic_add (t c : Multiset ℕ) (hc : c ≤ t) (h : Graphic t) :
         (Finset.univ.val.map (Sum.inl : V → V ⊕ Unit))
           + (Finset.univ.val.map (Sum.inr : Unit → V ⊕ Unit)) := rfl
     rw [h1, Multiset.map_add, Multiset.map_map, Multiset.map_map]; congr 1
-  rw [hdecomp, addV_degree_new]
-  simp only [addV_degree_old]
+  rw [hdecomp, q70]
+  simp only [q69]
   rw [hcard]
   have hmanip : Finset.univ.val.map (fun a => G.degree a + if a ∈ S then 1 else 0)
       = (t - c) + c.map (· + 1) := by
@@ -328,7 +328,7 @@ lemma graphic_add (t c : Multiset ℕ) (hc : c ≤ t) (h : Graphic t) :
       rw [← hsum, add_tsub_cancel_left]
     rw [hA, hB, add_comm]
   rw [hmanip, add_comm, Multiset.singleton_add]
-lemma graphic_replicate_zero (n : ℕ) : Graphic (Multiset.replicate n 0) := by
+lemma q20 (n : ℕ) : Graphic (Multiset.replicate n 0) := by
   refine ⟨Fin n, inferInstance, inferInstance, ⊥, inferInstance, ?_⟩
   have h : (fun v : Fin n => (⊥ : SimpleGraph (Fin n)).degree v) = fun _ => 0 := by
     funext v; exact SimpleGraph.bot_degree v
@@ -336,27 +336,27 @@ lemma graphic_replicate_zero (n : ℕ) : Graphic (Multiset.replicate n 0) := by
   congr 1
   simp
 /-- The `k`-th Erdős–Gallai inequality for a descending list. -/
-def EGineq (l : List ℕ) (k : ℕ) : Prop :=
+def q8 (l : List ℕ) (k : ℕ) : Prop :=
   (l.take k).sum ≤ k * (k - 1) + ((l.drop k).map (fun d => min k d)).sum
 def hhDec : List ℕ → List ℕ
   | [] => []
   | Δ :: rest => (rest.take Δ).map (· - 1) ++ rest.drop Δ
 def geB (a b : ℕ) : Bool := decide (b ≤ a)
-def hhSort (l : List ℕ) : List ℕ := (hhDec l).mergeSort geB
-lemma hhSort_perm (l : List ℕ) : (hhSort l).Perm (hhDec l) :=
+def q2 (l : List ℕ) : List ℕ := (hhDec l).mergeSort geB
+lemma q32 (l : List ℕ) : (q2 l).Perm (hhDec l) :=
   List.mergeSort_perm _ _
-lemma hhSort_sorted (l : List ℕ) : (hhSort l).Pairwise (· ≥ ·) := by
+lemma q54 (l : List ℕ) : (q2 l).Pairwise (· ≥ ·) := by
   have h := List.pairwise_mergeSort (le := geB)
     (by intro a b c; simp [geB]; omega) (by intro a b; simp [geB]; omega) (hhDec l)
   refine h.imp ?_
   intro a b hab; simp only [geB, decide_eq_true_eq] at hab; exact hab
-lemma hhSort_coe (l : List ℕ) : ((hhSort l : List ℕ) : Multiset ℕ) = (hhDec l : Multiset ℕ) :=
-  Multiset.coe_eq_coe.mpr (hhSort_perm l)
-lemma head_le_of_EG1 (Δ : ℕ) (rest : List ℕ) (h : EGineq (Δ :: rest) 1) :
+lemma q80 (l : List ℕ) : ((q2 l : List ℕ) : Multiset ℕ) = (hhDec l : Multiset ℕ) :=
+  Multiset.coe_eq_coe.mpr (q32 l)
+lemma q71 (Δ : ℕ) (rest : List ℕ) (h : q8 (Δ :: rest) 1) :
     Δ ≤ ((rest.map (fun d => min 1 d)).sum) := by
-  simp only [EGineq, List.drop_succ_cons, List.drop_zero] at h
+  simp only [q8, List.drop_succ_cons, List.drop_zero] at h
   simpa using h
-lemma pos_prefix : ∀ (rest : List ℕ), rest.Pairwise (· ≥ ·) → ∀ (Δ : ℕ),
+lemma q78 : ∀ (rest : List ℕ), rest.Pairwise (· ≥ ·) → ∀ (Δ : ℕ),
     Δ ≤ (rest.map (fun d => min 1 d)).sum → ∀ x ∈ rest.take Δ, 1 ≤ x := by
   intro rest
   induction rest with
@@ -388,17 +388,17 @@ lemma pos_prefix : ∀ (rest : List ℕ), rest.Pairwise (· ≥ ·) → ∀ (Δ 
           have : min 1 r = 1 := by omega
           omega
         exact ih hrs m hΔ' x hx
-lemma take_pos (Δ : ℕ) (rest : List ℕ) (hsort : (Δ :: rest).Pairwise (· ≥ ·))
+lemma q82 (Δ : ℕ) (rest : List ℕ) (hsort : (Δ :: rest).Pairwise (· ≥ ·))
     (hΔ : Δ ≤ ((rest.map (fun d => min 1 d)).sum)) :
     (Δ ≤ rest.length) ∧ (∀ x ∈ rest.take Δ, 1 ≤ x) := by
   have hsr : rest.Pairwise (· ≥ ·) := (List.pairwise_cons.mp hsort).2
-  refine ⟨?_, pos_prefix rest hsr Δ hΔ⟩
+  refine ⟨?_, q78 rest hsr Δ hΔ⟩
   have hle : (rest.map (fun d => min 1 d)).sum ≤ rest.length := by
     have := List.sum_le_card_nsmul (rest.map (fun d => min 1 d)) 1 (by
       intro x hx; rw [List.mem_map] at hx; obtain ⟨z, _, rfl⟩ := hx; exact min_le_left _ _)
     simpa using this
   omega
-lemma map_pred_sum (L : List ℕ) (h : ∀ x ∈ L, 1 ≤ x) :
+lemma q25 (L : List ℕ) (h : ∀ x ∈ L, 1 ≤ x) :
     (L.map (· - 1)).sum + L.length = L.sum := by
   induction L with
   | nil => simp
@@ -407,31 +407,31 @@ lemma map_pred_sum (L : List ℕ) (h : ∀ x ∈ L, 1 ≤ x) :
     have ih' := ih (fun x hx => h x (by simp [hx]))
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     omega
-lemma hhSort_sum (Δ : ℕ) (rest : List ℕ) (hΔlen : Δ ≤ rest.length)
+lemma q79 (Δ : ℕ) (rest : List ℕ) (hΔlen : Δ ≤ rest.length)
     (hpos : ∀ x ∈ rest.take Δ, 1 ≤ x) :
-    (hhSort (Δ :: rest)).sum + 2 * Δ = (Δ :: rest).sum := by
-  have hperm : (hhSort (Δ :: rest)).Perm (hhDec (Δ :: rest)) := List.mergeSort_perm _ _
+    (q2 (Δ :: rest)).sum + 2 * Δ = (Δ :: rest).sum := by
+  have hperm : (q2 (Δ :: rest)).Perm (hhDec (Δ :: rest)) := List.mergeSort_perm _ _
   rw [hperm.sum_eq]
   unfold hhDec
   rw [List.sum_append]
   have hlen : (rest.take Δ).length = Δ := by rw [List.length_take]; omega
-  have key := map_pred_sum (rest.take Δ) hpos
+  have key := q25 (rest.take Δ) hpos
   rw [hlen] at key
   have hsplit : (rest.take Δ).sum + (rest.drop Δ).sum = rest.sum := by
     rw [← List.sum_append, List.take_append_drop]
   simp only [List.sum_cons]
   omega
-lemma hhSort_length (Δ : ℕ) (rest : List ℕ) :
-    (hhSort (Δ :: rest)).length = rest.length := by
-  unfold hhSort hhDec
+lemma q74 (Δ : ℕ) (rest : List ℕ) :
+    (q2 (Δ :: rest)).length = rest.length := by
+  unfold q2 hhDec
   rw [List.length_mergeSort, List.length_append, List.length_map, List.length_take,
     List.length_drop]
   omega
-lemma graphic_reconstruct (Δ : ℕ) (rest : List ℕ) (hΔlen : Δ ≤ rest.length)
+lemma q52 (Δ : ℕ) (rest : List ℕ) (hΔlen : Δ ≤ rest.length)
     (hpos : ∀ x ∈ rest.take Δ, 1 ≤ x)
-    (h : Graphic ((hhSort (Δ :: rest) : List ℕ) : Multiset ℕ)) :
+    (h : Graphic ((q2 (Δ :: rest) : List ℕ) : Multiset ℕ)) :
     Graphic ((Δ :: rest : List ℕ) : Multiset ℕ) := by
-  rw [hhSort_coe] at h
+  rw [q80] at h
   set t : Multiset ℕ := (hhDec (Δ :: rest) : Multiset ℕ) with ht
   set c : Multiset ℕ := (((rest.take Δ).map (· - 1) : List ℕ) : Multiset ℕ) with hcdef
   have htc : t = c + ((rest.drop Δ : List ℕ) : Multiset ℕ) := by
@@ -449,7 +449,7 @@ lemma graphic_reconstruct (Δ : ℕ) (rest : List ℕ) (hΔlen : Δ ≤ rest.len
     apply List.map_congr_left
     intro x hx; have := hpos x hx
     simp only [Function.comp, id]; omega
-  have hfinal := graphic_add t c hcle h
+  have hfinal := q76 t c hcle h
   rw [hccard, htsub, hcmap] at hfinal
   have heq : (Δ ::ₘ (((rest.drop Δ : List ℕ) : Multiset ℕ) + ((rest.take Δ : List ℕ) : Multiset ℕ)))
       = ((Δ :: rest : List ℕ) : Multiset ℕ) := by
@@ -458,7 +458,7 @@ lemma graphic_reconstruct (Δ : ℕ) (rest : List ℕ) (hΔlen : Δ ≤ rest.len
   exact hfinal
 universe u v
 
-lemma exists_submultiset_map_u {α : Type u} {β : Type v}
+lemma q35 {α : Type u} {β : Type v}
     (f : α → β) (s : Multiset α) (c : Multiset β)
     (h : c ≤ s.map f) : ∃ s' ≤ s, s'.map f = c := by
   induction s using Multiset.induction generalizing c with
@@ -479,10 +479,10 @@ lemma exists_submultiset_map_u {α : Type u} {β : Type v}
       obtain ⟨s', hs', hs'eq⟩ := ih c hcs
       exact ⟨s', le_trans hs' (Multiset.le_cons_self s a), hs'eq⟩
 
-lemma eg_next_of_small (a tail : List ℕ) (d k : ℕ)
+lemma q65 (a tail : List ℕ) (d k : ℕ)
     (hlen : a.length = k - 1) (hk : 1 < k) (hd : d < k)
-    (hprev : EGineq (a ++ d :: tail) (k - 1)) :
-    EGineq (a ++ d :: tail) k := by
+    (hprev : q8 (a ++ d :: tail) (k - 1)) :
+    q8 (a ++ d :: tail) k := by
   have hmin_d : min (k - 1) d = d := by omega
   have htail :
       ((tail.map (fun x => min (k - 1) x)).sum) ≤
@@ -492,7 +492,7 @@ lemma eg_next_of_small (a tail : List ℕ) (d k : ℕ)
     omega
   have hk_eq : k = a.length + 1 := by omega
   subst k
-  simp [EGineq] at hprev ⊢
+  simp [q8] at hprev ⊢
   have hmin_d' : min a.length d = d := by simpa using hmin_d
   have htail' :
       (tail.map (fun x => min a.length x)).sum ≤
@@ -522,10 +522,10 @@ lemma eg_next_of_small (a tail : List ℕ) (d k : ℕ)
           (tail.map (fun x => min (a.length + 1) x)).sum := by
             rw [hquad]
 
-lemma eg_all_of_critical (l : List ℕ)
+lemma q59 (l : List ℕ)
     (hcrit : ∀ (a tail : List ℕ) (d k : ℕ),
-      l = a ++ d :: tail → a.length = k - 1 → k ≤ d → EGineq l k) :
-    ∀ k, 1 ≤ k → k ≤ l.length → EGineq l k := by
+      l = a ++ d :: tail → a.length = k - 1 → k ≤ d → q8 l k) :
+    ∀ k, 1 ≤ k → k ≤ l.length → q8 l k := by
   intro k
   induction k using Nat.strong_induction_on with
   | h k ih =>
@@ -558,14 +558,14 @@ lemma eg_all_of_critical (l : List ℕ)
               have ha0 : a = [] := List.eq_nil_of_length_eq_zero (by omega)
               subst a
               rw [hl]
-              simp [EGineq]
+              simp [q8]
             · have hkgt : 1 < k := by omega
-              have hprev : EGineq l (k - 1) :=
+              have hprev : q8 l (k - 1) :=
                 ih (k - 1) (by omega) (by omega) (by omega)
               rw [hl] at hprev ⊢
-              exact eg_next_of_small a tail d k ha_len hkgt hdk hprev
+              exact q65 a tail d k ha_len hkgt hdk hprev
 
-lemma exists_gt_le_split (k : ℕ) (l : List ℕ)
+lemma q58 (k : ℕ) (l : List ℕ)
     (hsort : l.Pairwise (· ≥ ·)) :
     ∃ H L : List ℕ, l = H ++ L ∧
       (∀ x ∈ H, k < x) ∧ (∀ x ∈ L, x ≤ k) := by
@@ -590,7 +590,7 @@ lemma exists_gt_le_split (k : ℕ) (l : List ℕ)
         · have hxy : x ≥ y := (List.pairwise_cons.mp hsort).1 y hy
           omega
 
-lemma mergeSort_ge_pairwise (l : List ℕ) :
+lemma q21 (l : List ℕ) :
     (l.mergeSort geB).Pairwise (· ≥ ·) := by
   have h := List.pairwise_mergeSort (le := geB)
     (by intro a b c; simp [geB]; omega)
@@ -600,14 +600,14 @@ lemma mergeSort_ge_pairwise (l : List ℕ) :
   simp only [geB, decide_eq_true_eq] at hab
   exact hab
 
-lemma sort_eq_high_append (l hi lo : List ℕ)
+lemma q51 (l hi lo : List ℕ)
     (hl : l = hi ++ lo)
     (hhi : hi.Pairwise (· ≥ ·))
     (hcross : ∀ x ∈ hi, ∀ y ∈ lo, x ≥ y) :
     l.mergeSort geB = hi ++ lo.mergeSort geB := by
   have hright : (hi ++ lo.mergeSort geB).Pairwise (· ≥ ·) := by
     rw [List.pairwise_append]
-    refine ⟨hhi, mergeSort_ge_pairwise lo, ?_⟩
+    refine ⟨hhi, q21 lo, ?_⟩
     intro x hx y hy
     apply hcross x hx y
     exact (List.mergeSort_perm lo geB).mem_iff.mp hy
@@ -617,14 +617,14 @@ lemma sort_eq_high_append (l hi lo : List ℕ)
     have hp₂ : (hi ++ lo).Perm (hi ++ lo.mergeSort geB) :=
       (List.Perm.append_left hi (List.mergeSort_perm lo geB)).symm
     exact hp₁.trans hp₂
-  exact hp.eq_of_pairwise' (mergeSort_ge_pairwise l) hright
+  exact hp.eq_of_pairwise' (q21 l) hright
 
-lemma pred_pairwise (l : List ℕ) (hsort : l.Pairwise (· ≥ ·)) :
+lemma q73 (l : List ℕ) (hsort : l.Pairwise (· ≥ ·)) :
     (l.map (· - 1)).Pairwise (· ≥ ·) := by
   rw [List.pairwise_map]
   exact hsort.imp (by intro a b hab; omega)
 
-lemma hhDec_split_of_high_le (Δ : ℕ) (rest H L : List ℕ)
+lemma q19 (Δ : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L) (hm : H.length ≤ Δ) :
     hhDec (Δ :: rest) =
       H.map (· - 1) ++
@@ -638,18 +638,18 @@ lemma hhDec_split_of_high_le (Δ : ℕ) (rest H L : List ℕ)
   simp only [List.map_append, List.nil_append]
   rw [List.append_assoc]
 
-lemma map_min_sum_of_high_le (Δ k : ℕ) (rest H L : List ℕ)
+lemma q42 (Δ k : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L)
     (hm : H.length ≤ Δ)
     (hH : ∀ x ∈ H, k < x)
     (hL : ∀ x ∈ L, x ≤ k)
     (hΔlen : Δ ≤ rest.length)
     (hpos : ∀ x ∈ rest.take Δ, 1 ≤ x) :
-    ((hhSort (Δ :: rest)).map (fun x => min k x)).sum +
+    ((q2 (Δ :: rest)).map (fun x => min k x)).sum +
         (Δ - H.length) =
       k * H.length + L.sum := by
-  have hdec := hhDec_split_of_high_le Δ rest H L hrest hm
-  have hperm := (hhSort_perm (Δ :: rest)).map (fun x => min k x)
+  have hdec := q19 Δ rest H L hrest hm
+  have hperm := (q32 (Δ :: rest)).map (fun x => min k x)
   rw [hdec] at hperm
   rw [hperm.sum_eq]
   have ha : Δ - H.length ≤ L.length := by
@@ -663,7 +663,7 @@ lemma map_min_sum_of_high_le (Δ k : ℕ) (rest H L : List ℕ)
     rw [htake]
     simp only [List.mem_append]
     exact Or.inr (by simpa using hx)
-  have hpredL := map_pred_sum (L.take (Δ - H.length)) hposL
+  have hpredL := q25 (L.take (Δ - H.length)) hposL
   have hlenL : (L.take (Δ - H.length)).length = Δ - H.length := by
     simp [List.length_take, ha]
   rw [hlenL] at hpredL
@@ -712,13 +712,13 @@ lemma map_min_sum_of_high_le (Δ k : ℕ) (rest H L : List ℕ)
   rw [hmapH, hmapTake, hmapDrop]
   omega
 
-lemma hhSort_split_of_high_le (Δ k : ℕ) (rest H L : List ℕ)
+lemma q9 (Δ k : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L)
     (hm : H.length ≤ Δ)
     (hsortH : H.Pairwise (· ≥ ·))
     (hH : ∀ x ∈ H, k < x)
     (hL : ∀ x ∈ L, x ≤ k) :
-    hhSort (Δ :: rest) =
+    q2 (Δ :: rest) =
       H.map (· - 1) ++
         (((L.take (Δ - H.length)).map (· - 1) ++
           L.drop (Δ - H.length)).mergeSort geB) := by
@@ -727,7 +727,7 @@ lemma hhSort_split_of_high_le (Δ k : ℕ) (rest H L : List ℕ)
       L.drop (Δ - H.length)
   have hdec :
       hhDec (Δ :: rest) = H.map (· - 1) ++ low := by
-    exact hhDec_split_of_high_le Δ rest H L hrest hm
+    exact q19 Δ rest H L hrest hm
   have hcross :
       ∀ x ∈ H.map (· - 1), ∀ y ∈ low, x ≥ y := by
     intro x hx y hy
@@ -744,15 +744,15 @@ lemma hhSort_split_of_high_le (Δ k : ℕ) (rest H L : List ℕ)
       omega
     · have hyL : y ∈ L := List.mem_of_mem_drop hy
       exact (hL y hyL).trans hxk
-  unfold hhSort
-  exact sort_eq_high_append (hhDec (Δ :: rest))
-    (H.map (· - 1)) low hdec (pred_pairwise H hsortH) hcross
+  unfold q2
+  exact q51 (hhDec (Δ :: rest))
+    (H.map (· - 1)) low hdec (q73 H hsortH) hcross
 
-lemma map_min_hhSort_eq_of_take_high (Δ k : ℕ) (rest : List ℕ)
+lemma q22 (Δ k : ℕ) (rest : List ℕ)
     (hhigh : ∀ x ∈ rest.take Δ, k < x) :
-    ((hhSort (Δ :: rest)).map (fun x => min k x)).sum =
+    ((q2 (Δ :: rest)).map (fun x => min k x)).sum =
       (rest.map (fun x => min k x)).sum := by
-  have hperm := (hhSort_perm (Δ :: rest)).map (fun x => min k x)
+  have hperm := (q32 (Δ :: rest)).map (fun x => min k x)
   rw [hperm.sum_eq]
   simp only [hhDec, List.map_append, List.sum_append, List.map_map]
   have htake :
@@ -767,7 +767,7 @@ lemma map_min_hhSort_eq_of_take_high (Δ k : ℕ) (rest : List ℕ)
   rw [htake]
   rw [← List.sum_append, ← List.map_append, List.take_append_drop]
 
-lemma map_min_sum_split (k : ℕ) (rest H L : List ℕ)
+lemma q61 (k : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L)
     (hH : ∀ x ∈ H, k < x)
     (hL : ∀ x ∈ L, x ≤ k) :
@@ -794,12 +794,12 @@ lemma map_min_sum_split (k : ℕ) (rest H L : List ℕ)
     omega
   rw [hmapH, hmapL]
 
-lemma hhSort_entry_le_head (Δ : ℕ) (rest : List ℕ)
+lemma q23 (Δ : ℕ) (rest : List ℕ)
     (hsort : (Δ :: rest).Pairwise (· ≥ ·)) :
-    ∀ x ∈ hhSort (Δ :: rest), x ≤ Δ := by
+    ∀ x ∈ q2 (Δ :: rest), x ≤ Δ := by
   intro x hx
   have hxdec : x ∈ hhDec (Δ :: rest) :=
-    (hhSort_perm (Δ :: rest)).mem_iff.mp hx
+    (q32 (Δ :: rest)).mem_iff.mp hx
   simp only [hhDec, List.mem_append, List.mem_map] at hxdec
   rcases hxdec with ⟨y, hy, rfl⟩ | hx
   · have hyrest : y ∈ rest := List.mem_of_mem_take hy
@@ -808,22 +808,22 @@ lemma hhSort_entry_le_head (Δ : ℕ) (rest : List ℕ)
   · have hxrest : x ∈ rest := List.mem_of_mem_drop hx
     exact (List.pairwise_cons.mp hsort).1 x hxrest
 
-lemma hhSort_take_sum_le (Δ k : ℕ) (rest : List ℕ)
+lemma q57 (Δ k : ℕ) (rest : List ℕ)
     (hsort : (Δ :: rest).Pairwise (· ≥ ·))
-    (hkle : k ≤ (hhSort (Δ :: rest)).length) :
-    ((hhSort (Δ :: rest)).take k).sum ≤ k * Δ := by
+    (hkle : k ≤ (q2 (Δ :: rest)).length) :
+    ((q2 (Δ :: rest)).take k).sum ≤ k * Δ := by
   have hbound :
-      ∀ x ∈ (hhSort (Δ :: rest)).take k, x ≤ Δ := by
+      ∀ x ∈ (q2 (Δ :: rest)).take k, x ≤ Δ := by
     intro x hx
-    exact hhSort_entry_le_head Δ rest hsort x (List.mem_of_mem_take hx)
+    exact q23 Δ rest hsort x (List.mem_of_mem_take hx)
   have hsum :=
-    List.sum_le_card_nsmul ((hhSort (Δ :: rest)).take k) Δ hbound
+    List.sum_le_card_nsmul ((q2 (Δ :: rest)).take k) Δ hbound
   have hlen :
-      ((hhSort (Δ :: rest)).take k).length = k := by
+      ((q2 (Δ :: rest)).take k).length = k := by
     simp [List.length_take, hkle]
   simpa [hlen] using hsum
 
-lemma take_ge_of_sorted_decomp (l a tail : List ℕ) (d k : ℕ)
+lemma q34 (l a tail : List ℕ) (d k : ℕ)
     (hsort : l.Pairwise (· ≥ ·))
     (hl : l = a ++ d :: tail)
     (hlen : a.length = k - 1)
@@ -847,14 +847,14 @@ lemma take_ge_of_sorted_decomp (l a tail : List ℕ) (d k : ℕ)
   · exact hkd.trans (hcross x hx d (by simp))
   · exact hkd
 
-lemma eg_of_take_add_le_map_min (l : List ℕ) (k : ℕ)
+lemma q30 (l : List ℕ) (k : ℕ)
     (hk : 1 ≤ k)
     (hkle : k ≤ l.length)
     (hprefix : ∀ x ∈ l.take k, k ≤ x)
     (hcap :
       (l.take k).sum + k ≤
         (l.map (fun x => min k x)).sum) :
-    EGineq l k := by
+    q8 l k := by
   have htake_len : (l.take k).length = k := by
     simp [List.length_take, hkle]
   have hprefix_cap :
@@ -879,7 +879,7 @@ lemma eg_of_take_add_le_map_min (l : List ℕ) (k : ℕ)
       _ = k * k + ((l.drop k).map (fun x => min k x)).sum := by
             rw [List.map_append, List.sum_append, hprefix_cap]
   rw [hmap_split] at hcap
-  unfold EGineq
+  unfold q8
   have hkk : k * k = k * (k - 1) + k := by
     calc
       k * k = k * ((k - 1) + 1) := by
@@ -888,7 +888,7 @@ lemma eg_of_take_add_le_map_min (l : List ℕ) (k : ℕ)
       _ = k * (k - 1) + k := by rw [Nat.mul_add, Nat.mul_one]
   omega
 
-lemma hhSort_take_sum_add_eq_high_take_sum
+lemma q16
     (Δ k : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L)
     (hm : H.length ≤ Δ)
@@ -896,12 +896,12 @@ lemma hhSort_take_sum_add_eq_high_take_sum
     (hsortH : H.Pairwise (· ≥ ·))
     (hH : ∀ x ∈ H, k < x)
     (hL : ∀ x ∈ L, x ≤ k) :
-    ((hhSort (Δ :: rest)).take k).sum + k =
+    ((q2 (Δ :: rest)).take k).sum + k =
       (H.take k).sum := by
   have hsplit :=
-    hhSort_split_of_high_le Δ k rest H L hrest hm hsortH hH hL
+    q9 Δ k rest H L hrest hm hsortH hH hL
   have htake :
-      (hhSort (Δ :: rest)).take k =
+      (q2 (Δ :: rest)).take k =
         (H.take k).map (· - 1) := by
     rw [hsplit, List.take_append_of_le_length]
     · rw [← List.map_take]
@@ -912,31 +912,31 @@ lemma hhSort_take_sum_add_eq_high_take_sum
     have hxH : x ∈ H := List.mem_of_mem_take hx
     have := hH x hxH
     omega
-  have hpred := map_pred_sum (H.take k) hpos
+  have hpred := q25 (H.take k) hpos
   have hlen : (H.take k).length = k := by
     simp [List.length_take, hk]
   simpa [hlen] using hpred
 
-lemma hhSort_take_sum_high_short
+lemma q28
     (Δ k : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L)
     (hm : H.length ≤ Δ)
     (hmk : H.length < k)
-    (hkle : k ≤ (hhSort (Δ :: rest)).length)
+    (hkle : k ≤ (q2 (Δ :: rest)).length)
     (hsortH : H.Pairwise (· ≥ ·))
     (hH : ∀ x ∈ H, k < x)
     (hL : ∀ x ∈ L, x ≤ k)
     (hprefix :
-      ∀ x ∈ (hhSort (Δ :: rest)).take k, k ≤ x) :
-    ((hhSort (Δ :: rest)).take k).sum + H.length =
+      ∀ x ∈ (q2 (Δ :: rest)).take k, k ≤ x) :
+    ((q2 (Δ :: rest)).take k).sum + H.length =
       H.sum + k * (k - H.length) := by
   let low :=
     (L.take (Δ - H.length)).map (· - 1) ++
       L.drop (Δ - H.length)
   let slow := low.mergeSort geB
   have hsplit :
-      hhSort (Δ :: rest) = H.map (· - 1) ++ slow := by
-    exact hhSort_split_of_high_le Δ k rest H L hrest hm hsortH hH hL
+      q2 (Δ :: rest) = H.map (· - 1) ++ slow := by
+    exact q9 Δ k rest H L hrest hm hsortH hH hL
   have hlow : ∀ y ∈ low, y ≤ k := by
     intro y hy
     dsimp [low] at hy
@@ -951,7 +951,7 @@ lemma hhSort_take_sum_high_short
     apply hlow y
     exact (List.mergeSort_perm low geB).mem_iff.mp hy
   have htake :
-      (hhSort (Δ :: rest)).take k =
+      (q2 (Δ :: rest)).take k =
         H.map (· - 1) ++ slow.take (k - H.length) := by
     rw [hsplit, List.take_append]
     have htakeH : (H.map (· - 1)).take k = H.map (· - 1) := by
@@ -962,7 +962,7 @@ lemma hhSort_take_sum_high_short
   have htail_len :
       (slow.take (k - H.length)).length = k - H.length := by
     have hlenSplit :
-        (hhSort (Δ :: rest)).length = H.length + slow.length := by
+        (q2 (Δ :: rest)).length = H.length + slow.length := by
       rw [hsplit]
       simp
     have : k - H.length ≤ slow.length := by omega
@@ -973,7 +973,7 @@ lemma hhSort_take_sum_high_short
     conv_lhs => rw [← List.map_id (slow.take (k - H.length))]
     apply List.map_congr_left
     intro y hy
-    have hyTake : y ∈ (hhSort (Δ :: rest)).take k := by
+    have hyTake : y ∈ (q2 (Δ :: rest)).take k := by
       rw [htake]
       exact List.mem_append_right _ hy
     have hyge := hprefix y hyTake
@@ -990,10 +990,10 @@ lemma hhSort_take_sum_high_short
     intro x hx
     have := hH x hx
     omega
-  have hpredH := map_pred_sum H hposH
+  have hpredH := q25 H hposH
   omega
 
-lemma count_mul_le_sum (k : ℕ) : ∀ l : List ℕ, k * l.count k ≤ l.sum := by
+lemma q66 (k : ℕ) : ∀ l : List ℕ, k * l.count k ≤ l.sum := by
   intro l
   induction l with
   | nil => simp
@@ -1007,7 +1007,7 @@ lemma count_mul_le_sum (k : ℕ) : ∀ l : List ℕ, k * l.count k ≤ l.sum := 
           List.sum_cons]
         exact ih.trans (Nat.le_add_left _ _)
 
-lemma low_sum_resource
+lemma q63
     (Δ k : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L)
     (hm : H.length ≤ Δ)
@@ -1019,8 +1019,8 @@ lemma low_sum_resource
     (hH : ∀ x ∈ H, k < x)
     (hL : ∀ x ∈ L, x ≤ k)
     (hprefix :
-      ∀ x ∈ (hhSort (Δ :: rest)).take k, k ≤ x)
-    (hkle : k ≤ (hhSort (Δ :: rest)).length) :
+      ∀ x ∈ (q2 (Δ :: rest)).take k, k ≤ x)
+    (hkle : k ≤ (q2 (Δ :: rest)).length) :
     k * ((Δ - H.length) + (k - H.length)) ≤ L.sum := by
   let a := Δ - H.length
   let t := k - H.length
@@ -1032,10 +1032,10 @@ lemma low_sum_resource
     dsimp [a]
     omega
   have hsplit :
-      hhSort (Δ :: rest) = H.map (· - 1) ++ slow := by
-    exact hhSort_split_of_high_le Δ k rest H L hrest hm hsortH hH hL
+      q2 (Δ :: rest) = H.map (· - 1) ++ slow := by
+    exact q9 Δ k rest H L hrest hm hsortH hH hL
   have htake :
-      (hhSort (Δ :: rest)).take k =
+      (q2 (Δ :: rest)).take k =
         H.map (· - 1) ++ slow.take t := by
     rw [hsplit, List.take_append]
     have htakeH : (H.map (· - 1)).take k = H.map (· - 1) := by
@@ -1057,14 +1057,14 @@ lemma low_sum_resource
     · exact hL y (List.mem_of_mem_drop hy)
   have htail_len : (slow.take t).length = t := by
     have hlenSplit :
-        (hhSort (Δ :: rest)).length = H.length + slow.length := by
+        (q2 (Δ :: rest)).length = H.length + slow.length := by
       rw [hsplit]
       simp
     have htlen : t ≤ slow.length := by dsimp [t]; omega
     simp [List.length_take, htlen]
   have htail_all : ∀ y ∈ slow.take t, y = k := by
     intro y hy
-    have hyTake : y ∈ (hhSort (Δ :: rest)).take k := by
+    have hyTake : y ∈ (q2 (Δ :: rest)).take k := by
       rw [htake]
       exact List.mem_append_right _ hy
     have hyge := hprefix y hyTake
@@ -1115,7 +1115,7 @@ lemma low_sum_resource
       Nat.mul_comm]
   have hdrop_sum : k * t ≤ (L.drop a).sum := by
     exact (Nat.mul_le_mul_left k htcount).trans
-      (count_mul_le_sum k (L.drop a))
+      (q66 k (L.drop a))
   have hsplit_sum := List.sum_take_add_sum_drop L a
   calc
     k * (a + t) = k * a + k * t := by rw [Nat.mul_add]
@@ -1124,13 +1124,13 @@ lemma low_sum_resource
       exact Nat.add_le_add_left hdrop_sum _
     _ = L.sum := hsplit_sum
 
-lemma eg_high_bound
+lemma q75
     (Δ k : ℕ) (rest H L : List ℕ)
     (hrest : rest = H ++ L)
     (hkH : k ≤ H.length)
     (hH : ∀ x ∈ H, k < x)
     (hL : ∀ x ∈ L, x ≤ k)
-    (hEG : EGineq (Δ :: rest) (k + 1)) :
+    (hEG : q8 (Δ :: rest) (k + 1)) :
     Δ + (H.take k).sum ≤ (k + 1) * H.length + L.sum := by
   have htakeRest : rest.take k = H.take k := by
     rw [hrest, List.take_append_of_le_length hkH]
@@ -1160,7 +1160,7 @@ lemma eg_high_bound
     have := hL x hx
     simp only [id_eq]
     omega
-  unfold EGineq at hEG
+  unfold q8 at hEG
   simp only [List.take_succ_cons, List.drop_succ_cons,
     List.sum_cons] at hEG
   rw [htakeRest, hdropRest, List.map_append, List.sum_append,
@@ -1180,43 +1180,43 @@ lemma eg_high_bound
       rw [← Nat.add_assoc, hmul]
 
 /-- Evenness is necessary: without it, `[1,1,1]` reduces to `[1,0]`. -/
-lemma eg_hhSort (Δ : ℕ) (rest : List ℕ)
+lemma q81 (Δ : ℕ) (rest : List ℕ)
     (hsort : (Δ :: rest).Pairwise (· ≥ ·))
     (hΔlen : Δ ≤ rest.length)
     (hpos : ∀ x ∈ rest.take Δ, 1 ≤ x)
     (heven : Even (Δ :: rest).sum)
     (hEG : ∀ k, 1 ≤ k → k ≤ (Δ :: rest).length →
-      EGineq (Δ :: rest) k) :
-    ∀ k, 1 ≤ k → k ≤ (hhSort (Δ :: rest)).length →
-      EGineq (hhSort (Δ :: rest)) k := by
-  let e := hhSort (Δ :: rest)
-  have hsortE : e.Pairwise (· ≥ ·) := hhSort_sorted _
-  apply eg_all_of_critical e
+      q8 (Δ :: rest) k) :
+    ∀ k, 1 ≤ k → k ≤ (q2 (Δ :: rest)).length →
+      q8 (q2 (Δ :: rest)) k := by
+  let e := q2 (Δ :: rest)
+  have hsortE : e.Pairwise (· ≥ ·) := q54 _
+  apply q59 e
   intro a tail d k heq hlen hkd
   by_cases hk0 : k = 0
   · subst k
-    simp [EGineq]
+    simp [q8]
   have hk : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
   have hkle : k ≤ e.length := by
     rw [heq]
     simp only [List.length_append, List.length_cons]
     omega
   have hprefix : ∀ x ∈ e.take k, k ≤ x :=
-    take_ge_of_sorted_decomp e a tail d k hsortE heq hlen hk hkd
-  apply eg_of_take_add_le_map_min e k hk hkle hprefix
+    q34 e a tail d k hsortE heq hlen hk hkd
+  apply q30 e k hk hkle hprefix
   change
-    ((hhSort (Δ :: rest)).take k).sum + k ≤
-      ((hhSort (Δ :: rest)).map (fun x => min k x)).sum
+    ((q2 (Δ :: rest)).take k).sum + k ≤
+      ((q2 (Δ :: rest)).map (fun x => min k x)).sum
   have hdmem : d ∈ e := by
     rw [heq]
     simp
   have hdΔ : d ≤ Δ := by
-    exact hhSort_entry_le_head Δ rest hsort d hdmem
+    exact q23 Δ rest hsort d hdmem
   have hkΔ : k ≤ Δ := hkd.trans hdΔ
   have hsortRest : rest.Pairwise (· ≥ ·) :=
     (List.pairwise_cons.mp hsort).2
   obtain ⟨H, L, hrest, hH, hL⟩ :=
-    exists_gt_le_split k rest hsortRest
+    q58 k rest hsortRest
   have hsortHL : (H ++ L).Pairwise (· ≥ ·) := by
     simpa [hrest] using hsortRest
   have hsortH : H.Pairwise (· ≥ ·) :=
@@ -1225,20 +1225,20 @@ lemma eg_hhSort (Δ : ℕ) (rest : List ℕ)
     (List.pairwise_append.mp hsortHL).2.1
   by_cases hmΔ : H.length ≤ Δ
   · have hcap :=
-      map_min_sum_of_high_le Δ k rest H L hrest hmΔ hH hL
+      q42 Δ k rest H L hrest hmΔ hH hL
         hΔlen hpos
     by_cases hkH : k ≤ H.length
     · have htake :=
-        hhSort_take_sum_add_eq_high_take_sum
+        q16
           Δ k rest H L hrest hmΔ hkH hsortH hH hL
       have hEGkp :
-          EGineq (Δ :: rest) (k + 1) :=
+          q8 (Δ :: rest) (k + 1) :=
         hEG (k + 1) (by omega) (by
-          rw [hhSort_length] at hkle
+          rw [q74] at hkle
           simp only [List.length_cons]
           omega)
       have hbound :=
-        eg_high_bound Δ k rest H L hrest hkH hH hL hEGkp
+        q75 Δ k rest H L hrest hkH hH hL hEGkp
       have hsub : (Δ - H.length) + H.length = Δ :=
         Nat.sub_add_cancel hmΔ
       have hmul : (k + 1) * H.length =
@@ -1247,10 +1247,10 @@ lemma eg_hhSort (Δ : ℕ) (rest : List ℕ)
       omega
     · have hHk : H.length < k := by omega
       have htake :=
-        hhSort_take_sum_high_short
+        q28
           Δ k rest H L hrest hmΔ hHk hkle hsortH hH hL hprefix
       have hresource :=
-        low_sum_resource Δ k rest H L hrest hmΔ hHk hk hΔlen
+        q63 Δ k rest H L hrest hmΔ hHk hk hΔlen
           hsortH hsortL hH hL hprefix hkle
       have hHbound : H.sum ≤ H.length * Δ := by
         have hAll : ∀ x ∈ H, x ≤ Δ := by
@@ -1275,7 +1275,7 @@ lemma eg_hhSort (Δ : ℕ) (rest : List ℕ)
         obtain ⟨q, hq⟩ := heven
         simp only [List.sum_cons, hrest] at hq
         have hcapEven : Even
-            (((hhSort (Δ :: rest)).map (fun x => min 1 x)).sum) := by
+            (((q2 (Δ :: rest)).map (fun x => min 1 x)).sum) := by
           have hΔq : Δ ≤ q := by omega
           refine ⟨q - Δ, ?_⟩
           omega
@@ -1311,9 +1311,9 @@ lemma eg_hhSort (Δ : ℕ) (rest : List ℕ)
         (Nat.le_of_lt hΔm)] at hx
       exact hH x (List.mem_of_mem_take hx)
     have hcapUnchanged :=
-      map_min_hhSort_eq_of_take_high Δ k rest htakeHigh
-    have hcapSplit := map_min_sum_split k rest H L hrest hH hL
-    have htakeBound := hhSort_take_sum_le Δ k rest hsort hkle
+      q22 Δ k rest htakeHigh
+    have hcapSplit := q61 k rest H L hrest hH hL
+    have htakeBound := q57 Δ k rest hsort hkle
     have hΔsucc : Δ + 1 ≤ H.length := by omega
     have hmul : k * Δ + k = k * (Δ + 1) := by
       rw [Nat.mul_add, Nat.mul_one]
@@ -1322,9 +1322,9 @@ lemma eg_hhSort (Δ : ℕ) (rest : List ℕ)
     rw [hcapUnchanged, hcapSplit]
     omega
 
-lemma eg_suff_aux : ∀ (N : ℕ) (l : List ℕ),
+lemma q77 : ∀ (N : ℕ) (l : List ℕ),
     l.sum = N → l.Pairwise (· ≥ ·) → Even l.sum →
-    (∀ k, 1 ≤ k → k ≤ l.length → EGineq l k) →
+    (∀ k, 1 ≤ k → k ≤ l.length → q8 l k) →
     Graphic (l : Multiset ℕ) := by
   intro N
   induction N using Nat.strong_induction_on with
@@ -1332,7 +1332,7 @@ lemma eg_suff_aux : ∀ (N : ℕ) (l : List ℕ),
     intro l hN hsort heven hEG
     match l, hN, hsort, heven, hEG with
     | [], _, _, _, _ =>
-        simpa using graphic_replicate_zero 0
+        simpa using q20 0
     | Δ :: rest, hN, hsort, heven, hEG =>
       by_cases hΔ0 : Δ = 0
       · subst hΔ0
@@ -1348,32 +1348,32 @@ lemma eg_suff_aux : ∀ (N : ℕ) (l : List ℕ),
           congr 1
           exact (List.eq_replicate_iff.mpr ⟨rfl, hz⟩)
         rw [hrep]
-        exact graphic_replicate_zero _
+        exact q20 _
       · have hΔ1 : 1 ≤ Δ := Nat.one_le_iff_ne_zero.mpr hΔ0
-        have hEG1 : EGineq (Δ :: rest) 1 :=
+        have hEG1 : q8 (Δ :: rest) 1 :=
           hEG 1 (le_refl 1) (by simp)
-        have hb := head_le_of_EG1 Δ rest hEG1
-        obtain ⟨hΔlen, hpos⟩ := take_pos Δ rest hsort hb
-        have hsum := hhSort_sum Δ rest hΔlen hpos
+        have hb := q71 Δ rest hEG1
+        obtain ⟨hΔlen, hpos⟩ := q82 Δ rest hsort hb
+        have hsum := q79 Δ rest hΔlen hpos
         simp only [List.sum_cons] at hN hsum
-        have hlt : (hhSort (Δ :: rest)).sum < N := by omega
-        have hl'even : Even (hhSort (Δ :: rest)).sum := by
+        have hlt : (q2 (Δ :: rest)).sum < N := by omega
+        have hl'even : Even (q2 (Δ :: rest)).sum := by
           obtain ⟨m, hm⟩ := heven
           refine ⟨m - Δ, ?_⟩
           simp only [List.sum_cons] at hm
           omega
         have hl'EG :=
-          eg_hhSort Δ rest hsort hΔlen hpos heven hEG
-        have hgr := ih (hhSort (Δ :: rest)).sum hlt
-          (hhSort (Δ :: rest)) rfl (hhSort_sorted _) hl'even hl'EG
-        exact graphic_reconstruct Δ rest hΔlen hpos hgr
+          q81 Δ rest hsort hΔlen hpos heven hEG
+        have hgr := ih (q2 (Δ :: rest)).sum hlt
+          (q2 (Δ :: rest)) rfl (q54 _) hl'even hl'EG
+        exact q52 Δ rest hΔlen hpos hgr
 
-theorem erdos_gallai_sufficiency (l : List ℕ)
+theorem q36 (l : List ℕ)
     (hsort : l.Pairwise (· ≥ ·))
     (heven : Even l.sum)
-    (hEG : ∀ k, 1 ≤ k → k ≤ l.length → EGineq l k) :
+    (hEG : ∀ k, 1 ≤ k → k ≤ l.length → q8 l k) :
     Graphic (l : Multiset ℕ) :=
-  eg_suff_aux l.sum l rfl hsort heven hEG
+  q77 l.sum l rfl hsort heven hEG
 
 def FinsetEG {α : Type*} [DecidableEq α]
     (E : Finset α) (d : α → ℕ) : Prop :=
@@ -1401,7 +1401,7 @@ theorem graphic_of_finsetEG {α : Type*} [DecidableEq α]
     exact hcond.1
   change Graphic s
   rw [← hlcoe]
-  apply erdos_gallai_sufficiency l hlsort hleven
+  apply q36 l hlsort hleven
   intro k hk hkle
   let c : Multiset ℕ := (l.take k : List ℕ)
   have hcle : c ≤ E.val.map d := by
@@ -1411,7 +1411,7 @@ theorem graphic_of_finsetEG {α : Type*} [DecidableEq α]
         (List.take_prefix k l).sublist.subperm
     simpa [c, hlcoe, s] using htakele
   obtain ⟨s', hs'le, hs'map⟩ :=
-    exists_submultiset_map_u (α := α) (β := ℕ) d E.val c hcle
+    q35 (α := α) (β := ℕ) d E.val c hcle
   have hs'nodup : s'.Nodup :=
     Multiset.nodup_of_le hs'le E.nodup
   let A : Finset α := ⟨s', hs'nodup⟩
@@ -1493,7 +1493,7 @@ theorem edgeImbalance_mk (u v : V) :
   rfl
 
 omit [DecidableEq V] in
-theorem edgeImbalance_pos (hLI : LocallyIrregular G) {e : Sym2 V}
+theorem q33 (hLI : LocallyIrregular G) {e : Sym2 V}
     (he : e ∈ G.edgeFinset) : 0 < edgeImbalance G e := by
   induction e using Sym2.inductionOn with
   | _ u v =>
@@ -1501,12 +1501,12 @@ theorem edgeImbalance_pos (hLI : LocallyIrregular G) {e : Sym2 V}
       exact Nat.dist_pos_of_ne (hLI (by simpa using he))
 
 omit [DecidableEq V] in
-theorem one_le_edgeImbalance (hLI : LocallyIrregular G) {e : Sym2 V}
+theorem q50 (hLI : LocallyIrregular G) {e : Sym2 V}
     (he : e ∈ G.edgeFinset) : 1 ≤ edgeImbalance G e :=
-  edgeImbalance_pos G hLI he
+  q33 G hLI he
 
 omit [DecidableEq V] in
-theorem edgeImbalance_le_maxDegree_sub_one (hLI : LocallyIrregular G) {e : Sym2 V}
+theorem q17 (hLI : LocallyIrregular G) {e : Sym2 V}
     (he : e ∈ G.edgeFinset) : edgeImbalance G e ≤ G.maxDegree - 1 := by
   induction e using Sym2.inductionOn with
   | _ u v =>
@@ -1519,23 +1519,23 @@ theorem edgeImbalance_le_maxDegree_sub_one (hLI : LocallyIrregular G) {e : Sym2 
       rw [edgeImbalance_mk, Nat.dist_eq_max_sub_min]
       omega
 
-def selectedNeighbors (A : Finset (Sym2 V)) (x : V) : Finset V :=
+def q1 (A : Finset (Sym2 V)) (x : V) : Finset V :=
   (G.neighborFinset x).filter fun z ↦ s(x, z) ∈ A
 
-def unselectedNeighbors (A : Finset (Sym2 V)) (x : V) : Finset V :=
+def q5 (A : Finset (Sym2 V)) (x : V) : Finset V :=
   (G.neighborFinset x).filter fun z ↦ s(x, z) ∉ A
 
-theorem card_selectedNeighbors_le (A : Finset (Sym2 V)) (x : V) :
-    #(selectedNeighbors G A x) ≤ #A := by
+theorem q31 (A : Finset (Sym2 V)) (x : V) :
+    #(q1 G A x) ≤ #A := by
   classical
   let f : V → Sym2 V := fun z ↦ s(x, z)
-  have hinj : Set.InjOn f ↑(selectedNeighbors G A x) := by
+  have hinj : Set.InjOn f ↑(q1 G A x) := by
     intro z _ w _ h
     exact Sym2.congr_right.mp h
   have hcard :
-      #((selectedNeighbors G A x).image f) = #(selectedNeighbors G A x) :=
+      #((q1 G A x).image f) = #(q1 G A x) :=
     Finset.card_image_iff.mpr hinj
-  have hsub : (selectedNeighbors G A x).image f ⊆ A := by
+  have hsub : (q1 G A x).image f ⊆ A := by
     intro e he
     simp only [Finset.mem_image] at he
     obtain ⟨z, hz, rfl⟩ := he
@@ -1543,24 +1543,24 @@ theorem card_selectedNeighbors_le (A : Finset (Sym2 V)) (x : V) :
   rw [← hcard]
   exact Finset.card_le_card hsub
 
-theorem card_selected_add_card_unselected (A : Finset (Sym2 V)) (x : V) :
-    #(selectedNeighbors G A x) + #(unselectedNeighbors G A x) = G.degree x := by
+theorem q18 (A : Finset (Sym2 V)) (x : V) :
+    #(q1 G A x) + #(q5 G A x) = G.degree x := by
   classical
-  simpa [selectedNeighbors, unselectedNeighbors] using
+  simpa [q1, q5] using
     (Finset.card_filter_add_card_filter_not
       (s := G.neighborFinset x) (p := fun z ↦ s(x, z) ∈ A))
 
-theorem card_unselectedNeighbors (A : Finset (Sym2 V)) (x : V) :
-    #(unselectedNeighbors G A x) = G.degree x - #(selectedNeighbors G A x) := by
-  have h := card_selected_add_card_unselected G A x
+theorem q37 (A : Finset (Sym2 V)) (x : V) :
+    #(q5 G A x) = G.degree x - #(q1 G A x) := by
+  have h := q18 G A x
   omega
 
-def escapeNeighbors (R : Finset V) (x z : V) : Finset V :=
+def q11 (R : Finset V) (x z : V) : Finset V :=
   G.neighborFinset z \ insert x R
 
-theorem card_escapeNeighbors_ge (R : Finset V) (x z : V)
+theorem q40 (R : Finset V) (x z : V)
     (hzR : z ∈ R) (hxR : x ∉ R) :
-    G.degree z - #R ≤ #(escapeNeighbors G R x z) := by
+    G.degree z - #R ≤ #(q11 G R x z) := by
   classical
   let inside := G.neighborFinset z ∩ insert x R
   have hinside : inside ⊆ insert x (R.erase z) := by
@@ -1585,27 +1585,27 @@ theorem card_escapeNeighbors_ge (R : Finset V) (x z : V)
   have hdegree : #(G.neighborFinset z) = G.degree z :=
     G.card_neighborFinset_eq_degree z
   have hcard_escape :
-      #(escapeNeighbors G R x z) =
+      #(q11 G R x z) =
         G.degree z - #(insert x R ∩ G.neighborFinset z) := by
-    simp only [escapeNeighbors, Finset.card_sdiff, hdegree]
+    simp only [q11, Finset.card_sdiff, hdegree]
   have hinter :
       #(insert x R ∩ G.neighborFinset z) = #inside := by
     simp only [inside, Finset.inter_comm]
   rw [hcard_escape, hinter]
   omega
 
-def escapePairs (R : Finset V) (x : V) : Finset (Σ _z : V, V) :=
-  R.sigma fun z ↦ escapeNeighbors G R x z
+def q68 (R : Finset V) (x : V) : Finset (Σ _z : V, V) :=
+  R.sigma fun z ↦ q11 G R x z
 
-def escapeEdge : (Σ _z : V, V) → Sym2 V :=
+def q41 : (Σ _z : V, V) → Sym2 V :=
   fun p ↦ s(p.1, p.2)
 
-def escapeEdges (R : Finset V) (x : V) : Finset (Sym2 V) :=
-  (escapePairs G R x).image escapeEdge
+def q3 (R : Finset V) (x : V) : Finset (Sym2 V) :=
+  (q68 G R x).image q41
 
-theorem escapeEdge_injOn (R : Finset V) (x : V) :
-    Set.InjOn (escapeEdge (V := V))
-      (↑(escapePairs G R x) : Set (Σ _z : V, V)) := by
+theorem q64 (R : Finset V) (x : V) :
+    Set.InjOn (q41 (V := V))
+      (↑(q68 G R x) : Set (Σ _z : V, V)) := by
   classical
   rintro ⟨z, w⟩ hzw ⟨z', w'⟩ hz'w' heq
   have hzR : z ∈ R := (Finset.mem_sigma.mp hzw).1
@@ -1623,102 +1623,102 @@ theorem escapeEdge_injOn (R : Finset V) (x : V) :
     apply hwout
     exact Finset.mem_insert_of_mem (hwz' ▸ hz'R)
 
-theorem card_escapeEdges (R : Finset V) (x : V) :
-    #(escapeEdges G R x) = ∑ z ∈ R, #(escapeNeighbors G R x z) := by
+theorem q67 (R : Finset V) (x : V) :
+    #(q3 G R x) = ∑ z ∈ R, #(q11 G R x z) := by
   classical
-  rw [escapeEdges, Finset.card_image_iff.mpr (escapeEdge_injOn G R x)]
+  rw [q3, Finset.card_image_iff.mpr (q64 G R x)]
   exact Finset.card_sigma _ _
 
-theorem card_escapeEdges_ge (R : Finset V) (x : V) (hxR : x ∉ R) :
-    ∑ z ∈ R, (G.degree z - #R) ≤ #(escapeEdges G R x) := by
-  rw [card_escapeEdges]
-  exact Finset.sum_le_sum fun z hz ↦ card_escapeNeighbors_ge G R x z hz hxR
+theorem q53 (R : Finset V) (x : V) (hxR : x ∉ R) :
+    ∑ z ∈ R, (G.degree z - #R) ≤ #(q3 G R x) := by
+  rw [q67]
+  exact Finset.sum_le_sum fun z hz ↦ q40 G R x z hz hxR
 
-theorem escapeEdges_subset_edgeFinset (R : Finset V) (x : V) :
-    escapeEdges G R x ⊆ G.edgeFinset := by
+theorem q10 (R : Finset V) (x : V) :
+    q3 G R x ⊆ G.edgeFinset := by
   classical
   intro e he
-  simp only [escapeEdges, Finset.mem_image] at he
+  simp only [q3, Finset.mem_image] at he
   obtain ⟨⟨z, w⟩, hzw, rfl⟩ := he
   have hwn :
       w ∈ G.neighborFinset z :=
     (Finset.mem_sdiff.mp (Finset.mem_sigma.mp hzw).2).1
-  simpa [escapeEdge] using (G.mem_neighborFinset z w).mp hwn
+  simpa [q41] using (G.mem_neighborFinset z w).mp hwn
 
-theorem escapeEdges_not_incident (R : Finset V) (x : V) (hxR : x ∉ R) :
-    ∀ e ∈ escapeEdges G R x, x ∉ e := by
+theorem q7 (R : Finset V) (x : V) (hxR : x ∉ R) :
+    ∀ e ∈ q3 G R x, x ∉ e := by
   classical
   intro e he
-  simp only [escapeEdges, Finset.mem_image] at he
+  simp only [q3, Finset.mem_image] at he
   obtain ⟨⟨z, w⟩, hzw, rfl⟩ := he
   have hzR : z ∈ R := (Finset.mem_sigma.mp hzw).1
   have hwout : w ∉ insert x R :=
     (Finset.mem_sdiff.mp (Finset.mem_sigma.mp hzw).2).2
-  simp only [escapeEdge, Sym2.mem_iff]
+  simp only [q41, Sym2.mem_iff]
   push Not
   exact ⟨fun h ↦ hxR (h ▸ hzR),
     fun h ↦ hwout (Finset.mem_insert.mpr (Or.inl h.symm))⟩
 
-def edgesFrom (x : V) (S : Finset V) : Finset (Sym2 V) :=
+def q4 (x : V) (S : Finset V) : Finset (Sym2 V) :=
   S.image fun z ↦ s(x, z)
 
 omit [Fintype V] in
-theorem card_edgesFrom (x : V) (S : Finset V) :
-    #(edgesFrom x S) = #S := by
+theorem q48 (x : V) (S : Finset V) :
+    #(q4 x S) = #S := by
   classical
-  rw [edgesFrom, Finset.card_image_iff]
+  rw [q4, Finset.card_image_iff]
   intro z _ w _ h
   exact Sym2.congr_right.mp h
 
 omit [Fintype V] in
-theorem sum_edgesFrom (x : V) (S : Finset V) (f : Sym2 V → ℕ) :
-    ∑ e ∈ edgesFrom x S, f e = ∑ z ∈ S, f s(x, z) := by
+theorem q72 (x : V) (S : Finset V) (f : Sym2 V → ℕ) :
+    ∑ e ∈ q4 x S, f e = ∑ z ∈ S, f s(x, z) := by
   classical
-  rw [edgesFrom, Finset.sum_image]
+  rw [q4, Finset.sum_image]
   intro z _ w _ h
   exact Sym2.congr_right.mp h
 
 omit [Fintype V] in
-theorem edgesFrom_mem_center (x : V) (S : Finset V) :
-    ∀ e ∈ edgesFrom x S, x ∈ e := by
+theorem q15 (x : V) (S : Finset V) :
+    ∀ e ∈ q4 x S, x ∈ e := by
   classical
   intro e he
-  simp only [edgesFrom, Finset.mem_image] at he
+  simp only [q4, Finset.mem_image] at he
   obtain ⟨z, _, rfl⟩ := he
   simp
 
-theorem edgesFrom_subset_edgeFinset (x : V) (S : Finset V)
+theorem q27 (x : V) (S : Finset V)
     (hS : S ⊆ G.neighborFinset x) :
-    edgesFrom x S ⊆ G.edgeFinset := by
+    q4 x S ⊆ G.edgeFinset := by
   classical
   intro e he
-  simp only [edgesFrom, Finset.mem_image] at he
+  simp only [q4, Finset.mem_image] at he
   obtain ⟨z, hz, rfl⟩ := he
   have hadj : G.Adj x z := (G.mem_neighborFinset x z).mp (hS hz)
   simpa using hadj
 
-theorem edgesFrom_unselected_subset (A : Finset (Sym2 V)) (x : V)
-    (S : Finset V) (hS : S ⊆ unselectedNeighbors G A x) :
-    edgesFrom x S ⊆ G.edgeFinset \ A := by
+theorem q13 (A : Finset (Sym2 V)) (x : V)
+    (S : Finset V) (hS : S ⊆ q5 G A x) :
+    q4 x S ⊆ G.edgeFinset \ A := by
   intro e he
-  have hedge := edgesFrom_subset_edgeFinset G x S
+  have hedge := q27 G x S
     (fun z hz ↦ (Finset.mem_filter.mp (hS hz)).1) he
   classical
-  simp only [edgesFrom, Finset.mem_image] at he
+  simp only [q4, Finset.mem_image] at he
   obtain ⟨z, hz, rfl⟩ := he
   exact Finset.mem_sdiff.mpr
     ⟨hedge, (Finset.mem_filter.mp (hS hz)).2⟩
 
-theorem selectedEdges_subset (A : Finset (Sym2 V)) (x : V) :
-    edgesFrom x (selectedNeighbors G A x) ⊆ A := by
+theorem q49 (A : Finset (Sym2 V)) (x : V) :
+    q4 x (q1 G A x) ⊆ A := by
   classical
   intro e he
-  simp only [edgesFrom, Finset.mem_image] at he
+  simp only [q4, Finset.mem_image] at he
   obtain ⟨z, hz, rfl⟩ := he
   exact (Finset.mem_filter.mp hz).2
 
 omit [DecidableEq V] in
-theorem edgeImbalance_from_max (hLI : LocallyIrregular G)
+theorem q44 (hLI : LocallyIrregular G)
     {x z : V} (hx : G.degree x = G.maxDegree) (hxz : G.Adj x z) :
     edgeImbalance G s(x, z) = G.maxDegree - G.degree z := by
   have hzle := G.degree_le_maxDegree z
@@ -1729,12 +1729,12 @@ theorem edgeImbalance_from_max (hLI : LocallyIrregular G)
   rw [edgeImbalance_mk, hx, Nat.dist_eq_sub_of_le_right hzle]
 
 omit [DecidableEq V] in
-theorem reservoir_capacity_identity (hLI : LocallyIrregular G)
+theorem q26 (hLI : LocallyIrregular G)
     {x z : V} (hx : G.degree x = G.maxDegree) (hxz : G.Adj x z)
     {k : ℕ} (hkD : k < G.maxDegree) :
     min k (edgeImbalance G s(x, z)) +
         (G.degree z - (G.maxDegree - k)) = k := by
-  rw [edgeImbalance_from_max G hLI hx hxz]
+  rw [q44 G hLI hx hxz]
   have hzle := G.degree_le_maxDegree z
   have hzne : G.degree z ≠ G.maxDegree := by
     intro h
@@ -1747,43 +1747,43 @@ theorem reservoir_capacity_identity (hLI : LocallyIrregular G)
   · rw [min_eq_right (Nat.le_of_lt (Nat.lt_of_not_ge hcap))]
     omega
 
-theorem card_selected_escapeEdges_le (A : Finset (Sym2 V))
+theorem q24 (A : Finset (Sym2 V))
     (R : Finset V) (x : V) (hxR : x ∉ R) :
-    #(escapeEdges G R x ∩ A) ≤ #A - #(selectedNeighbors G A x) := by
+    #(q3 G R x ∩ A) ≤ #A - #(q1 G A x) := by
   classical
-  let Sx := edgesFrom x (selectedNeighbors G A x)
-  let FA := escapeEdges G R x ∩ A
-  have hSxA : Sx ⊆ A := selectedEdges_subset G A x
+  let Sx := q4 x (q1 G A x)
+  let FA := q3 G R x ∩ A
+  have hSxA : Sx ⊆ A := q49 G A x
   have hFAA : FA ⊆ A := Finset.inter_subset_right
   have hdisj : Disjoint FA Sx := by
     rw [Finset.disjoint_left]
     intro e heFA heSx
-    have heF : e ∈ escapeEdges G R x := (Finset.mem_inter.mp heFA).1
-    have hxnot : x ∉ e := escapeEdges_not_incident G R x hxR e heF
-    have hxmem : x ∈ e := edgesFrom_mem_center x _ e heSx
+    have heF : e ∈ q3 G R x := (Finset.mem_inter.mp heFA).1
+    have hxnot : x ∉ e := q7 G R x hxR e heF
+    have hxmem : x ∈ e := q15 x _ e heSx
     exact hxnot hxmem
   have hunion : FA ∪ Sx ⊆ A := Finset.union_subset hFAA hSxA
   have hcard_union : #FA + #Sx ≤ #A := by
     rw [← Finset.card_union_of_disjoint hdisj]
     exact Finset.card_le_card hunion
-  have hcardSx : #Sx = #(selectedNeighbors G A x) :=
-    card_edgesFrom x _
-  change #FA ≤ #A - #(selectedNeighbors G A x)
+  have hcardSx : #Sx = #(q1 G A x) :=
+    q48 x _
+  change #FA ≤ #A - #(q1 G A x)
   omega
 
-theorem escape_shortfall_le_unselected_capacity
+theorem q14
     (hLI : LocallyIrregular G) (A : Finset (Sym2 V))
     (R : Finset V) (x : V) (hxR : x ∉ R) (hApos : 0 < #A) :
     (∑ z ∈ R, (G.degree z - #R)) ≤
-      (#A - #(selectedNeighbors G A x)) +
-        ∑ e ∈ escapeEdges G R x \ A, min #A (edgeImbalance G e) := by
+      (#A - #(q1 G A x)) +
+        ∑ e ∈ q3 G R x \ A, min #A (edgeImbalance G e) := by
   classical
-  let F := escapeEdges G R x
-  let t := #A - #(selectedNeighbors G A x)
+  let F := q3 G R x
+  let t := #A - #(q1 G A x)
   have hrho : (∑ z ∈ R, (G.degree z - #R)) ≤ #F :=
-    card_escapeEdges_ge G R x hxR
+    q53 G R x hxR
   have hselected : #(F ∩ A) ≤ t :=
-    card_selected_escapeEdges_le G A R x hxR
+    q24 G A R x hxR
   have hpartition : #(F \ A) + #(A ∩ F) = #F := by
     simpa [Finset.inter_comm] using
       (Finset.card_sdiff_add_card_inter F A)
@@ -1794,18 +1794,18 @@ theorem escape_shortfall_le_unselected_capacity
       _ ≤ ∑ e ∈ F \ A, min #A (edgeImbalance G e) := by
         exact Finset.sum_le_sum fun e he ↦ by
           have heG : e ∈ G.edgeFinset :=
-            escapeEdges_subset_edgeFinset G R x (Finset.mem_sdiff.mp he).1
+            q10 G R x (Finset.mem_sdiff.mp he).1
           exact le_min
             (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hApos))
             (Nat.one_le_iff_ne_zero.mpr
-              (Nat.ne_of_gt (edgeImbalance_pos G hLI heG)))
+              (Nat.ne_of_gt (q33 G hLI heG)))
   change (∑ z ∈ R, (G.degree z - #R)) ≤
     t + ∑ e ∈ F \ A, min #A (edgeImbalance G e)
   have hinter : #(A ∩ F) ≤ t := by
     simpa [Finset.inter_comm] using hselected
   omega
 
-theorem reservoir_escape
+theorem q62
     (hLI : LocallyIrregular G) (A : Finset (Sym2 V)) :
     #A * (G.maxDegree - #A) ≤
       ∑ e ∈ G.edgeFinset \ A, min #A (edgeImbalance G e) := by
@@ -1823,12 +1823,12 @@ theorem reservoir_escape
     omega
   obtain ⟨x, hxmax⟩ := G.exists_maximal_degree_vertex
   have hx : G.degree x = G.maxDegree := hxmax.symm
-  let N := unselectedNeighbors G A x
-  let a := #(selectedNeighbors G A x)
-  have hale : a ≤ #A := card_selectedNeighbors_le G A x
+  let N := q5 G A x
+  let a := #(q1 G A x)
+  have hale : a ≤ #A := q31 G A x
   have hNcard : #N = G.maxDegree - a := by
     dsimp [N, a]
-    rw [card_unselectedNeighbors, hx]
+    rw [q37, hx]
   have hrle : G.maxDegree - #A ≤ #N := by omega
   obtain ⟨R, hRN, hRcard⟩ :=
     Finset.exists_subset_card_eq (s := N) hrle
@@ -1847,9 +1847,9 @@ theorem reservoir_escape
     omega
   let c : Sym2 V → ℕ := fun e ↦ min #A (edgeImbalance G e)
   let rho := ∑ z ∈ R, (G.degree z - #R)
-  let ER := edgesFrom x R
-  let EX := edgesFrom x X
-  let FB := escapeEdges G R x \ A
+  let ER := q4 x R
+  let EX := q4 x X
+  let FB := q3 G R x \ A
   have hRneighbor : R ⊆ G.neighborFinset x := by
     intro z hz
     exact (Finset.mem_filter.mp (hRN hz)).1
@@ -1857,18 +1857,18 @@ theorem reservoir_escape
     intro z hz
     exact (Finset.mem_filter.mp (hXN hz)).1
   have hRtail : ER ⊆ G.edgeFinset \ A := by
-    exact edgesFrom_unselected_subset G A x R hRN
+    exact q13 G A x R hRN
   have hXtail : EX ⊆ G.edgeFinset \ A := by
-    exact edgesFrom_unselected_subset G A x X hXN
+    exact q13 G A x X hXN
   have hFtail : FB ⊆ G.edgeFinset \ A := by
     intro e he
     have he' := Finset.mem_sdiff.mp he
     exact Finset.mem_sdiff.mpr
-      ⟨escapeEdges_subset_edgeFinset G R x he'.1, he'.2⟩
+      ⟨q10 G R x he'.1, he'.2⟩
   have hEREX : Disjoint ER EX := by
     rw [Finset.disjoint_left]
     intro e heR heX
-    simp only [ER, EX, edgesFrom, Finset.mem_image] at heR heX
+    simp only [ER, EX, q4, Finset.mem_image] at heR heX
     obtain ⟨z, hzR, rfl⟩ := heR
     obtain ⟨w, hwX, heq⟩ := heX
     have hzw : z = w := Sym2.congr_right.mp heq.symm
@@ -1877,17 +1877,17 @@ theorem reservoir_escape
   have hERF : Disjoint ER FB := by
     rw [Finset.disjoint_left]
     intro e heR heF
-    have hxmem : x ∈ e := edgesFrom_mem_center x R e heR
-    have heEscape : e ∈ escapeEdges G R x :=
+    have hxmem : x ∈ e := q15 x R e heR
+    have heEscape : e ∈ q3 G R x :=
       (Finset.mem_sdiff.mp heF).1
-    exact escapeEdges_not_incident G R x hxR e heEscape hxmem
+    exact q7 G R x hxR e heEscape hxmem
   have hEXF : Disjoint EX FB := by
     rw [Finset.disjoint_left]
     intro e heX heF
-    have hxmem : x ∈ e := edgesFrom_mem_center x X e heX
-    have heEscape : e ∈ escapeEdges G R x :=
+    have hxmem : x ∈ e := q15 x X e heX
+    have heEscape : e ∈ q3 G R x :=
       (Finset.mem_sdiff.mp heF).1
-    exact escapeEdges_not_incident G R x hxR e heEscape hxmem
+    exact q7 G R x hxR e heEscape hxmem
   have hsource :
       (∑ e ∈ ER, c e) + (∑ e ∈ EX, c e) + (∑ e ∈ FB, c e) ≤
         ∑ e ∈ G.edgeFinset \ A, c e := by
@@ -1904,7 +1904,7 @@ theorem reservoir_escape
           (Finset.union_subset (Finset.union_subset hRtail hXtail) hFtail)
   have hreservoir :
       (∑ e ∈ ER, c e) + rho = #R * #A := by
-    rw [sum_edgesFrom]
+    rw [q72]
     rw [← Finset.sum_add_distrib]
     calc
       ∑ z ∈ R, (c s(x, z) + (G.degree z - #R)) =
@@ -1914,10 +1914,10 @@ theorem reservoir_escape
             have hxz : G.Adj x z :=
               (G.mem_neighborFinset x z).mp (hRneighbor hzR)
             simpa [c, hRcard] using
-              (reservoir_capacity_identity G hLI hx hxz hkD)
+              (q26 G hLI hx hxz hkD)
       _ = #R * #A := by simp
   have hXcap : #X ≤ ∑ e ∈ EX, c e := by
-    rw [← card_edgesFrom x X]
+    rw [← q48 x X]
     calc
       #EX = ∑ _e ∈ EX, 1 := by simp
       _ ≤ ∑ e ∈ EX, c e := by
@@ -1926,11 +1926,11 @@ theorem reservoir_escape
             (Finset.mem_sdiff.mp (hXtail he)).1
           exact le_min
             (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hApos))
-            (one_le_edgeImbalance G hLI heG)
+            (q50 G hLI heG)
   have hEscape :
       rho ≤ (#A - a) + ∑ e ∈ FB, c e := by
     simpa [rho, FB, c, a] using
-      (escape_shortfall_le_unselected_capacity G hLI A R x hxR hApos)
+      (q14 G hLI A R x hxR hApos)
   have hnumeric :
       #R * #A ≤
         (∑ e ∈ ER, c e) + (∑ e ∈ EX, c e) + (∑ e ∈ FB, c e) := by
@@ -1942,40 +1942,40 @@ theorem reservoir_escape
       hnumeric
     _ ≤ ∑ e ∈ G.edgeFinset \ A, c e := hsource
 
-def edgeDegreeSum (e : Sym2 V) : ℕ :=
+def q6 (e : Sym2 V) : ℕ :=
   ∑ v ∈ e.toFinset, G.degree v
 
-theorem edgeDegreeSum_mk_of_ne {u v : V} (huv : u ≠ v) :
-    edgeDegreeSum G s(u, v) = G.degree u + G.degree v := by
-  rw [edgeDegreeSum, Sym2.toFinset_mk_eq]
+theorem q45 {u v : V} (huv : u ≠ v) :
+    q6 G s(u, v) = G.degree u + G.degree v := by
+  rw [q6, Sym2.toFinset_mk_eq]
   simp [huv]
 
-theorem natCast_dist_zmod_two (a b : ℕ) :
+theorem q47 (a b : ℕ) :
     (Nat.dist a b : ZMod 2) = (a : ZMod 2) + b := by
   rw [← Nat.cast_add, ZMod.natCast_eq_natCast_iff']
   unfold Nat.dist
   omega
 
-theorem edgeImbalance_cast_eq_edgeDegreeSum_cast {e : Sym2 V}
+theorem q12 {e : Sym2 V}
     (he : e ∈ G.edgeFinset) :
-    (edgeImbalance G e : ZMod 2) = (edgeDegreeSum G e : ZMod 2) := by
+    (edgeImbalance G e : ZMod 2) = (q6 G e : ZMod 2) := by
   induction e using Sym2.inductionOn with
   | _ u v =>
       have huv : u ≠ v := (G.mem_edgeFinset.mp he).ne
-      rw [edgeImbalance_mk, edgeDegreeSum_mk_of_ne G huv, Nat.cast_add]
-      exact natCast_dist_zmod_two _ _
+      rw [edgeImbalance_mk, q45 G huv, Nat.cast_add]
+      exact q47 _ _
 
-theorem sum_edgeDegreeSum :
-    ∑ e ∈ G.edgeFinset, edgeDegreeSum G e =
+theorem q60 :
+    ∑ e ∈ G.edgeFinset, q6 G e =
       ∑ v : V, G.degree v * G.degree v := by
   classical
   calc
-    ∑ e ∈ G.edgeFinset, edgeDegreeSum G e =
+    ∑ e ∈ G.edgeFinset, q6 G e =
         ∑ e ∈ G.edgeFinset,
           ∑ v : V, if v ∈ e then G.degree v else 0 := by
             apply Finset.sum_congr rfl
             intro e _
-            rw [edgeDegreeSum]
+            rw [q6]
             rw [← Finset.sum_filter]
             apply Finset.sum_congr
             · ext v
@@ -1995,7 +1995,7 @@ theorem sum_edgeDegreeSum :
             intro v _
             simp [G.card_incidenceFinset_eq_degree v]
 
-theorem imbalance_sum_even :
+theorem q55 :
     Even (∑ e ∈ G.edgeFinset, edgeImbalance G e) := by
   have hsquare (q : ZMod 2) : q * q = q := by
     fin_cases q
@@ -2008,14 +2008,14 @@ theorem imbalance_sum_even :
     ((∑ e ∈ G.edgeFinset, edgeImbalance G e : ℕ) : ZMod 2) =
         ∑ e ∈ G.edgeFinset, (edgeImbalance G e : ZMod 2) := by
           simp
-    _ = ∑ e ∈ G.edgeFinset, (edgeDegreeSum G e : ZMod 2) := by
+    _ = ∑ e ∈ G.edgeFinset, (q6 G e : ZMod 2) := by
           apply Finset.sum_congr rfl
           intro e he
-          exact edgeImbalance_cast_eq_edgeDegreeSum_cast G he
-    _ = ((∑ e ∈ G.edgeFinset, edgeDegreeSum G e : ℕ) : ZMod 2) := by
+          exact q12 G he
+    _ = ((∑ e ∈ G.edgeFinset, q6 G e : ℕ) : ZMod 2) := by
           simp
     _ = ((∑ v : V, G.degree v * G.degree v : ℕ) : ZMod 2) := by
-          rw [sum_edgeDegreeSum]
+          rw [q60]
     _ = ∑ v : V, (G.degree v : ZMod 2) * G.degree v := by
           simp
     _ = ∑ v : V, (G.degree v : ZMod 2) := by
@@ -2029,7 +2029,7 @@ theorem imbalance_sum_even :
           rw [Nat.cast_mul, ZMod.natCast_self]
           simp
 
-theorem edge_subset_erdosGallai
+theorem q39
     (hLI : LocallyIrregular G) (A : Finset (Sym2 V))
     (hA : A ⊆ G.edgeFinset) :
     ∑ e ∈ A, edgeImbalance G e ≤
@@ -2046,7 +2046,7 @@ theorem edge_subset_erdosGallai
       ∑ e ∈ A, edgeImbalance G e ≤
           ∑ _e ∈ A, (G.maxDegree - 1) := by
             exact Finset.sum_le_sum fun e he ↦
-              edgeImbalance_le_maxDegree_sub_one G hLI (hA he)
+              q17 G hLI (hA he)
       _ = #A * (G.maxDegree - 1) := by simp
   by_cases hDk : G.maxDegree ≤ #A
   · have hdeg : G.maxDegree - 1 ≤ #A - 1 := by omega
@@ -2056,44 +2056,44 @@ theorem edge_subset_erdosGallai
     have hsplit :
         G.maxDegree - 1 = (#A - 1) + (G.maxDegree - #A) := by
       omega
-    have hres := reservoir_escape G hLI A
+    have hres := q62 G hLI A
     rw [hsplit, Nat.mul_add] at himb
     omega
 
 def imbalanceMultiset : Multiset ℕ :=
   G.edgeFinset.val.map (edgeImbalance G)
 
-theorem imbalance_finsetEG (hLI : LocallyIrregular G) :
+theorem q56 (hLI : LocallyIrregular G) :
     ErdosGallai.FinsetEG G.edgeFinset (edgeImbalance G) := by
   constructor
-  · exact imbalance_sum_even G
+  · exact q55 G
   · intro A hA
-    exact edge_subset_erdosGallai G hLI A hA
+    exact q39 G hLI A hA
 
-theorem imbalanceMultiset_graphic (hLI : LocallyIrregular G) :
+theorem q29 (hLI : LocallyIrregular G) :
     ErdosGallai.Graphic (imbalanceMultiset G) := by
   simpa [imbalanceMultiset] using
     ErdosGallai.graphic_of_finsetEG
-      G.edgeFinset (edgeImbalance G) (imbalance_finsetEG G hLI)
+      G.edgeFinset (edgeImbalance G) (q56 G hLI)
 
 /-- The edge-imbalance multiset of a finite locally irregular graph is graphic. -/
 theorem imbalanceConjecture (hLI : LocallyIrregular G) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (H : SimpleGraph W) (_ : DecidableRel H.Adj),
       Finset.univ.val.map (fun w => H.degree w) = imbalanceMultiset G :=
-  imbalanceMultiset_graphic G hLI
+  q29 G hLI
 
 end Imbalance
 
 open SimpleGraph
 
-private lemma imbalance_eq_abs {V : Type} [Fintype V] (G : SimpleGraph V)
+private lemma q38 {V : Type} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (u v : V) :
     Imbalance.edgeImbalance G s(u, v) = OMA.S_mo_140819.imb G u v := by
   rw [Imbalance.edgeImbalance_mk, OMA.S_mo_140819.imb, Nat.dist]
   omega
 
-private lemma degreeFiberCard {V : Type} [Fintype V] (d : V → ℕ) (k : ℕ) :
+private lemma q46 {V : Type} [Fintype V] (d : V → ℕ) (k : ℕ) :
     Fintype.card {v // d v = k} = Multiset.count k ((Finset.univ : Finset V).val.map d) := by
   rw [Fintype.card_subtype, Multiset.count_map, ← Finset.filter_val]
   simp only [eq_comm (a := k)]
@@ -2104,7 +2104,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_140819.main := by
   have hIrreg : Imbalance.LocallyIrregular G := by
     intro u v huv heq
     have hpos := h u v huv
-    rw [← imbalance_eq_abs G u v, Imbalance.edgeImbalance_mk, heq, Nat.dist_self] at hpos
+    rw [← q38 G u v, Imbalance.edgeImbalance_mk, heq, Nat.dist_self] at hpos
     exact (Nat.lt_irrefl 0) hpos
   obtain ⟨W, instW, decEqW, H, decH, hH⟩ := Imbalance.imbalanceConjecture G hIrreg
   let eDeg : G.edgeSet → ℕ := fun x => Imbalance.edgeImbalance G x.val
@@ -2122,7 +2122,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_140819.main := by
     hMap.trans hH.symm
   let fiberEquiv (k : ℕ) : {e // eDeg e = k} ≃ {w // H.degree w = k} :=
     Fintype.equivOfCardEq (by
-      rw [degreeFiberCard eDeg k, degreeFiberCard (fun w => H.degree w) k, hDegreeMultiset])
+      rw [q46 eDeg k, q46 (fun w => H.degree w) k, hDegreeMultiset])
   let e : G.edgeSet ≃ W := Equiv.ofFiberEquiv fiberEquiv
   letI decH' : DecidableRel (H.comap e).Adj := fun x y => decH (e x) (e y)
   refine ⟨H.comap e, decH', ?_⟩
@@ -2131,4 +2131,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_140819.main := by
   calc
     (H.comap e).degree z = H.degree (e z) := ((SimpleGraph.Iso.comap e H).degree_eq z).symm
     _ = eDeg z := Equiv.ofFiberEquiv_map fiberEquiv z
-    _ = OMA.S_mo_140819.imb G u v := imbalance_eq_abs G u v
+    _ = OMA.S_mo_140819.imb G u v := q38 G u v
