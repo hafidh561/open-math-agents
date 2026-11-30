@@ -4,6 +4,15 @@ open Real MvPolynomial
 open scoped BigOperators NNReal
 namespace OMA.CRTW
 
+/-- The tent chart on `[0,1]`. -/
+noncomputable abbrev chi (η t : ℝ) : ℝ := min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η)))
+
+/-- The fiber sum with the box chart. -/
+noncomputable abbrev PhiT (d : ℕ) (P : (i : Fin d) → MvPolynomial (Unit ⊕ Fin i.val) ℝ)
+    (φ : (Fin d → ℝ) → ℝ) (u : ℝ) : ℝ :=
+  ∑' z : Fin d → ℤ, φ (fun i => (z i:ℝ) - aeval (Sum.elim (fun _ => u)
+    (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))
+
 
 theorem wt_zero {σ : Type*} (W : σ → ℕ) (c : ℕ) :
     ∀ m ∈ (0 : MvPolynomial σ ℝ).support, Finsupp.weight W m ≤ c := by
@@ -183,32 +192,36 @@ theorem tau_sum (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
   simp
 
 /-- the cutoff -/
-theorem chi_mem (η t : ℝ) : 0 ≤ min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η))) ∧
-    min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η))) ≤ 1 :=
+theorem chi_mem (η t : ℝ) : 0 ≤ chi η t ∧
+    chi η t ≤ 1 :=
   ⟨le_min (cl_mem _).1 (cl_mem _).1, (min_le_left _ _).trans (cl_mem _).2⟩
 
 theorem chi_supp {η t : ℝ} (hη : 0 < η)
-    (h : min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η))) ≠ 0) : 0 < t ∧ t < 1 := by
+    (h : chi η t ≠ 0) : 0 < t ∧ t < 1 := by
   constructor
   · by_contra h0
     rw [not_lt] at h0
     apply h
+    unfold chi
     rw [cl_zero (div_nonpos_of_nonpos_of_nonneg h0 hη.le)]
     exact min_eq_left (cl_mem _).1
   · by_contra h0
     rw [not_lt] at h0
     apply h
+    unfold chi
     rw [cl_zero (t := (1 - t) / η) (div_nonpos_of_nonpos_of_nonneg (by linarith) hη.le)]
     exact min_eq_right (cl_mem _).1
 
 theorem chi_one {η t : ℝ} (hη : 0 < η) (h0 : η ≤ t) (h1 : t ≤ 1 - η) :
-    min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η))) = 1 := by
+    chi η t = 1 := by
+  unfold chi
   rw [cl_one ((one_le_div hη).mpr h0), cl_one ((one_le_div hη).mpr (by linarith))]
   exact min_self 1
 
 theorem chi_lip {η : ℝ} (hη : 0 < η) (s t : ℝ) :
-    |min (max 0 (min 1 (s / η))) (max 0 (min 1 ((1 - s) / η))) -
-      min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η)))| ≤ |s - t| / η := by
+    |chi η s -
+      chi η t| ≤ |s - t| / η := by
+  unfold chi
   have h1 := cl_lip (s / η) (t / η)
   have h2 := cl_lip ((1 - s) / η) ((1 - t) / η)
   have e1 : s / η - t / η = (s - t) / η := by ring
@@ -226,7 +239,7 @@ theorem chi_lip {η : ℝ} (hη : 0 < η) (s t : ℝ) :
 
 /-- clamp to the unit interval -/
 noncomputable def psi (η : ℝ) (κ : ℕ) (t : ℝ) : ℝ :=
-  min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η))) *
+  chi η t *
     (max 0 (min 1 (4 * t - (κ : ℝ) + 1)) - max 0 (min 1 (4 * t - ((κ + 1 : ℕ) : ℝ) + 1)))
 
 theorem psi_mem (η : ℝ) (κ : ℕ) (t : ℝ) : 0 ≤ psi η κ t ∧ psi η κ t ≤ 1 := by
@@ -247,8 +260,8 @@ theorem psi_lip {η : ℝ} (hη : 0 < η) (κ : ℕ) (s t : ℝ) :
   have h4 := tau_lip κ s t
   have h5 := tau_mem κ s
   unfold psi
-  generalize min (max 0 (min 1 (s / η))) (max 0 (min 1 ((1 - s) / η))) = A at h1 h3 ⊢
-  generalize min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η))) = B at h3 ⊢
+  generalize chi η s = A at h1 h3 ⊢
+  generalize chi η t = B at h3 ⊢
   generalize (max 0 (min 1 (4 * s - (κ : ℝ) + 1)) - max 0 (min 1 (4 * s - ((κ + 1 : ℕ) : ℝ) + 1))) = U at h4 h5 ⊢
   generalize (max 0 (min 1 (4 * t - (κ : ℝ) + 1)) - max 0 (min 1 (4 * t - ((κ + 1 : ℕ) : ℝ) + 1))) = V at h2 h4 ⊢
   have e : A * U - B * V = A * (U - V) + (A - B) * V := by ring
@@ -265,7 +278,7 @@ theorem psi_lip {η : ℝ} (hη : 0 < η) (κ : ℕ) (s t : ℝ) :
 
 theorem psi_sum (η : ℝ) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
     ∑ κ ∈ Finset.range 5, psi η κ t =
-      min (max 0 (min 1 (t / η))) (max 0 (min 1 ((1 - t) / η))) := by
+      chi η t := by
   unfold psi
   rw [← Finset.mul_sum, tau_sum t h0 h1, mul_one]
 
@@ -456,9 +469,7 @@ theorem window_patch (s n : ℕ) (N : Fin n → ℕ) [NeZero (∏ i, N i)] (hs :
       ∀ u : ZMod (∏ i, N i),
         (∑' b : Fin (d+1) → ℤ, φ' fun i => b i - aeval (Sum.elim (fun j => (((u.val % N j : ℕ) : ℝ)))
           fun j => (b (j.castLE i.2.le) : ℝ)) (P' i)) =
-        psi η κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * ∑' z : Fin d → ℤ,
-          φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-            (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i)) := by
+        psi η κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * PhiT d P φ (u.val:ℝ) := by
   classical
   let lin : (k : ℕ) → MvPolynomial (Fin n ⊕ Fin k) ℝ :=
     fun k => ∑ j, C ((a j : ℝ) / N j) * X (Sum.inl j)
@@ -693,12 +704,10 @@ theorem count_high (Q : ℕ) [NeZero Q] (c : ℝ) (hc : 0 ≤ c) :
 
 /-- the mass lost by the cutoff -/
 theorem cutoff_loss (Q : ℕ) [NeZero Q] (η : ℝ) (hη : 0 < η) :
-    (𝔼 u : ZMod Q, (1 - min (max 0 (min 1 (((u.val : ℝ) / Q) / η)))
-      (max 0 (min 1 ((1 - (u.val : ℝ) / Q) / η))))) ≤ 2 * η + 2 / Q := by
+    (𝔼 u : ZMod Q, (1 - chi η ((u.val:ℝ) / Q))) ≤ 2 * η + 2 / Q := by
   classical
   have hQ0 : (0 : ℝ) < Q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne Q)
-  have hpt : ∀ u : ZMod Q, (1 - min (max 0 (min 1 (((u.val : ℝ) / Q) / η)))
-      (max 0 (min 1 ((1 - (u.val : ℝ) / Q) / η)))) ≤
+  have hpt : ∀ u : ZMod Q, (1 - chi η ((u.val:ℝ) / Q)) ≤
       (if (u.val : ℝ) < η * Q then (1 : ℝ) else 0) + (if (Q : ℝ) - (u.val : ℝ) < η * Q then 1 else 0) := by
     intro u
     have hm := chi_mem η ((u.val : ℝ) / Q)
@@ -716,8 +725,7 @@ theorem cutoff_loss (Q : ℕ) [NeZero Q] (η : ℝ) (hη : 0 < η) :
           nlinarith
         rw [chi_one hη e1 e2]
         norm_num
-  calc (𝔼 u : ZMod Q, (1 - min (max 0 (min 1 (((u.val : ℝ) / Q) / η)))
-      (max 0 (min 1 ((1 - (u.val : ℝ) / Q) / η)))))
+  calc (𝔼 u : ZMod Q, (1 - chi η ((u.val:ℝ) / Q)))
       ≤ 𝔼 u : ZMod Q, ((if (u.val : ℝ) < η * Q then (1 : ℝ) else 0) +
           (if (Q : ℝ) - (u.val : ℝ) < η * Q then 1 else 0)) :=
         Finset.expect_le_expect fun u _ => hpt u
@@ -751,25 +759,16 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4_H1
     rw [this]
     linarith
   -- the given chart value
-  have hg0 : ∀ u : ZMod (∏ i, N i), 0 ≤ ∑' z : Fin d → ℤ,
-      φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-        (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i)) :=
+  have hg0 : ∀ u : ZMod (∏ i, N i), 0 ≤ PhiT d P φ (u.val:ℝ) :=
     fun u => tsum_nonneg fun z => (hφ _).1
-  have hg1 : ∀ u : ZMod (∏ i, N i), (∑' z : Fin d → ℤ,
-      φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-        (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))) ≤ 1 := fun u =>
+  have hg1 : ∀ u : ZMod (∏ i, N i), (PhiT d P φ (u.val:ℝ)) ≤ 1 := fun u =>
     tri_le_one d (fun i zz => aeval (Sum.elim (fun _ => (u.val:ℝ)) (fun j => (zz j : ℝ))) (P i)) φ
       (fun x => (hφ x).2) hsupp
   -- sum over the five windows
   have hsum : (∑ κ ∈ Finset.range 5, 𝔼 u : ZMod (∏ i, N i), G (fun i => u.val % N i) *
-      (psi (exp (-r) / 8) κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * ∑' z : Fin d → ℤ,
-        φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-          (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i)))) =
-      𝔼 u : ZMod (∏ i, N i), (G (fun i => u.val % N i) * ∑' z : Fin d → ℤ,
-        φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-          (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))) *
-        min (max 0 (min 1 (((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8))))
-          (max 0 (min 1 ((1 - (u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8)))) := by
+      (psi (exp (-r) / 8) κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * PhiT d P φ (u.val:ℝ))) =
+      𝔼 u : ZMod (∏ i, N i), (G (fun i => u.val % N i) * PhiT d P φ (u.val:ℝ)) *
+        chi (exp (-r) / 8) ((u.val:ℝ) / ((∏ i, N i : ℕ) : ℝ)) := by
     rw [← Finset.expect_sum_comm]
     apply Finset.expect_congr rfl
     intro u _
@@ -783,31 +782,20 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4_H1
   have hloss := cutoff_loss (∏ i, N i) (exp (-r) / 8) hη
   have hbig : exp (-r) / 2 - 4 * exp (-(r + 4)) ≤
       ∑ κ ∈ Finset.range 5, 𝔼 u : ZMod (∏ i, N i), G (fun i => u.val % N i) *
-      (psi (exp (-r) / 8) κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * ∑' z : Fin d → ℤ,
-        φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-          (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))) := by
+      (psi (exp (-r) / 8) κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * PhiT d P φ (u.val:ℝ)) := by
     rw [hsum]
     have hpt : ∀ u : ZMod (∏ i, N i),
-        (G (fun i => u.val % N i) * ∑' z : Fin d → ℤ,
-          φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-            (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))) -
-          2 * (1 - min (max 0 (min 1 (((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8))))
-          (max 0 (min 1 ((1 - (u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8))))) ≤
-        (G (fun i => u.val % N i) * ∑' z : Fin d → ℤ,
-          φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-            (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))) *
-        min (max 0 (min 1 (((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8))))
-          (max 0 (min 1 ((1 - (u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8)))) := by
+        (G (fun i => u.val % N i) * PhiT d P φ (u.val:ℝ)) -
+          2 * (1 - chi (exp (-r) / 8) ((u.val:ℝ) / ((∏ i, N i : ℕ) : ℝ))) ≤
+        (G (fun i => u.val % N i) * PhiT d P φ (u.val:ℝ)) *
+        chi (exp (-r) / 8) ((u.val:ℝ) / ((∏ i, N i : ℕ) : ℝ)) := by
       intro u
       have h1 := abs_le.mp (hG (fun i => u.val % N i))
       have h2 := hg0 u
       have h3 := hg1 u
       have h4 := chi_mem (exp (-r) / 8) ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ))
-      generalize (∑' z : Fin d → ℤ,
-          φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-            (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))) = gg at h2 h3 ⊢
-      generalize min (max 0 (min 1 (((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8))))
-          (max 0 (min 1 ((1 - (u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) / (exp (-r) / 8)))) = cc at h4 ⊢
+      generalize (PhiT d P φ (u.val:ℝ)) = gg at h2 h3 ⊢
+      generalize chi (exp (-r) / 8) ((u.val:ℝ) / ((∏ i, N i : ℕ) : ℝ)) = cc at h4 ⊢
       generalize G (fun i => u.val % N i) = GG at h1 ⊢
       have h5 : GG * gg ≥ -2 := by nlinarith [h1.1, h1.2]
       have h6 : GG * gg ≤ 2 := by nlinarith [h1.1, h1.2]
@@ -837,9 +825,7 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R4_H1
     nlinarith
   obtain ⟨κ, -, hκ⟩ : ∃ κ ∈ Finset.range 5, exp (-(r + 3)) ≤
       𝔼 u : ZMod (∏ i, N i), G (fun i => u.val % N i) *
-      (psi (exp (-r) / 8) κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * ∑' z : Fin d → ℤ,
-        φ (fun i => (z i:ℝ)-aeval (Sum.elim (fun _ => (u.val:ℝ))
-          (fun j : Fin i.val => (z (j.castLE i.isLt.le):ℝ))) (P i))) := by
+      (psi (exp (-r) / 8) κ ((u.val : ℝ) / ((∏ i, N i : ℕ) : ℝ)) * PhiT d P φ (u.val:ℝ)) := by
     by_contra hcon
     push Not at hcon
     have h9 := Finset.sum_lt_sum_of_nonempty (s := Finset.range 5) (by simp) hcon
