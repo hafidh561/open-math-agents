@@ -18,7 +18,7 @@ changes made for this problem are:
 
 * `Nat.maxPrimeFac` (from formal-conjectures) is replaced by this statement's own
   `OMA.S_oeis_a071870.gpf n = n.primeFactors.sup id`, with the six facts about it that the proof
-  uses (`gpf_le`, `le_gpf`, `gpf_prime`, `gpf_dvd`, `gpf_mul`, `gpf_pow`) proved from Mathlib;
+  uses (`z35`, `le_gpf`, `z33`, `z19`, `gpf_mul`, `gpf_pow`) proved from Mathlib;
 * the final step packages the triple at `n = y² - 2` as `IsTerm n`, including `0 < n`.
 
 Outline (from the original): take `n = y² - 2`, `n + 1 = (y - 1)(y + 1)`, `n + 2 = y²`.
@@ -34,72 +34,74 @@ namespace A071870P
 
 open OMA.S_oeis_a071870 (gpf)
 
+open ArithmeticFunction
+
 /-- The real quadratic character modulo 8 attached to `ℚ(√2)`. -/
-noncomputable def chi8 (n : ℕ) : ℝ :=
+noncomputable def z1 (n : ℕ) : ℝ :=
   if n % 8 = 1 ∨ n % 8 = 7 then 1 else if n % 8 = 3 ∨ n % 8 = 5 then -1 else 0
 
-lemma chi8_mul (m n : ℕ) : chi8 (m * n) = chi8 m * chi8 n := by
+lemma z23 (m n : ℕ) : z1 (m * n) = z1 m * z1 n := by
   have h : (m * n) % 8 = ((m % 8) * (n % 8)) % 8 := Nat.mul_mod m n 8
   have hm : m % 8 < 8 := Nat.mod_lt _ (by norm_num)
   have hn : n % 8 < 8 := Nat.mod_lt _ (by norm_num)
-  unfold chi8
+  unfold z1
   rw [h]
   generalize m % 8 = a at hm
   generalize n % 8 = b at hn
   interval_cases a <;> interval_cases b <;> norm_num
 
-lemma chi8_abs_le (n : ℕ) : |chi8 n| ≤ 1 := by
-  unfold chi8
+lemma z6 (n : ℕ) : |z1 n| ≤ 1 := by
+  unfold z1
   split_ifs <;> norm_num
 
-lemma chi8_ge (n : ℕ) : -1 ≤ chi8 n := (abs_le.mp (chi8_abs_le n)).1
+lemma chi8_ge (n : ℕ) : -1 ≤ z1 n := (abs_le.mp (z6 n)).1
 
-lemma chi8_le (n : ℕ) : chi8 n ≤ 1 := (abs_le.mp (chi8_abs_le n)).2
+lemma chi8_le (n : ℕ) : z1 n ≤ 1 := (abs_le.mp (z6 n)).2
 
-/-- Partial sums of `chi8` only depend on the residue modulo 8. -/
-lemma chi8_sum (n : ℕ) : ∑ m ∈ Ioc 0 n, chi8 m =
+/-- Partial sums of `z1` only depend on the residue modulo 8. -/
+lemma z42 (n : ℕ) : ∑ m ∈ Ioc 0 n, z1 m =
     if n % 8 = 1 ∨ n % 8 = 2 then 1 else if n % 8 = 5 ∨ n % 8 = 6 then -1 else 0 := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Finset.sum_Ioc_succ_top (Nat.zero_le n), ih]
+    rw [sum_Ioc_succ_top (Nat.zero_le n), ih]
     have hn : n % 8 < 8 := Nat.mod_lt _ (by norm_num)
     have h : (n + 1) % 8 = (n % 8 + 1) % 8 := by omega
-    unfold chi8
+    unfold z1
     rw [h]
     generalize n % 8 = a at hn
     interval_cases a <;> norm_num
 
-lemma chi8_sum_abs (n : ℕ) : |∑ m ∈ Ioc 0 n, chi8 m| ≤ 1 := by
-  rw [chi8_sum]
+lemma z9 (n : ℕ) : |∑ m ∈ Ioc 0 n, z1 m| ≤ 1 := by
+  rw [z42]
   split_ifs <;> norm_num
 
-lemma chi8_sum_Ioc_abs (M N : ℕ) (h : M ≤ N) : |∑ m ∈ Ioc M N, chi8 m| ≤ 2 := by
-  have h1 : ∑ m ∈ Ioc 0 N, chi8 m = ∑ m ∈ Ioc 0 M, chi8 m + ∑ m ∈ Ioc M N, chi8 m :=
-    (Finset.sum_Ioc_consecutive _ (Nat.zero_le M) h).symm
-  have h2 := chi8_sum_abs N
-  have h3 := chi8_sum_abs M
+lemma z5 (M N : ℕ) (h : M ≤ N) : |∑ m ∈ Ioc M N, z1 m| ≤ 2 := by
+  have h1 : ∑ m ∈ Ioc 0 N, z1 m = ∑ m ∈ Ioc 0 M, z1 m + ∑ m ∈ Ioc M N, z1 m :=
+    (sum_Ioc_consecutive _ (Nat.zero_le M) h).symm
+  have h2 := z9 N
+  have h3 := z9 M
   rw [abs_le] at *
   constructor <;> linarith [h2.1, h2.2, h3.1, h3.2]
 
-/-- Abel's inequality for `chi8` against a nonincreasing nonnegative weight. -/
-lemma abel_chi8 (g : ℕ → ℝ) (M : ℕ) (k : ℕ)
+/-- Abel's inequality for `z1` against a nonincreasing nonnegative weight. -/
+lemma z18 (g : ℕ → ℝ) (M : ℕ) (k : ℕ)
     (hmono : ∀ n, M < n → g (n + 1) ≤ g n) (hpos : ∀ n, M < n → 0 ≤ g n) :
-    |∑ n ∈ Ioc M (M + 1 + k), chi8 n * g n| ≤ 2 * g (M + 1) := by
-  have key : ∀ k : ℕ, |∑ n ∈ Ioc M (M + 1 + k), chi8 n * g n
-      - (∑ n ∈ Ioc M (M + 1 + k), chi8 n) * g (M + 1 + k)| ≤ 2 * (g (M + 1) - g (M + 1 + k)) := by
+    |∑ n ∈ Ioc M (M + 1 + k), z1 n * g n| ≤ 2 * g (M + 1) := by
+  have key : ∀ k : ℕ, |∑ n ∈ Ioc M (M + 1 + k), z1 n * g n
+      - (∑ n ∈ Ioc M (M + 1 + k), z1 n) * g (M + 1 + k)| ≤ 2 * (g (M + 1) - g (M + 1 + k)) := by
     intro k
     induction k with
     | zero => simp
     | succ k ih =>
       have e : M + 1 + (k + 1) = (M + 1 + k) + 1 := by ring
-      rw [e, Finset.sum_Ioc_succ_top (by omega), Finset.sum_Ioc_succ_top (by omega)]
-      have hd := chi8_sum_Ioc_abs M (M + 1 + k) (by omega)
+      rw [e, sum_Ioc_succ_top (by omega), sum_Ioc_succ_top (by omega)]
+      have hd := z5 M (M + 1 + k) (by omega)
       have hg := hmono (M + 1 + k) (by omega)
-      set S := ∑ n ∈ Ioc M (M + 1 + k), chi8 n * g n
-      set D := ∑ n ∈ Ioc M (M + 1 + k), chi8 n
-      have e2 : S + chi8 (M + 1 + k + 1) * g (M + 1 + k + 1)
-          - (D + chi8 (M + 1 + k + 1)) * g (M + 1 + k + 1)
+      set S := ∑ n ∈ Ioc M (M + 1 + k), z1 n * g n
+      set D := ∑ n ∈ Ioc M (M + 1 + k), z1 n
+      have e2 : S + z1 (M + 1 + k + 1) * g (M + 1 + k + 1)
+          - (D + z1 (M + 1 + k + 1)) * g (M + 1 + k + 1)
           = (S - D * g (M + 1 + k)) + D * (g (M + 1 + k) - g (M + 1 + k + 1)) := by ring
       rw [e2]
       have h3 : |D * (g (M + 1 + k) - g (M + 1 + k + 1))| ≤ 2 * (g (M + 1 + k) - g (M + 1 + k + 1)) := by
@@ -109,33 +111,32 @@ lemma abel_chi8 (g : ℕ → ℝ) (M : ℕ) (k : ℕ)
         _ ≤ 2 * (g (M + 1) - g (M + 1 + k)) + 2 * (g (M + 1 + k) - g (M + 1 + k + 1)) := add_le_add ih h3
         _ = _ := by ring
   have h1 := key k
-  have hd := chi8_sum_Ioc_abs M (M + 1 + k) (by omega)
+  have hd := z5 M (M + 1 + k) (by omega)
   have hg := hpos (M + 1 + k) (by omega)
-  have h2 : |(∑ n ∈ Ioc M (M + 1 + k), chi8 n) * g (M + 1 + k)| ≤ 2 * g (M + 1 + k) := by
+  have h2 : |(∑ n ∈ Ioc M (M + 1 + k), z1 n) * g (M + 1 + k)| ≤ 2 * g (M + 1 + k) := by
     rw [abs_mul, abs_of_nonneg hg]
     exact mul_le_mul_of_nonneg_right hd hg
-  calc |∑ n ∈ Ioc M (M + 1 + k), chi8 n * g n|
-      = |(∑ n ∈ Ioc M (M + 1 + k), chi8 n * g n
-          - (∑ n ∈ Ioc M (M + 1 + k), chi8 n) * g (M + 1 + k))
-          + (∑ n ∈ Ioc M (M + 1 + k), chi8 n) * g (M + 1 + k)| := by ring_nf
+  calc |∑ n ∈ Ioc M (M + 1 + k), z1 n * g n|
+      = |(∑ n ∈ Ioc M (M + 1 + k), z1 n * g n
+          - (∑ n ∈ Ioc M (M + 1 + k), z1 n) * g (M + 1 + k))
+          + (∑ n ∈ Ioc M (M + 1 + k), z1 n) * g (M + 1 + k)| := by ring_nf
     _ ≤ _ := abs_add_le _ _
     _ ≤ 2 * (g (M + 1) - g (M + 1 + k)) + 2 * g (M + 1 + k) := add_le_add h1 h2
     _ = _ := by ring
 
-open ArithmeticFunction in
 /-- `A M = ∑_{m ≤ M} χ(m)/m`. -/
-noncomputable def A (M : ℕ) : ℝ := ∑ m ∈ Ioc 0 M, chi8 m * (1 / (m : ℝ))
+noncomputable def A (M : ℕ) : ℝ := ∑ m ∈ Ioc 0 M, z1 m * (1 / (m : ℝ))
 
-lemma A_diff (M N : ℕ) (h : M ≤ N) : |A N - A M| ≤ 2 / ((M : ℝ) + 1) := by
+lemma z36 (M N : ℕ) (h : M ≤ N) : |A N - A M| ≤ 2 / ((M : ℝ) + 1) := by
   rcases eq_or_lt_of_le h with rfl | hlt
   · simp only [sub_self, abs_zero]; positivity
   obtain ⟨k, rfl⟩ : ∃ k, N = M + 1 + k := ⟨N - M - 1, by omega⟩
-  have h1 : A (M + 1 + k) - A M = ∑ m ∈ Ioc M (M + 1 + k), chi8 m * (1 / (m : ℝ)) := by
+  have h1 : A (M + 1 + k) - A M = ∑ m ∈ Ioc M (M + 1 + k), z1 m * (1 / (m : ℝ)) := by
     unfold A
-    rw [← Finset.sum_Ioc_consecutive _ (Nat.zero_le M) h]
+    rw [← sum_Ioc_consecutive _ (Nat.zero_le M) h]
     ring
   rw [h1]
-  have h2 := abel_chi8 (fun n => 1 / (n : ℝ)) M k
+  have h2 := z18 (fun n => 1 / (n : ℝ)) M k
     (by
       intro n hn
       have hn' : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
@@ -149,17 +150,17 @@ lemma A_diff (M N : ℕ) (h : M ≤ N) : |A N - A M| ≤ 2 / ((M : ℝ) + 1) := 
 lemma A_one : A 1 = 1 := by
   unfold A
   rw [show Ioc 0 1 = {1} from by decide]
-  simp [chi8]
+  simp [z1]
 
 lemma A_two : A 2 = 1 := by
   unfold A
   rw [show Ioc 0 2 = {1, 2} from by decide]
-  simp [chi8]
+  simp [z1]
 
 lemma A_three : A 3 = 2 / 3 := by
   unfold A
   rw [show Ioc 0 3 = {1, 2, 3} from by decide]
-  simp [chi8]
+  simp [z1]
   norm_num
 
 lemma A_ge (M : ℕ) (hM : 1 ≤ M) : 1 / 6 ≤ A M := by
@@ -167,50 +168,50 @@ lemma A_ge (M : ℕ) (hM : 1 ≤ M) : 1 / 6 ≤ A M := by
   · interval_cases M
     · rw [A_one]; norm_num
     · rw [A_two]; norm_num
-  · have h1 := A_diff 3 M h
+  · have h1 := z36 3 M h
     rw [A_three, abs_le] at h1
     norm_num at h1
     linarith [h1.1]
 
 /-- `B N = ∑_{n ≤ N} χ(n) log n / n`. -/
-noncomputable def B (N : ℕ) : ℝ := ∑ n ∈ Ioc 0 N, chi8 n * (Real.log n / n)
+noncomputable def B (N : ℕ) : ℝ := ∑ n ∈ Ioc 0 N, z1 n * (Real.log n / n)
 
 lemma B_abs (N : ℕ) : |B N| ≤ 2 := by
   have hB2 : B 2 = 0 := by
     unfold B
     rw [show Ioc 0 2 = {1, 2} from by decide]
-    simp [chi8]
+    simp [z1]
   rcases Nat.lt_or_ge N 3 with h | h
   · interval_cases N
     · simp [B]
     · simp [B]
     · rw [hB2]; norm_num
   · obtain ⟨k, rfl⟩ : ∃ k, N = 2 + 1 + k := ⟨N - 3, by omega⟩
-    have h1 : B (2 + 1 + k) = ∑ n ∈ Ioc 2 (2 + 1 + k), chi8 n * (Real.log n / n) := by
-      have := Finset.sum_Ioc_consecutive (fun n => chi8 n * (Real.log n / n)) (Nat.zero_le 2)
+    have h1 : B (2 + 1 + k) = ∑ n ∈ Ioc 2 (2 + 1 + k), z1 n * (Real.log n / n) := by
+      have := sum_Ioc_consecutive (fun n => z1 n * (Real.log n / n)) (Nat.zero_le 2)
         (by omega : 2 ≤ 2 + 1 + k)
       unfold B at hB2 ⊢
       rw [← this, hB2, zero_add]
     rw [h1]
-    have he : Real.exp 1 ≤ 3 := by
-      have := Real.exp_one_lt_d9
+    have he : exp 1 ≤ 3 := by
+      have := exp_one_lt_d9
       linarith
-    have h2 := abel_chi8 (fun n => Real.log n / n) 2 k
+    have h2 := z18 (fun n => Real.log n / n) 2 k
       (by
         intro n hn
         have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast (by omega : 3 ≤ n)
-        have := Real.log_div_self_antitoneOn (a := (n : ℝ)) (b := ((n + 1 : ℕ) : ℝ))
-          (by change Real.exp 1 ≤ (n : ℝ); linarith)
-          (by change Real.exp 1 ≤ ((n + 1 : ℕ) : ℝ); push_cast; linarith)
+        have := log_div_self_antitoneOn (a := (n : ℝ)) (b := ((n + 1 : ℕ) : ℝ))
+          (by change exp 1 ≤ (n : ℝ); linarith)
+          (by change exp 1 ≤ ((n + 1 : ℕ) : ℝ); push_cast; linarith)
           (by push_cast; linarith)
         exact this)
       (by
         intro n hn
         have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-        exact div_nonneg (Real.log_nonneg hn1) (by linarith))
+        exact div_nonneg (log_nonneg hn1) (by linarith))
     have h3 : Real.log ((2 + 1 : ℕ) : ℝ) / ((2 + 1 : ℕ) : ℝ) ≤ 1 := by
       have : Real.log ((2 + 1 : ℕ) : ℝ) ≤ ((2 + 1 : ℕ) : ℝ) - 1 :=
-        Real.log_le_sub_one_of_pos (by positivity)
+        log_le_sub_one_of_pos (by positivity)
       rw [div_le_one (by positivity)]
       push_cast at this ⊢
       linarith
@@ -218,13 +219,12 @@ lemma B_abs (N : ℕ) : |B N| ≤ 2 := by
       _ ≤ 2 * 1 := by gcongr
       _ = 2 := by ring
 
-open ArithmeticFunction in
-lemma psi_bound (N : ℕ) : ∑ d ∈ Ioc 0 N, vonMangoldt d ≤ (Real.log 4 + 4) * N := by
+lemma z10 (N : ℕ) : ∑ d ∈ Ioc 0 N, vonMangoldt d ≤ (Real.log 4 + 4) * N := by
   have := Chebyshev.psi_le_const_mul_self (x := (N : ℝ)) (by positivity)
   unfold Chebyshev.psi at this
   simpa using this
 
-lemma nat_div_bounds (N d : ℕ) (hd : 0 < d) :
+lemma z14 (N d : ℕ) (hd : 0 < d) :
     (N : ℝ) / d - 1 ≤ ((N / d : ℕ) : ℝ) ∧ ((N / d : ℕ) : ℝ) ≤ (N : ℝ) / d := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   constructor
@@ -234,9 +234,8 @@ lemma nat_div_bounds (N d : ℕ) (hd : 0 < d) :
     linarith
   · exact Nat.cast_div_le
 
-open ArithmeticFunction in
 /-- Mertens' first theorem, upper bound. -/
-lemma mertens_upper (N : ℕ) (hN : 1 ≤ N) :
+lemma z15 (N : ℕ) (hN : 1 ≤ N) :
     ∑ d ∈ Ioc 0 N, vonMangoldt d / d ≤ Real.log N + (Real.log 4 + 4) := by
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   have h1 : ∑ n ∈ Ioc 0 N, Real.log n = ∑ d ∈ Ioc 0 N, vonMangoldt d * ((N / d : ℕ) : ℝ) := by
@@ -244,41 +243,39 @@ lemma mertens_upper (N : ℕ) (hN : 1 ≤ N) :
     simp [ArithmeticFunction.log_apply]
   have h2 : ∑ n ∈ Ioc 0 N, Real.log n ≤ N * Real.log N := by
     calc ∑ n ∈ Ioc 0 N, Real.log n ≤ ∑ _n ∈ Ioc 0 N, Real.log N := by
-          apply Finset.sum_le_sum
+          apply sum_le_sum
           intro n hn
-          rw [Finset.mem_Ioc] at hn
-          exact Real.log_le_log (by exact_mod_cast hn.1) (by exact_mod_cast hn.2)
+          rw [mem_Ioc] at hn
+          exact log_le_log (by exact_mod_cast hn.1) (by exact_mod_cast hn.2)
       _ = N * Real.log N := by simp
   have h3 : ∑ d ∈ Ioc 0 N, vonMangoldt d * ((N : ℝ) / d - 1)
       ≤ ∑ d ∈ Ioc 0 N, vonMangoldt d * ((N / d : ℕ) : ℝ) := by
-    apply Finset.sum_le_sum
+    apply sum_le_sum
     intro d hd
-    rw [Finset.mem_Ioc] at hd
-    exact mul_le_mul_of_nonneg_left (nat_div_bounds N d hd.1).1 vonMangoldt_nonneg
+    rw [mem_Ioc] at hd
+    exact mul_le_mul_of_nonneg_left (z14 N d hd.1).1 vonMangoldt_nonneg
   have h4 : ∑ d ∈ Ioc 0 N, vonMangoldt d * ((N : ℝ) / d - 1)
       = N * ∑ d ∈ Ioc 0 N, vonMangoldt d / d - ∑ d ∈ Ioc 0 N, vonMangoldt d := by
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
+    rw [mul_sum, ← sum_sub_distrib]
+    apply sum_congr rfl
     intro d _
     ring
-  have h5 := psi_bound N
+  have h5 := z10 N
   have h6 : N * ∑ d ∈ Ioc 0 N, vonMangoldt d / d ≤ N * (Real.log N + (Real.log 4 + 4)) := by
     nlinarith
   exact le_of_mul_le_mul_left h6 hN'
 
-open ArithmeticFunction in
 /-- `d ↦ χ(d) Λ(d) / d` as an arithmetic function. -/
-noncomputable def F : ArithmeticFunction ℝ := ⟨fun n => chi8 n * vonMangoldt n / n, by simp⟩
+noncomputable def F : ArithmeticFunction ℝ := ⟨fun n => z1 n * vonMangoldt n / n, by simp⟩
 
 /-- `m ↦ χ(m) / m` as an arithmetic function. -/
-noncomputable def G : ArithmeticFunction ℝ := ⟨fun n => chi8 n * (1 / (n : ℝ)), by simp⟩
+noncomputable def G : ArithmeticFunction ℝ := ⟨fun n => z1 n * (1 / (n : ℝ)), by simp⟩
 
-open ArithmeticFunction in
-lemma FG_apply (n : ℕ) : (F * G) n = chi8 n * (Real.log n / n) := by
+lemma z45 (n : ℕ) : (F * G) n = z1 n * (Real.log n / n) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   rw [ArithmeticFunction.mul_apply]
-  have h : ∀ x ∈ n.divisorsAntidiagonal, F x.1 * G x.2 = chi8 n / n * vonMangoldt x.1 := by
+  have h : ∀ x ∈ n.divisorsAntidiagonal, F x.1 * G x.2 = z1 n / n * vonMangoldt x.1 := by
     intro x hx
     obtain ⟨hxn, hn0⟩ := Nat.mem_divisorsAntidiagonal.mp hx
     have h1 : x.1 ≠ 0 := by rintro h; rw [h, zero_mul] at hxn; exact hn0 hxn.symm
@@ -286,52 +283,50 @@ lemma FG_apply (n : ℕ) : (F * G) n = chi8 n * (Real.log n / n) := by
     have h1' : (x.1 : ℝ) ≠ 0 := by exact_mod_cast h1
     have h2' : (x.2 : ℝ) ≠ 0 := by exact_mod_cast h2
     simp only [F, G, ArithmeticFunction.coe_mk]
-    rw [← hxn, chi8_mul]
+    rw [← hxn, z23]
     push_cast
     field_simp
-  rw [Finset.sum_congr rfl h, ← Finset.mul_sum,
+  rw [sum_congr rfl h, ← mul_sum,
     Nat.sum_divisorsAntidiagonal (f := fun a _ => vonMangoldt a), vonMangoldt_sum]
   ring
 
-open ArithmeticFunction in
 lemma F_abs (d : ℕ) : |F d| ≤ vonMangoldt d / d := by
   simp only [F, ArithmeticFunction.coe_mk]
   rw [abs_div, abs_mul, abs_of_nonneg (vonMangoldt_nonneg (n := d)), Nat.abs_cast]
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg d)
-  calc |chi8 d| * vonMangoldt d ≤ 1 * vonMangoldt d :=
-        mul_le_mul_of_nonneg_right (chi8_abs_le d) vonMangoldt_nonneg
+  calc |z1 d| * vonMangoldt d ≤ 1 * vonMangoldt d :=
+        mul_le_mul_of_nonneg_right (z6 d) vonMangoldt_nonneg
     _ = vonMangoldt d := one_mul _
 
-open ArithmeticFunction in
 /-- The sum of `χ(d) Λ(d) / d` is bounded. -/
-lemma chi_vm_bound (N : ℕ) :
-    |∑ d ∈ Ioc 0 N, chi8 d * vonMangoldt d / d| ≤ 6 * (2 + 2 * (Real.log 4 + 4)) := by
+lemma z21 (N : ℕ) :
+    |∑ d ∈ Ioc 0 N, z1 d * vonMangoldt d / d| ≤ 6 * (2 + 2 * (Real.log 4 + 4)) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp; positivity
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have hS : ∑ d ∈ Ioc 0 N, chi8 d * vonMangoldt d / d = ∑ d ∈ Ioc 0 N, F d := by
+  have hS : ∑ d ∈ Ioc 0 N, z1 d * vonMangoldt d / d = ∑ d ∈ Ioc 0 N, F d := by
     simp [F]
   rw [hS]
   have hB : B N = ∑ d ∈ Ioc 0 N, F d * A (N / d) := by
     have h1 := sum_Ioc_mul_eq_sum_sum F G N
     have h2 : ∑ n ∈ Ioc 0 N, (F * G) n = B N := by
       unfold B
-      exact Finset.sum_congr rfl (fun n _ => FG_apply n)
+      exact sum_congr rfl (fun n _ => z45 n)
     rw [← h2, h1]
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro d _
     simp [A, G]
   have hdiff : A N * ∑ d ∈ Ioc 0 N, F d - B N = ∑ d ∈ Ioc 0 N, F d * (A N - A (N / d)) := by
-    rw [hB, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
+    rw [hB, mul_sum, ← sum_sub_distrib]
+    apply sum_congr rfl
     intro d _
     ring
   have hterm : ∀ d ∈ Ioc 0 N, |F d * (A N - A (N / d))| ≤ 2 * vonMangoldt d / N := by
     intro d hd
-    rw [Finset.mem_Ioc] at hd
+    rw [mem_Ioc] at hd
     have hd' : (0 : ℝ) < d := by exact_mod_cast hd.1
     have h1 := F_abs d
-    have h2 := A_diff (N / d) N (Nat.div_le_self N d)
+    have h2 := z36 (N / d) N (Nat.div_le_self N d)
     have h3 : 2 / (((N / d : ℕ) : ℝ) + 1) ≤ 2 * d / N := by
       have h4 : (N : ℝ) < d * (((N / d : ℕ) : ℝ) + 1) := by
         exact_mod_cast Nat.lt_mul_div_succ N hd.1
@@ -344,13 +339,13 @@ lemma chi_vm_bound (N : ℕ) :
   have hsum : |A N * ∑ d ∈ Ioc 0 N, F d - B N| ≤ 2 * (Real.log 4 + 4) := by
     rw [hdiff]
     calc |∑ d ∈ Ioc 0 N, F d * (A N - A (N / d))|
-        ≤ ∑ d ∈ Ioc 0 N, |F d * (A N - A (N / d))| := Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ d ∈ Ioc 0 N, 2 * vonMangoldt d / N := Finset.sum_le_sum hterm
+        ≤ ∑ d ∈ Ioc 0 N, |F d * (A N - A (N / d))| := abs_sum_le_sum_abs _ _
+      _ ≤ ∑ d ∈ Ioc 0 N, 2 * vonMangoldt d / N := sum_le_sum hterm
       _ = 2 * (∑ d ∈ Ioc 0 N, vonMangoldt d) / N := by
-          rw [Finset.mul_sum, Finset.sum_div]
+          rw [mul_sum, sum_div]
       _ ≤ 2 * ((Real.log 4 + 4) * N) / N := by
           apply div_le_div_of_nonneg_right _ hN'.le
-          linarith [psi_bound N]
+          linarith [z10 N]
       _ = 2 * (Real.log 4 + 4) := by field_simp
   have hAS : |A N * ∑ d ∈ Ioc 0 N, F d| ≤ 2 + 2 * (Real.log 4 + 4) := by
     have h1 := B_abs N
@@ -365,28 +360,27 @@ lemma chi_vm_bound (N : ℕ) :
     (mul_le_mul_of_nonneg_right hA (abs_nonneg _)).trans hAS
   linarith
 
-open ArithmeticFunction in
 /-- Mertens-type bound for the primes that split in `ℚ(√2)`. -/
-lemma main_sum (N : ℕ) (hN : 1 ≤ N) :
-    ∑ d ∈ Ioc 0 N, (1 + chi8 d) * vonMangoldt d / d
+lemma z39 (N : ℕ) (hN : 1 ≤ N) :
+    ∑ d ∈ Ioc 0 N, (1 + z1 d) * vonMangoldt d / d
       ≤ Real.log N + ((Real.log 4 + 4) + 6 * (2 + 2 * (Real.log 4 + 4))) := by
-  have h1 := mertens_upper N hN
-  have h2 := (abs_le.mp (chi_vm_bound N)).2
-  have h3 : ∑ d ∈ Ioc 0 N, (1 + chi8 d) * vonMangoldt d / d
-      = ∑ d ∈ Ioc 0 N, vonMangoldt d / d + ∑ d ∈ Ioc 0 N, chi8 d * vonMangoldt d / d := by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
+  have h1 := z15 N hN
+  have h2 := (abs_le.mp (z21 N)).2
+  have h3 : ∑ d ∈ Ioc 0 N, (1 + z1 d) * vonMangoldt d / d
+      = ∑ d ∈ Ioc 0 N, vonMangoldt d / d + ∑ d ∈ Ioc 0 N, z1 d * vonMangoldt d / d := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
     intro d _
     ring
   rw [h3]
   linarith
 
-lemma chi8_pow (p k : ℕ) (hp : chi8 p = 1) : chi8 (p ^ k) = 1 := by
+lemma z43 (p k : ℕ) (hp : z1 p = 1) : z1 (p ^ k) = 1 := by
   induction k with
-  | zero => simp [chi8]
-  | succ k ih => rw [pow_succ, chi8_mul, ih, hp, one_mul]
+  | zero => simp [z1]
+  | succ k ih => rw [pow_succ, z23, ih, hp, one_mul]
 
-lemma four_not_dvd (y : ℕ) (hy : 2 ≤ y) : ¬ 4 ∣ y ^ 2 - 2 := by
+lemma z8 (y : ℕ) (hy : 2 ≤ y) : ¬ 4 ∣ y ^ 2 - 2 := by
   rintro ⟨k, hk⟩
   have h2 : 4 ≤ y ^ 2 := by nlinarith
   have h3 : y ^ 2 % 4 = 2 := by omega
@@ -440,7 +434,7 @@ lemma sol_pm (p k : ℕ) (hp : p.Prime) (hk : 0 < k) (y1 y2 : ℕ) (h1 : 2 ≤ y
         have : 4 ∣ y1 ^ 2 - 2 := dvd_trans (by
           have : (2 : ℕ) ^ 2 ∣ 2 ^ k := pow_dvd_pow 2 hk2
           simpa using this) d1
-        exact four_not_dvd y1 h1 this
+        exact z8 y1 h1 this
       subst hk1
       left
       simpa using hd
@@ -450,19 +444,19 @@ lemma sol_pm (p k : ℕ) (hp : p.Prime) (hk : 0 < k) (y1 y2 : ℕ) (h1 : 2 ≤ y
     exact hpZ.pow_dvd_of_dvd_mul_left k hd e3
 
 /-- A residue class has at most `X / n + 1` elements in `(X, 2X]`. -/
-lemma class_card (X n c : ℕ) (_hn : 0 < n) :
+lemma z13 (X n c : ℕ) (_hn : 0 < n) :
     (((Ioc X (2 * X)).filter (fun y => y ≡ c [MOD n])).card : ℝ) ≤ (X : ℝ) / n + 1 := by
   have h : ((Ioc X (2 * X)).filter (fun y => y ≡ c [MOD n])).card ≤ X / n + 1 := by
-    calc _ ≤ (Finset.range (X / n + 1)).card := by
-          apply Finset.card_le_card_of_injOn (fun y => (y - X - 1) / n)
+    calc _ ≤ (range (X / n + 1)).card := by
+          apply card_le_card_of_injOn (fun y => (y - X - 1) / n)
           · intro y hy
-            rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_Ioc] at hy
-            rw [Finset.mem_coe, Finset.mem_range]
+            rw [Finset.mem_coe, mem_filter, mem_Ioc] at hy
+            rw [Finset.mem_coe, mem_range]
             apply Nat.lt_succ_of_le
             apply Nat.div_le_div_right
             omega
           · intro y hy y' hy' heq
-            rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_Ioc] at hy hy'
+            rw [Finset.mem_coe, mem_filter, mem_Ioc] at hy hy'
             simp only at heq
             have hyy : y ≡ y' [MOD n] := hy.2.trans hy'.2.symm
             have e1 : y = (y - X - 1) + (X + 1) := by omega
@@ -473,7 +467,7 @@ lemma class_card (X n c : ℕ) (_hn : 0 < n) :
             have h4 := Nat.div_add_mod (y' - X - 1) n
             rw [heq, hmod] at h3
             omega
-      _ = X / n + 1 := Finset.card_range _
+      _ = X / n + 1 := card_range _
   calc (((Ioc X (2 * X)).filter (fun y => y ≡ c [MOD n])).card : ℝ)
       ≤ ((X / n + 1 : ℕ) : ℝ) := by exact_mod_cast h
     _ = ((X / n : ℕ) : ℝ) + 1 := by push_cast; ring
@@ -481,7 +475,7 @@ lemma class_card (X n c : ℕ) (_hn : 0 < n) :
 
 /-- The basic count: solutions of `d ∣ y² - 2` in a class modulo `m` coprime to the prime
 power `d` lie in at most two classes modulo `m * d`. -/
-lemma count_le (X m a p k : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hp : p.Prime) (hk : 0 < k)
+lemma z41 (X m a p k : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hp : p.Prime) (hk : 0 < k)
     (hcop : Nat.Coprime m (p ^ k)) :
     (((Ioc X (2 * X)).filter (fun y => y ≡ a [MOD m] ∧ p ^ k ∣ y ^ 2 - 2)).card : ℝ)
       ≤ 2 * ((X : ℝ) / ((m * p ^ k : ℕ) : ℝ) + 1) := by
@@ -490,27 +484,27 @@ lemma count_le (X m a p k : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hp : p.Prime) (hk 
   set S := (Ioc X (2 * X)).filter (fun y => y ≡ a [MOD m] ∧ d ∣ y ^ 2 - 2) with hS
   have hmd : 0 < m * d := Nat.mul_pos hm hdpos
   rcases S.eq_empty_or_nonempty with hempty | ⟨y0, hy0⟩
-  · rw [hempty]; simp only [Finset.card_empty, Nat.cast_zero]; positivity
+  · rw [hempty]; simp only [card_empty, Nat.cast_zero]; positivity
   have hy0' := hy0
-  rw [hS, Finset.mem_filter, Finset.mem_Ioc] at hy0'
+  rw [hS, mem_filter, mem_Ioc] at hy0'
   set S2 := S.filter (fun y => ¬ y ≡ y0 [MOD m * d]) with hS2
   have hsub : S ⊆ (Ioc X (2 * X)).filter (fun y => y ≡ y0 [MOD m * d]) ∪ S2 := by
     intro y hy
     by_cases h : y ≡ y0 [MOD m * d]
-    · apply Finset.mem_union_left
-      rw [Finset.mem_filter]
-      exact ⟨(Finset.mem_filter.mp hy).1, h⟩
-    · apply Finset.mem_union_right
-      rw [hS2, Finset.mem_filter]
+    · apply mem_union_left
+      rw [mem_filter]
+      exact ⟨(mem_filter.mp hy).1, h⟩
+    · apply mem_union_right
+      rw [hS2, mem_filter]
       exact ⟨hy, h⟩
   have hS2card : (S2.card : ℝ) ≤ (X : ℝ) / ((m * d : ℕ) : ℝ) + 1 := by
     rcases S2.eq_empty_or_nonempty with hempty | ⟨y1, hy1⟩
-    · rw [hempty]; simp only [Finset.card_empty, Nat.cast_zero]; positivity
+    · rw [hempty]; simp only [card_empty, Nat.cast_zero]; positivity
     have key : ∀ y ∈ S2, ((d : ℕ) : ℤ) ∣ (y : ℤ) + y0 ∧ y ≡ a [MOD m] := by
       intro y hy
-      rw [hS2, Finset.mem_filter] at hy
+      rw [hS2, mem_filter] at hy
       obtain ⟨hyS, hne⟩ := hy
-      rw [hS, Finset.mem_filter, Finset.mem_Ioc] at hyS
+      rw [hS, mem_filter, mem_Ioc] at hyS
       have hym : y ≡ y0 [MOD m] := hyS.2.1.trans hy0'.2.1.symm
       have hnd : ¬ y ≡ y0 [MOD d] := by
         intro h
@@ -524,9 +518,9 @@ lemma count_le (X m a p k : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hp : p.Prime) (hk 
       · exact ⟨h, hyS.2.1⟩
     have hsub2 : S2 ⊆ (Ioc X (2 * X)).filter (fun y => y ≡ y1 [MOD m * d]) := by
       intro y hy
-      rw [Finset.mem_filter]
+      rw [mem_filter]
       refine ⟨?_, ?_⟩
-      · exact (Finset.mem_filter.mp (Finset.mem_filter.mp hy).1).1
+      · exact (mem_filter.mp (mem_filter.mp hy).1).1
       · obtain ⟨h1, h2⟩ := key y hy
         obtain ⟨h3, h4⟩ := key y1 hy1
         apply (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp
@@ -536,35 +530,35 @@ lemma count_le (X m a p k : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hp : p.Prime) (hk 
         have e : (y1 : ℤ) + y0 - ((y : ℤ) + y0) = (y1 : ℤ) - y := by ring
         rwa [e] at this
     calc (S2.card : ℝ) ≤ (((Ioc X (2 * X)).filter (fun y => y ≡ y1 [MOD m * d])).card : ℝ) := by
-          exact_mod_cast Finset.card_le_card hsub2
-      _ ≤ _ := class_card X (m * d) y1 hmd
+          exact_mod_cast card_le_card hsub2
+      _ ≤ _ := z13 X (m * d) y1 hmd
   calc (S.card : ℝ)
       ≤ ((((Ioc X (2 * X)).filter (fun y => y ≡ y0 [MOD m * d])) ∪ S2).card : ℝ) := by
-        exact_mod_cast Finset.card_le_card hsub
+        exact_mod_cast card_le_card hsub
     _ ≤ (((Ioc X (2 * X)).filter (fun y => y ≡ y0 [MOD m * d])).card : ℝ) + (S2.card : ℝ) := by
-        exact_mod_cast Finset.card_union_le _ _
+        exact_mod_cast card_union_le _ _
     _ ≤ ((X : ℝ) / ((m * d : ℕ) : ℝ) + 1) + ((X : ℝ) / ((m * d : ℕ) : ℝ) + 1) :=
-        add_le_add (class_card X (m * d) y0 hmd) hS2card
+        add_le_add (z13 X (m * d) y0 hmd) hS2card
     _ = _ := by ring
 
 /-- The weight: an upper bound for the number of classes of solutions of `d ∣ y² - 2`. -/
-noncomputable def u (d : ℕ) : ℝ := 1 + chi8 d + (if d = 2 then 1 else 0)
+noncomputable def u (d : ℕ) : ℝ := 1 + z1 d + (if d = 2 then 1 else 0)
 
-lemma u_nonneg (d : ℕ) : 0 ≤ u d := by
+lemma z22 (d : ℕ) : 0 ≤ u d := by
   unfold u
   have := chi8_ge d
   split_ifs <;> linarith
 
-lemma u_le_two (d : ℕ) : u d ≤ 2 := by
+lemma z12 (d : ℕ) : u d ≤ 2 := by
   unfold u
   split_ifs with h
   · subst h
-    have : chi8 2 = 0 := by simp [chi8]
+    have : z1 2 = 0 := by simp [z1]
     rw [this]; norm_num
   · have := chi8_le d
     linarith
 
-lemma count_u (X m a d : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hd : IsPrimePow d)
+lemma z30 (X m a d : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hd : IsPrimePow d)
     (hcop : Nat.Coprime m d) :
     (((Ioc X (2 * X)).filter (fun y => y ≡ a [MOD m] ∧ d ∣ y ^ 2 - 2)).card : ℝ)
       ≤ u d * ((X : ℝ) / ((m * d : ℕ) : ℝ) + 1) := by
@@ -572,9 +566,9 @@ lemma count_u (X m a d : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hd : IsPrimePow d)
   rcases ((Ioc X (2 * X)).filter
       (fun y => y ≡ a [MOD m] ∧ p ^ k ∣ y ^ 2 - 2)).eq_empty_or_nonempty with hempty | ⟨y0, hy0⟩
   · rw [hempty]
-    simp only [Finset.card_empty, Nat.cast_zero]
-    exact mul_nonneg (u_nonneg _) (by positivity)
-  rw [Finset.mem_filter, Finset.mem_Ioc] at hy0
+    simp only [card_empty, Nat.cast_zero]
+    exact mul_nonneg (z22 _) (by positivity)
+  rw [mem_filter, mem_Ioc] at hy0
   have hy2 : 2 ≤ y0 := by omega
   have hu : u (p ^ k) = 2 := by
     by_cases hp2 : p = 2
@@ -585,9 +579,9 @@ lemma count_u (X m a d : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hd : IsPrimePow d)
         have : 4 ∣ y0 ^ 2 - 2 := dvd_trans (by
           have : (2 : ℕ) ^ 2 ∣ 2 ^ k := pow_dvd_pow 2 hk2
           simpa using this) hy0.2.2
-        exact four_not_dvd y0 hy2 this
+        exact z8 y0 hy2 this
       subst hk1
-      simp [u, chi8]
+      simp [u, z1]
       norm_num
     · have : Fact p.Prime := ⟨hp⟩
       have hpd : p ∣ y0 ^ 2 - 2 := dvd_trans (dvd_pow_self p hk.ne') hy0.2.2
@@ -596,65 +590,60 @@ lemma count_u (X m a d : ℕ) (hX : 2 ≤ X) (hm : 0 < m) (hd : IsPrimePow d)
       rw [Nat.cast_sub hs, Nat.cast_pow, Nat.cast_ofNat, sub_eq_zero] at hz
       have hsq : IsSquare (2 : ZMod p) := ⟨(y0 : ZMod p), by rw [← hz]; ring⟩
       have h8 := (ZMod.exists_sq_eq_two_iff hp2).mp hsq
-      have hchi : chi8 p = 1 := by
-        unfold chi8
+      have hchi : z1 p = 1 := by
+        unfold z1
         rw [if_pos h8]
       have hne2 : p ^ k ≠ 2 := by
         intro h
         have : p ∣ 2 := by rw [← h]; exact dvd_pow_self p hk.ne'
         exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
       unfold u
-      rw [chi8_pow p k hchi, if_neg hne2]
+      rw [z43 p k hchi, if_neg hne2]
       norm_num
   rw [hu]
-  exact count_le X m a p k hX hm hp hk hcop
+  exact z41 X m a p k hX hm hp hk hcop
 
-lemma count_all (X d : ℕ) (hX : 2 ≤ X) (hd : IsPrimePow d) :
+lemma z34 (X d : ℕ) (hX : 2 ≤ X) (hd : IsPrimePow d) :
     (((Ioc X (2 * X)).filter (fun y => d ∣ y ^ 2 - 2)).card : ℝ)
       ≤ u d * ((X : ℝ) / (d : ℝ) + 1) := by
-  have h := count_u X 1 0 d hX one_pos hd (Nat.coprime_one_left d)
+  have h := z30 X 1 0 d hX one_pos hd (Nat.coprime_one_left d)
   have e : (Ioc X (2 * X)).filter (fun y => y ≡ 0 [MOD 1] ∧ d ∣ y ^ 2 - 2)
       = (Ioc X (2 * X)).filter (fun y => d ∣ y ^ 2 - 2) := by
-    apply Finset.filter_congr
+    apply filter_congr
     intro y _
     simp [Nat.modEq_one]
   rw [e] at h
   simpa using h
 
-open ArithmeticFunction in
 /-- The von Mangoldt weight restricted to primes at most `N` and proper prime powers. -/
 noncomputable def g (N d : ℕ) : ℝ := if d ≤ N ∨ ¬ d.Prime then vonMangoldt d else 0
 
-open ArithmeticFunction in
-lemma g_nonneg (N d : ℕ) : 0 ≤ g N d := by
+lemma z3 (N d : ℕ) : 0 ≤ g N d := by
   unfold g
   split_ifs
   · exact vonMangoldt_nonneg
   · exact le_refl _
 
-open ArithmeticFunction in
 lemma g_le (N d : ℕ) : g N d ≤ vonMangoldt d := by
   unfold g
   split_ifs
   · exact le_refl _
   · exact vonMangoldt_nonneg
 
-open ArithmeticFunction in
-lemma g_eq_zero (N d : ℕ) (h : ¬ IsPrimePow d) : g N d = 0 := by
+lemma z17 (N d : ℕ) (h : ¬ IsPrimePow d) : g N d = 0 := by
   have h1 := g_le N d
-  have h2 := g_nonneg N d
+  have h2 := z3 N d
   rw [vonMangoldt_eq_zero_iff.mpr h] at h1
   linarith
 
 /-- The mass of `y² - 2` on primes at most `N`. -/
 noncomputable def s (N y : ℕ) : ℝ := ∑ d ∈ (y ^ 2 - 2).divisors, g N d
 
-open ArithmeticFunction in
-lemma s_eq_log (N y : ℕ) (h : ∀ p : ℕ, p.Prime → p ∣ y ^ 2 - 2 → p ≤ N) :
+lemma z38 (N y : ℕ) (h : ∀ p : ℕ, p.Prime → p ∣ y ^ 2 - 2 → p ≤ N) :
     s N y = Real.log ((y ^ 2 - 2 : ℕ) : ℝ) := by
   unfold s
   rw [← vonMangoldt_sum]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro d hd
   unfold g
   rw [if_pos]
@@ -662,7 +651,6 @@ lemma s_eq_log (N y : ℕ) (h : ∀ p : ℕ, p.Prime → p ∣ y ^ 2 - 2 → p �
   · left; exact h d hdp (Nat.dvd_of_mem_divisors hd)
   · right; exact hdp
 
-open ArithmeticFunction in
 lemma s_ge (N y : ℕ) (hy : 2 ≤ y) (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prime ∧ q ≤ N) :
     ∑ q ∈ Q.filter (fun q => q ∣ y ^ 2 - 2), Real.log q ≤ s N y := by
   have hne : y ^ 2 - 2 ≠ 0 := by
@@ -670,18 +658,18 @@ lemma s_ge (N y : ℕ) (hy : 2 ≤ y) (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prim
     omega
   have hsub : Q.filter (fun q => q ∣ y ^ 2 - 2) ⊆ (y ^ 2 - 2).divisors := by
     intro q hq
-    rw [Finset.mem_filter] at hq
+    rw [mem_filter] at hq
     exact Nat.mem_divisors.mpr ⟨hq.2, hne⟩
   have heq : ∑ q ∈ Q.filter (fun q => q ∣ y ^ 2 - 2), Real.log q
       = ∑ q ∈ Q.filter (fun q => q ∣ y ^ 2 - 2), g N q := by
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro q hq
-    rw [Finset.mem_filter] at hq
+    rw [mem_filter] at hq
     obtain ⟨hqp, hqN⟩ := hQ q hq.1
     unfold g
     rw [if_pos (Or.inl hqN), vonMangoldt_apply_prime hqp]
   rw [heq]
-  exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun d _ _ => g_nonneg N d)
+  exact sum_le_sum_of_subset_of_nonneg hsub (fun d _ _ => z3 N d)
 
 lemma sum_s (N M : ℕ) (C : Finset ℕ) (hC : ∀ y ∈ C, y ^ 2 - 2 ≠ 0 ∧ y ^ 2 - 2 ≤ M) :
     ∑ y ∈ C, s N y
@@ -690,31 +678,29 @@ lemma sum_s (N M : ℕ) (C : Finset ℕ) (hC : ∀ y ∈ C, y ^ 2 - 2 ≠ 0 ∧ 
     intro y hy
     obtain ⟨hne, hle⟩ := hC y hy
     unfold s
-    rw [← Finset.sum_filter]
-    apply Finset.sum_congr _ (fun _ _ => rfl)
+    rw [← sum_filter]
+    apply sum_congr _ (fun _ _ => rfl)
     ext d
-    rw [Nat.mem_divisors, Finset.mem_filter, Finset.mem_Ioc]
+    rw [Nat.mem_divisors, mem_filter, mem_Ioc]
     constructor
     · rintro ⟨hd, _⟩
       exact ⟨⟨Nat.pos_of_dvd_of_pos hd (Nat.pos_of_ne_zero hne),
         (Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hd).trans hle⟩, hd⟩
     · rintro ⟨_, hd⟩
       exact ⟨hd, hne⟩
-  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-  apply Finset.sum_congr rfl
+  rw [sum_congr rfl h1, sum_comm]
+  apply sum_congr rfl
   intro d _
-  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  rw [← sum_filter, sum_const, nsmul_eq_mul]
   ring
 
-open ArithmeticFunction in
-lemma np_nonneg (d : ℕ) : (0 : ℝ) ≤ (if ¬ d.Prime then vonMangoldt d else 0) := by
+lemma z16 (d : ℕ) : (0 : ℝ) ≤ (if ¬ d.Prime then vonMangoldt d else 0) := by
   by_cases h : d.Prime
   · rw [if_neg (not_not.mpr h)]
   · rw [if_pos h]; exact vonMangoldt_nonneg
 
-open ArithmeticFunction in
 /-- Proper prime powers up to `N²` carry mass `O(N)`. -/
-lemma nonprime_sum : ∃ Cs : ℝ, 0 ≤ Cs ∧ ∀ N : ℕ,
+lemma z7 : ∃ Cs : ℝ, 0 ≤ Cs ∧ ∀ N : ℕ,
     ∑ d ∈ Ioc 0 (N ^ 2), (if ¬ d.Prime then vonMangoldt d else 0) ≤ Cs * N := by
   obtain ⟨C, hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
   have key : ∀ N : ℕ,
@@ -722,50 +708,49 @@ lemma nonprime_sum : ∃ Cs : ℝ, 0 ≤ Cs ∧ ∀ N : ℕ,
     intro N
     have h := hC (((N ^ 2 : ℕ) : ℝ))
     rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast] at h
-    rw [Finset.sum_filter] at h
-    have e : Real.sqrt (((N ^ 2 : ℕ) : ℝ)) = N := by
+    rw [sum_filter] at h
+    have e : sqrt (((N ^ 2 : ℕ) : ℝ)) = N := by
       push_cast
-      exact Real.sqrt_sq (Nat.cast_nonneg N)
+      exact sqrt_sq (Nat.cast_nonneg N)
     rw [e] at h
     exact h
   refine ⟨C, ?_, key⟩
   have h1 := key 1
   have h0 : (0 : ℝ) ≤ ∑ d ∈ Ioc 0 (1 ^ 2), (if ¬ d.Prime then vonMangoldt d else 0) := by
-    apply Finset.sum_nonneg
+    apply sum_nonneg
     intro d _
-    exact np_nonneg d
+    exact z16 d
   simp only [Nat.cast_one, mul_one] at h1
   linarith
 
-open ArithmeticFunction in
 /-- First moment: the weights `g u / d` sum to at most `log N + O(1)`. -/
 lemma gu_div_bound : ∃ K5 : ℝ, 0 ≤ K5 ∧ ∀ N : ℕ, 2 ≤ N →
     ∑ d ∈ Ioc 0 (N ^ 2), g N d * u d / d ≤ Real.log N + K5 := by
-  obtain ⟨Cs, hCs0, hCs⟩ := nonprime_sum
+  obtain ⟨Cs, hCs0, hCs⟩ := z7
   refine ⟨((Real.log 4 + 4) + 6 * (2 + 2 * (Real.log 4 + 4))) + Real.log 2 / 2 + 2 * Cs, ?_, ?_⟩
-  · have : (0 : ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
-    have : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  · have : (0 : ℝ) ≤ Real.log 4 := log_nonneg (by norm_num)
+    have : (0 : ℝ) ≤ Real.log 2 := log_nonneg (by norm_num)
     positivity
   intro N hN
   have hN' : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hNsq : N ≤ N ^ 2 := by nlinarith
-  rw [← Finset.sum_Ioc_consecutive _ (Nat.zero_le N) hNsq]
+  rw [← sum_Ioc_consecutive _ (Nat.zero_le N) hNsq]
   have hfirst : ∑ d ∈ Ioc 0 N, g N d * u d / d
       ≤ Real.log N + ((Real.log 4 + 4) + 6 * (2 + 2 * (Real.log 4 + 4))) + Real.log 2 / 2 := by
-    have h1 := main_sum N (by omega)
+    have h1 := z39 N (by omega)
     have h2 : ∑ d ∈ Ioc 0 N, g N d * u d / d
-        = ∑ d ∈ Ioc 0 N, (1 + chi8 d) * vonMangoldt d / d
+        = ∑ d ∈ Ioc 0 N, (1 + z1 d) * vonMangoldt d / d
           + ∑ d ∈ Ioc 0 N, (if d = 2 then vonMangoldt d / d else 0) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
+      rw [← sum_add_distrib]
+      apply sum_congr rfl
       intro d hd
-      rw [Finset.mem_Ioc] at hd
+      rw [mem_Ioc] at hd
       unfold g u
       rw [if_pos (Or.inl hd.2)]
       split_ifs <;> ring
     have h3 : ∑ d ∈ Ioc 0 N, (if d = 2 then vonMangoldt d / d else 0) = Real.log 2 / 2 := by
-      rw [Finset.sum_ite_eq' (Ioc 0 N) 2 (fun d => vonMangoldt d / d)]
-      rw [if_pos (by rw [Finset.mem_Ioc]; omega), vonMangoldt_apply_prime Nat.prime_two]
+      rw [sum_ite_eq' (Ioc 0 N) 2 (fun d => vonMangoldt d / d)]
+      rw [if_pos (by rw [mem_Ioc]; omega), vonMangoldt_apply_prime Nat.prime_two]
       norm_num
     rw [h2, h3]
     linarith
@@ -773,17 +758,17 @@ lemma gu_div_bound : ∃ K5 : ℝ, 0 ≤ K5 ∧ ∀ N : ℕ, 2 ≤ N →
     have hterm : ∀ d ∈ Ioc N (N ^ 2), g N d * u d / d
         ≤ (2 / N) * (if ¬ d.Prime then vonMangoldt d else 0) := by
       intro d hd
-      rw [Finset.mem_Ioc] at hd
+      rw [mem_Ioc] at hd
       have hd' : (N : ℝ) < d := by exact_mod_cast hd.1
       have hgd : g N d = (if ¬ d.Prime then vonMangoldt d else 0) := by
         unfold g
         by_cases hp : d.Prime
         · rw [if_neg (not_or.mpr ⟨not_le.mpr hd.1, not_not.mpr hp⟩), if_neg (not_not.mpr hp)]
         · rw [if_pos (Or.inr hp), if_pos hp]
-      have hg0 := g_nonneg N d
+      have hg0 := z3 N d
       rw [← hgd]
       rw [div_le_iff₀ (by linarith)]
-      have h4 : g N d * u d ≤ g N d * 2 := mul_le_mul_of_nonneg_left (u_le_two d) hg0
+      have h4 : g N d * u d ≤ g N d * 2 := mul_le_mul_of_nonneg_left (z12 d) hg0
       have h5 : g N d * 2 ≤ 2 / N * g N d * d := by
         have : (1 : ℝ) ≤ d / N := by rw [le_div_iff₀ hN']; linarith
         calc g N d * 2 = 2 * g N d * 1 := by ring
@@ -794,64 +779,63 @@ lemma gu_div_bound : ∃ K5 : ℝ, 0 ≤ K5 ∧ ∀ N : ℕ, 2 ≤ N →
       linarith
     calc ∑ d ∈ Ioc N (N ^ 2), g N d * u d / d
         ≤ ∑ d ∈ Ioc N (N ^ 2), (2 / N) * (if ¬ d.Prime then vonMangoldt d else 0) :=
-          Finset.sum_le_sum hterm
+          sum_le_sum hterm
       _ = (2 / N) * ∑ d ∈ Ioc N (N ^ 2), (if ¬ d.Prime then vonMangoldt d else 0) := by
-          rw [Finset.mul_sum]
+          rw [mul_sum]
       _ ≤ (2 / N) * ∑ d ∈ Ioc 0 (N ^ 2), (if ¬ d.Prime then vonMangoldt d else 0) := by
           apply mul_le_mul_of_nonneg_left _ (by positivity)
-          apply Finset.sum_le_sum_of_subset_of_nonneg
+          apply sum_le_sum_of_subset_of_nonneg
           · intro d hd
-            rw [Finset.mem_Ioc] at hd ⊢
+            rw [mem_Ioc] at hd ⊢
             omega
           · intro d _ _
-            exact np_nonneg d
+            exact z16 d
       _ ≤ (2 / N) * (Cs * N) := mul_le_mul_of_nonneg_left (hCs N) (by positivity)
       _ = 2 * Cs := by field_simp
   linarith
 
-open ArithmeticFunction in
 /-- The weights `g u` sum to `O(N)`. -/
 lemma gu_bound : ∃ K6 : ℝ, 0 ≤ K6 ∧ ∀ N : ℕ, 1 ≤ N →
     ∑ d ∈ Ioc 0 (N ^ 2), g N d * u d ≤ K6 * N := by
-  obtain ⟨Cs, hCs0, hCs⟩ := nonprime_sum
+  obtain ⟨Cs, hCs0, hCs⟩ := z7
   refine ⟨2 * ((Real.log 4 + 4) + Cs), ?_, ?_⟩
-  · have : (0 : ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  · have : (0 : ℝ) ≤ Real.log 4 := log_nonneg (by norm_num)
     positivity
   intro N hN
   have hNsq : N ≤ N ^ 2 := by nlinarith
   have hterm : ∀ d ∈ Ioc 0 (N ^ 2), g N d * u d
       ≤ 2 * ((if d ≤ N then vonMangoldt d else 0) + (if ¬ d.Prime then vonMangoldt d else 0)) := by
     intro d _
-    have hg0 := g_nonneg N d
+    have hg0 := z3 N d
     have h1 : g N d ≤ (if d ≤ N then vonMangoldt d else 0)
         + (if ¬ d.Prime then vonMangoldt d else 0) := by
       unfold g
       have hv : (0 : ℝ) ≤ vonMangoldt d := vonMangoldt_nonneg
       by_cases h1 : d ≤ N <;> by_cases h2 : d.Prime <;> simp [h1, h2, hv]
-    calc g N d * u d ≤ g N d * 2 := mul_le_mul_of_nonneg_left (u_le_two d) hg0
+    calc g N d * u d ≤ g N d * 2 := mul_le_mul_of_nonneg_left (z12 d) hg0
       _ ≤ _ := by linarith
   have hA : ∑ d ∈ Ioc 0 (N ^ 2), (if d ≤ N then vonMangoldt d else 0)
       = ∑ d ∈ Ioc 0 N, vonMangoldt d := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_congr _ (fun _ _ => rfl)
+    rw [← sum_filter]
+    apply sum_congr _ (fun _ _ => rfl)
     ext d
-    rw [Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Ioc]
+    rw [mem_filter, mem_Ioc, mem_Ioc]
     omega
   calc ∑ d ∈ Ioc 0 (N ^ 2), g N d * u d
       ≤ ∑ d ∈ Ioc 0 (N ^ 2), 2 * ((if d ≤ N then vonMangoldt d else 0)
-          + (if ¬ d.Prime then vonMangoldt d else 0)) := Finset.sum_le_sum hterm
+          + (if ¬ d.Prime then vonMangoldt d else 0)) := sum_le_sum hterm
     _ = 2 * (∑ d ∈ Ioc 0 N, vonMangoldt d
           + ∑ d ∈ Ioc 0 (N ^ 2), (if ¬ d.Prime then vonMangoldt d else 0)) := by
-        rw [← Finset.mul_sum, Finset.sum_add_distrib, hA]
+        rw [← mul_sum, sum_add_distrib, hA]
     _ ≤ 2 * ((Real.log 4 + 4) * N + Cs * N) := by
-        have := psi_bound N
+        have := z10 N
         have := hCs N
         linarith
     _ = _ := by ring
 
 
 /-- Mass of a residue class, split into moduli coprime to `m` and the rest. -/
-lemma mass_class (X m a : ℕ) (hX : 2 ≤ X) (hm : 0 < m) :
+lemma z26 (X m a : ℕ) (hX : 2 ≤ X) (hm : 0 < m) :
     ∑ y ∈ (Ioc X (2 * X)).filter (fun y => y ≡ a [MOD m]), s (2 * X + 1) y
       ≤ ∑ d ∈ Ioc 0 ((2 * X + 1) ^ 2),
           (if Nat.Coprime m d then
@@ -861,26 +845,26 @@ lemma mass_class (X m a : ℕ) (hX : 2 ≤ X) (hm : 0 < m) :
   have hC : ∀ y ∈ (Ioc X (2 * X)).filter (fun y => y ≡ a [MOD m]),
       y ^ 2 - 2 ≠ 0 ∧ y ^ 2 - 2 ≤ (2 * X + 1) ^ 2 := by
     intro y hy
-    rw [Finset.mem_filter, Finset.mem_Ioc] at hy
+    rw [mem_filter, mem_Ioc] at hy
     have h1 : 3 ≤ y := by omega
     have h2 : 9 ≤ y ^ 2 := by nlinarith
     have h3 : y ^ 2 ≤ (2 * X + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
     omega
   rw [sum_s (2 * X + 1) ((2 * X + 1) ^ 2) _ hC]
-  apply Finset.sum_le_sum
+  apply sum_le_sum
   intro d _
   by_cases hpp : IsPrimePow d
   · by_cases hcop : Nat.Coprime m d
-    · rw [if_pos hcop, Finset.filter_filter, mul_assoc]
-      exact mul_le_mul_of_nonneg_left (count_u X m a d hX hm hpp hcop) (g_nonneg _ _)
+    · rw [if_pos hcop, filter_filter, mul_assoc]
+      exact mul_le_mul_of_nonneg_left (z30 X m a d hX hm hpp hcop) (z3 _ _)
     · rw [if_neg hcop]
-      apply mul_le_mul_of_nonneg_left _ (g_nonneg _ _)
-      exact_mod_cast Finset.card_le_card
-        (Finset.filter_subset_filter _ (Finset.filter_subset _ _))
-  · rw [g_eq_zero _ _ hpp]
+      apply mul_le_mul_of_nonneg_left _ (z3 _ _)
+      exact_mod_cast card_le_card
+        (filter_subset_filter _ (filter_subset _ _))
+  · rw [z17 _ _ hpp]
     split_ifs <;> simp
 
-lemma mass_class_bound (K5 K6 : ℝ)
+lemma z4 (K5 K6 : ℝ)
     (h5 : ∀ N : ℕ, 2 ≤ N → ∑ d ∈ Ioc 0 (N ^ 2), g N d * u d / d ≤ Real.log N + K5)
     (h6 : ∀ N : ℕ, 1 ≤ N → ∑ d ∈ Ioc 0 (N ^ 2), g N d * u d ≤ K6 * N)
     (X m a : ℕ) (hX : 2 ≤ X) (hm : 0 < m) :
@@ -891,7 +875,7 @@ lemma mass_class_bound (K5 K6 : ℝ)
              else g (2 * X + 1) d
               * (((Ioc X (2 * X)).filter (fun y => d ∣ y ^ 2 - 2)).card : ℝ)) := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
-  refine (mass_class X m a hX hm).trans ?_
+  refine (z26 X m a hX hm).trans ?_
   have hterm : ∀ d ∈ Ioc 0 ((2 * X + 1) ^ 2),
       (if Nat.Coprime m d then
             g (2 * X + 1) d * u d * ((X : ℝ) / ((m * d : ℕ) : ℝ) + 1)
@@ -902,9 +886,9 @@ lemma mass_class_bound (K5 K6 : ℝ)
              else g (2 * X + 1) d
               * (((Ioc X (2 * X)).filter (fun y => d ∣ y ^ 2 - 2)).card : ℝ)) := by
     intro d hd
-    rw [Finset.mem_Ioc] at hd
+    rw [mem_Ioc] at hd
     have hd' : (0 : ℝ) < d := by exact_mod_cast hd.1
-    have hgu : 0 ≤ g (2 * X + 1) d * u d := mul_nonneg (g_nonneg _ _) (u_nonneg _)
+    have hgu : 0 ≤ g (2 * X + 1) d * u d := mul_nonneg (z3 _ _) (z22 _)
     by_cases hcop : Nat.Coprime m d
     · rw [if_pos hcop, if_pos hcop]
       have e : g (2 * X + 1) d * u d * ((X : ℝ) / ((m * d : ℕ) : ℝ) + 1)
@@ -924,26 +908,26 @@ lemma mass_class_bound (K5 K6 : ℝ)
           + (if Nat.Coprime m d then (0 : ℝ)
              else g (2 * X + 1) d
               * (((Ioc X (2 * X)).filter (fun y => d ∣ y ^ 2 - 2)).card : ℝ))) :=
-        Finset.sum_le_sum hterm
+        sum_le_sum hterm
     _ = (X : ℝ) / m * ∑ d ∈ Ioc 0 ((2 * X + 1) ^ 2), g (2 * X + 1) d * u d / d
           + ∑ d ∈ Ioc 0 ((2 * X + 1) ^ 2), g (2 * X + 1) d * u d
           + ∑ d ∈ Ioc 0 ((2 * X + 1) ^ 2),
             (if Nat.Coprime m d then (0 : ℝ)
              else g (2 * X + 1) d
               * (((Ioc X (2 * X)).filter (fun y => d ∣ y ^ 2 - 2)).card : ℝ)) := by
-        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.mul_sum]
+        rw [sum_add_distrib, sum_add_distrib, mul_sum]
     _ ≤ _ := by
         have := mul_le_mul_of_nonneg_left h5' hxm
         linarith
 
-lemma geom_bound (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ 1 / 2) (L : ℕ) :
+lemma z27 (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ 1 / 2) (L : ℕ) :
     ∑ k ∈ Icc 1 L, r ^ k ≤ 2 * r := by
   have key : ∀ L : ℕ, ∑ k ∈ Icc 1 L, r ^ k + 2 * r ^ (L + 1) ≤ 2 * r := by
     intro L
     induction L with
     | zero => simp
     | succ L ih =>
-      rw [Finset.sum_Icc_succ_top (by omega)]
+      rw [sum_Icc_succ_top (by omega)]
       have h1 : 0 ≤ r ^ (L + 1) := pow_nonneg hr0 _
       have h2 : r ^ (L + 1 + 1) = r ^ (L + 1) * r := pow_succ _ _
       nlinarith [mul_nonneg h1 (by linarith : (0 : ℝ) ≤ 1 - 2 * r)]
@@ -951,9 +935,8 @@ lemma geom_bound (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ 1 / 2) (L : ℕ) :
   have h2 : 0 ≤ r ^ (L + 1) := pow_nonneg hr0 _
   linarith
 
-open ArithmeticFunction in
 /-- The part of the mass of a class modulo `q` carried by powers of `q` itself. -/
-lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
+lemma z44 (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
     ∑ d ∈ Ioc 0 ((2 * X + 1) ^ 2),
         (if Nat.Coprime q d then (0 : ℝ)
          else g (2 * X + 1) d
@@ -964,7 +947,7 @@ lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
   have hq1 : 1 < q := hq.one_lt
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq.pos
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq.two_le
-  have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by linarith)
+  have hlogq : 0 ≤ Real.log q := log_nonneg (by linarith)
   have hk0 : ∀ k : ℕ, 0 ≤ 2 * Real.log q * ((X : ℝ) / (q : ℝ) ^ k + 1) := by
     intro k
     exact mul_nonneg (mul_nonneg (by norm_num) hlogq) (by positivity)
@@ -976,7 +959,7 @@ lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
     intro d hd
     have hnn : (0 : ℝ) ≤ ∑ k ∈ Icc 1 L,
           (if d = q ^ k then 2 * Real.log q * ((X : ℝ) / (q : ℝ) ^ k + 1) else 0) := by
-      apply Finset.sum_nonneg
+      apply sum_nonneg
       intro k _
       split_ifs
       · exact hk0 k
@@ -990,8 +973,8 @@ lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
         by_contra hne
         exact hcop (((Nat.coprime_primes hq hp).mpr (Ne.symm hne)).pow_right k)
       subst hpq
-      have hkL : k ≤ L := Nat.le_log_of_pow_le hq1 (Finset.mem_Ioc.mp hd).2
-      have hcount := count_all X (p ^ k) hX hpp
+      have hkL : k ≤ L := Nat.le_log_of_pow_le hq1 (mem_Ioc.mp hd).2
+      have hcount := z34 X (p ^ k) hX hpp
       have hgl : g N (p ^ k) ≤ Real.log p := by
         refine (g_le _ _).trans ?_
         rw [vonMangoldt_apply_pow hk.ne', vonMangoldt_apply_prime hp]
@@ -999,7 +982,7 @@ lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
           ≤ 2 * ((X : ℝ) / (p : ℝ) ^ k + 1) := by
         refine hcount.trans ?_
         push_cast
-        exact mul_le_mul_of_nonneg_right (u_le_two _) (by positivity)
+        exact mul_le_mul_of_nonneg_right (z12 _) (by positivity)
       calc g N (p ^ k) * (((Ioc X (2 * X)).filter (fun y => p ^ k ∣ y ^ 2 - 2)).card : ℝ)
           ≤ Real.log p * (2 * ((X : ℝ) / (p : ℝ) ^ k + 1)) :=
             mul_le_mul hgl hc2 (Nat.cast_nonneg _) hlogq
@@ -1012,13 +995,13 @@ lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
               split_ifs
               · exact hk0 k'
               · exact le_refl _)
-            (Finset.mem_Icc.mpr ⟨hk, hkL⟩)
-    · rw [g_eq_zero _ _ hpp, zero_mul]; exact hnn
+            (mem_Icc.mpr ⟨hk, hkL⟩)
+    · rw [z17 _ _ hpp, zero_mul]; exact hnn
   have hswap : ∀ k ∈ Icc 1 L, ∑ d ∈ Ioc 0 (N ^ 2),
       (if d = q ^ k then 2 * Real.log q * ((X : ℝ) / (q : ℝ) ^ k + 1) else 0)
       ≤ 2 * Real.log q * X * (1 / (q : ℝ)) ^ k + 2 * Real.log q := by
     intro k _
-    rw [Finset.sum_ite_eq' (Ioc 0 (N ^ 2)) (q ^ k)
+    rw [sum_ite_eq' (Ioc 0 (N ^ 2)) (q ^ k)
       (fun _ => 2 * Real.log q * ((X : ℝ) / (q : ℝ) ^ k + 1))]
     have e : 2 * Real.log q * ((X : ℝ) / (q : ℝ) ^ k + 1)
         = 2 * Real.log q * X * (1 / (q : ℝ)) ^ k + 2 * Real.log q := by
@@ -1026,24 +1009,24 @@ lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
     split_ifs
     · rw [e]
     · rw [← e]; exact hk0 k
-  have hgeo := geom_bound (1 / (q : ℝ)) (by positivity)
+  have hgeo := z27 (1 / (q : ℝ)) (by positivity)
     (by rw [div_le_div_iff₀ hq' (by norm_num)]; linarith) L
   have hLlog : (L : ℝ) * Real.log q ≤ 2 * Real.log ((N : ℕ) : ℝ) := by
     have h1 : q ^ L ≤ N ^ 2 := Nat.pow_log_le_self q (by positivity)
     have h2 : ((q : ℝ)) ^ L ≤ ((N : ℕ) : ℝ) ^ 2 := by exact_mod_cast h1
-    have h3 := Real.log_le_log (by positivity) h2
-    rw [Real.log_pow, Real.log_pow] at h3
+    have h3 := log_le_log (by positivity) h2
+    rw [log_pow, log_pow] at h3
     exact_mod_cast h3
   calc _ ≤ ∑ d ∈ Ioc 0 (N ^ 2), ∑ k ∈ Icc 1 L,
           (if d = q ^ k then 2 * Real.log q * ((X : ℝ) / (q : ℝ) ^ k + 1) else 0) :=
-        Finset.sum_le_sum hterm
+        sum_le_sum hterm
     _ = ∑ k ∈ Icc 1 L, ∑ d ∈ Ioc 0 (N ^ 2),
           (if d = q ^ k then 2 * Real.log q * ((X : ℝ) / (q : ℝ) ^ k + 1) else 0) :=
-        Finset.sum_comm
+        sum_comm
     _ ≤ ∑ k ∈ Icc 1 L, (2 * Real.log q * X * (1 / (q : ℝ)) ^ k + 2 * Real.log q) :=
-        Finset.sum_le_sum hswap
+        sum_le_sum hswap
     _ = 2 * Real.log q * X * ∑ k ∈ Icc 1 L, (1 / (q : ℝ)) ^ k + L * (2 * Real.log q) := by
-        rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Nat.card_Icc,
+        rw [sum_add_distrib, ← mul_sum, sum_const, Nat.card_Icc,
           nsmul_eq_mul]
         simp
     _ ≤ 2 * Real.log q * X * (2 * (1 / (q : ℝ))) + 2 * (2 * Real.log ((N : ℕ) : ℝ)) := by
@@ -1053,7 +1036,7 @@ lemma NC_bound (X q : ℕ) (hX : 2 ≤ X) (hq : q.Prime) :
     _ = _ := by ring
 
 /-- A residue class has at least `X / n - 1` elements in `(X, 2X]`. -/
-lemma class_card_lower (X n c : ℕ) (hn : 0 < n) :
+lemma z11 (X n c : ℕ) (hn : 0 < n) :
     (X : ℝ) / n - 1 ≤ (((Ioc X (2 * X)).filter (fun y => y ≡ c [MOD n])).card : ℝ) := by
   have h := Nat.Ioc_filter_modEq_card X (2 * X) hn c
   have hn' : (0 : ℚ) < n := by exact_mod_cast hn
@@ -1078,7 +1061,7 @@ lemma class_card_lower (X n c : ℕ) (hn : 0 < n) :
   exact h6
 
 /-- The statement's `gpf n` is at most `n`. -/
-lemma gpf_le (n : ℕ) : gpf n ≤ n := by
+lemma z35 (n : ℕ) : gpf n ≤ n := by
   unfold OMA.S_oeis_a071870.gpf
   apply Finset.sup_le
   intro p hp
@@ -1090,16 +1073,16 @@ lemma le_gpf {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) (h : p ∣ n) : p ≤ gpf
   exact Finset.le_sup (f := id) (Nat.mem_primeFactors.mpr ⟨hp, h, hn⟩)
 
 /-- For `n ≥ 2` the value `gpf n` is one of the prime factors of `n`. -/
-lemma gpf_mem {n : ℕ} (hn : 2 ≤ n) : gpf n ∈ n.primeFactors := by
+lemma z29 {n : ℕ} (hn : 2 ≤ n) : gpf n ∈ n.primeFactors := by
   unfold OMA.S_oeis_a071870.gpf
   have hne : n.primeFactors.Nonempty := Nat.nonempty_primeFactors.mpr (by omega)
   obtain ⟨p, hp, h⟩ := Finset.exists_mem_eq_sup _ hne id
   rw [h]
   exact hp
 
-lemma gpf_prime {n : ℕ} (hn : 2 ≤ n) : (gpf n).Prime := (Nat.mem_primeFactors.mp (gpf_mem hn)).1
+lemma z33 {n : ℕ} (hn : 2 ≤ n) : (gpf n).Prime := (Nat.mem_primeFactors.mp (z29 hn)).1
 
-lemma gpf_dvd {n : ℕ} (hn : 2 ≤ n) : gpf n ∣ n := (Nat.mem_primeFactors.mp (gpf_mem hn)).2.1
+lemma z19 {n : ℕ} (hn : 2 ≤ n) : gpf n ∣ n := (Nat.mem_primeFactors.mp (z29 hn)).2.1
 
 lemma gpf_mul {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) : gpf (m * n) = max (gpf m) (gpf n) := by
   unfold OMA.S_oeis_a071870.gpf
@@ -1115,7 +1098,7 @@ def peak (y : ℕ) : Prop :=
 
 instance : DecidablePred peak := fun y => by unfold peak; infer_instance
 
-lemma peak_succ (y : ℕ) (h : peak y) : ¬ peak (y + 1) := by
+lemma z31 (y : ℕ) (h : peak y) : ¬ peak (y + 1) := by
   intro h'
   have h1 := h.2
   have h2 := h'.1
@@ -1124,17 +1107,17 @@ lemma peak_succ (y : ℕ) (h : peak y) : ¬ peak (y + 1) := by
 
 /-- At least half of the integers of `(X, 2X]` are not peaks. -/
 lemma NP_card (X : ℕ) : X / 2 ≤ ((Ioc X (2 * X)).filter (fun y => ¬ peak y)).card := by
-  have h : (Finset.range (X / 2)).card
+  have h : (range (X / 2)).card
       ≤ ((Ioc X (2 * X)).filter (fun y => ¬ peak y)).card := by
-    apply Finset.card_le_card_of_injOn
+    apply card_le_card_of_injOn
       (fun j => if peak (X + 1 + 2 * j) then X + 1 + 2 * j + 1 else X + 1 + 2 * j)
     · intro j hj
-      rw [Finset.mem_coe, Finset.mem_range] at hj
-      rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_Ioc]
+      rw [Finset.mem_coe, mem_range] at hj
+      rw [Finset.mem_coe, mem_filter, mem_Ioc]
       dsimp only
       by_cases h : peak (X + 1 + 2 * j)
       · rw [if_pos h]
-        exact ⟨by omega, peak_succ _ h⟩
+        exact ⟨by omega, z31 _ h⟩
       · rw [if_neg h]
         exact ⟨by omega, h⟩
     · intro j _ j' _ heq
@@ -1161,18 +1144,18 @@ lemma triple (y p : ℕ) (hy : 3 ≤ y) (hnp : ¬ peak y) (hp : p.Prime) (hpd : 
     rw [hn2, gpf_pow two_ne_zero]
   have hP1 : gpf (y ^ 2 - 2 + 1) = max (gpf (y - 1)) (gpf (y + 1)) := by
     rw [hn1, gpf_mul (by omega) (by omega)]
-  have hPy : (gpf y).Prime := gpf_prime (by omega)
-  have hdy : gpf y ∣ y := gpf_dvd (by omega)
+  have hPy : (gpf y).Prime := z33 (by omega)
+  have hdy : gpf y ∣ y := z19 (by omega)
   have hne1 : gpf y ≠ gpf (y - 1) := by
     intro h
-    have h1 : gpf y ∣ y - 1 := by rw [h]; exact gpf_dvd (by omega)
+    have h1 : gpf y ∣ y - 1 := by rw [h]; exact z19 (by omega)
     have h2 : gpf y ∣ y - (y - 1) := Nat.dvd_sub hdy h1
     have h3 : y - (y - 1) = 1 := by omega
     rw [h3] at h2
     exact hPy.one_lt.ne' (Nat.dvd_one.mp h2)
   have hne2 : gpf y ≠ gpf (y + 1) := by
     intro h
-    have h1 : gpf y ∣ y + 1 := by rw [h]; exact gpf_dvd (by omega)
+    have h1 : gpf y ∣ y + 1 := by rw [h]; exact z19 (by omega)
     have h2 : gpf y ∣ (y + 1) - y := Nat.dvd_sub h1 hdy
     have h3 : (y + 1) - y = 1 := by omega
     rw [h3] at h2
@@ -1185,8 +1168,8 @@ lemma triple (y p : ℕ) (hy : 3 ≤ y) (hnp : ¬ peak y) (hp : p.Prime) (hpd : 
     · exact lt_of_lt_of_le (lt_of_le_of_ne h hne2) (le_max_right _ _)
   have hle : max (gpf (y - 1)) (gpf (y + 1)) ≤ y + 1 := by
     apply max_le
-    · exact (gpf_le _).trans (by omega)
-    · exact gpf_le _
+    · exact (z35 _).trans (by omega)
+    · exact z35 _
   have hbigP : p ≤ gpf (y ^ 2 - 2) := le_gpf hne hp hpd
   rw [hP1, hP2]
   constructor
@@ -1203,7 +1186,7 @@ lemma isTerm_of (y p : ℕ) (hy : 3 ≤ y) (hnp : ¬ peak y) (hp : p.Prime) (hpd
   exact ⟨by omega, h.1, h.2⟩
 
 /-- For a prime `q ≡ 1 (mod 8)` there is a class modulo `q` on which `q ∣ y² - 2`. -/
-lemma root_exists (q : ℕ) (hq : q.Prime) (h8 : q % 8 = 1) :
+lemma z24 (q : ℕ) (hq : q.Prime) (h8 : q % 8 = 1) :
     ∃ a : ℕ, ∀ y : ℕ, y ≡ a [MOD q] → 2 ≤ y → q ∣ y ^ 2 - 2 := by
   have : Fact q.Prime := ⟨hq⟩
   have hq2 : q ≠ 2 := by rintro rfl; norm_num at h8
@@ -1221,7 +1204,6 @@ lemma zmod8 (i : ℕ) : ((i : ZMod 8) = 1) ↔ i % 8 = 1 := by
   rw [Nat.cast_one] at h
   rw [h]
 
-open ArithmeticFunction in
 /-- The sum of `log q / q` over primes `q ≡ 1 (mod 8)` is unbounded
 (from Mathlib's proof of Dirichlet's theorem). -/
 lemma W_unbounded (B : ℝ) : ∃ Q : Finset ℕ, (∀ q ∈ Q, q.Prime ∧ q % 8 = 1) ∧
@@ -1237,12 +1219,12 @@ lemma W_unbounded (B : ℝ) : ∃ Q : Finset ℕ, (∀ q ∈ Q, q.Prime ∧ q % 
     · exact vonMangoldt.residueClass_nonneg _ _
     · exact le_refl _
   · intro n
-    have h1 := hcon ((Finset.range n).filter (fun q => q.Prime ∧ q % 8 = 1))
+    have h1 := hcon ((range n).filter (fun q => q.Prime ∧ q % 8 = 1))
     rw [not_and, not_lt] at h1
-    have h2 := h1 (by intro q hq; exact (Finset.mem_filter.mp hq).2)
+    have h2 := h1 (by intro q hq; exact (mem_filter.mp hq).2)
     refine le_trans (le_of_eq ?_) h2
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
+    rw [sum_filter]
+    apply sum_congr rfl
     intro i _
     by_cases hp : i.Prime
     · by_cases h8 : i % 8 = 1
@@ -1254,22 +1236,22 @@ lemma W_unbounded (B : ℝ) : ∃ Q : Finset ℕ, (∀ q ∈ Q, q.Prime ∧ q % 
         rw [Set.indicator_of_notMem (by exact fun h => h8 ((zmod8 i).mp h)), zero_div]
     · rw [if_neg hp, if_neg (fun h => hp h.1), zero_div]
 
-lemma s_nonneg (N y : ℕ) : 0 ≤ s N y := Finset.sum_nonneg (fun d _ => g_nonneg N d)
+lemma z37 (N y : ℕ) : 0 ≤ s N y := sum_nonneg (fun d _ => z3 N d)
 
 /-- A non-peak of `(X, 2X]` whose `y² - 2` has only prime factors at most `2X + 1`
 carries mass at least `2 log X`. -/
-lemma s_lower (X y : ℕ) (hX : 1 ≤ X) (hy : y ∈ Ioc X (2 * X))
+lemma z28 (X y : ℕ) (hX : 1 ≤ X) (hy : y ∈ Ioc X (2 * X))
     (h : ∀ p : ℕ, p.Prime → p ∣ y ^ 2 - 2 → p ≤ 2 * X + 1) :
     2 * Real.log X ≤ s (2 * X + 1) y := by
-  rw [s_eq_log _ _ h]
-  rw [Finset.mem_Ioc] at hy
+  rw [z38 _ _ h]
+  rw [mem_Ioc] at hy
   have h1 : (X + 1) ^ 2 ≤ y ^ 2 := Nat.pow_le_pow_left (by omega) 2
   have h2 : (X + 1) ^ 2 = X ^ 2 + 2 * X + 1 := by ring
   have h3 : X ^ 2 ≤ y ^ 2 - 2 := by omega
   have h4 : ((X : ℝ)) ^ 2 ≤ ((y ^ 2 - 2 : ℕ) : ℝ) := by exact_mod_cast h3
   have hX' : (0 : ℝ) < X := by exact_mod_cast hX
-  have h5 := Real.log_le_log (by positivity) h4
-  rw [Real.log_pow] at h5
+  have h5 := log_le_log (by positivity) h4
+  rw [log_pow] at h5
   exact_mod_cast h5
 
 /-- The main inequality: if every non-peak of `(X, 2X]` has `y² - 2` free of prime factors
@@ -1293,33 +1275,33 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
   have hX' : (0 : ℝ) < X := by exact_mod_cast (by omega : 0 < X)
   have hX3 : (3 : ℝ) ≤ X := by exact_mod_cast hX
   have hL1 : 1 ≤ L := by
-    rw [hL, Real.le_log_iff_exp_le hX']
-    have := Real.exp_one_lt_d9
+    rw [hL, le_log_iff_exp_le hX']
+    have := exp_one_lt_d9
     linarith
   have hL0 : L ≠ 0 := by linarith
   have hNX : ((2 * X + 1 : ℕ) : ℝ) ≤ 3 * X := by push_cast; linarith
   have hlN : lN ≤ L + 2 := by
     have h1 : Real.log ((2 * X + 1 : ℕ) : ℝ) ≤ Real.log (3 * X) :=
-      Real.log_le_log (by positivity) hNX
-    rw [Real.log_mul (by norm_num) hX'.ne'] at h1
+      log_le_log (by positivity) hNX
+    rw [log_mul (by norm_num) hX'.ne'] at h1
     have h2 : Real.log 3 ≤ 2 := by
-      have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3)
+      have := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3)
       linarith
     rw [hlNdef, hL]
     linarith
   -- total mass
   have hS : ∑ y ∈ Ioc X (2 * X), s (2 * X + 1) y
       ≤ X * (lN + K5) + K6 * ((2 * X + 1 : ℕ) : ℝ) := by
-    have h := mass_class_bound K5 K6 h5 h6 X 1 0 (by omega) one_pos
+    have h := z4 K5 K6 h5 h6 X 1 0 (by omega) one_pos
     have e1 : (Ioc X (2 * X)).filter (fun y => y ≡ 0 [MOD 1]) = Ioc X (2 * X) := by
-      apply Finset.filter_true_of_mem
+      apply filter_true_of_mem
       intro y _
       exact Nat.modEq_one
     have e2 : ∑ d ∈ Ioc 0 ((2 * X + 1) ^ 2),
         (if Nat.Coprime 1 d then (0 : ℝ)
          else g (2 * X + 1) d
           * (((Ioc X (2 * X)).filter (fun y => d ∣ y ^ 2 - 2)).card : ℝ)) = 0 := by
-      apply Finset.sum_eq_zero
+      apply sum_eq_zero
       intro d _
       rw [if_pos (Nat.coprime_one_left d)]
     rw [e1, e2, ← hlNdef] at h
@@ -1329,10 +1311,10 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
       ≤ ∑ y ∈ (Ioc X (2 * X)).filter (fun y => ¬ peak y), s (2 * X + 1) y := by
     have h1 : ∀ y ∈ (Ioc X (2 * X)).filter (fun y => ¬ peak y), 2 * L ≤ s (2 * X + 1) y := by
       intro y hy
-      rw [Finset.mem_filter] at hy
+      rw [mem_filter] at hy
       rw [hL]
-      exact s_lower X y (by omega) hy.1 (hbad y hy.1 hy.2)
-    have h2 := Finset.card_nsmul_le_sum _ _ _ h1
+      exact z28 X y (by omega) hy.1 (hbad y hy.1 hy.2)
+    have h2 := card_nsmul_le_sum _ _ _ h1
     rw [nsmul_eq_mul] at h2
     have h3 : ((X : ℝ) - 1) / 2
         ≤ (((Ioc X (2 * X)).filter (fun y => ¬ peak y)).card : ℝ) := by
@@ -1351,7 +1333,7 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
           mul_le_mul_of_nonneg_right h3 (by linarith)
       _ ≤ _ := h2
   -- so the peaks carry `O(X)`
-  have hsplit := Finset.sum_filter_add_sum_filter_not (Ioc X (2 * X)) (fun y => peak y)
+  have hsplit := sum_filter_add_sum_filter_not (Ioc X (2 * X)) (fun y => peak y)
     (fun y => s (2 * X + 1) y)
   have hU : ∑ y ∈ (Ioc X (2 * X)).filter (fun y => peak y), s (2 * X + 1) y
       ≤ K8 * X + L := by
@@ -1365,7 +1347,7 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
       y ≡ a [MOD q] → 2 ≤ y → q ∣ y ^ 2 - 2 := by
     intro q
     by_cases h : q.Prime ∧ q % 8 = 1
-    · obtain ⟨a, ha⟩ := root_exists q h.1 h.2
+    · obtain ⟨a, ha⟩ := z24 q h.1 h.2
       exact ⟨a, fun y _ => ha y⟩
     · exact ⟨0, fun _ h' => absurd h' h⟩
   choose a ha using hroot
@@ -1379,9 +1361,9 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
     have hqpos : 0 < q := hqp.pos
     have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hqp.one_le
     have hq0 : (q : ℝ) ≠ 0 := by linarith
-    have hlogq : 0 ≤ Real.log q := Real.log_nonneg hq'
-    have hc := class_card_lower X q (a q) hqpos
-    have hcard := Finset.card_filter_add_card_filter_not
+    have hlogq : 0 ≤ Real.log q := log_nonneg hq'
+    have hc := z11 X q (a q) hqpos
+    have hcard := card_filter_add_card_filter_not
       (s := (Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q])) (fun y => peak y)
     have hcard' : ((((Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q])).filter
           (fun y => peak y)).card : ℝ)
@@ -1396,18 +1378,18 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
       have h1 : ∀ y ∈ ((Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q])).filter
           (fun y => ¬ peak y), 2 * L ≤ s (2 * X + 1) y := by
         intro y hy
-        rw [Finset.mem_filter, Finset.mem_filter] at hy
+        rw [mem_filter, mem_filter] at hy
         rw [hL]
-        exact s_lower X y (by omega) hy.1.1 (hbad y hy.1.1 hy.2)
-      have h2 := Finset.card_nsmul_le_sum _ _ _ h1
+        exact z28 X y (by omega) hy.1.1 (hbad y hy.1.1 hy.2)
+      have h2 := card_nsmul_le_sum _ _ _ h1
       rw [nsmul_eq_mul] at h2
       have h3 : ∑ y ∈ ((Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q])).filter
           (fun y => ¬ peak y), s (2 * X + 1) y
           ≤ ∑ y ∈ (Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q]), s (2 * X + 1) y :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          (fun y _ _ => s_nonneg _ _)
-      have h4 := mass_class_bound K5 K6 h5 h6 X q (a q) (by omega) hqpos
-      have h5' := NC_bound X q (by omega) hqp
+        sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+          (fun y _ _ => z37 _ _)
+      have h4 := z4 K5 K6 h5 h6 X q (a q) (by omega) hqpos
+      have h5' := z44 X q (by omega) hqp
       rw [← hlNdef] at h4 h5'
       linarith
     have hxq0 : 0 ≤ (X : ℝ) / q := by positivity
@@ -1450,8 +1432,8 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
     have h1 : ∀ y ∈ (Ioc X (2 * X)).filter (fun y => peak y),
         ∑ q ∈ Q, (if q ∣ y ^ 2 - 2 then Real.log q else 0) ≤ s (2 * X + 1) y := by
       intro y hy
-      rw [Finset.mem_filter, Finset.mem_Ioc] at hy
-      rw [← Finset.sum_filter]
+      rw [mem_filter, mem_Ioc] at hy
+      rw [← sum_filter]
       exact s_ge (2 * X + 1) y (by omega) Q (fun q hq => ⟨(hQ q hq).1, hQX q hq⟩)
     have h2 : ∀ q ∈ Q, Real.log q
         * ((((Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q])).filter
@@ -1460,44 +1442,44 @@ lemma core (K5 K6 : ℝ) (hK5 : 0 ≤ K5) (hK6 : 0 ≤ K6)
             (if q ∣ y ^ 2 - 2 then Real.log q else 0) := by
       intro q hq
       obtain ⟨hqp, hq8⟩ := hQ q hq
-      have hlogq : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hqp.one_le)
+      have hlogq : 0 ≤ Real.log q := log_nonneg (by exact_mod_cast hqp.one_le)
       have e : ∑ y ∈ (Ioc X (2 * X)).filter (fun y => peak y),
             (if q ∣ y ^ 2 - 2 then Real.log q else 0)
           = Real.log q * ((((Ioc X (2 * X)).filter (fun y => peak y)).filter
               (fun y => q ∣ y ^ 2 - 2)).card : ℝ) := by
-        rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
+        rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
       rw [e]
       apply mul_le_mul_of_nonneg_left _ hlogq
       have hsub : ((Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q])).filter (fun y => peak y)
           ⊆ ((Ioc X (2 * X)).filter (fun y => peak y)).filter (fun y => q ∣ y ^ 2 - 2) := by
         intro y hy
-        rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_Ioc] at hy
-        rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_Ioc]
+        rw [mem_filter, mem_filter, mem_Ioc] at hy
+        rw [mem_filter, mem_filter, mem_Ioc]
         exact ⟨⟨hy.1.1, hy.2⟩, ha q y ⟨hqp, hq8⟩ hy.1.2 (by omega)⟩
-      exact_mod_cast Finset.card_le_card hsub
+      exact_mod_cast card_le_card hsub
     calc _ ≤ ∑ q ∈ Q, ∑ y ∈ (Ioc X (2 * X)).filter (fun y => peak y),
-            (if q ∣ y ^ 2 - 2 then Real.log q else 0) := Finset.sum_le_sum h2
+            (if q ∣ y ^ 2 - 2 then Real.log q else 0) := sum_le_sum h2
       _ = ∑ y ∈ (Ioc X (2 * X)).filter (fun y => peak y), ∑ q ∈ Q,
-            (if q ∣ y ^ 2 - 2 then Real.log q else 0) := Finset.sum_comm
-      _ ≤ _ := Finset.sum_le_sum h1
+            (if q ∣ y ^ 2 - 2 then Real.log q else 0) := sum_comm
+      _ ≤ _ := sum_le_sum h1
   have hsum : ∑ q ∈ Q, Real.log q
         * ((X : ℝ) / q / 2 - (X : ℝ) / (2 * L) * (K8 + 4 * Real.log q) - 7)
       ≤ ∑ q ∈ Q, Real.log q
         * ((((Ioc X (2 * X)).filter (fun y => y ≡ a q [MOD q])).filter
           (fun y => peak y)).card : ℝ) := by
-    apply Finset.sum_le_sum
+    apply sum_le_sum
     intro q hq
     have hlogq : 0 ≤ Real.log q :=
-      Real.log_nonneg (by exact_mod_cast (hQ q hq).1.one_le)
+      log_nonneg (by exact_mod_cast (hQ q hq).1.one_le)
     exact mul_le_mul_of_nonneg_left (hq_bound q hq) hlogq
   have e : ∑ q ∈ Q, Real.log q
         * ((X : ℝ) / q / 2 - (X : ℝ) / (2 * L) * (K8 + 4 * Real.log q) - 7)
       = (X : ℝ) / 2 * ∑ q ∈ Q, Real.log q / q
         - (X : ℝ) / (2 * L) * ∑ q ∈ Q, Real.log q * (K8 + 4 * Real.log q)
         - 7 * ∑ q ∈ Q, Real.log q := by
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib,
-      ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
+    rw [mul_sum, mul_sum, mul_sum, ← sum_sub_distrib,
+      ← sum_sub_distrib]
+    apply sum_congr rfl
     intro q _
     ring
   linarith
