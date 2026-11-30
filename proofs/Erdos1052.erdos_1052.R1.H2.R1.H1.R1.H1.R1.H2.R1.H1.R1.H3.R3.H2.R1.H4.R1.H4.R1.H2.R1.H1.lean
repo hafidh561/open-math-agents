@@ -78,172 +78,88 @@ end OMA.Eleven47Pratt
 namespace OMA.Eleven47Certs
 open OMA.Eleven47Pratt
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c2 : Nat.Prime 2 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c3 : Nat.Prime 3 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c5 : Nat.Prime 5 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c7 : Nat.Prime 7 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c11 : Nat.Prime 11 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c13 : Nat.Prime 13 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c17 : Nat.Prime 17 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c19 : Nat.Prime 19 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c23 : Nat.Prime 23 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c29 : Nat.Prime 29 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c31 : Nat.Prime 31 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c37 : Nat.Prime 37 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c41 : Nat.Prime 41 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c43 : Nat.Prime 43 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c47 : Nat.Prime 47 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c53 : Nat.Prime 53 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c61 : Nat.Prime 61 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c67 : Nat.Prime 67 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c97 : Nat.Prime 97 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c103 : Nat.Prime 103 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c113 : Nat.Prime 113 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c127 : Nat.Prime 127 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c197 : Nat.Prime 197 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c281 : Nat.Prime 281 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c421 : Nat.Prime 421 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c431 : Nat.Prime 431 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c659 : Nat.Prime 659 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c773 : Nat.Prime 773 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c887 : Nat.Prime 887 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c1049 : Nat.Prime 1049 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c1129 : Nat.Prime 1129 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c2437 : Nat.Prime 2437 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c2711 : Nat.Prime 2711 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c3373 : Nat.Prime 3373 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c3919 : Nat.Prime 3919 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c5527 : Nat.Prime 5527 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c12437 : Nat.Prime 12437 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c14303 : Nat.Prime 14303 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c15809 : Nat.Prime 15809 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c19267 : Nat.Prime 19267 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c21397 : Nat.Prime 21397 := by norm_num
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 6000000 in
 theorem c28607 : Nat.Prime 28607 := by norm_num
 
 set_option maxRecDepth 32768 in
