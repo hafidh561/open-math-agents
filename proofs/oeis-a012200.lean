@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a012200
+open Metric
 
 -- Problem: A012200: arctanh(arctan(arcsin(x))) = x + 1/3!*x^3 + 17/5!*x^5 + 393/7!*x^7 + 25601/9!*x^9 + ...
 -- Credit: @sobrien032
@@ -9,13 +10,13 @@ open Complex Real Filter Topology
 
 noncomputable def z0 : ℝ := Real.sin (Real.tan 1)
 
-lemma tan_one_pos : 0 < Real.tan 1 := by
+lemma zz10 : 0 < Real.tan 1 := by
   have hpi : 3.14 < Real.pi := Real.pi_gt_d2
   have h1 : 0 < (1 : ℝ) := by norm_num
   have h2 : (1 : ℝ) < Real.pi / 2 := by linarith
   exact Real.tan_pos_of_pos_of_lt_pi_div_two h1 h2
 
-lemma tan_one_lt_pi_div_two : Real.tan 1 < Real.pi / 2 := by
+lemma zz1 : Real.tan 1 < Real.pi / 2 := by
   have hpi : 3.14 < Real.pi := Real.pi_gt_d2
   have hsin : Real.sin 1 ≤ 5 / 6 + 1 / 100 := by
     have h := Real.sin_bound (x := 1) (by norm_num)
@@ -49,16 +50,16 @@ lemma tan_one_lt_pi_div_two : Real.tan 1 < Real.pi / 2 := by
   rw [Real.tan_eq_sin_div_cos, div_lt_iff₀ hcos_pos]
   nlinarith
 
-lemma z0_pos : 0 < z0 := by
+lemma zz3 : 0 < z0 := by
   unfold z0
-  have h1 := tan_one_pos
-  have h2 := tan_one_lt_pi_div_two
+  have h1 := zz10
+  have h2 := zz1
   exact Real.sin_pos_of_pos_of_lt_pi h1 (by linarith [Real.pi_pos])
 
-lemma z0_lt_one : z0 < 1 := by
+lemma zz6 : z0 < 1 := by
   unfold z0
-  have h1 := tan_one_pos
-  have h2 := tan_one_lt_pi_div_two
+  have h1 := zz10
+  have h2 := zz1
   have hsm := Real.strictMonoOn_sin
   have hlt : Real.sin (Real.tan 1) < Real.sin (Real.pi / 2) :=
     hsm ⟨by linarith [Real.pi_pos], le_of_lt h2⟩ ⟨by linarith [Real.pi_pos], le_rfl⟩ h2
@@ -76,19 +77,19 @@ lemma one_lt_sinh_one : 1 < Real.sinh 1 := by
 noncomputable def sC (z : ℂ) : ℂ :=
   Complex.exp ((1 / 2 : ℂ) * Complex.log (1 - z ^ 2))
 
-lemma one_sub_sq_re_pos {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 - z ^ 2).re := by
+lemma zz15 {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 - z ^ 2).re := by
   have h1 : (z ^ 2).re ≤ ‖z ^ 2‖ := Complex.re_le_norm (z ^ 2)
   have h2 : ‖z ^ 2‖ = ‖z‖ ^ 2 := norm_pow z 2
   have h3 : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
   simp only [Complex.sub_re, Complex.one_re]
   linarith
 
-lemma one_sub_sq_mem_slitPlane {z : ℂ} (hz : ‖z‖ < 1) : 1 - z ^ 2 ∈ Complex.slitPlane :=
-  Complex.mem_slitPlane_iff.mpr (Or.inl (one_sub_sq_re_pos hz))
+lemma zz27 {z : ℂ} (hz : ‖z‖ < 1) : 1 - z ^ 2 ∈ Complex.slitPlane :=
+  Complex.mem_slitPlane_iff.mpr (Or.inl (zz15 hz))
 
 lemma one_sub_sq_ne_zero {z : ℂ} (hz : ‖z‖ < 1) : 1 - z ^ 2 ≠ 0 := by
   intro h
-  have := one_sub_sq_re_pos hz
+  have := zz15 hz
   rw [h] at this
   simp at this
 
@@ -104,7 +105,7 @@ lemma sC_re_pos {z : ℂ} (hz : ‖z‖ < 1) : 0 < (sC z).re := by
   rw [Complex.exp_re]
   apply mul_pos (Real.exp_pos _)
   have harg : |(1 - z ^ 2).arg| < Real.pi / 2 :=
-    Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl (one_sub_sq_re_pos hz))
+    Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl (zz15 hz))
   have him : ((1 / 2 : ℂ) * Complex.log (1 - z ^ 2)).im = (1 / 2 : ℝ) * (1 - z ^ 2).arg := by
     have : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by norm_num
     rw [this, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.log_im]
@@ -114,14 +115,14 @@ lemma sC_re_pos {z : ℂ} (hz : ‖z‖ < 1) : 0 < (sC z).re := by
   rw [abs_lt] at harg
   constructor <;> linarith
 
-lemma differentiableOn_sC : DifferentiableOn ℂ sC (Metric.ball 0 1) := by
+lemma differentiableOn_sC : DifferentiableOn ℂ sC (ball 0 1) := by
   intro z hz
-  have hz' : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hz' : ‖z‖ < 1 := by simpa [mem_ball, dist_zero_right] using hz
   have h1 : DifferentiableAt ℂ (fun w : ℂ => 1 - w ^ 2) z :=
     (differentiableAt_const 1).sub (differentiableAt_id.pow 2)
   have h2 : DifferentiableAt ℂ (fun w : ℂ => Complex.log (1 - w ^ 2)) z := by
     change DifferentiableAt ℂ (Complex.log ∘ fun w : ℂ => 1 - w ^ 2) z
-    exact (Complex.differentiableAt_log (one_sub_sq_mem_slitPlane hz')).comp z h1
+    exact (Complex.differentiableAt_log (zz27 hz')).comp z h1
   have h3 : DifferentiableAt ℂ sC z :=
     ((differentiableAt_const (1 / 2 : ℂ)).mul h2).cexp
   exact h3.differentiableWithinAt
@@ -129,7 +130,7 @@ lemma differentiableOn_sC : DifferentiableOn ℂ sC (Metric.ball 0 1) := by
 noncomputable def wC (z : ℂ) : ℂ :=
   -Complex.I * Complex.log (Complex.I * z + sC z)
 
-lemma I_mul_add_sC_mem_slitPlane {z : ℂ} (hz : ‖z‖ < 1) :
+lemma zz13 {z : ℂ} (hz : ‖z‖ < 1) :
     Complex.I * z + sC z ∈ Complex.slitPlane := by
   by_contra h
   rw [Complex.mem_slitPlane_iff] at h
@@ -173,23 +174,23 @@ lemma I_mul_add_sC_mem_slitPlane {z : ℂ} (hz : ‖z‖ < 1) :
       · linarith
     linarith [sC_re_pos hz]
 
-lemma differentiableOn_wC : DifferentiableOn ℂ wC (Metric.ball 0 1) := by
+lemma differentiableOn_wC : DifferentiableOn ℂ wC (ball 0 1) := by
   intro z hz
-  have hz' : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hz' : ‖z‖ < 1 := by simpa [mem_ball, dist_zero_right] using hz
   have hs : DifferentiableAt ℂ sC z :=
-    differentiableOn_sC.differentiableAt (Metric.isOpen_ball.mem_nhds hz)
+    differentiableOn_sC.differentiableAt (isOpen_ball.mem_nhds hz)
   have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I * w + sC w) z :=
     ((differentiableAt_const Complex.I).mul differentiableAt_id).add hs
   have h2 : DifferentiableAt ℂ (fun w : ℂ => Complex.log (Complex.I * w + sC w)) z := by
     change DifferentiableAt ℂ (Complex.log ∘ fun w : ℂ => Complex.I * w + sC w) z
-    exact (Complex.differentiableAt_log (I_mul_add_sC_mem_slitPlane hz')).comp z h1
+    exact (Complex.differentiableAt_log (zz13 hz')).comp z h1
   have h3 : DifferentiableAt ℂ wC z :=
     (differentiableAt_const (-Complex.I)).mul h2
   exact h3.differentiableWithinAt
 
 lemma sin_wC {z : ℂ} (hz : ‖z‖ < 1) : Complex.sin (wC z) = z := by
   set u : ℂ := Complex.I * z + sC z
-  have hu : u ≠ 0 := Complex.slitPlane_ne_zero (I_mul_add_sC_mem_slitPlane hz)
+  have hu : u ≠ 0 := Complex.slitPlane_ne_zero (zz13 hz)
   have hIw : wC z * Complex.I = Complex.log u := by
     unfold wC
     have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
@@ -213,7 +214,7 @@ lemma sin_wC {z : ℂ} (hz : ‖z‖ < 1) : Complex.sin (wC z) = z := by
   field_simp
   linear_combination (-2 * z) * hI2
 
-lemma abs_im_wC_lt_one {z : ℂ} (hz : ‖z‖ < 1) : |(wC z).im| < 1 := by
+lemma zz20 {z : ℂ} (hz : ‖z‖ < 1) : |(wC z).im| < 1 := by
   set a : ℝ := (wC z).re
   set b : ℝ := (wC z).im
   have hsin : Complex.sin (wC z) =
@@ -256,23 +257,23 @@ lemma abs_im_wC_lt_one {z : ℂ} (hz : ‖z‖ < 1) : |(wC z).im| < 1 := by
 noncomputable def gC (z : ℂ) : ℂ :=
   (1 / (2 * Complex.I)) * (Complex.log (1 + Complex.I * wC z) - Complex.log (1 - Complex.I * wC z))
 
-lemma one_add_I_mul_wC_re_pos {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 + Complex.I * wC z).re := by
-  have h := abs_im_wC_lt_one hz
+lemma zz17 {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 + Complex.I * wC z).re := by
+  have h := zz20 hz
   rw [abs_lt] at h
   simp only [Complex.add_re, Complex.one_re, Complex.mul_re, Complex.I_re, Complex.I_im]
   linarith
 
-lemma one_sub_I_mul_wC_re_pos {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 - Complex.I * wC z).re := by
-  have h := abs_im_wC_lt_one hz
+lemma zz16 {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 - Complex.I * wC z).re := by
+  have h := zz20 hz
   rw [abs_lt] at h
   simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.I_re, Complex.I_im]
   linarith
 
-lemma differentiableOn_gC : DifferentiableOn ℂ gC (Metric.ball 0 1) := by
+lemma zz4 : DifferentiableOn ℂ gC (ball 0 1) := by
   intro z hz
-  have hz' : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hz' : ‖z‖ < 1 := by simpa [mem_ball, dist_zero_right] using hz
   have hw : DifferentiableAt ℂ wC z :=
-    differentiableOn_wC.differentiableAt (Metric.isOpen_ball.mem_nhds hz)
+    differentiableOn_wC.differentiableAt (isOpen_ball.mem_nhds hz)
   have h1 : DifferentiableAt ℂ (fun w : ℂ => 1 + Complex.I * wC w) z :=
     (differentiableAt_const 1).add ((differentiableAt_const Complex.I).mul hw)
   have h2 : DifferentiableAt ℂ (fun w : ℂ => 1 - Complex.I * wC w) z :=
@@ -280,20 +281,20 @@ lemma differentiableOn_gC : DifferentiableOn ℂ gC (Metric.ball 0 1) := by
   have hl1 : DifferentiableAt ℂ (fun w : ℂ => Complex.log (1 + Complex.I * wC w)) z := by
     change DifferentiableAt ℂ (Complex.log ∘ fun w : ℂ => 1 + Complex.I * wC w) z
     exact (Complex.differentiableAt_log
-      (Complex.mem_slitPlane_iff.mpr (Or.inl (one_add_I_mul_wC_re_pos hz')))).comp z h1
+      (Complex.mem_slitPlane_iff.mpr (Or.inl (zz17 hz')))).comp z h1
   have hl2 : DifferentiableAt ℂ (fun w : ℂ => Complex.log (1 - Complex.I * wC w)) z := by
     change DifferentiableAt ℂ (Complex.log ∘ fun w : ℂ => 1 - Complex.I * wC w) z
     exact (Complex.differentiableAt_log
-      (Complex.mem_slitPlane_iff.mpr (Or.inl (one_sub_I_mul_wC_re_pos hz')))).comp z h2
+      (Complex.mem_slitPlane_iff.mpr (Or.inl (zz16 hz')))).comp z h2
   exact ((differentiableAt_const (1 / (2 * Complex.I))).mul (hl1.sub hl2)).differentiableWithinAt
 
 lemma tan_gC {z : ℂ} (hz : ‖z‖ < 1) : Complex.tan (gC z) = wC z := by
   set A : ℂ := 1 + Complex.I * wC z
   set B : ℂ := 1 - Complex.I * wC z
   have hA : A ≠ 0 := by
-    intro h; dsimp only [A] at h; have := one_add_I_mul_wC_re_pos hz; rw [h] at this; simp at this
+    intro h; dsimp only [A] at h; have := zz17 hz; rw [h] at this; simp at this
   have hB : B ≠ 0 := by
-    intro h; dsimp only [B] at h; have := one_sub_I_mul_wC_re_pos hz; rw [h] at this; simp at this
+    intro h; dsimp only [B] at h; have := zz16 hz; rw [h] at this; simp at this
   set E : ℂ := Complex.exp (gC z * Complex.I)
   have hE : E ≠ 0 := Complex.exp_ne_zero _
   have h2g : 2 * (gC z * Complex.I) = Complex.log A - Complex.log B := by
@@ -337,19 +338,19 @@ lemma tan_gC {z : ℂ} (hz : ‖z‖ < 1) : Complex.tan (gC z) = wC z := by
   field_simp [hB]
   linear_combination (Complex.I * hBA) - (2 * wC z) * hI2
 
-lemma sin_tan_gC {z : ℂ} (hz : ‖z‖ < 1) : Complex.sin (Complex.tan (gC z)) = z := by
+lemma zz23 {z : ℂ} (hz : ‖z‖ < 1) : Complex.sin (Complex.tan (gC z)) = z := by
   rw [tan_gC hz, sin_wC hz]
 
 lemma eq_z0_of_gC_eq_one {z : ℂ} (hz : ‖z‖ < 1) (hg : gC z = 1) : z = (z0 : ℂ) := by
-  have h := sin_tan_gC hz
+  have h := zz23 hz
   rw [hg] at h
   rw [← h]
   unfold z0
   push_cast
   rfl
 
-lemma eq_neg_z0_of_gC_eq_neg_one {z : ℂ} (hz : ‖z‖ < 1) (hg : gC z = -1) : z = -(z0 : ℂ) := by
-  have h := sin_tan_gC hz
+lemma zz25 {z : ℂ} (hz : ‖z‖ < 1) (hg : gC z = -1) : z = -(z0 : ℂ) := by
+  have h := zz23 hz
   rw [hg, Complex.tan_neg, Complex.sin_neg] at h
   rw [← h]
   unfold z0
@@ -397,7 +398,7 @@ lemma wC_ofReal {x : ℝ} (hx : |x| < 1) : wC (x : ℂ) = (Real.arcsin x : ℂ) 
   · simp only [Complex.mul_im, Complex.ofReal_re, Complex.I_im, Complex.ofReal_im, Complex.I_re]
     linarith [hφ_Ioo.2, Real.pi_pos]
 
-lemma gC_ofReal {x : ℝ} (hx : |x| < 1) :
+lemma zz18 {x : ℝ} (hx : |x| < 1) :
     gC (x : ℂ) = (Real.arctan (Real.arcsin x) : ℂ) := by
   unfold gC
   rw [wC_ofReal hx]
@@ -445,60 +446,60 @@ lemma gC_ofReal {x : ℝ} (hx : |x| < 1) :
 
 lemma gC_z0 : gC (z0 : ℂ) = 1 := by
   have hz0 : |z0| < 1 := by
-    rw [abs_of_pos z0_pos]; exact z0_lt_one
-  rw [gC_ofReal hz0]
+    rw [abs_of_pos zz3]; exact zz6
+  rw [zz18 hz0]
   unfold z0
-  rw [Real.arcsin_sin (by linarith [tan_one_pos, Real.pi_pos]) (le_of_lt tan_one_lt_pi_div_two)]
+  rw [Real.arcsin_sin (by linarith [zz10, Real.pi_pos]) (le_of_lt zz1)]
   have hpi : 3.14 < Real.pi := Real.pi_gt_d2
   rw [Real.arctan_tan (by linarith) (by linarith)]
   norm_cast
 
-lemma gC_neg_z0 : gC (-(z0 : ℂ)) = -1 := by
+lemma zz19 : gC (-(z0 : ℂ)) = -1 := by
   have hz0 : |-z0| < 1 := by
-    rw [abs_neg, abs_of_pos z0_pos]; exact z0_lt_one
+    rw [abs_neg, abs_of_pos zz3]; exact zz6
   have hcast : -(z0 : ℂ) = ((-z0 : ℝ) : ℂ) := by push_cast; rfl
-  rw [hcast, gC_ofReal hz0]
+  rw [hcast, zz18 hz0]
   unfold z0
-  rw [Real.arcsin_neg, Real.arcsin_sin (by linarith [tan_one_pos, Real.pi_pos])
-    (le_of_lt tan_one_lt_pi_div_two)]
+  rw [Real.arcsin_neg, Real.arcsin_sin (by linarith [zz10, Real.pi_pos])
+    (le_of_lt zz1)]
   have hpi : 3.14 < Real.pi := Real.pi_gt_d2
   rw [Real.arctan_neg, Real.arctan_tan (by linarith) (by linarith)]
   norm_cast
 
 -- dslope decomposition and holomorphic remainder
 
-noncomputable def qPlus (z : ℂ) : ℂ := dslope gC (z0 : ℂ) z
-noncomputable def qMinus (z : ℂ) : ℂ := dslope gC (-(z0 : ℂ)) z
+noncomputable def zz5 (z : ℂ) : ℂ := dslope gC (z0 : ℂ) z
+noncomputable def zz2 (z : ℂ) : ℂ := dslope gC (-(z0 : ℂ)) z
 
 noncomputable def H (z : ℂ) : ℂ :=
-  (1 / 2 : ℂ) * (deriv qMinus z / qMinus z - deriv qPlus z / qPlus z)
+  (1 / 2 : ℂ) * (deriv zz2 z / zz2 z - deriv zz5 z / zz5 z)
 
 noncomputable def RC (z : ℂ) : ℂ :=
   (1 / 2 : ℂ) * (((z0 : ℂ) - z)⁻¹ + ((z0 : ℂ) + z)⁻¹) + H z
 
-lemma z0_mem_ball : (z0 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
-  rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z0_pos]
-  exact z0_lt_one
+lemma z0_mem_ball : (z0 : ℂ) ∈ ball (0 : ℂ) 1 := by
+  rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs, abs_of_pos zz3]
+  exact zz6
 
-lemma neg_z0_mem_ball : (-(z0 : ℂ)) ∈ Metric.ball (0 : ℂ) 1 := by
-  rw [Metric.mem_ball, dist_zero_right, norm_neg, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos z0_pos]
-  exact z0_lt_one
+lemma zz21 : (-(z0 : ℂ)) ∈ ball (0 : ℂ) 1 := by
+  rw [mem_ball, dist_zero_right, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos zz3]
+  exact zz6
 
-lemma differentiableOn_qPlus : DifferentiableOn ℂ qPlus (Metric.ball 0 1) :=
-  (Complex.differentiableOn_dslope (Metric.isOpen_ball.mem_nhds z0_mem_ball)).mpr differentiableOn_gC
+lemma zz8 : DifferentiableOn ℂ zz5 (ball 0 1) :=
+  (Complex.differentiableOn_dslope (isOpen_ball.mem_nhds z0_mem_ball)).mpr zz4
 
-lemma differentiableOn_qMinus : DifferentiableOn ℂ qMinus (Metric.ball 0 1) :=
-  (Complex.differentiableOn_dslope (Metric.isOpen_ball.mem_nhds neg_z0_mem_ball)).mpr
-    differentiableOn_gC
+lemma zz7 : DifferentiableOn ℂ zz2 (ball 0 1) :=
+  (Complex.differentiableOn_dslope (isOpen_ball.mem_nhds zz21)).mpr
+    zz4
 
-lemma cos_one_ne_zero : Complex.cos (1 : ℂ) ≠ 0 := by
+lemma zz22 : Complex.cos (1 : ℂ) ≠ 0 := by
   have h1 : (1 : ℂ) = ((1 : ℝ) : ℂ) := by norm_cast
   rw [h1, ← Complex.ofReal_cos, Complex.ofReal_ne_zero]
   have hpi : 3.14 < Real.pi := Real.pi_gt_d2
   exact ne_of_gt (Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩)
 
-lemma deriv_gC_ne_zero_of_cos_ne_zero {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1)
+lemma zz9 {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1)
     (hcos : Complex.cos (gC z) ≠ 0) : deriv gC z ≠ 0 := by
   have htan : DifferentiableAt ℂ Complex.tan (gC z) := by
     have heq : Complex.tan = fun w => Complex.sin w / Complex.cos w := by
@@ -509,14 +510,14 @@ lemma deriv_gC_ne_zero_of_cos_ne_zero {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ
     change DifferentiableAt ℂ (Complex.sin ∘ Complex.tan) (gC z)
     exact Complex.differentiableAt_sin.comp (gC z) htan
   have hg : HasDerivAt gC (deriv gC z) z :=
-    (differentiableOn_gC.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).hasDerivAt
+    (zz4.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt
   have hcomp : HasDerivAt (fun w => Complex.sin (Complex.tan (gC w)))
       (deriv (fun w => Complex.sin (Complex.tan w)) (gC z) * deriv gC z) z :=
     hST.hasDerivAt.comp z hg
   have hev : (fun w => Complex.sin (Complex.tan (gC w))) =ᶠ[nhds z] id := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds hz] with w hw
-    have hw' : ‖w‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hw
-    exact sin_tan_gC hw'
+    filter_upwards [isOpen_ball.mem_nhds hz] with w hw
+    have hw' : ‖w‖ < 1 := by simpa [mem_ball, dist_zero_right] using hw
+    exact zz23 hw'
   have hid : HasDerivAt (fun w => Complex.sin (Complex.tan (gC w))) 1 z :=
     (hasDerivAt_id z).congr_of_eventuallyEq hev
   have hmul : deriv (fun w => Complex.sin (Complex.tan w)) (gC z) * deriv gC z = 1 :=
@@ -525,132 +526,132 @@ lemma deriv_gC_ne_zero_of_cos_ne_zero {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ
   rw [h0, mul_zero] at hmul
   exact zero_ne_one hmul
 
-lemma qPlus_ne_zero {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) : qPlus z ≠ 0 := by
+lemma zz26 {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) : zz5 z ≠ 0 := by
   by_cases h : z = (z0 : ℂ)
   · subst h
-    unfold qPlus
+    unfold zz5
     rw [dslope_same]
-    apply deriv_gC_ne_zero_of_cos_ne_zero z0_mem_ball
+    apply zz9 z0_mem_ball
     rw [gC_z0]
-    exact cos_one_ne_zero
+    exact zz22
   · intro h0
-    have hmul : (z - (z0 : ℂ)) * qPlus z = gC z - gC (z0 : ℂ) := by
-      unfold qPlus
+    have hmul : (z - (z0 : ℂ)) * zz5 z = gC z - gC (z0 : ℂ) := by
+      unfold zz5
       simpa [smul_eq_mul] using sub_smul_dslope gC (z0 : ℂ) z
     rw [h0, mul_zero, gC_z0] at hmul
     have hg1 : gC z = 1 := by linear_combination -hmul
-    have hz' : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+    have hz' : ‖z‖ < 1 := by simpa [mem_ball, dist_zero_right] using hz
     exact h (eq_z0_of_gC_eq_one hz' hg1)
 
-lemma qMinus_ne_zero {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) : qMinus z ≠ 0 := by
+lemma zz24 {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) : zz2 z ≠ 0 := by
   by_cases h : z = -(z0 : ℂ)
   · subst h
-    unfold qMinus
+    unfold zz2
     rw [dslope_same]
-    apply deriv_gC_ne_zero_of_cos_ne_zero neg_z0_mem_ball
-    rw [gC_neg_z0, Complex.cos_neg]
-    exact cos_one_ne_zero
+    apply zz9 zz21
+    rw [zz19, Complex.cos_neg]
+    exact zz22
   · intro h0
-    have hmul : (z - -(z0 : ℂ)) * qMinus z = gC z - gC (-(z0 : ℂ)) := by
-      unfold qMinus
+    have hmul : (z - -(z0 : ℂ)) * zz2 z = gC z - gC (-(z0 : ℂ)) := by
+      unfold zz2
       simpa [smul_eq_mul] using sub_smul_dslope gC (-(z0 : ℂ)) z
-    rw [h0, mul_zero, gC_neg_z0] at hmul
+    rw [h0, mul_zero, zz19] at hmul
     have hg1 : gC z = -1 := by linear_combination -hmul
-    have hz' : ‖z‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hz
-    exact h (eq_neg_z0_of_gC_eq_neg_one hz' hg1)
+    have hz' : ‖z‖ < 1 := by simpa [mem_ball, dist_zero_right] using hz
+    exact h (zz25 hz' hg1)
 
-lemma differentiableOn_H : DifferentiableOn ℂ H (Metric.ball 0 1) := by
-  have hdqP : DifferentiableOn ℂ (deriv qPlus) (Metric.ball 0 1) :=
-    differentiableOn_qPlus.deriv Metric.isOpen_ball
-  have hdqM : DifferentiableOn ℂ (deriv qMinus) (Metric.ball 0 1) :=
-    differentiableOn_qMinus.deriv Metric.isOpen_ball
+lemma zz12 : DifferentiableOn ℂ H (ball 0 1) := by
+  have hdqP : DifferentiableOn ℂ (deriv zz5) (ball 0 1) :=
+    zz8.deriv isOpen_ball
+  have hdqM : DifferentiableOn ℂ (deriv zz2) (ball 0 1) :=
+    zz7.deriv isOpen_ball
   intro z hz
-  have h1 := (hdqM z hz).div (differentiableOn_qMinus z hz) (qMinus_ne_zero hz)
-  have h2 := (hdqP z hz).div (differentiableOn_qPlus z hz) (qPlus_ne_zero hz)
+  have h1 := (hdqM z hz).div (zz7 z hz) (zz24 hz)
+  have h2 := (hdqP z hz).div (zz8 z hz) (zz26 hz)
   exact (differentiableWithinAt_const (1 / 2 : ℂ)).mul (h1.sub h2)
 
-lemma differentiableOn_RC : DifferentiableOn ℂ RC (Metric.ball 0 z0) := by
-  have hsub : Metric.ball (0 : ℂ) z0 ⊆ Metric.ball (0 : ℂ) 1 :=
-    Metric.ball_subset_ball (le_of_lt z0_lt_one)
+lemma differentiableOn_RC : DifferentiableOn ℂ RC (ball 0 z0) := by
+  have hsub : ball (0 : ℂ) z0 ⊆ ball (0 : ℂ) 1 :=
+    ball_subset_ball (le_of_lt zz6)
   intro z hz
-  have hz' : ‖z‖ < z0 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hz' : ‖z‖ < z0 := by simpa [mem_ball, dist_zero_right] using hz
   have h1 : (z0 : ℂ) - z ≠ 0 := by
     intro h
     have hzeq : z = (z0 : ℂ) := by linear_combination -h
-    rw [hzeq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z0_pos] at hz'
+    rw [hzeq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos zz3] at hz'
     exact lt_irrefl _ hz'
   have h2 : (z0 : ℂ) + z ≠ 0 := by
     intro h
     have hzeq : z = -(z0 : ℂ) := by linear_combination h
-    rw [hzeq, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z0_pos] at hz'
+    rw [hzeq, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos zz3] at hz'
     exact lt_irrefl _ hz'
   have hd1 : DifferentiableAt ℂ (fun w : ℂ => ((z0 : ℂ) - w)⁻¹) z :=
     ((differentiableAt_const (z0 : ℂ)).sub differentiableAt_id).inv h1
   have hd2 : DifferentiableAt ℂ (fun w : ℂ => ((z0 : ℂ) + w)⁻¹) z :=
     ((differentiableAt_const (z0 : ℂ)).add differentiableAt_id).inv h2
   have hdH : DifferentiableAt ℂ H z :=
-    differentiableOn_H.differentiableAt (Metric.isOpen_ball.mem_nhds (hsub hz))
+    zz12.differentiableAt (isOpen_ball.mem_nhds (hsub hz))
   exact (((differentiableAt_const (1 / 2 : ℂ)).mul (hd1.add hd2)).add hdH).differentiableWithinAt
 
-lemma deriv_gC_eq_qPlus {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
-    deriv gC z = qPlus z + (z - (z0 : ℂ)) * deriv qPlus z := by
-  have heq : gC = fun w => 1 + (w - (z0 : ℂ)) * qPlus w := by
+lemma deriv_gC_eq_qPlus {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
+    deriv gC z = zz5 z + (z - (z0 : ℂ)) * deriv zz5 z := by
+  have heq : gC = fun w => 1 + (w - (z0 : ℂ)) * zz5 w := by
     ext w
     have h := sub_smul_dslope gC (z0 : ℂ) w
     rw [gC_z0, smul_eq_mul] at h
-    change (w - (z0 : ℂ)) * qPlus w = gC w - 1 at h
+    change (w - (z0 : ℂ)) * zz5 w = gC w - 1 at h
     linear_combination -h
-  have hq : HasDerivAt qPlus (deriv qPlus z) z :=
-    (differentiableOn_qPlus.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).hasDerivAt
+  have hq : HasDerivAt zz5 (deriv zz5 z) z :=
+    (zz8.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt
   have hlin : HasDerivAt (fun w : ℂ => w - (z0 : ℂ)) 1 z :=
     (hasDerivAt_id z).sub_const (z0 : ℂ)
-  have hprod : HasDerivAt (fun w : ℂ => 1 + (w - (z0 : ℂ)) * qPlus w)
-      (1 * qPlus z + (z - (z0 : ℂ)) * deriv qPlus z) z :=
+  have hprod : HasDerivAt (fun w : ℂ => 1 + (w - (z0 : ℂ)) * zz5 w)
+      (1 * zz5 z + (z - (z0 : ℂ)) * deriv zz5 z) z :=
     (hlin.mul hq).const_add (1 : ℂ)
   rw [heq, hprod.deriv, one_mul]
 
-lemma deriv_gC_eq_qMinus {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
-    deriv gC z = qMinus z + (z + (z0 : ℂ)) * deriv qMinus z := by
-  have heq : gC = fun w => -1 + (w + (z0 : ℂ)) * qMinus w := by
+lemma deriv_gC_eq_qMinus {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
+    deriv gC z = zz2 z + (z + (z0 : ℂ)) * deriv zz2 z := by
+  have heq : gC = fun w => -1 + (w + (z0 : ℂ)) * zz2 w := by
     ext w
     have h := sub_smul_dslope gC (-(z0 : ℂ)) w
-    rw [gC_neg_z0, smul_eq_mul] at h
-    change (w - -(z0 : ℂ)) * qMinus w = gC w - -1 at h
+    rw [zz19, smul_eq_mul] at h
+    change (w - -(z0 : ℂ)) * zz2 w = gC w - -1 at h
     linear_combination -h
-  have hq : HasDerivAt qMinus (deriv qMinus z) z :=
-    (differentiableOn_qMinus.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).hasDerivAt
+  have hq : HasDerivAt zz2 (deriv zz2 z) z :=
+    (zz7.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt
   have hlin : HasDerivAt (fun w : ℂ => w + (z0 : ℂ)) 1 z :=
     (hasDerivAt_id z).add_const (z0 : ℂ)
-  have hprod : HasDerivAt (fun w : ℂ => -1 + (w + (z0 : ℂ)) * qMinus w)
-      (1 * qMinus z + (z + (z0 : ℂ)) * deriv qMinus z) z :=
+  have hprod : HasDerivAt (fun w : ℂ => -1 + (w + (z0 : ℂ)) * zz2 w)
+      (1 * zz2 z + (z + (z0 : ℂ)) * deriv zz2 z) z :=
     (hlin.mul hq).const_add (-1 : ℂ)
   rw [heq, hprod.deriv, one_mul]
 
-lemma RC_eq_deriv_gC_div {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) z0) :
+lemma RC_eq_deriv_gC_div {z : ℂ} (hz : z ∈ ball (0 : ℂ) z0) :
     RC z = deriv gC z / (1 - gC z ^ 2) := by
-  have hz1 : z ∈ Metric.ball (0 : ℂ) 1 := Metric.ball_subset_ball (le_of_lt z0_lt_one) hz
-  have hz' : ‖z‖ < z0 := by simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hz1 : z ∈ ball (0 : ℂ) 1 := ball_subset_ball (le_of_lt zz6) hz
+  have hz' : ‖z‖ < z0 := by simpa [mem_ball, dist_zero_right] using hz
   have hzsub : (z0 : ℂ) - z ≠ 0 := by
     intro h
     have hzeq : z = (z0 : ℂ) := by linear_combination -h
-    rw [hzeq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z0_pos] at hz'
+    rw [hzeq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos zz3] at hz'
     exact lt_irrefl _ hz'
   have hzadd : (z0 : ℂ) + z ≠ 0 := by
     intro h
     have hzeq : z = -(z0 : ℂ) := by linear_combination h
-    rw [hzeq, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z0_pos] at hz'
+    rw [hzeq, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos zz3] at hz'
     exact lt_irrefl _ hz'
-  have hqP : qPlus z ≠ 0 := qPlus_ne_zero hz1
-  have hqM : qMinus z ≠ 0 := qMinus_ne_zero hz1
-  have h1sub : 1 - gC z = ((z0 : ℂ) - z) * qPlus z := by
+  have hqP : zz5 z ≠ 0 := zz26 hz1
+  have hqM : zz2 z ≠ 0 := zz24 hz1
+  have h1sub : 1 - gC z = ((z0 : ℂ) - z) * zz5 z := by
     have h := sub_smul_dslope gC (z0 : ℂ) z
     rw [gC_z0, smul_eq_mul] at h
-    change (z - (z0 : ℂ)) * qPlus z = gC z - 1 at h
+    change (z - (z0 : ℂ)) * zz5 z = gC z - 1 at h
     linear_combination h
-  have h1add : 1 + gC z = ((z0 : ℂ) + z) * qMinus z := by
+  have h1add : 1 + gC z = ((z0 : ℂ) + z) * zz2 z := by
     have h := sub_smul_dslope gC (-(z0 : ℂ)) z
-    rw [gC_neg_z0, smul_eq_mul] at h
-    change (z - -(z0 : ℂ)) * qMinus z = gC z - -1 at h
+    rw [zz19, smul_eq_mul] at h
+    change (z - -(z0 : ℂ)) * zz2 z = gC z - -1 at h
     linear_combination -h
   have h1sub_ne : 1 - gC z ≠ 0 := by rw [h1sub]; exact mul_ne_zero hzsub hqP
   have h1add_ne : 1 + gC z ≠ 0 := by rw [h1add]; exact mul_ne_zero hzadd hqM
@@ -663,11 +664,11 @@ lemma RC_eq_deriv_gC_div {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) z0) :
     rw [this]
     field_simp [h1sub_ne, h1add_ne]
     ring
-  have htermP : deriv gC z / (1 - gC z) = ((z0 : ℂ) - z)⁻¹ - deriv qPlus z / qPlus z := by
+  have htermP : deriv gC z / (1 - gC z) = ((z0 : ℂ) - z)⁻¹ - deriv zz5 z / zz5 z := by
     rw [deriv_gC_eq_qPlus hz1, h1sub]
     field_simp [hzsub, hqP]
     ring
-  have htermM : deriv gC z / (1 + gC z) = ((z0 : ℂ) + z)⁻¹ + deriv qMinus z / qMinus z := by
+  have htermM : deriv gC z / (1 + gC z) = ((z0 : ℂ) + z)⁻¹ + deriv zz2 z / zz2 z := by
     rw [deriv_gC_eq_qMinus hz1, h1add]
     field_simp [hzadd, hqM]
     ring
@@ -680,24 +681,24 @@ lemma RC_eq_deriv_gC_div {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) z0) :
 noncomputable def fR (x : ℝ) : ℝ :=
   OMA.S_oeis_a012200.artanh (Real.arctan (Real.arcsin x))
 
-lemma abs_arctan_arcsin_lt_one {x : ℝ} (hx : |x| < z0) :
+lemma zz28 {x : ℝ} (hx : |x| < z0) :
     |Real.arctan (Real.arcsin x)| < 1 := by
   have hx1 : -z0 < x ∧ x < z0 := abs_lt.mp hx
-  have hz1 : z0 < 1 := z0_lt_one
+  have hz1 : z0 < 1 := zz6
   have harcsin_lt : Real.arcsin x < Real.tan 1 := by
     have h1 : Real.arcsin x < Real.arcsin z0 :=
-      Real.strictMonoOn_arcsin ⟨by linarith, by linarith⟩ ⟨by linarith [z0_pos], le_of_lt hz1⟩ hx1.2
+      Real.strictMonoOn_arcsin ⟨by linarith, by linarith⟩ ⟨by linarith [zz3], le_of_lt hz1⟩ hx1.2
     have h2 : Real.arcsin z0 = Real.tan 1 := by
       unfold z0
-      exact Real.arcsin_sin (by linarith [tan_one_pos, Real.pi_pos]) (le_of_lt tan_one_lt_pi_div_two)
+      exact Real.arcsin_sin (by linarith [zz10, Real.pi_pos]) (le_of_lt zz1)
     linarith
   have harcsin_gt : -Real.tan 1 < Real.arcsin x := by
     have h1 : Real.arcsin (-z0) < Real.arcsin x :=
-      Real.strictMonoOn_arcsin ⟨by linarith, by linarith [z0_pos]⟩ ⟨by linarith, by linarith⟩ hx1.1
+      Real.strictMonoOn_arcsin ⟨by linarith, by linarith [zz3]⟩ ⟨by linarith, by linarith⟩ hx1.1
     have h2 : Real.arcsin (-z0) = -Real.tan 1 := by
       rw [Real.arcsin_neg]
       unfold z0
-      rw [Real.arcsin_sin (by linarith [tan_one_pos, Real.pi_pos]) (le_of_lt tan_one_lt_pi_div_two)]
+      rw [Real.arcsin_sin (by linarith [zz10, Real.pi_pos]) (le_of_lt zz1)]
     linarith
   have hpi : 3.14 < Real.pi := Real.pi_gt_d2
   rw [abs_lt]
@@ -736,17 +737,17 @@ lemma hasDerivAt_artanh {u : ℝ} (hu : |u| < 1) :
   exact hfull
 
 lemma deriv_fR_eq_RC {x : ℝ} (hx : |x| < z0) : ((deriv fR x : ℝ) : ℂ) = RC (x : ℂ) := by
-  have hx1 : |x| < 1 := lt_trans hx z0_lt_one
-  have hxball : (x : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
-    rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hx1
-  have hxball0 : (x : ℂ) ∈ Metric.ball (0 : ℂ) z0 := by
-    rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hx
+  have hx1 : |x| < 1 := lt_trans hx zz6
+  have hxball : (x : ℂ) ∈ ball (0 : ℂ) 1 := by
+    rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hx1
+  have hxball0 : (x : ℂ) ∈ ball (0 : ℂ) z0 := by
+    rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hx
   have hgC_hd : HasDerivAt (fun y : ℝ => gC (y : ℂ)) (deriv gC (x : ℂ)) x :=
-    (differentiableOn_gC.differentiableAt (Metric.isOpen_ball.mem_nhds hxball)).hasDerivAt.comp_ofReal
+    (zz4.differentiableAt (isOpen_ball.mem_nhds hxball)).hasDerivAt.comp_ofReal
   have hev : (fun y : ℝ => (Real.arctan (Real.arcsin y) : ℂ)) =ᶠ[nhds x]
       (fun y : ℝ => gC (y : ℂ)) := by
     filter_upwards [isOpen_Ioo.mem_nhds (abs_lt.mp hx1)] with y hy
-    exact (gC_ofReal (abs_lt.mpr hy)).symm
+    exact (zz18 (abs_lt.mpr hy)).symm
   have hgR_C : HasDerivAt (fun y : ℝ => (Real.arctan (Real.arcsin y) : ℂ)) (deriv gC (x : ℂ)) x :=
     hgC_hd.congr_of_eventuallyEq hev
   have hgR_re : HasDerivAt (fun y : ℝ => Real.arctan (Real.arcsin y)) (deriv gC (x : ℂ)).re x := by
@@ -759,8 +760,8 @@ lemma deriv_fR_eq_RC {x : ℝ} (hx : |x| < z0) : ((deriv fR x : ℝ) : ℂ) = RC
     exact h0.unique (hasDerivAt_const x (0 : ℝ))
   have hf_hd : HasDerivAt fR
       ((1 / (1 - (Real.arctan (Real.arcsin x)) ^ 2)) * (deriv gC (x : ℂ)).re) x :=
-    (hasDerivAt_artanh (abs_arctan_arcsin_lt_one hx)).comp x hgR_re
-  rw [hf_hd.deriv, RC_eq_deriv_gC_div hxball0, gC_ofReal hx1]
+    (hasDerivAt_artanh (zz28 hx)).comp x hgR_re
+  rw [hf_hd.deriv, RC_eq_deriv_gC_div hxball0, zz18 hx1]
   have hd_eq : ((deriv gC (x : ℂ)).re : ℂ) = deriv gC (x : ℂ) := by
     apply Complex.ext
     · simp
@@ -769,17 +770,17 @@ lemma deriv_fR_eq_RC {x : ℝ} (hx : |x| < z0) : ((deriv fR x : ℝ) : ℂ) = RC
   rw [hd_eq]
   ring
 
-lemma iteratedDeriv_ofReal_eq {r : ℝ} (F : ℝ → ℝ) (G : ℂ → ℂ)
-    (hG : DifferentiableOn ℂ G (Metric.ball 0 r))
+lemma zz29 {r : ℝ} (F : ℝ → ℝ) (G : ℂ → ℂ)
+    (hG : DifferentiableOn ℂ G (ball 0 r))
     (hFG : ∀ x : ℝ, |x| < r → (F x : ℂ) = G (x : ℂ)) :
     ∀ (n : ℕ) (x : ℝ), |x| < r → ((iteratedDeriv n F x : ℝ) : ℂ) = iteratedDeriv n G (x : ℂ) := by
-  have hGn : ∀ n : ℕ, DifferentiableOn ℂ (iteratedDeriv n G) (Metric.ball 0 r) := by
+  have hGn : ∀ n : ℕ, DifferentiableOn ℂ (iteratedDeriv n G) (ball 0 r) := by
     intro n
     induction n with
     | zero => simpa [iteratedDeriv_zero] using hG
     | succ k ih =>
       rw [iteratedDeriv_succ]
-      exact ih.deriv Metric.isOpen_ball
+      exact ih.deriv isOpen_ball
   intro n
   induction n with
   | zero =>
@@ -788,11 +789,11 @@ lemma iteratedDeriv_ofReal_eq {r : ℝ} (F : ℝ → ℝ) (G : ℂ → ℂ)
   | succ k ih =>
     intro x hx
     rw [iteratedDeriv_succ, iteratedDeriv_succ]
-    have hxball : (x : ℂ) ∈ Metric.ball (0 : ℂ) r := by
-      rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hx
+    have hxball : (x : ℂ) ∈ ball (0 : ℂ) r := by
+      rw [mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]; exact hx
     have hhd : HasDerivAt (fun y : ℝ => iteratedDeriv k G (y : ℂ))
         (deriv (iteratedDeriv k G) (x : ℂ)) x :=
-      ((hGn k).differentiableAt (Metric.isOpen_ball.mem_nhds hxball)).hasDerivAt.comp_ofReal
+      ((hGn k).differentiableAt (isOpen_ball.mem_nhds hxball)).hasDerivAt.comp_ofReal
     have hev : (fun y : ℝ => ((iteratedDeriv k F y : ℝ) : ℂ)) =ᶠ[nhds x]
         (fun y : ℝ => iteratedDeriv k G (y : ℂ)) := by
       filter_upwards [isOpen_Ioo.mem_nhds (abs_lt.mp hx)] with y hy
@@ -815,7 +816,7 @@ lemma iteratedDeriv_ofReal_eq {r : ℝ} (F : ℝ → ℝ) (G : ℂ → ℂ)
 
 -- Explicit iterated derivatives of poles and power series bound
 
-lemma iteratedDeriv_inv_complex :
+lemma zz14 :
     ∀ (k : ℕ) (z : ℂ), z ≠ 0 →
       iteratedDeriv k (fun w : ℂ => w⁻¹) z = (-1 : ℂ) ^ k * (k.factorial : ℂ) / z ^ (k + 1) := by
   intro k
@@ -848,34 +849,34 @@ lemma aSeq_eq_RC_deriv (n : ℕ) :
     exact congrFun (iteratedDeriv_succ' (n := 2 * n) (f := fR)) 0
   rw [h1]
   have h2 : ((iteratedDeriv (2 * n) (deriv fR) 0 : ℝ) : ℂ) = iteratedDeriv (2 * n) RC 0 := by
-    apply iteratedDeriv_ofReal_eq (r := z0) (deriv fR) RC differentiableOn_RC
+    apply zz29 (r := z0) (deriv fR) RC differentiableOn_RC
     · intro x hx; exact deriv_fR_eq_RC hx
-    · simpa using z0_pos
+    · simpa using zz3
   rw [h2]
-  have hz0_ne : (z0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt z0_pos)
+  have hz0_ne : (z0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt zz3)
   have hcd_sub : ContDiffAt ℂ (2 * n : ℕ) (fun w : ℂ => ((z0 : ℂ) - w)⁻¹) 0 := by
-    have hd : DifferentiableOn ℂ (fun w : ℂ => ((z0 : ℂ) - w)⁻¹) (Metric.ball 0 z0) := by
+    have hd : DifferentiableOn ℂ (fun w : ℂ => ((z0 : ℂ) - w)⁻¹) (ball 0 z0) := by
       intro w hw
-      have hw' : ‖w‖ < z0 := by simpa [Metric.mem_ball, dist_zero_right] using hw
+      have hw' : ‖w‖ < z0 := by simpa [mem_ball, dist_zero_right] using hw
       have hne : (z0 : ℂ) - w ≠ 0 := by
         intro h; have : w = (z0 : ℂ) := by linear_combination -h
-        rw [this, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z0_pos] at hw'
+        rw [this, Complex.norm_real, Real.norm_eq_abs, abs_of_pos zz3] at hw'
         exact lt_irrefl _ hw'
       exact (((differentiableAt_const (z0 : ℂ)).sub differentiableAt_id).inv hne).differentiableWithinAt
-    exact (hd.contDiffOn Metric.isOpen_ball).contDiffAt (Metric.isOpen_ball.mem_nhds (by simpa using z0_pos))
+    exact (hd.contDiffOn isOpen_ball).contDiffAt (isOpen_ball.mem_nhds (by simpa using zz3))
   have hcd_add : ContDiffAt ℂ (2 * n : ℕ) (fun w : ℂ => ((z0 : ℂ) + w)⁻¹) 0 := by
-    have hd : DifferentiableOn ℂ (fun w : ℂ => ((z0 : ℂ) + w)⁻¹) (Metric.ball 0 z0) := by
+    have hd : DifferentiableOn ℂ (fun w : ℂ => ((z0 : ℂ) + w)⁻¹) (ball 0 z0) := by
       intro w hw
-      have hw' : ‖w‖ < z0 := by simpa [Metric.mem_ball, dist_zero_right] using hw
+      have hw' : ‖w‖ < z0 := by simpa [mem_ball, dist_zero_right] using hw
       have hne : (z0 : ℂ) + w ≠ 0 := by
         intro h; have : w = -(z0 : ℂ) := by linear_combination h
-        rw [this, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z0_pos] at hw'
+        rw [this, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos zz3] at hw'
         exact lt_irrefl _ hw'
       exact (((differentiableAt_const (z0 : ℂ)).add differentiableAt_id).inv hne).differentiableWithinAt
-    exact (hd.contDiffOn Metric.isOpen_ball).contDiffAt (Metric.isOpen_ball.mem_nhds (by simpa using z0_pos))
+    exact (hd.contDiffOn isOpen_ball).contDiffAt (isOpen_ball.mem_nhds (by simpa using zz3))
   have hcd_H : ContDiffAt ℂ (2 * n : ℕ) H 0 :=
-    (differentiableOn_H.contDiffOn Metric.isOpen_ball).contDiffAt
-      (Metric.isOpen_ball.mem_nhds (by simp))
+    (zz12.contDiffOn isOpen_ball).contDiffAt
+      (isOpen_ball.mem_nhds (by simp))
   have hRC_def : RC = (fun w : ℂ => (1 / 2 : ℂ) * (((z0 : ℂ) - w)⁻¹ + ((z0 : ℂ) + w)⁻¹)) + H := rfl
   rw [hRC_def, iteratedDeriv_add (contDiffAt_const.mul (hcd_sub.add hcd_add)) hcd_H,
     iteratedDeriv_const_mul (1 / 2 : ℂ) (hcd_sub.add hcd_add),
@@ -884,7 +885,7 @@ lemma aSeq_eq_RC_deriv (n : ℕ) :
       ((2 * n).factorial : ℂ) / (z0 : ℂ) ^ (2 * n + 1) := by
     have h := congrFun (iteratedDeriv_comp_const_sub (2 * n) (fun w : ℂ => w⁻¹) (z0 : ℂ)) 0
     simp only [sub_zero, smul_eq_mul] at h
-    rw [h, iteratedDeriv_inv_complex (2 * n) (z0 : ℂ) hz0_ne]
+    rw [h, zz14 (2 * n) (z0 : ℂ) hz0_ne]
     have heven : (-1 : ℂ) ^ (2 * n) = 1 := by rw [pow_mul]; norm_num
     rw [heven]
     ring
@@ -892,15 +893,15 @@ lemma aSeq_eq_RC_deriv (n : ℕ) :
       ((2 * n).factorial : ℂ) / (z0 : ℂ) ^ (2 * n + 1) := by
     have h := congrFun (iteratedDeriv_comp_const_add (2 * n) (fun w : ℂ => w⁻¹) (z0 : ℂ)) 0
     simp only [add_zero] at h
-    rw [h, iteratedDeriv_inv_complex (2 * n) (z0 : ℂ) hz0_ne]
+    rw [h, zz14 (2 * n) (z0 : ℂ) hz0_ne]
     have heven : (-1 : ℂ) ^ (2 * n) = 1 := by rw [pow_mul]; norm_num
     rw [heven]
     ring
   rw [hd_sub, hd_add]
   ring
 
-lemma norm_iteratedDeriv_div_factorial_mul_pow_tendsto_zero {f : ℂ → ℂ}
-    (hf : DifferentiableOn ℂ f (Metric.ball 0 1)) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+lemma zz11 {f : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f (ball 0 1)) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     Tendsto (fun m : ℕ => ‖iteratedDeriv m f 0‖ / (m.factorial : ℝ) * r ^ m) atTop (nhds 0) := by
   let R : NNReal := ⟨(r + 1) / 2, by linarith⟩
   have hR_pos : 0 < R := by
@@ -909,8 +910,8 @@ lemma norm_iteratedDeriv_div_factorial_mul_pow_tendsto_zero {f : ℂ → ℂ}
   have hR_lt1 : (R : ℝ) < 1 := by
     change (r + 1) / 2 < 1
     linarith
-  have hcb_sub : Metric.closedBall (0 : ℂ) R ⊆ Metric.ball (0 : ℂ) 1 :=
-    Metric.closedBall_subset_ball hR_lt1
+  have hcb_sub : closedBall (0 : ℂ) R ⊆ ball (0 : ℂ) 1 :=
+    closedBall_subset_ball hR_lt1
   have hp : HasFPowerSeriesOnBall f (cauchyPowerSeries f 0 R) 0 R :=
     (hf.mono hcb_sub).hasFPowerSeriesOnBall hR_pos
   generalize hp_eq : cauchyPowerSeries f 0 R = p at hp
@@ -944,7 +945,7 @@ lemma main_proof :
       (fun n : ℕ =>
         OMA.S_oeis_a012200.aSeq n / ((Nat.factorial (2 * n) : ℝ) / z0 ^ (2 * n + 1)))
       Filter.atTop (nhds 1) := by
-  have hbase := norm_iteratedDeriv_div_factorial_mul_pow_tendsto_zero differentiableOn_H z0_pos z0_lt_one
+  have hbase := zz11 zz12 zz3 zz6
   have h2n : Tendsto (fun n : ℕ => 2 * n) atTop atTop :=
     Filter.tendsto_atTop_atTop_of_monotone (fun _ _ h => Nat.mul_le_mul_left 2 h)
       (fun b => ⟨b, by omega⟩)
@@ -954,7 +955,7 @@ lemma main_proof :
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_) htend0
   have hfac_pos : (0 : ℝ) < ((2 * n).factorial : ℝ) := by positivity
-  have hz0_pow_pos : (0 : ℝ) < z0 ^ (2 * n + 1) := pow_pos z0_pos _
+  have hz0_pow_pos : (0 : ℝ) < z0 ^ (2 * n + 1) := pow_pos zz3 _
   have hdiff_C :
       (((OMA.S_oeis_a012200.aSeq n / ((2 * n).factorial / z0 ^ (2 * n + 1)) - 1 : ℝ) : ℂ)) =
         iteratedDeriv (2 * n) H 0 * (z0 : ℂ) ^ (2 * n + 1) / ((2 * n).factorial : ℂ) := by
@@ -970,7 +971,7 @@ lemma main_proof :
     have hnorm := congrArg norm hdiff_C
     rw [Complex.norm_real] at hnorm
     simpa [norm_div, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos z0_pos, abs_of_pos hfac_pos] using hnorm
+      abs_of_pos zz3, abs_of_pos hfac_pos] using hnorm
   rw [hnorm_eq, pow_succ]
   apply le_of_eq
   ring
