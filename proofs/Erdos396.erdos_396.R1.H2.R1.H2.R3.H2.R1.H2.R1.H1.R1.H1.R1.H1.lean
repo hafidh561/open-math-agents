@@ -11,15 +11,15 @@ transition intervals and the remaining rounding error uniformly. -/
 namespace FirstMomentBlocks396
 
 /-- Number of residues below the lower-half cutoff in a prefix of length `t`. -/
-def blockCount (p h t : Nat) : Nat :=
+def bC (p h t : Nat) : Nat :=
   (t / p) * h + min (t % p) h
 
 private theorem blockCount_succ (p h t : Nat) (hp : 0 < p) (hh : h ≤ p) :
-    blockCount p h (t+1) = blockCount p h t + if t % p < h then 1 else 0 := by
+    bC p h (t+1) = bC p h t + if t % p < h then 1 else 0 := by
   have hr := Nat.mod_lt t hp
   have hr' : (t+1) % p = (t%p+1) % p := by
     exact (Nat.mod_add_mod t p 1).symm
-  unfold blockCount
+  unfold bC
   by_cases wrap : t%p+1 = p
   · rw [wrap, Nat.mod_self] at hr'
     rw [Nat.succ_div_of_mod_eq_zero hr', hr', Nat.add_mul]
@@ -33,7 +33,7 @@ private theorem blockCount_succ (p h t : Nat) (hp : 0 < p) (hh : h ≤ p) :
 /-- Exact count of the good cofactor digits in an arbitrary translated interval. -/
 theorem count_interval (p h a len : Nat) (hp : 0 < p) (hh : h ≤ p) :
     ((List.range' a len).filter (fun q => decide (q%p < h))).length +
-        blockCount p h a = blockCount p h (a+len) := by
+        bC p h a = bC p h (a+len) := by
   induction len with
   | zero => simp
   | succ n ih =>
@@ -56,38 +56,38 @@ theorem cofactor_test (p q : Nat) (hp : 0 < p) :
   omega
 
 /-- Number of multiples of `p`, including zero, strictly below the endpoint. -/
-def quotientEnd (p : Nat) : Nat → Nat
+def qE (p : Nat) : Nat → Nat
   | 0 => 0
   | m+1 => m/p+1
 
 private theorem quotientEnd_step (p m : Nat) :
-    quotientEnd p (m+1) = quotientEnd p m + if p ∣ m then 1 else 0 := by
+    qE p (m+1) = qE p m + if p ∣ m then 1 else 0 := by
   cases m with
-  | zero => simp [quotientEnd]
-  | succ t => simp only [quotientEnd, Nat.succ_div (a:=t) (b:=p)]; omega
+  | zero => simp [qE]
+  | succ t => simp only [qE, Nat.succ_div (a:=t) (b:=p)]; omega
 
 private theorem quotientEnd_multiple (p m : Nat) (hit : p ∣ m) :
-    quotientEnd p m = m/p := by
+    qE p m = m/p := by
   cases m with
-  | zero => simp [quotientEnd]
+  | zero => simp [qE]
   | succ t => exact (Nat.succ_div_of_dvd hit).symm
 
-def screened (p m : Nat) : Prop :=
+def sc (p m : Nat) : Prop :=
   p ∣ m ∧ 2*m < p^3 ∧ 2*((m/p)%p) < p
 
-instance (p m : Nat) : Decidable (screened p m) := by unfold screened; infer_instance
+instance (p m : Nat) : Decidable (sc p m) := by unfold sc; infer_instance
 
-def faultPrefix (p x : Nat) : Nat :=
-  blockCount p ((p+1)/2) (min (quotientEnd p x) ((p^2+1)/2))
+def fP (p x : Nat) : Nat :=
+  bC p ((p+1)/2) (min (qE p x) ((p^2+1)/2))
 
 private theorem faultPrefix_step (p m : Nat) (hp : 0 < p) :
-    faultPrefix p (m+1) = faultPrefix p m + if screened p m then 1 else 0 := by
-  unfold faultPrefix
+    fP p (m+1) = fP p m + if sc p m then 1 else 0 := by
+  unfold fP
   rw [quotientEnd_step]
   by_cases hit : p ∣ m
   · have hm := Nat.mul_div_cancel_left' hit
-    have test : screened p m ↔ m/p < (p^2+1)/2 ∧ m/p%p < (p+1)/2 := by
-      unfold screened
+    have test : sc p m ↔ m/p < (p^2+1)/2 ∧ m/p%p < (p+1)/2 := by
+      unfold sc
       rw [and_iff_right hit]
       conv => lhs; rw [← hm]
       exact cofactor_test p (m/p) hp
@@ -100,21 +100,21 @@ private theorem faultPrefix_step (p m : Nat) (hp : 0 < p) :
     · rw [Nat.min_eq_right (show (p^2+1)/2 ≤ m/p+1 by omega),
           Nat.min_eq_right (by omega)]
       simp [below]
-  · have miss : ¬screened p m := fun h => hit h.1
+  · have miss : ¬sc p m := fun h => hit h.1
     simp [hit, miss]
 
 /-- Exact contribution of a fixed prime in the original integer interval, with
 both the cubic cutoff and the quotient-digit screen as in the first moment. -/
 theorem count_faults (p a len : Nat) (hp : 0 < p) :
-    ((List.range' a len).filter (fun m => decide (screened p m))).length +
-        faultPrefix p a = faultPrefix p (a+len) := by
+    ((List.range' a len).filter (fun m => decide (sc p m))).length +
+        fP p a = fP p (a+len) := by
   induction len with
   | zero => simp
   | succ n ih =>
     rw [List.range'_concat, List.filter_append, List.length_append]
     rw [show a+(n+1)=a+n+1 by omega, faultPrefix_step p (a+n) hp]
     simp only [Nat.one_mul]
-    by_cases good : screened p (a+n)
+    by_cases good : sc p (a+n)
     · simp [good, List.filter]
       omega
     · simp [good, List.filter, ih]
@@ -122,14 +122,14 @@ theorem count_faults (p a len : Nat) (hp : 0 < p) :
 /-- The count lies on one side of its density, with sharp absolute numerator error
 `h*(p-h)`; the bound is attained when the final residue equals `h`. -/
 theorem block_discrepancy (p h t : Nat) (hp : 0 < p) (hh : h ≤ p) :
-    h*t ≤ p*blockCount p h t ∧ p*blockCount p h t ≤ h*t+h*(p-h) := by
+    h*t ≤ p*bC p h t ∧ p*bC p h t ≤ h*t+h*(p-h) := by
   let r := t%p
   have hr : r ≤ p := Nat.le_of_lt (Nat.mod_lt t hp)
   have rep : h*t = p*(t/p*h)+h*r := by
     conv => lhs; rw [← Nat.div_add_mod t p]
     simp [r, Nat.mul_add, Nat.mul_comm, Nat.mul_left_comm]
   rw [rep]
-  unfold blockCount
+  unfold bC
   rw [Nat.mul_add]
   change _ ≤ _ + p*min r h ∧ _ + p*min r h ≤ _
   by_cases small : r ≤ h
@@ -158,23 +158,11 @@ theorem interval_discrepancy (p h a len : Nat) (hp : 0 < p) (hh : h ≤ p) :
   simp only [Nat.mul_add] at size
   omega
 
-/-- In the large-prime range, every multiple before the endpoint contributes. -/
-theorem exact_large_prime_prefix (p x : Nat) (hp : 1 < p)
-    (large : quotientEnd p x ≤ (p+1)/2) :
-    faultPrefix p x = quotientEnd p x := by
-  have sq : p ≤ p^2 := by
-    rw [Nat.pow_two]
-    simpa using (Nat.mul_le_mul_left p (show 1 ≤ p by omega))
-  have cap : quotientEnd p x ≤ (p^2+1)/2 := by omega
-  have short : quotientEnd p x < p := by omega
-  unfold faultPrefix blockCount
-  rw [Nat.min_eq_left cap, Nat.div_eq_of_lt short, Nat.mod_eq_of_lt short, Nat.min_eq_left large]
-  simp
 
-def cappedEnd (p x : Nat) := min (quotientEnd p x) ((p^2+1)/2)
+def cE (p x : Nat) := min (qE p x) ((p^2+1)/2)
 
 private theorem quotientEnd_mono {p a b : Nat} (hab : a ≤ b) :
-    quotientEnd p a ≤ quotientEnd p b := by
+    qE p a ≤ qE p b := by
   cases a with
   | zero => exact Nat.zero_le _
   | succ a =>
@@ -184,47 +172,47 @@ private theorem quotientEnd_mono {p a b : Nat} (hab : a ≤ b) :
       exact Nat.succ_le_succ (Nat.div_le_div_right (by omega))
 
 private theorem short_block (p h t : Nat) (hh : h < p) (ht : t ≤ h) :
-    blockCount p h t = t := by
+    bC p h t = t := by
   have s : t < p := by omega
-  simp [blockCount, Nat.div_eq_of_lt s, Nat.mod_eq_of_lt s, Nat.min_eq_left ht]
+  simp [bC, Nat.div_eq_of_lt s, Nat.mod_eq_of_lt s, Nat.min_eq_left ht]
 
 /-- Approximation by complete coverage or the ordinary density of digits, with
 the cubic constraint enforced in the two endpoints. -/
-def mainCount (p a b : Nat) : Nat :=
+def mC (p a b : Nat) : Nat :=
   let h := (p+1)/2
-  let len := cappedEnd p b - cappedEnd p a
-  if cappedEnd p b ≤ h then len else h*len/p
+  let len := cE p b - cE p a
+  if cE p b ≤ h then len else h*len/p
 
-def errorCount (p b : Nat) : Nat :=
-  if cappedEnd p b ≤ (p+1)/2 then 0 else p+1
+def eC (p b : Nat) : Nat :=
+  if cE p b ≤ (p+1)/2 then 0 else p+1
 
 /-- The discrepancy vanishes for primes whose quotient interval fits in the
 first half-block. All other primes have additive error at most `p+1`. -/
 theorem mainCount_error (p a b : Nat) (hp : 1 < p) (hab : a ≤ b) :
-    let actual := faultPrefix p b - faultPrefix p a
-    actual ≤ mainCount p a b + errorCount p b ∧
-      mainCount p a b ≤ actual + errorCount p b := by
+    let actual := fP p b - fP p a
+    actual ≤ mC p a b + eC p b ∧
+      mC p a b ≤ actual + eC p b := by
   let h := (p+1)/2
-  let u := cappedEnd p a
-  let v := cappedEnd p b
+  let u := cE p a
+  let v := cE p b
   have pos : 0 < p := by omega
   have hlt : h<p := by dsimp [h]; omega
   have uv : u ≤ v := by
     have mono := quotientEnd_mono (p:=p) hab
-    dsimp [u,v,cappedEnd]
+    dsimp [u,v,cE]
     omega
-  change blockCount p h v - blockCount p h u ≤ _ ∧ _ ≤ blockCount p h v - blockCount p h u + _
+  change bC p h v - bC p h u ≤ _ ∧ _ ≤ bC p h v - bC p h u + _
   by_cases short : v ≤ h
   · rw [short_block p h v hlt short, short_block p h u hlt (Nat.le_trans uv short)]
-    simp [mainCount, errorCount, short, u, v, h] at *
-  · have hi : ¬cappedEnd p b ≤ (p+1)/2 := short
-    simp only [mainCount, errorCount, if_neg hi]
+    simp [mC, eC, short, u, v, h] at *
+  · have hi : ¬cE p b ≤ (p+1)/2 := short
+    simp only [mC, eC, if_neg hi]
     let len := v-u
     let c := ((List.range' u len).filter (fun q => decide (q%p<h))).length
     have ends : u+len = v := by dsimp [len]; omega
     have counted := count_interval p h u len pos (Nat.le_of_lt hlt)
     rw [ends] at counted
-    have delta : blockCount p h v - blockCount p h u = c := by dsimp [c]; omega
+    have delta : bC p h v - bC p h u = c := by dsimp [c]; omega
     rw [delta]
     change c ≤ h*len/p+(p+1) ∧ h*len/p ≤ c+(p+1)
     have error := interval_discrepancy p h u len pos (Nat.le_of_lt hlt)
@@ -242,15 +230,15 @@ theorem mainCount_error (p a b : Nat) (hp : 1 < p) (hab : a ≤ b) :
       omega
 
 /-- The additive error is supported on primes in the square-root range. -/
-theorem errorCount_support (p b : Nat) (large : 2*b < p^2) : errorCount p b = 0 := by
-  have short : cappedEnd p b ≤ (p+1)/2 := by
+theorem errorCount_support (p b : Nat) (large : 2*b < p^2) : eC p b = 0 := by
+  have short : cE p b ≤ (p+1)/2 := by
     cases b with
-    | zero => simp [cappedEnd, quotientEnd]
+    | zero => simp [cE, qE]
     | succ t =>
       apply Classical.byContradiction
       intro miss
       have long : (p+1)/2 ≤ t/p := by
-        simp only [cappedEnd, quotientEnd] at miss
+        simp only [cE, qE] at miss
         omega
       have hl : p*((p+1)/2) ≤ t :=
         Nat.le_trans (Nat.mul_le_mul_left p long) (Nat.mul_div_le t p)
@@ -261,41 +249,41 @@ theorem errorCount_support (p b : Nat) (large : 2*b < p^2) : errorCount p b = 0 
       rw [regroup] at pp
       rw [Nat.pow_two] at large
       omega
-  simp [errorCount, short]
+  simp [eC, short]
 
 /-- In the large-prime band the main term is exactly the ordinary multiple
 count, with no cubic cutoff or digit-density weight. -/
 theorem mainCount_large (p a b : Nat) (hp : 1<p) (hab : a≤b) (large : 2*b<p^2) :
-    mainCount p a b = quotientEnd p b - quotientEnd p a := by
+    mC p a b = qE p b - qE p a := by
   have noError := errorCount_support p b large
-  have short : cappedEnd p b ≤ (p+1)/2 := by
-    unfold errorCount at noError
+  have short : cE p b ≤ (p+1)/2 := by
+    unfold eC at noError
     split at noError <;> omega
   have growth := Nat.mul_le_mul_left p (show 2 ≤ p by omega)
   rw [Nat.mul_comm p 2, ← Nat.pow_two] at growth
   have cap : (p+1)/2 < (p^2+1)/2 := by omega
-  have ub : quotientEnd p b ≤ (p+1)/2 := by
-    unfold cappedEnd at short
+  have ub : qE p b ≤ (p+1)/2 := by
+    unfold cE at short
     omega
   have ua := quotientEnd_mono (p:=p) hab
-  unfold mainCount
+  unfold mC
   rw [if_pos short]
-  unfold cappedEnd
-  rw [Nat.min_eq_left (show quotientEnd p b ≤ (p^2+1)/2 by omega),
-      Nat.min_eq_left (show quotientEnd p a ≤ (p^2+1)/2 by omega)]
+  unfold cE
+  rw [Nat.min_eq_left (show qE p b ≤ (p^2+1)/2 by omega),
+      Nat.min_eq_left (show qE p a ≤ (p^2+1)/2 by omega)]
 
 end FirstMomentBlocks396
 
 namespace FirstMomentBlocks396
 open Finset
 
-def momentPrimes (b : ℕ) : Finset ℕ := (Finset.range b).filter (fun p => Nat.Prime p ∧ 34 < p)
+def mP (b : ℕ) : Finset ℕ := (Finset.range b).filter (fun p => Nat.Prime p ∧ 34 < p)
 
 def momentFaults (m : ℕ) := m.primeFactors.filter
   (fun p => 34 < p ∧ 2*m < p^3 ∧ 2*((m/p)%p) < p)
 
 private theorem row (m b : ℕ) (hm : 0 < m) (hb : m < b) :
-    momentFaults m = (momentPrimes b).filter (fun p => screened p m) := by
+    momentFaults m = (mP b).filter (fun p => sc p m) := by
   apply Finset.ext
   intro p
   constructor
@@ -312,7 +300,7 @@ private theorem row (m b : ℕ) (hm : 0 < m) (hb : m < b) :
       ht, hc, digit⟩
 
 private theorem column (p a b : ℕ) (hp : 0 < p) (hab : a ≤ b) :
-    ((Ico a b).filter (fun m => screened p m)).card = faultPrefix p b - faultPrefix p a := by
+    ((Ico a b).filter (fun m => sc p m)).card = fP p b - fP p a := by
   have c := count_faults p a (b-a) hp
   rw [show a+(b-a)=b by omega] at c
   exact Nat.eq_sub_of_add_eq c
@@ -321,35 +309,35 @@ private theorem column (p a b : ℕ) (hp : 0 < p) (hab : a ≤ b) :
 interval, to one explicit quotient/remainder expression at each prime. -/
 theorem first_moment_formula (a b : ℕ) (ha : 0<a) (hab : a≤b) :
     (∑ m ∈ Ico a b, (momentFaults m).card) =
-      ∑ p ∈ momentPrimes b, (faultPrefix p b - faultPrefix p a) := by
+      ∑ p ∈ mP b, (fP p b - fP p a) := by
   calc
-    _ = ∑ m ∈ Ico a b, ∑ p ∈ momentPrimes b, if screened p m then 1 else 0 := by
+    _ = ∑ m ∈ Ico a b, ∑ p ∈ mP b, if sc p m then 1 else 0 := by
       apply sum_congr rfl
       intro m hm
       obtain ⟨lo,hi⟩ := mem_Ico.mp hm
       rw [row m b (ha.trans_le lo) hi, card_filter]
-    _ = ∑ p ∈ momentPrimes b, ∑ m ∈ Ico a b, if screened p m then 1 else 0 := sum_comm
+    _ = ∑ p ∈ mP b, ∑ m ∈ Ico a b, if sc p m then 1 else 0 := sum_comm
     _ = _ := by
       apply sum_congr rfl
       intro p hp
       rw [← card_filter, column p a b (mem_filter.mp hp).2.1.pos hab]
 
-def totalFaults (a b : ℕ) := ∑ m ∈ Ico a b, (momentFaults m).card
+def tF (a b : ℕ) := ∑ m ∈ Ico a b, (momentFaults m).card
 
-def totalMain (a b : ℕ) := ∑ p ∈ momentPrimes b, mainCount p a b
+def tM (a b : ℕ) := ∑ p ∈ mP b, mC p a b
 
-def totalRootError (b : ℕ) :=
-  ∑ p ∈ (momentPrimes b).filter (fun p => p^2 ≤ 2*b), (p+1)
+def tR (b : ℕ) :=
+  ∑ p ∈ (mP b).filter (fun p => p^2 ≤ 2*b), (p+1)
 
-def mediumBandMain (a b : ℕ) :=
-  ∑ p ∈ (momentPrimes b).filter (fun p => p^2 ≤ 2*b), mainCount p a b
+def mB (a b : ℕ) :=
+  ∑ p ∈ (mP b).filter (fun p => p^2 ≤ 2*b), mC p a b
 
-def largeBandMain (a b : ℕ) :=
-  ∑ p ∈ (momentPrimes b).filter (fun p => 2*b < p^2), (quotientEnd p b - quotientEnd p a)
+def lB (a b : ℕ) :=
+  ∑ p ∈ (mP b).filter (fun p => 2*b < p^2), (qE p b - qE p a)
 
 theorem totalMain_bands (a b : ℕ) (hab : a≤b) :
-    totalMain a b = mediumBandMain a b + largeBandMain a b := by
-  unfold totalMain mediumBandMain largeBandMain
+    tM a b = mB a b + lB a b := by
+  unfold tM mB lB
   rw [sum_filter, sum_filter, ← sum_add_distrib]
   apply sum_congr rfl
   intro p hp
@@ -359,31 +347,31 @@ theorem totalMain_bands (a b : ℕ) (hab : a≤b) :
     simp [low, high, mainCount_large p a b (mem_filter.mp hp).2.1.one_lt hab high]
 
 private theorem sum_error_le (b : ℕ) :
-    ∑ p ∈ momentPrimes b, errorCount p b ≤ totalRootError b := by
-  unfold totalRootError
+    ∑ p ∈ mP b, eC p b ≤ tR b := by
+  unfold tR
   rw [sum_filter]
   apply sum_le_sum
   intro p _
   by_cases small : p^2 ≤ 2*b
-  · simp only [small, if_true, errorCount]
+  · simp only [small, if_true, eC]
     split <;> omega
   · rw [if_neg small, errorCount_support p b (by omega)]
 
 /-- All digit tests and all prime factorization calls disappear from the main
 term. The residual is bounded by the weighted prime count through sqrt(2b). -/
 theorem first_moment_main_error (a b : ℕ) (ha : 0<a) (hab : a≤b) :
-    totalFaults a b ≤ totalMain a b + totalRootError b ∧
-      totalMain a b ≤ totalFaults a b + totalRootError b := by
-  unfold totalFaults totalMain
+    tF a b ≤ tM a b + tR b ∧
+      tM a b ≤ tF a b + tR b := by
+  unfold tF tM
   rw [first_moment_formula a b ha hab]
   constructor
-  · refine le_trans (sum_le_sum (f:=fun p => faultPrefix p b - faultPrefix p a)
-      (g:=fun p => mainCount p a b + errorCount p b) (fun p hp => ?_)) ?_
+  · refine le_trans (sum_le_sum (f:=fun p => fP p b - fP p a)
+      (g:=fun p => mC p a b + eC p b) (fun p hp => ?_)) ?_
     · exact (mainCount_error p a b (mem_filter.mp hp).2.1.one_lt hab).1
     · rw [sum_add_distrib]
       exact Nat.add_le_add_left (sum_error_le b) _
-  · refine le_trans (sum_le_sum (f:=fun p => mainCount p a b)
-      (g:=fun p => faultPrefix p b - faultPrefix p a + errorCount p b) (fun p hp => ?_)) ?_
+  · refine le_trans (sum_le_sum (f:=fun p => mC p a b)
+      (g:=fun p => fP p b - fP p a + eC p b) (fun p hp => ?_)) ?_
     · exact (mainCount_error p a b (mem_filter.mp hp).2.1.one_lt hab).2
     · rw [sum_add_distrib]
       exact Nat.add_le_add_left (sum_error_le b) _
@@ -395,8 +383,8 @@ open Filter Finset Real
 open scoped Topology
 
 private theorem totalRootError_le (b : ℕ) (y : ℝ) (hy : 0 ≤ y) (hb : 2*(b:ℝ) ≤ y^2) :
-    (totalRootError b : ℝ) ≤ (⌊y⌋₊.primeCounting : ℝ)*(y+1) := by
-  let S := (momentPrimes b).filter (fun p => p^2 ≤ 2*b)
+    (tR b : ℝ) ≤ (⌊y⌋₊.primeCounting : ℝ)*(y+1) := by
+  let S := (mP b).filter (fun p => p^2 ≤ 2*b)
   have prime {p} (hp : p∈S) : p.Prime :=
     (mem_filter.mp (mem_filter.mp hp).1).2.1
   have upper {p} (hp : p∈S) : (p:ℝ) ≤ y := by
@@ -416,7 +404,7 @@ private theorem totalRootError_le (b : ℕ) (y : ℝ) (hy : 0 ≤ y) (hb : 2*(b:
 
 /-- The second residual estimate follows from Mathlib's Chebyshev bound. -/
 theorem rootError_tendsto :
-    Tendsto (fun k : ℕ => (totalRootError (2*2^k) : ℝ) / (2:ℝ)^k) atTop (𝓝 0) := by
+    Tendsto (fun k : ℕ => (tR (2*2^k) : ℝ) / (2:ℝ)^k) atTop (𝓝 0) := by
   let n (k : ℕ) := (2:ℝ)^k
   let y (k : ℕ) := 2*√(n k)
   let C := log 4 + 1
@@ -443,7 +431,7 @@ theorem rootError_tendsto :
     exact le_rfl
   have bound := totalRootError_le (2*2^k) (y k) (by linarith) hb
   change (⌊y k⌋₊.primeCounting : ℝ) ≤ C * y k / log (y k) at prime
-  change (totalRootError (2*2^k) : ℝ) / n k ≤ 8*C/log (y k)
+  change (tR (2*2^k) : ℝ) / n k ≤ 8*C/log (y k)
   apply (div_le_iff₀ npos).mpr
   calc
     _ ≤ (⌊y k⌋₊.primeCounting : ℝ) * (y k+1) := bound
@@ -458,7 +446,7 @@ end FirstMomentBlocks396
 namespace FirstMomentMertens396
 open Finset Real ArithmeticFunction
 
-noncomputable def mangoldtHarmonic (n : ℕ) : ℝ :=
+noncomputable def mH (n : ℕ) : ℝ :=
   ∑ d ∈ Ioc 0 n, vonMangoldt d/(d:ℝ)
 
 private theorem log_sum (n : ℕ) :
@@ -511,11 +499,11 @@ private theorem floor_bounds (n d : ℕ) (hd : 0<d) :
     exact_mod_cast bound
 
 private theorem scaled_between (n : ℕ) :
-    Real.log n.factorial ≤ n*mangoldtHarmonic n ∧
-      n*mangoldtHarmonic n ≤ Real.log n.factorial + Chebyshev.psi n := by
-  have rewrite_sum : (n:ℝ)*mangoldtHarmonic n =
+    Real.log n.factorial ≤ n*mH n ∧
+      n*mH n ≤ Real.log n.factorial + Chebyshev.psi n := by
+  have rewrite_sum : (n:ℝ)*mH n =
       ∑ d ∈ Ioc 0 n, vonMangoldt d*((n:ℝ)/d) := by
-    rw [mangoldtHarmonic,mul_sum]
+    rw [mH,mul_sum]
     apply sum_congr rfl
     intro d _
     ring
@@ -533,8 +521,8 @@ private theorem scaled_between (n : ℕ) :
 /-- The harmonic von Mangoldt sum differs from log n by an absolute constant.
 This is the weighted form needed for moving-window Mertens estimates. -/
 theorem harmonic_log_bounds (n : ℕ) (hn : 0<n) :
-    Real.log n-1 ≤ mangoldtHarmonic n ∧
-      mangoldtHarmonic n ≤ Real.log n+(Real.log 4+4) := by
+    Real.log n-1 ≤ mH n ∧
+      mH n ≤ Real.log n+(Real.log 4+4) := by
   have pos : (0:ℝ)<n := by exact_mod_cast hn
   have ln : 0≤Real.log n := Real.log_nonneg (by exact_mod_cast hn)
   have lp : 0≤Real.log (2*Real.pi) := Real.log_nonneg (by linarith [Real.two_le_pi])
@@ -561,18 +549,18 @@ theorem harmonic_log_bounds (n : ℕ) (hn : 0<n) :
       _ ≤ (n:ℝ)*Real.log n + (Real.log 4+4)*n := add_le_add upper psi
       _ = (n:ℝ)*(Real.log n+(Real.log 4+4)) := by ring
 
-noncomputable def primeLogWindow (a b : ℕ) : ℝ :=
+noncomputable def pL (a b : ℕ) : ℝ :=
   ∑ p ∈ (Ioc a b).filter Nat.Prime, Real.log p/(p:ℝ)
 
 private theorem weighted_split (a b : ℕ) (hab : a≤b) :
-    mangoldtHarmonic b - mangoldtHarmonic a =
-      primeLogWindow a b + ∑ n ∈ (Ioc a b).filter (fun n => ¬n.Prime), vonMangoldt n/(n:ℝ) := by
-  have split : mangoldtHarmonic a + (∑ d ∈ Ioc a b, vonMangoldt d/(d:ℝ)) =
-      mangoldtHarmonic b := by
-    rw [mangoldtHarmonic,mangoldtHarmonic,←sum_union (Ioc_disjoint_Ioc_of_le (le_refl a)),
+    mH b - mH a =
+      pL a b + ∑ n ∈ (Ioc a b).filter (fun n => ¬n.Prime), vonMangoldt n/(n:ℝ) := by
+  have split : mH a + (∑ d ∈ Ioc a b, vonMangoldt d/(d:ℝ)) =
+      mH b := by
+    rw [mH,mH,←sum_union (Ioc_disjoint_Ioc_of_le (le_refl a)),
       Ioc_union_Ioc_eq_Ioc (Nat.zero_le a) hab]
   rw [←split,add_sub_cancel_left]
-  unfold primeLogWindow
+  unfold pL
   have prime : (∑ p ∈ (Ioc a b).filter Nat.Prime, Real.log p/(p:ℝ)) =
       ∑ p ∈ (Ioc a b).filter Nat.Prime, vonMangoldt p/(p:ℝ) := by
     apply sum_congr rfl
@@ -585,7 +573,7 @@ square-root bound for the prime-power remainder. The constant is uniform in
 both endpoints while the upper endpoint stays below the square of the lower. -/
 theorem prime_log_window_bound :
     ∃ C : ℝ, 0≤C ∧ ∀ a b : ℕ, 0<a → a≤b → b≤a^2 →
-      |primeLogWindow a b-(Real.log b-Real.log a)|≤C := by
+      |pL a b-(Real.log b-Real.log a)|≤C := by
   obtain ⟨c,hc⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
   let K := max 0 c
   have Kpos : 0≤K := le_max_left _ _
@@ -623,8 +611,8 @@ theorem prime_log_window_bound :
   have nonneg : 0≤∑ n ∈ F, vonMangoldt n/(n:ℝ) :=
     sum_nonneg (fun _ _ => div_nonneg vonMangoldt_nonneg (by positivity))
   have eq := weighted_split a b hab
-  change mangoldtHarmonic b - mangoldtHarmonic a =
-    primeLogWindow a b + ∑ n ∈ F, vonMangoldt n/(n:ℝ) at eq
+  change mH b - mH a =
+    pL a b + ∑ n ∈ F, vonMangoldt n/(n:ℝ) at eq
   obtain ⟨loa,hia⟩ := harmonic_log_bounds a ha
   obtain ⟨lob,hib⟩ := harmonic_log_bounds b (ha.trans_le hab)
   rw [abs_le]
@@ -672,7 +660,7 @@ private theorem abel_bound (E w : ℕ → ℝ) (n : ℕ) (C : ℝ) (e0 : E 0=0)
       exact add_le_add (mul_le_mul_of_nonneg_right (bounded n le_rfl) (positive n)) second
     _ = _ := by ring
 
-noncomputable def primeRecipWindow (a b : ℕ) : ℝ :=
+noncomputable def pW (a b : ℕ) : ℝ :=
   ∑ p ∈ (Ioc a b).filter Nat.Prime, (p:ℝ)⁻¹
 
 private theorem window_step {a x : ℕ} (h : a≤x) (f : ℕ → ℝ) :
@@ -703,15 +691,15 @@ uniformly bounded weighted Mertens error into a reciprocal-prime estimate
 with an explicit vanishing factor 1/log a. -/
 theorem reciprocal_window_bound :
     ∃ C : ℝ, 0≤C ∧ ∀ a b : ℕ, 1<a → a≤b → b≤a^2 →
-      |primeRecipWindow a b-(Real.log (Real.log b)-Real.log (Real.log a))|≤C/Real.log a := by
+      |pW a b-(Real.log (Real.log b)-Real.log (Real.log a))|≤C/Real.log a := by
   obtain ⟨C,hC,uniform⟩ := prime_log_window_bound
   refine ⟨C+Real.log 2,by linarith [Real.log_nonneg (by norm_num : (1:ℝ)≤2)],?_⟩
   intro a b ha hab hsq
   let n := b-a
   let y (i : ℕ) := Real.log (a+i:ℕ)
   let w (i : ℕ) := (y i)⁻¹
-  let E (i : ℕ) := primeLogWindow a (a+i)-(y i-y 0)
-  let A (i : ℕ) := primeRecipWindow a (a+i)
+  let E (i : ℕ) := pL a (a+i)-(y i-y 0)
+  let A (i : ℕ) := pW a (a+i)
   let L (i : ℕ) := Real.log (y i)
   have endpt : a+n=b := by dsimp [n]; omega
   have ypos (i : ℕ) : 0<y i := Real.log_pos (by exact_mod_cast (show 1<a+i by omega))
@@ -726,7 +714,7 @@ theorem reciprocal_window_bound :
     rw [Real.log_mul (by norm_num) lower.ne'] at logbound
     change Real.log (a+(i+1):ℕ)-Real.log (a+i:ℕ)≤Real.log 2
     linarith
-  have Ezero : E 0 = 0 := by simp [E,primeLogWindow]
+  have Ezero : E 0 = 0 := by simp [E,pL]
   have Ebound (i : ℕ) (hi : i≤n) : |E i|≤C := by
     simpa [E,y] using uniform a (a+i) (by omega) (by omega) (by omega)
   have abel := abel_bound E w n C Ezero Ebound (fun i => (inv_pos.mpr (ypos i)).le) decreasing
@@ -734,9 +722,9 @@ theorem reciprocal_window_bound :
       (E (i+1)-E i)*w (i+1)+(y (i+1)-y i)*w (i+1) := by
     have w1 := window_step (a:=a) (x:=a+i) (by omega) (fun d => Real.log d/(d:ℝ))
     have w2 := window_step (a:=a) (x:=a+i) (by omega) (fun d => (d:ℝ)⁻¹)
-    change primeLogWindow a (a+i+1) = primeLogWindow a (a+i) + _ at w1
-    change primeRecipWindow a (a+i+1) = primeRecipWindow a (a+i) + _ at w2
-    change primeRecipWindow a (a+i+1)-primeRecipWindow a (a+i) = _
+    change pL a (a+i+1) = pL a (a+i) + _ at w1
+    change pW a (a+i+1) = pW a (a+i) + _ at w2
+    change pW a (a+i+1)-pW a (a+i) = _
     rw [w2]
     dsimp only [E]
     rw [show a+(i+1)=a+i+1 by omega,w1]
@@ -777,7 +765,7 @@ theorem reciprocal_window_bound :
         rw [←mul_sum,tel]
       _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith [(inv_pos.mpr (ypos n)).le] :
         w 0-w n≤w 0) (Real.log_nonneg (by norm_num))
-  have A0 : A 0=0 := by simp [A,primeRecipWindow]
+  have A0 : A 0=0 := by simp [A,pW]
   have wanted : |A n-(L n-L 0)| ≤ (C+Real.log 2)*w 0 := by
     rw [abs_le] at abel ⊢
     rw [A0,sub_zero] at actual
@@ -790,61 +778,61 @@ namespace FirstMomentMertens396
 open Finset Filter Real FirstMomentBlocks396
 open scoped Topology
 
-def highRoot (b : ℕ) := Nat.sqrt (2*b)
+def hR (b : ℕ) := Nat.sqrt (2*b)
 
 private theorem root_bounds (b : ℕ) (hb : 64≤b) :
-    1<highRoot b ∧ highRoot b≤b ∧ b≤(highRoot b)^2 ∧ (highRoot b)^2≤2*b := by
-  have h3 : 3≤highRoot b := Nat.le_sqrt'.mpr (by omega)
+    1<hR b ∧ hR b≤b ∧ b≤(hR b)^2 ∧ (hR b)^2≤2*b := by
+  have h3 : 3≤hR b := Nat.le_sqrt'.mpr (by omega)
   have upper := Nat.sqrt_le' (2*b)
   have lower := Nat.lt_succ_sqrt' (2*b)
-  change (highRoot b)^2≤2*b at upper
-  change 2*b<(highRoot b+1)^2 at lower
+  change (hR b)^2≤2*b at upper
+  change 2*b<(hR b+1)^2 at lower
   refine ⟨by omega,?_,?_,upper⟩
   · by_contra! fail
-    have s := Nat.pow_le_pow_left (show b+1≤highRoot b by omega) 2
+    have s := Nat.pow_le_pow_left (show b+1≤hR b by omega) 2
     nlinarith
-  · nlinarith [Nat.mul_le_mul (show 2≤highRoot b-1 by omega) (show 2≤highRoot b-1 by omega)]
+  · nlinarith [Nat.mul_le_mul (show 2≤hR b-1 by omega) (show 2≤hR b-1 by omega)]
 
-private theorem root_grows : Tendsto highRoot atTop atTop := by
+private theorem root_grows : Tendsto hR atTop atTop := by
   apply tendsto_atTop.mpr
   intro t
   filter_upwards [eventually_ge_atTop (t^2)] with b hb
   exact Nat.le_sqrt'.mpr (by omega)
 
 private theorem log_root_grows :
-    Tendsto (fun b : ℕ => Real.log (highRoot b)) atTop atTop :=
+    Tendsto (fun b : ℕ => Real.log (hR b)) atTop atTop :=
   tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp root_grows)
 
 private theorem high_log_div :
-    Tendsto (fun b : ℕ => Real.log b / Real.log (highRoot b)) atTop (𝓝 2) := by
-  have err : Tendsto (fun b : ℕ => Real.log 2/Real.log (highRoot b)) atTop (𝓝 0) :=
+    Tendsto (fun b : ℕ => Real.log b / Real.log (hR b)) atTop (𝓝 2) := by
+  have err : Tendsto (fun b : ℕ => Real.log 2/Real.log (hR b)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop log_root_grows
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (show Tendsto (fun b : ℕ => 2-Real.log 2/Real.log (highRoot b)) atTop (𝓝 2)
+    (show Tendsto (fun b : ℕ => 2-Real.log 2/Real.log (hR b)) atTop (𝓝 2)
      by simpa using (tendsto_const_nhds (x:= (2:ℝ))).sub err) tendsto_const_nhds
   all_goals
     filter_upwards [eventually_ge_atTop 64] with b hb
     obtain ⟨big,_,lower,upper⟩ := root_bounds b hb
-    have pos : (0:ℝ)<Real.log (highRoot b) := Real.log_pos (by exact_mod_cast big)
-    have rpos : (0:ℝ)<highRoot b := by exact_mod_cast (show 0<highRoot b by omega)
+    have pos : (0:ℝ)<Real.log (hR b) := Real.log_pos (by exact_mod_cast big)
+    have rpos : (0:ℝ)<hR b := by exact_mod_cast (show 0<hR b by omega)
     have bpos : (0:ℝ)<b := by exact_mod_cast (show 0<b by omega)
-  · have cast : (highRoot b:ℝ)^2 ≤ 2*b := by exact_mod_cast upper
+  · have cast : (hR b:ℝ)^2 ≤ 2*b := by exact_mod_cast upper
     have l := Real.log_le_log (pow_pos rpos _) cast
     rw [Real.log_pow,Real.log_mul (by norm_num) bpos.ne'] at l
     norm_num at l
     apply (le_div_iff₀ pos).mpr
     calc
-      _ = 2*Real.log (highRoot b)-Real.log 2 := by field_simp
+      _ = 2*Real.log (hR b)-Real.log 2 := by field_simp
       _ ≤ _ := by linarith
-  · have cast : (b:ℝ)≤(highRoot b:ℝ)^2 := by exact_mod_cast lower
+  · have cast : (b:ℝ)≤(hR b:ℝ)^2 := by exact_mod_cast lower
     have l := Real.log_le_log bpos cast
     rw [Real.log_pow] at l
     exact (div_le_iff₀ pos).mpr (by norm_num at l; exact l)
 
 theorem high_reciprocal_tendsto :
-    Tendsto (fun b : ℕ => primeRecipWindow (highRoot b) b) atTop (𝓝 (Real.log 2)) := by
+    Tendsto (fun b : ℕ => pW (hR b) b) atTop (𝓝 (Real.log 2)) := by
   have logr := high_log_div.log (by norm_num : (2:ℝ)≠0)
-  have main : Tendsto (fun b : ℕ => Real.log (Real.log b)-Real.log (Real.log (highRoot b)))
+  have main : Tendsto (fun b : ℕ => Real.log (Real.log b)-Real.log (Real.log (hR b)))
         atTop (𝓝 (Real.log 2)) := by
     apply logr.congr'
     filter_upwards [eventually_ge_atTop 64] with b hb
@@ -852,7 +840,7 @@ theorem high_reciprocal_tendsto :
     exact Real.log_div (Real.log_pos (by exact_mod_cast (show 1<b by omega))).ne'
       (Real.log_pos (by exact_mod_cast more)).ne'
   obtain ⟨C,_,uniform⟩ := reciprocal_window_bound
-  have small : Tendsto (fun b : ℕ => C/Real.log (highRoot b)) atTop (𝓝 0) :=
+  have small : Tendsto (fun b : ℕ => C/Real.log (hR b)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop log_root_grows
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
     (by simpa only [sub_zero] using main.sub small) (by simpa only [add_zero] using main.add small)
@@ -863,18 +851,18 @@ theorem high_reciprocal_tendsto :
     linarith
 
 private theorem rounded_multiple_error {a b p : ℕ} (ha : a≤b) (hp : 0<p) :
-    |((quotientEnd p b-quotientEnd p a:ℕ):ℝ)-((b:ℝ)-a)/p|≤1 := by
-  have mono : quotientEnd p a≤quotientEnd p b := by
+    |((qE p b-qE p a:ℕ):ℝ)-((b:ℝ)-a)/p|≤1 := by
+  have mono : qE p a≤qE p b := by
     cases a with
     | zero => exact Nat.zero_le _
     | succ a =>
       cases b with
       | zero => omega
       | succ b => exact Nat.succ_le_succ (Nat.div_le_div_right (by omega))
-  have bound (n : ℕ) : (n:ℝ)/p ≤ quotientEnd p n ∧ (quotientEnd p n:ℝ)≤n/p+1 := by
-    have rates : n≤quotientEnd p n*p ∧ quotientEnd p n*p≤n+p := by
+  have bound (n : ℕ) : (n:ℝ)/p ≤ qE p n ∧ (qE p n:ℝ)≤n/p+1 := by
+    have rates : n≤qE p n*p ∧ qE p n*p≤n+p := by
       cases n with
-      | zero => simp [quotientEnd]
+      | zero => simp [qE]
       | succ n =>
         change n+1≤(n/p+1)*p ∧ (n/p+1)*p≤n+1+p
         rw [Nat.add_mul,Nat.one_mul,Nat.mul_comm (n/p) p]
@@ -893,10 +881,10 @@ private theorem rounded_multiple_error {a b p : ℕ} (ha : a≤b) (hp : 0<p) :
   constructor <;> linarith
 
 private theorem rounded_sum_error {a b : ℕ} (hab : a≤b) (hb : 700≤b) (hbp : ¬b.Prime) :
-    |(largeBandMain a b:ℝ)-((b:ℝ)-a)*primeRecipWindow (highRoot b) b|≤b.primeCounting := by
-  let S := (Ioc (highRoot b) b).filter Nat.Prime
-  have cutoff : 34≤highRoot b := Nat.le_sqrt'.mpr (by omega)
-  have same : (momentPrimes b).filter (fun p => 2*b<p^2)=S := by
+    |(lB a b:ℝ)-((b:ℝ)-a)*pW (hR b) b|≤b.primeCounting := by
+  let S := (Ioc (hR b) b).filter Nat.Prime
+  have cutoff : 34≤hR b := Nat.le_sqrt'.mpr (by omega)
+  have same : (mP b).filter (fun p => 2*b<p^2)=S := by
     apply Finset.ext
     intro p
     constructor
@@ -915,12 +903,12 @@ private theorem rounded_sum_error {a b : ℕ} (hab : a≤b) (hb : 700≤b) (hbp 
     apply card_le_card
     intro p h
     exact Nat.mem_primesLE.mpr ⟨(mem_Ioc.mp (mem_filter.mp h).1).2,(mem_filter.mp h).2⟩
-  rw [largeBandMain,same]
-  change |((∑ p∈S,(quotientEnd p b-quotientEnd p a) : ℕ):ℝ) -
+  rw [lB,same]
+  change |((∑ p∈S,(qE p b-qE p a) : ℕ):ℝ) -
     ((b:ℝ)-a)*(∑ p∈S,(p:ℝ)⁻¹)| ≤ _
   rw [Nat.cast_sum,mul_sum,←sum_sub_distrib]
   calc
-    _ ≤ ∑ p ∈ S, |((quotientEnd p b-quotientEnd p a:ℕ):ℝ)-((b:ℝ)-a)*(p:ℝ)⁻¹| :=
+    _ ≤ ∑ p ∈ S, |((qE p b-qE p a:ℕ):ℝ)-((b:ℝ)-a)*(p:ℝ)⁻¹| :=
       abs_sum_le_sum_abs ..
     _ ≤ ∑ _p∈S,(1:ℝ) := by
       apply sum_le_sum
@@ -932,7 +920,7 @@ private theorem rounded_sum_error {a b : ℕ} (hab : a≤b) (hb : 700≤b) (hbp 
 /-- Every digit and integrality error has now been removed. This is the full
 large-prime harmonic limit posed in the second child of reduction 112471. -/
 theorem large_prime_limit :
-    Tendsto (fun k : ℕ => (largeBandMain (2^k-17) (2*2^k):ℝ)/(2:ℝ)^k)
+    Tendsto (fun k : ℕ => (lB (2^k-17) (2*2^k):ℝ)/(2:ℝ)^k)
       atTop (𝓝 (Real.log 2)) := by
   let n (k : ℕ) := (2:ℕ)^k
   let a (k : ℕ) := n k-17
@@ -953,7 +941,7 @@ theorem large_prime_limit :
     simp only [n,Nat.cast_pow,Nat.cast_ofNat]
     field_simp
     ring
-  have main : Tendsto (fun k : ℕ => (((b k:ℝ)-a k)*primeRecipWindow (highRoot (b k)) (b k))/(2:ℝ)^k)
+  have main : Tendsto (fun k : ℕ => (((b k:ℝ)-a k)*pW (hR (b k)) (b k))/(2:ℝ)^k)
       atTop (𝓝 (Real.log 2)) := by
     have t := ratio.mul (high_reciprocal_tendsto.comp hb)
     rw [one_mul] at t
@@ -964,8 +952,8 @@ theorem large_prime_limit :
   let C := Real.log 4+1
   have small : Tendsto (fun k : ℕ => 2*C/Real.log (b k)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_log_atTop.comp bn)
-  have error : Tendsto (fun k : ℕ => ((largeBandMain (a k) (b k):ℝ) -
-      ((b k:ℝ)-a k)*primeRecipWindow (highRoot (b k)) (b k))/(2:ℝ)^k) atTop (𝓝 0) := by
+  have error : Tendsto (fun k : ℕ => ((lB (a k) (b k):ℝ) -
+      ((b k:ℝ)-a k)*pW (hR (b k)) (b k))/(2:ℝ)^k) atTop (𝓝 0) := by
     apply Metric.tendsto_nhds.mpr
     intro e he
     have ev := (Metric.tendsto_nhds.mp small) e he
@@ -997,9 +985,9 @@ namespace FirstMomentMedium396
 open Finset FirstMomentBlocks396
 
 private theorem ceil_spec {p x : ℕ} (hp : 0<p) :
-    x≤quotientEnd p x*p ∧ (∀ t, x≤t*p → quotientEnd p x≤t) := by
+    x≤qE p x*p ∧ (∀ t, x≤t*p → qE p x≤t) := by
   cases x with
-  | zero => simp [quotientEnd]
+  | zero => simp [qE]
   | succ x =>
     change x+1≤(x/p+1)*p ∧ ∀ t,x+1≤t*p → x/p+1≤t
     constructor
@@ -1011,24 +999,24 @@ private theorem ceil_spec {p x : ℕ} (hp : 0<p) :
       exact (Nat.div_lt_iff_lt_mul hp).mpr (by omega)
 
 private theorem ceil_mono {p a b : ℕ} (hp : 0<p) (hab : a≤b) :
-    quotientEnd p a≤quotientEnd p b :=
+    qE p a≤qE p b :=
   (ceil_spec hp).2 _ (hab.trans (ceil_spec hp).1)
 
 theorem below_cube_zero {a b p : ℕ} (hp : 0<p) (hab : a≤b) (small : p^3≤2*a) :
-    mainCount p a b=0 := by
-  have force (x : ℕ) (hx : p^3≤2*x) : (p^2+1)/2≤quotientEnd p x := by
+    mC p a b=0 := by
+  have force (x : ℕ) (hx : p^3≤2*x) : (p^2+1)/2≤qE p x := by
     have upper := (Nat.mul_le_mul_left 2 (ceil_spec (x:=x) hp).1)
-    have lhs : p^2*p≤(2*quotientEnd p x)*p := by
+    have lhs : p^2*p≤(2*qE p x)*p := by
       rw [←Nat.pow_succ, Nat.mul_assoc]
       exact hx.trans upper
     have := (Nat.mul_le_mul_right_iff hp).mp lhs
     omega
   have ea := force a small
   have eb := force b (small.trans (Nat.mul_le_mul_left _ hab))
-  simp [mainCount,cappedEnd,min_eq_right ea,min_eq_right eb]
+  simp [mC,cE,min_eq_right ea,min_eq_right eb]
 
 private theorem unclip {b p : ℕ} (hp : 0<p) (cube : 2*b≤p^3) :
-    cappedEnd p b=quotientEnd p b := by
+    cE p b=qE p b := by
   apply min_eq_left
   apply (ceil_spec hp).2
   have threshold : p^2≤2*((p^2+1)/2) := by omega
@@ -1040,12 +1028,12 @@ private theorem unclip {b p : ℕ} (hp : 0<p) (cube : 2*b≤p^3) :
 /-- A medium-band term is never larger than the number of multiples in the
 original interval, including intervals which straddle the cubic cutoff. -/
 theorem main_le_interval {a b p : ℕ} (hp : 0<p) (hab : a≤b) :
-    mainCount p a b ≤ quotientEnd p b-quotientEnd p a := by
+    mC p a b ≤ qE p b-qE p a := by
   have le := ceil_mono hp hab
-  have clip : cappedEnd p b-cappedEnd p a ≤ quotientEnd p b-quotientEnd p a := by
-    unfold cappedEnd
+  have clip : cE p b-cE p a ≤ qE p b-qE p a := by
+    unfold cE
     omega
-  simp only [mainCount]
+  simp only [mC]
   split
   · exact clip
   · apply le_trans _ clip
@@ -1053,13 +1041,13 @@ theorem main_le_interval {a b p : ℕ} (hp : 0<p) (hab : a≤b) :
     exact Nat.mul_le_mul_right _ (show (p+1)/2≤p by omega)
 
 private theorem ceil_error {p : ℕ} (hp : 0<p) (x : ℕ) :
-    (x:ℝ)/p ≤ quotientEnd p x ∧ (quotientEnd p x:ℝ) ≤ x/p+1 := by
+    (x:ℝ)/p ≤ qE p x ∧ (qE p x:ℝ) ≤ x/p+1 := by
   have pos : (0:ℝ)<p := by exact_mod_cast hp
   constructor
   · exact (div_le_iff₀ pos).mpr (by exact_mod_cast (ceil_spec (x:=x) hp).1)
-  · have bound : quotientEnd p x*p≤x+p := by
+  · have bound : qE p x*p≤x+p := by
       cases x with
-      | zero => simp [quotientEnd]
+      | zero => simp [qE]
       | succ x =>
         change (x/p+1)*p≤x+1+p
         rw [Nat.add_mul,Nat.one_mul]
@@ -1070,8 +1058,8 @@ private theorem ceil_error {p : ℕ} (hp : 0<p) (x : ℕ) :
     exact_mod_cast bound
 
 theorem crude_estimate {a b p : ℕ} (hp : 0<p) (hab : a≤b) :
-    (mainCount p a b:ℝ)≤((b:ℝ)-a)/p+1 := by
-  have cmp : ((mainCount p a b:ℕ):ℝ)≤(quotientEnd p b-quotientEnd p a:ℕ) := by
+    (mC p a b:ℝ)≤((b:ℝ)-a)/p+1 := by
+  have cmp : ((mC p a b:ℕ):ℝ)≤(qE p b-qE p a:ℕ) := by
     exact_mod_cast main_le_interval hp hab
   rw [Nat.cast_sub (ceil_mono hp hab)] at cmp
   rw [sub_div]
@@ -1079,25 +1067,25 @@ theorem crude_estimate {a b p : ℕ} (hp : 0<p) (hab : a≤b) :
 
 theorem medium_point_error {a b p : ℕ} (hp : 2≤p) (hab : a≤b) (cube : 2*b≤p^3)
     (square : p^2≤b) :
-    |(mainCount p a b:ℝ)-((b:ℝ)-a)/(2*p)|≤2+(b:ℝ)/(p:ℝ)^2 := by
+    |(mC p a b:ℝ)-((b:ℝ)-a)/(2*p)|≤2+(b:ℝ)/(p:ℝ)^2 := by
   have pp : 0<p := by omega
   have ppos : (0:ℝ)<p := by exact_mod_cast pp
   have ca := unclip pp ((Nat.mul_le_mul_left 2 hab).trans cube)
   have cb := unclip pp cube
   have len := ceil_mono pp hab
-  have top : p≤quotientEnd p b := by
+  have top : p≤qE p b := by
     apply (Nat.mul_le_mul_right_iff pp).mp
     rw [←Nat.pow_two]
     exact square.trans (ceil_spec pp).1
-  have long : ¬cappedEnd p b≤(p+1)/2 := by rw [cb]; omega
-  rw [mainCount,if_neg long,ca,cb]
-  let L := quotientEnd p b-quotientEnd p a
+  have long : ¬cE p b≤(p+1)/2 := by rw [cb]; omega
+  rw [mC,if_neg long,ca,cb]
+  let L := qE p b-qE p a
   let h := (p+1)/2
   change |((h*L/p:ℕ):ℝ)-((b:ℝ)-a)/(2*p)|≤_
   have hh : (p:ℝ)≤2*h ∧ 2*(h:ℝ)≤p+1 := by
     dsimp [h]
     constructor <;> exact_mod_cast (by omega : _)
-  have Lr : (L:ℝ)=(quotientEnd p b:ℝ)-(quotientEnd p a:ℝ) := Nat.cast_sub len
+  have Lr : (L:ℝ)=(qE p b:ℝ)-(qE p a:ℝ) := Nat.cast_sub len
   obtain ⟨a1,a2⟩ := ceil_error pp a
   obtain ⟨b1,b2⟩ := ceil_error pp b
   have ep : (0:ℝ)≤(a:ℝ)/p := div_nonneg (by positivity) ppos.le
@@ -1153,7 +1141,7 @@ private theorem log_poly_ratio (c j : ℕ) (hc : 0<c) :
 
 theorem poly_window (c d u v : ℕ) (hc : 0<c) (hd : 0<d) (hu : 0<u) (hv : 0<v)
     (bounds : ∀ᶠ r : ℕ in atTop, c*r^u≤d*r^v ∧ d*r^v≤(c*r^u)^2) :
-    Tendsto (fun r : ℕ => primeRecipWindow (c*r^u) (d*r^v)) atTop
+    Tendsto (fun r : ℕ => pW (c*r^u) (d*r^v)) atTop
       (𝓝 (Real.log ((v:ℝ)/u))) := by
   let A (r : ℕ) := c*r^u
   let B (r : ℕ) := d*r^v
@@ -1195,9 +1183,9 @@ theorem poly_window (c d u v : ℕ) (hc : 0<c) (hd : 0<d) (hu : 0<u) (hv : 0<v)
     linarith
 
 theorem medium_windows :
-    Tendsto (fun r : ℕ => primeRecipWindow (8*r^2) (r^3)) atTop (𝓝 (Real.log (3/2))) ∧
-    Tendsto (fun r : ℕ => primeRecipWindow (r^2) (8*r^2)) atTop (𝓝 0) ∧
-    Tendsto (fun r : ℕ => primeRecipWindow (r^3) (16*r^3)) atTop (𝓝 0) := by
+    Tendsto (fun r : ℕ => pW (8*r^2) (r^3)) atTop (𝓝 (Real.log (3/2))) ∧
+    Tendsto (fun r : ℕ => pW (r^2) (8*r^2)) atTop (𝓝 0) ∧
+    Tendsto (fun r : ℕ => pW (r^3) (16*r^3)) atTop (𝓝 0) := by
   constructor
   · have h := poly_window 8 1 2 3 (by decide) (by decide) (by decide) (by decide) (by
       filter_upwards [eventually_ge_atTop 16] with r hr
@@ -1236,7 +1224,7 @@ namespace FirstMomentMedium396
 open Finset FirstMomentBlocks396 FirstMomentMertens396
 
 private def primes (u v : ℕ) := (Ioc u v).filter Nat.Prime
-private def contribution (a b p : ℕ) : ℝ := if p^2≤2*b then (mainCount p a b:ℝ) else 0
+private def contribution (a b p : ℕ) : ℝ := if p^2≤2*b then (mC p a b:ℝ) else 0
 private noncomputable def slice (a b u v : ℕ) := ∑ p ∈ primes u v, contribution a b p
 
 private theorem primes_count (u v : ℕ) : (primes u v).card≤v := by
@@ -1251,9 +1239,9 @@ private theorem slice_add (a b : ℕ) {u v w : ℕ} (uv : u≤v) (vw : v≤w) :
   exact Ioc_disjoint_Ioc_of_le le_rfl
 
 private theorem all_slice {a b u v : ℕ} (hab : a≤b) (big : 34≤u) (vb : v<b)
-    (bottom : u^3≤2*a) (top : 2*b≤v^2) : (mediumBandMain a b:ℝ)=slice a b u v := by
-  rw [mediumBandMain,Nat.cast_sum,sum_filter]
-  change (∑ p∈momentPrimes b,contribution a b p) = ∑ p∈primes u v,contribution a b p
+    (bottom : u^3≤2*a) (top : 2*b≤v^2) : (mB a b:ℝ)=slice a b u v := by
+  rw [mB,Nat.cast_sum,sum_filter]
+  change (∑ p∈mP b,contribution a b p) = ∑ p∈primes u v,contribution a b p
   symm
   apply sum_subset
   · intro p hp
@@ -1272,7 +1260,7 @@ private theorem all_slice {a b u v : ℕ} (hab : a≤b) (big : 34≤u) (vb : v<b
       simp [contribution,Nat.not_le.mpr large]
 
 private theorem side_bound (a b u v : ℕ) (hab : a≤b) :
-    0 ≤ slice a b u v ∧ slice a b u v ≤ ((b:ℝ)-a)*primeRecipWindow u v+v := by
+    0 ≤ slice a b u v ∧ slice a b u v ≤ ((b:ℝ)-a)*pW u v+v := by
   constructor
   · apply sum_nonneg
     intro p _
@@ -1287,14 +1275,14 @@ private theorem side_bound (a b u v : ℕ) (hab : a≤b) :
         · simpa [contribution,low,div_eq_mul_inv] using crude_estimate prime.pos hab
         · simp only [contribution,if_neg low]
           positivity
-      _ = ((b:ℝ)-a)*primeRecipWindow u v + (primes u v).card := by
+      _ = ((b:ℝ)-a)*pW u v + (primes u v).card := by
         rw [sum_add_distrib,←mul_sum]
-        simp [primes,primeRecipWindow]
+        simp [primes,pW]
       _ ≤ _ := add_le_add_right (by exact_mod_cast primes_count u v) _
 
 private theorem core_error {a b r : ℕ} (hr : 16≤r) (hab : a≤b)
     (scale : r^6≤b) (cap : b≤64*r^6) :
-    |slice a b (8*r^2) (r^3)-(((b:ℝ)-a)/2)*primeRecipWindow (8*r^2) (r^3)|
+    |slice a b (8*r^2) (r^3)-(((b:ℝ)-a)/2)*pW (8*r^2) (r^3)|
       ≤ (r:ℝ)^3*(2+64*(r:ℝ)^2) := by
   let F := primes (8*r^2) (r^3)
   change |(∑ p∈F,contribution a b p)-(((b:ℝ)-a)/2)*(∑ p∈F,(p:ℝ)⁻¹)|≤_
@@ -1338,8 +1326,8 @@ private theorem core_error {a b r : ℕ} (hr : 16≤r) (hab : a≤b)
 All errors in the interior after division by N are at most O(1/r). -/
 theorem medium_sum_error {a b r : ℕ} (hr : 16≤r) (hab : a≤b)
     (bottom : r^6≤2*a) (scale : r^6≤b) (cap : b≤64*r^6) :
-    |(mediumBandMain a b:ℝ)-(((b:ℝ)-a)/2)*primeRecipWindow (8*r^2) (r^3)|
-      ≤ ((b:ℝ)-a)*(primeRecipWindow (r^2) (8*r^2) + primeRecipWindow (r^3) (16*r^3))
+    |(mB a b:ℝ)-(((b:ℝ)-a)/2)*pW (8*r^2) (r^3)|
+      ≤ ((b:ℝ)-a)*(pW (r^2) (8*r^2) + pW (r^3) (16*r^3))
         + 100*(r:ℝ)^5 := by
   have big : 34≤r^2 := by nlinarith
   have mid : 8*r^2≤r^3 := by
@@ -1356,7 +1344,7 @@ theorem medium_sum_error {a b r : ℕ} (hr : 16≤r) (hab : a≤b)
   have sq : 2*b≤(16*r^3)^2 := by nlinarith [Nat.zero_le (r^6)]
   rw [all_slice hab big vlt cube sq,slice_add (u:=r^2) (v:=8*r^2) a b (by omega) (mid.trans high),
     slice_add a b mid high]
-  let target := (((b:ℝ)-a)/2)*primeRecipWindow (8*r^2) (r^3)
+  let target := (((b:ℝ)-a)/2)*pW (8*r^2) (r^3)
   let edge1 := slice a b (r^2) (8*r^2)
   let inner := slice a b (8*r^2) (r^3)
   let edge2 := slice a b (r^3) (16*r^3)
@@ -1387,7 +1375,7 @@ open Finset Filter FirstMomentBlocks396 FirstMomentMertens396
 open scoped Topology
 
 theorem medium_prime_limit :
-    Tendsto (fun k : ℕ => (mediumBandMain (2^k-17) (2*2^k):ℝ)/(2:ℝ)^k)
+    Tendsto (fun k : ℕ => (mB (2^k-17) (2*2^k):ℝ)/(2:ℝ)^k)
       atTop (𝓝 (Real.log (3/2)/2)) := by
   let r (k : ℕ) := (2:ℕ)^(k/6)
   let n (k : ℕ) := (2:ℕ)^k
@@ -1416,9 +1404,9 @@ theorem medium_prime_limit :
     simp only [n,Nat.cast_pow,Nat.cast_ofNat]
     field_simp
     ring
-  let core (k : ℕ) := primeRecipWindow (8*(r k)^2) ((r k)^3)
-  let edge (k : ℕ) := primeRecipWindow ((r k)^2) (8*(r k)^2) +
-    primeRecipWindow ((r k)^3) (16*(r k)^3)
+  let core (k : ℕ) := pW (8*(r k)^2) ((r k)^3)
+  let edge (k : ℕ) := pW ((r k)^2) (8*(r k)^2) +
+    pW ((r k)^3) (16*(r k)^3)
   have main : Tendsto (fun k : ℕ => ((((b k:ℝ)-a k)/2)*core k)/(2:ℝ)^k)
       atTop (𝓝 (Real.log (3/2)/2)) := by
     have h := (ratio.div_const 2).mul (medium_windows.1.comp growR)
@@ -1443,7 +1431,7 @@ theorem medium_prime_limit :
     · rw [Nat.mul_comm]
       apply Nat.mul_le_mul_right
       exact Nat.pow_le_pow_right (by decide) (show k%6≤5 by omega)
-  have residual : Tendsto (fun k : ℕ => ((mediumBandMain (a k) (b k):ℝ) -
+  have residual : Tendsto (fun k : ℕ => ((mB (a k) (b k):ℝ) -
         (((b k:ℝ)-a k)/2)*core k)/(2:ℝ)^k) atTop (𝓝 0) := by
     apply Metric.tendsto_nhds.mpr
     intro e he
@@ -1484,13 +1472,13 @@ open Filter Topology FirstMomentBlocks396
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R3_H2_R1_H2_R1_H1_R1_H1_R1.H1 := by
   have mid := FirstMomentMedium396.medium_prime_limit
   have big := FirstMomentMertens396.large_prime_limit
-  have density : Tendsto (fun k : ℕ => (totalMain (2^k-17) (2*2^k) : ℝ) / (2:ℝ)^k)
+  have density : Tendsto (fun k : ℕ => (tM (2^k-17) (2*2^k) : ℝ) / (2:ℝ)^k)
       atTop (𝓝 (Real.log (3/2)/2+Real.log 2)) := by
     apply (mid.add big).congr'
     filter_upwards [] with k
     rw [← add_div, totalMain_bands _ _ (by omega), Nat.cast_add]
   have error := rootError_tendsto
-  change Tendsto (fun k : ℕ => (totalFaults (2^k-17) (2*2^k) : ℝ) / (2:ℝ)^k)
+  change Tendsto (fun k : ℕ => (tF (2^k-17) (2*2^k) : ℝ) / (2:ℝ)^k)
     atTop (𝓝 (Real.log (3/2)/2+Real.log 2))
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
       (by simpa only [sub_zero] using density.sub error)
@@ -1505,8 +1493,8 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R3_H2_R1_H2_R1_H1_R1
   · change _ / _ - _ / _ ≤ _ / _
     rw [← sub_div]
     apply (div_le_div_iff_of_pos_right pos).mpr
-    have cast : (totalMain (2^k-17) (2*2^k) : ℝ) ≤
-        (totalFaults (2^k-17) (2*2^k) : ℝ) + (totalRootError (2*2^k) : ℝ) := by
+    have cast : (tM (2^k-17) (2*2^k) : ℝ) ≤
+        (tF (2^k-17) (2*2^k) : ℝ) + (tR (2*2^k) : ℝ) := by
       exact_mod_cast below
     linarith
   · change _ / _ ≤ _ / _ + _ / _
