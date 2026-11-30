@@ -9,70 +9,70 @@ namespace OMA.Proof_oeis_a269708
 
 private abbrev c (t : ℕ) (x y : ℤ) : Bool := cell 14 t x y
 
-private def rule14 (cur : Bool) (s : ℕ) : Bool :=
+private def q35 (cur : Bool) (s : ℕ) : Bool :=
   (14 : ℕ).testBit (cur.toNat + 2 * s)
 
-private lemma cell_succ (t : ℕ) (x y : ℤ) :
+private lemma q6 (t : ℕ) (x y : ℤ) :
     c (t + 1) x y =
-      rule14 (c t x y)
+      q35 (c t x y)
         ((c t (x + 1) y).toNat + (c t (x - 1) y).toNat +
           (c t x (y + 1)).toNat + (c t x (y - 1)).toNat) :=
   rfl
 
-private lemma rule14_ge2 (cur : Bool) (s : ℕ) (h1 : 2 ≤ s) (h2 : s ≤ 4) :
-    rule14 cur s = false := by
+private lemma q32 (cur : Bool) (s : ℕ) (h1 : 2 ≤ s) (h2 : s ≤ 4) :
+    q35 cur s = false := by
   cases cur <;> interval_cases s <;> decide
 
-private lemma rule14_false_even (k : ℕ) (hk : k ≤ 2) :
-    rule14 false (2 * k) = false := by
+private lemma q24 (k : ℕ) (hk : k ≤ 2) :
+    q35 false (2 * k) = false := by
   interval_cases k <;> decide
 
-private lemma rule14_true_le1 (s : ℕ) (hs : s ≤ 1) :
-    rule14 true s = true := by
+private lemma q30 (s : ℕ) (hs : s ≤ 1) :
+    q35 true s = true := by
   interval_cases s <;> decide
 
 -- ============================================================================
 -- Section 1: D4 symmetry, light cone, and zero diagonals
 -- ============================================================================
 
-private lemma cell_neg_x (t : ℕ) (x y : ℤ) : c t (-x) y = c t x y := by
+private lemma q9 (t : ℕ) (x y : ℤ) : c t (-x) y = c t x y := by
   induction t generalizing x y with
   | zero => simp [c, cell]
   | succ t ih =>
-    rw [cell_succ, cell_succ]
+    rw [q6, q6]
     have h1 : -x + 1 = -(x - 1) := by ring
     have h2 : -x - 1 = -(x + 1) := by ring
     rw [h1, h2, ih x y, ih (x - 1) y, ih (x + 1) y, ih x (y + 1), ih x (y - 1)]
     congr 1; omega
 
-private lemma cell_neg_y (t : ℕ) (x y : ℤ) : c t x (-y) = c t x y := by
+private lemma q14 (t : ℕ) (x y : ℤ) : c t x (-y) = c t x y := by
   induction t generalizing x y with
   | zero => simp [c, cell]
   | succ t ih =>
-    rw [cell_succ, cell_succ]
+    rw [q6, q6]
     have h1 : -y + 1 = -(y - 1) := by ring
     have h2 : -y - 1 = -(y + 1) := by ring
     rw [h1, h2, ih x y, ih (x + 1) y, ih (x - 1) y, ih x (y - 1), ih x (y + 1)]
     congr 1; omega
 
-private lemma cell_swap (t : ℕ) (x y : ℤ) : c t y x = c t x y := by
+private lemma q11 (t : ℕ) (x y : ℤ) : c t y x = c t x y := by
   induction t generalizing x y with
   | zero =>
     simp only [c, cell]
     by_cases hx : x = 0 <;> by_cases hy : y = 0 <;> simp [hx, hy]
   | succ t ih =>
-    rw [cell_succ, cell_succ]
+    rw [q6, q6]
     rw [ih x y, ih (x + 1) y, ih (x - 1) y, ih x (y + 1), ih x (y - 1)]
     congr 1; omega
 
-private lemma cell_abs (t : ℕ) (x y : ℤ) : c t |x| |y| = c t x y := by
+private lemma q33 (t : ℕ) (x y : ℤ) : c t |x| |y| = c t x y := by
   rcases le_or_gt 0 x with hx | hx <;> rcases le_or_gt 0 y with hy | hy
   · rw [abs_of_nonneg hx, abs_of_nonneg hy]
-  · rw [abs_of_nonneg hx, abs_of_neg hy, cell_neg_y]
-  · rw [abs_of_neg hx, abs_of_nonneg hy, cell_neg_x]
-  · rw [abs_of_neg hx, abs_of_neg hy, cell_neg_x, cell_neg_y]
+  · rw [abs_of_nonneg hx, abs_of_neg hy, q14]
+  · rw [abs_of_neg hx, abs_of_nonneg hy, q9]
+  · rw [abs_of_neg hx, abs_of_neg hy, q9, q14]
 
-private lemma cell_outside (t : ℕ) (x y : ℤ) (h : (t : ℤ) < |x| + |y|) :
+private lemma q19 (t : ℕ) (x y : ℤ) (h : (t : ℤ) < |x| + |y|) :
     c t x y = false := by
   induction t generalizing x y with
   | zero =>
@@ -80,7 +80,7 @@ private lemma cell_outside (t : ℕ) (x y : ℤ) (h : (t : ℤ) < |x| + |y|) :
     rintro ⟨rfl, rfl⟩
     simp at h
   | succ t ih =>
-    rw [cell_succ]
+    rw [q6]
     have hc : c t x y = false := ih x y (by omega)
     have h1 : c t (x + 1) y = false := ih (x + 1) y (by simp only [abs_eq_max_neg] at h ⊢; omega)
     have h2 : c t (x - 1) y = false := ih (x - 1) y (by simp only [abs_eq_max_neg] at h ⊢; omega)
@@ -89,7 +89,7 @@ private lemma cell_outside (t : ℕ) (x y : ℤ) (h : (t : ℤ) < |x| + |y|) :
     rw [hc, h1, h2, h3, h4]
     decide
 
-private lemma cell_diag (t : ℕ) (x y : ℤ) (heq : |x| = |y|) (hne : x ≠ 0) :
+private lemma q17 (t : ℕ) (x y : ℤ) (heq : |x| = |y|) (hne : x ≠ 0) :
     c t x y = false := by
   induction t generalizing x y with
   | zero =>
@@ -97,16 +97,16 @@ private lemma cell_diag (t : ℕ) (x y : ℤ) (heq : |x| = |y|) (hne : x ≠ 0) 
     rintro ⟨rfl, _⟩
     exact hne rfl
   | succ t ih =>
-    rw [← cell_abs, heq]
+    rw [← q33, heq]
     set u := |y|
     have hu : u ≠ 0 := by
       intro h0
       have : |x| = 0 := by rw [heq]; exact h0
       exact hne (abs_eq_zero.mp this)
-    rw [cell_succ]
+    rw [q6]
     have hc : c t u u = false := ih u u rfl hu
-    have h1 : c t u (u + 1) = c t (u + 1) u := cell_swap t (u + 1) u
-    have h2 : c t u (u - 1) = c t (u - 1) u := cell_swap t (u - 1) u
+    have h1 : c t u (u + 1) = c t (u + 1) u := q11 t (u + 1) u
+    have h2 : c t u (u - 1) = c t (u - 1) u := q11 t (u - 1) u
     rw [hc, h1, h2]
     set k := (c t (u + 1) u).toNat + (c t (u - 1) u).toNat
     have hk : k ≤ 2 := by
@@ -116,39 +116,39 @@ private lemma cell_diag (t : ℕ) (x y : ℤ) (heq : |x| = |y|) (hne : x ≠ 0) 
     have hsum : (c t (u + 1) u).toNat + (c t (u - 1) u).toNat +
         (c t (u + 1) u).toNat + (c t (u - 1) u).toNat = 2 * k := by omega
     rw [hsum]
-    exact rule14_false_even k hk
+    exact q24 k hk
 
 -- ============================================================================
 -- Section 2: Exact 2^k self-similarity decomposition
 -- ============================================================================
 
-private def stagePow2 (M : ℕ) (x y : ℤ) : Bool :=
+private def q3 (M : ℕ) (x y : ℤ) : Bool :=
   if |x| + |y| < (M : ℤ) then decide ((|x| + |y|) % 2 = 1)
   else decide ((|x| = (M : ℤ) ∧ y = 0) ∨ (x = 0 ∧ |y| = (M : ℤ)))
 
-private lemma stagePow2_neg_x (M : ℕ) (x y : ℤ) :
-    stagePow2 M (-x) y = stagePow2 M x y := by
-  simp [stagePow2]
+private lemma q13 (M : ℕ) (x y : ℤ) :
+    q3 M (-x) y = q3 M x y := by
+  simp [q3]
 
-private lemma stagePow2_neg_y (M : ℕ) (x y : ℤ) :
-    stagePow2 M x (-y) = stagePow2 M x y := by
-  simp [stagePow2]
+private lemma q12 (M : ℕ) (x y : ℤ) :
+    q3 M x (-y) = q3 M x y := by
+  simp [q3]
 
-private lemma abs_add_abs_mod2 (a b : ℤ) : (|a| + |b|) % 2 = (a + b) % 2 := by
+private lemma q2 (a b : ℤ) : (|a| + |b|) % 2 = (a + b) % 2 := by
   rcases le_or_gt 0 a with ha | ha <;> rcases le_or_gt 0 b with hb | hb
   · rw [abs_of_nonneg ha, abs_of_nonneg hb]
   · rw [abs_of_nonneg ha, abs_of_neg hb]; omega
   · rw [abs_of_neg ha, abs_of_nonneg hb]; omega
   · rw [abs_of_neg ha, abs_of_neg hb]; omega
 
-private lemma stagePow2_swap (M : ℕ) (x y : ℤ) :
-    stagePow2 M y x = stagePow2 M x y := by
-  simp only [stagePow2, add_comm |y| |x|]
+private lemma q31 (M : ℕ) (x y : ℤ) :
+    q3 M y x = q3 M x y := by
+  simp only [q3, add_comm |y| |x|]
   split_ifs
   · rfl
   · apply decide_eq_decide.mpr; tauto
 
-private def decomp (M r : ℕ) (x y : ℤ) : Bool :=
+private def q0 (M r : ℕ) (x y : ℤ) : Bool :=
   if |x| + |y| < (M : ℤ) then decide ((|x| + |y|) % 2 = 1)
   else if |x| = |y| then false
   else if |y| < x then c r (x - (M : ℤ)) y
@@ -156,45 +156,45 @@ private def decomp (M r : ℕ) (x y : ℤ) : Bool :=
   else if |x| < y then c r x (y - (M : ℤ))
   else c r x (y + (M : ℤ))
 
-private lemma decomp_neg_x (M r : ℕ) (x y : ℤ) :
-    decomp M r (-x) y = decomp M r x y := by
-  unfold decomp
+private lemma q18 (M r : ℕ) (x y : ℤ) :
+    q0 M r (-x) y = q0 M r x y := by
+  unfold q0
   simp only [abs_neg, neg_neg]
   split_ifs with h1 h2 h3 h4 h5 h6 h7 h8
   all_goals try rfl
   all_goals try (simp only [abs_eq_max_neg] at *; omega)
-  · rw [show -x - (M : ℤ) = -(x + (M : ℤ)) by ring, cell_neg_x]
-  · rw [show -x + (M : ℤ) = -(x - (M : ℤ)) by ring, cell_neg_x]
-  · rw [cell_neg_x]
-  · rw [cell_neg_x]
+  · rw [show -x - (M : ℤ) = -(x + (M : ℤ)) by ring, q9]
+  · rw [show -x + (M : ℤ) = -(x - (M : ℤ)) by ring, q9]
+  · rw [q9]
+  · rw [q9]
 
-private lemma decomp_neg_y (M r : ℕ) (x y : ℤ) :
-    decomp M r x (-y) = decomp M r x y := by
-  unfold decomp
+private lemma q15 (M r : ℕ) (x y : ℤ) :
+    q0 M r x (-y) = q0 M r x y := by
+  unfold q0
   simp only [abs_neg]
   split_ifs with h1 h2 h3 h4 h5 h6 h7
   all_goals try rfl
   all_goals try (simp only [abs_eq_max_neg] at *; omega)
-  · rw [cell_neg_y]
-  · rw [cell_neg_y]
-  · rw [show -y - (M : ℤ) = -(y + (M : ℤ)) by ring, cell_neg_y]
-  · rw [show -y + (M : ℤ) = -(y - (M : ℤ)) by ring, cell_neg_y]
+  · rw [q14]
+  · rw [q14]
+  · rw [show -y - (M : ℤ) = -(y + (M : ℤ)) by ring, q14]
+  · rw [show -y + (M : ℤ) = -(y - (M : ℤ)) by ring, q14]
 
-private lemma decomp_swap (M r : ℕ) (x y : ℤ) :
-    decomp M r y x = decomp M r x y := by
-  unfold decomp
+private lemma q28 (M r : ℕ) (x y : ℤ) :
+    q0 M r y x = q0 M r x y := by
+  unfold q0
   simp only [add_comm |y| |x|]
   split_ifs with h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
   all_goals try rfl
   all_goals try (simp only [abs_eq_max_neg] at *; omega)
-  · rw [cell_swap]
-  · rw [cell_swap]
-  · rw [cell_swap]
-  · rw [cell_swap]
+  · rw [q11]
+  · rw [q11]
+  · rw [q11]
+  · rw [q11]
 
-private lemma decomp_zero (M : ℕ) (hM : 2 ≤ M) (x y : ℤ) :
-    decomp M 0 x y = stagePow2 M x y := by
-  unfold decomp stagePow2
+private lemma q27 (M : ℕ) (hM : 2 ≤ M) (x y : ℤ) :
+    q0 M 0 x y = q3 M x y := by
+  unfold q0 q3
   split_ifs with h1 h2 h3 h4 h5
   · rfl
   · symm
@@ -221,61 +221,61 @@ private lemma decomp_zero (M : ℕ) (hM : 2 ≤ M) (x y : ℤ) :
     · rintro ⟨hx, hy⟩; right; exact ⟨hx, by simp only [abs_eq_max_neg] at *; omega⟩
     · rintro (⟨hx, hy⟩ | ⟨hx, hy⟩) <;> (simp only [abs_eq_max_neg] at *; omega)
 
-private lemma decomp_east (M r : ℕ) (x y : ℤ) (hsum : (M : ℤ) ≤ |x| + |y|) (he : |y| < x) :
-    decomp M r x y = c r (x - (M : ℤ)) y := by
-  unfold decomp
+private lemma q4 (M r : ℕ) (x y : ℤ) (hsum : (M : ℤ) ≤ |x| + |y|) (he : |y| < x) :
+    q0 M r x y = c r (x - (M : ℤ)) y := by
+  unfold q0
   rw [if_neg (by omega)]
   have hne : |x| ≠ |y| := by simp only [abs_eq_max_neg] at *; omega
   rw [if_neg hne, if_pos he]
 
-private lemma decomp_inner (M r : ℕ) (x y : ℤ) (hsum : |x| + |y| < (M : ℤ)) :
-    decomp M r x y = decide ((|x| + |y|) % 2 = 1) := by
-  unfold decomp
+private lemma q1 (M r : ℕ) (x y : ℤ) (hsum : |x| + |y| < (M : ℤ)) :
+    q0 M r x y = decide ((|x| + |y|) % 2 = 1) := by
+  unfold q0
   rw [if_pos hsum]
 
-private lemma decomp_diag_outer (M r : ℕ) (x y : ℤ) (hsum : (M : ℤ) ≤ |x| + |y|) (heq : |x| = |y|) :
-    decomp M r x y = false := by
-  unfold decomp
+private lemma q8 (M r : ℕ) (x y : ℤ) (hsum : (M : ℤ) ≤ |x| + |y|) (heq : |x| = |y|) :
+    q0 M r x y = false := by
+  unfold q0
   rw [if_neg (by omega), if_pos heq]
 
-private lemma decomp_step_octant (M r : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0)
+private lemma q20 (M r : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0)
     (hr : r < M)
     (h10 : ∀ r', 1 ≤ r' → r' ≤ M → c r' 1 0 = true)
-    (hcur : ∀ x y : ℤ, c (M + r) x y = decomp M r x y)
+    (hcur : ∀ x y : ℤ, c (M + r) x y = q0 M r x y)
     (x y : ℤ) (hy0 : 0 ≤ y) (hyx : y ≤ x) :
-    c (M + (r + 1)) x y = decomp M (r + 1) x y := by
+    c (M + (r + 1)) x y = q0 M (r + 1) x y := by
   have hx0 : 0 ≤ x := by omega
   have hax : |x| = x := abs_of_nonneg hx0
   have hay : |y| = y := abs_of_nonneg hy0
   by_cases h_in : x + y < (M : ℤ)
   · -- Case 1: Inner diamond |x| + |y| < M
-    rw [decomp_inner M (r + 1) x y (by rw [hax, hay]; exact h_in)]
-    rw [show M + (r + 1) = (M + r) + 1 by omega, cell_succ]
+    rw [q1 M (r + 1) x y (by rw [hax, hay]; exact h_in)]
+    rw [show M + (r + 1) = (M + r) + 1 by omega, q6]
     rw [hcur x y, hcur (x + 1) y, hcur (x - 1) y, hcur x (y + 1), hcur x (y - 1)]
     by_cases hpar : (x + y) % 2 = 0
     · -- Subcase 1a: even sum => x + y <= M - 2, all 4 neighbors are inside and odd (true)
       have hle : x + y ≤ (M : ℤ) - 2 := by omega
-      have h1 : decomp M r (x + 1) y = true := by
-        rw [decomp_inner M r (x + 1) y (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+      have h1 : q0 M r (x + 1) y = true := by
+        rw [q1 M r (x + 1) y (by simp only [abs_eq_max_neg]; omega), q2]
         simp only [decide_eq_true_eq]; omega
-      have h2 : decomp M r (x - 1) y = true := by
-        rw [decomp_inner M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+      have h2 : q0 M r (x - 1) y = true := by
+        rw [q1 M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), q2]
         simp only [decide_eq_true_eq]; omega
-      have h3 : decomp M r x (y + 1) = true := by
-        rw [decomp_inner M r x (y + 1) (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+      have h3 : q0 M r x (y + 1) = true := by
+        rw [q1 M r x (y + 1) (by simp only [abs_eq_max_neg]; omega), q2]
         simp only [decide_eq_true_eq]; omega
-      have h4 : decomp M r x (y - 1) = true := by
-        rw [decomp_inner M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+      have h4 : q0 M r x (y - 1) = true := by
+        rw [q1 M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), q2]
         simp only [decide_eq_true_eq]; omega
       rw [h1, h2, h3, h4]
       have h0 : decide ((|x| + |y|) % 2 = 1) = false := by
         rw [hax, hay]; simp only [decide_eq_false_iff_not]; omega
       rw [h0]
-      exact rule14_ge2 _ 4 (by omega) (by omega)
+      exact q32 _ 4 (by omega) (by omega)
     · -- Subcase 1b/1c: odd sum => cur = true
       have hodd : (x + y) % 2 = 1 := by omega
-      have hc : decomp M r x y = true := by
-        rw [decomp_inner M r x y (by rw [hax, hay]; exact h_in), hax, hay]
+      have hc : q0 M r x y = true := by
+        rw [q1 M r x y (by rw [hax, hay]; exact h_in), hax, hay]
         simp [hodd]
       have htarget : decide ((|x| + |y|) % 2 = 1) = true := by
         rw [hax, hay]; simp [hodd]
@@ -284,80 +284,80 @@ private lemma decomp_step_octant (M r : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0
       · -- Boundary x + y = M - 1
         by_cases hypos : 0 < y
         · -- y > 0: all 4 neighbors are false
-          have hW : decomp M r (x - 1) y = false := by
-            rw [decomp_inner M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+          have hW : q0 M r (x - 1) y = false := by
+            rw [q1 M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), q2]
             simp only [decide_eq_false_iff_not]; omega
-          have hS : decomp M r x (y - 1) = false := by
-            rw [decomp_inner M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+          have hS : q0 M r x (y - 1) = false := by
+            rw [q1 M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), q2]
             simp only [decide_eq_false_iff_not]; omega
-          have hE : decomp M r (x + 1) y = false := by
-            rw [decomp_east M r (x + 1) y (by simp only [abs_eq_max_neg]; omega)
+          have hE : q0 M r (x + 1) y = false := by
+            rw [q4 M r (x + 1) y (by simp only [abs_eq_max_neg]; omega)
               (by simp only [abs_eq_max_neg]; omega)]
-            exact cell_diag r (x + 1 - M) y (by simp only [abs_eq_max_neg]; omega) (by omega)
-          have hN : decomp M r x (y + 1) = false := by
+            exact q17 r (x + 1 - M) y (by simp only [abs_eq_max_neg]; omega) (by omega)
+          have hN : q0 M r x (y + 1) = false := by
             by_cases hxy1 : x = y + 1
-            · exact decomp_diag_outer M r x (y + 1)
+            · exact q8 M r x (y + 1)
                 (by simp only [abs_eq_max_neg]; omega) (by simp only [abs_eq_max_neg]; omega)
-            · rw [decomp_east M r x (y + 1)
+            · rw [q4 M r x (y + 1)
                 (by simp only [abs_eq_max_neg]; omega) (by simp only [abs_eq_max_neg]; omega)]
-              exact cell_diag r (x - M) (y + 1) (by simp only [abs_eq_max_neg]; omega) (by omega)
+              exact q17 r (x - M) (y + 1) (by simp only [abs_eq_max_neg]; omega) (by omega)
           rw [hE, hW, hN, hS]
           decide
         · -- y = 0, x = M - 1: W, N, S are false; E is anything => s <= 1 => true
           have hyz : y = 0 := by omega
           subst hyz
           have hxm : x = (M : ℤ) - 1 := by omega
-          have hW : decomp M r (x - 1) 0 = false := by
-            rw [decomp_inner M r (x - 1) 0 (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+          have hW : q0 M r (x - 1) 0 = false := by
+            rw [q1 M r (x - 1) 0 (by simp only [abs_eq_max_neg]; omega), q2]
             simp only [decide_eq_false_iff_not]; omega
-          have hN : decomp M r x 1 = false := by
+          have hN : q0 M r x 1 = false := by
             by_cases hm2 : M = 2
-            · exact decomp_diag_outer M r x 1
+            · exact q8 M r x 1
                 (by simp only [abs_eq_max_neg]; omega) (by simp only [abs_eq_max_neg]; omega)
-            · rw [decomp_east M r x 1
+            · rw [q4 M r x 1
                 (by simp only [abs_eq_max_neg]; omega) (by simp only [abs_eq_max_neg]; omega)]
-              exact cell_diag r (x - M) 1 (by simp only [abs_eq_max_neg]; omega) (by omega)
-          have hS : decomp M r x (-1) = false := by
-            rw [decomp_neg_y]; exact hN
+              exact q17 r (x - M) 1 (by simp only [abs_eq_max_neg]; omega) (by omega)
+          have hS : q0 M r x (-1) = false := by
+            rw [q15]; exact hN
           simp only [zero_add, zero_sub]
           rw [hW, hN, hS]
-          have hs : (decomp M r (x + 1) 0).toNat + (false).toNat + (false).toNat + (false).toNat ≤ 1 := by
-            have := Bool.toNat_le (decomp M r (x + 1) 0)
+          have hs : (q0 M r (x + 1) 0).toNat + (false).toNat + (false).toNat + (false).toNat ≤ 1 := by
+            have := Bool.toNat_le (q0 M r (x + 1) 0)
             simp; omega
-          exact rule14_true_le1 _ hs
+          exact q30 _ hs
       · -- Strictly inside: x + y <= M - 3, all 4 neighbors are inside and even (false)
-        have h1 : decomp M r (x + 1) y = false := by
-          rw [decomp_inner M r (x + 1) y (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+        have h1 : q0 M r (x + 1) y = false := by
+          rw [q1 M r (x + 1) y (by simp only [abs_eq_max_neg]; omega), q2]
           simp only [decide_eq_false_iff_not]; omega
-        have h2 : decomp M r (x - 1) y = false := by
-          rw [decomp_inner M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+        have h2 : q0 M r (x - 1) y = false := by
+          rw [q1 M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), q2]
           simp only [decide_eq_false_iff_not]; omega
-        have h3 : decomp M r x (y + 1) = false := by
-          rw [decomp_inner M r x (y + 1) (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+        have h3 : q0 M r x (y + 1) = false := by
+          rw [q1 M r x (y + 1) (by simp only [abs_eq_max_neg]; omega), q2]
           simp only [decide_eq_false_iff_not]; omega
-        have h4 : decomp M r x (y - 1) = false := by
-          rw [decomp_inner M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+        have h4 : q0 M r x (y - 1) = false := by
+          rw [q1 M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), q2]
           simp only [decide_eq_false_iff_not]; omega
         rw [h1, h2, h3, h4]
         decide
   · -- Outer region: x + y >= M
     by_cases hdiag : x = y
     · -- Case 2: Diagonal x = y, x + y >= M => x != 0 => both false
-      rw [decomp_diag_outer M (r + 1) x y (by rw [hax, hay]; omega) (by rw [hax, hay]; exact hdiag)]
-      exact cell_diag (M + (r + 1)) x y (by rw [hax, hay]; exact hdiag) (by omega)
+      rw [q8 M (r + 1) x y (by rw [hax, hay]; omega) (by rw [hax, hay]; exact hdiag)]
+      exact q17 (M + (r + 1)) x y (by rw [hax, hay]; exact hdiag) (by omega)
     · -- East sector: y < x and x + y >= M
-      rw [decomp_east M (r + 1) x y (by rw [hax, hay]; omega) (by rw [hay]; omega)]
+      rw [q4 M (r + 1) x y (by rw [hax, hay]; omega) (by rw [hay]; omega)]
       by_cases hbd : x + y = (M : ℤ)
       · by_cases hypos : 0 < y
         · -- Case 3: x + y = M, 0 < y < x => target is on diagonal (false), W & S are true => s >= 2 => false
-          rw [cell_diag (r + 1) (x - M) y (by simp only [abs_eq_max_neg]; omega) (by omega)]
-          rw [show M + (r + 1) = (M + r) + 1 by omega, cell_succ]
+          rw [q17 (r + 1) (x - M) y (by simp only [abs_eq_max_neg]; omega) (by omega)]
+          rw [show M + (r + 1) = (M + r) + 1 by omega, q6]
           rw [hcur (x - 1) y, hcur x (y - 1)]
-          have hW : decomp M r (x - 1) y = true := by
-            rw [decomp_inner M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+          have hW : q0 M r (x - 1) y = true := by
+            rw [q1 M r (x - 1) y (by simp only [abs_eq_max_neg]; omega), q2]
             simp only [decide_eq_true_eq]; omega
-          have hS : decomp M r x (y - 1) = true := by
-            rw [decomp_inner M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+          have hS : q0 M r x (y - 1) = true := by
+            rw [q1 M r x (y - 1) (by simp only [abs_eq_max_neg]; omega), q2]
             simp only [decide_eq_true_eq]; omega
           rw [hW, hS]
           have h1 : 2 ≤ (c (M + r) (x + 1) y).toNat + (true).toNat +
@@ -367,57 +367,57 @@ private lemma decomp_step_octant (M r : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0
             have a1 := Bool.toNat_le (c (M + r) (x + 1) y)
             have a2 := Bool.toNat_le (c (M + r) x (y + 1))
             simp; omega
-          exact rule14_ge2 _ _ h1 h2
+          exact q32 _ _ h1 h2
         · -- Case 4: Tip (M, 0)
           have hyz : y = 0 := by omega
           subst hyz
           have hxm : x = (M : ℤ) := by omega
           subst hxm
           rw [show (M : ℤ) - (M : ℤ) = 0 by ring]
-          rw [show M + (r + 1) = (M + r) + 1 by omega, cell_succ]
+          rw [show M + (r + 1) = (M + r) + 1 by omega, q6]
           simp only [zero_add, zero_sub]
           rw [hcur M 0, hcur (M + 1) 0, hcur (M - 1) 0, hcur M 1, hcur M (-1)]
-          have hC : decomp M r M 0 = c r 0 0 := by
-            rw [decomp_east M r M 0 (by simp only [abs_eq_max_neg]; omega)
+          have hC : q0 M r M 0 = c r 0 0 := by
+            rw [q4 M r M 0 (by simp only [abs_eq_max_neg]; omega)
               (by simp only [abs_eq_max_neg]; omega), sub_self]
-          have hE : decomp M r (M + 1) 0 = c r 1 0 := by
-            rw [decomp_east M r (M + 1) 0 (by simp only [abs_eq_max_neg]; omega)
+          have hE : q0 M r (M + 1) 0 = c r 1 0 := by
+            rw [q4 M r (M + 1) 0 (by simp only [abs_eq_max_neg]; omega)
               (by simp only [abs_eq_max_neg]; omega)]
             congr 1; ring
-          have hN : decomp M r M 1 = c r 0 1 := by
-            rw [decomp_east M r M 1 (by simp only [abs_eq_max_neg]; omega)
+          have hN : q0 M r M 1 = c r 0 1 := by
+            rw [q4 M r M 1 (by simp only [abs_eq_max_neg]; omega)
               (by simp only [abs_eq_max_neg]; omega), sub_self]
-          have hS : decomp M r M (-1) = c r 0 (-1) := by
-            rw [decomp_east M r M (-1) (by simp only [abs_eq_max_neg]; omega)
+          have hS : q0 M r M (-1) = c r 0 (-1) := by
+            rw [q4 M r M (-1) (by simp only [abs_eq_max_neg]; omega)
               (by simp only [abs_eq_max_neg]; omega), sub_self]
-          have hW : decomp M r (M - 1) 0 = true := by
-            rw [decomp_inner M r (M - 1) 0 (by simp only [abs_eq_max_neg]; omega), abs_add_abs_mod2]
+          have hW : q0 M r (M - 1) 0 = true := by
+            rw [q1 M r (M - 1) 0 (by simp only [abs_eq_max_neg]; omega), q2]
             simp only [decide_eq_true_eq]; omega
           rw [hC, hE, hN, hS, hW]
           cases r with
           | zero => decide
           | succ r' =>
-            conv_rhs => rw [cell_succ]
+            conv_rhs => rw [q6]
             simp only [zero_add, zero_sub]
             have hw' : c (r' + 1) (-1) 0 = true := by
-              rw [show (-1 : ℤ) = -(1 : ℤ) by ring, cell_neg_x]
+              rw [show (-1 : ℤ) = -(1 : ℤ) by ring, q9]
               exact h10 (r' + 1) (by omega) (by omega)
             rw [hw']
       · -- Case 5: Strictly outside inner diamond, x + y > M and 0 <= y < x
-        rw [show M + (r + 1) = (M + r) + 1 by omega, cell_succ, cell_succ]
+        rw [show M + (r + 1) = (M + r) + 1 by omega, q6, q6]
         rw [hcur x y, hcur (x + 1) y, hcur (x - 1) y, hcur x (y + 1), hcur x (y - 1)]
         have match_pt : ∀ a b : ℤ, (M : ℤ) ≤ |a| + |b| → |b| ≤ a →
-            decomp M r a b = c r (a - M) b := by
+            q0 M r a b = c r (a - M) b := by
           intro a b hs hba
           by_cases hlt : |b| < a
-          · exact decomp_east M r a b hs hlt
+          · exact q4 M r a b hs hlt
           · have heq : |a| = |b| := by simp only [abs_eq_max_neg] at *; omega
-            rw [decomp_diag_outer M r a b hs heq]
+            rw [q8 M r a b hs heq]
             symm
             by_cases h2 : |a| + |b| = (M : ℤ)
-            · exact cell_diag r (a - M) b (by simp only [abs_eq_max_neg] at *; omega)
+            · exact q17 r (a - M) b (by simp only [abs_eq_max_neg] at *; omega)
                 (by simp only [abs_eq_max_neg] at *; omega)
-            · exact cell_outside r (a - M) b (by simp only [abs_eq_max_neg] at *; omega)
+            · exact q19 r (a - M) b (by simp only [abs_eq_max_neg] at *; omega)
         have hC := match_pt x y (by simp only [abs_eq_max_neg]; omega) (by simp only [abs_eq_max_neg]; omega)
         have hE := match_pt (x + 1) y (by simp only [abs_eq_max_neg]; omega) (by simp only [abs_eq_max_neg]; omega)
         have hW := match_pt (x - 1) y (by simp only [abs_eq_max_neg]; omega) (by simp only [abs_eq_max_neg]; omega)
@@ -428,34 +428,34 @@ private lemma decomp_step_octant (M r : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0
         have hw1 : x - 1 - (M : ℤ) = (x - (M : ℤ)) - 1 := by ring
         rw [he1, hw1]
 
-private lemma decomp_step (M r : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0)
+private lemma q29 (M r : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0)
     (hr : r < M)
     (h10 : ∀ r', 1 ≤ r' → r' ≤ M → c r' 1 0 = true)
-    (hcur : ∀ x y : ℤ, c (M + r) x y = decomp M r x y) :
-    ∀ x y : ℤ, c (M + (r + 1)) x y = decomp M (r + 1) x y := by
+    (hcur : ∀ x y : ℤ, c (M + r) x y = q0 M r x y) :
+    ∀ x y : ℤ, c (M + (r + 1)) x y = q0 M (r + 1) x y := by
   intro x y
-  have hs : ∀ u v : ℤ, 0 ≤ u → 0 ≤ v → c (M + (r + 1)) u v = decomp M (r + 1) u v := by
+  have hs : ∀ u v : ℤ, 0 ≤ u → 0 ≤ v → c (M + (r + 1)) u v = q0 M (r + 1) u v := by
     intro u v hu hv
     rcases le_or_gt v u with hvu | huv
-    · exact decomp_step_octant M r hM2 hMeven hr h10 hcur u v hv hvu
-    · rw [← cell_swap, ← decomp_swap]
-      exact decomp_step_octant M r hM2 hMeven hr h10 hcur v u hu (by omega)
-  rw [← cell_abs]
-  have hd : decomp M (r + 1) |x| |y| = decomp M (r + 1) x y := by
+    · exact q20 M r hM2 hMeven hr h10 hcur u v hv hvu
+    · rw [← q11, ← q28]
+      exact q20 M r hM2 hMeven hr h10 hcur v u hu (by omega)
+  rw [← q33]
+  have hd : q0 M (r + 1) |x| |y| = q0 M (r + 1) x y := by
     rcases le_or_gt 0 x with hx | hx <;> rcases le_or_gt 0 y with hy | hy
     · rw [abs_of_nonneg hx, abs_of_nonneg hy]
-    · rw [abs_of_nonneg hx, abs_of_neg hy, decomp_neg_y]
-    · rw [abs_of_neg hx, abs_of_nonneg hy, decomp_neg_x]
-    · rw [abs_of_neg hx, abs_of_neg hy, decomp_neg_x, decomp_neg_y]
+    · rw [abs_of_nonneg hx, abs_of_neg hy, q15]
+    · rw [abs_of_neg hx, abs_of_nonneg hy, q18]
+    · rw [abs_of_neg hx, abs_of_neg hy, q18, q15]
   rw [← hd]
   exact hs |x| |y| (abs_nonneg x) (abs_nonneg y)
 
-private lemma cell_base_2 (x y : ℤ) : c 2 x y = stagePow2 2 x y := by
-  have hs : ∀ u v : ℤ, 0 ≤ u → 0 ≤ v → c 2 u v = stagePow2 2 u v := by
+private lemma q38 (x y : ℤ) : c 2 x y = q3 2 x y := by
+  have hs : ∀ u v : ℤ, 0 ≤ u → 0 ≤ v → c 2 u v = q3 2 u v := by
     intro u v hu hv
     by_cases h : 2 < u + v
-    · rw [cell_outside 2 u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; exact h)]
-      unfold stagePow2
+    · rw [q19 2 u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; exact h)]
+      unfold q3
       rw [abs_of_nonneg hu, abs_of_nonneg hv, if_neg (by omega)]
       symm
       simp only [decide_eq_false_iff_not, not_or]
@@ -463,39 +463,39 @@ private lemma cell_base_2 (x y : ℤ) : c 2 x y = stagePow2 2 x y := by
     · have hu2 : u ≤ 2 := by omega
       have hv2 : v ≤ 2 := by omega
       interval_cases u <;> interval_cases v <;> decide
-  rw [← cell_abs]
-  have hd : stagePow2 2 |x| |y| = stagePow2 2 x y := by
+  rw [← q33]
+  have hd : q3 2 |x| |y| = q3 2 x y := by
     rcases le_or_gt 0 x with hx | hx <;> rcases le_or_gt 0 y with hy | hy
     · rw [abs_of_nonneg hx, abs_of_nonneg hy]
-    · rw [abs_of_nonneg hx, abs_of_neg hy, stagePow2_neg_y]
-    · rw [abs_of_neg hx, abs_of_nonneg hy, stagePow2_neg_x]
-    · rw [abs_of_neg hx, abs_of_neg hy, stagePow2_neg_x, stagePow2_neg_y]
+    · rw [abs_of_nonneg hx, abs_of_neg hy, q12]
+    · rw [abs_of_neg hx, abs_of_nonneg hy, q13]
+    · rw [abs_of_neg hx, abs_of_neg hy, q13, q12]
   rw [← hd]
   exact hs |x| |y| (abs_nonneg x) (abs_nonneg y)
 
-private lemma stagePow2_double (M : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0)
-    (hM : ∀ x y : ℤ, c M x y = stagePow2 M x y) :
-    ∀ x y : ℤ, decomp M M x y = stagePow2 (2 * M) x y := by
+private lemma q25 (M : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0)
+    (hM : ∀ x y : ℤ, c M x y = q3 M x y) :
+    ∀ x y : ℤ, q0 M M x y = q3 (2 * M) x y := by
   intro x y
-  have hs : ∀ u v : ℤ, 0 ≤ v → v ≤ u → decomp M M u v = stagePow2 (2 * M) u v := by
+  have hs : ∀ u v : ℤ, 0 ≤ v → v ≤ u → q0 M M u v = q3 (2 * M) u v := by
     intro u v hv hvu
     have hu : 0 ≤ u := by omega
     by_cases hin : u + v < (M : ℤ)
-    · rw [decomp_inner M M u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; exact hin)]
-      unfold stagePow2
+    · rw [q1 M M u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; exact hin)]
+      unfold q3
       rw [abs_of_nonneg hu, abs_of_nonneg hv, if_pos (by omega)]
     · by_cases heq : u = v
-      · rw [decomp_diag_outer M M u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; omega)
+      · rw [q8 M M u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; omega)
           (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; exact heq)]
-        unfold stagePow2
+        unfold q3
         rw [abs_of_nonneg hu, abs_of_nonneg hv]
         split_ifs
         · symm; simp only [decide_eq_false_iff_not]; omega
         · symm; simp only [decide_eq_false_iff_not, not_or]
           constructor <;> (rintro ⟨h1, h2⟩; omega)
-      · rw [decomp_east M M u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; omega)
+      · rw [q4 M M u v (by rw [abs_of_nonneg hu, abs_of_nonneg hv]; omega)
           (by rw [abs_of_nonneg hv]; omega), hM]
-        unfold stagePow2
+        unfold q3
         rw [abs_of_nonneg hu, abs_of_nonneg hv]
         by_cases hge : (M : ℤ) ≤ u
         · rw [abs_of_nonneg (by omega : 0 ≤ u - (M : ℤ))]
@@ -514,33 +514,33 @@ private lemma stagePow2_double (M : ℕ) (hM2 : 2 ≤ M) (hMeven : M % 2 = 0)
         · rw [abs_of_neg (by omega : u - (M : ℤ) < 0)]
           rw [if_pos (by omega), if_pos (by omega)]
           apply decide_eq_decide.mpr; omega
-  have hsym : ∀ u v : ℤ, 0 ≤ u → 0 ≤ v → decomp M M u v = stagePow2 (2 * M) u v := by
+  have hsym : ∀ u v : ℤ, 0 ≤ u → 0 ≤ v → q0 M M u v = q3 (2 * M) u v := by
     intro u v hu hv
     rcases le_or_gt v u with hvu | huv
     · exact hs u v hv hvu
-    · rw [← decomp_swap, ← stagePow2_swap]
+    · rw [← q28, ← q31]
       exact hs v u hu (by omega)
-  have hd1 : decomp M M |x| |y| = decomp M M x y := by
+  have hd1 : q0 M M |x| |y| = q0 M M x y := by
     rcases le_or_gt 0 x with hx | hx <;> rcases le_or_gt 0 y with hy | hy
     · rw [abs_of_nonneg hx, abs_of_nonneg hy]
-    · rw [abs_of_nonneg hx, abs_of_neg hy, decomp_neg_y]
-    · rw [abs_of_neg hx, abs_of_nonneg hy, decomp_neg_x]
-    · rw [abs_of_neg hx, abs_of_neg hy, decomp_neg_x, decomp_neg_y]
-  have hd2 : stagePow2 (2 * M) |x| |y| = stagePow2 (2 * M) x y := by
+    · rw [abs_of_nonneg hx, abs_of_neg hy, q15]
+    · rw [abs_of_neg hx, abs_of_nonneg hy, q18]
+    · rw [abs_of_neg hx, abs_of_neg hy, q18, q15]
+  have hd2 : q3 (2 * M) |x| |y| = q3 (2 * M) x y := by
     rcases le_or_gt 0 x with hx | hx <;> rcases le_or_gt 0 y with hy | hy
     · rw [abs_of_nonneg hx, abs_of_nonneg hy]
-    · rw [abs_of_nonneg hx, abs_of_neg hy, stagePow2_neg_y]
-    · rw [abs_of_neg hx, abs_of_nonneg hy, stagePow2_neg_x]
-    · rw [abs_of_neg hx, abs_of_neg hy, stagePow2_neg_x, stagePow2_neg_y]
+    · rw [abs_of_nonneg hx, abs_of_neg hy, q12]
+    · rw [abs_of_neg hx, abs_of_nonneg hy, q13]
+    · rw [abs_of_neg hx, abs_of_neg hy, q13, q12]
   rw [← hd1, ← hd2]
   exact hsym |x| |y| (abs_nonneg x) (abs_nonneg y)
 
-private lemma pow2_invariant (k : ℕ) (hk : 1 ≤ k) :
-    (∀ x y : ℤ, c (2 ^ k) x y = stagePow2 (2 ^ k) x y) ∧
+private lemma q21 (k : ℕ) (hk : 1 ≤ k) :
+    (∀ x y : ℤ, c (2 ^ k) x y = q3 (2 ^ k) x y) ∧
     (∀ r : ℕ, 1 ≤ r → r ≤ 2 ^ k → c r 1 0 = true) ∧
-    (∀ r : ℕ, r ≤ 2 ^ k → ∀ x y : ℤ, c (2 ^ k + r) x y = decomp (2 ^ k) r x y) := by
+    (∀ r : ℕ, r ≤ 2 ^ k → ∀ x y : ℤ, c (2 ^ k + r) x y = q0 (2 ^ k) r x y) := by
   have hmain : ∀ k : ℕ, 1 ≤ k →
-      (∀ x y : ℤ, c (2 ^ k) x y = stagePow2 (2 ^ k) x y) ∧
+      (∀ x y : ℤ, c (2 ^ k) x y = q3 (2 ^ k) x y) ∧
       (∀ r : ℕ, 1 ≤ r → r ≤ 2 ^ k → c r 1 0 = true) := by
     intro k hk
     induction k with
@@ -548,7 +548,7 @@ private lemma pow2_invariant (k : ℕ) (hk : 1 ≤ k) :
     | succ k ih =>
       by_cases hk0 : k = 0
       · subst hk0
-        refine ⟨cell_base_2, ?_⟩
+        refine ⟨q38, ?_⟩
         intro r hr1 hr2
         have : r ≤ 2 := by simpa using hr2
         interval_cases r <;> decide
@@ -563,27 +563,27 @@ private lemma pow2_invariant (k : ℕ) (hk : 1 ≤ k) :
             conv_lhs => rw [show k = (k - 1) + 1 by omega]
             rw [pow_succ']
           omega
-        have hdecomp : ∀ r : ℕ, r ≤ M → ∀ x y : ℤ, c (M + r) x y = decomp M r x y := by
+        have hdecomp : ∀ r : ℕ, r ≤ M → ∀ x y : ℤ, c (M + r) x y = q0 M r x y := by
           intro r
           induction r with
           | zero =>
             intro _ x y
-            rw [Nat.add_zero, hM x y, decomp_zero M hM2 x y]
+            rw [Nat.add_zero, hM x y, q27 M hM2 x y]
           | succ r ihr =>
             intro hr x y
-            exact decomp_step M r hM2 hMeven (by omega) h10 (ihr (by omega)) x y
+            exact q29 M r hM2 hMeven (by omega) h10 (ihr (by omega)) x y
         have h2M : 2 ^ (k + 1) = 2 * M := by rw [pow_succ']
         have hMadd : M + M = 2 * M := by omega
         refine ⟨?_, ?_⟩
         · intro x y
-          rw [h2M, ← hMadd, hdecomp M le_rfl x y, stagePow2_double M hM2 hMeven hM x y, hMadd]
+          rw [h2M, ← hMadd, hdecomp M le_rfl x y, q25 M hM2 hMeven hM x y, hMadd]
         · intro r hr1 hr2
           rw [h2M] at hr2
           by_cases hle : r ≤ M
           · exact h10 r hr1 hle
           · have hrm : r = M + (r - M) := by omega
             rw [hrm, hdecomp (r - M) (by omega) 1 0]
-            rw [decomp_inner M (r - M) 1 0 (by simp; omega)]
+            rw [q1 M (r - M) 1 0 (by simp; omega)]
             decide
   obtain ⟨hM, h10⟩ := hmain k hk
   set M := 2 ^ k
@@ -601,14 +601,14 @@ private lemma pow2_invariant (k : ℕ) (hk : 1 ≤ k) :
   induction r with
   | zero =>
     intro _ x y
-    rw [Nat.add_zero, hM x y, decomp_zero M hM2 x y]
+    rw [Nat.add_zero, hM x y, q27 M hM2 x y]
   | succ r ihr =>
     intro hr x y
-    exact decomp_step M r hM2 hMeven (by omega) h10 (ihr (by omega)) x y
+    exact q29 M r hM2 hMeven (by omega) h10 (ihr (by omega)) x y
 
-private lemma cell_origin_false (n : ℕ) (hn : 2 ≤ n) : c (2 ^ n - 1) 0 0 = false := by
+private lemma q16 (n : ℕ) (hn : 2 ≤ n) : c (2 ^ n - 1) 0 0 = false := by
   have hk : 1 ≤ n - 1 := by omega
-  have hinv := (pow2_invariant (n - 1) hk).2.2
+  have hinv := (q21 (n - 1) hk).2.2
   have hpow : 2 ^ n - 1 = 2 ^ (n - 1) + (2 ^ (n - 1) - 1) := by
     have h1 : 1 ≤ 2 ^ (n - 1) := Nat.one_le_pow _ _ (by omega)
     have h2 : 2 ^ n = 2 ^ (n - 1) + 2 ^ (n - 1) := by
@@ -616,19 +616,19 @@ private lemma cell_origin_false (n : ℕ) (hn : 2 ≤ n) : c (2 ^ n - 1) 0 0 = f
       rw [pow_succ']; omega
     omega
   rw [hpow, hinv (2 ^ (n - 1) - 1) (by omega) 0 0]
-  rw [decomp_inner _ _ 0 0 (by simp)]
+  rw [q1 _ _ 0 0 (by simp)]
   decide
 
 -- ============================================================================
 -- Section 3: Exact counting of ON cells at stage 2^n - 1
 -- ============================================================================
 
-private noncomputable def box (t : ℕ) : Finset (ℤ × ℤ) :=
+private noncomputable def q23 (t : ℕ) : Finset (ℤ × ℤ) :=
   Finset.Icc (-(t : ℤ)) (t : ℤ) ×ˢ Finset.Icc (-(t : ℤ)) (t : ℤ)
 
-private lemma onCount_eq_box (t : ℕ) :
-    onCount 14 t = ∑ p ∈ box t, if c t p.1 p.2 then 1 else 0 := by
-  rw [onCount, box, Finset.sum_product]
+private lemma q22 (t : ℕ) :
+    onCount 14 t = ∑ p ∈ q23 t, if c t p.1 p.2 then 1 else 0 := by
+  rw [onCount, q23, Finset.sum_product]
   refine Finset.sum_bij (fun i _ => (i : ℤ) - (t : ℤ)) ?_ ?_ ?_ ?_
   · intro i hi
     rw [Finset.mem_range] at hi
@@ -654,21 +654,21 @@ private lemma onCount_eq_box (t : ℕ) :
         omega
     · intro j _; rfl
 
-private noncomputable def eastCount (t : ℕ) : ℕ :=
-  ∑ p ∈ box t, if |p.2| < p.1 ∧ c t p.1 p.2 then 1 else 0
+private noncomputable def q10 (t : ℕ) : ℕ :=
+  ∑ p ∈ q23 t, if |p.2| < p.1 ∧ c t p.1 p.2 then 1 else 0
 
-private lemma box_mem_iff (t : ℕ) (p : ℤ × ℤ) :
-    p ∈ box t ↔ -(t : ℤ) ≤ p.1 ∧ p.1 ≤ (t : ℤ) ∧ -(t : ℤ) ≤ p.2 ∧ p.2 ≤ (t : ℤ) := by
-  simp [box, Finset.mem_product, Finset.mem_Icc, and_assoc]
+private lemma q5 (t : ℕ) (p : ℤ × ℤ) :
+    p ∈ q23 t ↔ -(t : ℤ) ≤ p.1 ∧ p.1 ≤ (t : ℤ) ∧ -(t : ℤ) ≤ p.2 ∧ p.2 ≤ (t : ℤ) := by
+  simp [q23, Finset.mem_product, Finset.mem_Icc, and_assoc]
 
-private lemma onCount_eq_four_eastCount (t : ℕ) (h0 : c t 0 0 = false) :
-    onCount 14 t = 4 * eastCount t := by
-  rw [onCount_eq_box]
-  have hsplit : (∑ p ∈ box t, if c t p.1 p.2 then 1 else 0) =
-      (∑ p ∈ box t, if |p.2| < p.1 ∧ c t p.1 p.2 then 1 else 0) +
-      (∑ p ∈ box t, if |p.2| < -p.1 ∧ c t p.1 p.2 then 1 else 0) +
-      (∑ p ∈ box t, if |p.1| < p.2 ∧ c t p.1 p.2 then 1 else 0) +
-      (∑ p ∈ box t, if |p.1| < -p.2 ∧ c t p.1 p.2 then 1 else 0) := by
+private lemma q7 (t : ℕ) (h0 : c t 0 0 = false) :
+    onCount 14 t = 4 * q10 t := by
+  rw [q22]
+  have hsplit : (∑ p ∈ q23 t, if c t p.1 p.2 then 1 else 0) =
+      (∑ p ∈ q23 t, if |p.2| < p.1 ∧ c t p.1 p.2 then 1 else 0) +
+      (∑ p ∈ q23 t, if |p.2| < -p.1 ∧ c t p.1 p.2 then 1 else 0) +
+      (∑ p ∈ q23 t, if |p.1| < p.2 ∧ c t p.1 p.2 then 1 else 0) +
+      (∑ p ∈ q23 t, if |p.1| < -p.2 ∧ c t p.1 p.2 then 1 else 0) := by
     simp only [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro p _
@@ -680,7 +680,7 @@ private lemma onCount_eq_four_eastCount (t : ℕ) (h0 : c t 0 0 = false) :
             have : |p.2| = 0 := by rw [← heq, hx0, abs_zero]
             exact abs_eq_zero.mp this
           rw [hx0, hy0, h0] at hc; cases hc
-        · rw [cell_diag t p.1 p.2 heq hx0] at hc; cases hc
+        · rw [q17 t p.1 p.2 heq hx0] at hc; cases hc
       have h1 : |p.2| < p.1 ∨ |p.2| < -p.1 ∨ |p.1| < p.2 ∨ |p.1| < -p.2 := by
         simp only [abs_eq_max_neg] at hne ⊢; omega
       rcases h1 with h | h | h | h
@@ -701,42 +701,42 @@ private lemma onCount_eq_four_eastCount (t : ℕ) (h0 : c t 0 0 = false) :
         have a3 : ¬ |p.1| < p.2 := by simp only [abs_eq_max_neg] at h ⊢; omega
         simp [hc, a1, a2, a3, h]
     · simp [hc]
-  have hW : (∑ p ∈ box t, if |p.2| < -p.1 ∧ c t p.1 p.2 then 1 else 0) = eastCount t := by
+  have hW : (∑ p ∈ q23 t, if |p.2| < -p.1 ∧ c t p.1 p.2 then 1 else 0) = q10 t := by
     refine Finset.sum_bij (fun p _ => (-p.1, p.2)) ?_ ?_ ?_ ?_
-    · intro p hp; rw [box_mem_iff] at hp ⊢; omega
+    · intro p hp; rw [q5] at hp ⊢; omega
     · intro p1 _ p2 _ h
       obtain ⟨h1, h2⟩ := Prod.mk.inj h
       exact Prod.ext (by omega) h2
     · intro q hq; refine ⟨(-q.1, q.2), ?_, ?_⟩
-      · rw [box_mem_iff] at hq ⊢; omega
+      · rw [q5] at hq ⊢; omega
       · exact Prod.ext (by ring) rfl
-    · intro p _; simp [cell_neg_x]
-  have hN : (∑ p ∈ box t, if |p.1| < p.2 ∧ c t p.1 p.2 then 1 else 0) = eastCount t := by
+    · intro p _; simp [q9]
+  have hN : (∑ p ∈ q23 t, if |p.1| < p.2 ∧ c t p.1 p.2 then 1 else 0) = q10 t := by
     refine Finset.sum_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_ ?_
-    · intro p hp; rw [box_mem_iff] at hp ⊢; omega
+    · intro p hp; rw [q5] at hp ⊢; omega
     · intro p1 _ p2 _ h
       obtain ⟨h1, h2⟩ := Prod.mk.inj h
       exact Prod.ext h2 h1
     · intro q hq; refine ⟨(q.2, q.1), ?_, ?_⟩
-      · rw [box_mem_iff] at hq ⊢; omega
+      · rw [q5] at hq ⊢; omega
       · exact Prod.ext rfl rfl
-    · intro p _; simp [cell_swap]
-  have hS : (∑ p ∈ box t, if |p.1| < -p.2 ∧ c t p.1 p.2 then 1 else 0) = eastCount t := by
+    · intro p _; simp [q11]
+  have hS : (∑ p ∈ q23 t, if |p.1| < -p.2 ∧ c t p.1 p.2 then 1 else 0) = q10 t := by
     refine Finset.sum_bij (fun p _ => (-p.2, p.1)) ?_ ?_ ?_ ?_
-    · intro p hp; rw [box_mem_iff] at hp ⊢; omega
+    · intro p hp; rw [q5] at hp ⊢; omega
     · intro p1 _ p2 _ h
       obtain ⟨h1, h2⟩ := Prod.mk.inj h
       exact Prod.ext h2 (by omega)
     · intro q hq; refine ⟨(q.2, -q.1), ?_, ?_⟩
-      · rw [box_mem_iff] at hq ⊢; omega
+      · rw [q5] at hq ⊢; omega
       · exact Prod.ext (by ring) rfl
-    · intro p _; simp [cell_neg_y, cell_swap]
+    · intro p _; simp [q14, q11]
   rw [hsplit, hW, hN, hS]
-  unfold eastCount
+  unfold q10
   omega
 
-private lemma inner_east_count (m : ℕ) (B : ℕ) (hB : 2 * m ≤ B) :
-    (∑ p ∈ box B, if |p.2| < p.1 ∧ p.1 + |p.2| < (2 * m : ℤ) ∧ (p.1 + |p.2|) % 2 = 1 then 1 else 0) =
+private lemma q26 (m : ℕ) (B : ℕ) (hB : 2 * m ≤ B) :
+    (∑ p ∈ q23 B, if |p.2| < p.1 ∧ p.1 + |p.2| < (2 * m : ℤ) ∧ (p.1 + |p.2|) % 2 = 1 then 1 else 0) =
       m * m := by
   induction m with
   | zero =>
@@ -746,18 +746,18 @@ private lemma inner_east_count (m : ℕ) (B : ℕ) (hB : 2 * m ≤ B) :
     · simp only [abs_eq_max_neg] at h; omega
     · rfl
   | succ m ih =>
-    have hsplit : (∑ p ∈ box B,
+    have hsplit : (∑ p ∈ q23 B,
           if |p.2| < p.1 ∧ p.1 + |p.2| < (2 * (m + 1 : ℕ) : ℤ) ∧ (p.1 + |p.2|) % 2 = 1 then 1 else 0) =
-        (∑ p ∈ box B,
+        (∑ p ∈ q23 B,
           if |p.2| < p.1 ∧ p.1 + |p.2| < (2 * m : ℤ) ∧ (p.1 + |p.2|) % 2 = 1 then 1 else 0) +
-        (∑ p ∈ box B,
+        (∑ p ∈ q23 B,
           if |p.2| < p.1 ∧ p.1 + |p.2| = (2 * m + 1 : ℤ) then 1 else 0) := by
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl
       intro p _
       split_ifs <;> omega
     rw [hsplit, ih (by omega)]
-    have hshell : (∑ p ∈ box B, if |p.2| < p.1 ∧ p.1 + |p.2| = (2 * m + 1 : ℤ) then 1 else 0) =
+    have hshell : (∑ p ∈ q23 B, if |p.2| < p.1 ∧ p.1 + |p.2| = (2 * m + 1 : ℤ) then 1 else 0) =
         2 * m + 1 := by
       rw [← Finset.sum_filter]
       have hcard : (∑ _ ∈ Finset.Icc (-(m : ℤ)) (m : ℤ), (1 : ℕ)) = 2 * m + 1 := by
@@ -777,14 +777,14 @@ private lemma inner_east_count (m : ℕ) (B : ℕ) (hB : 2 * m ≤ B) :
       · intro y hy
         rw [Finset.mem_Icc] at hy
         refine ⟨((2 * m + 1 : ℤ) - |y|, y), ?_, rfl⟩
-        rw [Finset.mem_filter, box_mem_iff]
+        rw [Finset.mem_filter, q5]
         simp only [abs_eq_max_neg] at hy ⊢; omega
       · intro _ _; rfl
     rw [hshell]
     ring
 
-private lemma eastCount_rec (n : ℕ) (hn : 3 ≤ n) :
-    eastCount (2 ^ n - 1) = 3 * eastCount (2 ^ (n - 1) - 1) + (2 ^ (n - 2)) * (2 ^ (n - 2)) := by
+private lemma q34 (n : ℕ) (hn : 3 ≤ n) :
+    q10 (2 ^ n - 1) = 3 * q10 (2 ^ (n - 1) - 1) + (2 ^ (n - 2)) * (2 ^ (n - 2)) := by
   set k := n - 1
   set M := 2 ^ k
   have hk : 2 ≤ k := by omega
@@ -798,18 +798,18 @@ private lemma eastCount_rec (n : ℕ) (hn : 3 ≤ n) :
   have h2M : 2 ^ n - 1 = 2 * M - 1 := by
     have : 2 ^ n = 2 * M := by rw [show n = k + 1 by omega, pow_succ']
     omega
-  have hdec : ∀ x y : ℤ, c (2 * M - 1) x y = decomp M (M - 1) x y := by
-    have hinv := (pow2_invariant k (by omega)).2.2 (M - 1) (by omega)
+  have hdec : ∀ x y : ℤ, c (2 * M - 1) x y = q0 M (M - 1) x y := by
+    have hinv := (q21 k (by omega)).2.2 (M - 1) (by omega)
     intro x y
     rw [show 2 * M - 1 = M + (M - 1) by omega]
     exact hinv x y
   rw [h2M]
-  change (∑ p ∈ box (2 * M - 1), if |p.2| < p.1 ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
-      3 * eastCount (M - 1) + 2 ^ (n - 2) * 2 ^ (n - 2)
-  have hsplit : (∑ p ∈ box (2 * M - 1), if |p.2| < p.1 ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
-      (∑ p ∈ box (2 * M - 1),
+  change (∑ p ∈ q23 (2 * M - 1), if |p.2| < p.1 ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
+      3 * q10 (M - 1) + 2 ^ (n - 2) * 2 ^ (n - 2)
+  have hsplit : (∑ p ∈ q23 (2 * M - 1), if |p.2| < p.1 ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
+      (∑ p ∈ q23 (2 * M - 1),
         if |p.2| < p.1 ∧ p.1 + |p.2| < (M : ℤ) ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) +
-      (∑ p ∈ box (2 * M - 1),
+      (∑ p ∈ q23 (2 * M - 1),
         if |p.2| < p.1 ∧ (M : ℤ) ≤ p.1 + |p.2| ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) := by
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
@@ -820,12 +820,12 @@ private lemma eastCount_rec (n : ℕ) (hn : 3 ≤ n) :
     · have hge : (M : ℤ) ≤ p.1 + |p.2| := by omega
       simp [h, hge]
   rw [hsplit]
-  have hInner : (∑ p ∈ box (2 * M - 1),
+  have hInner : (∑ p ∈ q23 (2 * M - 1),
         if |p.2| < p.1 ∧ p.1 + |p.2| < (M : ℤ) ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
       2 ^ (n - 2) * 2 ^ (n - 2) := by
-    have hcongr : (∑ p ∈ box (2 * M - 1),
+    have hcongr : (∑ p ∈ q23 (2 * M - 1),
           if |p.2| < p.1 ∧ p.1 + |p.2| < (M : ℤ) ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
-        ∑ p ∈ box (2 * M - 1),
+        ∑ p ∈ q23 (2 * M - 1),
           if |p.2| < p.1 ∧ p.1 + |p.2| < (2 * 2 ^ (n - 2) : ℤ) ∧ (p.1 + |p.2|) % 2 = 1 then 1 else 0 := by
       apply Finset.sum_congr rfl
       intro p _
@@ -834,33 +834,33 @@ private lemma eastCount_rec (n : ℕ) (hn : 3 ≤ n) :
       · have hp1 : 0 ≤ p.1 := by simp only [abs_eq_max_neg] at h1; omega
         by_cases h2 : p.1 + |p.2| < (M : ℤ)
         · have hc : c (2 * M - 1) p.1 p.2 = decide ((p.1 + |p.2|) % 2 = 1) := by
-            rw [hdec, decomp_inner M (M - 1) p.1 p.2 (by rw [abs_of_nonneg hp1]; exact h2), abs_of_nonneg hp1]
+            rw [hdec, q1 M (M - 1) p.1 p.2 (by rw [abs_of_nonneg hp1]; exact h2), abs_of_nonneg hp1]
           rw [hc, ← hMeq]
           simp [h1, h2]
         · rw [← hMeq]; simp [h1, h2]
       · simp [h1]
     rw [hcongr]
-    exact inner_east_count (2 ^ (n - 2)) (2 * M - 1) (by omega)
-  have hOuter : (∑ p ∈ box (2 * M - 1),
+    exact q26 (2 ^ (n - 2)) (2 * M - 1) (by omega)
+  have hOuter : (∑ p ∈ q23 (2 * M - 1),
         if |p.2| < p.1 ∧ (M : ℤ) ≤ p.1 + |p.2| ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
-      3 * eastCount (M - 1) := by
-    have hbij : (∑ p ∈ box (2 * M - 1),
+      3 * q10 (M - 1) := by
+    have hbij : (∑ p ∈ q23 (2 * M - 1),
           if |p.2| < p.1 ∧ (M : ℤ) ≤ p.1 + |p.2| ∧ c (2 * M - 1) p.1 p.2 then 1 else 0) =
-        ∑ q ∈ box (M - 1), if ¬ (|q.2| < -q.1) ∧ c (M - 1) q.1 q.2 then 1 else 0 := by
+        ∑ q ∈ q23 (M - 1), if ¬ (|q.2| < -q.1) ∧ c (M - 1) q.1 q.2 then 1 else 0 := by
       rw [← Finset.sum_filter, ← Finset.sum_filter]
       refine Finset.sum_bij (fun p _ => (p.1 - (M : ℤ), p.2)) ?_ ?_ ?_ ?_
       · intro p hp
         rw [Finset.mem_filter] at hp ⊢
         obtain ⟨_, h1, h2, h3⟩ := hp
         have hp1 : 0 ≤ p.1 := by simp only [abs_eq_max_neg] at h1; omega
-        rw [hdec, decomp_east M (M - 1) p.1 p.2 (by rw [abs_of_nonneg hp1]; exact h2) h1] at h3
+        rw [hdec, q4 M (M - 1) p.1 p.2 (by rw [abs_of_nonneg hp1]; exact h2) h1] at h3
         have hin : |p.1 - (M : ℤ)| + |p.2| ≤ ((M - 1 : ℕ) : ℤ) := by
           by_contra hgt
           have hgt' : ((M - 1 : ℕ) : ℤ) < |p.1 - (M : ℤ)| + |p.2| := by omega
-          rw [cell_outside (M - 1) (p.1 - M) p.2 hgt'] at h3
+          rw [q19 (M - 1) (p.1 - M) p.2 hgt'] at h3
           cases h3
         refine ⟨?_, ?_, h3⟩
-        · rw [box_mem_iff]; simp only [abs_eq_max_neg] at hin ⊢; omega
+        · rw [q5]; simp only [abs_eq_max_neg] at hin ⊢; omega
         · simp only [abs_eq_max_neg] at h2 ⊢; omega
       · intro p1 _ p2 _ h
         obtain ⟨h1, h2⟩ := Prod.mk.inj h
@@ -871,7 +871,7 @@ private lemma eastCount_rec (n : ℕ) (hn : 3 ≤ n) :
         have hin : |q.1| + |q.2| ≤ ((M - 1 : ℕ) : ℤ) := by
           by_contra hgt
           have hgt' : ((M - 1 : ℕ) : ℤ) < |q.1| + |q.2| := by omega
-          rw [cell_outside (M - 1) q.1 q.2 hgt'] at hcq
+          rw [q19 (M - 1) q.1 q.2 hgt'] at hcq
           cases hcq
         refine ⟨(q.1 + (M : ℤ), q.2), ?_, ?_⟩
         · rw [Finset.mem_filter]
@@ -879,42 +879,42 @@ private lemma eastCount_rec (n : ℕ) (hn : 3 ≤ n) :
           have h2 : (M : ℤ) ≤ (q.1 + (M : ℤ)) + |q.2| := by simp only [abs_eq_max_neg] at hnotW ⊢; omega
           have hp1 : 0 ≤ q.1 + (M : ℤ) := by simp only [abs_eq_max_neg] at h1; omega
           refine ⟨?_, h1, h2, ?_⟩
-          · rw [box_mem_iff]; simp only [abs_eq_max_neg] at hin ⊢; omega
-          · rw [hdec, decomp_east M (M - 1) (q.1 + M) q.2 (by rw [abs_of_nonneg hp1]; exact h2) h1]
+          · rw [q5]; simp only [abs_eq_max_neg] at hin ⊢; omega
+          · rw [hdec, q4 M (M - 1) (q.1 + M) q.2 (by rw [abs_of_nonneg hp1]; exact h2) h1]
             simpa using hcq
         · exact Prod.ext (by ring) rfl
       · intro _ _; rfl
     rw [hbij]
-    have h0 : c (M - 1) 0 0 = false := cell_origin_false k hk
-    have htot := onCount_eq_four_eastCount (M - 1) h0
-    rw [onCount_eq_box] at htot
-    have hcomp : (∑ q ∈ box (M - 1), if ¬ (|q.2| < -q.1) ∧ c (M - 1) q.1 q.2 then 1 else 0) +
-        (∑ q ∈ box (M - 1), if |q.2| < -q.1 ∧ c (M - 1) q.1 q.2 then 1 else 0) =
-        ∑ q ∈ box (M - 1), if c (M - 1) q.1 q.2 then 1 else 0 := by
+    have h0 : c (M - 1) 0 0 = false := q16 k hk
+    have htot := q7 (M - 1) h0
+    rw [q22] at htot
+    have hcomp : (∑ q ∈ q23 (M - 1), if ¬ (|q.2| < -q.1) ∧ c (M - 1) q.1 q.2 then 1 else 0) +
+        (∑ q ∈ q23 (M - 1), if |q.2| < -q.1 ∧ c (M - 1) q.1 q.2 then 1 else 0) =
+        ∑ q ∈ q23 (M - 1), if c (M - 1) q.1 q.2 then 1 else 0 := by
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl
       intro q _
       by_cases h : |q.2| < -q.1 <;> by_cases hc : c (M - 1) q.1 q.2 <;> simp [h, hc]
-    have hW : (∑ q ∈ box (M - 1), if |q.2| < -q.1 ∧ c (M - 1) q.1 q.2 then 1 else 0) =
-        eastCount (M - 1) := by
+    have hW : (∑ q ∈ q23 (M - 1), if |q.2| < -q.1 ∧ c (M - 1) q.1 q.2 then 1 else 0) =
+        q10 (M - 1) := by
       refine Finset.sum_bij (fun p _ => (-p.1, p.2)) ?_ ?_ ?_ ?_
-      · intro p hp; rw [box_mem_iff] at hp ⊢; omega
+      · intro p hp; rw [q5] at hp ⊢; omega
       · intro p1 _ p2 _ h
         obtain ⟨h1, h2⟩ := Prod.mk.inj h
         exact Prod.ext (by omega) h2
       · intro q hq; refine ⟨(-q.1, q.2), ?_, ?_⟩
-        · rw [box_mem_iff] at hq ⊢; omega
+        · rw [q5] at hq ⊢; omega
         · exact Prod.ext (by ring) rfl
-      · intro p _; simp [cell_neg_x]
+      · intro p _; simp [q9]
     omega
   rw [hInner, hOuter]
   omega
 
-private lemma onCount_rec (n : ℕ) (hn : 3 ≤ n) :
+private lemma q37 (n : ℕ) (hn : 3 ≤ n) :
     onCount 14 (2 ^ n - 1) = 3 * onCount 14 (2 ^ (n - 1) - 1) + 4 ^ (n - 1) := by
-  have h1 := onCount_eq_four_eastCount (2 ^ n - 1) (cell_origin_false n (by omega))
-  have h2 := onCount_eq_four_eastCount (2 ^ (n - 1) - 1) (cell_origin_false (n - 1) (by omega))
-  have h3 := eastCount_rec n hn
+  have h1 := q7 (2 ^ n - 1) (q16 n (by omega))
+  have h2 := q7 (2 ^ (n - 1) - 1) (q16 (n - 1) (by omega))
+  have h3 := q34 n hn
   have hpow : 4 * (2 ^ (n - 2) * 2 ^ (n - 2)) = 4 ^ (n - 1) := by
     have hsq : 2 ^ (n - 2) * 2 ^ (n - 2) = 4 ^ (n - 2) := by
       rw [← mul_pow]
@@ -926,19 +926,19 @@ private lemma onCount_rec (n : ℕ) (hn : 3 ≤ n) :
 -- Section 4: Base cases, closed form, recurrence, and generating function
 -- ============================================================================
 
-private lemma a_0 : a 0 = 1 := by decide
-private lemma a_1 : a 1 = 5 := by decide
-private lemma a_2 : a 2 = 20 := by decide
+private lemma q41 : a 0 = 1 := by decide
+private lemma q40 : a 1 = 5 := by decide
+private lemma q39 : a 2 = 20 := by decide
 
-private lemma a_closed_int (n : ℕ) (hn : 2 ≤ n) :
+private lemma q36 (n : ℕ) (hn : 2 ≤ n) :
     a n = 4 * (3 : ℤ) ^ (n - 2) + (4 : ℤ) ^ n := by
   induction n with
   | zero => omega
   | succ n ih =>
     by_cases h2 : n = 1
-    · subst h2; rw [a_2]; norm_num
+    · subst h2; rw [q39]; norm_num
     · have hn2 : 2 ≤ n := by omega
-      have hrec := onCount_rec (n + 1) (by omega)
+      have hrec := q37 (n + 1) (by omega)
       have ha_rec : a (n + 1) = 3 * a n + (4 : ℤ) ^ n := by
         unfold a
         exact_mod_cast hrec
@@ -951,7 +951,7 @@ private lemma a_closed_int (n : ℕ) (hn : 2 ≤ n) :
 
 private lemma a_closed_rat (n : ℕ) (hn : 2 ≤ n) :
     (a n : ℚ) = 4 * (3 : ℚ) ^ (n - 2) + (4 : ℚ) ^ n := by
-  exact_mod_cast a_closed_int n hn
+  exact_mod_cast q36 n hn
 
 private lemma a_rec_rat (n : ℕ) (hn : 4 ≤ n) :
     (a n : ℚ) = 7 * a (n - 1) - 12 * a (n - 2) := by
@@ -994,9 +994,9 @@ private lemma gf_eq :
     simp [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega,
       show n ≠ 0 by omega, show n ≠ 1 by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega]
     linarith
-  · have h0 : (a 0 : ℚ) = 1 := by exact_mod_cast a_0
-    have h1 : (a 1 : ℚ) = 5 := by exact_mod_cast a_1
-    have h2 : (a 2 : ℚ) = 20 := by exact_mod_cast a_2
+  · have h0 : (a 0 : ℚ) = 1 := by exact_mod_cast q41
+    have h1 : (a 1 : ℚ) = 5 := by exact_mod_cast q40
+    have h2 : (a 2 : ℚ) = 20 := by exact_mod_cast q39
     have h3 : (a 3 : ℚ) = 76 := by
       have := a_closed_rat 3 (by omega)
       norm_num at this
