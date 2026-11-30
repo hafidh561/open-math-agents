@@ -29,7 +29,7 @@ namespace DirichletPoly
 
 open Filter Asymptotics Finset Complex
 
-theorem norm_integral_exp_le {w : ℝ} (hw : w ≠ 0) (T : ℝ) :
+theorem q34 {w : ℝ} (hw : w ≠ 0) (T : ℝ) :
     ‖∫ t in T..(2 * T), cexp (↑t * ↑w * I)‖ ≤ 2 / |w| := by
   have hc : (↑w * I : ℂ) ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hw) I_ne_zero
   have e : (fun t : ℝ => cexp (↑t * ↑w * I)) = fun t : ℝ => cexp ((↑w * I) * ↑t) := by
@@ -47,15 +47,15 @@ theorem norm_integral_exp_le {w : ℝ} (hw : w ≠ 0) (T : ℝ) :
       _ = 2 := by rw [h1, h1]; norm_num
   exact div_le_div_of_nonneg_right this (abs_nonneg _)
 
-theorem cpow_eq_exp {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
+theorem q43 {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
     (n : ℂ) ^ (-(1 / 2 + ↑t * I)) = cexp (-(1 / 2 + ↑t * I) * ↑(Real.log n)) := by
   rw [cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr hn), mul_comm, natCast_log]
 
-theorem term_mul_conj (a b : ℂ) {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (t : ℝ) :
+theorem q51 (a b : ℂ) {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (t : ℝ) :
     a * (m : ℂ) ^ (-(1 / 2 + ↑t * I)) * (starRingEnd ℂ) (b * (n : ℂ) ^ (-(1 / 2 + ↑t * I))) =
       a * (starRingEnd ℂ) b * cexp (↑(-(Real.log m + Real.log n) / 2)) *
         cexp (↑t * ↑(Real.log n - Real.log m) * I) := by
-  rw [cpow_eq_exp hm, cpow_eq_exp hn, map_mul, ← exp_conj]
+  rw [q43 hm, q43 hn, map_mul, ← exp_conj]
   rw [show a * cexp (-(1 / 2 + ↑t * I) * ↑(Real.log m)) *
       ((starRingEnd ℂ) b * cexp ((starRingEnd ℂ) (-(1 / 2 + ↑t * I) * ↑(Real.log n)))) =
       a * (starRingEnd ℂ) b * (cexp (-(1 / 2 + ↑t * I) * ↑(Real.log m)) *
@@ -69,7 +69,7 @@ theorem term_mul_conj (a b : ℂ) {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (t :
 theorem sq_norm_eq (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = z * (starRingEnd ℂ) z := by
   rw [Complex.sq_norm, ← Complex.mul_conj]
 
-theorem integral_sq_eq (a : ℕ → ℂ) (N : ℕ) (T : ℝ) :
+theorem q49 (a : ℕ → ℂ) (N : ℕ) (T : ℝ) :
     ((∫ t in T..(2 * T), ‖∑ n ∈ Icc 1 N, a n * (n : ℂ) ^ (-(1 / 2 + ↑t * I))‖ ^ 2 : ℝ) : ℂ) =
       ∑ m ∈ Icc 1 N, ∑ n ∈ Icc 1 N,
         a m * (starRingEnd ℂ) (a n) * cexp (↑(-(Real.log m + Real.log n) / 2)) *
@@ -84,7 +84,7 @@ theorem integral_sq_eq (a : ℕ → ℂ) (N : ℕ) (T : ℝ) :
     refine Finset.sum_congr rfl fun m hm => Finset.sum_congr rfl fun n hn => ?_
     have hm1 : m ≠ 0 := by have := (Finset.mem_Icc.mp hm).1; omega
     have hn1 : n ≠ 0 := by have := (Finset.mem_Icc.mp hn).1; omega
-    exact term_mul_conj (a m) (a n) hm1 hn1 t
+    exact q51 (a m) (a n) hm1 hn1 t
   simp_rw [hpt]
   have hc : ∀ (c : ℂ) (w : ℝ), Continuous fun t : ℝ => c * cexp (↑t * ↑w * I) := by
     intro c w
@@ -96,7 +96,7 @@ theorem integral_sq_eq (a : ℕ → ℂ) (N : ℕ) (T : ℝ) :
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [intervalIntegral.integral_const_mul]
 
-theorem two_exp_le (m n : ℕ) (hm : m ≠ 0) (hn : n ≠ 0) :
+theorem q61 (m n : ℕ) (hm : m ≠ 0) (hn : n ≠ 0) :
     2 * Real.exp (-(Real.log m + Real.log n) / 2) ≤ 1 / (m : ℝ) + 1 / n := by
   have hm' : (0 : ℝ) < m := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hm)
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
@@ -115,7 +115,7 @@ theorem two_exp_le (m n : ℕ) (hm : m ≠ 0) (hn : n ≠ 0) :
   rw [hxy, ← hx, ← hy]
   nlinarith [sq_nonneg (x - y)]
 
-theorem log_div_bound {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : m ≠ n) :
+theorem q54 {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : m ≠ n) :
     (1 / (m : ℝ) + 1 / n) / |Real.log n - Real.log m| ≤
       1 / (m : ℝ) + 1 / n + 2 / |(n : ℝ) - m| := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
@@ -157,14 +157,14 @@ theorem log_div_bound {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : m ≠ n) 
           ring
       _ ≤ _ := by linarith
 
-theorem sum_comp_le {S U : Finset ℕ} (φ : ℕ → ℕ) (g : ℕ → ℝ) (hg : ∀ k, 0 ≤ g k)
+theorem q42 {S U : Finset ℕ} (φ : ℕ → ℕ) (g : ℕ → ℝ) (hg : ∀ k, 0 ≤ g k)
     (hinj : Set.InjOn φ S) (hmap : ∀ n ∈ S, φ n ∈ U) :
     ∑ n ∈ S, g (φ n) ≤ ∑ k ∈ U, g k := by
   rw [← Finset.sum_image hinj]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.image_subset_iff.mpr hmap)
     (fun k _ _ => hg k)
 
-theorem sum_inv_dist_le {m N : ℕ} (hm : m ∈ Icc 1 N) :
+theorem q44 {m N : ℕ} (hm : m ∈ Icc 1 N) :
     ∑ n ∈ (Icc 1 N).erase m, 1 / |(n : ℝ) - m| ≤ 2 * ∑ k ∈ Icc 1 N, 1 / (k : ℝ) := by
   have hm1 := Finset.mem_Icc.mp hm
   rw [← Finset.sum_filter_add_sum_filter_not _ (fun n => n < m), two_mul]
@@ -178,7 +178,7 @@ theorem sum_inv_dist_le {m N : ℕ} (hm : m ∈ Icc 1 N) :
         have : (n : ℝ) < m := by exact_mod_cast hlt
         linarith)]
     rw [Finset.sum_congr rfl e]
-    refine sum_comp_le (fun n => m - n) (fun k => 1 / (k : ℝ)) hg ?_ ?_
+    refine q42 (fun n => m - n) (fun k => 1 / (k : ℝ)) hg ?_ ?_
     · intro x hx y hy hxy
       have hx' := (Finset.mem_filter.mp hx).2
       have hy' := (Finset.mem_filter.mp hy).2
@@ -199,7 +199,7 @@ theorem sum_inv_dist_le {m N : ℕ} (hm : m ∈ Icc 1 N) :
         have : (m : ℝ) < n := by exact_mod_cast hlt
         linarith)]
     rw [Finset.sum_congr rfl e]
-    refine sum_comp_le (fun n => n - m) (fun k => 1 / (k : ℝ)) hg ?_ ?_
+    refine q42 (fun n => n - m) (fun k => 1 / (k : ℝ)) hg ?_ ?_
     · intro x hx y hy hxy
       have hx' := Finset.mem_filter.mp hx
       have hy' := Finset.mem_filter.mp hy
@@ -214,7 +214,7 @@ theorem sum_inv_dist_le {m N : ℕ} (hm : m ∈ Icc 1 N) :
       simp only [Finset.mem_Icc]
       omega
 
-theorem offdiag_bound (N : ℕ) :
+theorem q53 (N : ℕ) :
     ∑ m ∈ Icc 1 N, ∑ n ∈ (Icc 1 N).erase m,
         (1 / (m : ℝ) + 1 / n) / |Real.log n - Real.log m| ≤
       6 * N * ∑ k ∈ Icc 1 N, 1 / (k : ℝ) := by
@@ -227,7 +227,7 @@ theorem offdiag_bound (N : ℕ) :
         ≤ ∑ n ∈ (Icc 1 N).erase m, (1 / (m : ℝ) + 1 / n + 2 / |(n : ℝ) - m|) := by
           refine Finset.sum_le_sum fun n hn => ?_
           have hn1 := (Finset.mem_Icc.mp (Finset.mem_of_mem_erase hn)).1
-          exact log_div_bound hm1 hn1 (Finset.ne_of_mem_erase hn).symm
+          exact q54 hm1 hn1 (Finset.ne_of_mem_erase hn).symm
       _ = ∑ n ∈ (Icc 1 N).erase m, (1 / (m : ℝ) + 1 / n) +
             2 * ∑ n ∈ (Icc 1 N).erase m, 1 / |(n : ℝ) - m| := by
           rw [Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -237,7 +237,7 @@ theorem offdiag_bound (N : ℕ) :
           refine add_le_add ?_ ?_
           · exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
               (fun n _ _ => by positivity)
-          · exact mul_le_mul_of_nonneg_left (sum_inv_dist_le hm) (by norm_num)
+          · exact mul_le_mul_of_nonneg_left (q44 hm) (by norm_num)
       _ = N * (1 / (m : ℝ)) + 5 * H := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
           simp only [add_tsub_cancel_right]
@@ -257,7 +257,7 @@ open Filter Asymptotics Finset Complex
 
 open DirichletPoly
 
-theorem integral_sq_sub_le (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (N : ℕ) (T : ℝ) :
+theorem q38 (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (N : ℕ) (T : ℝ) :
     |(∫ t in T..(2 * T), ‖∑ n ∈ Icc 1 N, a n * (n : ℂ) ^ (-(1 / 2 + ↑t * I))‖ ^ 2) -
         T * ∑ n ∈ Icc 1 N, ‖a n‖ ^ 2 / n| ≤ 6 * N * ∑ k ∈ Icc 1 N, 1 / (k : ℝ) := by
   set J : ℕ → ℕ → ℂ := fun m n => a m * (starRingEnd ℂ) (a n) *
@@ -295,8 +295,8 @@ theorem integral_sq_sub_le (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (N : 
     have hwpos : 0 < |Real.log n - Real.log m| := abs_pos.mpr hw
     simp only [hJ]
     rw [norm_mul, norm_mul, norm_mul, Complex.norm_conj, norm_exp, ofReal_re]
-    have h2 := norm_integral_exp_le hw T
-    have h3 := two_exp_le m n (by omega) (by omega)
+    have h2 := q34 hw T
+    have h3 := q61 m n (by omega) (by omega)
     have hexp : 0 ≤ Real.exp (-(Real.log m + Real.log n) / 2) := (Real.exp_pos _).le
     calc ‖a m‖ * ‖a n‖ * Real.exp (-(Real.log ↑m + Real.log ↑n) / 2) *
           ‖∫ t in T..(2 * T), cexp (↑t * ↑(Real.log n - Real.log m) * I)‖
@@ -313,7 +313,7 @@ theorem integral_sq_sub_le (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (N : 
       ‖∑ n ∈ Icc 1 N, a n * (n : ℂ) ^ (-(1 / 2 + ↑t * I))‖ ^ 2) -
         T * ∑ n ∈ Icc 1 N, ‖a n‖ ^ 2 / n : ℝ) : ℂ) =
       ∑ m ∈ Icc 1 N, ∑ n ∈ (Icc 1 N).erase m, J m n := by
-    rw [ofReal_sub, integral_sq_eq]
+    rw [ofReal_sub, q49]
     have e1 : ∑ m ∈ Icc 1 N, ∑ n ∈ Icc 1 N, J m n =
         ∑ m ∈ Icc 1 N, J m m + ∑ m ∈ Icc 1 N, ∑ n ∈ (Icc 1 N).erase m, J m n := by
       rw [← Finset.sum_add_distrib]
@@ -332,9 +332,9 @@ theorem integral_sq_sub_le (a : ℕ → ℂ) (ha : ∀ n, ‖a n‖ ≤ 1) (N : 
     _ ≤ ∑ m ∈ Icc 1 N, ∑ n ∈ (Icc 1 N).erase m,
           (1 / (m : ℝ) + 1 / n) / |Real.log n - Real.log m| :=
         Finset.sum_le_sum fun m hm => Finset.sum_le_sum fun n hn => hoff m hm n hn
-    _ ≤ _ := offdiag_bound N
+    _ ≤ _ := q53 N
 
-theorem norm_sq_char {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
+theorem q60 {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
     ‖χ n‖ ^ 2 = if n.Coprime q then 1 else 0 := by
   by_cases h : n.Coprime q
   · have hu : IsUnit (n : ZMod q) := (ZMod.isUnit_iff_coprime n q).mpr h
@@ -347,7 +347,7 @@ theorem norm_sq_char {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
 
 theorem Icc_one_eq (N : ℕ) : Icc 1 N = Ioc 0 N := Finset.Icc_add_one_left_eq_Ioc 0 N
 
-theorem coprime_block (q M : ℕ) :
+theorem q56 (q M : ℕ) :
     ∑ n ∈ Ioc M (M + q), (if n.Coprime q then (1 : ℝ) else 0) = Nat.totient q := by
   rw [Finset.sum_boole]
   congr 1
@@ -361,7 +361,7 @@ theorem coprime_block (q M : ℕ) :
   · rintro ⟨⟨h1, h2⟩, h3⟩
     exact ⟨⟨by omega, by omega⟩, h3⟩
 
-theorem coprime_count {q : ℕ} (hq : 0 < q) (N : ℕ) :
+theorem q55 {q : ℕ} (hq : 0 < q) (N : ℕ) :
     |∑ n ∈ Icc 1 N, (if n.Coprime q then (1 : ℝ) else 0) - (Nat.totient q / q : ℝ) * N| ≤ q := by
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
   have hφq : (Nat.totient q : ℝ) ≤ q := by exact_mod_cast Nat.totient_le q
@@ -388,7 +388,7 @@ theorem coprime_count {q : ℕ} (hq : 0 < q) (N : ℕ) :
       have hNq : N = (N - q) + q := by omega
       have hsum : ∑ n ∈ Icc 1 N, (if n.Coprime q then (1 : ℝ) else 0) =
           ∑ n ∈ Icc 1 (N - q), (if n.Coprime q then (1 : ℝ) else 0) + Nat.totient q := by
-        rw [Icc_one_eq, Icc_one_eq, ← coprime_block q (N - q), ← hNq,
+        rw [Icc_one_eq, Icc_one_eq, ← q56 q (N - q), ← hNq,
           Finset.sum_Ioc_consecutive _ (Nat.zero_le _) (by omega)]
       have hcast : ((N - q : ℕ) : ℝ) = N - q := by
         rw [Nat.cast_sub (by omega)]
@@ -403,7 +403,7 @@ theorem coprime_count {q : ℕ} (hq : 0 < q) (N : ℕ) :
       rw [e]
       exact h
 
-theorem abel_identity (v : ℕ → ℝ) (N : ℕ) :
+theorem q58 (v : ℕ → ℝ) (N : ℕ) :
     ∑ n ∈ Ioc 0 N, v n / n = (∑ k ∈ Ioc 0 N, v k) / (N + 1) +
       ∑ n ∈ Ioc 0 N, (∑ k ∈ Ioc 0 n, v k) / (n * (n + 1)) := by
   induction N with
@@ -417,7 +417,7 @@ theorem abel_identity (v : ℕ → ℝ) (N : ℕ) :
     field_simp
     ring
 
-theorem telescope (N : ℕ) : ∑ n ∈ Ioc 0 N, (1 : ℝ) / (n * (n + 1)) = N / (N + 1) := by
+theorem q64 (N : ℕ) : ∑ n ∈ Ioc 0 N, (1 : ℝ) / (n * (n + 1)) = N / (N + 1) := by
   induction N with
   | zero => simp
   | succ N ih =>
@@ -428,11 +428,11 @@ theorem telescope (N : ℕ) : ∑ n ∈ Ioc 0 N, (1 : ℝ) / (n * (n + 1)) = N /
     field_simp
     ring
 
-theorem abel_bound (v : ℕ → ℝ) (K : ℝ) (hK : ∀ N, |∑ n ∈ Icc 1 N, v n| ≤ K) (N : ℕ) :
+theorem q63 (v : ℕ → ℝ) (K : ℝ) (hK : ∀ N, |∑ n ∈ Icc 1 N, v n| ≤ K) (N : ℕ) :
     |∑ n ∈ Icc 1 N, v n / n| ≤ K := by
   have hK' : ∀ n, |∑ k ∈ Ioc 0 n, v k| ≤ K := fun n => by rw [← Icc_one_eq]; exact hK n
   have hK0 : 0 ≤ K := le_trans (abs_nonneg _) (hK' 0)
-  rw [Icc_one_eq, abel_identity]
+  rw [Icc_one_eq, q58]
   have hN1 : (0 : ℝ) < N + 1 := by positivity
   have hA : |(∑ k ∈ Ioc 0 N, v k) / (N + 1)| ≤ K / (N + 1) := by
     rw [abs_div, abs_of_pos hN1]
@@ -445,27 +445,27 @@ theorem abel_bound (v : ℕ → ℝ) (K : ℝ) (hK : ∀ N, |∑ n ∈ Icc 1 N, 
           have hpos : (0 : ℝ) ≤ n * (n + 1) := by positivity
           rw [abs_div, abs_of_nonneg hpos, mul_one_div]
           exact div_le_div_of_nonneg_right (hK' n) hpos
-      _ = K * (N / (N + 1)) := by rw [← Finset.mul_sum, telescope]
+      _ = K * (N / (N + 1)) := by rw [← Finset.mul_sum, q64]
   calc _ ≤ |(∑ k ∈ Ioc 0 N, v k) / (N + 1)| +
         |∑ n ∈ Ioc 0 N, (∑ k ∈ Ioc 0 n, v k) / (n * (n + 1))| := abs_add_le _ _
     _ ≤ K / (N + 1) + K * (N / (N + 1)) := add_le_add hA hB
     _ = K := by field_simp; ring
 
-theorem diag_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (N : ℕ) :
+theorem q62 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (N : ℕ) :
     |∑ n ∈ Icc 1 N, ‖χ n‖ ^ 2 / n - (Nat.totient q / q : ℝ) * ∑ k ∈ Icc 1 N, 1 / (k : ℝ)| ≤ q := by
   have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
   have e : ∑ n ∈ Icc 1 N, ‖χ n‖ ^ 2 / n - (Nat.totient q / q : ℝ) * ∑ k ∈ Icc 1 N, 1 / (k : ℝ) =
       ∑ n ∈ Icc 1 N, ((if n.Coprime q then (1 : ℝ) else 0) - Nat.totient q / q) / n := by
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun n _ => ?_
-    rw [norm_sq_char]
+    rw [q60]
     ring
   rw [e]
-  refine abel_bound _ q (fun M => ?_) N
+  refine q63 _ q (fun M => ?_) N
   rw [Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
   simp only [add_tsub_cancel_right]
   rw [mul_comm ((M : ℕ) : ℝ)]
-  exact coprime_count hq M
+  exact q55 hq M
 
 end DiagonalSum
 
@@ -475,7 +475,7 @@ open Filter Asymptotics Finset Complex
 
 open DirichletPoly DiagonalSum
 
-theorem H1_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ} (hT : Real.exp 1 ≤ T) :
+theorem q68 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ} (hT : Real.exp 1 ≤ T) :
     |(∫ t in T..(2 * T), ‖∑ n ∈ Icc 1 ⌊T / Real.sqrt (Real.log T)⌋₊,
         χ n * (n : ℂ) ^ (-(1 / 2 + ↑t * I))‖ ^ 2) -
         ((Nat.totient q : ℝ) / q) * (T * Real.log T)| ≤
@@ -514,8 +514,8 @@ theorem H1_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ} 
     rw [hHh]
     linarith
   have hH0 : 0 ≤ H := Finset.sum_nonneg fun k _ => by positivity
-  have hA := integral_sq_sub_le (fun n => χ n) (fun n => DirichletCharacter.norm_le_one χ _) N T
-  have hB := diag_bound χ N
+  have hA := q38 (fun n => χ n) (fun n => DirichletCharacter.norm_le_one χ _) N T
+  have hB := q62 χ N
   set S := ∑ n ∈ Icc 1 N, ‖χ n‖ ^ 2 / n with hS
   set c := (Nat.totient q : ℝ) / q with hc
   have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
@@ -568,7 +568,7 @@ theorem H1_holds {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
   have hT0 : 0 < T := lt_of_lt_of_le (Real.exp_pos 1) hT
   rw [Pi.sub_apply, Real.norm_eq_abs, Real.norm_eq_abs,
     abs_of_nonneg (by positivity : 0 ≤ T * Real.sqrt (Real.log T))]
-  exact H1_bound χ hT
+  exact q68 χ hT
 
 end PolyMoment
 
@@ -576,13 +576,13 @@ namespace Continuation
 
 open Filter Asymptotics Finset Complex MeasureTheory
 
-noncomputable def partialCharSum {q : ℕ} (χ : DirichletCharacter ℂ q) (u : ℝ) : ℂ := ∑ k ∈ Icc 1 ⌊u⌋₊, χ k
+noncomputable def q6 {q : ℕ} (χ : DirichletCharacter ℂ q) (u : ℝ) : ℂ := ∑ k ∈ Icc 1 ⌊u⌋₊, χ k
 
-noncomputable def meanChar {q : ℕ} (χ : DirichletCharacter ℂ q) : ℂ := (∑ k ∈ Icc 1 q, χ k) / q
+noncomputable def q7 {q : ℕ} (χ : DirichletCharacter ℂ q) : ℂ := (∑ k ∈ Icc 1 q, χ k) / q
 
-noncomputable def charRemainder {q : ℕ} (χ : DirichletCharacter ℂ q) (u : ℝ) : ℂ := partialCharSum χ u - meanChar χ * u
+noncomputable def q1 {q : ℕ} (χ : DirichletCharacter ℂ q) (u : ℝ) : ℂ := q6 χ u - q7 χ * u
 
-theorem periodic_sum (f : ℕ → ℂ) (q : ℕ) (hf : ∀ n, f (n + q) = f n) (N : ℕ) :
+theorem q59 (f : ℕ → ℂ) (q : ℕ) (hf : ∀ n, f (n + q) = f n) (N : ℕ) :
     ∑ k ∈ Ioc N (N + q), f k = ∑ k ∈ Ioc 0 q, f k := by
   induction N with
   | zero => simp
@@ -599,93 +599,93 @@ theorem periodic_sum (f : ℕ → ℂ) (q : ℕ) (hf : ∀ n, f (n + q) = f n) (
 
 theorem Icc_one_eq (N : ℕ) : Icc 1 N = Ioc 0 N := Finset.Icc_add_one_left_eq_Ioc 0 N
 
-theorem char_periodic {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
+theorem q57 {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
     χ ((n + q : ℕ) : ZMod q) = χ (n : ZMod q) := by
   push_cast
   rw [ZMod.natCast_self, add_zero]
 
-theorem partialCharSum_nat_add {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (M : ℕ) :
-    ∑ k ∈ Icc 1 (M + q), χ k = ∑ k ∈ Icc 1 M, χ k + q * meanChar χ := by
+theorem q30 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (M : ℕ) :
+    ∑ k ∈ Icc 1 (M + q), χ k = ∑ k ∈ Icc 1 M, χ k + q * q7 χ := by
   have hq : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
-  rw [meanChar, mul_div_cancel₀ _ hq, Icc_one_eq, Icc_one_eq, Icc_one_eq,
+  rw [q7, mul_div_cancel₀ _ hq, Icc_one_eq, Icc_one_eq, Icc_one_eq,
     ← Finset.sum_Ioc_consecutive _ (Nat.zero_le M) (Nat.le_add_right M q),
-    periodic_sum (fun k => χ k) q (fun n => char_periodic χ n) M]
+    q59 (fun k => χ k) q (fun n => q57 χ n) M]
 
-theorem norm_meanChar_le {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : ‖meanChar χ‖ ≤ 1 := by
+theorem q28 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) : ‖q7 χ‖ ≤ 1 := by
   have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
-  rw [meanChar, norm_div, Complex.norm_natCast, div_le_one hq]
+  rw [q7, norm_div, Complex.norm_natCast, div_le_one hq]
   calc ‖∑ k ∈ Icc 1 q, χ k‖ ≤ ∑ k ∈ Icc 1 q, ‖χ k‖ := norm_sum_le _ _
     _ ≤ ∑ k ∈ Icc 1 q, (1 : ℝ) := Finset.sum_le_sum fun k _ => DirichletCharacter.norm_le_one χ _
     _ = q := by simp
 
-theorem norm_partial_le {q : ℕ} (χ : DirichletCharacter ℂ q) (M : ℕ) :
+theorem q45 {q : ℕ} (χ : DirichletCharacter ℂ q) (M : ℕ) :
     ‖∑ k ∈ Icc 1 M, χ k‖ ≤ M := by
   calc ‖∑ k ∈ Icc 1 M, χ k‖ ≤ ∑ k ∈ Icc 1 M, ‖χ k‖ := norm_sum_le _ _
     _ ≤ ∑ k ∈ Icc 1 M, (1 : ℝ) := Finset.sum_le_sum fun k _ => DirichletCharacter.norm_le_one χ _
     _ = M := by simp
 
-theorem rem_nat_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (M : ℕ) (θ : ℝ)
+theorem q52 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (M : ℕ) (θ : ℝ)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
-    ‖∑ k ∈ Icc 1 M, χ k - meanChar χ * ((M : ℝ) + θ : ℝ)‖ ≤ 2 * q := by
+    ‖∑ k ∈ Icc 1 M, χ k - q7 χ * ((M : ℝ) + θ : ℝ)‖ ≤ 2 * q := by
   have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
-  have hc := norm_meanChar_le χ
+  have hc := q28 χ
   induction M using Nat.strong_induction_on with
   | _ M ih =>
     by_cases hM : M < q
     · have hM' : (M : ℝ) + 1 ≤ q := by exact_mod_cast hM
-      have h1 := norm_partial_le χ M
-      have h2 : ‖meanChar χ * (((M : ℝ) + θ : ℝ) : ℂ)‖ ≤ q := by
+      have h1 := q45 χ M
+      have h2 : ‖q7 χ * (((M : ℝ) + θ : ℝ) : ℂ)‖ ≤ q := by
         rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-        calc ‖meanChar χ‖ * ((M : ℝ) + θ) ≤ 1 * ((M : ℝ) + θ) := by gcongr
+        calc ‖q7 χ‖ * ((M : ℝ) + θ) ≤ 1 * ((M : ℝ) + θ) := by gcongr
           _ ≤ q := by linarith
-      calc _ ≤ ‖∑ k ∈ Icc 1 M, χ k‖ + ‖meanChar χ * (((M : ℝ) + θ : ℝ) : ℂ)‖ := norm_sub_le _ _
+      calc _ ≤ ‖∑ k ∈ Icc 1 M, χ k‖ + ‖q7 χ * (((M : ℝ) + θ : ℝ) : ℂ)‖ := norm_sub_le _ _
         _ ≤ (M : ℝ) + q := add_le_add h1 h2
         _ ≤ 2 * q := by linarith
     · have hlt : M - q < M := by omega
       have h := ih (M - q) hlt
       have hMq : M = (M - q) + q := by omega
-      have hsum := partialCharSum_nat_add χ (M - q)
+      have hsum := q30 χ (M - q)
       rw [← hMq] at hsum
       rw [hsum]
       have hcast : ((M - q : ℕ) : ℝ) = (M : ℝ) - q := by rw [Nat.cast_sub (by omega)]
       rw [hcast] at h
-      have e : ∑ k ∈ Icc 1 (M - q), χ k + q * meanChar χ - meanChar χ * (((M : ℝ) + θ : ℝ) : ℂ) =
-          ∑ k ∈ Icc 1 (M - q), χ k - meanChar χ * ((((M : ℝ) - q) + θ : ℝ) : ℂ) := by
+      have e : ∑ k ∈ Icc 1 (M - q), χ k + q * q7 χ - q7 χ * (((M : ℝ) + θ : ℝ) : ℂ) =
+          ∑ k ∈ Icc 1 (M - q), χ k - q7 χ * ((((M : ℝ) - q) + θ : ℝ) : ℂ) := by
         push_cast
         ring
       rw [e]
       exact h
 
-theorem charRemainder_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {u : ℝ} (hu : 0 ≤ u) :
-    ‖charRemainder χ u‖ ≤ 2 * q := by
+theorem q13 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {u : ℝ} (hu : 0 ≤ u) :
+    ‖q1 χ u‖ ≤ 2 * q := by
   have h1 : (⌊u⌋₊ : ℝ) ≤ u := Nat.floor_le hu
   have h2 : u < (⌊u⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one u
-  have h := rem_nat_bound χ ⌊u⌋₊ (u - ⌊u⌋₊) (by linarith) (by linarith)
+  have h := q52 χ ⌊u⌋₊ (u - ⌊u⌋₊) (by linarith) (by linarith)
   rw [show ((⌊u⌋₊ : ℝ) + (u - ⌊u⌋₊) : ℝ) = u by ring] at h
   exact h
 
-theorem partialCharSum_measurable {q : ℕ} (χ : DirichletCharacter ℂ q) : Measurable (partialCharSum χ) := by
-  have : partialCharSum χ = (fun n : ℕ => ∑ k ∈ Icc 1 n, χ k) ∘ Nat.floor := rfl
+theorem q25 {q : ℕ} (χ : DirichletCharacter ℂ q) : Measurable (q6 χ) := by
+  have : q6 χ = (fun n : ℕ => ∑ k ∈ Icc 1 n, χ k) ∘ Nat.floor := rfl
   rw [this]
   exact measurable_from_nat.comp Nat.measurable_floor
 
-theorem charRemainder_measurable {q : ℕ} (χ : DirichletCharacter ℂ q) : Measurable (charRemainder χ) := by
-  have : charRemainder χ = fun u => partialCharSum χ u - meanChar χ * (u : ℂ) := rfl
+theorem q11 {q : ℕ} (χ : DirichletCharacter ℂ q) : Measurable (q1 χ) := by
+  have : q1 χ = fun u => q6 χ u - q7 χ * (u : ℂ) := rfl
   rw [this]
-  exact (partialCharSum_measurable χ).sub (measurable_const.mul Complex.measurable_ofReal)
+  exact (q25 χ).sub (measurable_const.mul Complex.measurable_ofReal)
 
-theorem charRemainder_integrableOn {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < s.re)
+theorem q10 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < s.re)
     {a : ℝ} (ha : 0 < a) :
-    IntegrableOn (fun t : ℝ => charRemainder χ t * (t : ℂ) ^ (-(s + 1))) (Set.Ioi a) := by
+    IntegrableOn (fun t : ℝ => q1 χ t * (t : ℂ) ^ (-(s + 1))) (Set.Ioi a) := by
   have hre : (-(s + 1)).re < -1 := by simp; linarith
   refine Integrable.bdd_mul (c := 2 * q) (integrableOn_Ioi_cpow_of_lt hre ha)
-    (charRemainder_measurable χ).aestronglyMeasurable ?_
+    (q11 χ).aestronglyMeasurable ?_
   refine ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => ?_
-  exact charRemainder_bound χ (le_of_lt (lt_trans ha ht))
+  exact q13 χ (le_of_lt (lt_trans ha ht))
 
-theorem LFunction_eq_integral {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
+theorem q33 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
     (hs : 1 < s.re) :
-    χ.LFunction s = s * ∫ t in Set.Ioi (1 : ℝ), partialCharSum χ t * (t : ℂ) ^ (-(s + 1)) := by
+    χ.LFunction s = s * ∫ t in Set.Ioi (1 : ℝ), q6 χ t * (t : ℂ) ^ (-(s + 1)) := by
   rw [DirichletCharacter.LFunction_eq_LSeries χ hs,
     LSeries_eq_mul_integral' (fun n => χ n) zero_le_one (by simpa using hs)]
   · rfl
@@ -696,23 +696,23 @@ theorem LFunction_eq_integral {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
           Finset.sum_le_sum fun k _ => DirichletCharacter.norm_le_one χ _
       _ = n := by simp
 
-theorem split_integrand {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) {t : ℝ} (ht : 0 < t) :
-    partialCharSum χ t * (t : ℂ) ^ (-(s + 1)) =
-      meanChar χ * (t : ℂ) ^ (-s) + charRemainder χ t * (t : ℂ) ^ (-(s + 1)) := by
+theorem q23 {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) {t : ℝ} (ht : 0 < t) :
+    q6 χ t * (t : ℂ) ^ (-(s + 1)) =
+      q7 χ * (t : ℂ) ^ (-s) + q1 χ t * (t : ℂ) ^ (-(s + 1)) := by
   have ht' : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
   have e : (t : ℂ) ^ (-s) = (t : ℂ) ^ (-(s + 1)) * t := by
     rw [show -s = -(s + 1) + 1 by ring, cpow_add _ _ ht', cpow_one]
-  rw [e, charRemainder]
+  rw [e, q1]
   ring
 
-theorem integral_split {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 1 < s.re) :
-    ∫ t in Set.Ioi (1 : ℝ), partialCharSum χ t * (t : ℂ) ^ (-(s + 1)) =
-      meanChar χ / (s - 1) + ∫ t in Set.Ioi (1 : ℝ), charRemainder χ t * (t : ℂ) ^ (-(s + 1)) := by
+theorem q50 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 1 < s.re) :
+    ∫ t in Set.Ioi (1 : ℝ), q6 χ t * (t : ℂ) ^ (-(s + 1)) =
+      q7 χ / (s - 1) + ∫ t in Set.Ioi (1 : ℝ), q1 χ t * (t : ℂ) ^ (-(s + 1)) := by
   have hs0 : 0 < s.re := by linarith
   have hre : (-s).re < -1 := by simp; linarith
-  rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht => split_integrand χ s (lt_trans one_pos ht)),
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht => q23 χ s (lt_trans one_pos ht)),
     integral_add ((integrableOn_Ioi_cpow_of_lt hre one_pos).const_mul _)
-      (charRemainder_integrableOn χ hs0 one_pos),
+      (q10 χ hs0 one_pos),
     integral_const_mul, integral_Ioi_cpow_of_lt hre one_pos]
   have hs1 : s - 1 ≠ 0 := by
     intro h
@@ -729,44 +729,44 @@ theorem integral_split {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s :
   field_simp
   ring
 
-noncomputable def charRemainderIndicator {q : ℕ} (χ : DirichletCharacter ℂ q) : ℝ → ℂ := Set.indicator (Set.Ioi 1) (charRemainder χ)
+noncomputable def q3 {q : ℕ} (χ : DirichletCharacter ℂ q) : ℝ → ℂ := Set.indicator (Set.Ioi 1) (q1 χ)
 
-theorem mellin_charRemainderIndicator {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) :
-    mellin (charRemainderIndicator χ) (-s) = ∫ t in Set.Ioi (1 : ℝ), charRemainder χ t * (t : ℂ) ^ (-(s + 1)) := by
+theorem q15 {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) :
+    mellin (q3 χ) (-s) = ∫ t in Set.Ioi (1 : ℝ), q1 χ t * (t : ℂ) ^ (-(s + 1)) := by
   rw [mellin]
-  have e : ∀ t : ℝ, (t : ℂ) ^ (-s - 1) • charRemainderIndicator χ t =
-      Set.indicator (Set.Ioi 1) (fun t : ℝ => charRemainder χ t * (t : ℂ) ^ (-(s + 1))) t := by
+  have e : ∀ t : ℝ, (t : ℂ) ^ (-s - 1) • q3 χ t =
+      Set.indicator (Set.Ioi 1) (fun t : ℝ => q1 χ t * (t : ℂ) ^ (-(s + 1))) t := by
     intro t
     by_cases ht : t ∈ Set.Ioi (1 : ℝ)
-    · rw [charRemainderIndicator, Set.indicator_of_mem ht, Set.indicator_of_mem ht, smul_eq_mul,
+    · rw [q3, Set.indicator_of_mem ht, Set.indicator_of_mem ht, smul_eq_mul,
         show -s - 1 = -(s + 1) by ring, mul_comm]
-    · rw [charRemainderIndicator, Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, smul_zero]
+    · rw [q3, Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, smul_zero]
   simp_rw [e]
   rw [setIntegral_indicator measurableSet_Ioi, Set.Ioi_inter_Ioi, max_eq_right zero_le_one]
 
-theorem charRemainderIndicator_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (t : ℝ) : ‖charRemainderIndicator χ t‖ ≤ 2 * q := by
+theorem q16 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (t : ℝ) : ‖q3 χ t‖ ≤ 2 * q := by
   by_cases ht : t ∈ Set.Ioi (1 : ℝ)
-  · rw [charRemainderIndicator, Set.indicator_of_mem ht]
-    exact charRemainder_bound χ (le_of_lt (lt_trans one_pos ht))
-  · rw [charRemainderIndicator, Set.indicator_of_notMem ht, norm_zero]
+  · rw [q3, Set.indicator_of_mem ht]
+    exact q13 χ (le_of_lt (lt_trans one_pos ht))
+  · rw [q3, Set.indicator_of_notMem ht, norm_zero]
     positivity
 
-theorem mellin_charRemainderIndicator_differentiableAt {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
-    (hs : 0 < s.re) : DifferentiableAt ℂ (fun z => mellin (charRemainderIndicator χ) (-z)) s := by
-  have hmeas : Measurable (charRemainderIndicator χ) := (charRemainder_measurable χ).indicator measurableSet_Ioi
-  have hloc : LocallyIntegrableOn (charRemainderIndicator χ) (Set.Ioi 0) := by
+theorem q12 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
+    (hs : 0 < s.re) : DifferentiableAt ℂ (fun z => mellin (q3 χ) (-z)) s := by
+  have hmeas : Measurable (q3 χ) := (q11 χ).indicator measurableSet_Ioi
+  have hloc : LocallyIntegrableOn (q3 χ) (Set.Ioi 0) := by
     rw [locallyIntegrableOn_iff isOpen_Ioi.isLocallyClosed]
     intro K _ hK
     exact IntegrableOn.of_bound hK.measure_lt_top hmeas.aestronglyMeasurable (2 * q)
-      (Eventually.of_forall fun t => charRemainderIndicator_bound χ t)
-  have h1 : charRemainderIndicator χ =O[atTop] fun x : ℝ => x ^ (-(0 : ℝ)) := by
+      (Eventually.of_forall fun t => q16 χ t)
+  have h1 : q3 χ =O[atTop] fun x : ℝ => x ^ (-(0 : ℝ)) := by
     refine IsBigO.of_bound (2 * q) (Eventually.of_forall fun t => ?_)
     rw [neg_zero, Real.rpow_zero, norm_one, mul_one]
-    exact charRemainderIndicator_bound χ t
-  have h2 : charRemainderIndicator χ =O[nhdsWithin 0 (Set.Ioi 0)] fun x : ℝ => x ^ (-((-s).re - 1)) := by
+    exact q16 χ t
+  have h2 : q3 χ =O[nhdsWithin 0 (Set.Ioi 0)] fun x : ℝ => x ^ (-((-s).re - 1)) := by
     refine IsBigO.of_bound 1 ?_
     filter_upwards [Ioo_mem_nhdsGT one_pos] with t ht
-    rw [charRemainderIndicator, Set.indicator_of_notMem (fun h => by
+    rw [q3, Set.indicator_of_notMem (fun h => by
       have := ht.2
       have h' : (1 : ℝ) < t := h
       linarith), norm_zero]
@@ -774,9 +774,9 @@ theorem mellin_charRemainderIndicator_differentiableAt {q : ℕ} [NeZero q] (χ 
   have hd := mellin_differentiableAt_of_isBigO_rpow (s := -s) hloc h1 (by simp; linarith) h2 (by simp)
   exact hd.comp s differentiableAt_id.neg
 
-theorem LFunction_eq_on {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
+theorem q47 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
     (hs : 0 < s.re) (hs' : 0 < s.im) :
-    χ.LFunction s = s * (meanChar χ / (s - 1) + ∫ t in Set.Ioi (1 : ℝ), charRemainder χ t * (t : ℂ) ^ (-(s + 1))) := by
+    χ.LFunction s = s * (q7 χ / (s - 1) + ∫ t in Set.Ioi (1 : ℝ), q1 χ t * (t : ℂ) ^ (-(s + 1))) := by
   set U : Set ℂ := {z : ℂ | 0 < z.re} ∩ {z : ℂ | 0 < z.im} with hU
   have hUo : IsOpen U :=
     (isOpen_lt continuous_const Complex.continuous_re).inter
@@ -788,14 +788,14 @@ theorem LFunction_eq_on {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s 
     have := hz.2
     rw [h] at this
     simp at this
-  set F : ℂ → ℂ := fun z => z * (meanChar χ / (z - 1) + mellin (charRemainderIndicator χ) (-z)) with hF
+  set F : ℂ → ℂ := fun z => z * (q7 χ / (z - 1) + mellin (q3 χ) (-z)) with hF
   have hLd : DifferentiableOn ℂ χ.LFunction U := fun z hz =>
     (χ.differentiableAt_LFunction z (Or.inl (hne1 z hz))).differentiableWithinAt
   have hFd : DifferentiableOn ℂ F U := by
     intro z hz
     have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr (hne1 z hz)
     refine DifferentiableAt.differentiableWithinAt ?_
-    refine differentiableAt_id.mul (DifferentiableAt.add ?_ (mellin_charRemainderIndicator_differentiableAt χ hz.1))
+    refine differentiableAt_id.mul (DifferentiableAt.add ?_ (q12 χ hz.1))
     exact (differentiableAt_const _).div (differentiableAt_id.sub (differentiableAt_const _)) hz1
   have hz0 : (2 + I : ℂ) ∈ U := by
     refine ⟨?_, ?_⟩ <;> simp
@@ -805,13 +805,13 @@ theorem LFunction_eq_on {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s 
     filter_upwards [hopen.mem_nhds hmem] with z hz
     rw [hF]
     simp only
-    rw [LFunction_eq_integral χ hz, integral_split χ hz, mellin_charRemainderIndicator]
+    rw [q33 χ hz, q50 χ hz, q15]
   have heq := (hLd.analyticOnNhd hUo).eqOn_of_preconnected_of_eventuallyEq
     (hFd.analyticOnNhd hUo) hUc hz0 hev
   have := heq ⟨hs, hs'⟩
   rw [this, hF]
   simp only
-  rw [mellin_charRemainderIndicator]
+  rw [q15]
 
 end Continuation
 
@@ -821,21 +821,21 @@ open Filter Asymptotics Finset Complex MeasureTheory
 
 open Continuation
 
-theorem sum_Icc_zero_eq {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
+theorem q22 {q : ℕ} (χ : DirichletCharacter ℂ q) (n : ℕ) :
     ∑ k ∈ Icc 0 n, (if k = 0 then 0 else χ k) = ∑ k ∈ Icc 1 n, χ k := by
   rw [← Finset.add_sum_Ioc_eq_sum_Icc (Nat.zero_le n), if_pos rfl, zero_add, ← Icc_one_eq]
   refine Finset.sum_congr rfl fun k hk => ?_
   have := (Finset.mem_Icc.mp hk).1
   rw [if_neg (by omega)]
 
-theorem cpow_continuousOn (r : ℂ) {a b : ℝ} (ha : 0 < a) :
+theorem q27 (r : ℂ) {a b : ℝ} (ha : 0 < a) :
     ContinuousOn (fun t : ℝ => (t : ℂ) ^ r) (Set.Icc a b) := fun t ht =>
   (Complex.continuousAt_ofReal_cpow_const t r (Or.inr (by linarith [ht.1]))).continuousWithinAt
 
-theorem abel_part {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < s.re)
+theorem q65 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < s.re)
     {x : ℝ} (hx : 1 ≤ x) :
     ∑ k ∈ Icc 1 ⌊x⌋₊, χ k * (k : ℂ) ^ (-s) =
-      (x : ℂ) ^ (-s) * partialCharSum χ x + s * ∫ t in Set.Ioc 1 x, partialCharSum χ t * (t : ℂ) ^ (-(s + 1)) := by
+      (x : ℂ) ^ (-s) * q6 χ x + s * ∫ t in Set.Ioc 1 x, q6 χ t * (t : ℂ) ^ (-(s + 1)) := by
   have hs0 : s ≠ 0 := fun h => by rw [h] at hs; simp at hs
   have hns : -s ≠ 0 := neg_ne_zero.mpr hs0
   set c' : ℕ → ℂ := fun k => if k = 0 then 0 else χ k with hc'
@@ -847,16 +847,16 @@ theorem abel_part {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
     (hasDerivAt_ofReal_cpow_const (by linarith [ht.1] : t ≠ 0) hns).differentiableAt
   have hint : IntegrableOn (deriv f) (Set.Icc 1 x) := by
     have hc : ContinuousOn (fun t : ℝ => -s * (t : ℂ) ^ (-(s + 1))) (Set.Icc 1 x) :=
-      continuousOn_const.mul (cpow_continuousOn _ one_pos)
+      continuousOn_const.mul (q27 _ one_pos)
     exact hc.integrableOn_Icc.congr_fun
       (fun t ht => (hderiv t (by linarith [ht.1] : t ≠ 0)).symm) measurableSet_Icc
   have h := sum_mul_eq_sub_sub_integral_mul c' zero_le_one hx hdiff hint
-  rw [Nat.floor_one, sum_Icc_zero_eq, sum_Icc_zero_eq] at h
+  rw [Nat.floor_one, q22, q22] at h
   have hint2 : ∫ t in Set.Ioc 1 x, deriv f t * ∑ k ∈ Icc 0 ⌊t⌋₊, c' k =
-      -s * ∫ t in Set.Ioc 1 x, partialCharSum χ t * (t : ℂ) ^ (-(s + 1)) := by
+      -s * ∫ t in Set.Ioc 1 x, q6 χ t * (t : ℂ) ^ (-(s + 1)) := by
     rw [← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
-    rw [hderiv t (by linarith [ht.1] : t ≠ 0), sum_Icc_zero_eq, partialCharSum]
+    rw [hderiv t (by linarith [ht.1] : t ≠ 0), q22, q6]
     ring
   rw [hint2] at h
   have hN : 1 ≤ ⌊x⌋₊ := (Nat.one_le_floor_iff x).mpr hx
@@ -870,39 +870,39 @@ theorem abel_part {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ}
   rw [hsum, h]
   simp only [hf, Finset.Icc_self, Finset.sum_singleton, Nat.cast_one, map_one, ofReal_one,
     one_cpow, one_mul]
-  rw [partialCharSum]
+  rw [q6]
   ring
 
 theorem trunc {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < s.re)
     (hs1 : s ≠ 1) {x : ℝ} (hx : 1 ≤ x) :
-    s * (meanChar χ / (s - 1) + ∫ t in Set.Ioi (1 : ℝ), charRemainder χ t * (t : ℂ) ^ (-(s + 1))) =
-      ∑ k ∈ Icc 1 ⌊x⌋₊, χ k * (k : ℂ) ^ (-s) - (x : ℂ) ^ (-s) * charRemainder χ x +
-        meanChar χ * (x : ℂ) ^ (1 - s) / (s - 1) +
-          s * ∫ t in Set.Ioi x, charRemainder χ t * (t : ℂ) ^ (-(s + 1)) := by
+    s * (q7 χ / (s - 1) + ∫ t in Set.Ioi (1 : ℝ), q1 χ t * (t : ℂ) ^ (-(s + 1))) =
+      ∑ k ∈ Icc 1 ⌊x⌋₊, χ k * (k : ℂ) ^ (-s) - (x : ℂ) ^ (-s) * q1 χ x +
+        q7 χ * (x : ℂ) ^ (1 - s) / (s - 1) +
+          s * ∫ t in Set.Ioi x, q1 χ t * (t : ℂ) ^ (-(s + 1)) := by
   have hx0 : 0 < x := by linarith
-  have hIoi1 := charRemainder_integrableOn χ hs one_pos
-  have hsplit : ∫ t in Set.Ioi (1 : ℝ), charRemainder χ t * (t : ℂ) ^ (-(s + 1)) =
-      (∫ t in Set.Ioc 1 x, charRemainder χ t * (t : ℂ) ^ (-(s + 1))) +
-        ∫ t in Set.Ioi x, charRemainder χ t * (t : ℂ) ^ (-(s + 1)) := by
-    have := setIntegral_union (f := fun t : ℝ => charRemainder χ t * (t : ℂ) ^ (-(s + 1)))
+  have hIoi1 := q10 χ hs one_pos
+  have hsplit : ∫ t in Set.Ioi (1 : ℝ), q1 χ t * (t : ℂ) ^ (-(s + 1)) =
+      (∫ t in Set.Ioc 1 x, q1 χ t * (t : ℂ) ^ (-(s + 1))) +
+        ∫ t in Set.Ioi x, q1 χ t * (t : ℂ) ^ (-(s + 1)) := by
+    have := setIntegral_union (f := fun t : ℝ => q1 χ t * (t : ℂ) ^ (-(s + 1)))
       (Set.Ioc_disjoint_Ioi_same (a := (1 : ℝ)) (b := x)) measurableSet_Ioi
-      (hIoi1.mono_set Set.Ioc_subset_Ioi_self) (charRemainder_integrableOn χ hs hx0)
+      (hIoi1.mono_set Set.Ioc_subset_Ioi_self) (q10 χ hs hx0)
     rwa [Set.Ioc_union_Ioi_eq_Ioi hx] at this
   have hpowint : IntegrableOn (fun t : ℝ => (t : ℂ) ^ (-s)) (Set.Ioc 1 x) :=
-    ((cpow_continuousOn (-s) one_pos).integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
-  have hcRint : IntegrableOn (fun t : ℝ => charRemainder χ t * (t : ℂ) ^ (-(s + 1))) (Set.Ioc 1 x) :=
+    ((q27 (-s) one_pos).integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self
+  have hcRint : IntegrableOn (fun t : ℝ => q1 χ t * (t : ℂ) ^ (-(s + 1))) (Set.Ioc 1 x) :=
     hIoi1.mono_set Set.Ioc_subset_Ioi_self
-  have hcSint : IntegrableOn (fun t : ℝ => partialCharSum χ t * (t : ℂ) ^ (-(s + 1))) (Set.Ioc 1 x) := by
+  have hcSint : IntegrableOn (fun t : ℝ => q6 χ t * (t : ℂ) ^ (-(s + 1))) (Set.Ioc 1 x) := by
     refine IntegrableOn.congr_fun
-      (f := fun t : ℝ => meanChar χ * (t : ℂ) ^ (-s) + charRemainder χ t * (t : ℂ) ^ (-(s + 1)))
-      ((hpowint.const_mul (meanChar χ)).add hcRint) (fun t ht => ?_) measurableSet_Ioc
-    exact (split_integrand χ s (lt_trans one_pos ht.1)).symm
-  have hIoc : ∫ t in Set.Ioc 1 x, charRemainder χ t * (t : ℂ) ^ (-(s + 1)) =
-      (∫ t in Set.Ioc 1 x, partialCharSum χ t * (t : ℂ) ^ (-(s + 1))) -
-        meanChar χ * ∫ t in Set.Ioc 1 x, (t : ℂ) ^ (-s) := by
-    rw [← integral_const_mul, ← integral_sub hcSint (hpowint.const_mul (meanChar χ))]
+      (f := fun t : ℝ => q7 χ * (t : ℂ) ^ (-s) + q1 χ t * (t : ℂ) ^ (-(s + 1)))
+      ((hpowint.const_mul (q7 χ)).add hcRint) (fun t ht => ?_) measurableSet_Ioc
+    exact (q23 χ s (lt_trans one_pos ht.1)).symm
+  have hIoc : ∫ t in Set.Ioc 1 x, q1 χ t * (t : ℂ) ^ (-(s + 1)) =
+      (∫ t in Set.Ioc 1 x, q6 χ t * (t : ℂ) ^ (-(s + 1))) -
+        q7 χ * ∫ t in Set.Ioc 1 x, (t : ℂ) ^ (-s) := by
+    rw [← integral_const_mul, ← integral_sub hcSint (hpowint.const_mul (q7 χ))]
     refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
-    rw [split_integrand χ s (lt_trans one_pos ht.1)]
+    rw [q23 χ s (lt_trans one_pos ht.1)]
     ring
   have hs1' : -s ≠ -1 := fun h => hs1 (by linear_combination -h)
   have h0 : (0 : ℝ) ∉ Set.uIcc 1 x := by
@@ -912,7 +912,7 @@ theorem trunc {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs
   have hpow : ∫ t in Set.Ioc 1 x, (t : ℂ) ^ (-s) = ((x : ℂ) ^ (-s + 1) - 1) / (-s + 1) := by
     rw [← intervalIntegral.integral_of_le hx, integral_cpow (Or.inr ⟨hs1', h0⟩), ofReal_one,
       one_cpow]
-  have habel := abel_part χ hs hx
+  have habel := q65 χ hs hx
   have hxne : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx0.ne'
   have hx1 : (x : ℂ) ^ (-s + 1) = (x : ℂ) ^ (-s) * x := by
     rw [cpow_add _ _ hxne, cpow_one]
@@ -920,20 +920,20 @@ theorem trunc {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs
     rw [show (1 : ℂ) - s = -s + 1 by ring, hx1]
   have hsm1 : s - 1 ≠ 0 := sub_ne_zero.mpr hs1
   have hsm1' : -s + 1 ≠ 0 := fun h => hsm1 (by linear_combination -h)
-  rw [hsplit, hIoc, hpow, habel, hx1, hx2, charRemainder]
+  rw [hsplit, hIoc, hpow, habel, hx1, hx2, q1]
   field_simp
   ring
 
 theorem repr {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ} (hs : 0 < s.re)
     (hs' : 0 < s.im) {x : ℝ} (hx : 1 ≤ x) :
     χ.LFunction s - ∑ k ∈ Icc 1 ⌊x⌋₊, χ k * (k : ℂ) ^ (-s) =
-      -((x : ℂ) ^ (-s) * charRemainder χ x) + meanChar χ * (x : ℂ) ^ (1 - s) / (s - 1) +
-        s * ∫ t in Set.Ioi x, charRemainder χ t * (t : ℂ) ^ (-(s + 1)) := by
+      -((x : ℂ) ^ (-s) * q1 χ x) + q7 χ * (x : ℂ) ^ (1 - s) / (s - 1) +
+        s * ∫ t in Set.Ioi x, q1 χ t * (t : ℂ) ^ (-(s + 1)) := by
   have hs1 : s ≠ 1 := by
     intro h
     rw [h] at hs'
     simp at hs'
-  rw [LFunction_eq_on χ hs hs', trunc χ hs hs1 hx]
+  rw [q47 χ hs hs', trunc χ hs hs1 hx]
   ring
 
 end Truncation
@@ -942,49 +942,49 @@ namespace GaussianWeight
 
 open Filter Asymptotics Finset Complex MeasureTheory
 
-noncomputable def gaussWeight (T t : ℝ) : ℝ := Real.exp (1 - t ^ 2 / (4 * T ^ 2))
+noncomputable def q4 (T t : ℝ) : ℝ := Real.exp (1 - t ^ 2 / (4 * T ^ 2))
 
-noncomputable def gaussWeightHat (T l : ℝ) : ℂ := ∫ t : ℝ, (gaussWeight T t : ℂ) * cexp (↑t * ↑l * I)
+noncomputable def q14 (T l : ℝ) : ℂ := ∫ t : ℝ, (q4 T t : ℂ) * cexp (↑t * ↑l * I)
 
-noncomputable def gaussWeightHatNorm (T l : ℝ) : ℝ :=
+noncomputable def q2 (T l : ℝ) : ℝ :=
   (4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.exp (1 - T ^ 2 * l ^ 2)
 
-theorem one_le_gaussWeight {T t : ℝ} (hT : 0 < T) (ht0 : 0 ≤ t) (ht : t ≤ 2 * T) : 1 ≤ gaussWeight T t := by
-  rw [gaussWeight]
+theorem q37 {T t : ℝ} (hT : 0 < T) (ht0 : 0 ≤ t) (ht : t ≤ 2 * T) : 1 ≤ q4 T t := by
+  rw [q4]
   apply Real.one_le_exp
   have h1 : t ^ 2 ≤ 4 * T ^ 2 := by nlinarith
   have h4 : 0 < 4 * T ^ 2 := by positivity
   rw [sub_nonneg, div_le_one h4]
   exact h1
 
-theorem gaussWeight_continuous (T : ℝ) : Continuous (gaussWeight T) := by
-  unfold gaussWeight
+theorem q31 (T : ℝ) : Continuous (q4 T) := by
+  unfold q4
   fun_prop
 
-theorem gaussWeight_integrable {T : ℝ} (hT : 0 < T) : Integrable (gaussWeight T) := by
+theorem q19 {T : ℝ} (hT : 0 < T) : Integrable (q4 T) := by
   have hb : 0 < 1 / (4 * T ^ 2) := by positivity
   have := (integrable_exp_neg_mul_sq hb).const_mul (Real.exp 1)
   refine this.congr (Eventually.of_forall fun t => ?_)
-  simp only [gaussWeight]
+  simp only [q4]
   rw [← Real.exp_add]
   congr 1
   ring
 
-theorem gaussWeight_mul_exp {T : ℝ} (l t : ℝ) :
-    (gaussWeight T t : ℂ) * cexp (↑t * ↑l * I) =
+theorem q36 {T : ℝ} (l t : ℝ) :
+    (q4 T t : ℂ) * cexp (↑t * ↑l * I) =
       cexp (((-(1 / (4 * T ^ 2)) : ℝ) : ℂ) * ↑t ^ 2 + (↑l * I) * ↑t + 1) := by
-  rw [gaussWeight, ofReal_exp, ← Complex.exp_add]
+  rw [q4, ofReal_exp, ← Complex.exp_add]
   congr 1
   push_cast
   ring
 
-theorem norm_gaussWeightHat {T : ℝ} (hT : 0 < T) (l : ℝ) : ‖gaussWeightHat T l‖ = gaussWeightHatNorm T l := by
+theorem q35 {T : ℝ} (hT : 0 < T) (l : ℝ) : ‖q14 T l‖ = q2 T l := by
   have hb : (((-(1 / (4 * T ^ 2)) : ℝ) : ℂ)).re < 0 := by
     rw [ofReal_re]
     have : 0 < 1 / (4 * T ^ 2) := by positivity
     linarith
-  rw [gaussWeightHat]
-  simp_rw [gaussWeight_mul_exp l]
+  rw [q14]
+  simp_rw [q36 l]
   rw [integral_cexp_quadratic hb, norm_mul]
   have e1 : (↑Real.pi / -(((-(1 / (4 * T ^ 2)) : ℝ) : ℂ))) = ((4 * Real.pi * T ^ 2 : ℝ) : ℂ) := by
     have hT2 : (T : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 (ofReal_ne_zero.mpr hT.ne')
@@ -997,20 +997,20 @@ theorem norm_gaussWeightHat {T : ℝ} (hT : 0 < T) (l : ℝ) : ‖gaussWeightHat
     push_cast
     field_simp
   have e3 : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; ring
-  rw [e1, e2, e3, norm_cpow_eq_rpow_re_of_pos (by positivity), ofReal_re, norm_exp, ofReal_re, gaussWeightHatNorm]
+  rw [e1, e2, e3, norm_cpow_eq_rpow_re_of_pos (by positivity), ofReal_re, norm_exp, ofReal_re, q2]
 
-theorem gaussWeightHatNorm_continuous (T : ℝ) : Continuous (gaussWeightHatNorm T) := by
-  unfold gaussWeightHatNorm
+theorem q21 (T : ℝ) : Continuous (q2 T) := by
+  unfold q2
   fun_prop
 
 theorem F_le {T : ℝ} (hT : 1 ≤ T) (u : ℝ) :
-    Real.exp (-u / 2) * gaussWeightHatNorm T u ≤
+    Real.exp (-u / 2) * q2 T u ≤
       ((4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.exp (9 / 8)) * Real.exp (-(T ^ 2 / 2) * u ^ 2) := by
   have hT2 : 1 ≤ T ^ 2 := by nlinarith
   have hu2 : 0 ≤ u ^ 2 := sq_nonneg u
-  calc Real.exp (-u / 2) * gaussWeightHatNorm T u
+  calc Real.exp (-u / 2) * q2 T u
       = (4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.exp (-u / 2 + (1 - T ^ 2 * u ^ 2)) := by
-        rw [gaussWeightHatNorm, Real.exp_add]
+        rw [q2, Real.exp_add]
         ring
     _ ≤ (4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.exp (9 / 8 + -(T ^ 2 / 2) * u ^ 2) := by
         refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
@@ -1020,23 +1020,23 @@ theorem F_le {T : ℝ} (hT : 1 ≤ T) (u : ℝ) :
         rw [Real.exp_add]
         ring
 
-theorem F_integrable {T : ℝ} (hT : 1 ≤ T) :
-    Integrable (fun u : ℝ => Real.exp (-u / 2) * gaussWeightHatNorm T u) := by
+theorem q39 {T : ℝ} (hT : 1 ≤ T) :
+    Integrable (fun u : ℝ => Real.exp (-u / 2) * q2 T u) := by
   have hb : 0 < T ^ 2 / 2 := by positivity
   refine Integrable.mono' ((integrable_exp_neg_mul_sq hb).const_mul
     ((4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.exp (9 / 8)))
-    ((Real.continuous_exp.comp (by fun_prop)).mul (gaussWeightHatNorm_continuous T)).aestronglyMeasurable
+    ((Real.continuous_exp.comp (by fun_prop)).mul (q21 T)).aestronglyMeasurable
     (Eventually.of_forall fun u => ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (by unfold gaussWeightHatNorm; positivity)]
+  rw [Real.norm_eq_abs, abs_of_nonneg (by unfold q2; positivity)]
   exact F_le hT u
 
-theorem K_le {T : ℝ} (hT : 1 ≤ T) : ∫ u : ℝ, Real.exp (-u / 2) * gaussWeightHatNorm T u ≤ 100 := by
+theorem K_le {T : ℝ} (hT : 1 ≤ T) : ∫ u : ℝ, Real.exp (-u / 2) * q2 T u ≤ 100 := by
   have hT0 : 0 < T := by linarith
   have hb : 0 < T ^ 2 / 2 := by positivity
-  have h1 : ∫ u : ℝ, Real.exp (-u / 2) * gaussWeightHatNorm T u ≤
+  have h1 : ∫ u : ℝ, Real.exp (-u / 2) * q2 T u ≤
       ∫ u : ℝ, ((4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.exp (9 / 8)) *
         Real.exp (-(T ^ 2 / 2) * u ^ 2) :=
-    integral_mono (F_integrable hT) ((integrable_exp_neg_mul_sq hb).const_mul _) (F_le hT)
+    integral_mono (q39 hT) ((integrable_exp_neg_mul_sq hb).const_mul _) (F_le hT)
   rw [integral_const_mul, integral_gaussian] at h1
   have h2 : (4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.sqrt (Real.pi / (T ^ 2 / 2)) =
       Real.sqrt (8 * Real.pi ^ 2) := by
@@ -1053,7 +1053,7 @@ theorem K_le {T : ℝ} (hT : 1 ≤ T) : ∫ u : ℝ, Real.exp (-u / 2) * gaussWe
     have h5 : Real.exp (9 / 8) ≤ Real.exp 2 := Real.exp_le_exp.mpr (by norm_num)
     have h6 : 0 < Real.exp 1 := Real.exp_pos 1
     nlinarith
-  calc ∫ u : ℝ, Real.exp (-u / 2) * gaussWeightHatNorm T u
+  calc ∫ u : ℝ, Real.exp (-u / 2) * q2 T u
       ≤ (4 * Real.pi * T ^ 2) ^ (1 / 2 : ℝ) * Real.exp (9 / 8) *
           Real.sqrt (Real.pi / (T ^ 2 / 2)) := h1
     _ = Real.sqrt (8 * Real.pi ^ 2) * Real.exp (9 / 8) := by rw [← h2]; ring
@@ -1068,37 +1068,37 @@ open Filter Asymptotics Finset Complex MeasureTheory
 
 open GaussianWeight
 
-noncomputable def logPhase (t y : ℝ) : ℂ := cexp (-(↑t * ↑y) * I)
+noncomputable def q8 (t y : ℝ) : ℂ := cexp (-(↑t * ↑y) * I)
 
-theorem norm_logPhase (t y : ℝ) : ‖logPhase t y‖ = 1 := by
-  rw [logPhase, show -(↑t * ↑y) * I = ((-(t * y) : ℝ) : ℂ) * I by push_cast; ring,
+theorem q18 (t y : ℝ) : ‖q8 t y‖ = 1 := by
+  rw [q8, show -(↑t * ↑y) * I = ((-(t * y) : ℝ) : ℂ) * I by push_cast; ring,
     norm_exp_ofReal_mul_I]
 
-theorem logPhase_continuous : Continuous (fun p : ℝ × ℝ => logPhase p.1 p.2) := by
-  unfold logPhase
+theorem logPhase_continuous : Continuous (fun p : ℝ × ℝ => q8 p.1 p.2) := by
+  unfold q8
   fun_prop
 
-theorem logPhase_mul_conj (t y y' : ℝ) :
-    logPhase t y * (starRingEnd ℂ) (logPhase t y') = cexp (↑t * ↑(y' - y) * I) := by
-  rw [logPhase, logPhase, ← exp_conj, ← Complex.exp_add]
+theorem q40 (t y y' : ℝ) :
+    q8 t y * (starRingEnd ℂ) (q8 t y') = cexp (↑t * ↑(y' - y) * I) := by
+  rw [q8, q8, ← exp_conj, ← Complex.exp_add]
   congr 1
   simp only [map_mul, map_neg, conj_ofReal, conj_I]
   push_cast
   ring
 
-noncomputable def logFourier (h : ℝ → ℂ) (t : ℝ) : ℂ := ∫ y, h y * logPhase t y
+noncomputable def q5 (h : ℝ → ℂ) (t : ℝ) : ℂ := ∫ y, h y * q8 t y
 
-theorem logFourier_norm_le (h : ℝ → ℂ) (t : ℝ) : ‖logFourier h t‖ ≤ ∫ y, ‖h y‖ := by
+theorem q24 (h : ℝ → ℂ) (t : ℝ) : ‖q5 h t‖ ≤ ∫ y, ‖h y‖ := by
   refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
   congr 1
   ext y
-  rw [norm_mul, norm_logPhase, mul_one]
+  rw [norm_mul, q18, mul_one]
 
-theorem logFourier_continuous (h : ℝ → ℂ) (hint : Integrable h) : Continuous (logFourier h) := by
-  refine continuous_of_dominated (F := fun t y => h y * logPhase t y) (bound := fun y => ‖h y‖)
+theorem q17 (h : ℝ → ℂ) (hint : Integrable h) : Continuous (q5 h) := by
+  refine continuous_of_dominated (F := fun t y => h y * q8 t y) (bound := fun y => ‖h y‖)
     (fun t => hint.aestronglyMeasurable.mul
       (logPhase_continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable)
-    (fun t => Eventually.of_forall fun y => by rw [norm_mul, norm_logPhase, mul_one])
+    (fun t => Eventually.of_forall fun y => by rw [norm_mul, q18, mul_one])
     hint.norm
     (Eventually.of_forall fun y => continuous_const.mul
       (logPhase_continuous.comp (continuous_id.prodMk continuous_const)))
@@ -1106,91 +1106,91 @@ theorem logFourier_continuous (h : ℝ → ℂ) (hint : Integrable h) : Continuo
 theorem sq_norm_eq (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = z * (starRingEnd ℂ) z := by
   rw [Complex.sq_norm, ← Complex.mul_conj]
 
-theorem fubini_identity (h : ℝ → ℂ) (hint : Integrable h) {T : ℝ} (hT : 0 < T) :
-    ∫ t, (gaussWeight T t : ℂ) * (logFourier h t * (starRingEnd ℂ) (logFourier h t)) =
-      ∫ y, h y * ∫ y', (starRingEnd ℂ) (h y') * gaussWeightHat T (y' - y) := by
-  have hGc := logFourier_continuous h hint
-  have hGb := logFourier_norm_le h
-  have hwc := gaussWeight_continuous T
-  have hwi := gaussWeight_integrable hT
-  have hwpos : ∀ t, 0 ≤ gaussWeight T t := fun t => (Real.exp_pos _).le
-  have hGwi : Integrable (fun t => ‖logFourier h t‖ * gaussWeight T t) :=
+theorem q46 (h : ℝ → ℂ) (hint : Integrable h) {T : ℝ} (hT : 0 < T) :
+    ∫ t, (q4 T t : ℂ) * (q5 h t * (starRingEnd ℂ) (q5 h t)) =
+      ∫ y, h y * ∫ y', (starRingEnd ℂ) (h y') * q14 T (y' - y) := by
+  have hGc := q17 h hint
+  have hGb := q24 h
+  have hwc := q31 T
+  have hwi := q19 hT
+  have hwpos : ∀ t, 0 ≤ q4 T t := fun t => (Real.exp_pos _).le
+  have hGwi : Integrable (fun t => ‖q5 h t‖ * q4 T t) :=
     hwi.bdd_mul (c := ∫ y, ‖h y‖) hGc.norm.aestronglyMeasurable
       (Eventually.of_forall fun t => by rw [Real.norm_eq_abs, abs_norm]; exact hGb t)
-  have stepA : ∀ t, (gaussWeight T t : ℂ) * (logFourier h t * (starRingEnd ℂ) (logFourier h t)) =
-      ∫ y, ((gaussWeight T t : ℂ) * (starRingEnd ℂ) (logFourier h t)) * (h y * logPhase t y) := by
+  have stepA : ∀ t, (q4 T t : ℂ) * (q5 h t * (starRingEnd ℂ) (q5 h t)) =
+      ∫ y, ((q4 T t : ℂ) * (starRingEnd ℂ) (q5 h t)) * (h y * q8 t y) := by
     intro t
     rw [integral_const_mul]
-    rw [show (∫ y, h y * logPhase t y) = logFourier h t from rfl]
+    rw [show (∫ y, h y * q8 t y) = q5 h t from rfl]
     ring
   simp_rw [stepA]
   have hF : Integrable (Function.uncurry fun t y =>
-      ((gaussWeight T t : ℂ) * (starRingEnd ℂ) (logFourier h t)) * (h y * logPhase t y)) (volume.prod volume) := by
+      ((q4 T t : ℂ) * (starRingEnd ℂ) (q5 h t)) * (h y * q8 t y)) (volume.prod volume) := by
     refine Integrable.mono' (hGwi.mul_prod hint.norm) ?_ (Eventually.of_forall fun ⟨t, y⟩ => ?_)
-    · have h1 : Continuous fun p : ℝ × ℝ => (gaussWeight T p.1 : ℂ) * (starRingEnd ℂ) (logFourier h p.1) :=
+    · have h1 : Continuous fun p : ℝ × ℝ => (q4 T p.1 : ℂ) * (starRingEnd ℂ) (q5 h p.1) :=
         ((continuous_ofReal.comp hwc).mul (continuous_conj.comp hGc)).comp continuous_fst
       exact h1.aestronglyMeasurable.mul
         (hint.aestronglyMeasurable.comp_snd.mul logPhase_continuous.aestronglyMeasurable)
     · simp only [Function.uncurry_apply_pair]
-      rw [norm_mul, norm_mul, norm_mul, Complex.norm_conj, norm_logPhase, Complex.norm_real,
+      rw [norm_mul, norm_mul, norm_mul, Complex.norm_conj, q18, Complex.norm_real,
         Real.norm_eq_abs, abs_of_nonneg (hwpos t)]
       ring_nf
       exact le_refl _
   rw [integral_integral_swap hF]
   refine integral_congr_ae (Eventually.of_forall fun y => ?_)
   beta_reduce
-  have stepC : ∫ t, ((gaussWeight T t : ℂ) * (starRingEnd ℂ) (logFourier h t)) * (h y * logPhase t y) =
-      h y * ∫ t, ((gaussWeight T t : ℂ) * logPhase t y) * (starRingEnd ℂ) (logFourier h t) := by
+  have stepC : ∫ t, ((q4 T t : ℂ) * (starRingEnd ℂ) (q5 h t)) * (h y * q8 t y) =
+      h y * ∫ t, ((q4 T t : ℂ) * q8 t y) * (starRingEnd ℂ) (q5 h t) := by
     rw [← integral_const_mul]
     congr 1
     ext t
     ring
   rw [stepC]
   congr 1
-  have hconj : ∀ t, (starRingEnd ℂ) (logFourier h t) =
-      ∫ y', (starRingEnd ℂ) (h y') * (starRingEnd ℂ) (logPhase t y') := by
+  have hconj : ∀ t, (starRingEnd ℂ) (q5 h t) =
+      ∫ y', (starRingEnd ℂ) (h y') * (starRingEnd ℂ) (q8 t y') := by
     intro t
-    rw [logFourier, ← integral_conj]
+    rw [q5, ← integral_conj]
     congr 1
     ext y'
     rw [map_mul]
-  have stepD : ∀ t, ((gaussWeight T t : ℂ) * logPhase t y) * (starRingEnd ℂ) (logFourier h t) =
-      ∫ y', ((gaussWeight T t : ℂ) * logPhase t y) * ((starRingEnd ℂ) (h y') * (starRingEnd ℂ) (logPhase t y')) := by
+  have stepD : ∀ t, ((q4 T t : ℂ) * q8 t y) * (starRingEnd ℂ) (q5 h t) =
+      ∫ y', ((q4 T t : ℂ) * q8 t y) * ((starRingEnd ℂ) (h y') * (starRingEnd ℂ) (q8 t y')) := by
     intro t
     rw [hconj, integral_const_mul]
   simp_rw [stepD]
   have hF2 : Integrable (Function.uncurry fun t y' =>
-      ((gaussWeight T t : ℂ) * logPhase t y) * ((starRingEnd ℂ) (h y') * (starRingEnd ℂ) (logPhase t y')))
+      ((q4 T t : ℂ) * q8 t y) * ((starRingEnd ℂ) (h y') * (starRingEnd ℂ) (q8 t y')))
       (volume.prod volume) := by
     refine Integrable.mono' (hwi.mul_prod hint.norm) ?_ (Eventually.of_forall fun ⟨t, y''⟩ => ?_)
-    · have h1 : Continuous fun p : ℝ × ℝ => (gaussWeight T p.1 : ℂ) * logPhase p.1 y :=
+    · have h1 : Continuous fun p : ℝ × ℝ => (q4 T p.1 : ℂ) * q8 p.1 y :=
         ((continuous_ofReal.comp hwc).comp continuous_fst).mul
           (logPhase_continuous.comp (continuous_fst.prodMk continuous_const))
       have h2 : AEStronglyMeasurable (fun p : ℝ × ℝ => (starRingEnd ℂ) (h p.2))
           (volume.prod volume) :=
         continuous_conj.comp_aestronglyMeasurable hint.aestronglyMeasurable.comp_snd
-      have h3 : Continuous fun p : ℝ × ℝ => (starRingEnd ℂ) (logPhase p.1 p.2) :=
+      have h3 : Continuous fun p : ℝ × ℝ => (starRingEnd ℂ) (q8 p.1 p.2) :=
         continuous_conj.comp logPhase_continuous
       exact h1.aestronglyMeasurable.mul (h2.mul h3.aestronglyMeasurable)
     · simp only [Function.uncurry_apply_pair]
       simp only [norm_mul]
-      rw [Complex.norm_conj, Complex.norm_conj, norm_logPhase,
-        norm_logPhase, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hwpos t)]
+      rw [Complex.norm_conj, Complex.norm_conj, q18,
+        q18, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hwpos t)]
       ring_nf
       exact le_refl _
   rw [integral_integral_swap hF2]
   refine integral_congr_ae (Eventually.of_forall fun y' => ?_)
   beta_reduce
-  rw [gaussWeightHat, ← integral_const_mul]
+  rw [q14, ← integral_const_mul]
   congr 1
   ext t
-  rw [← logPhase_mul_conj]
+  rw [← q40]
   ring
 
-theorem plancherel_bound (h : ℝ → ℂ) (hm : AEStronglyMeasurable h volume) {a M : ℝ}
+theorem q41 (h : ℝ → ℂ) (hm : AEStronglyMeasurable h volume) {a M : ℝ}
     (hM : 0 ≤ M) (h0 : ∀ y, y ≤ a → h y = 0) (hb : ∀ y, ‖h y‖ ≤ M * Real.exp (-y / 2))
     {T : ℝ} (hT : 1 ≤ T) :
-    ∫ t in T..(2 * T), ‖logFourier h t‖ ^ 2 ≤ 100 * M ^ 2 * Real.exp (-a) := by
+    ∫ t in T..(2 * T), ‖q5 h t‖ ^ 2 ≤ 100 * M ^ 2 * Real.exp (-a) := by
   have hT0 : 0 < T := by linarith
   set ρ : ℝ → ℝ := Set.indicator (Set.Ioi a) (fun y => M * Real.exp (-y / 2)) with hρ
   have hρi : Integrable ρ := by
@@ -1205,58 +1205,58 @@ theorem plancherel_bound (h : ℝ → ℂ) (hm : AEStronglyMeasurable h volume) 
       exact hb y
     · rw [hρ, Set.indicator_of_notMem hy, h0 y (not_lt.mp hy), norm_zero]
   have hint : Integrable h := hρi.mono' hm (Eventually.of_forall hhρ)
-  have hGc := logFourier_continuous h hint
-  have hGb := logFourier_norm_le h
-  have hwi := gaussWeight_integrable hT0
-  have hGwi : Integrable (fun t => ‖logFourier h t‖ ^ 2 * gaussWeight T t) :=
+  have hGc := q17 h hint
+  have hGb := q24 h
+  have hwi := q19 hT0
+  have hGwi : Integrable (fun t => ‖q5 h t‖ ^ 2 * q4 T t) :=
     hwi.bdd_mul (c := (∫ y, ‖h y‖) ^ 2) (hGc.norm.pow 2).aestronglyMeasurable
       (Eventually.of_forall fun t => by
         rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
         exact pow_le_pow_left₀ (norm_nonneg _) (hGb t) 2)
-  have hB3 : ∫ t in T..(2 * T), ‖logFourier h t‖ ^ 2 ≤ ∫ t, ‖logFourier h t‖ ^ 2 * gaussWeight T t := by
+  have hB3 : ∫ t in T..(2 * T), ‖q5 h t‖ ^ 2 ≤ ∫ t, ‖q5 h t‖ ^ 2 * q4 T t := by
     rw [intervalIntegral.integral_of_le (by linarith)]
-    calc ∫ t in Set.Ioc T (2 * T), ‖logFourier h t‖ ^ 2
-        ≤ ∫ t in Set.Ioc T (2 * T), ‖logFourier h t‖ ^ 2 * gaussWeight T t := by
+    calc ∫ t in Set.Ioc T (2 * T), ‖q5 h t‖ ^ 2
+        ≤ ∫ t in Set.Ioc T (2 * T), ‖q5 h t‖ ^ 2 * q4 T t := by
           refine setIntegral_mono_on
             (((hGc.norm.pow 2).continuousOn.integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self)
             hGwi.integrableOn measurableSet_Ioc fun t ht => ?_
           exact le_mul_of_one_le_right (by positivity)
-            (one_le_gaussWeight hT0 (by linarith [ht.1]) ht.2)
-      _ ≤ ∫ t, ‖logFourier h t‖ ^ 2 * gaussWeight T t :=
+            (q37 hT0 (by linarith [ht.1]) ht.2)
+      _ ≤ ∫ t, ‖q5 h t‖ ^ 2 * q4 T t :=
           setIntegral_le_integral hGwi (Eventually.of_forall fun t => by
             have := (Real.exp_pos (1 - t ^ 2 / (4 * T ^ 2))).le
             simp only [Pi.zero_apply]
             exact mul_nonneg (by positivity) this)
-  set K := ∫ u : ℝ, Real.exp (-u / 2) * gaussWeightHatNorm T u with hK
-  have hK0 : 0 ≤ K := integral_nonneg fun u => by unfold gaussWeightHatNorm; positivity
+  set K := ∫ u : ℝ, Real.exp (-u / 2) * q2 T u with hK
+  have hK0 : 0 ≤ K := integral_nonneg fun u => by unfold q2; positivity
   have hK1 : K ≤ 100 := K_le hT
-  set Q : ℝ → ℂ := fun y => ∫ y', (starRingEnd ℂ) (h y') * gaussWeightHat T (y' - y) with hQ
+  set Q : ℝ → ℂ := fun y => ∫ y', (starRingEnd ℂ) (h y') * q14 T (y' - y) with hQ
   have hQb : ∀ y, ‖Q y‖ ≤ M * Real.exp (-y / 2) * K := by
     intro y
     have hgi : Integrable (fun y' => M * Real.exp (-y / 2) *
-        (Real.exp (-(y' - y) / 2) * gaussWeightHatNorm T (y' - y))) :=
-      ((F_integrable hT).comp_sub_right y).const_mul _
-    calc ‖Q y‖ ≤ ∫ y', ‖(starRingEnd ℂ) (h y') * gaussWeightHat T (y' - y)‖ :=
+        (Real.exp (-(y' - y) / 2) * q2 T (y' - y))) :=
+      ((q39 hT).comp_sub_right y).const_mul _
+    calc ‖Q y‖ ≤ ∫ y', ‖(starRingEnd ℂ) (h y') * q14 T (y' - y)‖ :=
           norm_integral_le_integral_norm _
-      _ ≤ ∫ y', M * Real.exp (-y / 2) * (Real.exp (-(y' - y) / 2) * gaussWeightHatNorm T (y' - y)) := by
+      _ ≤ ∫ y', M * Real.exp (-y / 2) * (Real.exp (-(y' - y) / 2) * q2 T (y' - y)) := by
           refine integral_mono_of_nonneg (Eventually.of_forall fun y' => norm_nonneg _) hgi
             (Eventually.of_forall fun y' => ?_)
           beta_reduce
-          rw [norm_mul, Complex.norm_conj, norm_gaussWeightHat hT0]
-          have hW : 0 ≤ gaussWeightHatNorm T (y' - y) := by unfold gaussWeightHatNorm; positivity
+          rw [norm_mul, Complex.norm_conj, q35 hT0]
+          have hW : 0 ≤ q2 T (y' - y) := by unfold q2; positivity
           have he : Real.exp (-y' / 2) = Real.exp (-y / 2) * Real.exp (-(y' - y) / 2) := by
             rw [← Real.exp_add]
             congr 1
             ring
-          calc ‖h y'‖ * gaussWeightHatNorm T (y' - y) ≤ M * Real.exp (-y' / 2) * gaussWeightHatNorm T (y' - y) :=
+          calc ‖h y'‖ * q2 T (y' - y) ≤ M * Real.exp (-y' / 2) * q2 T (y' - y) :=
                 mul_le_mul_of_nonneg_right (hb y') hW
-            _ = M * Real.exp (-y / 2) * (Real.exp (-(y' - y) / 2) * gaussWeightHatNorm T (y' - y)) := by
+            _ = M * Real.exp (-y / 2) * (Real.exp (-(y' - y) / 2) * q2 T (y' - y)) := by
                 rw [he]
                 ring
       _ = M * Real.exp (-y / 2) * K := by
           rw [integral_const_mul]
           congr 1
-          exact integral_sub_right_eq_self (fun u => Real.exp (-u / 2) * gaussWeightHatNorm T u) y
+          exact integral_sub_right_eq_self (fun u => Real.exp (-u / 2) * q2 T u) y
   have hgi2 : Integrable (Set.indicator (Set.Ioi a) (fun y => M ^ 2 * K * Real.exp (-y))) := by
     rw [integrable_indicator_iff measurableSet_Ioi]
     exact (integrableOn_exp_neg_Ioi a).const_mul _
@@ -1280,19 +1280,19 @@ theorem plancherel_bound (h : ℝ → ℂ) (hm : AEStronglyMeasurable h volume) 
           · rw [Set.indicator_of_notMem hy, h0 y (not_lt.mp hy), zero_mul, norm_zero]
       _ = M ^ 2 * K * Real.exp (-a) := by
           rw [integral_indicator measurableSet_Ioi, integral_const_mul, integral_exp_neg_Ioi]
-  have hB4 : (((∫ t, ‖logFourier h t‖ ^ 2 * gaussWeight T t : ℝ)) : ℂ) = ∫ y, h y * Q y := by
-    rw [← integral_complex_ofReal, ← fubini_identity h hint hT0]
+  have hB4 : (((∫ t, ‖q5 h t‖ ^ 2 * q4 T t : ℝ)) : ℂ) = ∫ y, h y * Q y := by
+    rw [← integral_complex_ofReal, ← q46 h hint hT0]
     congr 1
     ext t
     push_cast
     rw [← sq_norm_eq]
     push_cast
     ring
-  have hB8 : ∫ t, ‖logFourier h t‖ ^ 2 * gaussWeight T t ≤ M ^ 2 * K * Real.exp (-a) := by
-    have := Real.le_norm_self (∫ t, ‖logFourier h t‖ ^ 2 * gaussWeight T t)
+  have hB8 : ∫ t, ‖q5 h t‖ ^ 2 * q4 T t ≤ M ^ 2 * K * Real.exp (-a) := by
+    have := Real.le_norm_self (∫ t, ‖q5 h t‖ ^ 2 * q4 T t)
     rw [← Complex.norm_real, hB4] at this
     exact this.trans hB7
-  calc ∫ t in T..(2 * T), ‖logFourier h t‖ ^ 2 ≤ M ^ 2 * K * Real.exp (-a) := hB3.trans hB8
+  calc ∫ t in T..(2 * T), ‖q5 h t‖ ^ 2 ≤ M ^ 2 * K * Real.exp (-a) := hB3.trans hB8
     _ ≤ 100 * M ^ 2 * Real.exp (-a) := by
         have : 0 ≤ M ^ 2 * Real.exp (-a) := by positivity
         nlinarith
@@ -1305,64 +1305,64 @@ open Filter Asymptotics Finset Complex MeasureTheory
 
 open Continuation Truncation GaussianWeight MeanSquareBound
 
-noncomputable def logProfile {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) : ℝ → ℂ :=
-  Set.indicator (Set.Ioi (Real.log x)) (fun y => charRemainder χ (Real.exp y) * ((Real.exp (-y / 2) : ℝ) : ℂ))
+noncomputable def q9 {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) : ℝ → ℂ :=
+  Set.indicator (Set.Ioi (Real.log x)) (fun y => q1 χ (Real.exp y) * ((Real.exp (-y / 2) : ℝ) : ℂ))
 
-theorem logProfile_measurable {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) : Measurable (logProfile χ x) :=
-  (((charRemainder_measurable χ).comp Real.measurable_exp).mul
+theorem q20 {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) : Measurable (q9 χ x) :=
+  (((q11 χ).comp Real.measurable_exp).mul
     (Complex.measurable_ofReal.comp (Real.measurable_exp.comp (by fun_prop)))).indicator
     measurableSet_Ioi
 
-theorem logProfile_zero {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) :
-    ∀ y, y ≤ Real.log x → logProfile χ x y = 0 := by
+theorem q32 {q : ℕ} (χ : DirichletCharacter ℂ q) (x : ℝ) :
+    ∀ y, y ≤ Real.log x → q9 χ x y = 0 := by
   intro y hy
   exact Set.indicator_of_notMem (fun h => absurd (Set.mem_Ioi.mp h) (not_lt.mpr hy)) _
 
-theorem logProfile_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (x : ℝ) :
-    ∀ y, ‖logProfile χ x y‖ ≤ 2 * q * Real.exp (-y / 2) := by
+theorem q29 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (x : ℝ) :
+    ∀ y, ‖q9 χ x y‖ ≤ 2 * q * Real.exp (-y / 2) := by
   intro y
   by_cases hy : y ∈ Set.Ioi (Real.log x)
-  · rw [logProfile, Set.indicator_of_mem hy, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+  · rw [q9, Set.indicator_of_mem hy, norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (Real.exp_pos _)]
-    exact mul_le_mul_of_nonneg_right (charRemainder_bound χ (Real.exp_pos y).le) (Real.exp_pos _).le
-  · rw [logProfile, Set.indicator_of_notMem hy, norm_zero]
+    exact mul_le_mul_of_nonneg_right (q13 χ (Real.exp_pos y).le) (Real.exp_pos _).le
+  · rw [q9, Set.indicator_of_notMem hy, norm_zero]
     positivity
 
-theorem cpow_exp (y : ℝ) (w : ℂ) : ((Real.exp y : ℝ) : ℂ) ^ w = cexp (↑y * w) := by
+theorem q66 (y : ℝ) (w : ℂ) : ((Real.exp y : ℝ) : ℂ) ^ w = cexp (↑y * w) := by
   rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr (Real.exp_pos y).ne'),
     ← ofReal_log (Real.exp_pos y).le, Real.log_exp]
 
-theorem Psi_eq {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 < x) (t : ℝ) :
-    ∫ u in Set.Ioi x, charRemainder χ u * (u : ℂ) ^ (-((1 / 2 + ↑t * I) + 1)) = logFourier (logProfile χ x) t := by
-  have e1 : (∫ u in Set.Ioi x, charRemainder χ u * (u : ℂ) ^ (-((1 / 2 + ↑t * I) + 1))) =
-      ∫ u in Set.Ioi (Real.exp (Real.log x)), charRemainder χ u * (u : ℂ) ^ (-((1 / 2 + ↑t * I) + 1)) := by
+theorem q70 {q : ℕ} (χ : DirichletCharacter ℂ q) {x : ℝ} (hx : 0 < x) (t : ℝ) :
+    ∫ u in Set.Ioi x, q1 χ u * (u : ℂ) ^ (-((1 / 2 + ↑t * I) + 1)) = q5 (q9 χ x) t := by
+  have e1 : (∫ u in Set.Ioi x, q1 χ u * (u : ℂ) ^ (-((1 / 2 + ↑t * I) + 1))) =
+      ∫ u in Set.Ioi (Real.exp (Real.log x)), q1 χ u * (u : ℂ) ^ (-((1 / 2 + ↑t * I) + 1)) := by
     rw [Real.exp_log hx]
-  rw [e1, ← integral_comp_exp_Ioi, logFourier]
-  have e2 : ∀ y, logProfile χ x y * logPhase t y = Set.indicator (Set.Ioi (Real.log x))
-      (fun y => charRemainder χ (Real.exp y) * ((Real.exp (-y / 2) : ℝ) : ℂ) * logPhase t y) y := by
+  rw [e1, ← integral_comp_exp_Ioi, q5]
+  have e2 : ∀ y, q9 χ x y * q8 t y = Set.indicator (Set.Ioi (Real.log x))
+      (fun y => q1 χ (Real.exp y) * ((Real.exp (-y / 2) : ℝ) : ℂ) * q8 t y) y := by
     intro y
     by_cases hy : y ∈ Set.Ioi (Real.log x)
-    · rw [logProfile, Set.indicator_of_mem hy, Set.indicator_of_mem hy]
-    · rw [logProfile, Set.indicator_of_notMem hy, Set.indicator_of_notMem hy, zero_mul]
+    · rw [q9, Set.indicator_of_mem hy, Set.indicator_of_mem hy]
+    · rw [q9, Set.indicator_of_notMem hy, Set.indicator_of_notMem hy, zero_mul]
   simp_rw [e2]
   rw [integral_indicator measurableSet_Ioi]
   refine setIntegral_congr_fun measurableSet_Ioi fun y _ => ?_
-  rw [cpow_exp, real_smul, ofReal_exp, ofReal_exp, logPhase]
-  calc cexp ↑y * (charRemainder χ (Real.exp y) * cexp (↑y * -((1 / 2 + ↑t * I) + 1)))
-      = charRemainder χ (Real.exp y) * (cexp ↑y * cexp (↑y * -((1 / 2 + ↑t * I) + 1))) := by ring
-    _ = charRemainder χ (Real.exp y) * cexp (↑y + ↑y * -((1 / 2 + ↑t * I) + 1)) := by rw [Complex.exp_add]
-    _ = charRemainder χ (Real.exp y) * cexp (↑(-y / 2) + (-(↑t * ↑y) * I)) := by
+  rw [q66, real_smul, ofReal_exp, ofReal_exp, q8]
+  calc cexp ↑y * (q1 χ (Real.exp y) * cexp (↑y * -((1 / 2 + ↑t * I) + 1)))
+      = q1 χ (Real.exp y) * (cexp ↑y * cexp (↑y * -((1 / 2 + ↑t * I) + 1))) := by ring
+    _ = q1 χ (Real.exp y) * cexp (↑y + ↑y * -((1 / 2 + ↑t * I) + 1)) := by rw [Complex.exp_add]
+    _ = q1 χ (Real.exp y) * cexp (↑(-y / 2) + (-(↑t * ↑y) * I)) := by
         congr 2
         push_cast
         ring
-    _ = charRemainder χ (Real.exp y) * cexp ↑(-y / 2) * cexp (-(↑t * ↑y) * I) := by
+    _ = q1 χ (Real.exp y) * cexp ↑(-y / 2) * cexp (-(↑t * ↑y) * I) := by
         rw [Complex.exp_add]
         ring
 
-theorem E1_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x t : ℝ} (hx : 1 ≤ x)
+theorem q69 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x t : ℝ} (hx : 1 ≤ x)
     (hxt : x ≤ t) :
-    ‖-((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * charRemainder χ x) +
-        meanChar χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)‖ ≤ 2 * q + 1 := by
+    ‖-((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * q1 χ x) +
+        q7 χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)‖ ≤ 2 * q + 1 := by
   have hx0 : 0 < x := by linarith
   have ht0 : 0 < t := by linarith
   have h1 : ‖(x : ℂ) ^ (-(1 / 2 + ↑t * I))‖ ≤ 1 := by
@@ -1381,10 +1381,10 @@ theorem E1_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x t : ℝ
     have him : ((1 / 2 + ↑t * I) - 1 : ℂ).im = t := by simp
     rw [him, abs_of_pos ht0] at this
     exact this
-  have hcM := norm_meanChar_le χ
-  have hcR := charRemainder_bound χ hx0.le
-  calc _ ≤ ‖-((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * charRemainder χ x)‖ +
-        ‖meanChar χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)‖ := norm_add_le _ _
+  have hcM := q28 χ
+  have hcR := q13 χ hx0.le
+  calc _ ≤ ‖-((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * q1 χ x)‖ +
+        ‖q7 χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)‖ := norm_add_le _ _
     _ ≤ 1 * (2 * q) + 1 * x / t := by
         rw [norm_neg, norm_mul, norm_div, norm_mul]
         gcongr
@@ -1392,7 +1392,7 @@ theorem E1_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {x t : ℝ
         have : 1 * x / t ≤ 1 := by rw [one_mul]; exact (div_le_one ht0).mpr hxt
         linarith
 
-theorem H2_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ}
+theorem q67 {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ}
     (hT : Real.exp 1 ≤ T) :
     ∫ t in T..(2 * T), ‖χ.LFunction (1 / 2 + ↑t * I) -
         ∑ n ∈ Icc 1 ⌊T / Real.sqrt (Real.log T)⌋₊, χ n * (n : ℂ) ^ (-(1 / 2 + ↑t * I))‖ ^ 2 ≤
@@ -1416,21 +1416,21 @@ theorem H2_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ}
   have hxT : x ≤ T := div_le_self hT0.le hsL
   have hx0 : 0 < x := by linarith
   have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
-  set G := logFourier (logProfile χ x) with hG
-  have hGb := plancherel_bound (logProfile χ x) (logProfile_measurable χ x).aestronglyMeasurable
-    (by positivity : (0 : ℝ) ≤ 2 * q) (logProfile_zero χ x) (logProfile_bound χ x) hT1
+  set G := q5 (q9 χ x) with hG
+  have hGb := q41 (q9 χ x) (q20 χ x).aestronglyMeasurable
+    (by positivity : (0 : ℝ) ≤ 2 * q) (q32 χ x) (q29 χ x) hT1
   rw [Real.exp_neg, Real.exp_log hx0] at hGb
-  have hint : Integrable (logProfile χ x) := by
+  have hint : Integrable (q9 χ x) := by
     refine Integrable.mono' (g := Set.indicator (Set.Ioi (Real.log x))
       (fun y => 2 * q * Real.exp (-(1 / 2) * y))) ?_
-      (logProfile_measurable χ x).aestronglyMeasurable (Eventually.of_forall fun y => ?_)
+      (q20 χ x).aestronglyMeasurable (Eventually.of_forall fun y => ?_)
     · rw [integrable_indicator_iff measurableSet_Ioi]
       exact (exp_neg_integrableOn_Ioi _ (by norm_num : (0 : ℝ) < 1 / 2)).const_mul _
     · by_cases hy : y ∈ Set.Ioi (Real.log x)
       · rw [Set.indicator_of_mem hy, show -(1 / 2) * y = -y / 2 by ring]
-        exact logProfile_bound χ x y
-      · rw [Set.indicator_of_notMem hy, logProfile_zero χ x y (not_lt.mp hy), norm_zero]
-  have hGc : Continuous G := logFourier_continuous _ hint
+        exact q29 χ x y
+      · rw [Set.indicator_of_notMem hy, q32 χ x y (not_lt.mp hy), norm_zero]
+  have hGc : Continuous G := q17 _ hint
   set Lf : ℝ → ℂ := fun t => χ.LFunction (1 / 2 + ↑t * I) with hLf
   set Df : ℝ → ℂ := fun t => ∑ n ∈ Icc 1 ⌊x⌋₊, χ n * (n : ℂ) ^ (-(1 / 2 + ↑t * I)) with hDf
   have hLc : Continuous Lf := OMA.R_arxiv_2103_13542_R1.continuous_LFunction_line χ
@@ -1444,21 +1444,21 @@ theorem H2_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {T : ℝ}
     intro t ht
     have ht0 : 0 < t := by linarith [ht.1]
     have hrepr := repr χ (s := 1 / 2 + ↑t * I) (by simp) (by simpa using ht0) hx1
-    rw [Psi_eq χ hx0 t] at hrepr
-    have e : Lf t - Df t = (-((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * charRemainder χ x) +
-        meanChar χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)) +
+    rw [q70 χ hx0 t] at hrepr
+    have e : Lf t - Df t = (-((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * q1 χ x) +
+        q7 χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)) +
           (1 / 2 + ↑t * I) * G t := by
       rw [hLf, hDf]
       simp only
       rw [hrepr]
     rw [e]
-    have hE := E1_bound χ hx1 (hxT.trans ht.1)
+    have hE := q69 χ hx1 (hxT.trans ht.1)
     have hs : ‖(1 / 2 + ↑t * I : ℂ)‖ ^ 2 ≤ 1 / 4 + 4 * T ^ 2 := by
       rw [Complex.sq_norm, Complex.normSq_apply]
       simp
       nlinarith [ht.1, ht.2]
-    set E := -((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * charRemainder χ x) +
-        meanChar χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)
+    set E := -((x : ℂ) ^ (-(1 / 2 + ↑t * I)) * q1 χ x) +
+        q7 χ * (x : ℂ) ^ (1 - (1 / 2 + ↑t * I)) / ((1 / 2 + ↑t * I) - 1)
     have h1 : ‖E + (1 / 2 + ↑t * I) * G t‖ ≤ ‖E‖ + ‖(1 / 2 + ↑t * I : ℂ)‖ * ‖G t‖ := by
       rw [← norm_mul]
       exact norm_add_le _ _
@@ -1519,7 +1519,7 @@ theorem H2_holds {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) :
   rw [Real.norm_eq_abs, Real.norm_eq_abs,
     abs_of_nonneg (by positivity : 0 ≤ T * Real.sqrt (Real.log T)),
     abs_of_nonneg (intervalIntegral.integral_nonneg (by linarith) fun t _ => by positivity)]
-  exact H2_bound χ hT
+  exact q67 χ hT
 
 end Approximation
 
@@ -1527,7 +1527,7 @@ namespace Combine
 
 open Filter Asymptotics
 
-theorem sq_norm_add_le (a b : ℂ) {ε : ℝ} (hε : 0 < ε) :
+theorem q48 (a b : ℂ) {ε : ℝ} (hε : 0 < ε) :
     ‖a + b‖ ^ 2 ≤ (1 + ε) * ‖a‖ ^ 2 + (1 + ε⁻¹) * ‖b‖ ^ 2 := by
   have key : (‖a‖ + ‖b‖) ^ 2 + (ε * ‖a‖ - ‖b‖) ^ 2 / ε =
       (1 + ε) * ‖a‖ ^ 2 + (1 + ε⁻¹) * ‖b‖ ^ 2 := by
@@ -1539,7 +1539,7 @@ theorem sq_norm_add_le (a b : ℂ) {ε : ℝ} (hε : 0 < ε) :
   have h2 : 0 ≤ (ε * ‖a‖ - ‖b‖) ^ 2 / ε := by positivity
   linarith
 
-theorem isLittleO_sub_of_sandwich {f g e φ : ℝ → ℝ}
+theorem q26 {f g e φ : ℝ → ℝ}
     (hg : g =O[atTop] φ) (he : e =o[atTop] φ)
     (hg0 : ∀ᶠ T in atTop, 0 ≤ g T) (he0 : ∀ᶠ T in atTop, 0 ≤ e T)
     (hfg : ∀ ε > 0, ∀ᶠ T in atTop, f T ≤ (1 + ε) * g T + (1 + ε⁻¹) * e T)
@@ -1629,7 +1629,7 @@ theorem of_approx {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     refine intervalIntegral.integral_mono_on hT2 (hint T F hF)
       (((hint T G hG).const_mul _).add ((hint T (fun t => F t - G t) (hF.sub hG)).const_mul _))
       fun t _ => ?_
-    have := sq_norm_add_le (G t) (F t - G t) hε
+    have := q48 (G t) (F t - G t) hε
     rwa [add_sub_cancel] at this
   have hsym : ∀ T, ∫ t in T..(2 * T), ‖D T t - Lf t‖ ^ 2 =
       ∫ t in T..(2 * T), ‖Lf t - D T t‖ ^ 2 := by
@@ -1637,7 +1637,7 @@ theorem of_approx {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     congr 1
     ext t
     rw [norm_sub_rev]
-  have key := isLittleO_sub_of_sandwich
+  have key := q26
     (f := fun T => ∫ t in T..(2 * T), ‖Lf t‖ ^ 2)
     (g := fun T => ∫ t in T..(2 * T), ‖D T t‖ ^ 2)
     (e := fun T => ∫ t in T..(2 * T), ‖Lf t - D T t‖ ^ 2) hgO he
