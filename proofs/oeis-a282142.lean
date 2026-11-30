@@ -117,13 +117,40 @@ private lemma cell_outside : ∀ t : ℕ, 1 ≤ t → ∀ i j : ℤ, (t : ℤ) <
 private def f (m : ℕ) (a b : ℤ) : Bool :=
   cell 553 (2 * m + 1) (2 * a) (2 * b)
 
+private lemma step553_perm (c n1 n2 n3 n4 : Bool) :
+    step553 c n1 n2 n3 n4 = step553 c n3 n4 n1 n2 := by
+  simp only [step553]
+  have h : c.toNat + 2 * (n1.toNat + n2.toNat + n3.toNat + n4.toNat) =
+      c.toNat + 2 * (n3.toNat + n4.toNat + n1.toNat + n2.toNat) := by omega
+  rw [h]
+
+/-- The automaton is symmetric in the two coordinates. -/
+private lemma cell_symm : ∀ t : ℕ, ∀ i j : ℤ, cell 553 t i j = cell 553 t j i
+  | 0, i, j => by
+    rw [cell_zero_eq, cell_zero_eq]
+    simp [and_comm]
+  | 1, i, j => by
+    rw [cell_one_eq, cell_one_eq, add_comm (|i|) (|j|)]
+  | t + 2, i, j => by
+    conv_lhs => rw [cell_succ]
+    conv_rhs => rw [cell_succ]
+    rw [cell_symm (t + 1) i j, cell_symm (t + 1) (i + 1) j,
+      cell_symm (t + 1) (i - 1) j, cell_symm (t + 1) i (j + 1), cell_symm (t + 1) i (j - 1)]
+    exact step553_perm _ _ _ _ _
+
 private structure Inv (m : ℕ) : Prop where
   h11 : ∀ a b : ℤ, cell 553 (2 * m + 1) (2 * a + 1) (2 * b + 1) = true
-  h01 : ∀ a b : ℤ, cell 553 (2 * m + 1) (2 * a) (2 * b + 1) = (f m a b && f m a (b + 1))
   h10 : ∀ a b : ℤ, cell 553 (2 * m + 1) (2 * a + 1) (2 * b) = (f m a b && f m (a + 1) b)
   hpar : ∀ a b : ℤ, f m a b = true → (a + b) % 2 = (m : ℤ) % 2 →
     (f m (a + 1) b).toNat + (f m (a - 1) b).toNat +
       (f m a (b + 1)).toNat + (f m a (b - 1)).toNat ≠ 3
+
+/-- The `h01` field follows from `h10` by symmetry. -/
+private theorem Inv.h01 {m : ℕ} (hm : Inv m) (a b : ℤ) :
+    cell 553 (2 * m + 1) (2 * a) (2 * b + 1) = (f m a b && f m a (b + 1)) := by
+  rw [cell_symm (2 * m + 1) (2 * a) (2 * b + 1), hm.h10 b a]
+  simp only [f]
+  rw [cell_symm (2 * m + 1) (2 * b) (2 * a), cell_symm (2 * m + 1) (2 * (b + 1)) (2 * a)]
 
 private lemma inv_zero : Inv 0 where
   h11 a b := by
@@ -132,33 +159,6 @@ private lemma inv_zero : Inv 0 where
     have h1 : 1 ≤ |2 * a + 1| := Int.one_le_abs (by omega)
     have h2 : 1 ≤ |2 * b + 1| := Int.one_le_abs (by omega)
     linarith
-  h01 a b := by
-    change cell 553 1 (2 * a) (2 * b + 1) = (cell 553 1 (2 * a) (2 * b) && cell 553 1 (2 * a) (2 * (b + 1)))
-    simp only [cell_one_eq]
-    by_cases ha : a = 0
-    · subst ha
-      by_cases hb0 : b = 0
-      · subst hb0; rfl
-      · by_cases hb1 : b = -1
-        · subst hb1; rfl
-        · have h2b : 2 ≤ |2 * b| := by
-            have := Int.one_le_abs hb0; rw [abs_mul]; norm_num; linarith
-          have h2b1 : 2 ≤ |2 * (b + 1)| := by
-            have := Int.one_le_abs (by omega : b + 1 ≠ 0); rw [abs_mul]; norm_num; linarith
-          have hodd : 2 ≤ |2 * b + 1| := by
-            by_cases hpos : 0 < b
-            · rw [abs_of_nonneg (by omega)]; omega
-            · rw [abs_of_nonpos (by omega)]; omega
-          have e1 : 1 < |2 * (0 : ℤ)| + |2 * b + 1| := by linarith [abs_nonneg (2 * (0 : ℤ))]
-          have e2 : 1 < |2 * (0 : ℤ)| + |2 * b| := by linarith [abs_nonneg (2 * (0 : ℤ))]
-          have e3 : 1 < |2 * (0 : ℤ)| + |2 * (b + 1)| := by linarith [abs_nonneg (2 * (0 : ℤ))]
-          rw [decide_eq_true e1, decide_eq_true e2, decide_eq_true e3]; rfl
-    · have h2a : 2 ≤ |2 * a| := by
-        have := Int.one_le_abs ha; rw [abs_mul]; norm_num; linarith
-      have e1 : 1 < |2 * a| + |2 * b + 1| := by linarith [abs_nonneg (2 * b + 1)]
-      have e2 : 1 < |2 * a| + |2 * b| := by linarith [abs_nonneg (2 * b)]
-      have e3 : 1 < |2 * a| + |2 * (b + 1)| := by linarith [abs_nonneg (2 * (b + 1))]
-      rw [decide_eq_true e1, decide_eq_true e2, decide_eq_true e3]; rfl
   h10 a b := by
     change cell 553 1 (2 * a + 1) (2 * b) = (cell 553 1 (2 * a) (2 * b) && cell 553 1 (2 * (a + 1)) (2 * b))
     simp only [cell_one_eq]
@@ -297,59 +297,6 @@ private lemma inv_succ {m : ℕ} (hm : Inv m) : Inv (m + 1) where
     have hn4 : 2 * b + 1 - 1 = 2 * b := by omega
     rw [hn1, even_01 hm (a + 1) b, hn2, even_01 hm a b, hn3, even_10 hm a (b + 1), hn4, even_10 hm a b]
     exact step553_11_two_steps (f m a b) (f m (a + 1) b) (f m (a + 1) (b + 1)) (f m a (b + 1))
-  h01 a b := by
-    have ht : 2 * (m + 1) + 1 = (2 * m + 2) + 1 := by omega
-    rw [ht, cell_succ, even_01 hm a b]
-    have hn2 : 2 * a - 1 = 2 * (a - 1) + 1 := by omega
-    have hn3 : 2 * b + 1 + 1 = 2 * (b + 1) := by omega
-    have hn4 : 2 * b + 1 - 1 = 2 * b := by omega
-    rw [hn2, hn3, hn4]
-    cases hfa : f m a b <;> cases hfb : f m a (b + 1)
-    · have hfe : cell 553 (2 * m + 2) (2 * a) (2 * b) = true := by
-        rw [even_00_expr hm a b, hfa]; simp only [Bool.false_and]; rfl
-      have hf1 : f (m + 1) a b = false := by
-        rw [f_succ_of_inv hm, uwStep, hfa]; rfl
-      rw [hf1]; simp only [Bool.false_and]
-      exact step553_false_of_neighbor _ _ _ _ (Or.inr (Or.inr (Or.inr hfe)))
-    · have hfe : cell 553 (2 * m + 2) (2 * a) (2 * b) = true := by
-        rw [even_00_expr hm a b, hfa]; simp only [Bool.false_and]; rfl
-      have hf1 : f (m + 1) a b = false := by
-        rw [f_succ_of_inv hm, uwStep, hfa]; rfl
-      rw [hf1]; simp only [Bool.false_and]
-      exact step553_false_of_neighbor _ _ _ _ (Or.inr (Or.inr (Or.inr hfe)))
-    · have hfe : cell 553 (2 * m + 2) (2 * a) (2 * (b + 1)) = true := by
-        rw [even_00_expr hm a (b + 1), hfb]; simp only [Bool.false_and]; rfl
-      have hf2 : f (m + 1) a (b + 1) = false := by
-        rw [f_succ_of_inv hm, uwStep, hfb]; rfl
-      rw [hf2]; simp only [Bool.and_false]
-      exact step553_false_of_neighbor _ _ _ _ (Or.inr (Or.inr (Or.inl hfe)))
-    · simp only [Bool.true_and]
-      have h11R : cell 553 (2 * m + 2) (2 * a + 1) (2 * b + 1) = true := by
-        rw [even_11_expr hm a b]
-        apply step553_11_step1_of_edge
-        right; left; simp [hfa, hfb]
-      have h11L : cell 553 (2 * m + 2) (2 * (a - 1) + 1) (2 * b + 1) = true := by
-        rw [even_11_expr hm (a - 1) b]
-        apply step553_11_step1_of_edge
-        left
-        have ha1 : a - 1 + 1 = a := by omega
-        rw [ha1, hfa, hfb]
-        rfl
-      have h00B : cell 553 (2 * m + 2) (2 * a) (2 * b) = f (m + 1) a b := by
-        rw [even_00_expr hm a b, f_succ_of_inv hm a b, hfa]
-        exact step553_00_true_step1 _ _ _ _ (Or.inr (Or.inr (Or.inl hfb)))
-      have h00T : cell 553 (2 * m + 2) (2 * a) (2 * (b + 1)) = f (m + 1) a (b + 1) := by
-        rw [even_00_expr hm a (b + 1), f_succ_of_inv hm a (b + 1), hfb]
-        have hb1 : b + 1 - 1 = b := by omega
-        rw [hb1]
-        exact step553_00_true_step1 _ _ _ _ (Or.inr (Or.inr (Or.inr hfa)))
-      rw [h11R, h11L, h00T, h00B]
-      have hor : f (m + 1) a (b + 1) = true ∨ f (m + 1) a b = true := by
-        by_cases hmod : (a + b) % 2 = (m : ℤ) % 2
-        · exact Or.inr (f_succ_eq_true_of_par hm hfa hmod)
-        · have hmod' : (a + (b + 1)) % 2 = (m : ℤ) % 2 := by omega
-          exact Or.inl (f_succ_eq_true_of_par hm hfb hmod')
-      rw [step553_edge_true_step2 _ _ hor, Bool.and_comm]
   h10 a b := by
     have ht : 2 * (m + 1) + 1 = (2 * m + 2) + 1 := by omega
     rw [ht, cell_succ, even_10 hm a b]
