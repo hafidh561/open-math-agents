@@ -132,11 +132,11 @@ lemma toBase5_add_two_mul_inj {a b a' b' : ℕ → Bool}
 lemma toBase5_injective : Function.Injective toBase5 := fun a a' h ↦
   (toBase5_add_two_mul_inj (b := fun _ ↦ false) (b' := fun _ ↦ false) (by linarith)).1
 
-def base5Cantor : Set ℝ := Set.range toBase5
+def q8 : Set ℝ := Set.range toBase5
 
-lemma isCompact_base5Cantor : IsCompact base5Cantor := isCompact_range continuous_toBase5
+lemma isCompact_base5Cantor : IsCompact q8 := isCompact_range continuous_toBase5
 
-lemma base5Cantor_subset_Icc : base5Cantor ⊆ Set.Icc 0 1 := by
+lemma base5Cantor_subset_Icc : q8 ⊆ Set.Icc 0 1 := by
   rintro _ ⟨f, rfl⟩
   exact ⟨toBase5_nonneg f, toBase5_le_one f⟩
 
@@ -153,14 +153,14 @@ noncomputable def cantorSeqMeasure : Measure (ℕ → Bool) :=
 instance : IsProbabilityMeasure cantorSeqMeasure := by
   dsimp [cantorSeqMeasure]; infer_instance
 
-noncomputable def cantorMeasure : Measure ℝ :=
+noncomputable def q3 : Measure ℝ :=
   Measure.map toBase5 cantorSeqMeasure
 
-instance : IsProbabilityMeasure cantorMeasure :=
+instance : IsProbabilityMeasure q3 :=
   Measure.isProbabilityMeasure_map continuous_toBase5.measurable.aemeasurable
 
-lemma cantorMeasure_singleton (x : ℝ) : cantorMeasure {x} = 0 := by
-  rw [cantorMeasure, Measure.map_apply continuous_toBase5.measurable (measurableSet_singleton x)]
+lemma cantorMeasure_singleton (x : ℝ) : q3 {x} = 0 := by
+  rw [q3, Measure.map_apply continuous_toBase5.measurable (measurableSet_singleton x)]
   by_cases hx : ∃ f, toBase5 f = x
   · rcases hx with ⟨f, rfl⟩
     have hpre : toBase5 ⁻¹' {toBase5 f} = {f} := by
@@ -187,49 +187,49 @@ lemma cantorMeasure_singleton (x : ℝ) : cantorMeasure {x} = 0 := by
       exact fun h ↦ hx ⟨g, h⟩
     rw [hpre, measure_empty]
 
-lemma cantorMeasure_base5Cantor : cantorMeasure base5Cantor = 1 := by
-  rw [cantorMeasure, Measure.map_apply continuous_toBase5.measurable isCompact_base5Cantor.measurableSet]
-  have : toBase5 ⁻¹' base5Cantor = Set.univ := by ext f; simp [base5Cantor]
+lemma cantorMeasure_base5Cantor : q3 q8 = 1 := by
+  rw [q3, Measure.map_apply continuous_toBase5.measurable isCompact_base5Cantor.measurableSet]
+  have : toBase5 ⁻¹' q8 = Set.univ := by ext f; simp [q8]
   rw [this, measure_univ]
 
-lemma cantorMeasure_Iic_zero : cantorMeasure (Set.Iic 0) = 0 := by
+lemma cantorMeasure_Iic_zero : q3 (Set.Iic 0) = 0 := by
   refine le_antisymm ?_ zero_le
-  have hsub : Set.Iic (0 : ℝ) ∩ base5Cantor ⊆ {0} := by
+  have hsub : Set.Iic (0 : ℝ) ∩ q8 ⊆ {0} := by
     rintro x ⟨hx, f, rfl⟩
     exact le_antisymm hx (toBase5_nonneg f)
   calc
-    cantorMeasure (Set.Iic 0) = cantorMeasure (Set.Iic 0 ∩ base5Cantor) := by
-      have hcompl : cantorMeasure base5Cantorᶜ = 0 := by
+    q3 (Set.Iic 0) = q3 (Set.Iic 0 ∩ q8) := by
+      have hcompl : q3 q8ᶜ = 0 := by
         rw [measure_compl isCompact_base5Cantor.measurableSet (measure_ne_top _ _),
           cantorMeasure_base5Cantor, measure_univ, tsub_self]
       have hsplit := measure_inter_add_sdiff (Set.Iic (0 : ℝ))
-        isCompact_base5Cantor.measurableSet (μ := cantorMeasure)
-      have hdiff : cantorMeasure (Set.Iic 0 \ base5Cantor) = 0 :=
+        isCompact_base5Cantor.measurableSet (μ := q3)
+      have hdiff : q3 (Set.Iic 0 \ q8) = 0 :=
         measure_mono_null (Set.sdiff_subset_compl _ _) hcompl
       rw [hdiff, add_zero] at hsplit
       exact hsplit.symm
-    _ ≤ cantorMeasure {0} := measure_mono hsub
+    _ ≤ q3 {0} := measure_mono hsub
     _ = 0 := cantorMeasure_singleton 0
 
-lemma cantorMeasure_Iic_one : cantorMeasure (Set.Iic 1) = 1 := by
+lemma cantorMeasure_Iic_one : q3 (Set.Iic 1) = 1 := by
   refine le_antisymm ?_ ?_
-  · simpa [measure_univ] using measure_mono (μ := cantorMeasure) (Set.subset_univ (Set.Iic (1 : ℝ)))
+  · simpa [measure_univ] using measure_mono (μ := q3) (Set.subset_univ (Set.Iic (1 : ℝ)))
   · calc
-      (1 : ENNReal) = cantorMeasure base5Cantor := cantorMeasure_base5Cantor.symm
-      _ ≤ cantorMeasure (Set.Iic 1) := measure_mono fun x hx ↦ (base5Cantor_subset_Icc hx).2
+      (1 : ENNReal) = q3 q8 := cantorMeasure_base5Cantor.symm
+      _ ≤ q3 (Set.Iic 1) := measure_mono fun x hx ↦ (base5Cantor_subset_Icc hx).2
 
-noncomputable def cantorCDF (u : ℝ) : ℝ := (cantorMeasure (Set.Iic u)).toReal
+noncomputable def q7 (u : ℝ) : ℝ := (q3 (Set.Iic u)).toReal
 
-lemma monotone_cantorCDF : Monotone cantorCDF := fun _ _ hab ↦
+lemma monotone_cantorCDF : Monotone q7 := fun _ _ hab ↦
   ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (Set.Iic_subset_Iic.mpr hab))
 
-lemma continuous_cantorCDF : Continuous cantorCDF := by
+lemma continuous_cantorCDF : Continuous q7 := by
   rw [continuous_iff_continuousAt]
   intro u
   rw [continuousAt_iff_continuous_left'_right']
   constructor
-  · have hlim : Tendsto (fun n : ℕ ↦ cantorMeasure (Set.Iic (u - 1 / ((n : ℝ) + 1))))
-        atTop (𝓝 (cantorMeasure (Set.Iio u))) := by
+  · have hlim : Tendsto (fun n : ℕ ↦ q3 (Set.Iic (u - 1 / ((n : ℝ) + 1))))
+        atTop (𝓝 (q3 (Set.Iio u))) := by
       have hunion : (⋃ n : ℕ, Set.Iic (u - 1 / ((n : ℝ) + 1))) = Set.Iio u := by
         ext x; simp only [Set.mem_iUnion, Set.mem_Iic, Set.mem_Iio]
         constructor
@@ -239,13 +239,13 @@ lemma continuous_cantorCDF : Continuous cantorCDF := by
           exact ⟨n, by linarith⟩
       rw [← hunion]
       exact tendsto_measure_iUnion_atTop fun a b hab ↦ Set.Iic_subset_Iic.mpr (by gcongr)
-    have hio : cantorMeasure (Set.Iio u) = cantorMeasure (Set.Iic u) := by
+    have hio : q3 (Set.Iio u) = q3 (Set.Iic u) := by
       have hdisj : Disjoint (Set.Iio u) {u} :=
         Set.disjoint_singleton_right.mpr (show u ∉ Set.Iio u from lt_irrefl u)
       rw [← Set.Iio_union_right, measure_union hdisj (measurableSet_singleton u),
         cantorMeasure_singleton, add_zero]
     rw [hio] at hlim
-    have hreal : Tendsto (fun n : ℕ ↦ cantorCDF (u - 1 / ((n : ℝ) + 1))) atTop (𝓝 (cantorCDF u)) :=
+    have hreal : Tendsto (fun n : ℕ ↦ q7 (u - 1 / ((n : ℝ) + 1))) atTop (𝓝 (q7 u)) :=
       (ENNReal.continuousAt_toReal (measure_ne_top _ _)).tendsto.comp hlim
     rw [ContinuousWithinAt, Metric.tendsto_nhdsWithin_nhds]
     intro ε hε
@@ -253,15 +253,15 @@ lemma continuous_cantorCDF : Continuous cantorCDF := by
     refine ⟨1 / ((N : ℝ) + 1), by positivity, fun x hx hdist ↦ ?_⟩
     have hle : u - 1 / ((N : ℝ) + 1) ≤ x := by
       rw [Real.dist_eq, abs_lt] at hdist; linarith
-    have h1 : cantorCDF (u - 1 / ((N : ℝ) + 1)) ≤ cantorCDF x := monotone_cantorCDF hle
-    have h2 : cantorCDF x ≤ cantorCDF u := monotone_cantorCDF (le_of_lt hx)
-    have h3 : |cantorCDF (u - 1 / ((N : ℝ) + 1)) - cantorCDF u| < ε := by
+    have h1 : q7 (u - 1 / ((N : ℝ) + 1)) ≤ q7 x := monotone_cantorCDF hle
+    have h2 : q7 x ≤ q7 u := monotone_cantorCDF (le_of_lt hx)
+    have h3 : |q7 (u - 1 / ((N : ℝ) + 1)) - q7 u| < ε := by
       simpa [Real.dist_eq] using hN N le_rfl
     rw [abs_lt] at h3
     rw [Real.dist_eq, abs_lt]
     constructor <;> linarith
-  · have hlim : Tendsto (fun n : ℕ ↦ cantorMeasure (Set.Iic (u + 1 / ((n : ℝ) + 1))))
-        atTop (𝓝 (cantorMeasure (Set.Iic u))) := by
+  · have hlim : Tendsto (fun n : ℕ ↦ q3 (Set.Iic (u + 1 / ((n : ℝ) + 1))))
+        atTop (𝓝 (q3 (Set.Iic u))) := by
       have hinter : (⋂ n : ℕ, Set.Iic (u + 1 / ((n : ℝ) + 1))) = Set.Iic u := by
         ext x; simp only [Set.mem_iInter, Set.mem_Iic]
         constructor
@@ -274,7 +274,7 @@ lemma continuous_cantorCDF : Continuous cantorCDF := by
       rw [← hinter]
       exact tendsto_measure_iInter_atTop (fun n ↦ measurableSet_Iic.nullMeasurableSet)
         (fun a b hab ↦ Set.Iic_subset_Iic.mpr (by gcongr)) ⟨0, measure_ne_top _ _⟩
-    have hreal : Tendsto (fun n : ℕ ↦ cantorCDF (u + 1 / ((n : ℝ) + 1))) atTop (𝓝 (cantorCDF u)) :=
+    have hreal : Tendsto (fun n : ℕ ↦ q7 (u + 1 / ((n : ℝ) + 1))) atTop (𝓝 (q7 u)) :=
       (ENNReal.continuousAt_toReal (measure_ne_top _ _)).tendsto.comp hlim
     rw [ContinuousWithinAt, Metric.tendsto_nhdsWithin_nhds]
     intro ε hε
@@ -282,16 +282,16 @@ lemma continuous_cantorCDF : Continuous cantorCDF := by
     refine ⟨1 / ((N : ℝ) + 1), by positivity, fun x hx hdist ↦ ?_⟩
     have hle : x ≤ u + 1 / ((N : ℝ) + 1) := by
       rw [Real.dist_eq, abs_lt] at hdist; linarith
-    have h1 : cantorCDF u ≤ cantorCDF x := monotone_cantorCDF (le_of_lt hx)
-    have h2 : cantorCDF x ≤ cantorCDF (u + 1 / ((N : ℝ) + 1)) := monotone_cantorCDF hle
-    have h3 : |cantorCDF (u + 1 / ((N : ℝ) + 1)) - cantorCDF u| < ε := by
+    have h1 : q7 u ≤ q7 x := monotone_cantorCDF (le_of_lt hx)
+    have h2 : q7 x ≤ q7 (u + 1 / ((N : ℝ) + 1)) := monotone_cantorCDF hle
+    have h3 : |q7 (u + 1 / ((N : ℝ) + 1)) - q7 u| < ε := by
       simpa [Real.dist_eq] using hN N le_rfl
     rw [abs_lt] at h3
     rw [Real.dist_eq, abs_lt]
     constructor <;> linarith
 
 noncomputable def psiFun (u : ℝ) : ℝ :=
-  u / 2 + (cantorCDF u + min u 0 + max (u - 1) 0) / 2
+  u / 2 + (q7 u + min u 0 + max (u - 1) 0) / 2
 
 lemma continuous_psiFun : Continuous psiFun := by
   unfold psiFun
@@ -301,15 +301,15 @@ lemma continuous_psiFun : Continuous psiFun := by
 
 lemma strictMono_psiFun : StrictMono psiFun := fun a b hab ↦ by
   unfold psiFun
-  have h1 : cantorCDF a ≤ cantorCDF b := monotone_cantorCDF hab.le
+  have h1 : q7 a ≤ q7 b := monotone_cantorCDF hab.le
   have h2 : min a 0 ≤ min b 0 := min_le_min hab.le le_rfl
   have h3 : max (a - 1) 0 ≤ max (b - 1) 0 := max_le_max (by linarith) le_rfl
   linarith
 
 lemma psiFun_of_le_zero {u : ℝ} (hu : u ≤ 0) : psiFun u = u := by
-  have hcdf : cantorCDF u = 0 := by
-    unfold cantorCDF
-    have : cantorMeasure (Set.Iic u) = 0 :=
+  have hcdf : q7 u = 0 := by
+    unfold q7
+    have : q3 (Set.Iic u) = 0 :=
       measure_mono_null (Set.Iic_subset_Iic.mpr hu) cantorMeasure_Iic_zero
     simp [this]
   unfold psiFun
@@ -317,10 +317,10 @@ lemma psiFun_of_le_zero {u : ℝ} (hu : u ≤ 0) : psiFun u = u := by
   ring
 
 lemma psiFun_of_ge_one {u : ℝ} (hu : 1 ≤ u) : psiFun u = u := by
-  have hcdf : cantorCDF u = 1 := by
-    unfold cantorCDF
-    have h1 : cantorMeasure (Set.Iic u) = 1 := le_antisymm
-      (by simpa [measure_univ] using measure_mono (μ := cantorMeasure) (Set.subset_univ (Set.Iic u)))
+  have hcdf : q7 u = 1 := by
+    unfold q7
+    have h1 : q3 (Set.Iic u) = 1 := le_antisymm
+      (by simpa [measure_univ] using measure_mono (μ := q3) (Set.subset_univ (Set.Iic u)))
       (cantorMeasure_Iic_one ▸ measure_mono (Set.Iic_subset_Iic.mpr hu))
     simp [h1]
   unfold psiFun
@@ -328,7 +328,7 @@ lemma psiFun_of_ge_one {u : ℝ} (hu : 1 ≤ u) : psiFun u = u := by
   ring
 
 lemma psiFun_of_Icc {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
-    psiFun u = (u + cantorCDF u) / 2 := by
+    psiFun u = (u + q7 u) / 2 := by
   unfold psiFun
   rw [min_eq_right hu0, max_eq_right (by linarith)]
   ring
@@ -344,22 +344,22 @@ lemma surjective_psiFun : Function.Surjective psiFun := fun y ↦ by
   obtain ⟨u, _, hu⟩ := intermediate_value_Icc hab continuous_psiFun.continuousOn hy
   exact ⟨u, hu⟩
 
-noncomputable def psiHomeo : ℝ ≃ₜ ℝ :=
+noncomputable def q4 : ℝ ≃ₜ ℝ :=
   (strictMono_psiFun.orderIsoOfSurjective psiFun surjective_psiFun).toHomeomorph
 
-noncomputable def phiHomeo : ℝ ≃ₜ ℝ := psiHomeo.symm
+noncomputable def q1 : ℝ ≃ₜ ℝ := q4.symm
 
-lemma psiHomeo_apply (u : ℝ) : psiHomeo u = psiFun u := rfl
+lemma psiHomeo_apply (u : ℝ) : q4 u = psiFun u := rfl
 
-lemma psiHomeo_strictMono : StrictMono psiHomeo := strictMono_psiFun
+lemma psiHomeo_strictMono : StrictMono q4 := strictMono_psiFun
 
-lemma phiHomeo_strictMono : StrictMono phiHomeo :=
+lemma phiHomeo_strictMono : StrictMono q1 :=
   (strictMono_psiFun.orderIsoOfSurjective psiFun surjective_psiFun).symm.strictMono
 
-lemma psiHomeo_zero : psiHomeo 0 = 0 := psiFun_of_le_zero le_rfl
+lemma psiHomeo_zero : q4 0 = 0 := psiFun_of_le_zero le_rfl
 
-lemma phiHomeo_zero : phiHomeo 0 = 0 := by
-  apply psiHomeo.injective; simp [phiHomeo, psiHomeo_zero]
+lemma phiHomeo_zero : q1 0 = 0 := by
+  apply q4.injective; simp [q1, psiHomeo_zero]
 
 lemma abs_psiFun_le (u : ℝ) : |psiFun u| ≤ |u| + 1 := by
   by_cases h0 : u ≤ 0
@@ -368,65 +368,65 @@ lemma abs_psiFun_le (u : ℝ) : |psiFun u| ≤ |u| + 1 := by
     · rw [psiFun_of_ge_one h1]; linarith
     · push Not at h0 h1
       rw [psiFun_of_Icc h0.le h1.le]
-      have hc0 : 0 ≤ cantorCDF u := ENNReal.toReal_nonneg
-      have hc1 : cantorCDF u ≤ 1 := by
+      have hc0 : 0 ≤ q7 u := ENNReal.toReal_nonneg
+      have hc1 : q7 u ≤ 1 := by
         have := monotone_cantorCDF h1.le
-        have hce : cantorCDF 1 = 1 := by simp [cantorCDF, cantorMeasure_Iic_one]
+        have hce : q7 1 = 1 := by simp [q7, cantorMeasure_Iic_one]
         linarith
       rw [abs_of_nonneg (by linarith), abs_of_pos h0]
       linarith
 
-lemma volume_fatCantor_pos : 0 < volume (psiHomeo '' base5Cantor) := by
+lemma volume_fatCantor_pos : 0 < volume (q4 '' q8) := by
   let μ₀ : Measure ℝ := (1 / 2 : ENNReal) • volume.restrict (Set.Icc (0 : ℝ) 1) +
-    (1 / 2 : ENNReal) • cantorMeasure
+    (1 / 2 : ENNReal) • q3
   have hfin : IsFiniteMeasure μ₀ := by
     refine ⟨?_⟩
     simp only [μ₀, Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Measure.restrict_apply_univ, Real.volume_Icc, sub_zero, ENNReal.ofReal_one, measure_univ]
     exact ENNReal.add_lt_top.mpr ⟨by simp, by simp⟩
-  have hmap : Measure.map psiHomeo μ₀ = volume.restrict (Set.Icc (0 : ℝ) 1) := by
-    have : IsFiniteMeasure (Measure.map psiHomeo μ₀) := Measure.isFiniteMeasure_map μ₀ psiHomeo
+  have hmap : Measure.map q4 μ₀ = volume.restrict (Set.Icc (0 : ℝ) 1) := by
+    have : IsFiniteMeasure (Measure.map q4 μ₀) := Measure.isFiniteMeasure_map μ₀ q4
     refine Measure.ext_of_Iic _ _ fun t ↦ ?_
-    rw [Measure.map_apply psiHomeo.continuous.measurable measurableSet_Iic]
-    have hpre : psiHomeo ⁻¹' Set.Iic t = Set.Iic (phiHomeo t) := by
+    rw [Measure.map_apply q4.continuous.measurable measurableSet_Iic]
+    have hpre : q4 ⁻¹' Set.Iic t = Set.Iic (q1 t) := by
       ext u; simp only [Set.mem_preimage, Set.mem_Iic]
-      exact ⟨fun h ↦ by simpa [phiHomeo] using phiHomeo_strictMono.monotone h,
-        fun h ↦ by simpa [phiHomeo] using psiHomeo_strictMono.monotone h⟩
+      exact ⟨fun h ↦ by simpa [q1] using phiHomeo_strictMono.monotone h,
+        fun h ↦ by simpa [q1] using psiHomeo_strictMono.monotone h⟩
     rw [hpre]
     by_cases ht0 : t ≤ 0
-    · have hpt : phiHomeo t = t := by
-        apply psiHomeo.injective; simp [phiHomeo, psiHomeo_apply, psiFun_of_le_zero ht0]
+    · have hpt : q1 t = t := by
+        apply q4.injective; simp [q1, psiHomeo_apply, psiFun_of_le_zero ht0]
       rw [hpt]
       have hvol : volume.restrict (Set.Icc (0 : ℝ) 1) (Set.Iic t) = 0 := by
         rw [Measure.restrict_apply measurableSet_Iic]
         have hsub : Set.Iic t ∩ Set.Icc (0 : ℝ) 1 ⊆ {0} := fun x ⟨hx1, hx2, _⟩ ↦
           le_antisymm (le_trans hx1 ht0) hx2
         exact measure_mono_null hsub Real.volume_singleton
-      have hcan : cantorMeasure (Set.Iic t) = 0 :=
+      have hcan : q3 (Set.Iic t) = 0 :=
         measure_mono_null (Set.Iic_subset_Iic.mpr ht0) cantorMeasure_Iic_zero
       simp [μ₀, hvol, hcan]
     · by_cases ht1 : 1 ≤ t
-      · have hpt : phiHomeo t = t := by
-          apply psiHomeo.injective; simp [phiHomeo, psiHomeo_apply, psiFun_of_ge_one ht1]
+      · have hpt : q1 t = t := by
+          apply q4.injective; simp [q1, psiHomeo_apply, psiFun_of_ge_one ht1]
         rw [hpt]
         have hvol : volume.restrict (Set.Icc (0 : ℝ) 1) (Set.Iic t) = 1 := by
           rw [Measure.restrict_apply measurableSet_Iic]
           have hinter : Set.Iic t ∩ Set.Icc (0 : ℝ) 1 = Set.Icc 0 1 :=
             Set.inter_eq_right.mpr fun x (hx : x ∈ Set.Icc (0 : ℝ) 1) ↦ le_trans hx.2 ht1
           rw [hinter, Real.volume_Icc]; simp
-        have hcan : cantorMeasure (Set.Iic t) = 1 := le_antisymm
-          (by simpa [measure_univ] using measure_mono (μ := cantorMeasure) (Set.subset_univ (Set.Iic t)))
+        have hcan : q3 (Set.Iic t) = 1 := le_antisymm
+          (by simpa [measure_univ] using measure_mono (μ := q3) (Set.subset_univ (Set.Iic t)))
           (cantorMeasure_Iic_one ▸ measure_mono (Set.Iic_subset_Iic.mpr ht1))
         simp only [μ₀, Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
           hvol, hcan, mul_one, one_div]
         exact ENNReal.inv_two_add_inv_two
       · push Not at ht0 ht1
-        set u := phiHomeo t
+        set u := q1 t
         have hu0 : 0 ≤ u := by
           rw [← phiHomeo_zero]; exact phiHomeo_strictMono.monotone ht0.le
         have hu1 : u ≤ 1 := by
-          have hp1 : phiHomeo 1 = 1 := by
-            apply psiHomeo.injective; simp [phiHomeo, psiHomeo_apply, psiFun_of_ge_one le_rfl]
+          have hp1 : q1 1 = 1 := by
+            apply q4.injective; simp [q1, psiHomeo_apply, psiFun_of_ge_one le_rfl]
           rw [← hp1]; exact phiHomeo_strictMono.monotone ht1.le
         have hvol_u : volume.restrict (Set.Icc (0 : ℝ) 1) (Set.Iic u) = ENNReal.ofReal u := by
           rw [Measure.restrict_apply measurableSet_Iic]
@@ -440,121 +440,121 @@ lemma volume_fatCantor_pos : 0 < volume (psiHomeo '' base5Cantor) := by
             ext x; simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc]
             exact ⟨fun ⟨h1, h2, _⟩ ↦ ⟨h2, h1⟩, fun ⟨h1, h2⟩ ↦ ⟨h2, h1, h2.trans ht1.le⟩⟩
           rw [this, Real.volume_Icc, sub_zero]
-        have hpsi_u : (u + cantorCDF u) / 2 = t := by
-          rw [← psiFun_of_Icc hu0 hu1, ← psiHomeo_apply]; exact psiHomeo.apply_symm_apply t
+        have hpsi_u : (u + q7 u) / 2 = t := by
+          rw [← psiFun_of_Icc hu0 hu1, ← psiHomeo_apply]; exact q4.apply_symm_apply t
         have hhalf : (1 / 2 : ENNReal) = ENNReal.ofReal (1 / 2) := by
           rw [ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one, ENNReal.ofReal_ofNat]
         simp only [μ₀, Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
           hvol_u, hvol_t]
-        rw [← ENNReal.ofReal_toReal (measure_ne_top cantorMeasure (Set.Iic u))]
+        rw [← ENNReal.ofReal_toReal (measure_ne_top q3 (Set.Iic u))]
         change (1 / 2 : ENNReal) * ENNReal.ofReal u +
-          (1 / 2 : ENNReal) * ENNReal.ofReal (cantorCDF u) = ENNReal.ofReal t
-        have hcdf_nonneg : 0 ≤ cantorCDF u := ENNReal.toReal_nonneg
+          (1 / 2 : ENNReal) * ENNReal.ofReal (q7 u) = ENNReal.ofReal t
+        have hcdf_nonneg : 0 ≤ q7 u := ENNReal.toReal_nonneg
         rw [hhalf, ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by norm_num),
           ← ENNReal.ofReal_add (mul_nonneg (by norm_num) hu0) (mul_nonneg (by norm_num) hcdf_nonneg)]
         congr 1; linarith
-  have hKsub : psiHomeo '' base5Cantor ⊆ Set.Icc (0 : ℝ) 1 := by
+  have hKsub : q4 '' q8 ⊆ Set.Icc (0 : ℝ) 1 := by
     rintro _ ⟨u, hu, rfl⟩
     have ⟨h0, h1⟩ := base5Cantor_subset_Icc hu
     exact ⟨psiHomeo_zero ▸ psiHomeo_strictMono.monotone h0,
       (psiFun_of_ge_one le_rfl) ▸ psiHomeo_strictMono.monotone h1⟩
-  have hKmeas : MeasurableSet (psiHomeo '' base5Cantor) :=
-    (isCompact_base5Cantor.image psiHomeo.continuous).measurableSet
-  have hge : (1 / 2 : ENNReal) ≤ volume (psiHomeo '' base5Cantor) := by
+  have hKmeas : MeasurableSet (q4 '' q8) :=
+    (isCompact_base5Cantor.image q4.continuous).measurableSet
+  have hge : (1 / 2 : ENNReal) ≤ volume (q4 '' q8) := by
     calc
-      (1 / 2 : ENNReal) = (1 / 2 : ENNReal) * cantorMeasure base5Cantor := by
+      (1 / 2 : ENNReal) = (1 / 2 : ENNReal) * q3 q8 := by
         rw [cantorMeasure_base5Cantor, mul_one]
-      _ ≤ μ₀ base5Cantor := by simp [μ₀]
-      _ = μ₀ (psiHomeo ⁻¹' (psiHomeo '' base5Cantor)) := by
-        rw [Set.preimage_image_eq _ psiHomeo.injective]
-      _ = (Measure.map psiHomeo μ₀) (psiHomeo '' base5Cantor) :=
-        (Measure.map_apply psiHomeo.continuous.measurable hKmeas).symm
-      _ = volume.restrict (Set.Icc (0 : ℝ) 1) (psiHomeo '' base5Cantor) := by rw [hmap]
-      _ = volume (psiHomeo '' base5Cantor) := by
+      _ ≤ μ₀ q8 := by simp [μ₀]
+      _ = μ₀ (q4 ⁻¹' (q4 '' q8)) := by
+        rw [Set.preimage_image_eq _ q4.injective]
+      _ = (Measure.map q4 μ₀) (q4 '' q8) :=
+        (Measure.map_apply q4.continuous.measurable hKmeas).symm
+      _ = volume.restrict (Set.Icc (0 : ℝ) 1) (q4 '' q8) := by rw [hmap]
+      _ = volume (q4 '' q8) := by
         rw [Measure.restrict_apply hKmeas, Set.inter_eq_left.mpr hKsub]
   exact lt_of_lt_of_le (by norm_num) hge
 
-noncomputable def planeHomeo : EuclideanSpace ℝ (Fin 2) ≃ₜ EuclideanSpace ℝ (Fin 2) where
-  toFun p := WithLp.toLp 2 ![phiHomeo (p 0), 2 * phiHomeo (p 1)]
-  invFun q := WithLp.toLp 2 ![psiHomeo (q 0), psiHomeo (q 1 / 2)]
+noncomputable def q2 : EuclideanSpace ℝ (Fin 2) ≃ₜ EuclideanSpace ℝ (Fin 2) where
+  toFun p := WithLp.toLp 2 ![q1 (p 0), 2 * q1 (p 1)]
+  invFun q := WithLp.toLp 2 ![q4 (q 0), q4 (q 1 / 2)]
   left_inv p := by
-    ext i; fin_cases i <;> simp [phiHomeo, mul_div_cancel_left₀]
+    ext i; fin_cases i <;> simp [q1, mul_div_cancel_left₀]
   right_inv q := by
     ext i; fin_cases i
-    · change phiHomeo (psiHomeo (q 0)) = q 0; exact psiHomeo.symm_apply_apply _
-    · change 2 * phiHomeo (psiHomeo (q 1 / 2)) = q 1
-      rw [show phiHomeo (psiHomeo (q 1 / 2)) = q 1 / 2 from psiHomeo.symm_apply_apply _]; ring
+    · change q1 (q4 (q 0)) = q 0; exact q4.symm_apply_apply _
+    · change 2 * q1 (q4 (q 1 / 2)) = q 1
+      rw [show q1 (q4 (q 1 / 2)) = q 1 / 2 from q4.symm_apply_apply _]; ring
   continuous_toFun := by
     refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp (continuous_pi fun i ↦ ?_)
     fin_cases i
-    · exact phiHomeo.continuous.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0)
+    · exact q1.continuous.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0)
     · exact continuous_const.mul
-        (phiHomeo.continuous.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1))
+        (q1.continuous.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1))
   continuous_invFun := by
     refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp (continuous_pi fun i ↦ ?_)
     fin_cases i
-    · exact psiHomeo.continuous.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0)
-    · exact psiHomeo.continuous.comp
+    · exact q4.continuous.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0)
+    · exact q4.continuous.comp
         ((PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1).div_const 2)
 
 @[simp] lemma planeHomeo_apply_zero (p : EuclideanSpace ℝ (Fin 2)) :
-    planeHomeo p 0 = phiHomeo (p 0) := rfl
+    q2 p 0 = q1 (p 0) := rfl
 
 @[simp] lemma planeHomeo_apply_one (p : EuclideanSpace ℝ (Fin 2)) :
-    planeHomeo p 1 = 2 * phiHomeo (p 1) := rfl
+    q2 p 1 = 2 * q1 (p 1) := rfl
 
 @[simp] lemma planeHomeo_symm_apply_zero (q : EuclideanSpace ℝ (Fin 2)) :
-    planeHomeo.symm q 0 = psiHomeo (q 0) := rfl
+    q2.symm q 0 = q4 (q 0) := rfl
 
 @[simp] lemma planeHomeo_symm_apply_one (q : EuclideanSpace ℝ (Fin 2)) :
-    planeHomeo.symm q 1 = psiHomeo (q 1 / 2) := rfl
+    q2.symm q 1 = q4 (q 1 / 2) := rfl
 
-noncomputable def diamondCoordX (r s : ℝ) : ℝ :=
+noncomputable def q6 (r s : ℝ) : ℝ :=
   if s ≤ 1 / 4 then r * (1 - 4 * s)
   else if s ≤ 1 / 2 then -r * (4 * s - 1)
   else if s ≤ 3 / 4 then -r * (3 - 4 * s)
   else r * (4 * s - 3)
 
-noncomputable def diamondCoordY (r s : ℝ) : ℝ :=
+noncomputable def q5 (r s : ℝ) : ℝ :=
   if s ≤ 1 / 4 then r * (4 * s)
   else if s ≤ 1 / 2 then r * (2 - 4 * s)
   else if s ≤ 3 / 4 then -r * (4 * s - 2)
   else -r * (4 - 4 * s)
 
 noncomputable def diamond (r s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
-  WithLp.toLp 2 ![diamondCoordX r s, diamondCoordY r s]
+  WithLp.toLp 2 ![q6 r s, q5 r s]
 
-@[simp] lemma diamond_apply_zero (r s : ℝ) : diamond r s 0 = diamondCoordX r s := rfl
-@[simp] lemma diamond_apply_one (r s : ℝ) : diamond r s 1 = diamondCoordY r s := rfl
+@[simp] lemma diamond_apply_zero (r s : ℝ) : diamond r s 0 = q6 r s := rfl
+@[simp] lemma diamond_apply_one (r s : ℝ) : diamond r s 1 = q5 r s := rfl
 
 noncomputable def curve (t s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
-  planeHomeo.symm (diamond (Real.exp t) s)
+  q2.symm (diamond (Real.exp t) s)
 
 lemma diamondCoordX_q1 (r : ℝ) {s : ℝ} (hs : s ≤ 1 / 4) :
-    diamondCoordX r s = r * (1 - 4 * s) := if_pos hs
+    q6 r s = r * (1 - 4 * s) := if_pos hs
 
 lemma diamondCoordY_q1 (r : ℝ) {s : ℝ} (hs : s ≤ 1 / 4) :
-    diamondCoordY r s = r * (4 * s) := if_pos hs
+    q5 r s = r * (4 * s) := if_pos hs
 
 lemma diamondCoordX_q2 (r : ℝ) {s : ℝ} (h1 : 1 / 4 ≤ s) (h2 : s ≤ 1 / 2) :
-    diamondCoordX r s = -r * (4 * s - 1) := by
-  unfold diamondCoordX
+    q6 r s = -r * (4 * s - 1) := by
+  unfold q6
   by_cases hs : s ≤ 1 / 4
   · have : s = 1 / 4 := le_antisymm hs h1
     subst this; rw [if_pos le_rfl]; ring
   · rw [if_neg hs, if_pos h2]
 
 lemma diamondCoordY_q2 (r : ℝ) {s : ℝ} (h1 : 1 / 4 ≤ s) (h2 : s ≤ 1 / 2) :
-    diamondCoordY r s = r * (2 - 4 * s) := by
-  unfold diamondCoordY
+    q5 r s = r * (2 - 4 * s) := by
+  unfold q5
   by_cases hs : s ≤ 1 / 4
   · have : s = 1 / 4 := le_antisymm hs h1
     subst this; rw [if_pos le_rfl]; ring
   · rw [if_neg hs, if_pos h2]
 
 lemma diamondCoordX_q3 (r : ℝ) {s : ℝ} (h1 : 1 / 2 ≤ s) (h2 : s ≤ 3 / 4) :
-    diamondCoordX r s = -r * (3 - 4 * s) := by
-  unfold diamondCoordX
+    q6 r s = -r * (3 - 4 * s) := by
+  unfold q6
   have h14 : ¬ s ≤ 1 / 4 := by linarith
   by_cases hs : s ≤ 1 / 2
   · have : s = 1 / 2 := le_antisymm hs h1
@@ -562,8 +562,8 @@ lemma diamondCoordX_q3 (r : ℝ) {s : ℝ} (h1 : 1 / 2 ≤ s) (h2 : s ≤ 3 / 4)
   · rw [if_neg h14, if_neg hs, if_pos h2]
 
 lemma diamondCoordY_q3 (r : ℝ) {s : ℝ} (h1 : 1 / 2 ≤ s) (h2 : s ≤ 3 / 4) :
-    diamondCoordY r s = -r * (4 * s - 2) := by
-  unfold diamondCoordY
+    q5 r s = -r * (4 * s - 2) := by
+  unfold q5
   have h14 : ¬ s ≤ 1 / 4 := by linarith
   by_cases hs : s ≤ 1 / 2
   · have : s = 1 / 2 := le_antisymm hs h1
@@ -571,8 +571,8 @@ lemma diamondCoordY_q3 (r : ℝ) {s : ℝ} (h1 : 1 / 2 ≤ s) (h2 : s ≤ 3 / 4)
   · rw [if_neg h14, if_neg hs, if_pos h2]
 
 lemma diamondCoordX_q4 (r : ℝ) {s : ℝ} (h1 : 3 / 4 ≤ s) :
-    diamondCoordX r s = r * (4 * s - 3) := by
-  unfold diamondCoordX
+    q6 r s = r * (4 * s - 3) := by
+  unfold q6
   have h14 : ¬ s ≤ 1 / 4 := by linarith
   have h12 : ¬ s ≤ 1 / 2 := by linarith
   by_cases hs : s ≤ 3 / 4
@@ -581,8 +581,8 @@ lemma diamondCoordX_q4 (r : ℝ) {s : ℝ} (h1 : 3 / 4 ≤ s) :
   · rw [if_neg h14, if_neg h12, if_neg hs]
 
 lemma diamondCoordY_q4 (r : ℝ) {s : ℝ} (h1 : 3 / 4 ≤ s) :
-    diamondCoordY r s = -r * (4 - 4 * s) := by
-  unfold diamondCoordY
+    q5 r s = -r * (4 - 4 * s) := by
+  unfold q5
   have h14 : ¬ s ≤ 1 / 4 := by linarith
   have h12 : ¬ s ≤ 1 / 2 := by linarith
   by_cases hs : s ≤ 3 / 4
@@ -592,7 +592,7 @@ lemma diamondCoordY_q4 (r : ℝ) {s : ℝ} (h1 : 3 / 4 ≤ s) :
 
 lemma diamond_l1 (r : ℝ) (hr : 0 < r) {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
     |diamond r s 0| + |diamond r s 1| = r := by
-  simp only [diamond_apply_zero, diamond_apply_one, diamondCoordX, diamondCoordY]
+  simp only [diamond_apply_zero, diamond_apply_one, q6, q5]
   rcases hs with ⟨hs0, hs1⟩
   split_ifs with h1 h2 h3
   · rw [abs_of_nonneg (by nlinarith), abs_of_nonneg (by nlinarith)]; ring
@@ -617,9 +617,9 @@ lemma diamond_range (r : ℝ) (hr : 0 < r) :
           rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
         refine ⟨q 1 / (4 * r), ⟨by positivity, by linarith⟩, ?_⟩
         ext i; fin_cases i
-        · change diamondCoordX r (q 1 / (4 * r)) = q 0
+        · change q6 r (q 1 / (4 * r)) = q 0
           rw [diamondCoordX_q1 r hs14]; field_simp [hr.ne']; linarith
-        · change diamondCoordY r (q 1 / (4 * r)) = q 1
+        · change q5 r (q 1 / (4 * r)) = q 1
           rw [diamondCoordY_q1 r hs14]; field_simp [hr.ne']
       · push Not at hy
         rw [abs_of_nonneg hx, abs_of_neg hy] at hq
@@ -632,9 +632,9 @@ lemma diamond_range (r : ℝ) (hr : 0 < r) :
           linarith
         refine ⟨1 + q 1 / (4 * r), ⟨by linarith, hs1⟩, ?_⟩
         ext i; fin_cases i
-        · change diamondCoordX r (1 + q 1 / (4 * r)) = q 0
+        · change q6 r (1 + q 1 / (4 * r)) = q 0
           rw [diamondCoordX_q4 r hs34]; field_simp [hr.ne']; linarith
-        · change diamondCoordY r (1 + q 1 / (4 * r)) = q 1
+        · change q5 r (1 + q 1 / (4 * r)) = q 1
           rw [diamondCoordY_q4 r hs34]; field_simp [hr.ne']; ring
     · push Not at hx
       by_cases hy : 0 ≤ q 1
@@ -648,9 +648,9 @@ lemma diamond_range (r : ℝ) (hr : 0 < r) :
           linarith
         refine ⟨1 / 4 - q 0 / (4 * r), ⟨by linarith, by linarith⟩, ?_⟩
         ext i; fin_cases i
-        · change diamondCoordX r (1 / 4 - q 0 / (4 * r)) = q 0
+        · change q6 r (1 / 4 - q 0 / (4 * r)) = q 0
           rw [diamondCoordX_q2 r h1 h2]; field_simp [hr.ne']; ring
-        · change diamondCoordY r (1 / 4 - q 0 / (4 * r)) = q 1
+        · change q5 r (1 / 4 - q 0 / (4 * r)) = q 1
           rw [diamondCoordY_q2 r h1 h2]; field_simp [hr.ne']; linarith
       · push Not at hy
         rw [abs_of_neg hx, abs_of_neg hy] at hq
@@ -663,22 +663,22 @@ lemma diamond_range (r : ℝ) (hr : 0 < r) :
           linarith
         refine ⟨1 / 2 - q 1 / (4 * r), ⟨by linarith, by linarith⟩, ?_⟩
         ext i; fin_cases i
-        · change diamondCoordX r (1 / 2 - q 1 / (4 * r)) = q 0
+        · change q6 r (1 / 2 - q 1 / (4 * r)) = q 0
           rw [diamondCoordX_q3 r h1 h2]; field_simp [hr.ne']; linarith
-        · change diamondCoordY r (1 / 2 - q 1 / (4 * r)) = q 1
+        · change q5 r (1 / 2 - q 1 / (4 * r)) = q 1
           rw [diamondCoordY_q3 r h1 h2]; field_simp [hr.ne']; ring
 
 lemma continuous_diamond (r : ℝ) : Continuous (diamond r) := by
   refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp (continuous_pi fun i ↦ ?_)
   fin_cases i
-  · unfold diamondCoordX
+  · unfold q6
     refine Continuous.if_le (by fun_prop) ?_ continuous_id continuous_const (fun s hs ↦ ?_)
     · refine Continuous.if_le (by fun_prop) ?_ continuous_id continuous_const (fun s hs ↦ ?_)
       · refine Continuous.if_le (by fun_prop) (by fun_prop) continuous_id continuous_const
           (fun s hs ↦ by subst hs; ring)
       · subst hs; simp only [show (1 / 2 : ℝ) ≤ 3 / 4 by norm_num, ↓reduceIte]; ring
     · subst hs; simp only [show (1 / 4 : ℝ) ≤ 1 / 2 by norm_num, ↓reduceIte]; ring
-  · unfold diamondCoordY
+  · unfold q5
     refine Continuous.if_le (by fun_prop) ?_ continuous_id continuous_const (fun s hs ↦ ?_)
     · refine Continuous.if_le (by fun_prop) ?_ continuous_id continuous_const (fun s hs ↦ ?_)
       · refine Continuous.if_le (by fun_prop) (by fun_prop) continuous_id continuous_const
@@ -690,7 +690,7 @@ lemma injOn_diamond (r : ℝ) (hr : 0 < r) : Set.InjOn (diamond r) (Set.Ico 0 1)
   intro s₁ hs₁ s₂ hs₂ heq
   have hx := congr_arg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0) heq
   have hy := congr_arg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 1) heq
-  simp only [diamond_apply_zero, diamond_apply_one, diamondCoordX, diamondCoordY] at hx hy
+  simp only [diamond_apply_zero, diamond_apply_one, q6, q5] at hx hy
   rcases hs₁ with ⟨h10, h11⟩; rcases hs₂ with ⟨h20, h21⟩
   split_ifs at hx hy <;> nlinarith
 
@@ -731,12 +731,12 @@ lemma boundedVariationOn_of_antitoneOn {f : ℝ → ℝ} {s : Set ℝ} {C : ℝ}
   simpa [BoundedVariationOn, heq] using hbv
 
 lemma boundedVariationOn_quarter (t : ℝ) {a b : ℝ}
-    (hx : MonotoneOn (fun s ↦ diamondCoordX (Real.exp t) s) (Set.Icc a b) ∨
-          AntitoneOn (fun s ↦ diamondCoordX (Real.exp t) s) (Set.Icc a b))
-    (hy : MonotoneOn (fun s ↦ diamondCoordY (Real.exp t) s) (Set.Icc a b) ∨
-          AntitoneOn (fun s ↦ diamondCoordY (Real.exp t) s) (Set.Icc a b)) :
+    (hx : MonotoneOn (fun s ↦ q6 (Real.exp t) s) (Set.Icc a b) ∨
+          AntitoneOn (fun s ↦ q6 (Real.exp t) s) (Set.Icc a b))
+    (hy : MonotoneOn (fun s ↦ q5 (Real.exp t) s) (Set.Icc a b) ∨
+          AntitoneOn (fun s ↦ q5 (Real.exp t) s) (Set.Icc a b)) :
     BoundedVariationOn (curve t) (Set.Icc a b) := by
-  have hcont : Continuous (curve t) := planeHomeo.symm.continuous.comp (continuous_diamond (Real.exp t))
+  have hcont : Continuous (curve t) := q2.symm.continuous.comp (continuous_diamond (Real.exp t))
   have hc0 : Continuous (fun s ↦ |curve t s 0|) :=
     continuous_abs.comp ((PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0).comp hcont)
   have hc1 : Continuous (fun s ↦ |curve t s 1|) :=
@@ -763,13 +763,13 @@ lemma boundedVariationOn_quarter (t : ℝ) {a b : ℝ}
 
 lemma isRectifiableJordanCurve_curve (t : ℝ) : IsRectifiableJordanCurve (curve t) := by
   have hr : 0 < Real.exp t := Real.exp_pos t
-  refine ⟨(planeHomeo.symm.continuous.comp (continuous_diamond _)).continuousOn, ?_, ?_, ?_⟩
+  refine ⟨(q2.symm.continuous.comp (continuous_diamond _)).continuousOn, ?_, ?_, ?_⟩
   · unfold curve; congr 1; ext i; fin_cases i
-    · change diamondCoordX (Real.exp t) 0 = diamondCoordX (Real.exp t) 1
+    · change q6 (Real.exp t) 0 = q6 (Real.exp t) 1
       rw [diamondCoordX_q1 _ (by norm_num), diamondCoordX_q4 _ (by norm_num)]; ring
-    · change diamondCoordY (Real.exp t) 0 = diamondCoordY (Real.exp t) 1
+    · change q5 (Real.exp t) 0 = q5 (Real.exp t) 1
       rw [diamondCoordY_q1 _ (by norm_num), diamondCoordY_q4 _ (by norm_num)]; ring
-  · exact planeHomeo.symm.injective.comp_injOn (injOn_diamond _ hr)
+  · exact q2.symm.injective.comp_injOn (injOn_diamond _ hr)
   · have hq1 : BoundedVariationOn (curve t) (Set.Icc 0 (1 / 4)) := by
       refine boundedVariationOn_quarter t (Or.inr fun s₁ hs₁ s₂ hs₂ h ↦ ?_)
         (Or.inl fun s₁ hs₁ s₂ hs₂ h ↦ ?_)
@@ -804,19 +804,19 @@ lemma isRectifiableJordanCurve_curve (t : ℝ) : IsRectifiableJordanCurve (curve
 
 lemma curve_image (t : ℝ) :
     curve t '' Set.Icc 0 1 =
-      {p : EuclideanSpace ℝ (Fin 2) | |phiHomeo (p 0)| + |2 * phiHomeo (p 1)| = Real.exp t} := by
-  have h1 : curve t '' Set.Icc 0 1 = planeHomeo.symm '' (diamond (Real.exp t) '' Set.Icc 0 1) := by
+      {p : EuclideanSpace ℝ (Fin 2) | |q1 (p 0)| + |2 * q1 (p 1)| = Real.exp t} := by
+  have h1 : curve t '' Set.Icc 0 1 = q2.symm '' (diamond (Real.exp t) '' Set.Icc 0 1) := by
     rw [Set.image_image]; rfl
   rw [h1, diamond_range _ (Real.exp_pos t)]
   ext p
   simp only [Set.mem_image, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨q, hq, rfl⟩
-    have h0 : phiHomeo (planeHomeo.symm q 0) = q 0 := by simp [phiHomeo]
-    have h1' : 2 * phiHomeo (planeHomeo.symm q 1) = q 1 := by simp [phiHomeo]; ring
+    have h0 : q1 (q2.symm q 0) = q 0 := by simp [q1]
+    have h1' : 2 * q1 (q2.symm q 1) = q 1 := by simp [q1]; ring
     rw [h0, h1']; exact hq
   · intro hp
-    exact ⟨planeHomeo p, by simpa using hp, planeHomeo.symm_apply_apply p⟩
+    exact ⟨q2 p, by simpa using hp, q2.symm_apply_apply p⟩
 
 lemma continuous_l1 : Continuous (fun v : EuclideanSpace ℝ (Fin 2) ↦ |v 0| + |v 1|) :=
   (continuous_abs.comp (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0)).add
@@ -887,25 +887,25 @@ lemma isConnected_l1_gt (r : ℝ) (hr : 0 < r) :
 
 lemma bounded_interior (T : ℝ) :
     Bornology.IsBounded
-      (planeHomeo.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T}) := by
+      (q2.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T}) := by
   rw [Metric.isBounded_iff_subset_closedBall 0]
   refine ⟨2 * (Real.exp T + 1), ?_⟩
   rintro p ⟨q, hq, rfl⟩
   simp only [Set.mem_ofPred_eq] at hq
   rw [Metric.mem_closedBall, dist_zero_right, EuclideanSpace.norm_eq, Fin.sum_univ_two]
-  have h0 : |planeHomeo.symm q 0| ≤ Real.exp T + 1 := by
+  have h0 : |q2.symm q 0| ≤ Real.exp T + 1 := by
     simpa [psiHomeo_apply] using (abs_psiFun_le (q 0)).trans (by linarith [abs_nonneg (q 1)])
-  have h1 : |planeHomeo.symm q 1| ≤ Real.exp T + 1 := by
+  have h1 : |q2.symm q 1| ≤ Real.exp T + 1 := by
     simpa [psiHomeo_apply] using (abs_psiFun_le (q 1 / 2)).trans
       (by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; linarith [abs_nonneg (q 0), abs_nonneg (q 1)])
   rw [Real.sqrt_le_iff]
   refine ⟨by positivity, ?_⟩
   simp only [Real.norm_eq_abs]
-  nlinarith [abs_nonneg (planeHomeo.symm q 0), abs_nonneg (planeHomeo.symm q 1), Real.exp_pos T]
+  nlinarith [abs_nonneg (q2.symm q 0), abs_nonneg (q2.symm q 1), Real.exp_pos T]
 
 lemma not_bounded_exterior (T : ℝ) :
     ¬ Bornology.IsBounded
-      (planeHomeo.symm '' {q : EuclideanSpace ℝ (Fin 2) | Real.exp T < |q 0| + |q 1|}) := by
+      (q2.symm '' {q : EuclideanSpace ℝ (Fin 2) | Real.exp T < |q 0| + |q 1|}) := by
   intro hb
   rw [Metric.isBounded_iff_subset_closedBall 0] at hb
   rcases hb with ⟨R, hR⟩
@@ -918,40 +918,40 @@ lemma not_bounded_exterior (T : ℝ) :
   have hmem := hR ⟨q, hq, rfl⟩
   rw [Metric.mem_closedBall, dist_zero_right] at hmem
   have hM1 : 1 ≤ M := by linarith [le_max_right (max R (Real.exp T)) 1]
-  have h0 : planeHomeo.symm q 0 = M := by
+  have h0 : q2.symm q 0 = M := by
     simp [q, psiHomeo_apply, psiFun_of_ge_one hM1]
-  have hnorm : M ≤ ‖planeHomeo.symm q‖ := by
-    have := PiLp.norm_apply_le (planeHomeo.symm q) 0
+  have hnorm : M ≤ ‖q2.symm q‖ := by
+    have := PiLp.norm_apply_le (q2.symm q) 0
     rw [h0, Real.norm_eq_abs, abs_of_pos (by positivity)] at this
     exact this
   linarith [le_max_left R (Real.exp T), le_max_left (max R (Real.exp T)) 1]
 
 lemma phi_sum_symm (q : EuclideanSpace ℝ (Fin 2)) :
-    |phiHomeo (planeHomeo.symm q 0)| + |2 * phiHomeo (planeHomeo.symm q 1)| = |q 0| + |q 1| := by
-  have h0 : phiHomeo (planeHomeo.symm q 0) = q 0 := by simp [phiHomeo]
-  have h1 : 2 * phiHomeo (planeHomeo.symm q 1) = q 1 := by simp [phiHomeo]; ring
+    |q1 (q2.symm q 0)| + |2 * q1 (q2.symm q 1)| = |q 0| + |q 1| := by
+  have h0 : q1 (q2.symm q 0) = q 0 := by simp [q1]
+  have h1 : 2 * q1 (q2.symm q 1) = q 1 := by simp [q1]; ring
   rw [h0, h1]
 
 lemma connectedComponentIn_of_interior (T : ℝ) {x : EuclideanSpace ℝ (Fin 2)}
-    (hlt : |phiHomeo (x 0)| + |2 * phiHomeo (x 1)| < Real.exp T) :
+    (hlt : |q1 (x 0)| + |2 * q1 (x 1)| < Real.exp T) :
     connectedComponentIn (curve T '' Set.Icc 0 1)ᶜ x =
-      planeHomeo.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T} := by
+      q2.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T} := by
   let U : Set (EuclideanSpace ℝ (Fin 2)) :=
-    planeHomeo.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T}
+    q2.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T}
   let V : Set (EuclideanSpace ℝ (Fin 2)) :=
-    planeHomeo.symm '' {q : EuclideanSpace ℝ (Fin 2) | Real.exp T < |q 0| + |q 1|}
+    q2.symm '' {q : EuclideanSpace ℝ (Fin 2) | Real.exp T < |q 0| + |q 1|}
   have hUconn : IsConnected U :=
-    (isConnected_l1_lt _ (Real.exp_pos T)).image _ planeHomeo.symm.continuous.continuousOn
+    (isConnected_l1_lt _ (Real.exp_pos T)).image _ q2.symm.continuous.continuousOn
   have hUsub : U ⊆ (curve T '' Set.Icc 0 1)ᶜ := by
     rintro p ⟨q, hq, rfl⟩ hp
     rw [curve_image] at hp
-    change |phiHomeo (planeHomeo.symm q 0)| + |2 * phiHomeo (planeHomeo.symm q 1)| = Real.exp T at hp
+    change |q1 (q2.symm q 0)| + |2 * q1 (q2.symm q 1)| = Real.exp T at hp
     rw [phi_sum_symm] at hp
     change |q 0| + |q 1| < Real.exp T at hq
     linarith
-  have hUopen : IsOpen U := planeHomeo.symm.isOpenMap _ (isOpen_lt continuous_l1 continuous_const)
-  have hVopen : IsOpen V := planeHomeo.symm.isOpenMap _ (isOpen_lt continuous_const continuous_l1)
-  have hxU : x ∈ U := ⟨planeHomeo x, by simpa using hlt, planeHomeo.symm_apply_apply x⟩
+  have hUopen : IsOpen U := q2.symm.isOpenMap _ (isOpen_lt continuous_l1 continuous_const)
+  have hVopen : IsOpen V := q2.symm.isOpenMap _ (isOpen_lt continuous_const continuous_l1)
+  have hxU : x ∈ U := ⟨q2 x, by simpa using hlt, q2.symm_apply_apply x⟩
   have hx : x ∈ (curve T '' Set.Icc 0 1)ᶜ := hUsub hxU
   refine Set.Subset.antisymm ?_ (hUconn.isPreconnected.subset_connectedComponentIn hxU hUsub)
   have hcomp_conn := isPreconnected_connectedComponentIn (F := (curve T '' Set.Icc 0 1)ᶜ) (x := x)
@@ -959,46 +959,46 @@ lemma connectedComponentIn_of_interior (T : ℝ) {x : EuclideanSpace ℝ (Fin 2)
   by_contra hyU
   have hyV : y ∈ V := by
     have hyc : y ∈ (curve T '' Set.Icc 0 1)ᶜ := connectedComponentIn_subset _ _ hy
-    have hyne : |phiHomeo (y 0)| + |2 * phiHomeo (y 1)| ≠ Real.exp T := fun heq ↦
+    have hyne : |q1 (y 0)| + |2 * q1 (y 1)| ≠ Real.exp T := fun heq ↦
       hyc (by rw [curve_image]; exact heq)
     rcases lt_or_gt_of_ne hyne with hylt | hygt
-    · exfalso; exact hyU ⟨planeHomeo y, by simpa using hylt, planeHomeo.symm_apply_apply y⟩
-    · exact ⟨planeHomeo y, by simpa using hygt, planeHomeo.symm_apply_apply y⟩
+    · exfalso; exact hyU ⟨q2 y, by simpa using hylt, q2.symm_apply_apply y⟩
+    · exact ⟨q2 y, by simpa using hygt, q2.symm_apply_apply y⟩
   have hcov : connectedComponentIn (curve T '' Set.Icc 0 1)ᶜ x ⊆ U ∪ V := by
     intro z hz
     have hzc : z ∈ (curve T '' Set.Icc 0 1)ᶜ := connectedComponentIn_subset _ _ hz
-    have hzne : |phiHomeo (z 0)| + |2 * phiHomeo (z 1)| ≠ Real.exp T := fun heq ↦
+    have hzne : |q1 (z 0)| + |2 * q1 (z 1)| ≠ Real.exp T := fun heq ↦
       hzc (by rw [curve_image]; exact heq)
     rcases lt_or_gt_of_ne hzne with hzlt | hzgt
-    · exact Or.inl ⟨planeHomeo z, by simpa using hzlt, planeHomeo.symm_apply_apply z⟩
-    · exact Or.inr ⟨planeHomeo z, by simpa using hzgt, planeHomeo.symm_apply_apply z⟩
+    · exact Or.inl ⟨q2 z, by simpa using hzlt, q2.symm_apply_apply z⟩
+    · exact Or.inr ⟨q2 z, by simpa using hzgt, q2.symm_apply_apply z⟩
   have hdisj := hcomp_conn U V hUopen hVopen hcov ⟨x, mem_connectedComponentIn hx, hxU⟩ ⟨y, hy, hyV⟩
   rcases hdisj with ⟨z, _, ⟨q₁, hq₁, rfl⟩, ⟨q₂, hq₂, hqeq⟩⟩
-  have := planeHomeo.symm.injective hqeq; subst this
+  have := q2.symm.injective hqeq; subst this
   simp only [Set.mem_ofPred_eq] at hq₁ hq₂; linarith
 
 lemma connectedComponentIn_eq_interior (T : ℝ) {x : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∈ (curve T '' Set.Icc 0 1)ᶜ)
     (hbd : Bornology.IsBounded (connectedComponentIn (curve T '' Set.Icc 0 1)ᶜ x)) :
     connectedComponentIn (curve T '' Set.Icc 0 1)ᶜ x =
-      planeHomeo.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T} := by
-  have hxne : |phiHomeo (x 0)| + |2 * phiHomeo (x 1)| ≠ Real.exp T := fun heq ↦
+      q2.symm '' {q : EuclideanSpace ℝ (Fin 2) | |q 0| + |q 1| < Real.exp T} := by
+  have hxne : |q1 (x 0)| + |2 * q1 (x 1)| ≠ Real.exp T := fun heq ↦
     hx (by rw [curve_image]; exact heq)
   rcases lt_or_gt_of_ne hxne with hlt | hgt
   · exact connectedComponentIn_of_interior T hlt
   · exfalso
     let V : Set (EuclideanSpace ℝ (Fin 2)) :=
-      planeHomeo.symm '' {q : EuclideanSpace ℝ (Fin 2) | Real.exp T < |q 0| + |q 1|}
+      q2.symm '' {q : EuclideanSpace ℝ (Fin 2) | Real.exp T < |q 0| + |q 1|}
     have hVconn : IsConnected V :=
-      (isConnected_l1_gt _ (Real.exp_pos T)).image _ planeHomeo.symm.continuous.continuousOn
+      (isConnected_l1_gt _ (Real.exp_pos T)).image _ q2.symm.continuous.continuousOn
     have hVsub : V ⊆ (curve T '' Set.Icc 0 1)ᶜ := by
       rintro p ⟨q, hq, rfl⟩ hp
       rw [curve_image] at hp
-      change |phiHomeo (planeHomeo.symm q 0)| + |2 * phiHomeo (planeHomeo.symm q 1)| = Real.exp T at hp
+      change |q1 (q2.symm q 0)| + |2 * q1 (q2.symm q 1)| = Real.exp T at hp
       rw [phi_sum_symm] at hp
       change Real.exp T < |q 0| + |q 1| at hq
       linarith
-    have hxV : x ∈ V := ⟨planeHomeo x, by simpa using hgt, planeHomeo.symm_apply_apply x⟩
+    have hxV : x ∈ V := ⟨q2 x, by simpa using hgt, q2.symm_apply_apply x⟩
     exact not_bounded_exterior T (hbd.subset (hVconn.isPreconnected.subset_connectedComponentIn hxV hVsub))
 
 end RectifiableFubiniCounterexample
@@ -1006,7 +1006,7 @@ end RectifiableFubiniCounterexample
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372345.main) := by
   open RectifiableFubiniCounterexample in
   intro hmain
-  let K : Set ℝ := psiHomeo '' base5Cantor
+  let K : Set ℝ := q4 '' q8
   let Q : Set (EuclideanSpace ℝ (Fin 2)) := WithLp.ofLp ⁻¹' Set.univ.pi (fun _ : Fin 2 ↦ K)
   let E_all : Set (EuclideanSpace ℝ (Fin 2)) := Q \ {0}
   let E : ℝ → Set (EuclideanSpace ℝ (Fin 2)) := fun t ↦ E_all ∩ (curve t '' Set.Icc 0 1)
@@ -1019,23 +1019,23 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372345.main) := by
       simp [phiHomeo_zero] at ht
       linarith [Real.exp_pos t]
     · intro hp
-      have hpos : 0 < |phiHomeo (p 0)| + |2 * phiHomeo (p 1)| := by
+      have hpos : 0 < |q1 (p 0)| + |2 * q1 (p 1)| := by
         by_contra hle; push Not at hle
-        have h0 : phiHomeo (p 0) = 0 := abs_eq_zero.mp
-          (by linarith [abs_nonneg (phiHomeo (p 0)), abs_nonneg (2 * phiHomeo (p 1))])
-        have h1 : phiHomeo (p 1) = 0 := by
-          have h2 : |2 * phiHomeo (p 1)| = 0 :=
-            by linarith [abs_nonneg (phiHomeo (p 0)), abs_nonneg (2 * phiHomeo (p 1))]
-          have h3 : 2 * phiHomeo (p 1) = 0 := abs_eq_zero.mp h2
+        have h0 : q1 (p 0) = 0 := abs_eq_zero.mp
+          (by linarith [abs_nonneg (q1 (p 0)), abs_nonneg (2 * q1 (p 1))])
+        have h1 : q1 (p 1) = 0 := by
+          have h2 : |2 * q1 (p 1)| = 0 :=
+            by linarith [abs_nonneg (q1 (p 0)), abs_nonneg (2 * q1 (p 1))]
+          have h3 : 2 * q1 (p 1) = 0 := abs_eq_zero.mp h2
           linarith
         exact hp (by ext i; fin_cases i <;>
-          [exact phiHomeo.injective (h0.trans phiHomeo_zero.symm);
-           exact phiHomeo.injective (h1.trans phiHomeo_zero.symm)])
-      exact ⟨Real.log (|phiHomeo (p 0)| + |2 * phiHomeo (p 1)|), (Real.exp_log hpos).symm⟩
+          [exact q1.injective (h0.trans phiHomeo_zero.symm);
+           exact q1.injective (h1.trans phiHomeo_zero.symm)])
+      exact ⟨Real.log (|q1 (p 0)| + |2 * q1 (p 1)|), (Real.exp_log hpos).symm⟩
   have hunion : (⋃ t : ℝ, E t) = E_all := by
     rw [← Set.inter_iUnion, hcover]
     exact Set.inter_eq_left.mpr fun p hp ↦ hp.2
-  have hKmeas : MeasurableSet K := (isCompact_base5Cantor.image psiHomeo.continuous).measurableSet
+  have hKmeas : MeasurableSet K := (isCompact_base5Cantor.image q4.continuous).measurableSet
   have hQmeas : MeasurableSet Q :=
     (MeasurableSet.univ_pi fun _ ↦ hKmeas).preimage
       (PiLp.continuous_ofLp 2 (fun _ : Fin 2 ↦ ℝ)).measurable
@@ -1043,14 +1043,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372345.main) := by
     rw [hunion]; exact hQmeas.diff (measurableSet_singleton 0)
   have hbd_ex : ∀ T, ∃ x ∈ (curve T '' Set.Icc 0 1)ᶜ,
       Bornology.IsBounded (connectedComponentIn (curve T '' Set.Icc 0 1)ᶜ x) := fun T ↦ by
-    have h0lt : |phiHomeo ((0 : EuclideanSpace ℝ (Fin 2)) 0)| +
-        |2 * phiHomeo ((0 : EuclideanSpace ℝ (Fin 2)) 1)| < Real.exp T := by
+    have h0lt : |q1 ((0 : EuclideanSpace ℝ (Fin 2)) 0)| +
+        |2 * q1 ((0 : EuclideanSpace ℝ (Fin 2)) 1)| < Real.exp T := by
       simpa [phiHomeo_zero] using Real.exp_pos T
     refine ⟨0, ?_, ?_⟩
     · intro h0
       rw [curve_image] at h0
-      change |phiHomeo ((0 : EuclideanSpace ℝ (Fin 2)) 0)| +
-        |2 * phiHomeo ((0 : EuclideanSpace ℝ (Fin 2)) 1)| = Real.exp T at h0
+      change |q1 ((0 : EuclideanSpace ℝ (Fin 2)) 0)| +
+        |2 * q1 ((0 : EuclideanSpace ℝ (Fin 2)) 1)| = Real.exp T at h0
       linarith
     · rw [connectedComponentIn_of_interior T h0lt]; exact bounded_interior T
   have hmono : ∀ t T, t < T → ∀ x ∈ (curve T '' Set.Icc 0 1)ᶜ,
@@ -1061,9 +1061,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372345.main) := by
     refine Set.Subset.trans ?_ subset_closure
     intro p hp
     rw [curve_image] at hp
-    change |phiHomeo (p 0)| + |2 * phiHomeo (p 1)| = Real.exp t at hp
-    refine ⟨planeHomeo p, ?_, planeHomeo.symm_apply_apply p⟩
-    change |phiHomeo (p 0)| + |2 * phiHomeo (p 1)| < Real.exp T
+    change |q1 (p 0)| + |2 * q1 (p 1)| = Real.exp t at hp
+    refine ⟨q2 p, ?_, q2.symm_apply_apply p⟩
+    change |q1 (p 0)| + |2 * q1 (p 1)| < Real.exp T
     linarith [Real.exp_lt_exp.mpr htT]
   have hH1 : ∀ t, Measure.hausdorffMeasure 1 (E t) = 0 := fun t ↦ by
     have hsub : (E t).Subsingleton := by
@@ -1074,14 +1074,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_372345.main) := by
       rcases hpQ.2 with ⟨u₁, ⟨b, rfl⟩, hb⟩
       rcases hqQ.1 with ⟨v₀, ⟨a', rfl⟩, ha'⟩
       rcases hqQ.2 with ⟨v₁, ⟨b', rfl⟩, hb'⟩
-      have hpc : |phiHomeo (p 0)| + |2 * phiHomeo (p 1)| = Real.exp t := by
+      have hpc : |q1 (p 0)| + |2 * q1 (p 1)| = Real.exp t := by
         simpa [curve_image] using hp.2
-      have hqc : |phiHomeo (q 0)| + |2 * phiHomeo (q 1)| = Real.exp t := by
+      have hqc : |q1 (q 0)| + |2 * q1 (q 1)| = Real.exp t := by
         simpa [curve_image] using hq.2
-      have hpa : phiHomeo (p 0) = toBase5 a := by rw [← ha]; exact psiHomeo.symm_apply_apply _
-      have hpb : phiHomeo (p 1) = toBase5 b := by rw [← hb]; exact psiHomeo.symm_apply_apply _
-      have hqa : phiHomeo (q 0) = toBase5 a' := by rw [← ha']; exact psiHomeo.symm_apply_apply _
-      have hqb : phiHomeo (q 1) = toBase5 b' := by rw [← hb']; exact psiHomeo.symm_apply_apply _
+      have hpa : q1 (p 0) = toBase5 a := by rw [← ha]; exact q4.symm_apply_apply _
+      have hpb : q1 (p 1) = toBase5 b := by rw [← hb]; exact q4.symm_apply_apply _
+      have hqa : q1 (q 0) = toBase5 a' := by rw [← ha']; exact q4.symm_apply_apply _
+      have hqb : q1 (q 1) = toBase5 b' := by rw [← hb']; exact q4.symm_apply_apply _
       rw [hpa, hpb, abs_of_nonneg (toBase5_nonneg a), abs_of_nonneg (by linarith [toBase5_nonneg b])] at hpc
       rw [hqa, hqb, abs_of_nonneg (toBase5_nonneg a'), abs_of_nonneg (by linarith [toBase5_nonneg b'])] at hqc
       obtain ⟨rfl, rfl⟩ := toBase5_add_two_mul_inj (hpc.trans hqc.symm)
