@@ -9,51 +9,43 @@ namespace OeisA372211
 
 open PowerSeries
 
-noncomputable def zpowSeries (F : PowerSeries ℤ) (k : ℤ) : PowerSeries ℤ :=
+noncomputable def q71 (F : PowerSeries ℤ) (k : ℤ) : PowerSeries ℤ :=
   if 0 ≤ k then F ^ k.toNat else invOfUnit F 1 ^ k.natAbs
 
 noncomputable def f (a b : ℕ) : PowerSeries ℤ :=
   (1 - X ^ (a + b)) ^ (a + b) * invOfUnit (1 - X ^ a) 1 ^ a * invOfUnit (1 - X ^ b) 1 ^ b
 
-noncomputable def u (a b r : ℕ) (s : ℤ) (n : ℕ) : ℤ := coeff (r * n) (zpowSeries (f a b) (s * n))
+noncomputable def u (a b r : ℕ) (s : ℤ) (n : ℕ) : ℤ := coeff (r * n) (q71 (f a b) (s * n))
 
 noncomputable def fm (a b : ℕ) : PowerSeries ℤ :=
   (1 - X ^ (a + b)) ^ (a + b) * invOfUnit (1 + X ^ a) 1 ^ a * invOfUnit (1 + X ^ b) 1 ^ b
 
-noncomputable def um (a b r : ℕ) (s : ℤ) (n : ℕ) : ℤ :=
-  coeff (r * n) (zpowSeries (fm a b) (s * n))
-
-noncomputable def f372211 : PowerSeries ℤ :=
+noncomputable def q105 : PowerSeries ℤ :=
   (1 - X ^ 5) ^ 5 * invOfUnit (1 - X ^ 2) 1 ^ 2 * invOfUnit (1 - X ^ 3) 1 ^ 3
 
-noncomputable def A372211 (n : ℕ) : ℤ := coeff n (f372211 ^ n)
+noncomputable def q100 (n : ℕ) : ℤ := coeff n (q105 ^ n)
 
-noncomputable def u372211 (r : ℕ) (s : ℤ) (n : ℕ) : ℤ :=
-  coeff (r * n) (zpowSeries f372211 (s * n))
+noncomputable def q109 (r : ℕ) (s : ℤ) (n : ℕ) : ℤ :=
+  coeff (r * n) (q71 q105 (s * n))
 
 noncomputable def f372212 : PowerSeries ℤ :=
   (1 - X ^ 7) ^ 7 * invOfUnit (1 - X ^ 2) 1 ^ 2 * invOfUnit (1 - X ^ 5) 1 ^ 5
 
 noncomputable def A372212 (n : ℕ) : ℤ := coeff n (f372212 ^ n)
 
-noncomputable def u372212 (r : ℕ) (s : ℤ) (n : ℕ) : ℤ :=
-  coeff (r * n) (zpowSeries f372212 (s * n))
+noncomputable def q110 (r : ℕ) (s : ℤ) (n : ℕ) : ℤ :=
+  coeff (r * n) (q71 f372212 (s * n))
 
-noncomputable def f372213 : PowerSeries ℤ :=
+noncomputable def q106 : PowerSeries ℤ :=
   (1 - X ^ 7) ^ 7 * invOfUnit (1 - X ^ 3) 1 ^ 3 * invOfUnit (1 - X ^ 4) 1 ^ 4
 
-noncomputable def A372213 (n : ℕ) : ℤ := coeff n (f372213 ^ n)
+noncomputable def q101 (n : ℕ) : ℤ := coeff n (q106 ^ n)
 
-noncomputable def u372213 (r : ℕ) (s : ℤ) (n : ℕ) : ℤ :=
-  coeff (r * n) (zpowSeries f372213 (s * n))
+noncomputable def q111 (r : ℕ) (s : ℤ) (n : ℕ) : ℤ :=
+  coeff (r * n) (q71 q106 (s * n))
 
 noncomputable def G3 : PowerSeries ℤ :=
   (1 + X + X ^ 2 + X ^ 3) ^ 4 * invOfUnit (1 + X + X ^ 2) 1 ^ 3
-
-noncomputable def A351859 (n : ℕ) : ℤ :=
-  coeff n ((1 + X + X ^ 2 + X ^ 3) ^ (4 * n) * invOfUnit (1 + X + X ^ 2) 1 ^ (3 * n))
-
-noncomputable def a351859 (r : ℕ) (s : ℤ) (n : ℕ) : ℤ := coeff (r * n) (zpowSeries G3 (s * n))
 
 end OeisA372211
 
@@ -72,60 +64,50 @@ noncomputable def theta (A : R⟦X⟧) : R⟦X⟧ := mk fun n => (n : R) * coeff
 @[simp] theorem coeff_theta (A : R⟦X⟧) (n : ℕ) : coeff n (theta A) = n * coeff n A := by
   simp [theta]
 
-theorem theta_add (A B : R⟦X⟧) : theta (A + B) = theta A + theta B := by
+theorem q81 (A B : R⟦X⟧) : theta (A + B) = theta A + theta B := by
   ext n; simp [mul_add]
 
-theorem theta_sub (A B : R⟦X⟧) : theta (A - B) = theta A - theta B := by
+theorem q85 (A B : R⟦X⟧) : theta (A - B) = theta A - theta B := by
   ext n; simp [mul_sub]
 
-theorem theta_smul (c : R) (A : R⟦X⟧) : theta (c • A) = c • theta A := by
-  ext n; simp; ring
-
-theorem theta_sum {ι : Type*} (s : Finset ι) (f : ι → R⟦X⟧) :
-    theta (∑ i ∈ s, f i) = ∑ i ∈ s, theta (f i) := by
-  ext n; simp [Finset.mul_sum]
-
-theorem theta_C (c : R) : theta (C c) = 0 := by
+theorem q108 (c : R) : theta (C c) = 0 := by
   ext n; simp only [coeff_theta, coeff_C, map_zero]; split_ifs with h <;> simp [h]
 
-theorem theta_one : theta (1 : R⟦X⟧) = 0 := by
-  simpa using theta_C (R := R) 1
+theorem q83 : theta (1 : R⟦X⟧) = 0 := by
+  simpa using q108 (R := R) 1
 
-theorem theta_X : theta (X : R⟦X⟧) = X := by
-  ext n; simp only [coeff_theta, coeff_X]; split_ifs with h <;> simp [h]
-
-theorem theta_mul (A B : R⟦X⟧) : theta (A * B) = theta A * B + A * theta B := by
+theorem q82 (A B : R⟦X⟧) : theta (A * B) = theta A * B + A * theta B := by
   ext n
   simp only [coeff_theta, map_add, coeff_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun x hx => ?_
   rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx
   rw [← hx]; push_cast; ring
 
-theorem theta_pow (A : R⟦X⟧) (n : ℕ) :
+theorem q84 (A : R⟦X⟧) (n : ℕ) :
     theta (A ^ (n + 1)) = ((n + 1 : ℕ) : R⟦X⟧) * A ^ n * theta A := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, theta_mul, ih]; push_cast; ring
+    rw [pow_succ, q82, ih]; push_cast; ring
 
-theorem X_dvd_theta (A : R⟦X⟧) : X ∣ theta A := by
+theorem q62 (A : R⟦X⟧) : X ∣ theta A := by
   rw [← pow_one X, X_pow_dvd_iff]
   intro m hm
   obtain rfl : m = 0 := by omega
   simp
 
-theorem coeff_mul_eq_of_X_pow_dvd {n : ℕ} (A : R⟦X⟧) {B B' : R⟦X⟧}
+theorem q6 {n : ℕ} (A : R⟦X⟧) {B B' : R⟦X⟧}
     (h : X ^ (n + 1) ∣ B - B') : coeff n (A * B) = coeff n (A * B') := by
   have h2 : X ^ (n + 1) ∣ A * B - A * B' := by
     rw [← mul_sub]; exact Dvd.dvd.mul_left h A
   have := (X_pow_dvd_iff.mp h2) n (by omega)
   rwa [map_sub, sub_eq_zero] at this
 
-theorem coeff_eq_zero_of_X_pow_dvd {n k : ℕ} {A : R⟦X⟧} (h : X ^ k ∣ A) (hn : n < k) :
+theorem q4 {n k : ℕ} {A : R⟦X⟧} (h : X ^ k ∣ A) (hn : n < k) :
     coeff n A = 0 :=
   X_pow_dvd_iff.mp h n hn
 
-theorem X_pow_succ_dvd_of {n : ℕ} {A : R⟦X⟧} (h : X ^ n ∣ A) (h0 : coeff n A = 0) :
+theorem q21 {n : ℕ} {A : R⟦X⟧} (h : X ^ n ∣ A) (h0 : coeff n A = 0) :
     X ^ (n + 1) ∣ A := by
   rw [X_pow_dvd_iff] at h ⊢
   intro m hm
@@ -135,7 +117,7 @@ theorem X_pow_succ_dvd_of {n : ℕ} {A : R⟦X⟧} (h : X ^ n ∣ A) (h0 : coeff
 
 end Theta
 
-theorem X_pow_dvd_of_theta {D K Rr : ℚ⟦X⟧} {T : ℕ} (hD : theta D = K * D + Rr) (hK : X ∣ K)
+theorem q17 {D K Rr : ℚ⟦X⟧} {T : ℕ} (hD : theta D = K * D + Rr) (hK : X ∣ K)
     (hR : X ^ (T + 1) ∣ Rr) (h0 : constantCoeff D = 0) : X ^ (T + 1) ∣ D := by
   suffices ∀ n, n ≤ T + 1 → X ^ n ∣ D from this _ le_rfl
   intro n
@@ -144,14 +126,14 @@ theorem X_pow_dvd_of_theta {D K Rr : ℚ⟦X⟧} {T : ℕ} (hD : theta D = K * D
   | succ n ih =>
     intro hn
     have IH := ih (by omega)
-    refine X_pow_succ_dvd_of IH ?_
+    refine q21 IH ?_
     rcases Nat.eq_zero_or_pos n with rfl | hpos
     · simpa using h0
     · have h1 : X ^ (n + 1) ∣ K * D := by
         rw [pow_succ']; exact mul_dvd_mul hK IH
       have h2 : X ^ (n + 1) ∣ Rr := (pow_dvd_pow X hn).trans hR
       have h3 : X ^ (n + 1) ∣ theta D := hD ▸ dvd_add h1 h2
-      have h4 := coeff_eq_zero_of_X_pow_dvd h3 (Nat.lt_succ_self n)
+      have h4 := q4 h3 (Nat.lt_succ_self n)
       rw [coeff_theta] at h4
       rcases mul_eq_zero.mp h4 with h | h
       · exact absurd h (by exact_mod_cast hpos.ne')
@@ -165,7 +147,7 @@ section Frob
 
 variable (p : ℕ) (hp : p ≠ 0)
 
-theorem theta_expand {R : Type*} [CommRing R] (A : R⟦X⟧) :
+theorem q58 {R : Type*} [CommRing R] (A : R⟦X⟧) :
     theta (expand p hp A) = (p : R⟦X⟧) * expand p hp (theta A) := by
   ext n
   rw [← map_natCast (C (R := R)), coeff_C_mul]
@@ -176,7 +158,7 @@ theorem theta_expand {R : Type*} [CommRing R] (A : R⟦X⟧) :
     push_cast; ring
   · simp
 
-theorem coeff_p_mul_expand_mul {R : Type*} [CommRing R] (A B : R⟦X⟧) (N : ℕ) :
+theorem q11 {R : Type*} [CommRing R] (A B : R⟦X⟧) (N : ℕ) :
     coeff (p * N) (expand p hp A * B) =
       ∑ x ∈ antidiagonal N, coeff x.1 A * coeff (p * x.2) B := by
   rw [coeff_mul]
@@ -217,22 +199,22 @@ def HasLD (u : ℚ⟦X⟧ˣ) (L : ℚ⟦X⟧) : Prop := theta (u : ℚ⟦X⟧) =
 theorem HasLD.mul {u v : ℚ⟦X⟧ˣ} {L M : ℚ⟦X⟧} (hu : HasLD u L) (hv : HasLD v M) :
     HasLD (u * v) (L + M) := by
   unfold HasLD at *
-  rw [Units.val_mul, theta_mul, hu, hv]; ring
+  rw [Units.val_mul, q82, hu, hv]; ring
 
 theorem HasLD.inv {u : ℚ⟦X⟧ˣ} {L : ℚ⟦X⟧} (hu : HasLD u L) : HasLD u⁻¹ (-L) := by
   unfold HasLD at *
   set i : ℚ⟦X⟧ := ↑u⁻¹ with hi_def
   have hu1 : (u : ℚ⟦X⟧) * i = 1 := Units.mul_inv u
   have hi : i * (u : ℚ⟦X⟧) = 1 := Units.inv_mul u
-  have h1 : theta ((u : ℚ⟦X⟧) * i) = 0 := by rw [hu1, theta_one]
-  rw [theta_mul, hu] at h1
+  have h1 : theta ((u : ℚ⟦X⟧) * i) = 0 := by rw [hu1, q83]
+  rw [q82, hu] at h1
   linear_combination i * h1 - theta i * hi - L * i * hu1
 
 theorem HasLD.pow {u : ℚ⟦X⟧ˣ} {L : ℚ⟦X⟧} (hu : HasLD u L) (n : ℕ) :
     HasLD (u ^ n) ((n : ℚ⟦X⟧) * L) := by
   induction n with
   | zero =>
-    unfold HasLD; simp [theta_one]
+    unfold HasLD; simp [q83]
   | succ n ih =>
     have := ih.mul hu
     rw [← pow_succ] at this
@@ -258,18 +240,18 @@ noncomputable def exU : ℚ⟦X⟧ˣ →* ℚ⟦X⟧ˣ := Units.map (expand p hp
 theorem HasLD.expand {u : ℚ⟦X⟧ˣ} {L : ℚ⟦X⟧} (hu : HasLD u L) :
     HasLD (exU p hp u) ((p : ℚ⟦X⟧) * PowerSeries.expand p hp L) := by
   unfold HasLD at *
-  rw [val_exU, theta_expand, hu, map_mul]; ring
+  rw [val_exU, q58, hu, map_mul]; ring
 
 noncomputable def Vof (L : ℚ⟦X⟧) : ℚ⟦X⟧ := mk fun n => if p ∣ n then 0 else coeff n L / n
 
-theorem coeff_Vof (L : ℚ⟦X⟧) (n : ℕ) :
+theorem q77 (L : ℚ⟦X⟧) (n : ℕ) :
     coeff n (Vof p L) = if p ∣ n then 0 else coeff n L / n := by
   simp [Vof]
 
-theorem theta_Vof (L : ℚ⟦X⟧) (hper : ∀ m, coeff (p * m) L = coeff m L) :
+theorem q80 (L : ℚ⟦X⟧) (hper : ∀ m, coeff (p * m) L = coeff m L) :
     theta (Vof p L) = L - expand p hp L := by
   ext n
-  rw [coeff_theta, coeff_Vof, map_sub, coeff_expand]
+  rw [coeff_theta, q77, map_sub, coeff_expand]
   split_ifs with h
   · obtain ⟨m, rfl⟩ := h
     rw [Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hp), hper]; ring
@@ -278,45 +260,37 @@ theorem theta_Vof (L : ℚ⟦X⟧) (hper : ∀ m, coeff (p * m) L = coeff m L) :
       exact_mod_cast this
     field_simp; ring
 
-theorem Vof_add (L M : ℚ⟦X⟧) : Vof p (L + M) = Vof p L + Vof p M := by
-  ext n; simp only [coeff_Vof, map_add]; split_ifs <;> ring
+theorem q75 (a : ℚ) (L : ℚ⟦X⟧) : Vof p (C a * L) = C a * Vof p L := by
+  ext n; simp only [q77, coeff_C_mul]; split_ifs <;> ring
 
-theorem Vof_C_mul (a : ℚ) (L : ℚ⟦X⟧) : Vof p (C a * L) = C a * Vof p L := by
-  ext n; simp only [coeff_Vof, coeff_C_mul]; split_ifs <;> ring
-
-theorem X_dvd_Vof (L : ℚ⟦X⟧) : X ∣ Vof p L := by
+theorem q76 (L : ℚ⟦X⟧) : X ∣ Vof p L := by
   rw [← pow_one X, X_pow_dvd_iff]
   intro m hm
   obtain rfl : m = 0 := by omega
-  simp [coeff_Vof]
+  simp [q77]
 
-theorem coeff_p_mul_Vof (L : ℚ⟦X⟧) (j : ℕ) : coeff (p * j) (Vof p L) = 0 := by
-  simp [coeff_Vof]
-
-theorem coeff_p_mul_expand_mul_Vof (A L : ℚ⟦X⟧) (j : ℕ) :
-    coeff (p * j) (expand p hp A * Vof p L) = 0 := by
-  rw [coeff_p_mul_expand_mul]
-  exact Finset.sum_eq_zero fun x _ => by rw [coeff_p_mul_Vof, mul_zero]
+theorem q35 (L : ℚ⟦X⟧) (j : ℕ) : coeff (p * j) (Vof p L) = 0 := by
+  simp [q77]
 
 end Frob
 
-noncomputable def expTrunc (c : ℚ) (Z : ℚ⟦X⟧) (T : ℕ) : ℚ⟦X⟧ :=
+noncomputable def q92 (c : ℚ) (Z : ℚ⟦X⟧) (T : ℕ) : ℚ⟦X⟧ :=
   ∑ t ∈ range (T + 1), C (c ^ t / t.factorial) * Z ^ t
 
-theorem theta_C_mul (a : ℚ) (A : ℚ⟦X⟧) : theta (C a * A) = C a * theta A := by
+theorem q67 (a : ℚ) (A : ℚ⟦X⟧) : theta (C a * A) = C a * theta A := by
   ext n; simp [coeff_C_mul]; ring
 
-theorem theta_expTrunc (c : ℚ) (Z : ℚ⟦X⟧) (T : ℕ) :
-    theta (expTrunc c Z T) =
-      C c * theta Z * expTrunc c Z T - C (c ^ (T + 1) / T.factorial) * (theta Z * Z ^ T) := by
+theorem q42 (c : ℚ) (Z : ℚ⟦X⟧) (T : ℕ) :
+    theta (q92 c Z T) =
+      C c * theta Z * q92 c Z T - C (c ^ (T + 1) / T.factorial) * (theta Z * Z ^ T) := by
   induction T with
   | zero =>
-    simp [expTrunc, theta_one]
+    simp [q92, q83]
   | succ T ih =>
-    have hsplit : expTrunc c Z (T + 1) =
-        expTrunc c Z T + C (c ^ (T + 1) / (T + 1).factorial) * Z ^ (T + 1) := by
-      simp only [expTrunc]; rw [Finset.sum_range_succ _ (T + 1)]
-    rw [hsplit, theta_add, ih, theta_C_mul, theta_pow]
+    have hsplit : q92 c Z (T + 1) =
+        q92 c Z T + C (c ^ (T + 1) / (T + 1).factorial) * Z ^ (T + 1) := by
+      simp only [q92]; rw [Finset.sum_range_succ _ (T + 1)]
+    rw [hsplit, q81, ih, q67, q84]
     have e1 : C (c ^ (T + 1) / (T + 1).factorial) * ((T + 1 : ℕ) : ℚ⟦X⟧) =
         C (c ^ (T + 1) / T.factorial) := by
       rw [← map_natCast (C (R := ℚ)), ← map_mul]
@@ -327,27 +301,27 @@ theorem theta_expTrunc (c : ℚ) (Z : ℚ⟦X⟧) (T : ℕ) :
       rw [← map_mul]; congr 1; ring
     linear_combination (Z ^ T * theta Z) * e1 - (theta Z * Z ^ (T + 1)) * e2
 
-theorem constantCoeff_expTrunc (c : ℚ) {Z : ℚ⟦X⟧} (hZ : X ∣ Z) (T : ℕ) :
-    constantCoeff (expTrunc c Z T) = 1 := by
+theorem q12 (c : ℚ) {Z : ℚ⟦X⟧} (hZ : X ∣ Z) (T : ℕ) :
+    constantCoeff (q92 c Z T) = 1 := by
   have hZ0 : constantCoeff Z = 0 := by
     obtain ⟨W, rfl⟩ := hZ; simp
-  simp only [expTrunc, map_sum, map_mul, constantCoeff_C, map_pow, hZ0]
+  simp only [q92, map_sum, map_mul, constantCoeff_C, map_pow, hZ0]
   rw [Finset.sum_eq_single 0]
   · simp
   · intro t _ ht; simp [ht]
   · simp
 
-theorem X_pow_dvd_sub_expTrunc {c : ℚ} {Z E : ℚ⟦X⟧} (T : ℕ) (hZ : X ∣ Z)
+theorem q10 {c : ℚ} {Z E : ℚ⟦X⟧} (T : ℕ) (hZ : X ∣ Z)
     (hE : theta E = C c * theta Z * E) (hE0 : constantCoeff E = 1) :
-    X ^ (T + 1) ∣ E - expTrunc c Z T := by
-  apply X_pow_dvd_of_theta (K := C c * theta Z)
+    X ^ (T + 1) ∣ E - q92 c Z T := by
+  apply q17 (K := C c * theta Z)
     (Rr := C (c ^ (T + 1) / T.factorial) * (theta Z * Z ^ T))
-  · rw [theta_sub, hE, theta_expTrunc]; ring
-  · exact Dvd.dvd.mul_left (X_dvd_theta Z) _
+  · rw [q85, hE, q42]; ring
+  · exact Dvd.dvd.mul_left (q62 Z) _
   · apply Dvd.dvd.mul_left
     rw [pow_succ']
-    exact mul_dvd_mul (X_dvd_theta Z) (pow_dvd_pow_of_dvd hZ T)
-  · rw [map_sub, hE0, constantCoeff_expTrunc c hZ, sub_self]
+    exact mul_dvd_mul (q62 Z) (pow_dvd_pow_of_dvd hZ T)
+  · rw [map_sub, hE0, q12 c hZ, sub_self]
 
 end
 
@@ -357,7 +331,7 @@ section Norm
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-theorem mul_le_one_of_le {a b : ℚ} (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 := by
+theorem q31 {a b : ℚ} (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 := by
   nlinarith
 
 def PI (p : ℕ) (A : ℚ⟦X⟧) : Prop := ∀ n, padicNorm p (coeff n A) ≤ 1
@@ -368,14 +342,11 @@ theorem PI.add {A B : ℚ⟦X⟧} (hA : PI p A) (hB : PI p B) : PI p (A + B) := 
 theorem PI.neg {p : ℕ} {A : ℚ⟦X⟧} (hA : PI p A) : PI p (-A) := fun n => by
   rw [map_neg, padicNorm.neg]; exact hA n
 
-theorem PI.sub {A B : ℚ⟦X⟧} (hA : PI p A) (hB : PI p B) : PI p (A - B) := by
-  rw [sub_eq_add_neg]; exact hA.add hB.neg
-
 theorem PI.mul {A B : ℚ⟦X⟧} (hA : PI p A) (hB : PI p B) : PI p (A * B) := fun n => by
   rw [coeff_mul]
   refine padicNorm.sum_le' (fun x _ => ?_) zero_le_one
   rw [padicNorm.mul]
-  exact mul_le_one_of_le (hA _) (padicNorm.nonneg _) (hB _)
+  exact q31 (hA _) (padicNorm.nonneg _) (hB _)
 
 theorem PI.one {p : ℕ} : PI p (1 : ℚ⟦X⟧) := fun n => by
   rw [coeff_one]; split_ifs <;> simp
@@ -388,7 +359,7 @@ theorem PI.pow {A : ℚ⟦X⟧} (hA : PI p A) (n : ℕ) : PI p (A ^ n) := by
 theorem PI.C_mul {a : ℚ} (ha : padicNorm p a ≤ 1) {A : ℚ⟦X⟧} (hA : PI p A) :
     PI p (C a * A) := fun n => by
   rw [coeff_C_mul, padicNorm.mul]
-  exact mul_le_one_of_le ha (padicNorm.nonneg _) (hA n)
+  exact q31 ha (padicNorm.nonneg _) (hA n)
 
 theorem PI.map_int (A : ℤ⟦X⟧) : PI p (map (Int.castRingHom ℚ) A) := fun n => by
   rw [coeff_map]; exact padicNorm.of_int _
@@ -402,12 +373,7 @@ theorem PI.expand {p : ℕ} {q : ℕ} (hq : q ≠ 0) {A : ℚ⟦X⟧} (hA : PI p
 theorem PI.X {p : ℕ} : PI p (X : ℚ⟦X⟧) := fun n => by
   rw [coeff_X]; split_ifs <;> simp
 
-theorem PI.sum {ι : Type*} (s : Finset ι) {f : ι → ℚ⟦X⟧} (hf : ∀ i ∈ s, PI p (f i)) :
-    PI p (∑ i ∈ s, f i) := fun n => by
-  rw [map_sum]
-  exact padicNorm.sum_le' (fun i hi => hf i hi n) zero_le_one
-
-theorem padicNorm_inv_nat_of_not_dvd {n : ℕ} (hn : ¬ p ∣ n) : padicNorm p ((n : ℚ)⁻¹) = 1 := by
+theorem q2 {n : ℕ} (hn : ¬ p ∣ n) : padicNorm p ((n : ℚ)⁻¹) = 1 := by
   have h1 := (padicNorm.nat_eq_one_iff (p := p) n).mpr hn
   have hn0 : (n : ℚ) ≠ 0 := by
     have : n ≠ 0 := by rintro rfl; exact hn (dvd_zero p)
@@ -417,22 +383,19 @@ theorem padicNorm_inv_nat_of_not_dvd {n : ℕ} (hn : ¬ p ∣ n) : padicNorm p (
   exact h2
 
 theorem PI.Vof {L : ℚ⟦X⟧} (hL : PI p L) : PI p (Vof p L) := fun n => by
-  rw [coeff_Vof]; split_ifs with h
+  rw [q77]; split_ifs with h
   · simp
-  · rw [div_eq_mul_inv, padicNorm.mul, padicNorm_inv_nat_of_not_dvd h, mul_one]; exact hL n
+  · rw [div_eq_mul_inv, padicNorm.mul, q2 h, mul_one]; exact hL n
 
-theorem padicNorm_p_pos : 0 < padicNorm p (p : ℚ) := by
-  rw [padicNorm.padicNorm_p_of_prime]; exact inv_pos.mpr (by exact_mod_cast hp.out.pos)
-
-theorem padicNorm_p_le_one : padicNorm p (p : ℚ) ≤ 1 := by
+theorem q20 : padicNorm p (p : ℚ) ≤ 1 := by
   exact_mod_cast padicNorm.of_nat (p := p) p
 
-theorem padicNorm_pow (x : ℚ) (n : ℕ) : padicNorm p (x ^ n) = padicNorm p x ^ n := by
+theorem q48 (x : ℚ) (n : ℕ) : padicNorm p (x ^ n) = padicNorm p x ^ n := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, padicNorm.mul, ih, pow_succ]
 
-theorem padicNorm_nat_eq (n : ℕ) (hn : n ≠ 0) :
+theorem q34 (n : ℕ) (hn : n ≠ 0) :
     padicNorm p (n : ℚ) = padicNorm p (p : ℚ) ^ padicValNat p n := by
   have h := Nat.ordProj_mul_ordCompl_eq_self n p
   rw [Nat.factorization_def n hp.out] at h
@@ -441,7 +404,7 @@ theorem padicNorm_nat_eq (n : ℕ) (hn : n ≠ 0) :
     rwa [Nat.factorization_def n hp.out] at this
   conv_lhs => rw [← h]
   push_cast
-  rw [padicNorm.mul, padicNorm_pow, (padicNorm.nat_eq_one_iff _).mpr hc, mul_one]
+  rw [padicNorm.mul, q48, (padicNorm.nat_eq_one_iff _).mpr hc, mul_one]
 
 theorem padicValNat_factorial_le_sub_two (h5 : 5 ≤ p) {t : ℕ} (ht : 2 ≤ t) :
     padicValNat p t.factorial ≤ t - 2 := by
@@ -449,12 +412,6 @@ theorem padicValNat_factorial_le_sub_two (h5 : 5 ≤ p) {t : ℕ} (ht : 2 ≤ t)
   have h4 : 4 * padicValNat p t.factorial ≤ (p - 1) * padicValNat p t.factorial :=
     Nat.mul_le_mul_right _ (by omega)
   omega
-
-theorem norm_p_pow_le_norm_factorial (h5 : 5 ≤ p) {t : ℕ} (ht : 2 ≤ t) :
-    padicNorm p (p : ℚ) ^ (t - 2) ≤ padicNorm p (t.factorial : ℚ) := by
-  rw [padicNorm_nat_eq _ (Nat.factorial_ne_zero t)]
-  exact pow_le_pow_of_le_one (padicNorm.nonneg _) padicNorm_p_le_one
-    (padicValNat_factorial_le_sub_two h5 ht)
 
 end Norm
 
@@ -468,7 +425,7 @@ def ιU : ℤ⟦X⟧ˣ →* ℚ⟦X⟧ˣ := Units.map (PowerSeries.map (Int.cast
 
 @[simp] theorem val_ιU (u : ℤ⟦X⟧ˣ) : ((ιU u : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) = (PowerSeries.map (Int.castRingHom ℚ)) u := rfl
 
-theorem constantCoeff_f (a b : ℕ) : constantCoeff (f a b) = 1 := by
+theorem q36 (a b : ℕ) : constantCoeff (f a b) = 1 := by
   unfold f
   simp only [map_mul, map_pow, constantCoeff_invOfUnit, map_sub, map_one, constantCoeff_X,
     inv_one, Units.val_one, one_pow, mul_one]
@@ -477,12 +434,12 @@ theorem constantCoeff_f (a b : ℕ) : constantCoeff (f a b) = 1 := by
   · rw [zero_pow h.ne']; simp
 
 def fU (a b : ℕ) : ℤ⟦X⟧ˣ :=
-  ⟨f a b, invOfUnit (f a b) 1, mul_invOfUnit _ 1 (by simp [constantCoeff_f]),
-    invOfUnit_mul _ 1 (by simp [constantCoeff_f])⟩
+  ⟨f a b, invOfUnit (f a b) 1, mul_invOfUnit _ 1 (by simp [q36]),
+    invOfUnit_mul _ 1 (by simp [q36])⟩
 
-theorem zpowSeries_eq (U : ℤ⟦X⟧ˣ) (hinv : invOfUnit (U : ℤ⟦X⟧) 1 = ((U⁻¹ : ℤ⟦X⟧ˣ) : ℤ⟦X⟧))
-    (k : ℤ) : zpowSeries (U : ℤ⟦X⟧) k = ((U ^ k : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) := by
-  unfold zpowSeries
+theorem q52 (U : ℤ⟦X⟧ˣ) (hinv : invOfUnit (U : ℤ⟦X⟧) 1 = ((U⁻¹ : ℤ⟦X⟧ˣ) : ℤ⟦X⟧))
+    (k : ℤ) : q71 (U : ℤ⟦X⟧) k = ((U ^ k : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) := by
+  unfold q71
   split_ifs with h
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h
     simp
@@ -490,23 +447,23 @@ theorem zpowSeries_eq (U : ℤ⟦X⟧ˣ) (hinv : invOfUnit (U : ℤ⟦X⟧) 1 = 
     rw [hk, zpow_neg, zpow_natCast, Int.natAbs_neg, Int.natAbs_natCast, hinv, ← inv_pow,
       Units.val_pow_eq_pow_val]
 
-theorem zpowSeries_f (a b : ℕ) (k : ℤ) :
-    zpowSeries (f a b) k = ((fU a b ^ k : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) :=
-  zpowSeries_eq (fU a b) rfl k
+theorem q61 (a b : ℕ) (k : ℤ) :
+    q71 (f a b) k = ((fU a b ^ k : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) :=
+  q52 (fU a b) rfl k
 
-def oneSubU (e : ℕ) (he : 0 < e) : ℤ⟦X⟧ˣ :=
+def q107 (e : ℕ) (he : 0 < e) : ℤ⟦X⟧ˣ :=
   ⟨1 - X ^ e, invOfUnit (1 - X ^ e) 1, mul_invOfUnit _ 1 (by simp [zero_pow he.ne']),
     invOfUnit_mul _ 1 (by simp [zero_pow he.ne'])⟩
 
 theorem fU_eq {a b : ℕ} (ha : 0 < a) (hb : 0 < b) :
-    fU a b = oneSubU (a + b) (by omega) ^ (a + b) * (oneSubU a ha)⁻¹ ^ a *
-      (oneSubU b hb)⁻¹ ^ b := by
+    fU a b = q107 (a + b) (by omega) ^ (a + b) * (q107 a ha)⁻¹ ^ a *
+      (q107 b hb)⁻¹ ^ b := by
   apply Units.ext
-  simp [fU, oneSubU, f]
+  simp [fU, q107, f]
 
 def Le (e : ℕ) : ℚ⟦X⟧ := mk fun n => if n ≠ 0 ∧ e ∣ n then -(e : ℚ) else 0
 
-theorem theta_one_sub_X_pow {e : ℕ} (he : 0 < e) :
+theorem q16 {e : ℕ} (he : 0 < e) :
     theta (1 - X ^ e : ℚ⟦X⟧) = Le e * (1 - X ^ e) := by
   ext n
   rw [coeff_theta, mul_sub, mul_one, map_sub, map_sub, coeff_one, coeff_X_pow,
@@ -529,11 +486,11 @@ theorem theta_one_sub_X_pow {e : ℕ} (he : 0 < e) :
     · rw [if_pos ⟨h0, hd⟩, if_pos ⟨by omega, hdv.1 hd⟩]; ring
     · rw [if_neg (fun h => hd h.2), if_neg (fun h => hd (hdv.2 h.2))]; ring
 
-theorem hasLD_oneSubU {e : ℕ} (he : 0 < e) : HasLD (ιU (oneSubU e he)) (Le e) := by
+theorem q45 {e : ℕ} (he : 0 < e) : HasLD (ιU (q107 e he)) (Le e) := by
   unfold HasLD
   rw [val_ιU]
-  have : (PowerSeries.map (Int.castRingHom ℚ)) ((oneSubU e he : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) = 1 - X ^ e := by simp [oneSubU]
-  rw [this]; exact theta_one_sub_X_pow he
+  have : (PowerSeries.map (Int.castRingHom ℚ)) ((q107 e he : ℤ⟦X⟧ˣ) : ℤ⟦X⟧) = 1 - X ^ e := by simp [q107]
+  rw [this]; exact q16 he
 
 def cf (a b n : ℕ) : ℤ :=
   if n = 0 then 0 else
@@ -542,16 +499,16 @@ def cf (a b n : ℕ) : ℤ :=
 
 def Λq (a b : ℕ) : ℚ⟦X⟧ := mk fun n => (cf a b n : ℚ)
 
-theorem coeff_natCast_mul (k : ℕ) (L : ℚ⟦X⟧) (n : ℕ) :
+theorem q22 (k : ℕ) (L : ℚ⟦X⟧) (n : ℕ) :
     coeff n ((k : ℚ⟦X⟧) * L) = k * coeff n L := by
   rw [← map_natCast (C (R := ℚ)), coeff_C_mul]
 
-theorem hasLD_fU {a b : ℕ} (ha : 0 < a) (hb : 0 < b) : HasLD (ιU (fU a b)) (Λq a b) := by
+theorem q95 {a b : ℕ} (ha : 0 < a) (hb : 0 < b) : HasLD (ιU (fU a b)) (Λq a b) := by
   rw [fU_eq ha hb, map_mul, map_mul, map_pow, map_pow, map_pow, map_inv, map_inv]
-  refine ((((hasLD_oneSubU (by omega : 0 < a + b)).pow (a + b)).mul
-    (((hasLD_oneSubU ha).inv).pow a)).mul (((hasLD_oneSubU hb).inv).pow b)).congr ?_
+  refine ((((q45 (by omega : 0 < a + b)).pow (a + b)).mul
+    (((q45 ha).inv).pow a)).mul (((q45 hb).inv).pow b)).congr ?_
   ext n
-  simp only [map_add, coeff_natCast_mul, map_neg, Le, coeff_mk, Λq, cf]
+  simp only [map_add, q22, map_neg, Le, coeff_mk, Λq, cf]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   · simp only [hn.ne', ne_eq, not_false_eq_true, true_and, ite_false]
@@ -573,25 +530,23 @@ variable {p : ℕ} [hp : Fact p.Prime]
 
 theorem hp0 : p ≠ 0 := hp.out.ne_zero
 
-theorem dvd_mul_iff_of_not_dvd {e : ℕ} (he : ¬ p ∣ e) (m : ℕ) : e ∣ p * m ↔ e ∣ m :=
+theorem q13 {e : ℕ} (he : ¬ p ∣ e) (m : ℕ) : e ∣ p * m ↔ e ∣ m :=
   Nat.Coprime.dvd_mul_left (Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp.out).2 he))
 
-theorem cf_mul {a b : ℕ} (hpa : ¬ p ∣ a) (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) (m : ℕ) :
+theorem q117 {a b : ℕ} (hpa : ¬ p ∣ a) (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) (m : ℕ) :
     cf a b (p * m) = cf a b m := by
   unfold cf
-  simp only [mul_eq_zero, hp0, false_or, dvd_mul_iff_of_not_dvd hpa,
-    dvd_mul_iff_of_not_dvd hpb, dvd_mul_iff_of_not_dvd hpm]
+  simp only [mul_eq_zero, hp0, false_or, q13 hpa,
+    q13 hpb, q13 hpm]
 
-theorem coeff_Λq_mul {a b : ℕ} (hpa : ¬ p ∣ a) (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) (m : ℕ) :
+theorem q54 {a b : ℕ} (hpa : ¬ p ∣ a) (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) (m : ℕ) :
     coeff (p * m) (Λq a b) = coeff m (Λq a b) := by
-  simp only [Λq, coeff_mk, cf_mul hpa hpb hpm]
+  simp only [Λq, coeff_mk, q117 hpa hpb hpm]
 
 theorem PI_Λq (a b : ℕ) : PI p (Λq a b) := fun n => by
   simp only [Λq, coeff_mk]; exact padicNorm.of_int _
 
 def Mred (p : ℕ) (a b : ℕ) : ℚ⟦X⟧ := Vof p (Λq a b)
-
-theorem PI_Mred (a b : ℕ) : PI p (Mred p a b) := (PI_Λq a b).Vof
 
 end
 
@@ -605,7 +560,7 @@ def uF (F : ℤ⟦X⟧ˣ) (r : ℕ) (s : ℤ) (N : ℕ) : ℤ := coeff (r * N) (
 
 def GF (F : ℤ⟦X⟧ˣ) (s : ℤ) : ℚ⟦X⟧ˣ := ιU (F ^ s)
 
-theorem uF_eq_coeff_GF (F : ℤ⟦X⟧ˣ) (r : ℕ) (s : ℤ) (N : ℕ) :
+theorem q43 (F : ℤ⟦X⟧ˣ) (r : ℕ) (s : ℤ) (N : ℕ) :
     (uF F r s N : ℚ) = coeff (r * N) ((GF F s ^ N : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) := by
   rw [uF, GF, ← map_pow, ← zpow_natCast, ← zpow_mul, val_ιU, coeff_map]
   rfl
@@ -617,67 +572,67 @@ theorem cU_GF {F : ℤ⟦X⟧ˣ} (hF : constantCoeff (F : ℤ⟦X⟧) = 1) (s : 
     simp)
   rw [GF, map_zpow, map_zpow, h1, one_zpow]
 
-def CubicHyp (p : ℕ) (F : ℤ⟦X⟧ˣ) (Λ : ℚ⟦X⟧) : Prop :=
+def q88 (p : ℕ) (F : ℤ⟦X⟧ˣ) (Λ : ℚ⟦X⟧) : Prop :=
   constantCoeff (F : ℤ⟦X⟧) = 1 ∧
   HasLD (ιU F) Λ ∧
   PI p Λ ∧
   (∀ m, coeff (p * m) Λ = coeff m Λ) ∧
   ∀ j, padicNorm p (coeff (p * j) (Vof p Λ ^ 2)) ≤ padicNorm p p * padicNorm p j
 
-theorem CubicHyp.const {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
-    (H : CubicHyp p F Λ) : constantCoeff (F : ℤ⟦X⟧) = 1 := H.1
+theorem q88.const {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
+    (H : q88 p F Λ) : constantCoeff (F : ℤ⟦X⟧) = 1 := H.1
 
-theorem CubicHyp.hasLD {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
-    (H : CubicHyp p F Λ) : HasLD (ιU F) Λ := H.2.1
+theorem q88.hasLD {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
+    (H : q88 p F Λ) : HasLD (ιU F) Λ := H.2.1
 
-theorem CubicHyp.pint {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
-    (H : CubicHyp p F Λ) : PI p Λ := H.2.2.1
+theorem q88.pint {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
+    (H : q88 p F Λ) : PI p Λ := H.2.2.1
 
-theorem CubicHyp.per {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
-    (H : CubicHyp p F Λ) : ∀ m, coeff (p * m) Λ = coeff m Λ := H.2.2.2.1
+theorem q88.per {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
+    (H : q88 p F Λ) : ∀ m, coeff (p * m) Λ = coeff m Λ := H.2.2.2.1
 
-theorem CubicHyp.quad {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
-    (H : CubicHyp p F Λ) :
+theorem q88.quad {p : ℕ} {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
+    (H : q88 p F Λ) :
     ∀ j, padicNorm p (coeff (p * j) (Vof p Λ ^ 2)) ≤ padicNorm p p * padicNorm p j :=
   H.2.2.2.2
 
 variable {p : ℕ} [hp : Fact p.Prime] {F : ℤ⟦X⟧ˣ} {Λ : ℚ⟦X⟧}
 
-theorem hasLD_GF {p : ℕ} (H : CubicHyp p F Λ) (s : ℤ) : HasLD (GF F s) (C (s : ℚ) * Λ) := by
+theorem q94 {p : ℕ} (H : q88 p F Λ) (s : ℤ) : HasLD (GF F s) (C (s : ℚ) * Λ) := by
   rw [GF, map_zpow]
   exact (H.hasLD.zpow s).congr (by rw [map_intCast])
 
-theorem PI_GF_pow (F : ℤ⟦X⟧ˣ) (s : ℤ) (N : ℕ) : PI p ((GF F s ^ N : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) := by
+theorem q73 (F : ℤ⟦X⟧ˣ) (s : ℤ) (N : ℕ) : PI p ((GF F s ^ N : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) := by
   rw [GF, ← map_pow, val_ιU]; exact PI.map_int _
 
 def ZF (p : ℕ) (Λ : ℚ⟦X⟧) (s : ℤ) : ℚ⟦X⟧ := Vof p (C (s : ℚ) * Λ)
 
 theorem ZF_eq {p : ℕ} (Λ : ℚ⟦X⟧) (s : ℤ) : ZF p Λ s = C (s : ℚ) * Vof p Λ := by
-  rw [ZF, Vof_C_mul]
+  rw [ZF, q75]
 
-theorem theta_ZF (H : CubicHyp p F Λ) (s : ℤ) :
+theorem q97 (H : q88 p F Λ) (s : ℤ) :
     theta (ZF p Λ s) = C (s : ℚ) * Λ - expand p hp0 (C (s : ℚ) * Λ) :=
-  theta_Vof p hp0 _ (fun m => by simp only [coeff_C_mul, H.per])
+  q80 p hp0 _ (fun m => by simp only [coeff_C_mul, H.per])
 
-theorem PI_ZF (H : CubicHyp p F Λ) (s : ℤ) : PI p (ZF p Λ s) :=
+theorem PI_ZF (H : q88 p F Λ) (s : ℤ) : PI p (ZF p Λ s) :=
   (PI.C_mul (padicNorm.of_int s) H.pint).Vof
 
 def Eu (p : ℕ) [Fact p.Prime] (F : ℤ⟦X⟧ˣ) (s : ℤ) (M : ℕ) : ℚ⟦X⟧ˣ :=
   GF F s ^ (p * M) * (exU p hp0 (GF F s))⁻¹ ^ M
 
-theorem GF_pow_eq (F : ℤ⟦X⟧ˣ) (s : ℤ) (M : ℕ) :
+theorem q72 (F : ℤ⟦X⟧ˣ) (s : ℤ) (M : ℕ) :
     GF F s ^ (p * M) = exU p hp0 (GF F s ^ M) * Eu p F s M := by
   rw [Eu, map_pow, inv_pow, mul_left_comm, mul_inv_cancel, mul_one]
 
-theorem hasLD_Eu (H : CubicHyp p F Λ) (s : ℤ) (M : ℕ) :
+theorem q93 (H : q88 p F Λ) (s : ℤ) (M : ℕ) :
     HasLD (Eu p F s M) (C ((p : ℚ) * M) * theta (ZF p Λ s)) := by
-  refine ((((hasLD_GF H s).pow (p * M)).mul
-    (((hasLD_GF H s).expand p hp0).inv.pow M))).congr ?_
-  rw [theta_ZF H, map_mul (C (R := ℚ)), map_natCast (C (R := ℚ)), map_natCast (C (R := ℚ)),
+  refine ((((q94 H s).pow (p * M)).mul
+    (((q94 H s).expand p hp0).inv.pow M))).congr ?_
+  rw [q97 H, map_mul (C (R := ℚ)), map_natCast (C (R := ℚ)), map_natCast (C (R := ℚ)),
     Nat.cast_mul]
   ring
 
-theorem constantCoeff_Eu (H : CubicHyp p F Λ) (s : ℤ) (M : ℕ) :
+theorem q30 (H : q88 p F Λ) (s : ℤ) (M : ℕ) :
     constantCoeff ((Eu p F s M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) = 1 := by
   have h1 : cU (exU p hp0 (GF F s)) = 1 := by
     apply Units.ext
@@ -690,61 +645,61 @@ def Sx (p : ℕ) (F : ℤ⟦X⟧ˣ) (Λ : ℚ⟦X⟧) (r : ℕ) (s : ℤ) (M t :
   ∑ x ∈ antidiagonal (r * M),
     coeff x.1 ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) * coeff (p * x.2) (ZF p Λ s ^ t)
 
-theorem expansion (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (M : ℕ) :
+theorem q78 (H : q88 p F Λ) (r : ℕ) (s : ℤ) (M : ℕ) :
     (uF F r s (p * M) : ℚ) = ∑ t ∈ range (p * (r * M) + 1),
       ((p : ℚ) * M) ^ t / t.factorial * Sx p F Λ r s M t := by
-  rw [uF_eq_coeff_GF, GF_pow_eq, Units.val_mul, val_exU, show r * (p * M) = p * (r * M) by ring]
-  have hdvd := X_pow_dvd_sub_expTrunc (p * (r * M)) (X_dvd_Vof p (C (s : ℚ) * Λ))
-    (hasLD_Eu H s M) (constantCoeff_Eu H s M)
-  rw [coeff_mul_eq_of_X_pow_dvd _ hdvd, expTrunc, Finset.mul_sum, map_sum]
+  rw [q43, q72, Units.val_mul, val_exU, show r * (p * M) = p * (r * M) by ring]
+  have hdvd := q10 (p * (r * M)) (q76 p (C (s : ℚ) * Λ))
+    (q93 H s M) (q30 H s M)
+  rw [q6 _ hdvd, q92, Finset.mul_sum, map_sum]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [show expand p hp0 ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) * (C (((p : ℚ) * M) ^ t / t.factorial) *
       Vof p (C (s : ℚ) * Λ) ^ t) = C (((p : ℚ) * M) ^ t / t.factorial) *
       (expand p hp0 ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) * ZF p Λ s ^ t) by rw [ZF]; ring,
-    coeff_C_mul, coeff_p_mul_expand_mul]
+    coeff_C_mul, q11]
   rfl
 
-theorem Sx_zero (F : ℤ⟦X⟧ˣ) (Λ : ℚ⟦X⟧) (r : ℕ) (s : ℤ) (M : ℕ) :
+theorem q102 (F : ℤ⟦X⟧ˣ) (Λ : ℚ⟦X⟧) (r : ℕ) (s : ℤ) (M : ℕ) :
     Sx p F Λ r s M 0 = uF F r s M := by
-  rw [uF_eq_coeff_GF, Sx, ← mul_one ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧), coeff_mul, mul_one]
+  rw [q43, Sx, ← mul_one ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧), coeff_mul, mul_one]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [pow_zero, coeff_one, coeff_one]
   simp [hp0]
 
-theorem Sx_one {p : ℕ} (F : ℤ⟦X⟧ˣ) (Λ : ℚ⟦X⟧) (r : ℕ) (s : ℤ) (M : ℕ) : Sx p F Λ r s M 1 = 0 := by
+theorem q114 {p : ℕ} (F : ℤ⟦X⟧ˣ) (Λ : ℚ⟦X⟧) (r : ℕ) (s : ℤ) (M : ℕ) : Sx p F Λ r s M 1 = 0 := by
   refine Finset.sum_eq_zero fun x _ => ?_
-  rw [pow_one, ZF, coeff_p_mul_Vof, mul_zero]
+  rw [pow_one, ZF, q35, mul_zero]
 
-theorem norm_coeff_GF_pow (H : CubicHyp p F Λ) (s : ℤ) (M i : ℕ) :
+theorem q25 (H : q88 p F Λ) (s : ℤ) (M i : ℕ) :
     padicNorm p (coeff i ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧)) * padicNorm p i ≤ padicNorm p M := by
-  have h := congrArg (coeff i) ((hasLD_GF H s).pow M)
+  have h := congrArg (coeff i) ((q94 H s).pow M)
   rw [coeff_theta, mul_assoc, ← map_natCast (C (R := ℚ)), coeff_C_mul] at h
   have h2 := congrArg (padicNorm p) h
   rw [padicNorm.mul, padicNorm.mul] at h2
   have h3 : padicNorm p (coeff i (C (s : ℚ) * Λ * ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧))) ≤ 1 :=
-    ((PI.C_mul (padicNorm.of_int s) H.pint).mul (PI_GF_pow F s M)) i
+    ((PI.C_mul (padicNorm.of_int s) H.pint).mul (q73 F s M)) i
   rw [mul_comm, h2]
   calc padicNorm p M * padicNorm p (coeff i (C (s : ℚ) * Λ * ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧)))
       ≤ padicNorm p M * 1 := mul_le_mul_of_nonneg_left h3 (padicNorm.nonneg _)
     _ = _ := mul_one _
 
-theorem norm_coeff_ZF_sq (H : CubicHyp p F Λ) (s : ℤ) (j : ℕ) :
+theorem q32 (H : q88 p F Λ) (s : ℤ) (j : ℕ) :
     padicNorm p (coeff (p * j) (ZF p Λ s ^ 2)) ≤ padicNorm p p * padicNorm p j := by
   rw [ZF_eq, mul_pow, ← map_pow, coeff_C_mul, padicNorm.mul]
   calc padicNorm p ((s : ℚ) ^ 2) * padicNorm p (coeff (p * j) (Vof p Λ ^ 2))
       ≤ 1 * (padicNorm p p * padicNorm p j) :=
-        mul_le_mul (by rw [padicNorm_pow]; exact pow_le_one₀ (padicNorm.nonneg _) (padicNorm.of_int s))
+        mul_le_mul (by rw [q48]; exact pow_le_one₀ (padicNorm.nonneg _) (padicNorm.of_int s))
           (H.quad j) (padicNorm.nonneg _) zero_le_one
     _ = _ := one_mul _
 
-theorem norm_Sx_two (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (M : ℕ) :
+theorem q65 (H : q88 p F Λ) (r : ℕ) (s : ℤ) (M : ℕ) :
     padicNorm p (Sx p F Λ r s M 2) ≤ padicNorm p p * padicNorm p M := by
   refine padicNorm.sum_le' (fun x hx => ?_) (mul_nonneg (padicNorm.nonneg _) (padicNorm.nonneg _))
   have hx' := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
   rw [padicNorm.mul]
-  have hc := norm_coeff_ZF_sq H s x.2
-  have hg := norm_coeff_GF_pow H s M x.1
-  have hg1 : padicNorm p (coeff x.1 ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧)) ≤ 1 := PI_GF_pow F s M x.1
+  have hc := q32 H s x.2
+  have hg := q25 H s M x.1
+  have hg1 : padicNorm p (coeff x.1 ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧)) ≤ 1 := q73 F s M x.1
   have hpp := padicNorm.nonneg (p := p) (p : ℚ)
   by_cases hj : padicNorm p (x.2 : ℚ) ≤ padicNorm p M
   · calc padicNorm p (coeff x.1 ((GF F s ^ M : ℚ⟦X⟧ˣ) : ℚ⟦X⟧)) *
@@ -775,29 +730,29 @@ theorem norm_Sx_two (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (M : ℕ) :
           rw [hi]; ring
       _ ≤ padicNorm p p * padicNorm p M := mul_le_mul_of_nonneg_left hg hpp
 
-theorem norm_Sx_le_one (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (M t : ℕ) :
+theorem q40 (H : q88 p F Λ) (r : ℕ) (s : ℤ) (M t : ℕ) :
     padicNorm p (Sx p F Λ r s M t) ≤ 1 := by
   refine padicNorm.sum_le' (fun x _ => ?_) zero_le_one
   rw [padicNorm.mul]
-  exact mul_le_one_of_le (PI_GF_pow F s M x.1) (padicNorm.nonneg _) (((PI_ZF H s).pow t) _)
+  exact q31 (q73 F s M x.1) (padicNorm.nonneg _) (((PI_ZF H s).pow t) _)
 
-theorem padicValNat_factorial_add_three_le (h5 : 5 ≤ p) (t : ℕ) :
+theorem q0 (h5 : 5 ≤ p) (t : ℕ) :
     padicValNat p (t + 3).factorial ≤ t := by
   have h := sub_one_mul_padicValNat_factorial_lt_of_ne_zero p (n := t + 3) (by omega)
   have h4 : 4 * padicValNat p (t + 3).factorial ≤ (p - 1) * padicValNat p (t + 3).factorial :=
     Nat.mul_le_mul_right _ (by omega)
   omega
 
-theorem norm_pow_div_factorial_three (h5 : 5 ≤ p) {c : ℚ} (hc : padicNorm p c ≤ padicNorm p p)
+theorem q1 (h5 : 5 ≤ p) {c : ℚ} (hc : padicNorm p c ≤ padicNorm p p)
     (t : ℕ) : padicNorm p (c ^ (t + 3) / (t + 3).factorial) ≤ padicNorm p c ^ 3 := by
   have hf : padicNorm p (p : ℚ) ^ t ≤ padicNorm p ((t + 3).factorial : ℚ) := by
-    rw [padicNorm_nat_eq _ (Nat.factorial_ne_zero _)]
-    exact pow_le_pow_of_le_one (padicNorm.nonneg _) padicNorm_p_le_one
-      (padicValNat_factorial_add_three_le h5 t)
+    rw [q34 _ (Nat.factorial_ne_zero _)]
+    exact pow_le_pow_of_le_one (padicNorm.nonneg _) q20
+      (q0 h5 t)
   have hfpos : 0 < padicNorm p ((t + 3).factorial : ℚ) := by
     have : ((t + 3).factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
     exact lt_of_le_of_ne (padicNorm.nonneg _) (padicNorm.nonzero this).symm
-  rw [padicNorm.div, padicNorm_pow, div_le_iff₀ hfpos, pow_add]
+  rw [padicNorm.div, q48, div_le_iff₀ hfpos, pow_add]
   have h1 : padicNorm p c ^ t ≤ padicNorm p p ^ t :=
     pow_le_pow_left₀ (padicNorm.nonneg _) hc t
   calc padicNorm p c ^ t * padicNorm p c ^ 3 ≤ padicNorm p p ^ t * padicNorm p c ^ 3 :=
@@ -806,15 +761,15 @@ theorem norm_pow_div_factorial_three (h5 : 5 ≤ p) {c : ℚ} (hc : padicNorm p 
         mul_le_mul_of_nonneg_right hf (pow_nonneg (padicNorm.nonneg _) 3)
     _ = _ := by ring
 
-theorem padicNorm_two (h5 : 5 ≤ p) : padicNorm p (2 : ℚ) = 1 := by
+theorem q49 (h5 : 5 ≤ p) : padicNorm p (2 : ℚ) = 1 := by
   have := (padicNorm.nat_eq_one_iff (p := p) 2).2 (fun h => by
     have := Nat.le_of_dvd (by norm_num) h; omega)
   simpa using this
 
-theorem main_estimate (h5 : 5 ≤ p) (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (M : ℕ) :
+theorem q46 (h5 : 5 ≤ p) (H : q88 p F Λ) (r : ℕ) (s : ℤ) (M : ℕ) :
     padicNorm p (((uF F r s (p * M) - uF F r s M : ℤ)) : ℚ) ≤ padicNorm p ((p : ℚ) * M) ^ 3 := by
   push_cast
-  rw [expansion H r s M, Finset.sum_range_succ', Sx_zero]
+  rw [q78 H r s M, Finset.sum_range_succ', q102]
   simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, one_mul, add_sub_cancel_right]
   have hc : padicNorm p ((p : ℚ) * M) ≤ padicNorm p p := by
     rw [padicNorm.mul]
@@ -823,10 +778,10 @@ theorem main_estimate (h5 : 5 ≤ p) (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (
       _ = _ := mul_one _
   refine padicNorm.sum_le' (fun t _ => ?_) (pow_nonneg (padicNorm.nonneg _) 3)
   rcases t with _ | _ | t
-  · rw [zero_add, Sx_one, mul_zero, padicNorm.zero]; exact pow_nonneg (padicNorm.nonneg _) 3
+  · rw [zero_add, q114, mul_zero, padicNorm.zero]; exact pow_nonneg (padicNorm.nonneg _) 3
   · rw [show 0 + 1 + 1 = 2 by rfl, Nat.factorial_two, Nat.cast_ofNat, padicNorm.mul, padicNorm.div,
-      padicNorm_two h5, div_one, padicNorm_pow]
-    have h2 := norm_Sx_two H r s M
+      q49 h5, div_one, q48]
+    have h2 := q65 H r s M
     rw [← padicNorm.mul] at h2
     calc padicNorm p ((p : ℚ) * M) ^ 2 * padicNorm p (Sx p F Λ r s M 2)
         ≤ padicNorm p ((p : ℚ) * M) ^ 2 * padicNorm p ((p : ℚ) * M) :=
@@ -836,20 +791,20 @@ theorem main_estimate (h5 : 5 ≤ p) (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (
     calc padicNorm p (((p : ℚ) * M) ^ (t + 3) / ((t + 3).factorial : ℚ)) *
           padicNorm p (Sx p F Λ r s M (t + 3))
         ≤ padicNorm p ((p : ℚ) * M) ^ 3 * 1 :=
-          mul_le_mul (norm_pow_div_factorial_three h5 hc t) (norm_Sx_le_one H r s M _)
+          mul_le_mul (q1 h5 hc t) (q40 H r s M _)
             (padicNorm.nonneg _) (pow_nonneg (padicNorm.nonneg _) 3)
       _ = _ := mul_one _
 
-theorem uF_tower (h5 : 5 ≤ p) (H : CubicHyp p F Λ) (r : ℕ) (s : ℤ) (n k : ℕ) (hk : 0 < k) :
+theorem q98 (h5 : 5 ≤ p) (H : q88 p F Λ) (r : ℕ) (s : ℤ) (n k : ℕ) (hk : 0 < k) :
     (p : ℤ) ^ (3 * k) ∣ uF F r s (n * p ^ k) - uF F r s (n * p ^ (k - 1)) := by
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
   set M := n * p ^ k'
   have hNk : n * p ^ (k' + 1) = p * M := by simp only [M]; ring
   rw [hNk, show k' + 1 - 1 = k' by omega]
-  have h := main_estimate h5 H r s M
+  have h := q46 h5 H r s M
   have hM' : padicNorm p (M : ℚ) ≤ padicNorm p p ^ k' := by
     simp only [M]; push_cast
-    rw [padicNorm.mul, padicNorm_pow]
+    rw [padicNorm.mul, q48]
     exact mul_le_of_le_one_left (pow_nonneg (padicNorm.nonneg _) _) (padicNorm.of_nat n)
   have hle : padicNorm p ((uF F r s (p * M) - uF F r s M : ℤ) : ℚ) ≤
       (p : ℚ) ^ (-((3 * (k' + 1) : ℕ) : ℤ)) := by
@@ -876,7 +831,7 @@ variable {P : ℕ} [NeZero P]
 noncomputable def zeta (x : ZMod P) : ZMod P :=
   ∑ t ∈ range x.val, Ring.inverse (t : ZMod P) ^ 2
 
-theorem sum_range_natCast {M : Type*} [AddCommMonoid M] (H : ZMod P → M) :
+theorem q28 {M : Type*} [AddCommMonoid M] (H : ZMod P → M) :
     ∑ x ∈ range P, H (x : ZMod P) = ∑ z : ZMod P, H z := by
   refine Finset.sum_nbij' (fun x => (x : ZMod P)) (fun z => z.val) ?_ ?_ ?_ ?_ ?_
   · intro a _; exact mem_univ _
@@ -885,11 +840,11 @@ theorem sum_range_natCast {M : Type*} [AddCommMonoid M] (H : ZMod P → M) :
   · intro a _; exact ZMod.natCast_zmod_val a
   · intro a _; rfl
 
-theorem inverse_neg_sq {M : Type*} [CommRing M] (x : M) :
+theorem q39 {M : Type*} [CommRing M] (x : M) :
     Ring.inverse (-x) ^ 2 = Ring.inverse x ^ 2 := by
   rw [Ring.inverse_pow, Ring.inverse_pow, neg_sq]
 
-theorem sum_inverse_sq (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) :
+theorem q41 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) :
     ∑ z : ZMod P, Ring.inverse z ^ 2 = 0 := by
   obtain ⟨t, ht⟩ := h2
   have key : ∀ z : ZMod P, Ring.inverse ((t : ZMod P) * z) ^ 2 =
@@ -909,7 +864,7 @@ theorem sum_inverse_sq (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) :
 
 variable (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P))
 
-theorem zeta_succ (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) (x : ZMod P) : zeta (x + 1) = zeta x + Ring.inverse x ^ 2 := by
+theorem q86 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) (x : ZMod P) : zeta (x + 1) = zeta x + Ring.inverse x ^ 2 := by
   obtain rfl | hP1 := eq_or_ne P 1
   · exact Subsingleton.elim _ _
   by_cases hx : x.val + 1 < P
@@ -924,33 +879,33 @@ theorem zeta_succ (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) (x : ZMo
       unfold zeta
       rw [show range P = range (x.val + 1) from congrArg range hx'.symm, sum_range_succ,
         ZMod.natCast_zmod_val]
-    rw [this, sum_range_natCast (fun z => Ring.inverse z ^ 2), sum_inverse_sq h2 h3, hx1]
+    rw [this, q28 (fun z => Ring.inverse z ^ 2), q41 h2 h3, hx1]
     simp [zeta]
 
-theorem zeta_zero {P : ℕ} : zeta (0 : ZMod P) = 0 := by simp [zeta]
+theorem q87 {P : ℕ} : zeta (0 : ZMod P) = 0 := by simp [zeta]
 
-theorem zeta_one (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) : zeta (1 : ZMod P) = 0 := by
-  have := zeta_succ h2 h3 0
-  rw [zero_add] at this; rw [this, zeta_zero]; simp
+theorem q99 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) : zeta (1 : ZMod P) = 0 := by
+  have := q86 h2 h3 0
+  rw [zero_add] at this; rw [this, q87]; simp
 
-theorem zeta_one_sub (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) (x : ZMod P) : zeta (1 - x) = -zeta x := by
+theorem q60 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) (x : ZMod P) : zeta (1 - x) = -zeta x := by
   suffices h : ∀ n : ℕ, zeta (1 - (n : ZMod P)) + zeta (n : ZMod P) = 0 by
     have := h x.val
     rw [ZMod.natCast_zmod_val] at this
     linear_combination this
   intro n
   induction n with
-  | zero => simp [zeta_one h2 h3, zeta_zero]
+  | zero => simp [q99 h2 h3, q87]
   | succ n ih =>
-    have e1 := zeta_succ h2 h3 (-(n : ZMod P))
-    have e2 := zeta_succ h2 h3 (n : ZMod P)
-    rw [inverse_neg_sq] at e1
+    have e1 := q86 h2 h3 (-(n : ZMod P))
+    have e2 := q86 h2 h3 (n : ZMod P)
+    rw [q39] at e1
     rw [show (1 : ZMod P) - (n : ZMod P) = -(n : ZMod P) + 1 by ring] at ih
     rw [show (1 : ZMod P) - ((n + 1 : ℕ) : ZMod P) = -(n : ZMod P) by push_cast; ring,
       show ((n + 1 : ℕ) : ZMod P) = (n : ZMod P) + 1 by push_cast; ring, e2]
     linear_combination ih - e1
 
-theorem sum_class (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {d : ZMod P} (hd : IsUnit d) (β : ZMod P) (K : ℕ) :
+theorem q79 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {d : ZMod P} (hd : IsUnit d) (β : ZMod P) (K : ℕ) :
     ∑ k ∈ range K, Ring.inverse (β + d * (k : ZMod P)) ^ 2 =
       Ring.inverse d ^ 2 *
         (zeta ((β + d * (K : ZMod P)) * Ring.inverse d) - zeta (β * Ring.inverse d)) := by
@@ -962,7 +917,7 @@ theorem sum_class (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {d : ZMo
     have e : (β + d * ((K + 1 : ℕ) : ZMod P)) * Ring.inverse d =
         (β + d * (K : ZMod P)) * Ring.inverse d + 1 := by
       push_cast; linear_combination hdd
-    rw [e, zeta_succ h2 h3, Ring.mul_inverse_rev, Ring.inverse_inverse hd]
+    rw [e, q86 h2 h3, Ring.mul_inverse_rev, Ring.inverse_inverse hd]
     linear_combination (-(Ring.inverse d * d + 1) * Ring.inverse (β + d * (K : ZMod P)) ^ 2) * hdd
 
 end Core
@@ -971,7 +926,7 @@ section Reindex
 
 variable {M : Type*} [AddCommMonoid M]
 
-theorem not_mod_eq_of_lt {D β j E : ℕ} (hE : E % D = β) (hj : j < E) (hjE : E < j + D)
+theorem q33 {D β j E : ℕ} (hE : E % D = β) (hj : j < E) (hjE : E < j + D)
     (h : j % D = β) : False := by
   have h1 : j ≡ E [MOD D] := by unfold Nat.ModEq; rw [h, hE]
   have h2 : D ∣ E - j := (Nat.modEq_iff_dvd' hj.le).1 h1
@@ -979,7 +934,7 @@ theorem not_mod_eq_of_lt {D β j E : ℕ} (hE : E % D = β) (hj : j < E) (hjE : 
   have := Nat.le_of_dvd (by omega) h2
   omega
 
-theorem sum_range_ite_mod (F : ℕ → M) {D β : ℕ} (hβ : β < D) (K : ℕ) :
+theorem q27 (F : ℕ → M) {D β : ℕ} (hβ : β < D) (K : ℕ) :
     ∑ j ∈ range (β + D * K), (if j % D = β then F j else 0) =
       ∑ k ∈ range K, F (β + D * k) := by
   induction K with
@@ -997,11 +952,11 @@ theorem sum_range_ite_mod (F : ℕ → M) {D β : ℕ} (hβ : β < D) (K : ℕ) 
       rw [mem_range] at hx
       have hm : D * (K + 1) = D * K + D := by ring
       refine if_neg fun h => ?_
-      exact not_mod_eq_of_lt (D := D) (E := β + D * (K + 1)) (j := β + D * K + x)
+      exact q33 (D := D) (E := β + D * (K + 1)) (j := β + D * K + x)
         (by rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hβ]) (by omega) (by omega) h
     · intro h; exact absurd (mem_range.2 (by omega)) h
 
-theorem sum_range_ite_mod_ext (F : ℕ → M) {D β U E : ℕ} (hUE : U ≤ E) (hEU : E < U + D)
+theorem q15 (F : ℕ → M) {D β U E : ℕ} (hUE : U ≤ E) (hEU : E < U + D)
     (hE : E % D = β) :
     ∑ j ∈ range U, (if j % D = β then F j else 0) =
       ∑ j ∈ range E, (if j % D = β then F j else 0) := by
@@ -1010,7 +965,7 @@ theorem sum_range_ite_mod_ext (F : ℕ → M) {D β U E : ℕ} (hUE : U ≤ E) (
   have : ∑ x ∈ range c, (if (U + x) % D = β then F (U + x) else 0) = 0 := by
     refine sum_eq_zero fun x hx => ?_
     rw [mem_range] at hx
-    exact if_neg fun h => not_mod_eq_of_lt hE (by omega) (by omega) h
+    exact if_neg fun h => q33 hE (by omega) (by omega) h
   rw [this, add_zero]
 
 end Reindex
@@ -1019,23 +974,23 @@ section Class
 
 variable {P : ℕ} [NeZero P] (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P))
 
-theorem sum_class_nat (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {D β U E : ℕ} (hD : IsUnit (D : ZMod P)) (hβ : β < D) (hUE : U ≤ E)
+theorem q50 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {D β U E : ℕ} (hD : IsUnit (D : ZMod P)) (hβ : β < D) (hUE : U ≤ E)
     (hEU : E < U + D) (hE : E % D = β) :
     ∑ j ∈ range U, (if j % D = β then Ring.inverse (j : ZMod P) ^ 2 else 0) =
       Ring.inverse (D : ZMod P) ^ 2 *
         (zeta ((E : ZMod P) * Ring.inverse (D : ZMod P)) -
           zeta ((β : ZMod P) * Ring.inverse (D : ZMod P))) := by
-  rw [sum_range_ite_mod_ext _ hUE hEU hE]
+  rw [q15 _ hUE hEU hE]
   have hE' : E = β + D * (E / D) := by rw [← hE, Nat.mod_add_div]
-  rw [hE', sum_range_ite_mod _ hβ]
+  rw [hE', q27 _ hβ]
   push_cast
-  exact sum_class h2 h3 hD _ _
+  exact q79 h2 h3 hD _ _
 
 end Class
 
 section Pair
 
-theorem inverse_neg {M : Type*} [CommRing M] (x : M) : Ring.inverse (-x) = -Ring.inverse x := by
+theorem q64 {M : Type*} [CommRing M] (x : M) : Ring.inverse (-x) = -Ring.inverse x := by
   by_cases hx : IsUnit x
   · have h1 : Ring.inverse (-x) * (-x) = 1 := Ring.inverse_mul_cancel _ hx.neg
     have h2 : x * Ring.inverse x = 1 := Ring.mul_inverse_cancel _ hx
@@ -1048,24 +1003,24 @@ variable {P : ℕ} [NeZero P] (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod 
 noncomputable def Zf (P d : ℕ) (z : ZMod d) : ZMod P :=
   zeta ((z.val : ZMod P) * Ring.inverse (d : ZMod P))
 
-theorem Zf_neg (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {d : ℕ} [NeZero d] (hd : IsUnit (d : ZMod P)) (z : ZMod d) :
+theorem q115 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {d : ℕ} [NeZero d] (hd : IsUnit (d : ZMod P)) (z : ZMod d) :
     Zf P d (-z) = -Zf P d z := by
   unfold Zf
   rw [ZMod.neg_val]
   split_ifs with hz
-  · subst hz; simp [zeta_zero]
+  · subst hz; simp [q87]
   · rw [Nat.cast_sub (ZMod.val_lt z).le, sub_mul, Ring.mul_inverse_cancel _ hd,
-      zeta_one_sub h2 h3]
+      q60 h2 h3]
 
 noncomputable def pt (T e d : ℕ) : ZMod d := (T : ZMod d) * (e : ZMod d)⁻¹
 
-theorem mul_pt {T e d : ℕ} (h : Nat.Coprime e d) : (e : ZMod d) * pt T e d = T := by
+theorem q119 {T e d : ℕ} (h : Nat.Coprime e d) : (e : ZMod d) * pt T e d = T := by
   unfold pt; rw [mul_left_comm, ZMod.coe_mul_inv_eq_one e h, mul_one]
 
 noncomputable def Ysum (P T e e' : ℕ) : ZMod P :=
   ∑ i ∈ range T, (if e ∣ i ∧ e' ∣ T - i then Ring.inverse (i : ZMod P) ^ 2 else 0)
 
-theorem pair_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e e' T : ℕ} (he : 0 < e) (he' : 0 < e') (hcop : Nat.Coprime e e')
+theorem q96 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e e' T : ℕ} (he : 0 < e) (he' : 0 < e') (hcop : Nat.Coprime e e')
     (hue : IsUnit (e : ZMod P)) (hue' : IsUnit (e' : ZMod P)) (hT : (T : ZMod P) = 0) :
     (e : ZMod P) ^ 2 * (e' : ZMod P) ^ 2 * Ysum P T e e' =
       -(Zf P e (pt T e' e) + Zf P e' (pt T e e')) := by
@@ -1073,8 +1028,8 @@ theorem pair_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e e' T :
   have : NeZero e' := ⟨he'.ne'⟩
   set t := pt T e e' with ht
   set t' := pt T e' e with ht'
-  have htt : (e : ZMod e') * t = T := mul_pt hcop
-  have htt' : (e' : ZMod e) * t' = T := mul_pt hcop.symm
+  have htt : (e : ZMod e') * t = T := q119 hcop
+  have htt' : (e' : ZMod e) * t' = T := q119 hcop.symm
   set α := e * t.val with hα
   set s₀ := (-t').val with hs₀
   set E := T + e' * s₀ with hE
@@ -1109,7 +1064,7 @@ theorem pair_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e e' T :
     have : e' * s₀ < e' * e := Nat.mul_lt_mul_of_pos_left this he'
     rw [hE]; rw [mul_comm e e']; omega
   have hD : IsUnit ((e * e' : ℕ) : ZMod P) := by rw [Nat.cast_mul]; exact hue.mul hue'
-  rw [hsum, sum_class_nat h2 h3 hD hαD (by omega) hEU hEmod]
+  rw [hsum, q50 h2 h3 hD hαD (by omega) hEU hEmod]
   have hee : (e : ZMod P) * Ring.inverse (e : ZMod P) = 1 := Ring.mul_inverse_cancel _ hue
   have hee' : (e' : ZMod P) * Ring.inverse (e' : ZMod P) = 1 := Ring.mul_inverse_cancel _ hue'
   have hinv : Ring.inverse (((e * e' : ℕ) : ZMod P)) =
@@ -1125,14 +1080,14 @@ theorem pair_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e e' T :
     linear_combination ((t.val : ZMod P) * Ring.inverse (e' : ZMod P)) * hee
   rw [hEv, hαv, hinv]
   have hZ1 : zeta ((s₀ : ZMod P) * Ring.inverse (e : ZMod P)) = -Zf P e t' := by
-    rw [← Zf_neg h2 h3 hue t']; rfl
+    rw [← q115 h2 h3 hue t']; rfl
   have hZ2 : zeta ((t.val : ZMod P) * Ring.inverse (e' : ZMod P)) = Zf P e' t := rfl
   rw [hZ1, hZ2]
   linear_combination (-(Zf P e t' + Zf P e' t) * ((e : ZMod P) * Ring.inverse (e : ZMod P) + 1) *
       ((e' : ZMod P) * Ring.inverse (e' : ZMod P)) ^ 2) * hee +
     (-(Zf P e t' + Zf P e' t) * ((e' : ZMod P) * Ring.inverse (e' : ZMod P) + 1)) * hee'
 
-theorem diag_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e T : ℕ} (he : 0 < e) (hue : IsUnit (e : ZMod P)) (hT : (T : ZMod P) = 0) :
+theorem q91 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e T : ℕ} (he : 0 < e) (hue : IsUnit (e : ZMod P)) (hT : (T : ZMod P) = 0) :
     Ysum P T e e = 0 := by
   unfold Ysum
   by_cases heT : e ∣ T
@@ -1143,8 +1098,8 @@ theorem diag_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {e T : �
         rw [← Nat.dvd_iff_mod_eq_zero]
         exact ⟨fun h => h.1, fun h => ⟨h, Nat.dvd_sub heT h⟩⟩
       simp only [this]
-    rw [hsum, sum_class_nat h2 h3 hue he le_rfl (by omega) (Nat.mod_eq_zero_of_dvd heT), hT]
-    simp [zeta_zero]
+    rw [hsum, q50 h2 h3 hue he le_rfl (by omega) (Nat.mod_eq_zero_of_dvd heT), hT]
+    simp [q87]
   · refine sum_eq_zero fun i hi => ?_
     refine if_neg fun ⟨h1, h2'⟩ => ?_
     exact heT (by have := Nat.dvd_add h1 h2'; rwa [Nat.add_sub_cancel' (mem_range.1 hi).le] at this)
@@ -1159,12 +1114,12 @@ noncomputable def cZ (P a b n : ℕ) : ZMod P :=
   (if a ∣ n then (a : ZMod P) ^ 2 else 0) + (if b ∣ n then (b : ZMod P) ^ 2 else 0) -
     (if a + b ∣ n then ((a + b : ℕ) : ZMod P) ^ 2 else 0)
 
-theorem ite_mul_ite_mul {R : Type*} [CommRing R] (c c' : Prop) [Decidable c] [Decidable c']
+theorem q38 {R : Type*} [CommRing R] (c c' : Prop) [Decidable c] [Decidable c']
     (x y z : R) :
     (if c then x else 0) * (if c' then y else 0) * z = x * y * (if c ∧ c' then z else 0) := by
   by_cases hc : c <;> by_cases hc' : c' <;> simp [hc, hc']
 
-theorem cZ_mul {P : ℕ} (a b T i : ℕ) :
+theorem q116 {P : ℕ} (a b T i : ℕ) :
     cZ P a b i * cZ P a b (T - i) * Ring.inverse (i : ZMod P) ^ 2 =
       (a : ZMod P) ^ 2 * (a : ZMod P) ^ 2 *
           (if a ∣ i ∧ a ∣ T - i then Ring.inverse (i : ZMod P) ^ 2 else 0) +
@@ -1184,7 +1139,7 @@ theorem cZ_mul {P : ℕ} (a b T i : ℕ) :
           (if a + b ∣ i ∧ b ∣ T - i then Ring.inverse (i : ZMod P) ^ 2 else 0) +
         ((a + b : ℕ) : ZMod P) ^ 2 * ((a + b : ℕ) : ZMod P) ^ 2 *
           (if a + b ∣ i ∧ a + b ∣ T - i then Ring.inverse (i : ZMod P) ^ 2 else 0) := by
-  simp only [← ite_mul_ite_mul]
+  simp only [← q38]
   unfold cZ
   ring
 
@@ -1199,18 +1154,18 @@ noncomputable def Ycomb (P a b T : ℕ) : ZMod P :=
     ((a + b : ℕ) : ZMod P) ^ 2 * (b : ZMod P) ^ 2 * Ysum P T (a + b) b +
     ((a + b : ℕ) : ZMod P) ^ 2 * ((a + b : ℕ) : ZMod P) ^ 2 * Ysum P T (a + b) (a + b)
 
-theorem sum_cZ_mul {P : ℕ} (a b T : ℕ) :
+theorem q70 {P : ℕ} (a b T : ℕ) :
     ∑ i ∈ range T, cZ P a b i * cZ P a b (T - i) * Ring.inverse (i : ZMod P) ^ 2 =
       Ycomb P a b T := by
-  simp only [cZ_mul, sum_add_distrib, sum_sub_distrib, ← mul_sum, Ycomb, Ysum]
+  simp only [q116, sum_add_distrib, sum_sub_distrib, ← mul_sum, Ycomb, Ysum]
 
-theorem pt_add_left (T a b : ℕ) : pt T (a + b) a = pt T b a := by
+theorem q66 (T a b : ℕ) : pt T (a + b) a = pt T b a := by
   unfold pt; push_cast; rw [ZMod.natCast_self, zero_add]
 
-theorem pt_add_right (T a b : ℕ) : pt T (a + b) b = pt T a b := by
+theorem q56 (T a b : ℕ) : pt T (a + b) b = pt T a b := by
   unfold pt; push_cast; rw [ZMod.natCast_self, add_zero]
 
-theorem pt_neg {T a b : ℕ} (h : Nat.Coprime a (a + b)) :
+theorem q120 {T a b : ℕ} (h : Nat.Coprime a (a + b)) :
     pt T b (a + b) = -pt T a (a + b) := by
   have hb : (b : ZMod (a + b)) = -(a : ZMod (a + b)) := by
     have : ((a + b : ℕ) : ZMod (a + b)) = 0 := ZMod.natCast_self _
@@ -1222,7 +1177,7 @@ theorem pt_neg {T a b : ℕ} (h : Nat.Coprime a (a + b)) :
     rw [neg_mul_neg]; exact ZMod.coe_mul_inv_eq_one a h
   rw [hinv]; ring
 
-theorem Ycomb_eq_zero (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {a b T : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b)
+theorem q44 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {a b T : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b)
     (hua : IsUnit (a : ZMod P)) (hub : IsUnit (b : ZMod P))
     (hum : IsUnit ((a + b : ℕ) : ZMod P)) (hT : (T : ZMod P) = 0) :
     Ycomb P a b T = 0 := by
@@ -1231,14 +1186,14 @@ theorem Ycomb_eq_zero (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {a b
   have hbm : Nat.Coprime b (a + b) := Nat.coprime_add_self_right.2 hab.symm
   have : NeZero (a + b) := ⟨hm.ne'⟩
   unfold Ycomb
-  rw [diag_sum h2 h3 ha hua hT, diag_sum h2 h3 hb hub hT, diag_sum h2 h3 hm hum hT,
-    pair_sum h2 h3 ha hb hab hua hub hT, pair_sum h2 h3 hb ha hab.symm hub hua hT,
-    pair_sum h2 h3 ha hm ham hua hum hT, pair_sum h2 h3 hm ha ham.symm hum hua hT,
-    pair_sum h2 h3 hb hm hbm hub hum hT, pair_sum h2 h3 hm hb hbm.symm hum hub hT,
-    pt_add_left, pt_add_right, pt_neg ham, Zf_neg h2 h3 hum]
+  rw [q91 h2 h3 ha hua hT, q91 h2 h3 hb hub hT, q91 h2 h3 hm hum hT,
+    q96 h2 h3 ha hb hab hua hub hT, q96 h2 h3 hb ha hab.symm hub hua hT,
+    q96 h2 h3 ha hm ham hua hum hT, q96 h2 h3 hm ha ham.symm hum hua hT,
+    q96 h2 h3 hb hm hbm hub hum hT, q96 h2 h3 hm hb hbm.symm hum hub hT,
+    q66, q56, q120 ham, q115 h2 h3 hum]
   ring
 
-theorem core_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {a b T : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b)
+theorem q90 (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {a b T : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b)
     (hua : IsUnit (a : ZMod P)) (hub : IsUnit (b : ZMod P))
     (hum : IsUnit ((a + b : ℕ) : ZMod P)) (hT : (T : ZMod P) = 0) :
     ∑ x ∈ antidiagonal T, (cZ P a b x.1 * Ring.inverse (x.1 : ZMod P)) *
@@ -1249,8 +1204,8 @@ theorem core_sum (h2 : IsUnit (2 : ZMod P)) (h3 : IsUnit (3 : ZMod P)) {a b T : 
       (cZ P a b (T - i) * Ring.inverse ((T - i : ℕ) : ZMod P)) =
       -(cZ P a b i * cZ P a b (T - i) * Ring.inverse (i : ZMod P) ^ 2) := by
     intro i hi
-    rw [Nat.cast_sub (mem_range.1 hi).le, hT, zero_sub, inverse_neg]; ring
-  rw [sum_congr rfl e, sum_neg_distrib, sum_cZ_mul, Ycomb_eq_zero h2 h3 ha hb hab hua hub hum hT,
+    rw [Nat.cast_sub (mem_range.1 hi).le, hT, zero_sub, q64]; ring
+  rw [sum_congr rfl e, sum_neg_distrib, q70, q44 h2 h3 ha hb hab hua hub hum hT,
     neg_zero]
 
 end CoreSum
@@ -1261,64 +1216,64 @@ noncomputable section
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-theorem isUnit_natCast_padicInt_iff (i : ℕ) : IsUnit (i : ℤ_[p]) ↔ ¬ p ∣ i := by
+theorem q3 (i : ℕ) : IsUnit (i : ℤ_[p]) ↔ ¬ p ∣ i := by
   rw [PadicInt.isUnit_iff, PadicInt.norm_natCast_eq_one_iff,
     Nat.Prime.coprime_iff_not_dvd hp.out]
 
-theorem isUnit_natCast_zmod_iff {e : ℕ} (he : 0 < e) (i : ℕ) :
+theorem q9 {e : ℕ} (he : 0 < e) (i : ℕ) :
     IsUnit (i : ZMod (p ^ e)) ↔ ¬ p ∣ i := by
   rw [ZMod.isUnit_iff_coprime, Nat.coprime_pow_right_iff he, Nat.coprime_comm,
     Nat.Prime.coprime_iff_not_dvd hp.out]
 
-theorem inverse_eq_of_mul_eq_one {M : Type*} [CommMonoidWithZero M] {x y : M} (h : x * y = 1) :
+theorem q8 {M : Type*} [CommMonoidWithZero M] {x y : M} (h : x * y = 1) :
     Ring.inverse x = y := by
   have hx : IsUnit x := IsUnit.of_mul_eq_one y h
   calc Ring.inverse x = Ring.inverse x * (x * y) := by rw [h, mul_one]
     _ = Ring.inverse x * x * y := by rw [mul_assoc]
     _ = y := by rw [Ring.inverse_mul_cancel _ hx, one_mul]
 
-theorem toZModPow_inverse {e : ℕ} (he : 0 < e) (i : ℕ) :
+theorem q29 {e : ℕ} (he : 0 < e) (i : ℕ) :
     PadicInt.toZModPow e (Ring.inverse (i : ℤ_[p])) = Ring.inverse (i : ZMod (p ^ e)) := by
   by_cases h : p ∣ i
-  · rw [Ring.inverse_non_unit _ (fun hu => (isUnit_natCast_padicInt_iff i).1 hu h),
-      Ring.inverse_non_unit _ (fun hu => (isUnit_natCast_zmod_iff he i).1 hu h), map_zero]
+  · rw [Ring.inverse_non_unit _ (fun hu => (q3 i).1 hu h),
+      Ring.inverse_non_unit _ (fun hu => (q9 he i).1 hu h), map_zero]
   · have h1 : (i : ℤ_[p]) * Ring.inverse (i : ℤ_[p]) = 1 :=
-      Ring.mul_inverse_cancel _ ((isUnit_natCast_padicInt_iff i).2 h)
+      Ring.mul_inverse_cancel _ ((q3 i).2 h)
     symm
-    apply inverse_eq_of_mul_eq_one
+    apply q8
     rw [← map_natCast (PadicInt.toZModPow e : ℤ_[p] →+* ZMod (p ^ e)) i, ← map_mul, h1, map_one]
 
-theorem coe_inverse {i : ℕ} (h : ¬ p ∣ i) :
+theorem q63 {i : ℕ} (h : ¬ p ∣ i) :
     ((Ring.inverse (i : ℤ_[p]) : ℤ_[p]) : ℚ_[p]) = (i : ℚ_[p])⁻¹ := by
   have h1 : (i : ℤ_[p]) * Ring.inverse (i : ℤ_[p]) = 1 :=
-    Ring.mul_inverse_cancel _ ((isUnit_natCast_padicInt_iff i).2 h)
+    Ring.mul_inverse_cancel _ ((q3 i).2 h)
   apply eq_inv_of_mul_eq_one_right
   rw [← PadicInt.coe_natCast, ← PadicInt.coe_mul, h1, PadicInt.coe_one]
 
-theorem coeff_Vof_mk {p : ℕ} (c : ℕ → ℤ) (n : ℕ) :
+theorem q53 {p : ℕ} (c : ℕ → ℤ) (n : ℕ) :
     coeff n (Vof p (mk fun n => (c n : ℚ))) = if p ∣ n then 0 else (c n : ℚ) / n := by
-  rw [coeff_Vof]; simp
+  rw [q77]; simp
 
-theorem PI_mk_int (c : ℕ → ℤ) : PI p (mk fun n => (c n : ℚ)) := fun n => by
+theorem q74 (c : ℕ → ℤ) : PI p (mk fun n => (c n : ℚ)) := fun n => by
   rw [coeff_mk]; exact padicNorm.of_int _
 
 def μP (p : ℕ) [Fact p.Prime] (c : ℕ → ℤ) (i : ℕ) : ℤ_[p] :=
   (c i : ℤ_[p]) * Ring.inverse (i : ℤ_[p])
 
-theorem coe_μP (c : ℕ → ℤ) (i : ℕ) :
+theorem q118 (c : ℕ → ℤ) (i : ℕ) :
     ((μP p c i : ℤ_[p]) : ℚ_[p]) = ((coeff i (Vof p (mk fun n => (c n : ℚ))) : ℚ) : ℚ_[p]) := by
-  rw [coeff_Vof_mk, μP]
+  rw [q53, μP]
   by_cases h : p ∣ i
-  · rw [Ring.inverse_non_unit _ (fun hu => (isUnit_natCast_padicInt_iff i).1 hu h)]
+  · rw [Ring.inverse_non_unit _ (fun hu => (q3 i).1 hu h)]
     simp [h]
-  · rw [PadicInt.coe_mul, coe_inverse h]
+  · rw [PadicInt.coe_mul, q63 h]
     simp [h, div_eq_mul_inv]
 
-theorem toZModPow_μP {e : ℕ} (he : 0 < e) (c : ℕ → ℤ) (i : ℕ) :
+theorem q59 {e : ℕ} (he : 0 < e) (c : ℕ → ℤ) (i : ℕ) :
     PadicInt.toZModPow e (μP p c i) = (c i : ZMod (p ^ e)) * Ring.inverse (i : ZMod (p ^ e)) := by
-  rw [μP, map_mul, toZModPow_inverse he, map_intCast]
+  rw [μP, map_mul, q29 he, map_intCast]
 
-theorem norm_coeff_Vof_sq_of_core (h5 : 5 ≤ p) (c : ℕ → ℤ) {T : ℕ} (hT0 : T ≠ 0)
+theorem q7 (h5 : 5 ≤ p) (c : ℕ → ℤ) {T : ℕ} (hT0 : T ≠ 0)
     (hcore : ∀ e : ℕ, 0 < e → IsUnit (2 : ZMod (p ^ e)) → IsUnit (3 : ZMod (p ^ e)) →
       (T : ZMod (p ^ e)) = 0 →
       ∑ x ∈ antidiagonal T, ((c x.1 : ZMod (p ^ e)) * Ring.inverse (x.1 : ZMod (p ^ e))) *
@@ -1331,9 +1286,9 @@ theorem norm_coeff_Vof_sq_of_core (h5 : 5 ≤ p) (c : ℕ → ℤ) {T : ℕ} (hT
       have := one_le_padicValNat_of_dvd hT0 h
       omega
     rw [(padicNorm.nat_eq_one_iff T).2 hT1]
-    exact (((PI_mk_int c).Vof).pow 2) T
+    exact (((q74 c).Vof).pow 2) T
   have hu : ∀ x : ℕ, ¬ p ∣ x → IsUnit (x : ZMod (p ^ e)) := fun x hx =>
-    (isUnit_natCast_zmod_iff hepos x).2 hx
+    (q9 hepos x).2 hx
   have h2 : IsUnit (2 : ZMod (p ^ e)) := by
     have := hu 2 (fun h => by have := Nat.le_of_dvd (by norm_num) h; omega)
     rwa [Nat.cast_ofNat] at this
@@ -1345,7 +1300,7 @@ theorem norm_coeff_Vof_sq_of_core (h5 : 5 ≤ p) (c : ℕ → ℤ) {T : ℕ} (hT
   set S : ℤ_[p] := ∑ x ∈ antidiagonal T, μP p c x.1 * μP p c x.2 with hS
   have hS1 : PadicInt.toZModPow e S = 0 := by
     rw [hS, map_sum]
-    simp only [map_mul, toZModPow_μP hepos]
+    simp only [map_mul, q59 hepos]
     exact hcore e hepos h2 h3 hT
   have hS2 : (S : ℚ_[p]) = ((coeff T (Vof p (mk fun n => (c n : ℚ)) ^ 2) : ℚ) : ℚ_[p]) := by
     rw [hS, sq, coeff_mul, Rat.cast_sum]
@@ -1354,7 +1309,7 @@ theorem norm_coeff_Vof_sq_of_core (h5 : 5 ≤ p) (c : ℕ → ℤ) {T : ℕ} (hT
       map_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
     rw [map_mul, Rat.cast_mul]
-    exact congrArg₂ _ (coe_μP c x.1) (coe_μP c x.2)
+    exact congrArg₂ _ (q118 c x.1) (q118 c x.2)
   have hmem : S ∈ Ideal.span {(p : ℤ_[p]) ^ e} := by
     rw [← PadicInt.ker_toZModPow]; exact hS1
   have hnorm := (PadicInt.norm_le_pow_iff_mem_span_pow S e).2 hmem
@@ -1367,19 +1322,19 @@ theorem norm_coeff_Vof_sq_of_core (h5 : 5 ≤ p) (c : ℕ → ℤ) {T : ℕ} (hT
     rw [Rat.cast_zpow, Rat.cast_natCast]; exact hnorm
   exact_mod_cast h'
 
-theorem Vof_gmul {g : ℕ} (hg : 0 < g) (hpg : ¬ p ∣ g) (c c' : ℕ → ℤ)
+theorem q89 {g : ℕ} (hg : 0 < g) (hpg : ¬ p ∣ g) (c c' : ℕ → ℤ)
     (h1 : ∀ n, c (g * n) = (g : ℤ) ^ 2 * c' n) (h0 : ∀ n, ¬ g ∣ n → c n = 0) :
     Vof p (mk fun n => (c n : ℚ)) = C (g : ℚ) * expand g hg.ne' (Vof p (mk fun n => (c' n : ℚ))) := by
   ext n
-  rw [coeff_C_mul, coeff_expand, coeff_Vof_mk]
+  rw [coeff_C_mul, coeff_expand, q53]
   split_ifs with hn hgn hgn
   · obtain ⟨m, rfl⟩ := hgn
-    rw [Nat.mul_div_cancel_left _ hg, coeff_Vof_mk]
+    rw [Nat.mul_div_cancel_left _ hg, q53]
     have : p ∣ m := ((Nat.Prime.dvd_mul hp.out).1 hn).resolve_left hpg
     simp [this]
   · simp
   · obtain ⟨m, rfl⟩ := hgn
-    rw [Nat.mul_div_cancel_left _ hg, coeff_Vof_mk]
+    rw [Nat.mul_div_cancel_left _ hg, q53]
     have hm : ¬ p ∣ m := fun h => hn (dvd_mul_of_dvd_right h g)
     rw [if_neg hm, h1]
     have hm0 : (m : ℚ) ≠ 0 := by
@@ -1390,25 +1345,25 @@ theorem Vof_gmul {g : ℕ} (hg : 0 < g) (hpg : ¬ p ∣ g) (c c' : ℕ → ℤ)
     field_simp
   · rw [h0 n hgn]; simp
 
-theorem norm_coeff_Vof_sq_gmul {g : ℕ} (hg : 0 < g) (hpg : ¬ p ∣ g) (c c' : ℕ → ℤ)
+theorem q14 {g : ℕ} (hg : 0 < g) (hpg : ¬ p ∣ g) (c c' : ℕ → ℤ)
     (h1 : ∀ n, c (g * n) = (g : ℤ) ^ 2 * c' n) (h0 : ∀ n, ¬ g ∣ n → c n = 0)
     (h' : ∀ T, T ≠ 0 →
       padicNorm p (coeff T (Vof p (mk fun n => (c' n : ℚ)) ^ 2)) ≤ padicNorm p (T : ℚ))
     {T : ℕ} (hT0 : T ≠ 0) :
     padicNorm p (coeff T (Vof p (mk fun n => (c n : ℚ)) ^ 2)) ≤ padicNorm p (T : ℚ) := by
-  rw [Vof_gmul hg hpg c c' h1 h0, mul_pow, ← map_pow, ← map_pow, coeff_C_mul, coeff_expand]
+  rw [q89 hg hpg c c' h1 h0, mul_pow, ← map_pow, ← map_pow, coeff_C_mul, coeff_expand]
   split_ifs with hgT
   · obtain ⟨T', rfl⟩ := hgT
     rw [Nat.mul_div_cancel_left _ hg]
     have hT' : T' ≠ 0 := by rintro rfl; simp at hT0
     have hgn : padicNorm p (g : ℚ) = 1 := (padicNorm.nat_eq_one_iff g).2 hpg
-    rw [padicNorm.mul, padicNorm_pow, hgn, one_pow, one_mul]
+    rw [padicNorm.mul, q48, hgn, one_pow, one_mul]
     push_cast
     rw [padicNorm.mul, hgn, one_mul]
     exact h' T' hT'
   · rw [mul_zero, padicNorm.zero]; exact padicNorm.nonneg _
 
-theorem quad_of_norm {V : ℚ⟦X⟧} (hV : X ∣ V)
+theorem q57 {V : ℚ⟦X⟧} (hV : X ∣ V)
     (h : ∀ T, T ≠ 0 → padicNorm p (coeff T (V ^ 2)) ≤ padicNorm p (T : ℚ)) (j : ℕ) :
     padicNorm p (coeff (p * j) (V ^ 2)) ≤ padicNorm p p * padicNorm p j := by
   rcases Nat.eq_zero_or_pos j with rfl | hj
@@ -1418,7 +1373,7 @@ theorem quad_of_norm {V : ℚ⟦X⟧} (hV : X ∣ V)
   · have := h (p * j) (Nat.mul_ne_zero hp0 hj.ne')
     rwa [Nat.cast_mul, padicNorm.mul] at this
 
-theorem cf_cast {p : ℕ} {e : ℕ} (a b i : ℕ) :
+theorem q103 {p : ℕ} {e : ℕ} (a b i : ℕ) :
     ((cf a b i : ℤ) : ZMod (p ^ e)) * Ring.inverse (i : ZMod (p ^ e)) =
       cZ (p ^ e) a b i * Ring.inverse (i : ZMod (p ^ e)) := by
   rcases Nat.eq_zero_or_pos i with rfl | hi
@@ -1427,24 +1382,24 @@ theorem cf_cast {p : ℕ} {e : ℕ} (a b i : ℕ) :
     simp only [cf, cZ, hi.ne', ite_false]
     split_ifs <;> push_cast <;> ring
 
-theorem norm_coeff_Mred_sq_coprime (h5 : 5 ≤ p) {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
+theorem q5 (h5 : 5 ≤ p) {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     (hab : Nat.Coprime a b) (hpa : ¬ p ∣ a) (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) {T : ℕ}
     (hT0 : T ≠ 0) :
     padicNorm p (coeff T (Mred p a b ^ 2)) ≤ padicNorm p (T : ℚ) := by
-  refine norm_coeff_Vof_sq_of_core h5 (cf a b) hT0 fun e he h2 h3 hT => ?_
+  refine q7 h5 (cf a b) hT0 fun e he h2 h3 hT => ?_
   have hu : ∀ x : ℕ, ¬ p ∣ x → IsUnit (x : ZMod (p ^ e)) := fun x hx =>
-    (isUnit_natCast_zmod_iff he x).2 hx
-  simp only [cf_cast]
-  exact core_sum h2 h3 ha hb hab (hu a hpa) (hu b hpb) (hu (a + b) hpm) hT
+    (q9 he x).2 hx
+  simp only [q103]
+  exact q90 h2 h3 ha hb hab (hu a hpa) (hu b hpb) (hu (a + b) hpm) hT
 
-theorem cf_gmul {g : ℕ} (hg : 0 < g) (a b n : ℕ) :
+theorem q104 {g : ℕ} (hg : 0 < g) (a b n : ℕ) :
     cf (g * a) (g * b) (g * n) = (g : ℤ) ^ 2 * cf a b n := by
   unfold cf
   simp only [mul_eq_zero, hg.ne', false_or, Nat.mul_dvd_mul_iff_left hg,
     show g * a + g * b = g * (a + b) by ring]
   split_ifs <;> push_cast <;> ring
 
-theorem cf_gmul_of_not_dvd {g a b n : ℕ} (h : ¬ g ∣ n) : cf (g * a) (g * b) n = 0 := by
+theorem q18 {g a b n : ℕ} (h : ¬ g ∣ n) : cf (g * a) (g * b) n = 0 := by
   unfold cf
   have h1 : ¬ g * a ∣ n := fun h' => h (dvd_trans (dvd_mul_right g a) h')
   have h2 : ¬ g * b ∣ n := fun h' => h (dvd_trans (dvd_mul_right g b) h')
@@ -1452,7 +1407,7 @@ theorem cf_gmul_of_not_dvd {g a b n : ℕ} (h : ¬ g ∣ n) : cf (g * a) (g * b)
     rw [show g * a + g * b = g * (a + b) by ring]; exact dvd_mul_right g _) h')
   simp [h1, h2, h3]
 
-theorem norm_coeff_Mred_sq (h5 : 5 ≤ p) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hpa : ¬ p ∣ a)
+theorem q19 (h5 : 5 ≤ p) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hpa : ¬ p ∣ a)
     (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) {T : ℕ} (hT0 : T ≠ 0) :
     padicNorm p (coeff T (Mred p a b ^ 2)) ≤ padicNorm p (T : ℚ) := by
   set g := Nat.gcd a b with hg_def
@@ -1469,9 +1424,9 @@ theorem norm_coeff_Mred_sq (h5 : 5 ≤ p) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) 
     rw [hga, hgb, show g * (a / g) + g * (b / g) = g * (a / g + b / g) by ring]
     exact dvd_mul_of_dvd_right h g)
   rw [Mred, hga, hgb]
-  exact norm_coeff_Vof_sq_gmul hg hpg _ _ (cf_gmul hg (a / g) (b / g))
-    (fun n hn => cf_gmul_of_not_dvd hn)
-    (fun T' hT' => norm_coeff_Mred_sq_coprime h5 ha0 hb0 hcop hpa0 hpb0 hpm0 hT') hT0
+  exact q14 hg hpg _ _ (q104 hg (a / g) (b / g))
+    (fun n hn => q18 hn)
+    (fun T' hT' => q5 h5 ha0 hb0 hcop hpa0 hpb0 hpm0 hT') hT0
 
 end
 
@@ -1481,17 +1436,17 @@ section
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-theorem cubicHyp_f (h5 : 5 ≤ p) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hpa : ¬ p ∣ a)
-    (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) : CubicHyp p (fU a b) (Λq a b) := by
-  exact ⟨constantCoeff_f a b, hasLD_fU ha hb, PI_Λq a b, coeff_Λq_mul hpa hpb hpm,
-    quad_of_norm (X_dvd_Vof p _) (fun _ hT => norm_coeff_Mred_sq h5 ha hb hpa hpb hpm hT)⟩
+theorem q69 (h5 : 5 ≤ p) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hpa : ¬ p ∣ a)
+    (hpb : ¬ p ∣ b) (hpm : ¬ p ∣ a + b) : q88 p (fU a b) (Λq a b) := by
+  exact ⟨q36 a b, q95 ha hb, PI_Λq a b, q54 hpa hpb hpm,
+    q57 (q76 p _) (fun _ hT => q19 h5 ha hb hpa hpb hpm hT)⟩
 
 end
 
-theorem u_eq_uF (a b r : ℕ) (s : ℤ) (N : ℕ) : u a b r s N = uF (fU a b) r s N := by
-  rw [u, zpowSeries_f]; rfl
+theorem q112 (a b r : ℕ) (s : ℤ) (N : ℕ) : u a b r s N = uF (fU a b) r s N := by
+  rw [u, q61]; rfl
 
-theorem u_tower (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p)
+theorem q113 (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p)
     (hpab : ¬ p ∣ a * b * (a + b)) (r : ℕ) (hr : 0 < r) (s : ℤ) (n k : ℕ) (hn : 0 < n)
     (hk : 0 < k) :
     (p : ℤ) ^ (3 * k) ∣ u a b r s (n * p ^ k) - u a b r s (n * p ^ (k - 1)) := by
@@ -1501,29 +1456,23 @@ theorem u_tower (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (p : ℕ) (hp : p.Prime) (
   have hpa : ¬ p ∣ a := fun h => hpab (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h b) _)
   have hpb : ¬ p ∣ b := fun h => hpab (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right h a) _)
   have hpm : ¬ p ∣ a + b := fun h => hpab (dvd_mul_of_dvd_right h _)
-  rw [u_eq_uF, u_eq_uF]
-  exact uF_tower h5 (cubicHyp_f h5 ha hb hpa hpb hpm) r s n k hk
+  rw [q112, q112]
+  exact q98 h5 (q69 h5 ha hb hpa hpb hpm) r s n k hk
 
-theorem not_dvd_of_pos_lt {p c : ℕ} (hc : 0 < c) (h : c < p) : ¬ p ∣ c :=
+theorem q26 {p c : ℕ} (hc : 0 < c) (h : c < p) : ¬ p ∣ c :=
   Nat.not_dvd_of_pos_of_lt hc h
 
-theorem f372211_eq : f372211 = f 2 3 := rfl
-
-theorem f372212_eq : f372212 = f 2 5 := rfl
-
-theorem f372213_eq : f372213 = f 3 4 := rfl
-
 theorem A_eq (F : PowerSeries ℤ) (n : ℕ) :
-    coeff n (F ^ n) = coeff (1 * n) (zpowSeries F (1 * (n : ℤ))) := by
-  simp [zpowSeries]
+    coeff n (F ^ n) = coeff (1 * n) (q71 F (1 * (n : ℤ))) := by
+  simp [q71]
 
-theorem A372211_eq (n : ℕ) : A372211 n = u372211 1 1 n := by rw [u372211, ← A_eq]; rfl
+theorem A372211_eq (n : ℕ) : q100 n = q109 1 1 n := by rw [q109, ← A_eq]; rfl
 
-theorem A372212_eq (n : ℕ) : A372212 n = u372212 1 1 n := by rw [u372212, ← A_eq]; rfl
+theorem q68 (n : ℕ) : A372212 n = q110 1 1 n := by rw [q110, ← A_eq]; rfl
 
-theorem A372213_eq (n : ℕ) : A372213 n = u372213 1 1 n := by rw [u372213, ← A_eq]; rfl
+theorem A372213_eq (n : ℕ) : q101 n = q111 1 1 n := by rw [q111, ← A_eq]; rfl
 
-theorem not_dvd_prod {p a b : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) (hb : ¬ p ∣ b)
+theorem q55 {p a b : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) (hb : ¬ p ∣ b)
     (hm : ¬ p ∣ a + b) : ¬ p ∣ a * b * (a + b) := by
   intro h
   rcases (Nat.Prime.dvd_mul hp).1 h with h | h
@@ -1534,47 +1483,36 @@ theorem not_dvd_prod {p a b : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) (hb : ¬ p �
 
 theorem u372211_tower (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (r : ℕ) (hr : 0 < r) (s : ℤ)
     (n k : ℕ) (hn : 0 < n) (hk : 0 < k) :
-    (p : ℤ) ^ (3 * k) ∣ u372211 r s (n * p ^ k) - u372211 r s (n * p ^ (k - 1)) :=
-  u_tower 2 3 (by norm_num) (by norm_num) p hp (by omega)
-    (not_dvd_prod hp (not_dvd_of_pos_lt (by norm_num) (by omega))
-      (not_dvd_of_pos_lt (by norm_num) (by omega)) (not_dvd_of_pos_lt (by norm_num) (by omega)))
+    (p : ℤ) ^ (3 * k) ∣ q109 r s (n * p ^ k) - q109 r s (n * p ^ (k - 1)) :=
+  q113 2 3 (by norm_num) (by norm_num) p hp (by omega)
+    (q55 hp (q26 (by norm_num) (by omega))
+      (q26 (by norm_num) (by omega)) (q26 (by norm_num) (by omega)))
     r hr s n k hn hk
 
-theorem a372211_tower (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (n k : ℕ) (hn : 0 < n) (hk : 0 < k) :
-    (p : ℤ) ^ (3 * k) ∣ A372211 (n * p ^ k) - A372211 (n * p ^ (k - 1)) := by
-  rw [A372211_eq, A372211_eq]
-  exact u372211_tower p hp h7 1 one_pos 1 n k hn hk
-
-theorem u372212_tower (p : ℕ) (hp : p.Prime) (h11 : 11 ≤ p) (r : ℕ) (hr : 0 < r) (s : ℤ)
+theorem q51 (p : ℕ) (hp : p.Prime) (h11 : 11 ≤ p) (r : ℕ) (hr : 0 < r) (s : ℤ)
     (n k : ℕ) (hn : 0 < n) (hk : 0 < k) :
-    (p : ℤ) ^ (3 * k) ∣ u372212 r s (n * p ^ k) - u372212 r s (n * p ^ (k - 1)) :=
-  u_tower 2 5 (by norm_num) (by norm_num) p hp (by omega)
-    (not_dvd_prod hp (not_dvd_of_pos_lt (by norm_num) (by omega))
-      (not_dvd_of_pos_lt (by norm_num) (by omega)) (not_dvd_of_pos_lt (by norm_num) (by omega)))
+    (p : ℤ) ^ (3 * k) ∣ q110 r s (n * p ^ k) - q110 r s (n * p ^ (k - 1)) :=
+  q113 2 5 (by norm_num) (by norm_num) p hp (by omega)
+    (q55 hp (q26 (by norm_num) (by omega))
+      (q26 (by norm_num) (by omega)) (q26 (by norm_num) (by omega)))
     r hr s n k hn hk
 
 theorem a372212_tower (p : ℕ) (hp : p.Prime) (h11 : 11 ≤ p) (n k : ℕ) (hn : 0 < n)
     (hk : 0 < k) :
     (p : ℤ) ^ (3 * k) ∣ A372212 (n * p ^ k) - A372212 (n * p ^ (k - 1)) := by
-  rw [A372212_eq, A372212_eq]
-  exact u372212_tower p hp h11 1 one_pos 1 n k hn hk
+  rw [q68, q68]
+  exact q51 p hp h11 1 one_pos 1 n k hn hk
 
-theorem not_dvd_seven {p : ℕ} (hp : p.Prime) (h7 : p ≠ 7) : ¬ p ∣ 3 + 4 := fun h =>
+theorem q47 {p : ℕ} (hp : p.Prime) (h7 : p ≠ 7) : ¬ p ∣ 3 + 4 := fun h =>
   h7 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).1 h)
 
 theorem u372213_tower (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (h7 : p ≠ 7) (r : ℕ) (hr : 0 < r)
     (s : ℤ) (n k : ℕ) (hn : 0 < n) (hk : 0 < k) :
-    (p : ℤ) ^ (3 * k) ∣ u372213 r s (n * p ^ k) - u372213 r s (n * p ^ (k - 1)) :=
-  u_tower 3 4 (by norm_num) (by norm_num) p hp h5
-    (not_dvd_prod hp (not_dvd_of_pos_lt (by norm_num) (by omega))
-      (not_dvd_of_pos_lt (by norm_num) (by omega)) (not_dvd_seven hp h7))
+    (p : ℤ) ^ (3 * k) ∣ q111 r s (n * p ^ k) - q111 r s (n * p ^ (k - 1)) :=
+  q113 3 4 (by norm_num) (by norm_num) p hp h5
+    (q55 hp (q26 (by norm_num) (by omega))
+      (q26 (by norm_num) (by omega)) (q47 hp h7))
     r hr s n k hn hk
-
-theorem a372213_tower (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (h7 : p ≠ 7) (n k : ℕ) (hn : 0 < n)
-    (hk : 0 < k) :
-    (p : ℤ) ^ (3 * k) ∣ A372213 (n * p ^ k) - A372213 (n * p ^ (k - 1)) := by
-  rw [A372213_eq, A372213_eq]
-  exact u372213_tower p hp h5 h7 1 one_pos 1 n k hn hk
 
 end OeisA372211
 
@@ -1582,7 +1520,7 @@ end
 
 open PowerSeries
 
-lemma f08_map_invOfUnit (F : PowerSeries ℤ)
+lemma q24 (F : PowerSeries ℤ)
     (hF : constantCoeff F = 1) :
     map (Int.castRingHom ℚ) (invOfUnit F 1) =
       (map (Int.castRingHom ℚ) F)⁻¹ := by
@@ -1593,12 +1531,12 @@ lemma f08_map_invOfUnit (F : PowerSeries ℤ)
     constantCoeff (map (Int.castRingHom ℚ) F) ≠ 0)).2
   rw [← map_mul, invOfUnit_mul F 1 (by simpa using hF), map_one]
 
-lemma f08_map_f372212 :
+lemma q37 :
     map (Int.castRingHom ℚ) OeisA372211.f372212 = OMA.S_oeis_a372212.f := by
   unfold OeisA372211.f372212 OMA.S_oeis_a372212.f
   rw [map_mul, map_mul, map_pow, map_pow, map_pow,
-    f08_map_invOfUnit (1 - X ^ 2) (by simp),
-    f08_map_invOfUnit (1 - X ^ 5) (by simp)]
+    q24 (1 - X ^ 2) (by simp),
+    q24 (1 - X ^ 5) (by simp)]
   simp only [map_sub, map_one, map_pow, map_X]
   apply (eq_mul_inv_iff_mul_eq (by simp)).2
   have h2 : (1 - X ^ 2 : PowerSeries ℚ)⁻¹ * (1 - X ^ 2) = 1 :=
@@ -1611,15 +1549,15 @@ lemma f08_map_f372212 :
         (((1 - X ^ 5)⁻¹ * (1 - X ^ 5)) ^ 5) := by simp only [mul_pow]; ac_rfl
     _ = _ := by rw [h2, h5]; simp
 
-lemma f08_coeff_a372212 (n : ℕ) :
+lemma q23 (n : ℕ) :
     (OeisA372211.A372212 n : ℚ) = OMA.S_oeis_a372212.a n := by
   unfold OeisA372211.A372212 OMA.S_oeis_a372212.a
-  rw [← f08_map_f372212, ← map_pow, coeff_map]
+  rw [← q37, ← map_pow, coeff_map]
   rfl
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a372212.main := by
   intro p hp h11 n r hn hr
   obtain ⟨z, hz⟩ := OeisA372211.a372212_tower p hp h11 n r hn hr
   refine ⟨z, ?_⟩
-  rw [← f08_coeff_a372212, ← f08_coeff_a372212]
+  rw [← q23, ← q23]
   exact_mod_cast hz
