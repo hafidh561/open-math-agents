@@ -35,7 +35,7 @@ noncomputable section
 
 /-! ## Basic helpers on `PowerSeries ℚ` -/
 
-lemma ofNat_ne_zero_ps (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : PowerSeries ℚ) ≠ 0 := by
+lemma q3 (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : PowerSeries ℚ) ≠ 0 := by
   intro h
   have hc := congrArg constantCoeff h
   simp only [map_ofNat, map_zero] at hc
@@ -66,59 +66,59 @@ lemma subst_sum {ι : Type*} (s : Finset ι) {G : PowerSeries ℚ} (hG : PowerSe
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, PowerSeries.subst_add hG, ih, Finset.sum_insert ha]
 
-/-! ## Euler operator `theta = X * derivative ℚ` -/
+/-! ## Euler operator `q2 = X * derivative ℚ` -/
 
-def theta (F : PowerSeries ℚ) : PowerSeries ℚ := X * derivative ℚ F
+def q2 (F : PowerSeries ℚ) : PowerSeries ℚ := X * derivative ℚ F
 
-lemma theta_add (F G : PowerSeries ℚ) : theta (F + G) = theta F + theta G := by
-  simp [theta, map_add, mul_add]
+lemma theta_add (F G : PowerSeries ℚ) : q2 (F + G) = q2 F + q2 G := by
+  simp [q2, map_add, mul_add]
 
-lemma theta_sub (F G : PowerSeries ℚ) : theta (F - G) = theta F - theta G := by
-  simp [theta, map_sub, mul_sub]
+lemma theta_sub (F G : PowerSeries ℚ) : q2 (F - G) = q2 F - q2 G := by
+  simp [q2, map_sub, mul_sub]
 
-lemma theta_neg (F : PowerSeries ℚ) : theta (-F) = -theta F := by
-  simp [theta, map_neg]
+lemma theta_neg (F : PowerSeries ℚ) : q2 (-F) = -q2 F := by
+  simp [q2, map_neg]
 
-lemma theta_C (c : ℚ) : theta (C c) = 0 := by
-  simp [theta, derivative_C]
+lemma theta_C (c : ℚ) : q2 (C c) = 0 := by
+  simp [q2, derivative_C]
 
-lemma theta_one : theta (1 : PowerSeries ℚ) = 0 := by
+lemma theta_one : q2 (1 : PowerSeries ℚ) = 0 := by
   rw [← map_one C, theta_C]
 
-lemma theta_ofNat (n : ℕ) [n.AtLeastTwo] : theta (OfNat.ofNat n : PowerSeries ℚ) = 0 := by
+lemma theta_ofNat (n : ℕ) [n.AtLeastTwo] : q2 (OfNat.ofNat n : PowerSeries ℚ) = 0 := by
   rw [← map_ofNat C n, theta_C]
 
-lemma theta_X : theta (X : PowerSeries ℚ) = X := by
-  simp [theta, derivative_X]
+lemma theta_X : q2 (X : PowerSeries ℚ) = X := by
+  simp [q2, derivative_X]
 
-lemma theta_mul (F G : PowerSeries ℚ) : theta (F * G) = F * theta G + G * theta F := by
-  simp only [theta, Derivation.leibniz, smul_eq_mul]
+lemma q7 (F G : PowerSeries ℚ) : q2 (F * G) = F * q2 G + G * q2 F := by
+  simp only [q2, Derivation.leibniz, smul_eq_mul]
   ring
 
 lemma theta_pow (F : PowerSeries ℚ) (n : ℕ) :
-    theta (F ^ n) = C (n : ℚ) * F ^ (n - 1) * theta F := by
-  simp only [theta, derivative_pow, map_natCast]
+    q2 (F ^ n) = C (n : ℚ) * F ^ (n - 1) * q2 F := by
+  simp only [q2, derivative_pow, map_natCast]
   ring
 
 lemma theta_iter_add (k : ℕ) (F G : PowerSeries ℚ) :
-    theta^[k] (F + G) = theta^[k] F + theta^[k] G := by
+    q2^[k] (F + G) = q2^[k] F + q2^[k] G := by
   induction k generalizing F G with
   | zero => rfl
   | succ k ih =>
     simp only [Function.iterate_succ_apply, theta_add, ih]
 
 lemma coeff_theta (F : PowerSeries ℚ) (n : ℕ) :
-    coeff n (theta F) = (n : ℚ) * coeff n F := by
+    coeff n (q2 F) = (n : ℚ) * coeff n F := by
   cases n with
   | zero =>
-    simp [theta]
+    simp [q2]
   | succ n =>
-    rw [theta, coeff_succ_X_mul, coeff_derivative]
+    rw [q2, coeff_succ_X_mul, coeff_derivative]
     push_cast
     ring
 
 lemma coeff_theta_iter (k : ℕ) (F : PowerSeries ℚ) (n : ℕ) :
-    coeff n (theta^[k] F) = (n : ℚ) ^ k * coeff n F := by
+    coeff n (q2^[k] F) = (n : ℚ) ^ k * coeff n F := by
   induction k generalizing F with
   | zero => simp
   | succ k ih =>
@@ -163,64 +163,64 @@ def pnorm : List ℤ → List ℤ
     | [] => if a = 0 then [] else [a]
     | l' => a :: l'
 
-def evalPS : List ℤ → PowerSeries ℚ
+def q1 : List ℤ → PowerSeries ℚ
   | [] => 0
-  | a :: l => C (a : ℚ) + X * evalPS l
+  | a :: l => C (a : ℚ) + X * q1 l
 
-lemma evalPS_padd (a b : List ℤ) : evalPS (padd a b) = evalPS a + evalPS b := by
+lemma evalPS_padd (a b : List ℤ) : q1 (padd a b) = q1 a + q1 b := by
   induction a generalizing b with
-  | nil => simp [padd, evalPS]
+  | nil => simp [padd, q1]
   | cons x xs ih =>
     cases b with
-    | nil => simp [padd, evalPS]
+    | nil => simp [padd, q1]
     | cons y ys =>
-      simp only [padd, evalPS, ih, Int.cast_add, map_add]
+      simp only [padd, q1, ih, Int.cast_add, map_add]
       ring
 
-lemma evalPS_pneg (a : List ℤ) : evalPS (pneg a) = -evalPS a := by
+lemma evalPS_pneg (a : List ℤ) : q1 (pneg a) = -q1 a := by
   induction a with
-  | nil => simp [pneg, evalPS]
+  | nil => simp [pneg, q1]
   | cons x xs ih =>
-    simp only [pneg, evalPS, ih, Int.cast_neg, map_neg]
+    simp only [pneg, q1, ih, Int.cast_neg, map_neg]
     ring
 
-lemma evalPS_psub (a b : List ℤ) : evalPS (psub a b) = evalPS a - evalPS b := by
+lemma evalPS_psub (a b : List ℤ) : q1 (psub a b) = q1 a - q1 b := by
   rw [psub, evalPS_padd, evalPS_pneg, sub_eq_add_neg]
 
-lemma evalPS_pscale (c : ℤ) (a : List ℤ) : evalPS (pscale c a) = C (c : ℚ) * evalPS a := by
+lemma evalPS_pscale (c : ℤ) (a : List ℤ) : q1 (pscale c a) = C (c : ℚ) * q1 a := by
   induction a with
-  | nil => simp [pscale, evalPS]
+  | nil => simp [pscale, q1]
   | cons x xs ih =>
-    simp only [pscale, evalPS, ih, Int.cast_mul, map_mul]
+    simp only [pscale, q1, ih, Int.cast_mul, map_mul]
     ring
 
-lemma evalPS_pmul (a b : List ℤ) : evalPS (pmul a b) = evalPS a * evalPS b := by
+lemma q8 (a b : List ℤ) : q1 (pmul a b) = q1 a * q1 b := by
   induction a with
-  | nil => simp [pmul, evalPS]
+  | nil => simp [pmul, q1]
   | cons x xs ih =>
-    simp only [pmul, evalPS_padd, evalPS_pscale, evalPS, ih, Int.cast_zero, map_zero, zero_add]
+    simp only [pmul, evalPS_padd, evalPS_pscale, q1, ih, Int.cast_zero, map_zero, zero_add]
     ring
 
-lemma evalPS_ppow (a : List ℤ) (n : ℕ) : evalPS (ppow a n) = evalPS a ^ n := by
+lemma evalPS_ppow (a : List ℤ) (n : ℕ) : q1 (ppow a n) = q1 a ^ n := by
   induction n with
-  | zero => simp [ppow, evalPS]
-  | succ n ih => simp [ppow, evalPS_pmul, ih, pow_succ']
+  | zero => simp [ppow, q1]
+  | succ n ih => simp [ppow, q8, ih, pow_succ']
 
 lemma evalPS_pdiffAux (k : ℕ) (a : List ℤ) :
-    evalPS (pdiffAux k a) = C (k : ℚ) * evalPS a + theta (evalPS a) := by
+    q1 (pdiffAux k a) = C (k : ℚ) * q1 a + q2 (q1 a) := by
   induction a generalizing k with
-  | nil => simp [pdiffAux, evalPS, theta]
+  | nil => simp [pdiffAux, q1, q2]
   | cons x xs ih =>
-    simp only [pdiffAux, evalPS, ih, theta_add, theta_C, theta_mul, theta_X]
+    simp only [pdiffAux, q1, ih, theta_add, theta_C, q7, theta_X]
     push_cast
     rw [map_mul, map_add, map_one]
     ring
 
-lemma evalPS_ptheta (a : List ℤ) : evalPS (ptheta a) = theta (evalPS a) := by
+lemma evalPS_ptheta (a : List ℤ) : q1 (ptheta a) = q2 (q1 a) := by
   rw [ptheta, evalPS_pdiffAux]
   simp
 
-lemma evalPS_pnorm (a : List ℤ) : evalPS (pnorm a) = evalPS a := by
+lemma evalPS_pnorm (a : List ℤ) : q1 (pnorm a) = q1 a := by
   induction a with
   | nil => rfl
   | cons x xs ih =>
@@ -228,32 +228,32 @@ lemma evalPS_pnorm (a : List ℤ) : evalPS (pnorm a) = evalPS a := by
     cases h : pnorm xs with
     | nil =>
       rw [h] at ih
-      simp only [evalPS] at ih
+      simp only [q1] at ih
       by_cases hx : x = 0
-      · subst hx; simp [evalPS, ← ih]
-      · simp [hx, evalPS, ← ih]
+      · subst hx; simp [q1, ← ih]
+      · simp [hx, q1, ← ih]
     | cons y ys =>
       rw [h] at ih
-      change C (x : ℚ) + X * evalPS (y :: ys) = C (x : ℚ) + X * evalPS xs
+      change C (x : ℚ) + X * q1 (y :: ys) = C (x : ℚ) + X * q1 xs
       rw [ih]
 
 lemma coeff_evalPS (l : List ℤ) (n : ℕ) :
-    coeff n (evalPS l) = ((l.getD n 0 : ℤ) : ℚ) := by
+    coeff n (q1 l) = ((l.getD n 0 : ℤ) : ℚ) := by
   induction l generalizing n with
-  | nil => simp [evalPS]
+  | nil => simp [q1]
   | cons a l ih =>
     cases n with
-    | zero => simp [evalPS]
+    | zero => simp [q1]
     | succ n =>
-      rw [evalPS, map_add, coeff_C, if_neg (Nat.succ_ne_zero n), zero_add,
+      rw [q1, map_add, coeff_C, if_neg (Nat.succ_ne_zero n), zero_add,
           coeff_succ_X_mul, ih, List.getD_cons_succ]
 
 lemma evalPS_eq_sum (l : List ℤ) :
-    evalPS l = ∑ j ∈ Finset.range l.length, C ((l.getD j 0 : ℤ) : ℚ) * X ^ j := by
+    q1 l = ∑ j ∈ Finset.range l.length, C ((l.getD j 0 : ℤ) : ℚ) * X ^ j := by
   induction l with
-  | nil => simp [evalPS]
+  | nil => simp [q1]
   | cons a l ih =>
-    simp only [evalPS, List.length_cons, Finset.sum_range_succ']
+    simp only [q1, List.length_cons, Finset.sum_range_succ']
     rw [ih, Finset.mul_sum]
     simp only [List.getD_cons_zero, List.getD_cons_succ, pow_zero, mul_one, pow_succ']
     rw [add_comm]
@@ -323,9 +323,9 @@ def sumList : ℕ → (ℕ → List ℤ) → List ℤ
   | k + 1, f => padd (sumList k f) (f k)
 
 lemma evalPS_sumList (n : ℕ) (f : ℕ → List ℤ) :
-    evalPS (sumList n f) = ∑ k ∈ Finset.range n, evalPS (f k) := by
+    q1 (sumList n f) = ∑ k ∈ Finset.range n, q1 (f k) := by
   induction n with
-  | zero => simp [sumList, evalPS]
+  | zero => simp [sumList, q1]
   | succ n ih =>
     rw [sumList, evalPS_padd, ih, Finset.sum_range_succ]
 
@@ -351,7 +351,7 @@ lemma sum_QL_eq_multiplier (j : ℕ) (hj : j < 8) (n : ℚ) :
   interval_cases j <;> simp [Finset.sum_range_succ, QL, multiplier] <;> ring
 
 def matharOp (F : PowerSeries ℚ) : PowerSeries ℚ :=
-  ∑ k ∈ Finset.range 5, evalPS (QL k) * theta^[k] F
+  ∑ k ∈ Finset.range 5, q1 (QL k) * q2^[k] F
 
 lemma matharOp_add (F G : PowerSeries ℚ) : matharOp (F + G) = matharOp F + matharOp G := by
   simp only [matharOp, theta_iter_add, mul_add, Finset.sum_add_distrib]
@@ -364,7 +364,7 @@ lemma coeff_matharOp (F : PowerSeries ℚ) (n : ℕ) (hn : 7 ≤ n) :
     simp only [Finset.mem_range] at hk
     interval_cases k <;> rfl
   have h1 : ∀ k ∈ Finset.range 5,
-      coeff n (evalPS (QL k) * theta^[k] F) =
+      coeff n (q1 (QL k) * q2^[k] F) =
         ∑ j ∈ Finset.range 8,
           (((QL k).getD j 0 : ℤ) : ℚ) * ((n : ℚ) - (j : ℚ)) ^ k * coeff (n - j) F := by
     intro k hk
@@ -383,100 +383,100 @@ lemma coeff_matharOp (F : PowerSeries ℚ) (n : ℕ) (hn : 7 ≤ n) :
   simp only [Finset.mem_range] at hj
   rw [← Finset.sum_mul, sum_QL_eq_multiplier j hj (n : ℚ)]
 
-lemma evalPS_d1L : evalPS d1L = (1 - 4 * X : PowerSeries ℚ) := by
-  simp [d1L, evalPS, map_ofNat]; ring
+lemma evalPS_d1L : q1 d1L = (1 - 4 * X : PowerSeries ℚ) := by
+  simp [d1L, q1, map_ofNat]; ring
 
-lemma evalPS_d2L : evalPS d2L = (4 + 9 * X : PowerSeries ℚ) := by
-  simp [d2L, evalPS, map_ofNat]; ring
+lemma evalPS_d2L : q1 d2L = (4 + 9 * X : PowerSeries ℚ) := by
+  simp [d2L, q1, map_ofNat]; ring
 
-lemma evalPS_d3L : evalPS d3L = (2 - 2 * X + X ^ 2 : PowerSeries ℚ) := by
-  simp [d3L, evalPS, map_ofNat]; ring
+lemma evalPS_d3L : q1 d3L = (2 - 2 * X + X ^ 2 : PowerSeries ℚ) := by
+  simp [d3L, q1, map_ofNat]; ring
 
 lemma isUnit_of_constantCoeff_ne_zero {F : PowerSeries ℚ} (h : constantCoeff F ≠ 0) :
     IsUnit F :=
   isUnit_iff_constantCoeff.mpr (isUnit_iff_ne_zero.mpr h)
 
-lemma u0_spec (U0 : PowerSeries ℚ) (hU0 : 2 * evalPS d3L * U0 = evalPS (u0L 0)) :
-    ∀ k : ℕ, 2 * evalPS d3L ^ (k + 1) * theta^[k] U0 = evalPS (u0L k) := by
+lemma u0_spec (U0 : PowerSeries ℚ) (hU0 : 2 * q1 d3L * U0 = q1 (u0L 0)) :
+    ∀ k : ℕ, 2 * q1 d3L ^ (k + 1) * q2^[k] U0 = q1 (u0L k) := by
   intro k
   induction k with
   | zero => simpa using hU0
   | succ k ih =>
-    have hd := congrArg theta ih
-    rw [theta_mul, theta_mul, theta_ofNat 2, theta_pow, mul_zero, add_zero] at hd
+    have hd := congrArg q2 ih
+    rw [q7, q7, theta_ofNat 2, theta_pow, mul_zero, add_zero] at hd
     have hk1 : (k + 1) - 1 = k := Nat.add_sub_cancel k 1
     rw [hk1] at hd
-    have hstep : 2 * evalPS d3L ^ (k + 2) * theta (theta^[k] U0) =
-        evalPS d3L * theta (evalPS (u0L k)) -
-          C ((k + 1 : ℕ) : ℚ) * theta (evalPS d3L) * evalPS (u0L k) := by
-      linear_combination evalPS d3L * hd - C ((k + 1 : ℕ) : ℚ) * theta (evalPS d3L) * ih
+    have hstep : 2 * q1 d3L ^ (k + 2) * q2 (q2^[k] U0) =
+        q1 d3L * q2 (q1 (u0L k)) -
+          C ((k + 1 : ℕ) : ℚ) * q2 (q1 d3L) * q1 (u0L k) := by
+      linear_combination q1 d3L * hd - C ((k + 1 : ℕ) : ℚ) * q2 (q1 d3L) * ih
     rw [Function.iterate_succ_apply', hstep]
-    simp only [u0L, evalPS_pnorm, evalPS_psub, evalPS_pmul, evalPS_pscale, evalPS_ptheta]
+    simp only [u0L, evalPS_pnorm, evalPS_psub, q8, evalPS_pscale, evalPS_ptheta]
     push_cast
     ring
 
 lemma u1_spec {S U1 : PowerSeries ℚ}
-    (hθS : evalPS d1L * theta S = -2 * X * S)
-    (hU1 : 2 * evalPS d13L * U1 = evalPS (u1L 0) * S) :
-    ∀ k : ℕ, 2 * evalPS d13L ^ (k + 1) * theta^[k] U1 = evalPS (u1L k) * S := by
+    (hθS : q1 d1L * q2 S = -2 * X * S)
+    (hU1 : 2 * q1 d13L * U1 = q1 (u1L 0) * S) :
+    ∀ k : ℕ, 2 * q1 d13L ^ (k + 1) * q2^[k] U1 = q1 (u1L k) * S := by
   intro k
   induction k with
   | zero => simpa using hU1
   | succ k ih =>
-    have hd := congrArg theta ih
-    rw [theta_mul, theta_mul, theta_mul, theta_ofNat 2, theta_pow, mul_zero, add_zero] at hd
+    have hd := congrArg q2 ih
+    rw [q7, q7, q7, theta_ofNat 2, theta_pow, mul_zero, add_zero] at hd
     have hk1 : (k + 1) - 1 = k := Nat.add_sub_cancel k 1
     rw [hk1] at hd
-    have hd13 : evalPS d13L = evalPS d1L * evalPS d3L := evalPS_pmul d1L d3L
-    have hstep : 2 * evalPS d13L ^ (k + 2) * theta (theta^[k] U1) =
-        (evalPS d3L * (evalPS d1L * theta (evalPS (u1L k)) - 2 * X * evalPS (u1L k)) -
-          C ((k + 1 : ℕ) : ℚ) * theta (evalPS d13L) * evalPS (u1L k)) * S := by
-      have hcomb : 2 * evalPS d13L ^ (k + 2) * theta (theta^[k] U1) =
-          evalPS d13L * (evalPS (u1L k) * theta S + S * theta (evalPS (u1L k))) -
-            C ((k + 1 : ℕ) : ℚ) * theta (evalPS d13L) * (evalPS (u1L k) * S) := by
-        linear_combination evalPS d13L * hd - C ((k + 1 : ℕ) : ℚ) * theta (evalPS d13L) * ih
+    have hd13 : q1 d13L = q1 d1L * q1 d3L := q8 d1L d3L
+    have hstep : 2 * q1 d13L ^ (k + 2) * q2 (q2^[k] U1) =
+        (q1 d3L * (q1 d1L * q2 (q1 (u1L k)) - 2 * X * q1 (u1L k)) -
+          C ((k + 1 : ℕ) : ℚ) * q2 (q1 d13L) * q1 (u1L k)) * S := by
+      have hcomb : 2 * q1 d13L ^ (k + 2) * q2 (q2^[k] U1) =
+          q1 d13L * (q1 (u1L k) * q2 S + S * q2 (q1 (u1L k))) -
+            C ((k + 1 : ℕ) : ℚ) * q2 (q1 d13L) * (q1 (u1L k) * S) := by
+        linear_combination q1 d13L * hd - C ((k + 1 : ℕ) : ℚ) * q2 (q1 d13L) * ih
       rw [hcomb, hd13]
-      linear_combination evalPS d3L * evalPS (u1L k) * hθS
+      linear_combination q1 d3L * q1 (u1L k) * hθS
     rw [Function.iterate_succ_apply', hstep]
-    simp only [u1L, evalPS_pnorm, evalPS_psub, evalPS_pmul, evalPS_pscale, evalPS_ptheta]
-    have h02 : evalPS [0, 2] = 2 * X := by simp [evalPS, map_ofNat]; ring
+    simp only [u1L, evalPS_pnorm, evalPS_psub, q8, evalPS_pscale, evalPS_ptheta]
+    have h02 : q1 [0, 2] = 2 * X := by simp [q1, map_ofNat]; ring
     rw [h02]
     push_cast
     ring
 
 lemma u2_spec {S T U2 : PowerSeries ℚ}
     (hS2 : S ^ 2 = 1 - 4 * X)
-    (hθS : evalPS d1L * theta S = -2 * X * S)
-    (hθT : 2 * evalPS d1L * evalPS d2L * theta T =
-      (evalPS [2, 1, -36] + evalPS [-2, 3] * S) * T)
-    (hU2 : 2 * evalPS d2L * evalPS d3L * U2 =
-      (evalPS (u2L 0).1 + evalPS (u2L 0).2 * S) * T) :
-    ∀ k : ℕ, 2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ k * theta^[k] U2 =
-      (evalPS (u2L k).1 + evalPS (u2L k).2 * S) * T := by
+    (hθS : q1 d1L * q2 S = -2 * X * S)
+    (hθT : 2 * q1 d1L * q1 d2L * q2 T =
+      (q1 [2, 1, -36] + q1 [-2, 3] * S) * T)
+    (hU2 : 2 * q1 d2L * q1 d3L * U2 =
+      (q1 (u2L 0).1 + q1 (u2L 0).2 * S) * T) :
+    ∀ k : ℕ, 2 * q1 d2L * q1 d3L * q1 MstepL ^ k * q2^[k] U2 =
+      (q1 (u2L k).1 + q1 (u2L k).2 * S) * T := by
   intro k
   induction k with
   | zero => simpa using hU2
   | succ k ih =>
-    have hMstep : evalPS MstepL = 2 * evalPS d1L * evalPS d2L * evalPS d3L := by
-      simp only [MstepL, evalPS_pscale, evalPS_pmul, Int.cast_ofNat, map_ofNat]
+    have hMstep : q1 MstepL = 2 * q1 d1L * q1 d2L * q1 d3L := by
+      simp only [MstepL, evalPS_pscale, q8, Int.cast_ofNat, map_ofNat]
       ring
-    have hθMstep : theta (evalPS MstepL) =
-        2 * (theta (evalPS d1L) * evalPS d2L * evalPS d3L +
-             evalPS d1L * theta (evalPS d2L) * evalPS d3L +
-             evalPS d1L * evalPS d2L * theta (evalPS d3L)) := by
-      rw [hMstep, theta_mul, theta_mul, theta_mul, theta_ofNat 2]
+    have hθMstep : q2 (q1 MstepL) =
+        2 * (q2 (q1 d1L) * q1 d2L * q1 d3L +
+             q1 d1L * q2 (q1 d2L) * q1 d3L +
+             q1 d1L * q1 d2L * q2 (q1 d3L)) := by
+      rw [hMstep, q7, q7, q7, theta_ofNat 2]
       ring
-    have hθST : 2 * evalPS d1L * evalPS d2L * (S * theta T) =
-        (evalPS [-2, 11, -12] + evalPS [2, 1, -36] * S) * T := by
-      have h1 : evalPS [-2, 3] * (1 - 4 * X) = evalPS [-2, 11, -12] := by
-        simp [evalPS, map_ofNat]; ring
-      linear_combination S * hθT + evalPS [-2, 3] * T * hS2 + T * h1
-    have hcoeff : theta (2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ k) * evalPS MstepL =
-        (2 * (C (k : ℚ) * theta (evalPS d1L) * evalPS d2L * evalPS d3L +
-              C ((k + 1 : ℕ) : ℚ) * evalPS d1L * theta (evalPS d2L) * evalPS d3L +
-              C ((k + 1 : ℕ) : ℚ) * evalPS d1L * evalPS d2L * theta (evalPS d3L))) *
-          (2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ k) := by
-      rw [theta_mul, theta_mul, theta_mul, theta_ofNat 2, theta_pow]
+    have hθST : 2 * q1 d1L * q1 d2L * (S * q2 T) =
+        (q1 [-2, 11, -12] + q1 [2, 1, -36] * S) * T := by
+      have h1 : q1 [-2, 3] * (1 - 4 * X) = q1 [-2, 11, -12] := by
+        simp [q1, map_ofNat]; ring
+      linear_combination S * hθT + q1 [-2, 3] * T * hS2 + T * h1
+    have hcoeff : q2 (2 * q1 d2L * q1 d3L * q1 MstepL ^ k) * q1 MstepL =
+        (2 * (C (k : ℚ) * q2 (q1 d1L) * q1 d2L * q1 d3L +
+              C ((k + 1 : ℕ) : ℚ) * q1 d1L * q2 (q1 d2L) * q1 d3L +
+              C ((k + 1 : ℕ) : ℚ) * q1 d1L * q1 d2L * q2 (q1 d3L))) *
+          (2 * q1 d2L * q1 d3L * q1 MstepL ^ k) := by
+      rw [q7, q7, q7, theta_ofNat 2, theta_pow]
       cases k with
       | zero =>
         simp only [pow_zero, mul_one, Nat.cast_zero, map_zero, zero_mul, zero_add,
@@ -485,114 +485,114 @@ lemma u2_spec {S T U2 : PowerSeries ℚ}
         ring
       | succ m =>
         simp only [Nat.add_sub_cancel]
-        have hpow : evalPS MstepL ^ (m + 1) = evalPS MstepL ^ m * evalPS MstepL := by ring
+        have hpow : q1 MstepL ^ (m + 1) = q1 MstepL ^ m * q1 MstepL := by ring
         rw [hpow, hθMstep, hMstep]
         simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]
         ring
-    have hd' := congrArg theta ih
-    conv_lhs at hd' => rw [theta_mul]
-    conv_rhs at hd' => rw [theta_mul, theta_add, theta_mul]
-    have hmul : 2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ (k + 1) * theta (theta^[k] U2) =
-        evalPS MstepL * ((evalPS (u2L k).1 + evalPS (u2L k).2 * S) * theta T +
-          T * (theta (evalPS (u2L k).1) +
-            (evalPS (u2L k).2 * theta S + S * theta (evalPS (u2L k).2)))) -
-        (2 * (C (k : ℚ) * theta (evalPS d1L) * evalPS d2L * evalPS d3L +
-              C ((k + 1 : ℕ) : ℚ) * evalPS d1L * theta (evalPS d2L) * evalPS d3L +
-              C ((k + 1 : ℕ) : ℚ) * evalPS d1L * evalPS d2L * theta (evalPS d3L))) *
-          ((evalPS (u2L k).1 + evalPS (u2L k).2 * S) * T) := by
-      linear_combination evalPS MstepL * hd' - theta^[k] U2 * hcoeff -
-        (2 * (C (k : ℚ) * theta (evalPS d1L) * evalPS d2L * evalPS d3L +
-              C ((k + 1 : ℕ) : ℚ) * evalPS d1L * theta (evalPS d2L) * evalPS d3L +
-              C ((k + 1 : ℕ) : ℚ) * evalPS d1L * evalPS d2L * theta (evalPS d3L))) * ih
+    have hd' := congrArg q2 ih
+    conv_lhs at hd' => rw [q7]
+    conv_rhs at hd' => rw [q7, theta_add, q7]
+    have hmul : 2 * q1 d2L * q1 d3L * q1 MstepL ^ (k + 1) * q2 (q2^[k] U2) =
+        q1 MstepL * ((q1 (u2L k).1 + q1 (u2L k).2 * S) * q2 T +
+          T * (q2 (q1 (u2L k).1) +
+            (q1 (u2L k).2 * q2 S + S * q2 (q1 (u2L k).2)))) -
+        (2 * (C (k : ℚ) * q2 (q1 d1L) * q1 d2L * q1 d3L +
+              C ((k + 1 : ℕ) : ℚ) * q1 d1L * q2 (q1 d2L) * q1 d3L +
+              C ((k + 1 : ℕ) : ℚ) * q1 d1L * q1 d2L * q2 (q1 d3L))) *
+          ((q1 (u2L k).1 + q1 (u2L k).2 * S) * T) := by
+      linear_combination q1 MstepL * hd' - q2^[k] U2 * hcoeff -
+        (2 * (C (k : ℚ) * q2 (q1 d1L) * q1 d2L * q1 d3L +
+              C ((k + 1 : ℕ) : ℚ) * q1 d1L * q2 (q1 d2L) * q1 d3L +
+              C ((k + 1 : ℕ) : ℚ) * q1 d1L * q1 d2L * q2 (q1 d3L))) * ih
     rw [Function.iterate_succ_apply', hmul]
-    simp only [u2L, evalPS_pnorm, evalPS_padd, evalPS_psub, evalPS_pmul, evalPS_pscale,
+    simp only [u2L, evalPS_pnorm, evalPS_padd, evalPS_psub, q8, evalPS_pscale,
       evalPS_ptheta, Int.cast_ofNat, Int.cast_natCast, Int.cast_add, Int.cast_one, map_ofNat]
-    have h04 : evalPS [0, -4] = -4 * X := by simp [evalPS, map_ofNat]; ring
+    have h04 : q1 [0, -4] = -4 * X := by simp [q1, map_ofNat]; ring
     rw [h04]
     push_cast
     linear_combination
-      evalPS d3L * evalPS (u2L k).1 * hθT +
-      evalPS d3L * evalPS (u2L k).2 * hθST +
-      2 * evalPS d2L * evalPS d3L * evalPS (u2L k).2 * T * hθS +
-      ((evalPS (u2L k).1 + evalPS (u2L k).2 * S) * theta T +
-        T * evalPS (u2L k).2 * theta S) * hMstep
+      q1 d3L * q1 (u2L k).1 * hθT +
+      q1 d3L * q1 (u2L k).2 * hθST +
+      2 * q1 d2L * q1 d3L * q1 (u2L k).2 * T * hθS +
+      ((q1 (u2L k).1 + q1 (u2L k).2 * S) * q2 T +
+        T * q1 (u2L k).2 * q2 S) * hMstep
 
 lemma mathar_part {S T V A : PowerSeries ℚ}
     (hS2 : S ^ 2 = 1 - 4 * X)
     (hT2 : T ^ 2 = 12 * X + 2 * S + 2)
     (hV : 4 * V = 5 + S - T) (hA : A * V = -X * derivative ℚ V) :
     (∀ n : ℕ, 8 ≤ n → residual A n = 0) ∧ residual A 7 = 1138854670092 := by
-  have hd1_ne : evalPS d1L ≠ 0 := by
+  have hd1_ne : q1 d1L ≠ 0 := by
     intro h; have := congrArg constantCoeff h; simp [evalPS_d1L, map_ofNat] at this
-  have hd2_ne : evalPS d2L ≠ 0 := by
+  have hd2_ne : q1 d2L ≠ 0 := by
     intro h; have := congrArg constantCoeff h; simp [evalPS_d2L, map_ofNat] at this
-  have hd3_ne : evalPS d3L ≠ 0 := by
+  have hd3_ne : q1 d3L ≠ 0 := by
     intro h; have := congrArg constantCoeff h; simp [evalPS_d3L, map_ofNat] at this
   have hX_ne : (X : PowerSeries ℚ) ≠ 0 := PowerSeries.X_ne_zero
-  -- Step 1: theta S and theta T
-  have hθS : evalPS d1L * theta S = -2 * X * S := by
-    have h1 := congrArg theta hS2
-    rw [theta_pow, theta_sub, theta_one, theta_mul, theta_ofNat 4, theta_X] at h1
+  -- Step 1: q2 S and q2 T
+  have hθS : q1 d1L * q2 S = -2 * X * S := by
+    have h1 := congrArg q2 hS2
+    rw [theta_pow, theta_sub, theta_one, q7, theta_ofNat 4, theta_X] at h1
     simp only [Nat.cast_ofNat, map_ofNat, Nat.reduceSub, pow_one, zero_sub] at h1
-    have h2 : 2 * (evalPS d1L * theta S) = 2 * (-2 * X * S) := by
+    have h2 : 2 * (q1 d1L * q2 S) = 2 * (-2 * X * S) := by
       rw [evalPS_d1L]
-      linear_combination S * h1 - 2 * theta S * hS2
-    exact mul_left_cancel₀ (ofNat_ne_zero_ps 2) h2
-  have hθT : 2 * evalPS d1L * evalPS d2L * theta T =
-      (evalPS [2, 1, -36] + evalPS [-2, 3] * S) * T := by
-    have h1 := congrArg theta hT2
-    rw [theta_pow, theta_add, theta_add, theta_mul, theta_mul, theta_X,
+      linear_combination S * h1 - 2 * q2 S * hS2
+    exact mul_left_cancel₀ (q3 2) h2
+  have hθT : 2 * q1 d1L * q1 d2L * q2 T =
+      (q1 [2, 1, -36] + q1 [-2, 3] * S) * T := by
+    have h1 := congrArg q2 hT2
+    rw [theta_pow, theta_add, theta_add, q7, q7, theta_X,
         theta_ofNat 12, theta_ofNat 2] at h1
     simp only [Nat.cast_ofNat, map_ofNat, Nat.reduceSub, pow_one, add_zero] at h1
-    have hdT : evalPS d1L * T * theta T = 2 * X * (3 * evalPS d1L - S) := by
-      have h2 : 2 * (evalPS d1L * T * theta T) = 2 * (2 * X * (3 * evalPS d1L - S)) := by
-        linear_combination evalPS d1L * h1 + 2 * hθS
-      exact mul_left_cancel₀ (ofNat_ne_zero_ps 2) h2
-    have hnormT : T ^ 2 * (12 * X + 2 - 2 * S) = 16 * X * evalPS d2L := by
+    have hdT : q1 d1L * T * q2 T = 2 * X * (3 * q1 d1L - S) := by
+      have h2 : 2 * (q1 d1L * T * q2 T) = 2 * (2 * X * (3 * q1 d1L - S)) := by
+        linear_combination q1 d1L * h1 + 2 * hθS
+      exact mul_left_cancel₀ (q3 2) h2
+    have hnormT : T ^ 2 * (12 * X + 2 - 2 * S) = 16 * X * q1 d2L := by
       rw [evalPS_d2L]
       linear_combination (12 * X + 2 - 2 * S) * hT2 - 4 * hS2
-    have hmul : 16 * X * evalPS d1L * evalPS d2L * theta T =
-        2 * X * (3 * evalPS d1L - S) * (12 * X + 2 - 2 * S) * T := by
-      linear_combination T * (12 * X + 2 - 2 * S) * hdT - evalPS d1L * theta T * hnormT
-    have hpoly : (3 * evalPS d1L - S) * (12 * X + 2 - 2 * S) =
-        4 * (evalPS [2, 1, -36] + evalPS [-2, 3] * S) := by
-      have hp1 : evalPS [2, 1, -36] = 2 + X - 36 * X ^ 2 := by simp [evalPS, map_ofNat]; ring
-      have hp2 : evalPS [-2, 3] = -2 + 3 * X := by simp [evalPS, map_ofNat]; ring
+    have hmul : 16 * X * q1 d1L * q1 d2L * q2 T =
+        2 * X * (3 * q1 d1L - S) * (12 * X + 2 - 2 * S) * T := by
+      linear_combination T * (12 * X + 2 - 2 * S) * hdT - q1 d1L * q2 T * hnormT
+    have hpoly : (3 * q1 d1L - S) * (12 * X + 2 - 2 * S) =
+        4 * (q1 [2, 1, -36] + q1 [-2, 3] * S) := by
+      have hp1 : q1 [2, 1, -36] = 2 + X - 36 * X ^ 2 := by simp [q1, map_ofNat]; ring
+      have hp2 : q1 [-2, 3] = -2 + 3 * X := by simp [q1, map_ofNat]; ring
       rw [hp1, hp2, evalPS_d1L]
       linear_combination 2 * hS2
-    have h8X : (8 * X : PowerSeries ℚ) ≠ 0 := mul_ne_zero (ofNat_ne_zero_ps 8) hX_ne
+    have h8X : (8 * X : PowerSeries ℚ) ≠ 0 := mul_ne_zero (q3 8) hX_ne
     apply mul_left_cancel₀ h8X
     linear_combination hmul + 2 * X * T * hpoly
   -- Step 2: Explicit formula for A in basis {1, S, T, S * T}
-  have hAV : 4 * A * V = theta T - theta S := by
-    have h1 := congrArg theta hV
-    rw [theta_mul, theta_ofNat 4, theta_sub, theta_add, theta_ofNat 5] at h1
+  have hAV : 4 * A * V = q2 T - q2 S := by
+    have h1 := congrArg q2 hV
+    rw [q7, theta_ofNat 4, theta_sub, theta_add, theta_ofNat 5] at h1
     simp only [mul_zero, add_zero, zero_add] at h1
-    have hA' : A * V = -theta V := by simpa [theta] using hA
+    have hA' : A * V = -q2 V := by simpa [q2] using hA
     linear_combination 4 * hA' - h1
-  have hnormV : 4 * V * (5 + S + T) * (3 - 2 * X - S) = 32 * evalPS d3L := by
+  have hnormV : 4 * V * (5 + S + T) * (3 - 2 * X - S) = 32 * q1 d3L := by
     have hstep1 : 4 * V * (5 + S + T) = 8 * (3 - 2 * X + S) := by
       linear_combination (5 + S + T) * hV - hT2 + hS2
     rw [hstep1, evalPS_d3L]
     linear_combination -8 * hS2
-  have hA_basis : 2 * evalPS d1L * evalPS d2L * evalPS d3L * A =
-      evalPS (u0L 0) * evalPS d1L * evalPS d2L +
-      evalPS (u1L 0) * evalPS d2L * S +
-      (evalPS (u2L 0).1 + evalPS (u2L 0).2 * S) * evalPS d1L * T := by
-    apply mul_left_cancel₀ (ofNat_ne_zero_ps 32)
-    have hlhs : 32 * (2 * evalPS d1L * evalPS d2L * evalPS d3L * A) =
-        (2 * evalPS d1L * evalPS d2L * theta T - 2 * evalPS d2L * (evalPS d1L * theta S)) *
+  have hA_basis : 2 * q1 d1L * q1 d2L * q1 d3L * A =
+      q1 (u0L 0) * q1 d1L * q1 d2L +
+      q1 (u1L 0) * q1 d2L * S +
+      (q1 (u2L 0).1 + q1 (u2L 0).2 * S) * q1 d1L * T := by
+    apply mul_left_cancel₀ (q3 32)
+    have hlhs : 32 * (2 * q1 d1L * q1 d2L * q1 d3L * A) =
+        (2 * q1 d1L * q1 d2L * q2 T - 2 * q1 d2L * (q1 d1L * q2 S)) *
           (5 + S + T) * (3 - 2 * X - S) := by
       linear_combination
-        -2 * evalPS d1L * evalPS d2L * A * hnormV +
-        2 * evalPS d1L * evalPS d2L * (5 + S + T) * (3 - 2 * X - S) * hAV
+        -2 * q1 d1L * q1 d2L * A * hnormV +
+        2 * q1 d1L * q1 d2L * (5 + S + T) * (3 - 2 * X - S) * hAV
     rw [hlhs, hθT, hθS]
-    have hp1 : evalPS [2, 1, -36] = 2 + X - 36 * X ^ 2 := by simp [evalPS, map_ofNat]; ring
-    have hp2 : evalPS [-2, 3] = -2 + 3 * X := by simp [evalPS, map_ofNat]; ring
-    have hu0 : evalPS (u0L 0) = X - X ^ 2 := by simp [u0L, evalPS]; ring
-    have hu1 : evalPS (u1L 0) = X + X ^ 2 := by simp [u1L, evalPS]; ring
-    have hu2a : evalPS (u2L 0).1 = 1 + 3 * X - 3 * X ^ 2 := by simp [u2L, evalPS, map_ofNat]; ring
-    have hu2b : evalPS (u2L 0).2 = -1 - X := by simp [u2L, evalPS]; ring
+    have hp1 : q1 [2, 1, -36] = 2 + X - 36 * X ^ 2 := by simp [q1, map_ofNat]; ring
+    have hp2 : q1 [-2, 3] = -2 + 3 * X := by simp [q1, map_ofNat]; ring
+    have hu0 : q1 (u0L 0) = X - X ^ 2 := by simp [u0L, q1]; ring
+    have hu1 : q1 (u1L 0) = X + X ^ 2 := by simp [u1L, q1]; ring
+    have hu2a : q1 (u2L 0).1 = 1 + 3 * X - 3 * X ^ 2 := by simp [u2L, q1, map_ofNat]; ring
+    have hu2b : q1 (u2L 0).2 = -1 - X := by simp [u2L, q1]; ring
     rw [hp1, hp2, hu0, hu1, hu2a, hu2b, evalPS_d1L, evalPS_d2L]
     have hstep1 : (((2 + X - 36 * X ^ 2) + (-2 + 3 * X) * S) * T -
         2 * (4 + 9 * X) * (-2 * X * S)) * (5 + S + T) =
@@ -603,114 +603,114 @@ lemma mathar_part {S T V A : PowerSeries ℚ}
     rw [hstep1]
     linear_combination (-64 * X - 144 * X ^ 2 + (8 - 32 * X) * T) * hS2
   -- Step 3: Split A = U0 + U1 + U2
-  have hu0_unit : IsUnit (2 * evalPS d3L) :=
+  have hu0_unit : IsUnit (2 * q1 d3L) :=
     isUnit_of_constantCoeff_ne_zero (by simp [evalPS_d3L, map_ofNat])
-  have hu1_unit : IsUnit (2 * evalPS d13L) :=
-    isUnit_of_constantCoeff_ne_zero (by simp [d13L, evalPS_pmul, evalPS_d1L, evalPS_d3L, map_ofNat])
-  have hu2_unit : IsUnit (2 * evalPS d2L * evalPS d3L) :=
+  have hu1_unit : IsUnit (2 * q1 d13L) :=
+    isUnit_of_constantCoeff_ne_zero (by simp [d13L, q8, evalPS_d1L, evalPS_d3L, map_ofNat])
+  have hu2_unit : IsUnit (2 * q1 d2L * q1 d3L) :=
     isUnit_of_constantCoeff_ne_zero (by simp [evalPS_d2L, evalPS_d3L, map_ofNat])
   obtain ⟨inv0, hinv0⟩ := hu0_unit.exists_right_inv
   obtain ⟨inv1, hinv1⟩ := hu1_unit.exists_right_inv
   obtain ⟨inv2, hinv2⟩ := hu2_unit.exists_right_inv
-  let U0 : PowerSeries ℚ := inv0 * evalPS (u0L 0)
-  let U1 : PowerSeries ℚ := inv1 * (evalPS (u1L 0) * S)
-  let U2 : PowerSeries ℚ := inv2 * ((evalPS (u2L 0).1 + evalPS (u2L 0).2 * S) * T)
-  have hU0 : 2 * evalPS d3L * U0 = evalPS (u0L 0) := by
+  let U0 : PowerSeries ℚ := inv0 * q1 (u0L 0)
+  let U1 : PowerSeries ℚ := inv1 * (q1 (u1L 0) * S)
+  let U2 : PowerSeries ℚ := inv2 * ((q1 (u2L 0).1 + q1 (u2L 0).2 * S) * T)
+  have hU0 : 2 * q1 d3L * U0 = q1 (u0L 0) := by
     dsimp only [U0]; rw [← mul_assoc, hinv0, one_mul]
-  have hU1 : 2 * evalPS d13L * U1 = evalPS (u1L 0) * S := by
+  have hU1 : 2 * q1 d13L * U1 = q1 (u1L 0) * S := by
     dsimp only [U1]; rw [← mul_assoc, hinv1, one_mul]
-  have hU2 : 2 * evalPS d2L * evalPS d3L * U2 =
-      (evalPS (u2L 0).1 + evalPS (u2L 0).2 * S) * T := by
+  have hU2 : 2 * q1 d2L * q1 d3L * U2 =
+      (q1 (u2L 0).1 + q1 (u2L 0).2 * S) * T := by
     dsimp only [U2]; rw [← mul_assoc, hinv2, one_mul]
   have hA_split : A = U0 + U1 + U2 := by
-    have hD_ne : 2 * evalPS d1L * evalPS d2L * evalPS d3L ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero (ofNat_ne_zero_ps 2) hd1_ne) hd2_ne) hd3_ne
+    have hD_ne : 2 * q1 d1L * q1 d2L * q1 d3L ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (q3 2) hd1_ne) hd2_ne) hd3_ne
     apply mul_left_cancel₀ hD_ne
-    have hd13 : evalPS d13L = evalPS d1L * evalPS d3L := evalPS_pmul d1L d3L
-    linear_combination hA_basis - evalPS d1L * evalPS d2L * hU0 -
-      evalPS d2L * hU1 - evalPS d1L * hU2 + 2 * evalPS d2L * U1 * hd13
+    have hd13 : q1 d13L = q1 d1L * q1 d3L := q8 d1L d3L
+    linear_combination hA_basis - q1 d1L * q1 d2L * hU0 -
+      q1 d2L * hU1 - q1 d1L * hU2 + 2 * q1 d2L * U1 * hd13
   -- Step 4: Evaluate matharOp on U0, U1, U2 using our kernel-verified List ℤ identities
-  have hOp0 : matharOp U0 = evalPS RpolyL := by
-    have hD_ne : 2 * evalPS d3L ^ 5 ≠ 0 :=
-      mul_ne_zero (ofNat_ne_zero_ps 2) (pow_ne_zero 5 hd3_ne)
+  have hOp0 : matharOp U0 = q1 RpolyL := by
+    have hD_ne : 2 * q1 d3L ^ 5 ≠ 0 :=
+      mul_ne_zero (q3 2) (pow_ne_zero 5 hd3_ne)
     apply mul_left_cancel₀ hD_ne
     rw [matharOp, Finset.mul_sum]
     have hterm : ∀ k ∈ Finset.range 5,
-        2 * evalPS d3L ^ 5 * (evalPS (QL k) * theta^[k] U0) =
-          evalPS (pmul (QL k) (pmul (ppow d3L (4 - k)) (u0L k))) := by
+        2 * q1 d3L ^ 5 * (q1 (QL k) * q2^[k] U0) =
+          q1 (pmul (QL k) (pmul (ppow d3L (4 - k)) (u0L k))) := by
       intro k hk
       simp only [Finset.mem_range] at hk
       have hspec := u0_spec U0 hU0 k
       have hexp : (4 - k) + (k + 1) = 5 := by omega
-      simp only [evalPS_pmul, evalPS_ppow]
+      simp only [q8, evalPS_ppow]
       rw [← hspec]
-      calc 2 * evalPS d3L ^ 5 * (evalPS (QL k) * theta^[k] U0)
-          = evalPS (QL k) * (evalPS d3L ^ ((4 - k) + (k + 1)) * (2 * theta^[k] U0)) := by
+      calc 2 * q1 d3L ^ 5 * (q1 (QL k) * q2^[k] U0)
+          = q1 (QL k) * (q1 d3L ^ ((4 - k) + (k + 1)) * (2 * q2^[k] U0)) := by
               rw [hexp]; ring
-        _ = evalPS (QL k) * (evalPS d3L ^ (4 - k) * (2 * evalPS d3L ^ (k + 1) * theta^[k] U0)) := by
+        _ = q1 (QL k) * (q1 d3L ^ (4 - k) * (2 * q1 d3L ^ (k + 1) * q2^[k] U0)) := by
               rw [pow_add]; ring
     rw [Finset.sum_congr rfl hterm, ← evalPS_sumList, ← evalPS_pnorm, id_u0L, evalPS_pnorm]
-    simp only [evalPS_pscale, evalPS_pmul, evalPS_ppow, Int.cast_ofNat, map_ofNat]
+    simp only [evalPS_pscale, q8, evalPS_ppow, Int.cast_ofNat, map_ofNat]
     ring
   have hOp1 : matharOp U1 = 0 := by
-    have hd13_ne : evalPS d13L ≠ 0 := by
-      dsimp only [d13L]; rw [evalPS_pmul]; exact mul_ne_zero hd1_ne hd3_ne
-    have hD_ne : 2 * evalPS d13L ^ 5 ≠ 0 :=
-      mul_ne_zero (ofNat_ne_zero_ps 2) (pow_ne_zero 5 hd13_ne)
+    have hd13_ne : q1 d13L ≠ 0 := by
+      dsimp only [d13L]; rw [q8]; exact mul_ne_zero hd1_ne hd3_ne
+    have hD_ne : 2 * q1 d13L ^ 5 ≠ 0 :=
+      mul_ne_zero (q3 2) (pow_ne_zero 5 hd13_ne)
     apply mul_left_cancel₀ hD_ne
     rw [mul_zero, matharOp, Finset.mul_sum]
     have hterm : ∀ k ∈ Finset.range 5,
-        2 * evalPS d13L ^ 5 * (evalPS (QL k) * theta^[k] U1) =
-          evalPS (pmul (QL k) (pmul (ppow d13L (4 - k)) (u1L k))) * S := by
+        2 * q1 d13L ^ 5 * (q1 (QL k) * q2^[k] U1) =
+          q1 (pmul (QL k) (pmul (ppow d13L (4 - k)) (u1L k))) * S := by
       intro k hk
       simp only [Finset.mem_range] at hk
       have hspec := u1_spec hθS hU1 k
       have hexp : (4 - k) + (k + 1) = 5 := by omega
-      simp only [evalPS_pmul, evalPS_ppow]
-      calc 2 * evalPS d13L ^ 5 * (evalPS (QL k) * theta^[k] U1)
-          = evalPS (QL k) * (evalPS d13L ^ ((4 - k) + (k + 1)) * (2 * theta^[k] U1)) := by
+      simp only [q8, evalPS_ppow]
+      calc 2 * q1 d13L ^ 5 * (q1 (QL k) * q2^[k] U1)
+          = q1 (QL k) * (q1 d13L ^ ((4 - k) + (k + 1)) * (2 * q2^[k] U1)) := by
               rw [hexp]; ring
-        _ = evalPS (QL k) * (evalPS d13L ^ (4 - k) * (2 * evalPS d13L ^ (k + 1) * theta^[k] U1)) := by
+        _ = q1 (QL k) * (q1 d13L ^ (4 - k) * (2 * q1 d13L ^ (k + 1) * q2^[k] U1)) := by
               rw [pow_add]; ring
-        _ = evalPS (QL k) * (evalPS d13L ^ (4 - k) * (evalPS (u1L k) * S)) := by rw [hspec]
-        _ = evalPS (QL k) * (evalPS d13L ^ (4 - k) * evalPS (u1L k)) * S := by ring
+        _ = q1 (QL k) * (q1 d13L ^ (4 - k) * (q1 (u1L k) * S)) := by rw [hspec]
+        _ = q1 (QL k) * (q1 d13L ^ (4 - k) * q1 (u1L k)) * S := by ring
     rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul, ← evalPS_sumList, ← evalPS_pnorm,
-        id_u1L, evalPS, zero_mul]
+        id_u1L, q1, zero_mul]
   have hOp2 : matharOp U2 = 0 := by
-    have hMstep_ne : evalPS MstepL ≠ 0 := by
-      simp only [MstepL, evalPS_pscale, evalPS_pmul, Int.cast_ofNat, map_ofNat]
-      exact mul_ne_zero (ofNat_ne_zero_ps 2) (mul_ne_zero hd1_ne (mul_ne_zero hd2_ne hd3_ne))
-    have hD_ne : 2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ 4 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (mul_ne_zero (ofNat_ne_zero_ps 2) hd2_ne) hd3_ne)
+    have hMstep_ne : q1 MstepL ≠ 0 := by
+      simp only [MstepL, evalPS_pscale, q8, Int.cast_ofNat, map_ofNat]
+      exact mul_ne_zero (q3 2) (mul_ne_zero hd1_ne (mul_ne_zero hd2_ne hd3_ne))
+    have hD_ne : 2 * q1 d2L * q1 d3L * q1 MstepL ^ 4 ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (q3 2) hd2_ne) hd3_ne)
         (pow_ne_zero 4 hMstep_ne)
     apply mul_left_cancel₀ hD_ne
     rw [mul_zero, matharOp, Finset.mul_sum]
     have hterm : ∀ k ∈ Finset.range 5,
-        2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ 4 * (evalPS (QL k) * theta^[k] U2) =
-          (evalPS (pmul (QL k) (pmul (ppow MstepL (4 - k)) (u2L k).1)) +
-           evalPS (pmul (QL k) (pmul (ppow MstepL (4 - k)) (u2L k).2)) * S) * T := by
+        2 * q1 d2L * q1 d3L * q1 MstepL ^ 4 * (q1 (QL k) * q2^[k] U2) =
+          (q1 (pmul (QL k) (pmul (ppow MstepL (4 - k)) (u2L k).1)) +
+           q1 (pmul (QL k) (pmul (ppow MstepL (4 - k)) (u2L k).2)) * S) * T := by
       intro k hk
       simp only [Finset.mem_range] at hk
       have hspec := u2_spec hS2 hθS hθT hU2 k
       have hexp : (4 - k) + k = 4 := by omega
-      simp only [evalPS_pmul, evalPS_ppow]
-      calc 2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ 4 * (evalPS (QL k) * theta^[k] U2)
-          = evalPS (QL k) * (evalPS MstepL ^ ((4 - k) + k) *
-              (2 * evalPS d2L * evalPS d3L * theta^[k] U2)) := by
+      simp only [q8, evalPS_ppow]
+      calc 2 * q1 d2L * q1 d3L * q1 MstepL ^ 4 * (q1 (QL k) * q2^[k] U2)
+          = q1 (QL k) * (q1 MstepL ^ ((4 - k) + k) *
+              (2 * q1 d2L * q1 d3L * q2^[k] U2)) := by
                 rw [hexp]; ring
-        _ = evalPS (QL k) * (evalPS MstepL ^ (4 - k) *
-              (2 * evalPS d2L * evalPS d3L * evalPS MstepL ^ k * theta^[k] U2)) := by
+        _ = q1 (QL k) * (q1 MstepL ^ (4 - k) *
+              (2 * q1 d2L * q1 d3L * q1 MstepL ^ k * q2^[k] U2)) := by
                 rw [pow_add]; ring
-        _ = evalPS (QL k) * (evalPS MstepL ^ (4 - k) *
-              ((evalPS (u2L k).1 + evalPS (u2L k).2 * S) * T)) := by rw [hspec]
-        _ = (evalPS (QL k) * (evalPS MstepL ^ (4 - k) * evalPS (u2L k).1) +
-             evalPS (QL k) * (evalPS MstepL ^ (4 - k) * evalPS (u2L k).2) * S) * T := by ring
+        _ = q1 (QL k) * (q1 MstepL ^ (4 - k) *
+              ((q1 (u2L k).1 + q1 (u2L k).2 * S) * T)) := by rw [hspec]
+        _ = (q1 (QL k) * (q1 MstepL ^ (4 - k) * q1 (u2L k).1) +
+             q1 (QL k) * (q1 MstepL ^ (4 - k) * q1 (u2L k).2) * S) * T := by ring
     rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul, Finset.sum_add_distrib, ← Finset.sum_mul,
         ← evalPS_sumList, ← evalPS_sumList,
         ← evalPS_pnorm (sumList 5 _), ← evalPS_pnorm (sumList 5 _),
         id_u2aL, id_u2bL]
-    simp [evalPS]
-  have hOpA : matharOp A = evalPS RpolyL := by
+    simp [q1]
+  have hOpA : matharOp A = q1 RpolyL := by
     rw [hA_split, matharOp_add, matharOp_add, hOp0, hOp1, hOp2, add_zero, add_zero]
   constructor
   · intro n hn
@@ -765,8 +765,8 @@ lemma coeff_deriv_mul_pow_eq_zero {G Φ : PowerSeries ℚ} (hGΦ : G * Φ = X)
     | zero => omega
     | succ m => simp [pow_succ']
   have hrel : C (k : ℚ) * (derivative ℚ G * Φ ^ (k + 1)) =
-      C (k : ℚ) * Φ ^ k - theta (Φ ^ k) := by
-    rw [theta_pow, theta]
+      C (k : ℚ) * Φ ^ k - q2 (Φ ^ k) := by
+    rw [theta_pow, q2]
     linear_combination C (k : ℚ) * Φ ^ k * hderiv -
       C (k : ℚ) * Φ ^ (k - 1) * derivative ℚ Φ * hGΦ -
       C (k : ℚ) * G * derivative ℚ Φ * hpow2
@@ -830,34 +830,34 @@ lemma coeff_subst_mul_deriv_mul_pow {G Φ B : PowerSeries ℚ}
 
 /-! ### Negative binomial power series `(1 - X)⁻¹` and `(1 + X)⁻¹` -/
 
-def invOneSubX : PowerSeries ℚ := mk (fun _ => 1)
-def invOneAddX : PowerSeries ℚ := mk (fun k => (-1 : ℚ) ^ k)
+def q4 : PowerSeries ℚ := mk (fun _ => 1)
+def q6 : PowerSeries ℚ := mk (fun k => (-1 : ℚ) ^ k)
 
-lemma one_sub_X_mul_invOneSubX : (1 - X : PowerSeries ℚ) * invOneSubX = 1 := by
+lemma one_sub_X_mul_invOneSubX : (1 - X : PowerSeries ℚ) * q4 = 1 := by
   ext n
   cases n with
-  | zero => simp [invOneSubX, sub_mul]
-  | succ n => simp [invOneSubX, sub_mul, coeff_succ_X_mul]
+  | zero => simp [q4, sub_mul]
+  | succ n => simp [q4, sub_mul, coeff_succ_X_mul]
 
-lemma one_add_X_mul_invOneAddX : (1 + X : PowerSeries ℚ) * invOneAddX = 1 := by
+lemma one_add_X_mul_invOneAddX : (1 + X : PowerSeries ℚ) * q6 = 1 := by
   ext n
   cases n with
-  | zero => simp [invOneAddX, add_mul]
-  | succ n => simp [invOneAddX, add_mul, coeff_succ_X_mul, pow_succ]
+  | zero => simp [q6, add_mul]
+  | succ n => simp [q6, add_mul, coeff_succ_X_mul, pow_succ]
 
 lemma coeff_invOneSubX_pow (m : ℕ) :
-    invOneSubX ^ (m + 1) = mk (fun k => (Nat.choose (m + k) k : ℚ)) := by
+    q4 ^ (m + 1) = mk (fun k => (Nat.choose (m + k) k : ℚ)) := by
   induction m with
   | zero =>
-    ext k; simp [invOneSubX]
+    ext k; simp [q4]
   | succ m ih =>
     have h1mX : (1 - X : PowerSeries ℚ) ≠ 0 := by
       intro h; have := congrArg constantCoeff h; simp at this
     apply mul_left_cancel₀ h1mX
-    have hlhs : (1 - X) * invOneSubX ^ (m + 2) = invOneSubX ^ (m + 1) := by
-      calc (1 - X) * invOneSubX ^ (m + 2)
-          = ((1 - X) * invOneSubX) * invOneSubX ^ (m + 1) := by ring
-        _ = invOneSubX ^ (m + 1) := by rw [one_sub_X_mul_invOneSubX, one_mul]
+    have hlhs : (1 - X) * q4 ^ (m + 2) = q4 ^ (m + 1) := by
+      calc (1 - X) * q4 ^ (m + 2)
+          = ((1 - X) * q4) * q4 ^ (m + 1) := by ring
+        _ = q4 ^ (m + 1) := by rw [one_sub_X_mul_invOneSubX, one_mul]
     rw [hlhs, ih]
     ext k
     cases k with
@@ -872,18 +872,18 @@ lemma coeff_invOneSubX_pow (m : ℕ) :
       ring
 
 lemma coeff_invOneAddX_pow (m : ℕ) :
-    invOneAddX ^ (m + 1) = mk (fun k => (-1 : ℚ) ^ k * (Nat.choose (m + k) k : ℚ)) := by
+    q6 ^ (m + 1) = mk (fun k => (-1 : ℚ) ^ k * (Nat.choose (m + k) k : ℚ)) := by
   induction m with
   | zero =>
-    ext k; simp [invOneAddX]
+    ext k; simp [q6]
   | succ m ih =>
     have h1pX : (1 + X : PowerSeries ℚ) ≠ 0 := by
       intro h; have := congrArg constantCoeff h; simp at this
     apply mul_left_cancel₀ h1pX
-    have hlhs : (1 + X) * invOneAddX ^ (m + 2) = invOneAddX ^ (m + 1) := by
-      calc (1 + X) * invOneAddX ^ (m + 2)
-          = ((1 + X) * invOneAddX) * invOneAddX ^ (m + 1) := by ring
-        _ = invOneAddX ^ (m + 1) := by rw [one_add_X_mul_invOneAddX, one_mul]
+    have hlhs : (1 + X) * q6 ^ (m + 2) = q6 ^ (m + 1) := by
+      calc (1 + X) * q6 ^ (m + 2)
+          = ((1 + X) * q6) * q6 ^ (m + 1) := by ring
+        _ = q6 ^ (m + 1) := by rw [one_add_X_mul_invOneAddX, one_mul]
     rw [hlhs, ih]
     ext k
     cases k with
@@ -908,7 +908,7 @@ lemma catalan_pow_coeff {S Ctilde : PowerSeries ℚ}
   let H : PowerSeries ℚ := X * (1 - X)
   have hH0 : constantCoeff H = 0 := by simp [H]
   have hH : PowerSeries.HasSubst H := PowerSeries.HasSubst.of_constantCoeff_zero hH0
-  have hHΨ : H * invOneSubX = X := by
+  have hHΨ : H * q4 = X := by
     dsimp only [H]
     rw [mul_assoc, one_sub_X_mul_invOneSubX, mul_one]
   have hU_eq : 1 - 2 * U = S := by
@@ -928,7 +928,7 @@ lemma catalan_pow_coeff {S Ctilde : PowerSeries ℚ}
     rcases mul_eq_zero.mp hfac with h | h
     · have h2 : (2 : PowerSeries ℚ) * PowerSeries.subst H U = 2 * X := by
         linear_combination -h
-      exact mul_left_cancel₀ (ofNat_ne_zero_ps 2) h2
+      exact mul_left_cancel₀ (q3 2) h2
     · exfalso
       have hc0 := congrArg constantCoeff h
       rw [map_add, map_sub, map_sub, map_mul, map_mul, map_one, map_zero,
@@ -983,7 +983,7 @@ lemma catalan_pow_coeff {S Ctilde : PowerSeries ℚ}
 
 /-! ### Putting Kurkov's formula together -/
 
-lemma coeff_one_mul_of_zero {P Q : PowerSeries ℚ}
+lemma q5 {P Q : PowerSeries ℚ}
     (hP : constantCoeff P = 0) (hQ : constantCoeff Q = 0) :
     coeff 1 (P * Q) = 0 := by
   rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b => coeff a P * coeff b Q) 1]
@@ -1018,23 +1018,23 @@ lemma kurkov_part {S T V A : PowerSeries ℚ}
       _ = 1 - S := by rw [h2, one_mul, ← hUraw]
   have hCtilde_eq : Ctilde = 1 + X * Ctilde ^ 2 := by
     have h4X : (4 * X : PowerSeries ℚ) ≠ 0 :=
-      mul_ne_zero (ofNat_ne_zero_ps 4) PowerSeries.X_ne_zero
+      mul_ne_zero (q3 4) PowerSeries.X_ne_zero
     apply mul_left_cancel₀ h4X
     linear_combination (1 - 2 * X * Ctilde + S) * hCtilde - hS2
   -- Define Z = X / (1 + X), Φ = (1 + X)⁻¹ * Ctilde(Z), G = X * (1 + X) * (1 - X * Φ)
-  let Z : PowerSeries ℚ := X * invOneAddX
+  let Z : PowerSeries ℚ := X * q6
   have hZ0 : constantCoeff Z = 0 := by simp [Z]
   have hZ : PowerSeries.HasSubst Z := PowerSeries.HasSubst.of_constantCoeff_zero hZ0
   let CtildeZ : PowerSeries ℚ := PowerSeries.subst Z Ctilde
-  let Φ : PowerSeries ℚ := invOneAddX * CtildeZ
+  let Φ : PowerSeries ℚ := q6 * CtildeZ
   have hΦ_eq : (1 + X) * (1 - X * Φ) * Φ = 1 := by
     have h1 := congrArg (PowerSeries.subst Z) hCtilde_eq
     conv_rhs at h1 =>
       rw [PowerSeries.subst_add hZ, PowerSeries.subst_mul hZ, PowerSeries.subst_pow hZ,
           PowerSeries.subst_X hZ, subst_one']
-    have h2 : Φ = invOneAddX + X * Φ ^ 2 := by
+    have h2 : Φ = q6 + X * Φ ^ 2 := by
       dsimp only [Φ, CtildeZ, Z] at h1 ⊢
-      linear_combination invOneAddX * h1
+      linear_combination q6 * h1
     linear_combination (1 + X) * h2 + one_add_X_mul_invOneAddX
   let G : PowerSeries ℚ := X * (1 + X) * (1 - X * Φ)
   have hGΦ : G * Φ = X := by
@@ -1063,11 +1063,11 @@ lemma kurkov_part {S T V A : PowerSeries ℚ}
       linear_combination hsq + hT2 - hS2
     have h3 : 2 * F ^ 2 + F - 2 * X = -F * S := by
       have h2' : 2 * F ^ 2 + F - 2 * X + F * S = 0 :=
-        mul_left_cancel₀ (ofNat_ne_zero_ps 8) (h2.trans (mul_zero _).symm)
+        mul_left_cancel₀ (q3 8) (h2.trans (mul_zero _).symm)
       linear_combination h2'
     have h4 : 4 * (F ^ 4 + F ^ 3 - X * F ^ 2 - X * F + X ^ 2) = 0 := by
       linear_combination (2 * F ^ 2 + F - 2 * X - F * S) * h3 + F ^ 2 * hS2
-    exact mul_left_cancel₀ (ofNat_ne_zero_ps 4) (h4.trans (mul_zero _).symm)
+    exact mul_left_cancel₀ (q3 4) (h4.trans (mul_zero _).symm)
   -- Show subst G F = X
   have hsubstGF : PowerSeries.subst G F = X := by
     set FG := PowerSeries.subst G F
@@ -1096,23 +1096,23 @@ lemma kurkov_part {S T V A : PowerSeries ℚ}
       have hX2_0 : constantCoeff ((X : PowerSeries ℚ) ^ 2) = 0 := by simp
       have hFGX_0 : constantCoeff (FG + X) = 0 := by simp [hFG0]
       have c1 : coeff 1 (FG ^ 3) = 0 := by
-        rw [show FG ^ 3 = FG ^ 2 * FG by ring]; exact coeff_one_mul_of_zero hFG2_0 hFG0
-      have c2 : coeff 1 (FG ^ 2 * X) = 0 := coeff_one_mul_of_zero hFG2_0 hX0
-      have c3 : coeff 1 (FG * X ^ 2) = 0 := coeff_one_mul_of_zero hFG0 hX2_0
+        rw [show FG ^ 3 = FG ^ 2 * FG by ring]; exact q5 hFG2_0 hFG0
+      have c2 : coeff 1 (FG ^ 2 * X) = 0 := q5 hFG2_0 hX0
+      have c3 : coeff 1 (FG * X ^ 2) = 0 := q5 hFG0 hX2_0
       have c4 : coeff 1 ((X : PowerSeries ℚ) ^ 3) = 0 := by
         rw [show (X : PowerSeries ℚ) ^ 3 = X ^ 2 * X by ring]
-        exact coeff_one_mul_of_zero hX2_0 hX0
+        exact q5 hX2_0 hX0
       have c5 : coeff 1 (FG ^ 2) = 0 := by
-        rw [sq]; exact coeff_one_mul_of_zero hFG0 hFG0
-      have c6 : coeff 1 (FG * X) = 0 := coeff_one_mul_of_zero hFG0 hX0
+        rw [sq]; exact q5 hFG0 hFG0
+      have c6 : coeff 1 (FG * X) = 0 := q5 hFG0 hX0
       have c7 : coeff 1 ((X : PowerSeries ℚ) ^ 2) = 0 := by
-        rw [sq]; exact coeff_one_mul_of_zero hX0 hX0
-      have c8 : coeff 1 (G * (FG + X)) = 0 := coeff_one_mul_of_zero hG0 hFGX_0
+        rw [sq]; exact q5 hX0 hX0
+      have c8 : coeff 1 (G * (FG + X)) = 0 := q5 hG0 hFGX_0
       simp only [map_sub, map_add, c1, c2, c3, c4, c5, c6, c7, c8, hG1, map_zero] at hc1
       norm_num at hc1
     have hsub0 : FG - X = 0 := (mul_eq_zero.mp hprod).resolve_right hHfac_ne
     linear_combination hsub0
-  -- Relate A to invOneSubX * Φ^n via Lagrange inversion
+  -- Relate A to q4 * Φ^n via Lagrange inversion
   have hAF : A * (1 - F) = X * derivative ℚ F := by
     have hVF : V = 1 - F := by dsimp only [F]; ring
     have hdV : derivative ℚ V = -derivative ℚ F := by
@@ -1129,26 +1129,26 @@ lemma kurkov_part {S T V A : PowerSeries ℚ}
   -- Now prove coeff n A = kurkov n for all n > 0
   intro n hn
   have hrel : PowerSeries.subst G A * derivative ℚ G * Φ ^ (n + 1) =
-      X * (invOneSubX * Φ ^ n) := by
+      X * (q4 * Φ ^ n) := by
     calc PowerSeries.subst G A * derivative ℚ G * Φ ^ (n + 1)
-        = (PowerSeries.subst G A * derivative ℚ G * (1 - X)) * invOneSubX * Φ ^ (n + 1) := by
+        = (PowerSeries.subst G A * derivative ℚ G * (1 - X)) * q4 * Φ ^ (n + 1) := by
             have h1 := one_sub_X_mul_invOneSubX
             linear_combination -PowerSeries.subst G A * derivative ℚ G * Φ ^ (n + 1) * h1
-      _ = G * invOneSubX * Φ ^ (n + 1) := by rw [hAG]
-      _ = (G * Φ) * (invOneSubX * Φ ^ n) := by ring
-      _ = X * (invOneSubX * Φ ^ n) := by rw [hGΦ]
-  have hA_coeff : coeff n A = coeff (n - 1) (invOneSubX * Φ ^ n) := by
+      _ = G * q4 * Φ ^ (n + 1) := by rw [hAG]
+      _ = (G * Φ) * (q4 * Φ ^ n) := by ring
+      _ = X * (q4 * Φ ^ n) := by rw [hGΦ]
+  have hA_coeff : coeff n A = coeff (n - 1) (q4 * Φ ^ n) := by
     rw [← coeff_subst_mul_deriv_mul_pow hGΦ hG0 n, hrel]
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     rw [coeff_succ_X_mul, Nat.add_sub_cancel]
   rw [hA_coeff]
-  -- Expand Φ^n = invOneAddX^n * subst Z (Ctilde^n)
+  -- Expand Φ^n = q6^n * subst Z (Ctilde^n)
   obtain ⟨R, hR⟩ := X_pow_split (Ctilde ^ n) n
-  have hΦn : invOneSubX * Φ ^ n =
+  have hΦn : q4 * Φ ^ n =
       (∑ i ∈ Finset.range n,
-        C (coeff i (Ctilde ^ n)) * (X ^ i * (invOneSubX * invOneAddX ^ (n + i)))) +
-      X ^ n * (invOneSubX * invOneAddX ^ (2 * n) * PowerSeries.subst Z R) := by
-    have h1 : Φ ^ n = invOneAddX ^ n * PowerSeries.subst Z (Ctilde ^ n) := by
+        C (coeff i (Ctilde ^ n)) * (X ^ i * (q4 * q6 ^ (n + i)))) +
+      X ^ n * (q4 * q6 ^ (2 * n) * PowerSeries.subst Z R) := by
+    have h1 : Φ ^ n = q6 ^ n * PowerSeries.subst Z (Ctilde ^ n) := by
       dsimp only [Φ, CtildeZ]
       rw [mul_pow, PowerSeries.subst_pow hZ]
     rw [h1]
@@ -1173,15 +1173,15 @@ lemma kurkov_part {S T V A : PowerSeries ℚ}
   simp only [Finset.mem_range] at hi
   rw [coeff_C_mul, coeff_X_pow_mul', if_pos (by omega : i ≤ n - 1),
       catalan_pow_coeff hS2 hCtilde hn i]
-  -- Evaluate coeff (n - 1 - i) (invOneSubX * invOneAddX ^ (n + i))
+  -- Evaluate coeff (n - 1 - i) (q4 * q6 ^ (n + i))
   have hni_eq : n + i = (n + i - 1) + 1 := by omega
-  have hinner : coeff (n - 1 - i) (invOneSubX * invOneAddX ^ (n + i)) =
+  have hinner : coeff (n - 1 - i) (q4 * q6 ^ (n + i)) =
       (-1 : ℚ) ^ (n + i - 1) *
         (∑ j ∈ Finset.range (2 * n - 1), Polynomial.C ((-1 : ℚ) ^ j) *
           (1 + Polynomial.X : Polynomial ℚ) ^ (2 * n - 2 - j)).coeff (n + i - 1) := by
     rw [coeff_mul,
         Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-          (fun a b => coeff a invOneSubX * coeff b (invOneAddX ^ (n + i))) (n - 1 - i)]
+          (fun a b => coeff a q4 * coeff b (q6 ^ (n + i))) (n - 1 - i)]
     conv_lhs => arg 2; ext k; rw [hni_eq, coeff_invOneAddX_pow (n + i - 1)]
     have hpoly : (∑ j ∈ Finset.range (2 * n - 1), Polynomial.C ((-1 : ℚ) ^ j) *
           (1 + Polynomial.X : Polynomial ℚ) ^ (2 * n - 2 - j)).coeff (n + i - 1) =
@@ -1198,7 +1198,7 @@ lemma kurkov_part {S T V A : PowerSeries ℚ}
     · apply Finset.sum_congr rfl
       intro j hj
       simp only [Finset.mem_range] at hj
-      simp only [invOneSubX, coeff_mk, one_mul]
+      simp only [q4, coeff_mk, one_mul]
       have hsum_idx : n + i - 1 + (n - 1 - i - j) = 2 * n - 2 - j := by omega
       have hsymm : Nat.choose (2 * n - 2 - j) (n - 1 - i - j) =
           Nat.choose (2 * n - 2 - j) (n + i - 1) := by
