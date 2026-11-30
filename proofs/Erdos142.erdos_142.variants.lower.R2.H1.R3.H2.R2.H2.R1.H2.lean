@@ -68,37 +68,21 @@ lemma csn8 {A B1 B2 B3 B4 B5 B6 B7 B8 : Type} [Fintype A] [Fintype B1] [Fintype 
     (fun b => hu b.1 b.2.1 b.2.2.1 b.2.2.2.1 b.2.2.2.2.1 b.2.2.2.2.2.1 b.2.2.2.2.2.2.1 b.2.2.2.2.2.2.2)
   simpa only [Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul] using this
 
-lemma rot1 {Y : Type} [Fintype Y] (g : Y → Y → ℝ) :
-    ∑ c, ∑ a1, g c a1 = ∑ a1, ∑ c, g c a1 :=
-  Finset.sum_comm
-
 lemma rot2 {Y : Type} [Fintype Y] (g : Y → Y → Y → ℝ) :
     ∑ c, ∑ a1, ∑ a2, g c a1 a2 = ∑ a1, ∑ a2, ∑ c, g c a1 a2 :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => rot1 (fun c a2 => g c a1 a2))
-
-lemma rot3 {Y : Type} [Fintype Y] (g : Y → Y → Y → Y → ℝ) :
-    ∑ c, ∑ a1, ∑ a2, ∑ a3, g c a1 a2 a3 = ∑ a1, ∑ a2, ∑ a3, ∑ c, g c a1 a2 a3 :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => rot2 (fun c a2 a3 => g c a1 a2 a3))
+  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => Finset.sum_comm)
 
 lemma rot4 {Y : Type} [Fintype Y] (g : Y → Y → Y → Y → Y → ℝ) :
     ∑ c, ∑ a1, ∑ a2, ∑ a3, ∑ a4, g c a1 a2 a3 a4 = ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ c, g c a1 a2 a3 a4 :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => rot3 (fun c a2 a3 a4 => g c a1 a2 a3 a4))
-
-lemma rot5 {Y : Type} [Fintype Y] (g : Y → Y → Y → Y → Y → Y → ℝ) :
-    ∑ c, ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, g c a1 a2 a3 a4 a5 = ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, ∑ c, g c a1 a2 a3 a4 a5 :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => rot4 (fun c a2 a3 a4 a5 => g c a1 a2 a3 a4 a5))
+  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => Finset.sum_comm.trans (Finset.sum_congr rfl fun a2 _ => rot2 (fun c a3 a4 => g c a1 a2 a3 a4)))
 
 lemma rot6 {Y : Type} [Fintype Y] (g : Y → Y → Y → Y → Y → Y → Y → ℝ) :
     ∑ c, ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, ∑ a6, g c a1 a2 a3 a4 a5 a6 = ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, ∑ a6, ∑ c, g c a1 a2 a3 a4 a5 a6 :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => rot5 (fun c a2 a3 a4 a5 a6 => g c a1 a2 a3 a4 a5 a6))
-
-lemma rot7 {Y : Type} [Fintype Y] (g : Y → Y → Y → Y → Y → Y → Y → Y → ℝ) :
-    ∑ c, ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, ∑ a6, ∑ a7, g c a1 a2 a3 a4 a5 a6 a7 = ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, ∑ a6, ∑ a7, ∑ c, g c a1 a2 a3 a4 a5 a6 a7 :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => rot6 (fun c a2 a3 a4 a5 a6 a7 => g c a1 a2 a3 a4 a5 a6 a7))
+  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => Finset.sum_comm.trans (Finset.sum_congr rfl fun a2 _ => rot4 (fun c a3 a4 a5 a6 => g c a1 a2 a3 a4 a5 a6)))
 
 lemma rot8 {Y : Type} [Fintype Y] (g : Y → Y → Y → Y → Y → Y → Y → Y → Y → ℝ) :
     ∑ c, ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, ∑ a6, ∑ a7, ∑ a8, g c a1 a2 a3 a4 a5 a6 a7 a8 = ∑ a1, ∑ a2, ∑ a3, ∑ a4, ∑ a5, ∑ a6, ∑ a7, ∑ a8, ∑ c, g c a1 a2 a3 a4 a5 a6 a7 a8 :=
-  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => rot7 (fun c a2 a3 a4 a5 a6 a7 a8 => g c a1 a2 a3 a4 a5 a6 a7 a8))
+  Finset.sum_comm.trans (Finset.sum_congr rfl fun a1 _ => Finset.sum_comm.trans (Finset.sum_congr rfl fun a2 _ => rot6 (fun c a3 a4 a5 a6 a7 a8 => g c a1 a2 a3 a4 a5 a6 a7 a8)))
 
 lemma chain5 (n X1 X2 X3 X4 X5 X6 : ℝ) (hn : 0 ≤ n)
     (s1 : X1 ^ 2 ≤ (n * (n * (n * (n)))) * X2)
@@ -181,8 +165,6 @@ lemma box5 {Y : Type} [Fintype Y] (F : Y → Y → Y → Y → Y → ℝ) (u1 u2
   rw [r4] at s4
   have s5 := csn8 (fun y5 y1 z1 y2 z2 y3 z3 y4 z4 => F y1 y2 y3 y4 y5 * F y1 y2 y3 z4 y5 * F y1 y2 z3 y4 y5 * F y1 y2 z3 z4 y5 * F y1 z2 y3 y4 y5 * F y1 z2 y3 z4 y5 * F y1 z2 z3 y4 y5 * F y1 z2 z3 z4 y5 * F z1 y2 y3 y4 y5 * F z1 y2 y3 z4 y5 * F z1 y2 z3 y4 y5 * F z1 y2 z3 z4 y5 * F z1 z2 y3 y4 y5 * F z1 z2 y3 z4 y5 * F z1 z2 z3 y4 y5 * F z1 z2 z3 z4 y5)
     (fun y1 z1 y2 z2 y3 z3 y4 z4 => u5 y1 y2 y3 y4 * u5 y1 y2 y3 z4 * u5 y1 y2 z3 y4 * u5 y1 y2 z3 z4 * u5 y1 z2 y3 y4 * u5 y1 z2 y3 z4 * u5 y1 z2 z3 y4 * u5 y1 z2 z3 z4 * u5 z1 y2 y3 y4 * u5 z1 y2 y3 z4 * u5 z1 y2 z3 y4 * u5 z1 y2 z3 z4 * u5 z1 z2 y3 y4 * u5 z1 z2 y3 z4 * u5 z1 z2 z3 y4 * u5 z1 z2 z3 z4) (fun y1 z1 y2 z2 y3 z3 y4 z4 => (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (abs_mul_le (h5 _ _ _ _) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)) (h5 _ _ _ _)))
-  have r5 : (∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, ∑ z4, ∑ y5, ∑ z5, (F y1 y2 y3 y4 y5 * F y1 y2 y3 z4 y5 * F y1 y2 z3 y4 y5 * F y1 y2 z3 z4 y5 * F y1 z2 y3 y4 y5 * F y1 z2 y3 z4 y5 * F y1 z2 z3 y4 y5 * F y1 z2 z3 z4 y5 * F z1 y2 y3 y4 y5 * F z1 y2 y3 z4 y5 * F z1 y2 z3 y4 y5 * F z1 y2 z3 z4 y5 * F z1 z2 y3 y4 y5 * F z1 z2 y3 z4 y5 * F z1 z2 z3 y4 y5 * F z1 z2 z3 z4 y5) * (F y1 y2 y3 y4 z5 * F y1 y2 y3 z4 z5 * F y1 y2 z3 y4 z5 * F y1 y2 z3 z4 z5 * F y1 z2 y3 y4 z5 * F y1 z2 y3 z4 z5 * F y1 z2 z3 y4 z5 * F y1 z2 z3 z4 z5 * F z1 y2 y3 y4 z5 * F z1 y2 y3 z4 z5 * F z1 y2 z3 y4 z5 * F z1 y2 z3 z4 z5 * F z1 z2 y3 y4 z5 * F z1 z2 y3 z4 z5 * F z1 z2 z3 y4 z5 * F z1 z2 z3 z4 z5))
-      = ∑ y1, ∑ z1, ∑ y2, ∑ z2, ∑ y3, ∑ z3, ∑ y4, ∑ z4, ∑ y5, ∑ z5, (F y1 y2 y3 y4 y5 * F y1 y2 y3 z4 y5 * F y1 y2 z3 y4 y5 * F y1 y2 z3 z4 y5 * F y1 z2 y3 y4 y5 * F y1 z2 y3 z4 y5 * F y1 z2 z3 y4 y5 * F y1 z2 z3 z4 y5 * F z1 y2 y3 y4 y5 * F z1 y2 y3 z4 y5 * F z1 y2 z3 y4 y5 * F z1 y2 z3 z4 y5 * F z1 z2 y3 y4 y5 * F z1 z2 y3 z4 y5 * F z1 z2 z3 y4 y5 * F z1 z2 z3 z4 y5) * (F y1 y2 y3 y4 z5 * F y1 y2 y3 z4 z5 * F y1 y2 z3 y4 z5 * F y1 y2 z3 z4 z5 * F y1 z2 y3 y4 z5 * F y1 z2 y3 z4 z5 * F y1 z2 z3 y4 z5 * F y1 z2 z3 z4 z5 * F z1 y2 y3 y4 z5 * F z1 y2 y3 z4 z5 * F z1 y2 z3 y4 z5 * F z1 y2 z3 z4 z5 * F z1 z2 y3 y4 z5 * F z1 z2 y3 z4 z5 * F z1 z2 z3 y4 z5 * F z1 z2 z3 z4 z5) := rfl
   simp only [← hn] at s1 s2 s3 s4 s5
   exact chain5 n _ _ _ _ _ _ (Nat.cast_nonneg _) s1 s2 s3 s4 s5
 
@@ -251,9 +233,7 @@ lemma gvn5 {p : ℕ} [Fact p.Prime] (n2 : (2 : ZMod p) ≠ 0) (n3 : (3 : ZMod p)
         exact mul_left_cancel₀ h1a (add_right_cancel hyy)
       exact Fintype.sum_bijective _ hbij _ _ (fun _ => rfl)
     simp_rw [hy]
-    rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
-    rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
-    rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
+    simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
   have hB : (∑ y1 : ZMod p, ∑ z1 : ZMod p, ∑ y2 : ZMod p, ∑ z2 : ZMod p, ∑ y3 : ZMod p, ∑ z3 : ZMod p, ∑ y4 : ZMod p, ∑ z4 : ZMod p, ∑ y5 : ZMod p, ∑ z5 : ZMod p, (f (y1 + y2 + y3 + y4 + y5) * f (y1 + y2 + y3 + z4 + y5) * f (y1 + y2 + z3 + y4 + y5) * f (y1 + y2 + z3 + z4 + y5) * f (y1 + z2 + y3 + y4 + y5) * f (y1 + z2 + y3 + z4 + y5) * f (y1 + z2 + z3 + y4 + y5) * f (y1 + z2 + z3 + z4 + y5) * f (z1 + y2 + y3 + y4 + y5) * f (z1 + y2 + y3 + z4 + y5) * f (z1 + y2 + z3 + y4 + y5) * f (z1 + y2 + z3 + z4 + y5) * f (z1 + z2 + y3 + y4 + y5) * f (z1 + z2 + y3 + z4 + y5) * f (z1 + z2 + z3 + y4 + y5) * f (z1 + z2 + z3 + z4 + y5)) * (f (y1 + y2 + y3 + y4 + z5) * f (y1 + y2 + y3 + z4 + z5) * f (y1 + y2 + z3 + y4 + z5) * f (y1 + y2 + z3 + z4 + z5) * f (y1 + z2 + y3 + y4 + z5) * f (y1 + z2 + y3 + z4 + z5) * f (y1 + z2 + z3 + y4 + z5) * f (y1 + z2 + z3 + z4 + z5) * f (z1 + y2 + y3 + y4 + z5) * f (z1 + y2 + y3 + z4 + z5) * f (z1 + y2 + z3 + y4 + z5) * f (z1 + y2 + z3 + z4 + z5) * f (z1 + z2 + y3 + y4 + z5) * f (z1 + z2 + y3 + z4 + z5) * f (z1 + z2 + z3 + y4 + z5) * f (z1 + z2 + z3 + z4 + z5)))
       = (p : ℝ) ^ 4 * (∑ h1, ∑ h2, ∑ h3, ∑ h4, ∑ h5, ∑ x, Phi5 f x h1 h2 h3 h4 h5) := by
     have hT : (∑ y1 : ZMod p, ∑ z1 : ZMod p, ∑ y2 : ZMod p, ∑ z2 : ZMod p, ∑ y3 : ZMod p, ∑ z3 : ZMod p, ∑ y4 : ZMod p, ∑ z4 : ZMod p, ∑ y5 : ZMod p, ∑ z5 : ZMod p, (f (y1 + y2 + y3 + y4 + y5) * f (y1 + y2 + y3 + z4 + y5) * f (y1 + y2 + z3 + y4 + y5) * f (y1 + y2 + z3 + z4 + y5) * f (y1 + z2 + y3 + y4 + y5) * f (y1 + z2 + y3 + z4 + y5) * f (y1 + z2 + z3 + y4 + y5) * f (y1 + z2 + z3 + z4 + y5) * f (z1 + y2 + y3 + y4 + y5) * f (z1 + y2 + y3 + z4 + y5) * f (z1 + y2 + z3 + y4 + y5) * f (z1 + y2 + z3 + z4 + y5) * f (z1 + z2 + y3 + y4 + y5) * f (z1 + z2 + y3 + z4 + y5) * f (z1 + z2 + z3 + y4 + y5) * f (z1 + z2 + z3 + z4 + y5)) * (f (y1 + y2 + y3 + y4 + z5) * f (y1 + y2 + y3 + z4 + z5) * f (y1 + y2 + z3 + y4 + z5) * f (y1 + y2 + z3 + z4 + z5) * f (y1 + z2 + y3 + y4 + z5) * f (y1 + z2 + y3 + z4 + z5) * f (y1 + z2 + z3 + y4 + z5) * f (y1 + z2 + z3 + z4 + z5) * f (z1 + y2 + y3 + y4 + z5) * f (z1 + y2 + y3 + z4 + z5) * f (z1 + y2 + z3 + y4 + z5) * f (z1 + y2 + z3 + z4 + z5) * f (z1 + z2 + y3 + y4 + z5) * f (z1 + z2 + y3 + z4 + z5) * f (z1 + z2 + z3 + y4 + z5) * f (z1 + z2 + z3 + z4 + z5)))
