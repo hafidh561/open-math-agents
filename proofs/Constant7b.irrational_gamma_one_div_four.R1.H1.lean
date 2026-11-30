@@ -6,16 +6,18 @@ Construction of the Weierstrass zeta function and proof of Legendre's period rel
 for the lemniscatic square lattice (`OMA.R_Constant7b_irrational_gamma_one_div_four_R1.H1`).
 -/
 
-open Filter Topology Complex MeasureTheory
+open Filter Topology Complex MeasureTheory Finset
+
+abbrev PP := PeriodPair
 
 namespace WeierstrassLemniscate
 
 section Zeta
 
-noncomputable def weierstrassZetaExcept (L : PeriodPair) (l₀ : ℂ) (z : ℂ) : ℂ :=
+noncomputable def weierstrassZetaExcept (L : PP) (l₀ : ℂ) (z : ℂ) : ℂ :=
   ∑' l : L.lattice, if l.1 = l₀ then 0 else (1 / (z - l.1) + 1 / l.1 + z / l.1 ^ 2)
 
-noncomputable def weierstrassZeta (L : PeriodPair) (z : ℂ) : ℂ :=
+noncomputable def weierstrassZeta (L : PP) (z : ℂ) : ℂ :=
   ∑' l : L.lattice, (1 / (z - l.1) + 1 / l.1 + z / l.1 ^ 2)
 
 lemma weierstrassZeta_bound (r : ℝ) (hr : 0 < r) (s : ℂ) (hs : ‖s‖ < r) (l : ℂ)
@@ -47,7 +49,7 @@ lemma weierstrassZeta_bound (r : ℝ) (hr : 0 < r) (s : ℂ) (hs : ‖s‖ < r) 
           rw [Real.rpow_neg hl_pos.le, ← div_eq_mul_inv]
           norm_cast
 
-lemma hasSumLocallyUniformly_weierstrassZetaExcept (L : PeriodPair) (l₀ : ℂ) :
+lemma hasSumLocallyUniformly_weierstrassZetaExcept (L : PP) (l₀ : ℂ) :
     HasSumLocallyUniformly
       (fun (l : L.lattice) (z : ℂ) =>
         if l.1 = l₀ then 0 else (1 / (z - l.1) + 1 / l.1 + z / l.1 ^ 2))
@@ -61,14 +63,14 @@ lemma hasSumLocallyUniformly_weierstrassZetaExcept (L : PeriodPair) (l₀ : ℂ)
     positivity
   · exact weierstrassZeta_bound r hr s hs l.1 h
 
-lemma hasSum_weierstrassZetaExcept (L : PeriodPair) (l₀ : ℂ) (z : ℂ) :
+lemma hasSum_weierstrassZetaExcept (L : PP) (l₀ : ℂ) (z : ℂ) :
     HasSum
       (fun l : L.lattice =>
         if l.1 = l₀ then 0 else (1 / (z - l.1) + 1 / l.1 + z / l.1 ^ 2))
       (weierstrassZetaExcept L l₀ z) :=
   (hasSumLocallyUniformly_weierstrassZetaExcept L l₀).hasSum
 
-lemma differentiableOn_weierstrassZetaExcept (L : PeriodPair) (l₀ : ℂ) :
+lemma differentiableOn_weierstrassZetaExcept (L : PP) (l₀ : ℂ) :
     DifferentiableOn ℂ (weierstrassZetaExcept L l₀) (L.lattice \ {l₀})ᶜ := by
   refine (hasSumLocallyUniformly_weierstrassZetaExcept L l₀).hasSumLocallyUniformlyOn.differentiableOn
     (.of_forall fun s => .fun_sum fun i _ => ?_) L.isOpen_compl_lattice_sdiff
@@ -82,7 +84,7 @@ lemma differentiableOn_weierstrassZetaExcept (L : PeriodPair) (l₀ : ℂ) :
     have hxe : x = i.1 := sub_eq_zero.mp hsub
     exact hx ⟨hxe ▸ i.2, hxe ▸ hi⟩
 
-lemma weierstrassZetaExcept_zero_zero (L : PeriodPair) :
+lemma weierstrassZetaExcept_zero_zero (L : PP) :
     weierstrassZetaExcept L 0 0 = 0 := by
   unfold weierstrassZetaExcept
   have hterm : ∀ l : L.lattice,
@@ -94,7 +96,7 @@ lemma weierstrassZetaExcept_zero_zero (L : PeriodPair) :
   simp_rw [hterm]
   exact tsum_zero
 
-lemma weierstrassZetaExcept_add (L : PeriodPair) (l₀ : L.lattice) (z : ℂ) :
+lemma weierstrassZetaExcept_add (L : PP) (l₀ : L.lattice) (z : ℂ) :
     weierstrassZetaExcept L l₀.1 z + (1 / (z - l₀.1) + 1 / l₀.1 + z / l₀.1 ^ 2) =
       weierstrassZeta L z := by
   trans weierstrassZetaExcept L l₀.1 z +
@@ -110,14 +112,14 @@ lemma weierstrassZetaExcept_add (L : PeriodPair) (l₀ : L.lattice) (z : ℂ) :
     · exact ⟨_, hasSum_weierstrassZetaExcept L l₀.1 z⟩
     · exact summable_of_hasFiniteSupport ((Set.finite_singleton l₀).subset (by simp))
 
-lemma weierstrassZeta_sub_inv (L : PeriodPair) (z : ℂ) :
+lemma weierstrassZeta_sub_inv (L : PP) (z : ℂ) :
     weierstrassZeta L z - z⁻¹ = weierstrassZetaExcept L 0 z := by
   have h := weierstrassZetaExcept_add L 0 z
   simp only [ZeroMemClass.coe_zero, sub_zero, div_zero, zero_pow (by norm_num : 2 ≠ 0),
     add_zero, one_div] at h
   rw [← h, add_sub_cancel_right]
 
-lemma tendsto_weierstrassZeta_sub_inv (L : PeriodPair) :
+lemma tendsto_weierstrassZeta_sub_inv (L : PP) :
     Tendsto (fun z : ℂ => weierstrassZeta L z - z⁻¹) (𝓝[≠] 0) (𝓝 0) := by
   simp_rw [weierstrassZeta_sub_inv]
   have hdiff : DifferentiableAt ℂ (weierstrassZetaExcept L 0) 0 :=
@@ -129,7 +131,7 @@ lemma tendsto_weierstrassZeta_sub_inv (L : PeriodPair) :
     hcont.tendsto.mono_left nhdsWithin_le_nhds
   rwa [hval] at ht
 
-lemma weierstrassZetaExcept_of_notMem (L : PeriodPair) (l₀ : ℂ) (hl : l₀ ∉ L.lattice) :
+lemma weierstrassZetaExcept_of_notMem (L : PP) (l₀ : ℂ) (hl : l₀ ∉ L.lattice) :
     weierstrassZetaExcept L l₀ = weierstrassZeta L := by
   ext z
   unfold weierstrassZetaExcept weierstrassZeta
@@ -137,7 +139,7 @@ lemma weierstrassZetaExcept_of_notMem (L : PeriodPair) (l₀ : ℂ) (hl : l₀ �
   have hne : l.1 ≠ l₀ := fun h => hl (h ▸ l.2)
   simp [hne]
 
-lemma hasSumLocallyUniformly_weierstrassZeta (L : PeriodPair) :
+lemma hasSumLocallyUniformly_weierstrassZeta (L : PP) :
     HasSumLocallyUniformly
       (fun (l : L.lattice) (z : ℂ) => 1 / (z - l.1) + 1 / l.1 + z / l.1 ^ 2)
       (weierstrassZeta L) := by
@@ -147,11 +149,7 @@ lemma hasSumLocallyUniformly_weierstrassZeta (L : PeriodPair) :
   have hne : l.1 ≠ L.ω₁ / 2 := fun he => L.ω₁_div_two_notMem_lattice (he ▸ l.2)
   simp [hne]
 
-lemma hasSum_weierstrassZeta (L : PeriodPair) (z : ℂ) :
-    HasSum (fun l : L.lattice => 1 / (z - l.1) + 1 / l.1 + z / l.1 ^ 2) (weierstrassZeta L z) :=
-  (hasSumLocallyUniformly_weierstrassZeta L).hasSum
-
-lemma differentiableOn_weierstrassZeta (L : PeriodPair) :
+lemma differentiableOn_weierstrassZeta (L : PP) :
     DifferentiableOn ℂ (weierstrassZeta L) L.latticeᶜ := by
   rw [← weierstrassZetaExcept_of_notMem L _ L.ω₁_div_two_notMem_lattice]
   have h := differentiableOn_weierstrassZetaExcept L (L.ω₁ / 2)
@@ -160,7 +158,7 @@ lemma differentiableOn_weierstrassZeta (L : PeriodPair) :
     simp [L.ω₁_div_two_notMem_lattice]
   rwa [hset] at h
 
-lemma eqOn_deriv_weierstrassZeta (L : PeriodPair) :
+lemma eqOn_deriv_weierstrassZeta (L : PP) :
     Set.EqOn (deriv (weierstrassZeta L)) (fun z => -L.weierstrassP z) L.latticeᶜ := by
   have hopen : IsOpen (L.lattice : Set ℂ)ᶜ := L.isClosed_lattice.isOpen_compl
   have hderiv_lim := (hasSumLocallyUniformly_weierstrassZeta L).tendstoLocallyUniformlyOn.deriv
@@ -181,9 +179,9 @@ lemma eqOn_deriv_weierstrassZeta (L : PeriodPair) :
     exact uniformContinuous_neg.comp_tendstoLocallyUniformlyOn hP
   refine hderiv_lim.unique (hneg_P.congr ?_)
   intro s z hz
-  simp only [Function.comp_apply, ← Finset.sum_neg_distrib]
+  simp only [Function.comp_apply, ← sum_neg_distrib]
   rw [deriv_fun_sum]
-  · refine Finset.sum_congr rfl fun l _ => ?_
+  · refine sum_congr rfl fun l _ => ?_
     have hne : z - l.1 ≠ 0 := sub_ne_zero.mpr fun h => hz (h ▸ l.2)
     have h1 : HasDerivAt (fun w : ℂ => 1 / (w - l.1)) (-1 / (z - l.1) ^ 2) z := by
       have ha := (hasDerivAt_const z (1 : ℂ)).fun_div ((hasDerivAt_id z).sub_const l.1) hne
@@ -203,7 +201,7 @@ lemma eqOn_deriv_weierstrassZeta (L : PeriodPair) :
       (differentiableAt_id.sub (differentiableAt_const l.1)) hne).add
       (differentiableAt_const _)).add (differentiableAt_id.div_const _)
 
-lemma weierstrassZeta_neg (L : PeriodPair) (z : ℂ) :
+lemma weierstrassZeta_neg (L : PP) (z : ℂ) :
     weierstrassZeta L (-z) = -weierstrassZeta L z := by
   unfold weierstrassZeta
   rw [← tsum_neg, ← (Equiv.neg L.lattice).tsum_eq]
@@ -213,7 +211,7 @@ lemma weierstrassZeta_neg (L : PeriodPair) (z : ℂ) :
   rw [h1, div_neg, div_neg]
   ring
 
-lemma weierstrassZeta_add_coe (L : PeriodPair) (l : L.lattice) (hl : l.1 / 2 ∉ L.lattice) :
+lemma weierstrassZeta_add_coe (L : PP) (l : L.lattice) (hl : l.1 / 2 ∉ L.lattice) :
     Set.EqOn (fun z => weierstrassZeta L (z + l.1))
       (fun z => weierstrassZeta L z + 2 * weierstrassZeta L (l.1 / 2)) L.latticeᶜ := by
   have hopen : IsOpen (L.lattice : Set ℂ)ᶜ := L.isClosed_lattice.isOpen_compl
@@ -241,14 +239,14 @@ end Zeta
 
 section SquareLattice
 
-noncomputable def squarePeriod (ω : ℝ) (hω : 0 < ω) : PeriodPair where
+noncomputable def squarePeriod (ω : ℝ) (hω : 0 < ω) : PP where
   ω₁ := 2 * (ω : ℂ)
   ω₂ := 2 * (ω : ℂ) * I
   indep := by
     rw [LinearIndependent.pair_iff]
     intro a b h
-    have hre := congrArg Complex.re h
-    have him := congrArg Complex.im h
+    have hre := congrArg re h
+    have him := congrArg im h
     simp only [add_re, add_im, real_smul, mul_re, mul_im, ofReal_re, ofReal_im, I_re, I_im,
       zero_re, zero_im, mul_zero, mul_one, sub_zero, zero_add, add_zero, re_ofNat, im_ofNat] at hre him
     constructor
@@ -271,7 +269,7 @@ lemma ofReal_mem_squarePeriod_lattice (ω : ℝ) (hω : 0 < ω) (t : ℝ) :
   rw [mem_squarePeriod_lattice]
   constructor
   · rintro ⟨m, n, h⟩
-    have hre := congrArg Complex.re h
+    have hre := congrArg re h
     simp only [ofReal_re, mul_re, add_re, intCast_re, intCast_im, ofReal_im, I_re, I_im,
       mul_zero, mul_one, sub_zero, add_zero, add_im, mul_im, re_ofNat, im_ofNat] at hre
     exact ⟨m, by linarith⟩
@@ -304,8 +302,8 @@ noncomputable def squareConjEquiv (ω : ℝ) (hω : 0 < ω) :
     refine ⟨m, -n, ?_⟩
     rw [hl]
     simp [map_mul, map_add, conj_ofReal, conj_I, map_ofNat]⟩
-  left_inv l := Subtype.ext (Complex.conj_conj l.1)
-  right_inv l := Subtype.ext (Complex.conj_conj l.1)
+  left_inv l := Subtype.ext (conj_conj l.1)
+  right_inv l := Subtype.ext (conj_conj l.1)
 
 noncomputable def squareMulIEquiv (ω : ℝ) (hω : 0 < ω) :
     (squarePeriod ω hω).lattice ≃ (squarePeriod ω hω).lattice where
@@ -341,7 +339,7 @@ noncomputable def squareScaleEquiv (ω : ℝ) (hω : 0 < ω) :
     refine ⟨m, n, ?_⟩
     rw [hl]
     have hωc : (ω : ℂ) ≠ 0 := ofReal_ne_zero.mpr hω.ne'
-    simp only [Complex.ofReal_one, mul_one]
+    simp only [ofReal_one, mul_one]
     field_simp [hωc]⟩
   left_inv l := Subtype.ext (by
     have hωc : (ω : ℂ) ≠ 0 := ofReal_ne_zero.mpr hω.ne'
@@ -354,7 +352,7 @@ lemma squarePeriod_weierstrassZeta_conj (ω : ℝ) (hω : 0 < ω) (z : ℂ) :
     weierstrassZeta (squarePeriod ω hω) (starRingEnd ℂ z) =
       starRingEnd ℂ (weierstrassZeta (squarePeriod ω hω) z) := by
   unfold weierstrassZeta
-  rw [Complex.conj_tsum, ← (squareConjEquiv ω hω).tsum_eq]
+  rw [conj_tsum, ← (squareConjEquiv ω hω).tsum_eq]
   congr 1 with l
   simp [squareConjEquiv, map_add, map_sub, map_div₀, map_pow]
 
@@ -362,7 +360,7 @@ lemma squarePeriod_weierstrassP_conj (ω : ℝ) (hω : 0 < ω) (z : ℂ) :
     (squarePeriod ω hω).weierstrassP (starRingEnd ℂ z) =
       starRingEnd ℂ ((squarePeriod ω hω).weierstrassP z) := by
   unfold PeriodPair.weierstrassP
-  rw [Complex.conj_tsum, ← (squareConjEquiv ω hω).tsum_eq]
+  rw [conj_tsum, ← (squareConjEquiv ω hω).tsum_eq]
   congr 1 with l
   simp [squareConjEquiv, map_sub, map_pow]
 
@@ -370,21 +368,21 @@ lemma squarePeriod_derivWeierstrassP_conj (ω : ℝ) (hω : 0 < ω) (z : ℂ) :
     (squarePeriod ω hω).derivWeierstrassP (starRingEnd ℂ z) =
       starRingEnd ℂ ((squarePeriod ω hω).derivWeierstrassP z) := by
   unfold PeriodPair.derivWeierstrassP
-  rw [map_neg, Complex.conj_tsum, ← (squareConjEquiv ω hω).tsum_eq]
+  rw [map_neg, conj_tsum, ← (squareConjEquiv ω hω).tsum_eq]
   congr 2 with l
   simp [squareConjEquiv, map_sub, map_div₀, map_pow, map_ofNat]
 
 lemma squarePeriod_G_conj (ω : ℝ) (hω : 0 < ω) (n : ℕ) :
     starRingEnd ℂ ((squarePeriod ω hω).G n) = (squarePeriod ω hω).G n := by
   unfold PeriodPair.G
-  rw [Complex.conj_tsum]
+  rw [conj_tsum]
   conv_rhs => rw [← (squareConjEquiv ω hω).tsum_eq]
   congr 1 with l
   simp [squareConjEquiv, map_inv₀, map_pow]
 
 lemma squarePeriod_G_im_zero (ω : ℝ) (hω : 0 < ω) (n : ℕ) :
     ((squarePeriod ω hω).G n).im = 0 :=
-  Complex.conj_eq_iff_im.mp (squarePeriod_G_conj ω hω n)
+  conj_eq_iff_im.mp (squarePeriod_G_conj ω hω n)
 
 lemma squarePeriod_G_six (ω : ℝ) (hω : 0 < ω) :
     (squarePeriod ω hω).G 6 = 0 := by
@@ -442,39 +440,39 @@ lemma squarePeriod_g₂_scale (ω : ℝ) (hω : 0 < ω) :
 lemma squarePeriod_weierstrassZeta_ofReal_im (ω : ℝ) (hω : 0 < ω) (t : ℝ) :
     (weierstrassZeta (squarePeriod ω hω) (t : ℂ)).im = 0 := by
   have h := squarePeriod_weierstrassZeta_conj ω hω (t : ℂ)
-  rw [Complex.conj_ofReal] at h
-  exact Complex.conj_eq_iff_im.mp h.symm
+  rw [conj_ofReal] at h
+  exact conj_eq_iff_im.mp h.symm
 
 lemma squarePeriod_weierstrassP_ofReal_im (ω : ℝ) (hω : 0 < ω) (t : ℝ) :
     ((squarePeriod ω hω).weierstrassP (t : ℂ)).im = 0 := by
   have h := squarePeriod_weierstrassP_conj ω hω (t : ℂ)
-  rw [Complex.conj_ofReal] at h
-  exact Complex.conj_eq_iff_im.mp h.symm
+  rw [conj_ofReal] at h
+  exact conj_eq_iff_im.mp h.symm
 
 lemma squarePeriod_derivWeierstrassP_ofReal_im (ω : ℝ) (hω : 0 < ω) (t : ℝ) :
     ((squarePeriod ω hω).derivWeierstrassP (t : ℂ)).im = 0 := by
   have h := squarePeriod_derivWeierstrassP_conj ω hω (t : ℂ)
-  rw [Complex.conj_ofReal] at h
-  exact Complex.conj_eq_iff_im.mp h.symm
+  rw [conj_ofReal] at h
+  exact conj_eq_iff_im.mp h.symm
 
 end SquareLattice
 
 section PositivityG2
 
 private def shell (k : ℕ) : Finset (ℤ × ℤ) :=
-  (({-(k : ℤ), (k : ℤ)} : Finset ℤ) ×ˢ Finset.Icc (-(k : ℤ)) (k : ℤ)) ∪
-  (Finset.Icc (-(k : ℤ) + 1) ((k : ℤ) - 1) ×ˢ ({-(k : ℤ), (k : ℤ)} : Finset ℤ))
+  (({-(k : ℤ), (k : ℤ)} : Finset ℤ) ×ˢ Icc (-(k : ℤ)) (k : ℤ)) ∪
+  (Icc (-(k : ℤ) + 1) ((k : ℤ) - 1) ×ˢ ({-(k : ℤ), (k : ℤ)} : Finset ℤ))
 
 private lemma card_shell_le (k : ℕ) (hk : 1 ≤ k) : (shell k).card ≤ 8 * k := by
   unfold shell
-  refine (Finset.card_union_le _ _).trans ?_
-  rw [Finset.card_product, Finset.card_product]
+  refine (card_union_le _ _).trans ?_
+  rw [card_product, card_product]
   have hpair : ({-(k : ℤ), (k : ℤ)} : Finset ℤ).card ≤ 2 :=
-    (Finset.card_insert_le _ _).trans (by simp)
-  have h1 : (Finset.Icc (-(k : ℤ)) (k : ℤ)).card = 2 * k + 1 := by
+    (card_insert_le _ _).trans (by simp)
+  have h1 : (Icc (-(k : ℤ)) (k : ℤ)).card = 2 * k + 1 := by
     rw [Int.card_Icc]
     omega
-  have h2 : (Finset.Icc (-(k : ℤ) + 1) ((k : ℤ) - 1)).card = 2 * k - 1 := by
+  have h2 : (Icc (-(k : ℤ) + 1) ((k : ℤ) - 1)).card = 2 * k - 1 := by
     rw [Int.card_Icc]
     omega
   rw [h1, h2]
@@ -487,7 +485,7 @@ private lemma card_shell_le (k : ℕ) (hk : 1 ≤ k) : (shell k).card ≤ 8 * k 
 private lemma mem_shell_of_max_eq (p : ℤ × ℤ) (k : ℕ)
     (hmax : max p.1.natAbs p.2.natAbs = k) : p ∈ shell k := by
   unfold shell
-  rw [Finset.mem_union, Finset.mem_product, Finset.mem_product]
+  rw [mem_union, mem_product, mem_product]
   have h1 : p.1.natAbs ≤ k := hmax ▸ le_max_left _ _
   have h2 : p.2.natAbs ≤ k := hmax ▸ le_max_right _ _
   have h1z : -(k : ℤ) ≤ p.1 ∧ p.1 ≤ k := by omega
@@ -496,16 +494,16 @@ private lemma mem_shell_of_max_eq (p : ℤ × ℤ) (k : ℕ)
   · left
     have h1eq : p.1.natAbs = k := hl.symm.trans hmax
     have h1or : p.1 = -(k : ℤ) ∨ p.1 = (k : ℤ) := by omega
-    exact ⟨by simp [h1or], Finset.mem_Icc.mpr h2z⟩
+    exact ⟨by simp [h1or], mem_Icc.mpr h2z⟩
   · by_cases h1eq : p.1.natAbs = k
     · left
       have h1or : p.1 = -(k : ℤ) ∨ p.1 = (k : ℤ) := by omega
-      exact ⟨by simp [h1or], Finset.mem_Icc.mpr h2z⟩
+      exact ⟨by simp [h1or], mem_Icc.mpr h2z⟩
     · right
       have h2eq : p.2.natAbs = k := hr.symm.trans hmax
       have h2or : p.2 = -(k : ℤ) ∨ p.2 = (k : ℤ) := by omega
       have h1lt : p.1.natAbs < k := lt_of_le_of_ne h1 h1eq
-      exact ⟨Finset.mem_Icc.mpr (by omega), by simp [h2or]⟩
+      exact ⟨mem_Icc.mpr (by omega), by simp [h2or]⟩
 
 private lemma norm_inv_pow_four_le_of_mem_shell (k : ℕ) (hk : 1 ≤ k) (p : ℤ × ℤ)
     (hp : p ∈ shell k) :
@@ -513,16 +511,16 @@ private lemma norm_inv_pow_four_le_of_mem_shell (k : ℕ) (hk : 1 ≤ k) (p : �
   have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity
   have hge : (k : ℝ) ^ 2 ≤ (p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2 := by
     unfold shell at hp
-    rw [Finset.mem_union, Finset.mem_product, Finset.mem_product] at hp
+    rw [mem_union, mem_product, mem_product] at hp
     rcases hp with ⟨h1, _⟩ | ⟨_, h2⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton] at h1
+    · simp only [mem_insert, mem_singleton] at h1
       rcases h1 with h1 | h1 <;>
         · rw [h1]; push_cast; nlinarith [sq_nonneg (p.2 : ℝ)]
-    · simp only [Finset.mem_insert, Finset.mem_singleton] at h2
+    · simp only [mem_insert, mem_singleton] at h2
       rcases h2 with h2 | h2 <;>
         · rw [h2]; push_cast; nlinarith [sq_nonneg (p.1 : ℝ)]
   have hnorm_sq : ‖(p.1 : ℂ) + (p.2 : ℂ) * I‖ ^ 2 = (p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
+    rw [Complex.sq_norm, normSq_apply]
     simp
     ring
   rw [norm_inv, norm_pow, ← one_div]
@@ -534,12 +532,12 @@ private lemma norm_inv_pow_four_le_of_mem_shell (k : ℕ) (hk : 1 ≤ k) (p : �
   exact one_div_le_one_div_of_le (by positivity) h4
 
 private lemma telescoping_shell_bound (N : ℕ) :
-    ∑ k ∈ Finset.Icc 2 N, ((8 : ℝ) * k) / (k : ℝ) ^ 4 ≤ 2 := by
-  have hstep : ∀ k ∈ Finset.Icc 2 N,
+    ∑ k ∈ Icc 2 N, ((8 : ℝ) * k) / (k : ℝ) ^ 4 ≤ 2 := by
+  have hstep : ∀ k ∈ Icc 2 N,
       ((8 : ℝ) * k) / (k : ℝ) ^ 4 ≤
         4 / (((k : ℝ) - 1) * (k : ℝ)) - 4 / ((k : ℝ) * ((k : ℝ) + 1)) := by
     intro k hk
-    have hk2 : 2 ≤ k := (Finset.mem_Icc.mp hk).1
+    have hk2 : 2 ≤ k := (mem_Icc.mp hk).1
     have hkr : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk2
     have hkm1 : (0 : ℝ) < (k : ℝ) - 1 := by linarith
     have hk0 : (0 : ℝ) < (k : ℝ) := by linarith
@@ -554,14 +552,14 @@ private lemma telescoping_shell_bound (N : ℕ) :
     rw [hlhs]
     gcongr
     nlinarith
-  refine (Finset.sum_le_sum hstep).trans ?_
+  refine (sum_le_sum hstep).trans ?_
   by_cases hN : N < 2
-  · have hemp : Finset.Icc 2 N = ∅ := Finset.Icc_eq_empty (by omega)
-    rw [hemp, Finset.sum_empty]
+  · have hemp : Icc 2 N = ∅ := Icc_eq_empty (by omega)
+    rw [hemp, sum_empty]
     norm_num
   · push Not at hN
     have htel : ∀ M : ℕ, 2 ≤ M →
-        ∑ k ∈ Finset.Icc 2 M,
+        ∑ k ∈ Icc 2 M,
           (4 / (((k : ℝ) - 1) * (k : ℝ)) - 4 / ((k : ℝ) * ((k : ℝ) + 1))) =
         2 - 4 / ((M : ℝ) * ((M : ℝ) + 1)) := by
       intro M hM
@@ -570,7 +568,7 @@ private lemma telescoping_shell_bound (N : ℕ) :
         simp
         norm_num
       | succ m hm ih =>
-        rw [Finset.sum_Icc_succ_top (by omega), ih]
+        rw [sum_Icc_succ_top (by omega), ih]
         push_cast
         ring
     rw [htel N hN]
@@ -607,7 +605,7 @@ lemma squarePeriod_one_G_four_re_pos : 0 < ((squarePeriod 1 one_pos).G 4).re := 
     rw [h16]
     ring
   have hsum_f : Summable f := hsum_norm.of_norm
-  let S₁ : Finset (ℤ × ℤ) := Finset.Icc (-1 : ℤ) 1 ×ˢ Finset.Icc (-1 : ℤ) 1
+  let S₁ : Finset (ℤ × ℤ) := Icc (-1 : ℤ) 1 ×ˢ Icc (-1 : ℤ) 1
   have hsplit := hsum_f.sum_add_tsum_compl (s := S₁)
   have hS1_re : (∑ p ∈ S₁, f p).re = 3 := by
     have hS1_eq : S₁ = {(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 0), (0, 1),
@@ -647,8 +645,8 @@ lemma squarePeriod_one_G_four_re_pos : 0 < ((squarePeriod 1 one_pos).G 4).re := 
       simp [f, hI4]
     have hS1_val : ∑ p ∈ S₁, f p = (3 : ℂ) := by
       rw [hS1_eq]
-      repeat rw [Finset.sum_insert (by decide)]
-      rw [Finset.sum_singleton]
+      repeat rw [sum_insert (by decide)]
+      rw [sum_singleton]
       rw [hf_mm, hf_m0, hf_mp, hf_0m, hf_00, hf_0p, hf_pm, hf_p0, hf_pp]
       norm_num
     rw [hS1_val]
@@ -659,12 +657,12 @@ lemma squarePeriod_one_G_four_re_pos : 0 < ((squarePeriod 1 one_pos).G 4).re := 
     induction A using Finset.induction_on with
     | empty => simp
     | insert a s ha ih =>
-      rw [Finset.biUnion_insert, Finset.sum_insert ha]
+      rw [biUnion_insert, sum_insert ha]
       have hunion : ∑ p ∈ shell a ∪ s.biUnion shell, ‖f p‖ ≤
           ∑ p ∈ shell a, ‖f p‖ + ∑ p ∈ s.biUnion shell, ‖f p‖ := by
-        have h := Finset.sum_union_inter (s₁ := shell a) (s₂ := s.biUnion shell) (f := fun p => ‖f p‖)
+        have h := sum_union_inter (s₁ := shell a) (s₂ := s.biUnion shell) (f := fun p => ‖f p‖)
         have hnn : 0 ≤ ∑ p ∈ shell a ∩ s.biUnion shell, ‖f p‖ :=
-          Finset.sum_nonneg fun _ _ => norm_nonneg _
+          sum_nonneg fun _ _ => norm_nonneg _
         linarith
       linarith
   have htail_norm : ∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), ‖f p.1‖ ≤ 2 := by
@@ -673,33 +671,33 @@ lemma squarePeriod_one_G_four_re_pos : 0 < ((squarePeriod 1 one_pos).G 4).re := 
     refine hsum_sub.tsum_le_of_sum_le ?_
     intro F
     let N : ℕ := F.sup (fun p => max p.1.1.natAbs p.1.2.natAbs)
-    have hsub : F.image Subtype.val ⊆ (Finset.Icc 2 N).biUnion shell := by
+    have hsub : F.image Subtype.val ⊆ (Icc 2 N).biUnion shell := by
       intro p hp
-      rcases Finset.mem_image.mp hp with ⟨⟨q, hqS⟩, hqF, rfl⟩
-      rw [Finset.mem_biUnion]
+      rcases mem_image.mp hp with ⟨⟨q, hqS⟩, hqF, rfl⟩
+      rw [mem_biUnion]
       refine ⟨max q.1.natAbs q.2.natAbs, ?_, mem_shell_of_max_eq q _ rfl⟩
-      rw [Finset.mem_Icc]
-      refine ⟨?_, Finset.le_sup (f := fun p : ↑((S₁ : Set (ℤ × ℤ))ᶜ) => max p.1.1.natAbs p.1.2.natAbs) hqF⟩
+      rw [mem_Icc]
+      refine ⟨?_, le_sup (f := fun p : ↑((S₁ : Set (ℤ × ℤ))ᶜ) => max p.1.1.natAbs p.1.2.natAbs) hqF⟩
       by_contra hlt
       push Not at hlt
       apply hqS
-      simp only [Finset.mem_coe, S₁, Finset.mem_product, Finset.mem_Icc]
+      simp only [mem_coe, S₁, mem_product, mem_Icc]
       omega
     calc
       ∑ p ∈ F, ‖f p.1‖ = ∑ p ∈ F.image Subtype.val, ‖f p‖ := by
-        rw [Finset.sum_image (fun _ _ _ _ h => Subtype.ext h)]
-      _ ≤ ∑ p ∈ (Finset.Icc 2 N).biUnion shell, ‖f p‖ :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => norm_nonneg _)
-      _ ≤ ∑ k ∈ Finset.Icc 2 N, ∑ p ∈ shell k, ‖f p‖ := hbiUnion_le (Finset.Icc 2 N)
-      _ ≤ ∑ k ∈ Finset.Icc 2 N, ((8 : ℝ) * k) / (k : ℝ) ^ 4 := by
-        refine Finset.sum_le_sum fun k hk => ?_
-        have hk1 : 1 ≤ k := by have := (Finset.mem_Icc.mp hk).1; omega
+        rw [sum_image (fun _ _ _ _ h => Subtype.ext h)]
+      _ ≤ ∑ p ∈ (Icc 2 N).biUnion shell, ‖f p‖ :=
+        sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => norm_nonneg _)
+      _ ≤ ∑ k ∈ Icc 2 N, ∑ p ∈ shell k, ‖f p‖ := hbiUnion_le (Icc 2 N)
+      _ ≤ ∑ k ∈ Icc 2 N, ((8 : ℝ) * k) / (k : ℝ) ^ 4 := by
+        refine sum_le_sum fun k hk => ?_
+        have hk1 : 1 ≤ k := by have := (mem_Icc.mp hk).1; omega
         calc
           ∑ p ∈ shell k, ‖f p‖
               ≤ ∑ _p ∈ shell k, (1 : ℝ) / (k : ℝ) ^ 4 :=
-                Finset.sum_le_sum fun p hp => norm_inv_pow_four_le_of_mem_shell k hk1 p hp
+                sum_le_sum fun p hp => norm_inv_pow_four_le_of_mem_shell k hk1 p hp
           _ = ((shell k).card : ℝ) * ((1 : ℝ) / (k : ℝ) ^ 4) := by
-                rw [Finset.sum_const, nsmul_eq_mul]
+                rw [sum_const, nsmul_eq_mul]
           _ ≤ ((8 * k : ℕ) : ℝ) * ((1 : ℝ) / (k : ℝ) ^ 4) := by
                 gcongr
                 exact_mod_cast card_shell_le k hk1
@@ -707,31 +705,31 @@ lemma squarePeriod_one_G_four_re_pos : 0 < ((squarePeriod 1 one_pos).G 4).re := 
       _ ≤ 2 := telescoping_shell_bound N
   have htail_re : -2 ≤ (∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), f p.1).re := by
     have h1 : |(∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), f p.1).re| ≤
-        ‖∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), f p.1‖ := Complex.abs_re_le_norm _
+        ‖∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), f p.1‖ := abs_re_le_norm _
     have h2 : ‖∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), f p.1‖ ≤
         ∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), ‖f p.1‖ := norm_tsum_le_tsum_norm (hsum_norm.subtype _)
     have h3 : |(∑' p : ↑((S₁ : Set (ℤ × ℤ))ᶜ), f p.1).re| ≤ 2 := (h1.trans h2).trans htail_norm
     linarith [(abs_le.mp h3).1]
   have htot_re : 1 ≤ (∑' p : ℤ × ℤ, f p).re := by
-    rw [← hsplit, Complex.add_re, hS1_re]
+    rw [← hsplit, add_re, hS1_re]
     linarith
   rw [hG4]
   have h16 : ((16 : ℂ)⁻¹ * ∑' p : ℤ × ℤ, f p).re = (16 : ℝ)⁻¹ * (∑' p : ℤ × ℤ, f p).re := by
     have hcast : ((16 : ℂ)⁻¹) = (((16 : ℝ)⁻¹ : ℝ) : ℂ) := by norm_num
-    rw [hcast, Complex.re_ofReal_mul]
+    rw [hcast, re_ofReal_mul]
   rw [h16]
   linarith
 
 lemma squarePeriod_one_g₂_re_pos : 0 < ((squarePeriod 1 one_pos).g₂).re := by
   simp only [PeriodPair.g₂]
   have hcast : (60 : ℂ) = ((60 : ℝ) : ℂ) := by norm_num
-  rw [hcast, Complex.re_ofReal_mul]
+  rw [hcast, re_ofReal_mul]
   linarith [squarePeriod_one_G_four_re_pos]
 
 lemma squarePeriod_one_g₂_im_zero : ((squarePeriod 1 one_pos).g₂).im = 0 := by
   simp only [PeriodPair.g₂]
   have hcast : (60 : ℂ) = ((60 : ℝ) : ℂ) := by norm_num
-  rw [hcast, Complex.im_ofReal_mul, squarePeriod_G_im_zero 1 one_pos 4, mul_zero]
+  rw [hcast, im_ofReal_mul, squarePeriod_G_im_zero 1 one_pos 4, mul_zero]
 
 noncomputable def ω₀ : ℝ := (((squarePeriod 1 one_pos).g₂).re / 4) ^ (1 / 4 : ℝ)
 
@@ -744,7 +742,7 @@ lemma ω₀_pow_four : ω₀ ^ 4 = ((squarePeriod 1 one_pos).g₂).re / 4 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (div_pos squarePeriod_one_g₂_re_pos (by norm_num)).le]
   norm_num
 
-noncomputable def L₀ : PeriodPair := squarePeriod ω₀ ω₀_pos
+noncomputable def L₀ : PP := squarePeriod ω₀ ω₀_pos
 
 lemma L₀_g₂ : L₀.g₂ = 4 := by
   unfold L₀
@@ -755,11 +753,11 @@ lemma L₀_g₂ : L₀.g₂ = 4 := by
     · simp [squarePeriod_one_g₂_im_zero]
   rw [hreal]
   have hpow : (ω₀ : ℂ) ^ 4 = ((((squarePeriod 1 one_pos).g₂).re / 4 : ℝ) : ℂ) := by
-    rw [← Complex.ofReal_pow, ω₀_pow_four]
+    rw [← ofReal_pow, ω₀_pow_four]
   rw [hpow]
   have hne : ((squarePeriod 1 one_pos).g₂).re ≠ 0 := squarePeriod_one_g₂_re_pos.ne'
   push_cast
-  field_simp [Complex.ofReal_ne_zero.mpr hne]
+  field_simp [ofReal_ne_zero.mpr hne]
 
 lemma L₀_g₃ : L₀.g₃ = 0 := squarePeriod_g₃ ω₀ ω₀_pos
 
@@ -795,7 +793,7 @@ private lemma hasDerivAt_P {t : ℝ} (ht : (t : ℂ) ∉ L₀.lattice) :
   have hcomp : HasDerivAt (fun x : ℝ => L₀.weierstrassP (x : ℂ))
       (L₀.derivWeierstrassP (t : ℂ)) t := by
     simpa using hderivC.comp_ofReal
-  exact Complex.reCLM.hasFDerivAt.comp_hasDerivAt t hcomp
+  exact reCLM.hasFDerivAt.comp_hasDerivAt t hcomp
 
 private lemma continuousOn_P_Ioo : ContinuousOn P (Set.Ioo 0 (2 * ω₀)) := fun _t ht =>
   (hasDerivAt_P (Ioo_notMem_squarePeriod_lattice ω₀ ω₀_pos ht.1 ht.2)).continuousAt.continuousWithinAt
@@ -807,8 +805,8 @@ private lemma continuousOn_P'_Ioo : ContinuousOn P' (Set.Ioo 0 (2 * ω₀)) := b
     L₀.differentiableOn_derivWeierstrassP.differentiableAt
       (L₀.isClosed_lattice.isOpen_compl.mem_nhds hnot)
   have hcont : ContinuousAt P' t :=
-    Complex.continuous_re.continuousAt.comp
-      (hdiffC.continuousAt.comp Complex.continuous_ofReal.continuousAt)
+    continuous_re.continuousAt.comp
+      (hdiffC.continuousAt.comp continuous_ofReal.continuousAt)
   exact hcont.continuousWithinAt
 
 private lemma P'_sq {t : ℝ} (ht : (t : ℂ) ∉ L₀.lattice) :
@@ -836,19 +834,19 @@ private lemma tendsto_P_zero_right : Tendsto P (𝓝[>] 0) atTop := by
     simp only [ZeroMemClass.coe_zero, sub_zero, zero_pow (by norm_num : 2 ≠ 0), div_zero,
       sub_zero, one_div] at h
     unfold P
-    rw [← h, Complex.add_re]
+    rw [← h, add_re]
     congr 1
-    rw [← Complex.ofReal_pow, ← Complex.ofReal_inv, Complex.ofReal_re]
+    rw [← ofReal_pow, ← ofReal_inv, ofReal_re]
   rw [show P = fun t : ℝ => (L₀.weierstrassPExcept 0 (t : ℂ)).re + (t ^ 2)⁻¹ from funext hrew]
   have h0 : Tendsto (fun t : ℝ => (L₀.weierstrassPExcept 0 (t : ℂ)).re) (𝓝[>] 0) (𝓝 0) := by
     have hdiff : DifferentiableAt ℂ (L₀.weierstrassPExcept 0) 0 :=
       (L₀.differentiableOn_weierstrassPExcept 0).differentiableAt
         (L₀.compl_lattice_sdiff_singleton_mem_nhds 0)
     have hcont : ContinuousAt (fun t : ℝ => (L₀.weierstrassPExcept 0 (t : ℂ)).re) 0 :=
-      Complex.continuous_re.continuousAt.comp
-        (hdiff.continuousAt.comp_of_eq Complex.continuous_ofReal.continuousAt Complex.ofReal_zero)
+      continuous_re.continuousAt.comp
+        (hdiff.continuousAt.comp_of_eq continuous_ofReal.continuousAt ofReal_zero)
     have hval : (L₀.weierstrassPExcept 0 ((0 : ℝ) : ℂ)).re = 0 := by
-      rw [Complex.ofReal_zero, L₀.weierstrassPExcept_zero, Complex.zero_re]
+      rw [ofReal_zero, L₀.weierstrassPExcept_zero, zero_re]
     have ht : Tendsto (fun t : ℝ => (L₀.weierstrassPExcept 0 (t : ℂ)).re) (𝓝[>] 0)
         (𝓝 (L₀.weierstrassPExcept 0 ((0 : ℝ) : ℂ)).re) :=
       hcont.tendsto.mono_left nhdsWithin_le_nhds
@@ -867,10 +865,10 @@ private lemma tendsto_P'_zero_right : Tendsto P' (𝓝[>] 0) atBot := by
     have h := L₀.derivWeierstrassPExcept_sub 0 (t : ℂ)
     simp only [ZeroMemClass.coe_zero, sub_zero] at h
     unfold P'
-    rw [← h, Complex.sub_re]
+    rw [← h, sub_re]
     have hcast : ((2 : ℂ) / (t : ℂ) ^ 3).re = 2 / t ^ 3 := by
-      rw [← Complex.ofReal_pow, show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num,
-        ← Complex.ofReal_div, Complex.ofReal_re]
+      rw [← ofReal_pow, show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num,
+        ← ofReal_div, ofReal_re]
     rw [hcast]
     ring
   rw [show P' = fun t : ℝ => (L₀.derivWeierstrassPExcept 0 (t : ℂ)).re + (-(2 / t ^ 3)) from funext hrew]
@@ -879,10 +877,10 @@ private lemma tendsto_P'_zero_right : Tendsto P' (𝓝[>] 0) atBot := by
       (L₀.differentiableOn_derivWeierstrassPExcept 0).differentiableAt
         (L₀.compl_lattice_sdiff_singleton_mem_nhds 0)
     have hcont : ContinuousAt (fun t : ℝ => (L₀.derivWeierstrassPExcept 0 (t : ℂ)).re) 0 :=
-      Complex.continuous_re.continuousAt.comp
-        (hdiff.continuousAt.comp_of_eq Complex.continuous_ofReal.continuousAt Complex.ofReal_zero)
+      continuous_re.continuousAt.comp
+        (hdiff.continuousAt.comp_of_eq continuous_ofReal.continuousAt ofReal_zero)
     have hval : (L₀.derivWeierstrassPExcept 0 ((0 : ℝ) : ℂ)).re = 0 := by
-      rw [Complex.ofReal_zero, L₀.derivWeierstrassPExcept_zero_zero, Complex.zero_re]
+      rw [ofReal_zero, L₀.derivWeierstrassPExcept_zero_zero, zero_re]
     have ht : Tendsto (fun t : ℝ => (L₀.derivWeierstrassPExcept 0 (t : ℂ)).re) (𝓝[>] 0)
         (𝓝 (L₀.derivWeierstrassPExcept 0 ((0 : ℝ) : ℂ)).re) :=
       hcont.tendsto.mono_left nhdsWithin_le_nhds
@@ -1005,7 +1003,7 @@ private lemma deriv_derivWeierstrassP_eq_of_eventually (t₁ : ℝ)
       have : 0 < min (t₁ / 2) (ε / 2) := lt_min (by linarith) (by linarith)
       linarith
     refine ⟨(s : ℂ), ?_, ?_, ?_⟩
-    · rw [Metric.mem_ball, Complex.dist_eq, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+    · rw [Metric.mem_ball, dist_eq, ← ofReal_sub, norm_real, Real.norm_eq_abs]
       have hmin : min (t₁ / 2) (ε / 2) ≤ ε / 2 := min_le_right _ _
       rw [abs_of_neg (by linarith)]
       linarith
@@ -1014,12 +1012,12 @@ private lemma deriv_derivWeierstrassP_eq_of_eventually (t₁ : ℝ)
       have hp := hprod (s : ℂ) hs_not
       have hP'ne : L₀.derivWeierstrassP (s : ℂ) ≠ 0 := by
         rw [← ofReal_P']
-        exact Complex.ofReal_ne_zero.mpr (hne s ⟨hs0, hst⟩)
+        exact ofReal_ne_zero.mpr (hne s ⟨hs0, hst⟩)
       have hmul : (deriv L₀.derivWeierstrassP (s : ℂ) - (6 * L₀.weierstrassP (s : ℂ) ^ 2 - 2)) *
           (2 * L₀.derivWeierstrassP (s : ℂ)) = 0 := by
         linear_combination hp
       exact (mul_eq_zero.mp hmul).resolve_right (mul_ne_zero two_ne_zero hP'ne)
-    · exact Complex.ofReal_injective.ne hst.ne
+    · exact ofReal_injective.ne hst.ne
   have hall := hdiff_eq.eqOn_of_preconnected_of_frequently_eq analyticOnNhd_const hconn ht₁_mem hfreq
   filter_upwards [hU_open.mem_nhds ht₁_mem] with z hz
   exact sub_eq_zero.mp (hall hz)
@@ -1196,7 +1194,7 @@ private lemma first_one_eq_half_period :
               (fun w => L₀.weierstrassP (w + (t₁ : ℂ))) := by ext w; ring_nf
           rw [this, deriv_comp_add_const, zero_add, L₀.deriv_weierstrassP]
         have hP'0 : L₀.derivWeierstrassP (t₁ : ℂ) = 0 := by
-          rw [← ofReal_P', hP't₁, Complex.ofReal_zero]
+          rw [← ofReal_P', hP't₁, ofReal_zero]
         rw [hdg, hdf, hP'0]
         ring
       | m + 2 =>
@@ -1207,8 +1205,8 @@ private lemma first_one_eq_half_period :
           (analyticAt_const.mul (hf_an.add hg_an)).contDiffAt.of_le le_top
         have hc2 : ContDiffAt ℂ m h 0 := hh_an.contDiffAt.of_le le_top
         rw [iteratedDeriv_fun_mul hc1 hc2]
-        refine Finset.sum_eq_zero fun k hk => ?_
-        have hkm : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+        refine sum_eq_zero fun k hk => ?_
+        have hkm : k ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hk)
         have hklt : m - k < m + 2 := by omega
         have hzero : iteratedDeriv (m - k) h 0 = 0 := ih (m - k) hklt
         rw [hzero, mul_zero]
@@ -1270,8 +1268,8 @@ private lemma first_one_eq_half_period :
       (L₀.isClosed_lattice.isOpen_compl.mem_nhds h2t₁_not)
     have h2eq : 2 * (t₁ : ℂ) - ((0 : ℝ) : ℂ) = ((2 * t₁ : ℝ) : ℂ) := by push_cast; ring
     have hinner : ContinuousAt (fun r : ℝ => 2 * (t₁ : ℂ) - (r : ℂ)) 0 :=
-      continuousAt_const.sub Complex.continuous_ofReal.continuousAt
-    exact Complex.continuous_re.continuousAt.comp (hdiff.continuousAt.comp_of_eq hinner h2eq)
+      continuousAt_const.sub continuous_ofReal.continuousAt
+    exact continuous_re.continuousAt.comp (hdiff.continuousAt.comp_of_eq hinner h2eq)
   have htend_rhs : Tendsto (fun r : ℝ => (L₀.weierstrassP (2 * (t₁ : ℂ) - (r : ℂ))).re)
       (𝓝[>] 0) (𝓝 (L₀.weierstrassP (2 * (t₁ : ℂ) - ((0 : ℝ) : ℂ))).re) :=
     hcont_2t₁.tendsto.mono_left nhdsWithin_le_nhds
@@ -1358,12 +1356,12 @@ private lemma rect_subset_compl_lattice_sdiff_zero (ω : ℝ) (hω : 0 < ω) :
   simp only [Set.mem_preimage, Set.mem_Icc] at hzre hzim
   rcases (mem_squarePeriod_lattice ω hω z).mp hmem with ⟨m, n, hmn⟩
   have hre : z.re = 2 * (m : ℝ) * ω := by
-    have := congrArg Complex.re hmn
+    have := congrArg re hmn
     simp only [mul_re, add_re, intCast_re, intCast_im, ofReal_re, ofReal_im, I_re, I_im,
       mul_zero, mul_one, sub_zero, add_zero, add_im, mul_im, re_ofNat, im_ofNat] at this
     linarith
   have him : z.im = 2 * (n : ℝ) * ω := by
-    have := congrArg Complex.im hmn
+    have := congrArg im hmn
     simp only [mul_im, add_re, add_im, intCast_re, intCast_im, ofReal_re, ofReal_im, I_re, I_im,
       mul_zero, mul_one, sub_zero, add_zero, mul_re, re_ofNat, im_ofNat] at this
     linarith
@@ -1388,7 +1386,7 @@ private lemma edge_notMem_lattice_bottom (ω : ℝ) (hω : 0 < ω) (x : ℝ) :
     (x : ℂ) + (-ω : ℝ) * I ∉ (squarePeriod ω hω).lattice := by
   intro hmem
   rcases (mem_squarePeriod_lattice ω hω _).mp hmem with ⟨m, n, hmn⟩
-  have him := congrArg Complex.im hmn
+  have him := congrArg im hmn
   simp only [add_im, ofReal_im, mul_im, ofReal_re, I_re, I_im, mul_one, mul_zero, add_zero,
     zero_add, mul_re, add_re, intCast_re, intCast_im, sub_zero, re_ofNat, im_ofNat] at him
   have hn1 : (-1 : ℝ) < (n : ℝ) := by nlinarith
@@ -1401,7 +1399,7 @@ private lemma edge_notMem_lattice_top (ω : ℝ) (hω : 0 < ω) (x : ℝ) :
     (x : ℂ) + (ω : ℝ) * I ∉ (squarePeriod ω hω).lattice := by
   intro hmem
   rcases (mem_squarePeriod_lattice ω hω _).mp hmem with ⟨m, n, hmn⟩
-  have him := congrArg Complex.im hmn
+  have him := congrArg im hmn
   simp only [add_im, ofReal_im, mul_im, ofReal_re, I_re, I_im, mul_one, mul_zero, add_zero,
     zero_add, mul_re, add_re, intCast_re, intCast_im, sub_zero, re_ofNat, im_ofNat] at him
   have hn1 : (0 : ℝ) < (n : ℝ) := by nlinarith
@@ -1414,7 +1412,7 @@ private lemma edge_notMem_lattice_left (ω : ℝ) (hω : 0 < ω) (y : ℝ) :
     ((-ω : ℝ) : ℂ) + (y : ℂ) * I ∉ (squarePeriod ω hω).lattice := by
   intro hmem
   rcases (mem_squarePeriod_lattice ω hω _).mp hmem with ⟨m, n, hmn⟩
-  have hre := congrArg Complex.re hmn
+  have hre := congrArg re hmn
   simp only [add_re, ofReal_re, mul_re, ofReal_im, I_re, I_im, mul_one, mul_zero, sub_zero,
     add_zero, add_im, mul_im, intCast_re, intCast_im, re_ofNat, im_ofNat] at hre
   have hm1 : (-1 : ℝ) < (m : ℝ) := by nlinarith
@@ -1427,7 +1425,7 @@ private lemma edge_notMem_lattice_right (ω : ℝ) (hω : 0 < ω) (y : ℝ) :
     ((ω : ℝ) : ℂ) + (y : ℂ) * I ∉ (squarePeriod ω hω).lattice := by
   intro hmem
   rcases (mem_squarePeriod_lattice ω hω _).mp hmem with ⟨m, n, hmn⟩
-  have hre := congrArg Complex.re hmn
+  have hre := congrArg re hmn
   simp only [add_re, ofReal_re, mul_re, ofReal_im, I_re, I_im, mul_one, mul_zero, sub_zero,
     add_zero, add_im, mul_im, intCast_re, intCast_im, re_ofNat, im_ofNat] at hre
   have hm1 : (0 : ℝ) < (m : ℝ) := by nlinarith
@@ -1478,7 +1476,7 @@ lemma legendre_relation (ω : ℝ) (hω : 0 < ω) :
     rw [hz₀_re, hz₀_im, hw₀_re, hw₀_im]
     exact (differentiableOn_weierstrassZetaExcept L 0).mono
       (rect_subset_compl_lattice_sdiff_zero ω hω)
-  have hcg := Complex.integral_boundary_rect_eq_zero_of_differentiableOn
+  have hcg := integral_boundary_rect_eq_zero_of_differentiableOn
     (weierstrassZetaExcept L 0) z₀ w₀ hdiff
   simp only [hz₀_re, hz₀_im, hw₀_re, hw₀_im, smul_eq_mul] at hcg
   have hfun : weierstrassZetaExcept L 0 = fun z : ℂ => weierstrassZeta L z - z⁻¹ := by
@@ -1506,13 +1504,13 @@ lemma legendre_relation (ω : ℝ) (hω : 0 < ω) :
   have hne_left : ∀ y : ℝ, ((-ω : ℝ) : ℂ) + (y : ℂ) * I ≠ 0 := fun y h => hnot_left y (h.symm ▸ zero_mem _)
   have hne_right : ∀ y : ℝ, ((ω : ℝ) : ℂ) + (y : ℂ) * I ≠ 0 := fun y h => hnot_right y (h.symm ▸ zero_mem _)
   have hc_bot : Continuous (fun x : ℝ => (x : ℂ) + (-ω : ℝ) * I) :=
-    Complex.continuous_ofReal.add continuous_const
+    continuous_ofReal.add continuous_const
   have hc_top : Continuous (fun x : ℝ => (x : ℂ) + (ω : ℝ) * I) :=
-    Complex.continuous_ofReal.add continuous_const
+    continuous_ofReal.add continuous_const
   have hc_left : Continuous (fun y : ℝ => ((-ω : ℝ) : ℂ) + (y : ℂ) * I) :=
-    continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
+    continuous_const.add (continuous_ofReal.mul continuous_const)
   have hc_right : Continuous (fun y : ℝ => ((ω : ℝ) : ℂ) + (y : ℂ) * I) :=
-    continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
+    continuous_const.add (continuous_ofReal.mul continuous_const)
   have hζ_bot := hζ_cont _ hc_bot hnot_bot
   have hζ_top := hζ_cont _ hc_top hnot_top
   have hζ_left := hζ_cont _ hc_left hnot_left
@@ -1555,7 +1553,7 @@ lemma legendre_relation (ω : ℝ) (hω : 0 < ω) :
           ((x : ℂ) + (-ω : ℝ) * I) + 2 * (ω : ℂ) * I := by push_cast; ring
       rw [hshift, hper2 _ (hnot_bot x)]
       ring
-    rw [heq, intervalIntegral.integral_const, Complex.real_smul]
+    rw [heq, intervalIntegral.integral_const, real_smul]
     push_cast
     ring
   have hζ_vert :
@@ -1570,7 +1568,7 @@ lemma legendre_relation (ω : ℝ) (hω : 0 < ω) :
           (((-ω : ℝ) : ℂ) + (y : ℂ) * I) + 2 * (ω : ℂ) := by push_cast; ring
       rw [hshift, hper1 _ (hnot_left y)]
       ring
-    rw [heq, intervalIntegral.integral_const, Complex.real_smul]
+    rw [heq, intervalIntegral.integral_const, real_smul]
     push_cast
     ring
   have hinv_horiz :
@@ -1583,7 +1581,7 @@ lemma legendre_relation (ω : ℝ) (hω : 0 < ω) :
       have hden_r : (x : ℝ) ^ 2 + ω ^ 2 ≠ 0 := by positivity
       have hden : (x : ℂ) ^ 2 + (ω : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hden_r
       have hbot : (x : ℂ) - (ω : ℂ) * I ≠ 0 := by
-        simpa [Complex.ofReal_neg, sub_eq_add_neg] using hne_bot x
+        simpa [ofReal_neg, sub_eq_add_neg] using hne_bot x
       have htop : (x : ℂ) + (ω : ℂ) * I ≠ 0 := hne_top x
       have hrew : ((x : ℂ) + (-ω : ℝ) * I) = (x : ℂ) - (ω : ℂ) * I := by push_cast; ring
       rw [hrew]
@@ -1602,7 +1600,7 @@ lemma legendre_relation (ω : ℝ) (hω : 0 < ω) :
       have hden_r : (y : ℝ) ^ 2 + ω ^ 2 ≠ 0 := by positivity
       have hden : (y : ℂ) ^ 2 + (ω : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hden_r
       have hleft : -(ω : ℂ) + (y : ℂ) * I ≠ 0 := by
-        simpa [Complex.ofReal_neg] using hne_left y
+        simpa [ofReal_neg] using hne_left y
       have hright : (ω : ℂ) + (y : ℂ) * I ≠ 0 := hne_right y
       have hrew : (((-ω : ℝ) : ℂ) + (y : ℂ) * I) = -(ω : ℂ) + (y : ℂ) * I := by push_cast; ring
       rw [hrew]
@@ -1612,7 +1610,7 @@ lemma legendre_relation (ω : ℝ) (hω : 0 < ω) :
     rw [heq, intervalIntegral.integral_ofReal, integral_two_mul_div_sq_add_sq ω hω]
   have hfinalC : 8 * (ω : ℂ) * (η : ℂ) * I = 2 * (Real.pi : ℂ) * I := by
     linear_combination hcg - hζ_horiz - I * hζ_vert + hinv_horiz + I * hinv_vert
-  have him := congrArg Complex.im hfinalC
+  have him := congrArg im hfinalC
   simp only [mul_im, mul_re, ofReal_re, ofReal_im, I_re, I_im, mul_zero, mul_one, sub_zero,
     add_zero, re_ofNat, im_ofNat] at him
   linarith
@@ -1621,92 +1619,94 @@ end Legendre
 
 end WeierstrassLemniscate
 
+open WeierstrassLemniscate
+
 theorem OMA.solution : OMA.R_Constant7b_irrational_gamma_one_div_four_R1.H1 := by
   unfold OMA.R_Constant7b_irrational_gamma_one_div_four_R1.H1
   intro ω₁ Λ
-  have hω_eq : ω₁ = WeierstrassLemniscate.ω₀ := WeierstrassLemniscate.integral_Ioi_eq_ω₀
-  have hΛ_eq : Λ = (WeierstrassLemniscate.L₀.lattice : Set ℂ) := by
+  have hω_eq : ω₁ = ω₀ := integral_Ioi_eq_ω₀
+  have hΛ_eq : Λ = (L₀.lattice : Set ℂ) := by
     ext w
     change (∃ m n : ℤ, w = (2 * (m : ℂ) + 2 * (n : ℂ) * I) * (ω₁ : ℂ)) ↔
-      w ∈ WeierstrassLemniscate.L₀.lattice
+      w ∈ L₀.lattice
     rw [hω_eq]
-    exact (WeierstrassLemniscate.mem_squarePeriod_lattice
-      WeierstrassLemniscate.ω₀ WeierstrassLemniscate.ω₀_pos w).symm
-  refine ⟨WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀,
-    (WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀
-      (WeierstrassLemniscate.ω₀ : ℂ)).re, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    exact (mem_squarePeriod_lattice
+      ω₀ ω₀_pos w).symm
+  refine ⟨weierstrassZeta L₀,
+    (weierstrassZeta L₀
+      (ω₀ : ℂ)).re, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro z hz
     rw [hΛ_eq] at hz
-    exact (WeierstrassLemniscate.differentiableOn_weierstrassZeta
-      WeierstrassLemniscate.L₀).differentiableAt
-      (WeierstrassLemniscate.L₀.isClosed_lattice.isOpen_compl.mem_nhds hz)
-  · exact WeierstrassLemniscate.tendsto_weierstrassZeta_sub_inv WeierstrassLemniscate.L₀
+    exact (differentiableOn_weierstrassZeta
+      L₀).differentiableAt
+      (L₀.isClosed_lattice.isOpen_compl.mem_nhds hz)
+  · exact tendsto_weierstrassZeta_sub_inv L₀
   · intro z hz
     rw [hΛ_eq] at hz
     rw [hω_eq]
-    have hη_eq : ((WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀
-        (WeierstrassLemniscate.ω₀ : ℂ)).re : ℂ) =
-        WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀
-          (WeierstrassLemniscate.ω₀ : ℂ) := by
+    have hη_eq : ((weierstrassZeta L₀
+        (ω₀ : ℂ)).re : ℂ) =
+        weierstrassZeta L₀
+          (ω₀ : ℂ) := by
       apply Complex.ext
       · simp
-      · simp [WeierstrassLemniscate.L₀,
-          WeierstrassLemniscate.squarePeriod_weierstrassZeta_ofReal_im]
-    have h := WeierstrassLemniscate.weierstrassZeta_add_coe WeierstrassLemniscate.L₀
-      ⟨WeierstrassLemniscate.L₀.ω₁, WeierstrassLemniscate.L₀.ω₁_mem_lattice⟩
-      WeierstrassLemniscate.L₀.ω₁_div_two_notMem_lattice hz
+      · simp [L₀,
+          squarePeriod_weierstrassZeta_ofReal_im]
+    have h := weierstrassZeta_add_coe L₀
+      ⟨L₀.ω₁, L₀.ω₁_mem_lattice⟩
+      L₀.ω₁_div_two_notMem_lattice hz
     dsimp only at h
-    have h1 : WeierstrassLemniscate.L₀.ω₁ = 2 * (WeierstrassLemniscate.ω₀ : ℂ) := rfl
-    have h2 : WeierstrassLemniscate.L₀.ω₁ / 2 = (WeierstrassLemniscate.ω₀ : ℂ) := by
+    have h1 : L₀.ω₁ = 2 * (ω₀ : ℂ) := rfl
+    have h2 : L₀.ω₁ / 2 = (ω₀ : ℂ) := by
       rw [h1]; ring
     rw [h2, h1, ← hη_eq] at h
     exact h
   · intro z hz
     rw [hΛ_eq] at hz
     rw [hω_eq]
-    have hη_eq : ((WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀
-        (WeierstrassLemniscate.ω₀ : ℂ)).re : ℂ) =
-        WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀
-          (WeierstrassLemniscate.ω₀ : ℂ) := by
+    have hη_eq : ((weierstrassZeta L₀
+        (ω₀ : ℂ)).re : ℂ) =
+        weierstrassZeta L₀
+          (ω₀ : ℂ) := by
       apply Complex.ext
       · simp
-      · simp [WeierstrassLemniscate.L₀,
-          WeierstrassLemniscate.squarePeriod_weierstrassZeta_ofReal_im]
-    have h := WeierstrassLemniscate.weierstrassZeta_add_coe WeierstrassLemniscate.L₀
-      ⟨WeierstrassLemniscate.L₀.ω₂, WeierstrassLemniscate.L₀.ω₂_mem_lattice⟩
-      WeierstrassLemniscate.L₀.ω₂_div_two_notMem_lattice hz
+      · simp [L₀,
+          squarePeriod_weierstrassZeta_ofReal_im]
+    have h := weierstrassZeta_add_coe L₀
+      ⟨L₀.ω₂, L₀.ω₂_mem_lattice⟩
+      L₀.ω₂_div_two_notMem_lattice hz
     dsimp only at h
-    have h1 : WeierstrassLemniscate.L₀.ω₂ = 2 * (WeierstrassLemniscate.ω₀ : ℂ) * I := rfl
-    have h2 : WeierstrassLemniscate.L₀.ω₂ / 2 = I * (WeierstrassLemniscate.ω₀ : ℂ) := by
+    have h1 : L₀.ω₂ = 2 * (ω₀ : ℂ) * I := rfl
+    have h2 : L₀.ω₂ / 2 = I * (ω₀ : ℂ) := by
       rw [h1]; ring
-    have hmulI : WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀
-        (I * (WeierstrassLemniscate.ω₀ : ℂ)) =
-        -I * WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀
-          (WeierstrassLemniscate.ω₀ : ℂ) :=
-      WeierstrassLemniscate.squarePeriod_weierstrassZeta_mul_I
-        WeierstrassLemniscate.ω₀ WeierstrassLemniscate.ω₀_pos
-        (WeierstrassLemniscate.ω₀ : ℂ)
+    have hmulI : weierstrassZeta L₀
+        (I * (ω₀ : ℂ)) =
+        -I * weierstrassZeta L₀
+          (ω₀ : ℂ) :=
+      squarePeriod_weierstrassZeta_mul_I
+        ω₀ ω₀_pos
+        (ω₀ : ℂ)
     rw [h2, h1, hmulI, ← hη_eq] at h
     linear_combination h
   · intro z hz
     rw [hΛ_eq] at hz
-    have hP_eq : ∀ w ∈ (WeierstrassLemniscate.L₀.lattice : Set ℂ)ᶜ,
-        -deriv (WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀) w =
-          WeierstrassLemniscate.L₀.weierstrassP w := by
+    have hP_eq : ∀ w ∈ (L₀.lattice : Set ℂ)ᶜ,
+        -deriv (weierstrassZeta L₀) w =
+          L₀.weierstrassP w := by
       intro w hw
-      rw [WeierstrassLemniscate.eqOn_deriv_weierstrassZeta WeierstrassLemniscate.L₀ hw, neg_neg]
-    have hP_z : -deriv (WeierstrassLemniscate.weierstrassZeta WeierstrassLemniscate.L₀) z =
-        WeierstrassLemniscate.L₀.weierstrassP z := hP_eq z hz
-    have hP_ev : (fun w => -deriv (WeierstrassLemniscate.weierstrassZeta
-        WeierstrassLemniscate.L₀) w) =ᶠ[𝓝 z] WeierstrassLemniscate.L₀.weierstrassP :=
+      rw [eqOn_deriv_weierstrassZeta L₀ hw, neg_neg]
+    have hP_z : -deriv (weierstrassZeta L₀) z =
+        L₀.weierstrassP z := hP_eq z hz
+    have hP_ev : (fun w => -deriv (weierstrassZeta
+        L₀) w) =ᶠ[𝓝 z] L₀.weierstrassP :=
       Filter.eventually_of_mem
-        (WeierstrassLemniscate.L₀.isClosed_lattice.isOpen_compl.mem_nhds hz) hP_eq
-    have hd_z : deriv (fun w => -deriv (WeierstrassLemniscate.weierstrassZeta
-        WeierstrassLemniscate.L₀) w) z = WeierstrassLemniscate.L₀.derivWeierstrassP z := by
-      rw [hP_ev.deriv_eq, WeierstrassLemniscate.L₀.deriv_weierstrassP]
+        (L₀.isClosed_lattice.isOpen_compl.mem_nhds hz) hP_eq
+    have hd_z : deriv (fun w => -deriv (weierstrassZeta
+        L₀) w) z = L₀.derivWeierstrassP z := by
+      rw [hP_ev.deriv_eq, L₀.deriv_weierstrassP]
     dsimp only
     rw [hd_z, hP_z]
-    exact WeierstrassLemniscate.L₀_derivWeierstrassP_sq z hz
+    exact L₀_derivWeierstrassP_sq z hz
   · rw [hω_eq]
-    exact WeierstrassLemniscate.legendre_relation WeierstrassLemniscate.ω₀
-      WeierstrassLemniscate.ω₀_pos
+    exact legendre_relation ω₀
+      ω₀_pos
