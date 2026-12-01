@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a387471
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 import Mathlib.Tactic.Linarith
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.Ring
@@ -40,88 +41,30 @@ namespace A387471
 open Polynomial
 
 theorem eval_cyclotomic_120 : (cyclotomic 120 ℤ).eval 2 = 4562284561 := by
-  have product (n : ℕ) (hn : 0 < n) :
-      (∏ d ∈ n.divisors, (cyclotomic d ℤ).eval 2) = 2^n-1 := by
-    simpa only [eval_prod,eval_sub,eval_pow,eval_X,eval_one] using
-      congrArg (Polynomial.eval (2 : ℤ)) (prod_cyclotomic_eq_X_pow_sub_one hn ℤ)
-  have v1 : (cyclotomic 1 ℤ).eval 2 = 1 := by
-    have e := product 1 (by decide)
-    rw [show (1 : ℕ).divisors = {1} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton] at e ⊢
-  have v2 : (cyclotomic 2 ℤ).eval 2 = 3 := by
-    have e := product 2 (by decide)
-    rw [show (2 : ℕ).divisors = {1,2} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1] at e ⊢
-  have v3 : (cyclotomic 3 ℤ).eval 2 = 7 := by
-    have e := product 3 (by decide)
-    rw [show (3 : ℕ).divisors = {1,3} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1] at e ⊢
-  have v4 : (cyclotomic 4 ℤ).eval 2 = 5 := by
-    have e := product 4 (by decide)
-    rw [show (4 : ℕ).divisors = {1,2,4} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2] at e ⊢
-    all_goals linarith only [e]
-  have v5 : (cyclotomic 5 ℤ).eval 2 = 31 := by
-    have e := product 5 (by decide)
-    rw [show (5 : ℕ).divisors = {1,5} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1] at e ⊢
-    all_goals linarith only [e]
-  have v6 : (cyclotomic 6 ℤ).eval 2 = 3 := by
-    have e := product 6 (by decide)
-    rw [show (6 : ℕ).divisors = {1,2,3,6} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v3] at e ⊢
-    all_goals linarith only [e]
-  have v8 : (cyclotomic 8 ℤ).eval 2 = 17 := by
-    have e := product 8 (by decide)
-    rw [show (8 : ℕ).divisors = {1,2,4,8} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v4] at e ⊢
-    all_goals linarith only [e]
-  have v10 : (cyclotomic 10 ℤ).eval 2 = 11 := by
-    have e := product 10 (by decide)
-    rw [show (10 : ℕ).divisors = {1,2,5,10} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v5] at e ⊢
-    all_goals linarith only [e]
-  have v12 : (cyclotomic 12 ℤ).eval 2 = 13 := by
-    have e := product 12 (by decide)
-    rw [show (12 : ℕ).divisors = {1,2,3,4,6,12} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v3,v4,v6] at e ⊢
-    all_goals linarith only [e]
-  have v15 : (cyclotomic 15 ℤ).eval 2 = 151 := by
-    have e := product 15 (by decide)
-    rw [show (15 : ℕ).divisors = {1,3,5,15} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v3,v5] at e ⊢
-    all_goals linarith only [e]
-  have v20 : (cyclotomic 20 ℤ).eval 2 = 205 := by
-    have e := product 20 (by decide)
-    rw [show (20 : ℕ).divisors = {1,2,4,5,10,20} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v4,v5,v10] at e ⊢
-    all_goals linarith only [e]
-  have v24 : (cyclotomic 24 ℤ).eval 2 = 241 := by
-    have e := product 24 (by decide)
-    rw [show (24 : ℕ).divisors = {1,2,3,4,6,8,12,24} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v3,v4,v6,v8,v12] at e ⊢
-    all_goals linarith only [e]
-  have v30 : (cyclotomic 30 ℤ).eval 2 = 331 := by
-    have e := product 30 (by decide)
-    rw [show (30 : ℕ).divisors = {1,2,3,5,6,10,15,30} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v3,v5,v6,v10,v15] at e ⊢
-    all_goals linarith only [e]
-  have v40 : (cyclotomic 40 ℤ).eval 2 = 61681 := by
-    have e := product 40 (by decide)
-    rw [show (40 : ℕ).divisors = {1,2,4,5,8,10,20,40} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v4,v5,v8,v10,v20] at e ⊢
-    all_goals linarith only [e]
-  have v60 : (cyclotomic 60 ℤ).eval 2 = 80581 := by
-    have e := product 60 (by decide)
-    rw [show (60 : ℕ).divisors = {1,2,3,4,5,6,10,12,15,20,30,60} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v3,v4,v5,v6,v10,v12,v15,v20,v30] at e ⊢
-    all_goals linarith only [e]
-  have v120 : (cyclotomic 120 ℤ).eval 2 = 4562284561 := by
-    have e := product 120 (by decide)
-    rw [show (120 : ℕ).divisors = {1,2,3,4,5,6,8,10,12,15,20,24,30,40,60,120} by decide] at e
-    norm_num [Finset.prod_insert,Finset.prod_singleton,v1,v2,v3,v4,v5,v6,v8,v10,v12,v15,v20,v24,v30,v40,v60] at e ⊢
-    all_goals linarith only [e]
-  exact v120
+  have h8 : cyclotomic 8 ℤ = (X ^ 4 + 1 : ℤ[X]) := by
+    have := cyclotomic_prime_pow_eq_geom_sum (R := ℤ) (p := 2) (n := 2) (by decide)
+    simpa using this
+  have e24 := cyclotomic_expand_eq_cyclotomic_mul (p := 3) (n := 8) (by decide) (by decide) ℤ
+  rw [h8] at e24
+  have h243 : (8 : ℕ) * 3 = 24 := by norm_num
+  rw [h243] at e24
+  have h24_2 : (cyclotomic 24 ℤ).eval 2 = 241 := by
+    have := congrArg (Polynomial.eval (2 : ℤ)) e24
+    simp only [expand_eval, eval_add, eval_pow, eval_X, eval_one, eval_mul] at this
+    norm_num at this
+    omega
+  have h24_32 : (cyclotomic 24 ℤ).eval 32 = 1099510579201 := by
+    have := congrArg (Polynomial.eval (32 : ℤ)) e24
+    simp only [expand_eval, eval_add, eval_pow, eval_X, eval_one, eval_mul] at this
+    norm_num at this
+    omega
+  have e120 := cyclotomic_expand_eq_cyclotomic_mul (p := 5) (n := 24) (by decide) (by decide) ℤ
+  have := congrArg (Polynomial.eval (2 : ℤ)) e120
+  simp only [expand_eval, eval_mul] at this
+  rw [show (2 : ℤ) ^ 5 = 32 by norm_num, h24_32, h24_2] at this
+  rw [show (1099510579201 : ℤ) = 4562284561 * 241 by norm_num] at this
+  exact (mul_right_cancel₀ (by norm_num : (241 : ℤ) ≠ 0) this).symm
+
 
 theorem grid_divisibility {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 120) (P : ℤ[X])
     (h : aeval ζ P = 0) : (4562284561 : ℤ) ∣ P.eval 2 := by
