@@ -8,7 +8,7 @@ open scoped BigOperators Pointwise
 
 /-! ### Part 1: Finite Four Functions Theorem (Ahlswede-Daykin on finite grids) -/
 
-private lemma four_functions_two {a₁ a₂ b₁ b₂ c₁ c₂ d₁ d₂ : ℝ}
+private lemma q0 {a₁ a₂ b₁ b₂ c₁ c₂ d₁ d₂ : ℝ}
     (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (hb₁ : 0 ≤ b₁) (hb₂ : 0 ≤ b₂)
     (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) (hd₁ : 0 ≤ d₁) (hd₂ : 0 ≤ d₂)
     (h11 : a₁ * b₁ ≤ c₁ * d₁) (h12 : a₁ * b₂ ≤ c₁ * d₂)
@@ -37,7 +37,7 @@ private lemma four_functions_two {a₁ a₂ b₁ b₂ c₁ c₂ d₁ d₂ : ℝ}
         (c₁ * d₁ * (c₂ * d₂) - a₁ * b₁ * (a₂ * b₂)) by ring]
     exact le_of_mul_le_mul_right hmul hpos
 
-private lemma four_functions_fin :
+private lemma q1 :
     ∀ (n : ℕ) (a b c d : Fin n → ℝ),
       (∀ i, 0 ≤ a i) → (∀ i, 0 ≤ b i) → (∀ i, 0 ≤ c i) → (∀ i, 0 ≤ d i) →
       (∀ i j, a i * b j ≤ c (min i j) * d (max i j)) →
@@ -76,7 +76,7 @@ private lemma four_functions_fin :
           have h22 := h (Fin.last (n + 1)) (Fin.last (n + 1))
           simp only [min_self, max_self, min_eq_left hlt, max_eq_right hlt,
             min_eq_right hlt, max_eq_left hlt] at h11 h12 h21 h22
-          exact four_functions_two (ha _) (ha _) (hb _) (hb _) (hc _) (hc _) (hd _) (hd _)
+          exact q0 (ha _) (ha _) (hb _) (hb _) (hc _) (hc _) (hd _) (hd _)
             h11 h12 h21 h22
         · subst hi
           have hlt : j < Fin.last n := lt_of_le_of_ne (Fin.le_last j) hj
@@ -117,11 +117,11 @@ private lemma four_functions_fin :
             Monotone.map_max (fun _ _ h => Fin.castSucc_le_castSucc_iff.mpr h)
           rw [hcast_min, hcast_max]
           exact h i.castSucc j.castSucc
-      have ih := four_functions_fin (n + 1) (collapse a) (collapse b) (collapse c) (collapse d)
+      have ih := q1 (n + 1) (collapse a) (collapse b) (collapse c) (collapse d)
         (hnn a ha) (hnn b hb) (hnn c hc) (hnn d hd) hle
       rwa [hsum a, hsum b, hsum c, hsum d] at ih
 
-private lemma four_functions_pi :
+private lemma q2 :
     ∀ (d m : ℕ) (a b c df : (Fin d → Fin m) → ℝ),
       (∀ x, 0 ≤ a x) → (∀ x, 0 ≤ b x) → (∀ x, 0 ≤ c x) → (∀ x, 0 ≤ df x) →
       (∀ x y, a x * b y ≤ c (x ⊓ y) * df (x ⊔ y)) →
@@ -141,7 +141,7 @@ private lemma four_functions_pi :
           (fun x => by simp [Fin.consEquiv])
       have hle : ∀ i j : Fin m, A i * B j ≤ C (min i j) * D (max i j) := by
         intro i j
-        refine four_functions_pi d m
+        refine q2 d m
           (fun z => a (Fin.cons i z)) (fun z => b (Fin.cons j z))
           (fun z => c (Fin.cons (min i j) z)) (fun z => df (Fin.cons (max i j) z))
           (fun z => ha _) (fun z => hb _) (fun z => hc _) (fun z => hdf _) ?_
@@ -157,7 +157,7 @@ private lemma four_functions_pi :
         rw [← hinf, ← hsup]
         exact h (Fin.cons i z) (Fin.cons j w)
       rw [hsum_eq a, hsum_eq b, hsum_eq c, hsum_eq df]
-      exact four_functions_fin m A B C D
+      exact q1 m A B C D
         (fun i => Finset.sum_nonneg (fun z _ => ha _))
         (fun i => Finset.sum_nonneg (fun z _ => hb _))
         (fun i => Finset.sum_nonneg (fun z _ => hc _))
@@ -166,41 +166,41 @@ private lemma four_functions_pi :
 
 /-! ### Part 2: Grid Averaging and Continuous Four Functions Theorem -/
 
-private def unitCube (d : ℕ) : Set (Fin d → ℝ) :=
+private def q3 (d : ℕ) : Set (Fin d → ℝ) :=
   Set.univ.pi fun _ => Set.Ico (0 : ℝ) 1
 
-private def gridShift (d : ℕ) (h : ℝ) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) : Fin d → ℝ :=
+private def q4 (d : ℕ) (h : ℝ) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) : Fin d → ℝ :=
   fun i => h * ((k i : ℝ) - N)
 
-private def gridBox (d : ℕ) (h : ℝ) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) : Set (Fin d → ℝ) :=
-  Set.univ.pi fun i => Set.Ico (gridShift d h N k i) (gridShift d h N k i + h)
+private def q5 (d : ℕ) (h : ℝ) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) : Set (Fin d → ℝ) :=
+  Set.univ.pi fun i => Set.Ico (q4 d h N k i) (q4 d h N k i + h)
 
-private def gridSum (d : ℕ) (h : ℝ) (N : ℕ) (g : (Fin d → ℝ) → ℝ) (v : Fin d → ℝ) : ℝ :=
-  h ^ d * ∑ k : Fin d → Fin (2 * N + 1), g (h • v + gridShift d h N k)
+private def q6 (d : ℕ) (h : ℝ) (N : ℕ) (g : (Fin d → ℝ) → ℝ) (v : Fin d → ℝ) : ℝ :=
+  h ^ d * ∑ k : Fin d → Fin (2 * N + 1), g (h • v + q4 d h N k)
 
-private lemma measurableSet_unitCube (d : ℕ) : MeasurableSet (unitCube d) :=
+private lemma q7 (d : ℕ) : MeasurableSet (q3 d) :=
   MeasurableSet.univ_pi fun _ => measurableSet_Ico
 
-private lemma volume_unitCube (d : ℕ) : volume (unitCube d) = 1 := by
-  simp [unitCube, Real.volume_pi_Ico]
+private lemma q8 (d : ℕ) : volume (q3 d) = 1 := by
+  simp [q3, Real.volume_pi_Ico]
 
-private lemma measurableSet_gridBox (d : ℕ) (h : ℝ) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) :
-    MeasurableSet (gridBox d h N k) :=
+private lemma q9 (d : ℕ) (h : ℝ) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) :
+    MeasurableSet (q5 d h N k) :=
   MeasurableSet.univ_pi fun _ => measurableSet_Ico
 
-private lemma volume_gridBox (d : ℕ) {h : ℝ} (hh : 0 ≤ h) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) :
-    volume (gridBox d h N k) = ENNReal.ofReal (h ^ d) := by
-  simp [gridBox, Real.volume_pi_Ico, ENNReal.ofReal_pow hh]
+private lemma r0 (d : ℕ) {h : ℝ} (hh : 0 ≤ h) (N : ℕ) (k : Fin d → Fin (2 * N + 1)) :
+    volume (q5 d h N k) = ENNReal.ofReal (h ^ d) := by
+  simp [q5, Real.volume_pi_Ico, ENNReal.ofReal_pow hh]
 
-private lemma gridBox_eq_image (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
+private lemma r1 (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
     (k : Fin d → Fin (2 * N + 1)) :
-    gridBox d h N k = (fun x => x + gridShift d h N k) '' (h • unitCube d) := by
+    q5 d h N k = (fun x => x + q4 d h N k) '' (h • q3 d) := by
   ext x
-  simp only [gridBox, unitCube, Set.mem_univ_pi, Set.mem_Ico, Set.mem_image, Set.mem_smul_set]
+  simp only [q5, q3, Set.mem_univ_pi, Set.mem_Ico, Set.mem_image, Set.mem_smul_set]
   constructor
   · intro hx
-    refine ⟨x - gridShift d h N k, ?_, sub_add_cancel x _⟩
-    refine ⟨h⁻¹ • (x - gridShift d h N k), ?_, smul_inv_smul₀ hh.ne' _⟩
+    refine ⟨x - q4 d h N k, ?_, sub_add_cancel x _⟩
+    refine ⟨h⁻¹ • (x - q4 d h N k), ?_, smul_inv_smul₀ hh.ne' _⟩
     intro i
     have hxi := hx i
     simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
@@ -215,8 +215,8 @@ private lemma gridBox_eq_image (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
     · linarith [mul_nonneg hh.le hvi.1]
     · nlinarith
 
-private lemma pairwise_disjoint_gridBox (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ) :
-    Pairwise (Function.onFun Disjoint (gridBox d h N)) := by
+private lemma r2 (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ) :
+    Pairwise (Function.onFun Disjoint (q5 d h N)) := by
   intro k₁ k₂ hne
   rw [Function.onFun, Set.disjoint_left]
   intro x hx₁ hx₂
@@ -227,7 +227,7 @@ private lemma pairwise_disjoint_gridBox (d : ℕ) {h : ℝ} (hh : 0 < h) (N : �
   rcases hex with ⟨i, hi⟩
   have h1 := hx₁ i (Set.mem_univ i)
   have h2 := hx₂ i (Set.mem_univ i)
-  simp only [Set.mem_Ico, gridShift] at h1 h2
+  simp only [Set.mem_Ico, q4] at h1 h2
   rcases lt_or_gt_of_ne hi with hlt | hgt
   · have hnat : (k₁ i : ℝ) + 1 ≤ (k₂ i : ℝ) := by
       exact_mod_cast Nat.succ_le_of_lt (Fin.lt_def.mp hlt)
@@ -236,30 +236,30 @@ private lemma pairwise_disjoint_gridBox (d : ℕ) {h : ℝ} (hh : 0 < h) (N : �
       exact_mod_cast Nat.succ_le_of_lt (Fin.lt_def.mp hgt)
     nlinarith
 
-private lemma setIntegral_comp_smul_add (d : ℕ) {h : ℝ} (hh : 0 < h) (c : Fin d → ℝ)
+private lemma r3 (d : ℕ) {h : ℝ} (hh : 0 < h) (c : Fin d → ℝ)
     (g : (Fin d → ℝ) → ℝ) :
-    h ^ d * ∫ v in unitCube d, g (h • v + c) =
-      ∫ x in (fun y => y + c) '' (h • unitCube d), g x := by
-  have h1 : ∫ v in unitCube d, g (h • v + c) =
-      (h ^ d)⁻¹ * ∫ y in h • unitCube d, g (y + c) := by
+    h ^ d * ∫ v in q3 d, g (h • v + c) =
+      ∫ x in (fun y => y + c) '' (h • q3 d), g x := by
+  have h1 : ∫ v in q3 d, g (h • v + c) =
+      (h ^ d)⁻¹ * ∫ y in h • q3 d, g (y + c) := by
     have := Measure.setIntegral_comp_smul_of_pos (volume : Measure (Fin d → ℝ))
-      (fun y => g (y + c)) (unitCube d) hh
+      (fun y => g (y + c)) (q3 d) hh
     simpa [Module.finrank_fin_fun] using this
-  have h2 : ∫ y in h • unitCube d, g (y + c) =
-      ∫ x in (fun y => y + c) '' (h • unitCube d), g x := by
+  have h2 : ∫ y in h • q3 d, g (y + c) =
+      ∫ x in (fun y => y + c) '' (h • q3 d), g x := by
     let e : (Fin d → ℝ) ≃ᵐ (Fin d → ℝ) := MeasurableEquiv.addRight c
     have hmp : MeasurePreserving e volume volume := measurePreserving_add_right volume c
-    have himg : e ⁻¹' ((fun y => y + c) '' (h • unitCube d)) = h • unitCube d := by
+    have himg : e ⁻¹' ((fun y => y + c) '' (h • q3 d)) = h • q3 d := by
       ext y
       simp [e]
-    calc ∫ y in h • unitCube d, g (y + c)
-        = ∫ y in e ⁻¹' ((fun y => y + c) '' (h • unitCube d)), g (e y) := by rw [himg]; rfl
-      _ = ∫ x in (fun y => y + c) '' (h • unitCube d), g x ∂(volume.map e) :=
+    calc ∫ y in h • q3 d, g (y + c)
+        = ∫ y in e ⁻¹' ((fun y => y + c) '' (h • q3 d)), g (e y) := by rw [himg]; rfl
+      _ = ∫ x in (fun y => y + c) '' (h • q3 d), g x ∂(volume.map e) :=
           (setIntegral_map_equiv e g _).symm
-      _ = ∫ x in (fun y => y + c) '' (h • unitCube d), g x := by rw [hmp.map_eq]
+      _ = ∫ x in (fun y => y + c) '' (h • q3 d), g x := by rw [hmp.map_eq]
   rw [h1, h2, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero d hh.ne'), one_mul]
 
-private lemma integrable_comp_smul_add (d : ℕ) {h : ℝ} (hh : 0 < h) (c : Fin d → ℝ)
+private lemma r4 (d : ℕ) {h : ℝ} (hh : 0 < h) (c : Fin d → ℝ)
     {g : (Fin d → ℝ) → ℝ} (hg : Integrable g) :
     Integrable (fun v => g (h • v + c)) := by
   have h1 : Integrable (fun y => g (y + c)) := hg.comp_add_right c
@@ -267,70 +267,70 @@ private lemma integrable_comp_smul_add (d : ℕ) {h : ℝ} (hh : 0 < h) (c : Fin
     h1.comp_smul hh.ne'
   exact h2
 
-private lemma integrableOn_gridSum (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
+private lemma r5 (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
     {g : (Fin d → ℝ) → ℝ} (hg : Integrable g) :
-    IntegrableOn (gridSum d h N g) (unitCube d) := by
-  unfold gridSum
+    IntegrableOn (q6 d h N g) (q3 d) := by
+  unfold q6
   refine Integrable.const_mul ?_ _
-  exact integrable_finsetSum _ fun k _ => (integrable_comp_smul_add d hh _ hg).integrableOn
+  exact integrable_finsetSum _ fun k _ => (r4 d hh _ hg).integrableOn
 
-private lemma setIntegral_gridSum (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
+private lemma r6 (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
     {g : (Fin d → ℝ) → ℝ} (hg : Integrable g) :
-    ∫ v in unitCube d, gridSum d h N g v =
-      ∫ x in ⋃ k : Fin d → Fin (2 * N + 1), gridBox d h N k, g x := by
-  unfold gridSum
+    ∫ v in q3 d, q6 d h N g v =
+      ∫ x in ⋃ k : Fin d → Fin (2 * N + 1), q5 d h N k, g x := by
+  unfold q6
   rw [integral_const_mul, integral_finsetSum _ fun k _ =>
-    (integrable_comp_smul_add d hh _ hg).integrableOn]
+    (r4 d hh _ hg).integrableOn]
   rw [Finset.mul_sum]
   have hterm : ∀ k : Fin d → Fin (2 * N + 1),
-      h ^ d * ∫ v in unitCube d, g (h • v + gridShift d h N k) =
-        ∫ x in gridBox d h N k, g x := by
+      h ^ d * ∫ v in q3 d, g (h • v + q4 d h N k) =
+        ∫ x in q5 d h N k, g x := by
     intro k
-    rw [gridBox_eq_image d hh N k]
-    exact setIntegral_comp_smul_add d hh (gridShift d h N k) g
+    rw [r1 d hh N k]
+    exact r3 d hh (q4 d h N k) g
   simp_rw [hterm]
-  rw [← integral_iUnion_fintype (fun k => measurableSet_gridBox d h N k)
-    (pairwise_disjoint_gridBox d hh N) (fun k => hg.integrableOn)]
+  rw [← integral_iUnion_fintype (fun k => q9 d h N k)
+    (r2 d hh N) (fun k => hg.integrableOn)]
 
-private lemma setIntegral_gridSum_le (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
+private lemma r7 (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
     {g : (Fin d → ℝ) → ℝ} (hg : Integrable g) (hnn : ∀ x, 0 ≤ g x) :
-    ∫ v in unitCube d, gridSum d h N g v ≤ ∫ x, g x := by
-  rw [setIntegral_gridSum d hh N hg]
+    ∫ v in q3 d, q6 d h N g v ≤ ∫ x, g x := by
+  rw [r6 d hh N hg]
   exact setIntegral_le_integral hg (ae_of_all _ hnn)
 
-private lemma gridSum_nonneg (d : ℕ) {h : ℝ} (hh : 0 ≤ h) (N : ℕ)
+private lemma r8 (d : ℕ) {h : ℝ} (hh : 0 ≤ h) (N : ℕ)
     {g : (Fin d → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ g x) (v : Fin d → ℝ) :
-    0 ≤ gridSum d h N g v :=
+    0 ≤ q6 d h N g v :=
   mul_nonneg (pow_nonneg hh d) (Finset.sum_nonneg fun _ _ => hnn _)
 
-private lemma gridSum_four_functions (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
+private lemma r9 (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
     {α β γ δ : (Fin d → ℝ) → ℝ}
     (hα : ∀ x, 0 ≤ α x) (hβ : ∀ x, 0 ≤ β x) (hγ : ∀ x, 0 ≤ γ x) (hδ : ∀ x, 0 ≤ δ x)
     (h4 : ∀ x y, α x * β y ≤ γ (x ⊓ y) * δ (x ⊔ y)) (v : Fin d → ℝ) :
-    gridSum d h N α v * gridSum d h N β v ≤ gridSum d h N γ v * gridSum d h N δ v := by
-  unfold gridSum
+    q6 d h N α v * q6 d h N β v ≤ q6 d h N γ v * q6 d h N δ v := by
+  unfold q6
   have hhd : 0 ≤ h ^ d * h ^ d := mul_nonneg (pow_nonneg hh.le d) (pow_nonneg hh.le d)
   have hstep :
-      (∑ k : Fin d → Fin (2 * N + 1), α (h • v + gridShift d h N k)) *
-      (∑ k : Fin d → Fin (2 * N + 1), β (h • v + gridShift d h N k)) ≤
-      (∑ k : Fin d → Fin (2 * N + 1), γ (h • v + gridShift d h N k)) *
-      (∑ k : Fin d → Fin (2 * N + 1), δ (h • v + gridShift d h N k)) := by
-    refine four_functions_pi d (2 * N + 1) _ _ _ _
+      (∑ k : Fin d → Fin (2 * N + 1), α (h • v + q4 d h N k)) *
+      (∑ k : Fin d → Fin (2 * N + 1), β (h • v + q4 d h N k)) ≤
+      (∑ k : Fin d → Fin (2 * N + 1), γ (h • v + q4 d h N k)) *
+      (∑ k : Fin d → Fin (2 * N + 1), δ (h • v + q4 d h N k)) := by
+    refine q2 d (2 * N + 1) _ _ _ _
       (fun _ => hα _) (fun _ => hβ _) (fun _ => hγ _) (fun _ => hδ _) ?_
     intro k₁ k₂
-    have hinf : h • v + gridShift d h N (k₁ ⊓ k₂) =
-        (h • v + gridShift d h N k₁) ⊓ (h • v + gridShift d h N k₂) := by
+    have hinf : h • v + q4 d h N (k₁ ⊓ k₂) =
+        (h • v + q4 d h N k₁) ⊓ (h • v + q4 d h N k₂) := by
       ext i
-      simp only [Pi.add_apply, Pi.smul_apply, Pi.inf_apply, smul_eq_mul, gridShift]
+      simp only [Pi.add_apply, Pi.smul_apply, Pi.inf_apply, smul_eq_mul, q4]
       have hm : Monotone (fun t : Fin (2 * N + 1) => h * v i + h * ((t : ℝ) - N)) := by
         intro a b hab
         have hab' : (a : ℝ) ≤ (b : ℝ) := by exact_mod_cast hab
         nlinarith
       exact hm.map_min
-    have hsup : h • v + gridShift d h N (k₁ ⊔ k₂) =
-        (h • v + gridShift d h N k₁) ⊔ (h • v + gridShift d h N k₂) := by
+    have hsup : h • v + q4 d h N (k₁ ⊔ k₂) =
+        (h • v + q4 d h N k₁) ⊔ (h • v + q4 d h N k₂) := by
       ext i
-      simp only [Pi.add_apply, Pi.smul_apply, Pi.sup_apply, smul_eq_mul, gridShift]
+      simp only [Pi.add_apply, Pi.smul_apply, Pi.sup_apply, smul_eq_mul, q4]
       have hm : Monotone (fun t : Fin (2 * N + 1) => h * v i + h * ((t : ℝ) - N)) := by
         intro a b hab
         have hab' : (a : ℝ) ≤ (b : ℝ) := by exact_mod_cast hab
@@ -338,16 +338,16 @@ private lemma gridSum_four_functions (d : ℕ) {h : ℝ} (hh : 0 < h) (N : ℕ)
       exact hm.map_max
     rw [hinf, hsup]
     exact h4 _ _
-  calc (h ^ d * ∑ k, α (h • v + gridShift d h N k)) *
-        (h ^ d * ∑ k, β (h • v + gridShift d h N k))
-      = (h ^ d * h ^ d) * ((∑ k, α (h • v + gridShift d h N k)) *
-          (∑ k, β (h • v + gridShift d h N k))) := by ring
-    _ ≤ (h ^ d * h ^ d) * ((∑ k, γ (h • v + gridShift d h N k)) *
-          (∑ k, δ (h • v + gridShift d h N k))) := mul_le_mul_of_nonneg_left hstep hhd
-    _ = (h ^ d * ∑ k, γ (h • v + gridShift d h N k)) *
-        (h ^ d * ∑ k, δ (h • v + gridShift d h N k)) := by ring
+  calc (h ^ d * ∑ k, α (h • v + q4 d h N k)) *
+        (h ^ d * ∑ k, β (h • v + q4 d h N k))
+      = (h ^ d * h ^ d) * ((∑ k, α (h • v + q4 d h N k)) *
+          (∑ k, β (h • v + q4 d h N k))) := by ring
+    _ ≤ (h ^ d * h ^ d) * ((∑ k, γ (h • v + q4 d h N k)) *
+          (∑ k, δ (h • v + q4 d h N k))) := mul_le_mul_of_nonneg_left hstep hhd
+    _ = (h ^ d * ∑ k, γ (h • v + q4 d h N k)) *
+        (h ^ d * ∑ k, δ (h • v + q4 d h N k)) := by ring
 
-private lemma sqrt_mul_le_am_gm {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 < t) :
+private lemma s0 {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 < t) :
     Real.sqrt (x * y) ≤ (t * x + t⁻¹ * y) / 2 := by
   have h1 : 0 ≤ (t * x + t⁻¹ * y) / 2 := by positivity
   rw [← Real.sqrt_sq h1]
@@ -357,7 +357,7 @@ private lemma sqrt_mul_le_am_gm {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (ht 
   nlinarith [show ((t * x + t⁻¹ * y) / 2) ^ 2 - x * y =
     ((t * x - t⁻¹ * y) / 2) ^ 2 + (t * t⁻¹ - 1) * x * y by ring]
 
-private lemma sqrt_sub_le_sqrt_abs {a b : ℝ} (_ha : 0 ≤ a) (hb : 0 ≤ b) :
+private lemma s1 {a b : ℝ} (_ha : 0 ≤ a) (hb : 0 ≤ b) :
     Real.sqrt a - Real.sqrt b ≤ Real.sqrt |a - b| := by
   by_cases h : a ≤ b
   · have : Real.sqrt a ≤ Real.sqrt b := Real.sqrt_le_sqrt h
@@ -373,7 +373,7 @@ private lemma sqrt_sub_le_sqrt_abs {a b : ℝ} (_ha : 0 ≤ a) (hb : 0 ≤ b) :
       nlinarith [Real.sqrt_nonneg b, Real.sqrt_nonneg (a - b)]
     linarith
 
-private lemma sqrt_mul_sub_le {a b a₀ b₀ s : ℝ}
+private lemma s2 {a b a₀ b₀ s : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (ha₀ : 0 ≤ a₀) (hb₀ : 0 ≤ b₀) (hs : 0 < s) :
     Real.sqrt (a₀ * b₀) - Real.sqrt (a * b) ≤
       (s⁻¹ * |a - a₀| + s * b₀ + s * a + s⁻¹ * |b - b₀|) / 2 := by
@@ -386,22 +386,22 @@ private lemma sqrt_mul_sub_le {a b a₀ b₀ s : ℝ}
       (s⁻¹ * |a - a₀| + s * b₀) / 2 := by
     calc (Real.sqrt a₀ - Real.sqrt a) * Real.sqrt b₀
         ≤ Real.sqrt |a₀ - a| * Real.sqrt b₀ :=
-          mul_le_mul_of_nonneg_right (sqrt_sub_le_sqrt_abs ha₀ ha) (Real.sqrt_nonneg _)
+          mul_le_mul_of_nonneg_right (s1 ha₀ ha) (Real.sqrt_nonneg _)
       _ = Real.sqrt (|a - a₀| * b₀) := by rw [abs_sub_comm, ← Real.sqrt_mul (abs_nonneg _)]
       _ ≤ (s⁻¹ * |a - a₀| + (s⁻¹)⁻¹ * b₀) / 2 :=
-          sqrt_mul_le_am_gm (abs_nonneg _) hb₀ (inv_pos.mpr hs)
+          s0 (abs_nonneg _) hb₀ (inv_pos.mpr hs)
       _ = (s⁻¹ * |a - a₀| + s * b₀) / 2 := by rw [inv_inv]
   have t2 : Real.sqrt a * (Real.sqrt b₀ - Real.sqrt b) ≤
       (s * a + s⁻¹ * |b - b₀|) / 2 := by
     calc Real.sqrt a * (Real.sqrt b₀ - Real.sqrt b)
         ≤ Real.sqrt a * Real.sqrt |b₀ - b| :=
-          mul_le_mul_of_nonneg_left (sqrt_sub_le_sqrt_abs hb₀ hb) (Real.sqrt_nonneg _)
+          mul_le_mul_of_nonneg_left (s1 hb₀ hb) (Real.sqrt_nonneg _)
       _ = Real.sqrt (a * |b - b₀|) := by rw [abs_sub_comm, ← Real.sqrt_mul ha]
       _ ≤ (s * a + s⁻¹ * |b - b₀|) / 2 :=
-          sqrt_mul_le_am_gm ha (abs_nonneg _) hs
+          s0 ha (abs_nonneg _) hs
   linarith
 
-private lemma exists_nonneg_compact_continuous_approx (d : ℕ)
+private lemma s3 (d : ℕ)
     {f : (Fin d → ℝ) → ℝ} (hf : Integrable f) (hnn : ∀ x, 0 ≤ f x) {ε : ℝ} (hε : 0 < ε) :
     ∃ g : (Fin d → ℝ) → ℝ,
       HasCompactSupport g ∧ Continuous g ∧ Integrable g ∧ (∀ x, 0 ≤ g x) ∧
@@ -434,14 +434,14 @@ private lemma exists_nonneg_compact_continuous_approx (d : ℕ)
       _ ≤ ε := hint
   exact ⟨g, hg_cs, hg_cont, hg_int, hg_nn, hint_le⟩
 
-private lemma compact_support_gridSum_close (d : ℕ)
+private lemma s4 (d : ℕ)
     {g : (Fin d → ℝ) → ℝ} (_hcs : HasCompactSupport g) (_hcont : Continuous g) (hg_int : Integrable g)
     {R : ℝ} (_hR : 0 < R) (hsupp : ∀ x, x ∈ tsupport g → ‖x‖ < R)
     {h : ℝ} (hh : 0 < h) (N : ℕ) (hNR : R ≤ h * N)
     {η : ℝ} (_hη : 0 ≤ η) (hosc : ∀ x y, ‖x - y‖ ≤ h → |g x - g y| ≤ η)
-    {v : Fin d → ℝ} (hv : v ∈ unitCube d) :
-    |gridSum d h N g v - ∫ x, g x| ≤ ((2 * (N : ℝ) + 1) * h) ^ d * η := by
-  let U : Set (Fin d → ℝ) := ⋃ k : Fin d → Fin (2 * N + 1), gridBox d h N k
+    {v : Fin d → ℝ} (hv : v ∈ q3 d) :
+    |q6 d h N g v - ∫ x, g x| ≤ ((2 * (N : ℝ) + 1) * h) ^ d * η := by
+  let U : Set (Fin d → ℝ) := ⋃ k : Fin d → Fin (2 * N + 1), q5 d h N k
   have hcompl : ∀ x ∉ U, g x = 0 := by
     intro x hx
     by_contra hgx
@@ -489,25 +489,25 @@ private lemma compact_support_gridSum_close (d : ℕ)
     exact hk i
   have hintU : ∫ x in U, g x = ∫ x, g x := by
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero hcompl]
-  rw [← hintU, integral_iUnion_fintype (fun k => measurableSet_gridBox d h N k)
-    (pairwise_disjoint_gridBox d hh N) (fun k => hg_int.integrableOn)]
-  unfold gridSum
+  rw [← hintU, integral_iUnion_fintype (fun k => q9 d h N k)
+    (r2 d hh N) (fun k => hg_int.integrableOn)]
+  unfold q6
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   have hterm : ∀ k : Fin d → Fin (2 * N + 1),
-      |h ^ d * g (h • v + gridShift d h N k) - ∫ x in gridBox d h N k, g x| ≤ h ^ d * η := by
+      |h ^ d * g (h • v + q4 d h N k) - ∫ x in q5 d h N k, g x| ≤ h ^ d * η := by
     intro k
-    have hvol : volume.real (gridBox d h N k) = h ^ d := by
-      rw [Measure.real_def, volume_gridBox d hh.le N k, ENNReal.toReal_ofReal (pow_nonneg hh.le d)]
-    have hbox_fin : volume (gridBox d h N k) ≠ ⊤ := by
-      rw [volume_gridBox d hh.le N k]
+    have hvol : volume.real (q5 d h N k) = h ^ d := by
+      rw [Measure.real_def, r0 d hh.le N k, ENNReal.toReal_ofReal (pow_nonneg hh.le d)]
+    have hbox_fin : volume (q5 d h N k) ≠ ⊤ := by
+      rw [r0 d hh.le N k]
       exact ENNReal.ofReal_ne_top
-    have hconst : h ^ d * g (h • v + gridShift d h N k) =
-        ∫ _ in gridBox d h N k, g (h • v + gridShift d h N k) := by
+    have hconst : h ^ d * g (h • v + q4 d h N k) =
+        ∫ _ in q5 d h N k, g (h • v + q4 d h N k) := by
       rw [setIntegral_const, smul_eq_mul, hvol]
-    have hint_c : IntegrableOn (fun _ : Fin d → ℝ => g (h • v + gridShift d h N k))
-        (gridBox d h N k) := integrableOn_const hbox_fin
+    have hint_c : IntegrableOn (fun _ : Fin d → ℝ => g (h • v + q4 d h N k))
+        (q5 d h N k) := integrableOn_const hbox_fin
     rw [hconst, ← integral_sub hint_c hg_int.integrableOn]
-    have hpt : ∀ x ∈ gridBox d h N k, |g (h • v + gridShift d h N k) - g x| ≤ η := by
+    have hpt : ∀ x ∈ q5 d h N k, |g (h • v + q4 d h N k) - g x| ≤ η := by
       intro x hx
       apply hosc
       rw [pi_norm_le_iff_of_nonneg hh.le]
@@ -518,16 +518,16 @@ private lemma compact_support_gridSum_close (d : ℕ)
       simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs]
       rw [abs_le]
       constructor <;> nlinarith
-    calc |∫ x in gridBox d h N k, (g (h • v + gridShift d h N k) - g x)|
-        ≤ ∫ x in gridBox d h N k, |g (h • v + gridShift d h N k) - g x| :=
+    calc |∫ x in q5 d h N k, (g (h • v + q4 d h N k) - g x)|
+        ≤ ∫ x in q5 d h N k, |g (h • v + q4 d h N k) - g x| :=
           abs_integral_le_integral_abs
-      _ ≤ ∫ _ in gridBox d h N k, η := by
-          refine setIntegral_mono_on ?_ ?_ (measurableSet_gridBox d h N k) hpt
+      _ ≤ ∫ _ in q5 d h N k, η := by
+          refine setIntegral_mono_on ?_ ?_ (q9 d h N k) hpt
           · exact (hint_c.sub hg_int.integrableOn).abs
           · exact integrableOn_const hbox_fin
       _ = h ^ d * η := by rw [setIntegral_const, smul_eq_mul, hvol]
-  calc |∑ k : Fin d → Fin (2 * N + 1), (h ^ d * g (h • v + gridShift d h N k) - ∫ x in gridBox d h N k, g x)|
-      ≤ ∑ k : Fin d → Fin (2 * N + 1), |h ^ d * g (h • v + gridShift d h N k) - ∫ x in gridBox d h N k, g x| :=
+  calc |∑ k : Fin d → Fin (2 * N + 1), (h ^ d * g (h • v + q4 d h N k) - ∫ x in q5 d h N k, g x)|
+      ≤ ∑ k : Fin d → Fin (2 * N + 1), |h ^ d * g (h • v + q4 d h N k) - ∫ x in q5 d h N k, g x| :=
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _k : Fin d → Fin (2 * N + 1), (h ^ d * η) :=
         Finset.sum_le_sum fun k _ => hterm k
@@ -537,7 +537,7 @@ private lemma compact_support_gridSum_close (d : ℕ)
         rw [mul_pow]
         ring
 
-private lemma four_functions_integral (d : ℕ)
+private lemma s5 (d : ℕ)
     {α β γ δ : (Fin d → ℝ) → ℝ}
     (hα_nn : ∀ x, 0 ≤ α x) (hβ_nn : ∀ x, 0 ≤ β x) (hγ_nn : ∀ x, 0 ≤ γ x) (hδ_nn : ∀ x, 0 ≤ δ x)
     (hα_int : Integrable α) (hβ_int : Integrable β) (hγ_int : Integrable γ) (hδ_int : Integrable δ)
@@ -628,9 +628,9 @@ private lemma four_functions_integral (d : ℕ)
   let δ₁ : ℝ := min (1 / 2) (s * ε / 8)
   have hδ₁ : 0 < δ₁ := lt_min (by norm_num) (by positivity)
   obtain ⟨α₀, hα₀_cs, hα₀_cont, hα₀_int, hα₀_nn, hα₀_err⟩ :=
-    exists_nonneg_compact_continuous_approx d hα_int hα_nn hδ₁
+    s3 d hα_int hα_nn hδ₁
   obtain ⟨β₀, hβ₀_cs, hβ₀_cont, hβ₀_int, hβ₀_nn, hβ₀_err⟩ :=
-    exists_nonneg_compact_continuous_approx d hβ_int hβ_nn hδ₁
+    s3 d hβ_int hβ_nn hδ₁
   have hIα₀ : 0 ≤ ∫ x, α₀ x := integral_nonneg hα₀_nn
   have hIβ₀ : 0 ≤ ∫ y, β₀ y := integral_nonneg hβ₀_nn
   have hdiff_Iα : |(∫ x, α x) - (∫ x, α₀ x)| ≤ δ₁ := by
@@ -712,169 +712,169 @@ private lemma four_functions_integral (d : ℕ)
     have hNcast : (N : ℝ) = (Nat.ceil (R / h) : ℝ) + 1 := by simp [N]
     rw [hNcast]
     nlinarith
-  -- Step E: pointwise and integral bounds on Q = unitCube d
-  have hclose_α : ∀ v ∈ unitCube d, |gridSum d h N α₀ v - ∫ x, α₀ x| ≤ δ₂ := by
+  -- Step E: pointwise and integral bounds on Q = q3 d
+  have hclose_α : ∀ v ∈ q3 d, |q6 d h N α₀ v - ∫ x, α₀ x| ≤ δ₂ := by
     intro v hv
-    have h1 := compact_support_gridSum_close d hα₀_cs hα₀_cont hα₀_int hR hsupp_α hh N hNR hη.le hosc_α hv
-    calc |gridSum d h N α₀ v - ∫ x, α₀ x|
+    have h1 := s4 d hα₀_cs hα₀_cont hα₀_int hR hsupp_α hh N hNR hη.le hosc_α hv
+    calc |q6 d h N α₀ v - ∫ x, α₀ x|
         ≤ ((2 * (N : ℝ) + 1) * h) ^ d * η := h1
       _ ≤ Cbox * η := mul_le_mul_of_nonneg_right hbox_bound hη.le
       _ = δ₂ := mul_div_cancel₀ δ₂ hCbox.ne'
-  have hclose_β : ∀ v ∈ unitCube d, |gridSum d h N β₀ v - ∫ y, β₀ y| ≤ δ₂ := by
+  have hclose_β : ∀ v ∈ q3 d, |q6 d h N β₀ v - ∫ y, β₀ y| ≤ δ₂ := by
     intro v hv
-    have h1 := compact_support_gridSum_close d hβ₀_cs hβ₀_cont hβ₀_int hR hsupp_β hh N hNR hη.le hosc_β hv
-    calc |gridSum d h N β₀ v - ∫ y, β₀ y|
+    have h1 := s4 d hβ₀_cs hβ₀_cont hβ₀_int hR hsupp_β hh N hNR hη.le hosc_β hv
+    calc |q6 d h N β₀ v - ∫ y, β₀ y|
         ≤ ((2 * (N : ℝ) + 1) * h) ^ d * η := h1
       _ ≤ Cbox * η := mul_le_mul_of_nonneg_right hbox_bound hη.le
       _ = δ₂ := mul_div_cancel₀ δ₂ hCbox.ne'
-  -- Bound |gridSum α v - ∫ α| ≤ gridSum |α - α₀| v + δ₂ + δ₁
-  have hdiff_pt : ∀ v ∈ unitCube d,
+  -- Bound |q6 α v - ∫ α| ≤ q6 |α - α₀| v + δ₂ + δ₁
+  have hdiff_pt : ∀ v ∈ q3 d,
       Real.sqrt ((∫ x, α x) * (∫ y, β y)) -
-        Real.sqrt (gridSum d h N α v * gridSum d h N β v) ≤
-      (s⁻¹ * (gridSum d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) +
+        Real.sqrt (q6 d h N α v * q6 d h N β v) ≤
+      (s⁻¹ * (q6 d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) +
        s * (∫ y, β y) +
-       s * gridSum d h N α v +
-       s⁻¹ * (gridSum d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁))) / 2 := by
+       s * q6 d h N α v +
+       s⁻¹ * (q6 d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁))) / 2 := by
     intro v hv
-    have hgs_α : |gridSum d h N α v - ∫ x, α x| ≤
-        gridSum d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁) := by
-      have h1 : |gridSum d h N α v - gridSum d h N α₀ v| ≤
-          gridSum d h N (fun x => |α x - α₀ x|) v := by
-        unfold gridSum
+    have hgs_α : |q6 d h N α v - ∫ x, α x| ≤
+        q6 d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁) := by
+      have h1 : |q6 d h N α v - q6 d h N α₀ v| ≤
+          q6 d h N (fun x => |α x - α₀ x|) v := by
+        unfold q6
         rw [← mul_sub, abs_mul, abs_of_nonneg (pow_nonneg hh.le d), ← Finset.sum_sub_distrib]
         exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (pow_nonneg hh.le d)
       have h2 := hclose_α v hv
-      have h3 : |gridSum d h N α v - (∫ x, α x)| ≤
-          |gridSum d h N α v - gridSum d h N α₀ v| +
-          |gridSum d h N α₀ v - (∫ x, α₀ x)| +
+      have h3 : |q6 d h N α v - (∫ x, α x)| ≤
+          |q6 d h N α v - q6 d h N α₀ v| +
+          |q6 d h N α₀ v - (∫ x, α₀ x)| +
           |(∫ x, α₀ x) - (∫ x, α x)| := by
-        have ha1 := abs_add_le (gridSum d h N α v - gridSum d h N α₀ v) (gridSum d h N α₀ v - (∫ x, α₀ x))
-        have ha2 := abs_add_le (gridSum d h N α v - (∫ x, α₀ x)) ((∫ x, α₀ x) - (∫ x, α x))
-        have heq1 : (gridSum d h N α v - gridSum d h N α₀ v) + (gridSum d h N α₀ v - (∫ x, α₀ x)) =
-          gridSum d h N α v - (∫ x, α₀ x) := by ring
-        have heq2 : (gridSum d h N α v - (∫ x, α₀ x)) + ((∫ x, α₀ x) - (∫ x, α x)) =
-          gridSum d h N α v - (∫ x, α x) := by ring
+        have ha1 := abs_add_le (q6 d h N α v - q6 d h N α₀ v) (q6 d h N α₀ v - (∫ x, α₀ x))
+        have ha2 := abs_add_le (q6 d h N α v - (∫ x, α₀ x)) ((∫ x, α₀ x) - (∫ x, α x))
+        have heq1 : (q6 d h N α v - q6 d h N α₀ v) + (q6 d h N α₀ v - (∫ x, α₀ x)) =
+          q6 d h N α v - (∫ x, α₀ x) := by ring
+        have heq2 : (q6 d h N α v - (∫ x, α₀ x)) + ((∫ x, α₀ x) - (∫ x, α x)) =
+          q6 d h N α v - (∫ x, α x) := by ring
         rw [heq1] at ha1
         rw [heq2] at ha2
         linarith
       rw [abs_sub_comm (∫ x, α₀ x) (∫ x, α x)] at h3
       linarith
-    have hgs_β : |gridSum d h N β v - (∫ y, β y)| ≤
-        gridSum d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁) := by
-      have h1 : |gridSum d h N β v - gridSum d h N β₀ v| ≤
-          gridSum d h N (fun y => |β y - β₀ y|) v := by
-        unfold gridSum
+    have hgs_β : |q6 d h N β v - (∫ y, β y)| ≤
+        q6 d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁) := by
+      have h1 : |q6 d h N β v - q6 d h N β₀ v| ≤
+          q6 d h N (fun y => |β y - β₀ y|) v := by
+        unfold q6
         rw [← mul_sub, abs_mul, abs_of_nonneg (pow_nonneg hh.le d), ← Finset.sum_sub_distrib]
         exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (pow_nonneg hh.le d)
       have h2 := hclose_β v hv
-      have h3 : |gridSum d h N β v - (∫ y, β y)| ≤
-          |gridSum d h N β v - gridSum d h N β₀ v| +
-          |gridSum d h N β₀ v - (∫ y, β₀ y)| +
+      have h3 : |q6 d h N β v - (∫ y, β y)| ≤
+          |q6 d h N β v - q6 d h N β₀ v| +
+          |q6 d h N β₀ v - (∫ y, β₀ y)| +
           |(∫ y, β₀ y) - (∫ y, β y)| := by
-        have hb1 := abs_add_le (gridSum d h N β v - gridSum d h N β₀ v) (gridSum d h N β₀ v - (∫ y, β₀ y))
-        have hb2 := abs_add_le (gridSum d h N β v - (∫ y, β₀ y)) ((∫ y, β₀ y) - (∫ y, β y))
-        have heq1 : (gridSum d h N β v - gridSum d h N β₀ v) + (gridSum d h N β₀ v - (∫ y, β₀ y)) =
-          gridSum d h N β v - (∫ y, β₀ y) := by ring
-        have heq2 : (gridSum d h N β v - (∫ y, β₀ y)) + ((∫ y, β₀ y) - (∫ y, β y)) =
-          gridSum d h N β v - (∫ y, β y) := by ring
+        have hb1 := abs_add_le (q6 d h N β v - q6 d h N β₀ v) (q6 d h N β₀ v - (∫ y, β₀ y))
+        have hb2 := abs_add_le (q6 d h N β v - (∫ y, β₀ y)) ((∫ y, β₀ y) - (∫ y, β y))
+        have heq1 : (q6 d h N β v - q6 d h N β₀ v) + (q6 d h N β₀ v - (∫ y, β₀ y)) =
+          q6 d h N β v - (∫ y, β₀ y) := by ring
+        have heq2 : (q6 d h N β v - (∫ y, β₀ y)) + ((∫ y, β₀ y) - (∫ y, β y)) =
+          q6 d h N β v - (∫ y, β y) := by ring
         rw [heq1] at hb1
         rw [heq2] at hb2
         linarith
       rw [abs_sub_comm (∫ y, β₀ y) (∫ y, β y)] at h3
       linarith
-    have hsm := sqrt_mul_sub_le (gridSum_nonneg d hh.le N hα_nn v) (gridSum_nonneg d hh.le N hβ_nn v)
+    have hsm := s2 (r8 d hh.le N hα_nn v) (r8 d hh.le N hβ_nn v)
       hIα hIβ hs
     have hs_inv : 0 ≤ s⁻¹ := inv_nonneg.mpr hs.le
     nlinarith
-  -- Step F: Integrability on unitCube d of the sqrt term and error terms
-  have hint_α : IntegrableOn (gridSum d h N α) (unitCube d) := integrableOn_gridSum d hh N hα_int
-  have hint_β : IntegrableOn (gridSum d h N β) (unitCube d) := integrableOn_gridSum d hh N hβ_int
-  have hint_γ : IntegrableOn (gridSum d h N γ) (unitCube d) := integrableOn_gridSum d hh N hγ_int
-  have hint_δ : IntegrableOn (gridSum d h N δ) (unitCube d) := integrableOn_gridSum d hh N hδ_int
-  have hint_errα : IntegrableOn (gridSum d h N (fun x => |α x - α₀ x|)) (unitCube d) :=
-    integrableOn_gridSum d hh N (hα_int.sub hα₀_int).abs
-  have hint_errβ : IntegrableOn (gridSum d h N (fun y => |β y - β₀ y|)) (unitCube d) :=
-    integrableOn_gridSum d hh N (hβ_int.sub hβ₀_int).abs
-  have hint_sqrt : IntegrableOn (fun v => Real.sqrt (gridSum d h N α v * gridSum d h N β v)) (unitCube d) := by
-    have hdom : IntegrableOn (fun v => (gridSum d h N α v + gridSum d h N β v) / 2) (unitCube d) :=
+  -- Step F: Integrability on q3 d of the sqrt term and error terms
+  have hint_α : IntegrableOn (q6 d h N α) (q3 d) := r5 d hh N hα_int
+  have hint_β : IntegrableOn (q6 d h N β) (q3 d) := r5 d hh N hβ_int
+  have hint_γ : IntegrableOn (q6 d h N γ) (q3 d) := r5 d hh N hγ_int
+  have hint_δ : IntegrableOn (q6 d h N δ) (q3 d) := r5 d hh N hδ_int
+  have hint_errα : IntegrableOn (q6 d h N (fun x => |α x - α₀ x|)) (q3 d) :=
+    r5 d hh N (hα_int.sub hα₀_int).abs
+  have hint_errβ : IntegrableOn (q6 d h N (fun y => |β y - β₀ y|)) (q3 d) :=
+    r5 d hh N (hβ_int.sub hβ₀_int).abs
+  have hint_sqrt : IntegrableOn (fun v => Real.sqrt (q6 d h N α v * q6 d h N β v)) (q3 d) := by
+    have hdom : IntegrableOn (fun v => (q6 d h N α v + q6 d h N β v) / 2) (q3 d) :=
       (hint_α.add hint_β).div_const 2
     refine hdom.mono' ?_ ?_
     · exact Real.continuous_sqrt.comp_aestronglyMeasurable
         (hint_α.aestronglyMeasurable.mul hint_β.aestronglyMeasurable)
     · filter_upwards with v
       rw [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
-      have := sqrt_mul_le_am_gm (gridSum_nonneg d hh.le N hα_nn v) (gridSum_nonneg d hh.le N hβ_nn v) zero_lt_one
+      have := s0 (r8 d hh.le N hα_nn v) (r8 d hh.le N hβ_nn v) zero_lt_one
       simpa using this
-  -- Step G: Integrate the upper bound and the lower bound over unitCube d
-  have hQ_fin : volume (unitCube d) ≠ ⊤ := by rw [volume_unitCube]; exact ENNReal.one_ne_top
-  have hQ_vol : volume.real (unitCube d) = 1 := by rw [Measure.real_def, volume_unitCube]; simp
-  have hupper : ∫ v in unitCube d, Real.sqrt (gridSum d h N α v * gridSum d h N β v) ≤
+  -- Step G: Integrate the upper bound and the lower bound over q3 d
+  have hQ_fin : volume (q3 d) ≠ ⊤ := by rw [q8]; exact ENNReal.one_ne_top
+  have hQ_vol : volume.real (q3 d) = 1 := by rw [Measure.real_def, q8]; simp
+  have hupper : ∫ v in q3 d, Real.sqrt (q6 d h N α v * q6 d h N β v) ≤
       (t * (∫ x, γ x) + t⁻¹ * (∫ y, δ y)) / 2 := by
-    have hpt_u : ∀ v ∈ unitCube d,
-        Real.sqrt (gridSum d h N α v * gridSum d h N β v) ≤
-          (t * gridSum d h N γ v + t⁻¹ * gridSum d h N δ v) / 2 := by
+    have hpt_u : ∀ v ∈ q3 d,
+        Real.sqrt (q6 d h N α v * q6 d h N β v) ≤
+          (t * q6 d h N γ v + t⁻¹ * q6 d h N δ v) / 2 := by
       intro v _
-      calc Real.sqrt (gridSum d h N α v * gridSum d h N β v)
-          ≤ Real.sqrt (gridSum d h N γ v * gridSum d h N δ v) :=
-            Real.sqrt_le_sqrt (gridSum_four_functions d hh N hα_nn hβ_nn hγ_nn hδ_nn h4 v)
-        _ ≤ (t * gridSum d h N γ v + t⁻¹ * gridSum d h N δ v) / 2 :=
-            sqrt_mul_le_am_gm (gridSum_nonneg d hh.le N hγ_nn v) (gridSum_nonneg d hh.le N hδ_nn v) ht
-    have hdom_u : IntegrableOn (fun v => (t * gridSum d h N γ v + t⁻¹ * gridSum d h N δ v) / 2) (unitCube d) :=
+      calc Real.sqrt (q6 d h N α v * q6 d h N β v)
+          ≤ Real.sqrt (q6 d h N γ v * q6 d h N δ v) :=
+            Real.sqrt_le_sqrt (r9 d hh N hα_nn hβ_nn hγ_nn hδ_nn h4 v)
+        _ ≤ (t * q6 d h N γ v + t⁻¹ * q6 d h N δ v) / 2 :=
+            s0 (r8 d hh.le N hγ_nn v) (r8 d hh.le N hδ_nn v) ht
+    have hdom_u : IntegrableOn (fun v => (t * q6 d h N γ v + t⁻¹ * q6 d h N δ v) / 2) (q3 d) :=
       ((hint_γ.const_mul t).add (hint_δ.const_mul t⁻¹)).div_const 2
-    calc ∫ v in unitCube d, Real.sqrt (gridSum d h N α v * gridSum d h N β v)
-        ≤ ∫ v in unitCube d, (t * gridSum d h N γ v + t⁻¹ * gridSum d h N δ v) / 2 :=
-          setIntegral_mono_on hint_sqrt hdom_u (measurableSet_unitCube d) hpt_u
-      _ = (t * (∫ v in unitCube d, gridSum d h N γ v) +
-           t⁻¹ * (∫ v in unitCube d, gridSum d h N δ v)) / 2 := by
+    calc ∫ v in q3 d, Real.sqrt (q6 d h N α v * q6 d h N β v)
+        ≤ ∫ v in q3 d, (t * q6 d h N γ v + t⁻¹ * q6 d h N δ v) / 2 :=
+          setIntegral_mono_on hint_sqrt hdom_u (q7 d) hpt_u
+      _ = (t * (∫ v in q3 d, q6 d h N γ v) +
+           t⁻¹ * (∫ v in q3 d, q6 d h N δ v)) / 2 := by
           rw [integral_div, integral_add (hint_γ.const_mul t) (hint_δ.const_mul t⁻¹),
             integral_const_mul, integral_const_mul]
       _ ≤ (t * (∫ x, γ x) + t⁻¹ * (∫ y, δ y)) / 2 := by
-          have hγ_le := setIntegral_gridSum_le d hh N hγ_int hγ_nn
-          have hδ_le := setIntegral_gridSum_le d hh N hδ_int hδ_nn
+          have hγ_le := r7 d hh N hγ_int hγ_nn
+          have hδ_le := r7 d hh N hδ_int hδ_nn
           have htinv : 0 < t⁻¹ := inv_pos.mpr ht
           nlinarith
   have hlower : Real.sqrt ((∫ x, α x) * (∫ y, β y)) -
-      ∫ v in unitCube d, Real.sqrt (gridSum d h N α v * gridSum d h N β v) ≤ ε := by
+      ∫ v in q3 d, Real.sqrt (q6 d h N α v * q6 d h N β v) ≤ ε := by
     let errFn (v : Fin d → ℝ) : ℝ :=
-      (s⁻¹ * (gridSum d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) +
+      (s⁻¹ * (q6 d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) +
        s * (∫ y, β y) +
-       s * gridSum d h N α v +
-       s⁻¹ * (gridSum d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁))) / 2
-    have hint_const : ∀ c : ℝ, IntegrableOn (fun _ : Fin d → ℝ => c) (unitCube d) :=
+       s * q6 d h N α v +
+       s⁻¹ * (q6 d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁))) / 2
+    have hint_const : ∀ c : ℝ, IntegrableOn (fun _ : Fin d → ℝ => c) (q3 d) :=
       fun _ => integrableOn_const hQ_fin
-    have hint_t1 : IntegrableOn (fun v => s⁻¹ * (gridSum d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁))) (unitCube d) :=
+    have hint_t1 : IntegrableOn (fun v => s⁻¹ * (q6 d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁))) (q3 d) :=
       (hint_errα.add (hint_const _)).const_mul s⁻¹
-    have hint_t2 : IntegrableOn (fun _ : Fin d → ℝ => s * (∫ y, β y)) (unitCube d) := hint_const _
-    have hint_t3 : IntegrableOn (fun v => s * gridSum d h N α v) (unitCube d) := hint_α.const_mul s
-    have hint_t4 : IntegrableOn (fun v => s⁻¹ * (gridSum d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁))) (unitCube d) :=
+    have hint_t2 : IntegrableOn (fun _ : Fin d → ℝ => s * (∫ y, β y)) (q3 d) := hint_const _
+    have hint_t3 : IntegrableOn (fun v => s * q6 d h N α v) (q3 d) := hint_α.const_mul s
+    have hint_t4 : IntegrableOn (fun v => s⁻¹ * (q6 d h N (fun y => |β y - β₀ y|) v + (δ₂ + δ₁))) (q3 d) :=
       (hint_errβ.add (hint_const _)).const_mul s⁻¹
-    have hint_errFn : IntegrableOn errFn (unitCube d) :=
+    have hint_errFn : IntegrableOn errFn (q3 d) :=
       (((hint_t1.add hint_t2).add hint_t3).add hint_t4).div_const 2
-    have hsub_int : ∫ v in unitCube d,
-        (Real.sqrt ((∫ x, α x) * (∫ y, β y)) - Real.sqrt (gridSum d h N α v * gridSum d h N β v)) =
+    have hsub_int : ∫ v in q3 d,
+        (Real.sqrt ((∫ x, α x) * (∫ y, β y)) - Real.sqrt (q6 d h N α v * q6 d h N β v)) =
         Real.sqrt ((∫ x, α x) * (∫ y, β y)) -
-          ∫ v in unitCube d, Real.sqrt (gridSum d h N α v * gridSum d h N β v) := by
+          ∫ v in q3 d, Real.sqrt (q6 d h N α v * q6 d h N β v) := by
       rw [integral_sub (hint_const _) hint_sqrt, setIntegral_const, smul_eq_mul, hQ_vol, one_mul]
     rw [← hsub_int]
-    calc ∫ v in unitCube d,
-          (Real.sqrt ((∫ x, α x) * (∫ y, β y)) - Real.sqrt (gridSum d h N α v * gridSum d h N β v))
-        ≤ ∫ v in unitCube d, errFn v :=
-          setIntegral_mono_on ((hint_const _).sub hint_sqrt) hint_errFn (measurableSet_unitCube d) hdiff_pt
-      _ = (s⁻¹ * ((∫ v in unitCube d, gridSum d h N (fun x => |α x - α₀ x|) v) + (δ₂ + δ₁)) +
+    calc ∫ v in q3 d,
+          (Real.sqrt ((∫ x, α x) * (∫ y, β y)) - Real.sqrt (q6 d h N α v * q6 d h N β v))
+        ≤ ∫ v in q3 d, errFn v :=
+          setIntegral_mono_on ((hint_const _).sub hint_sqrt) hint_errFn (q7 d) hdiff_pt
+      _ = (s⁻¹ * ((∫ v in q3 d, q6 d h N (fun x => |α x - α₀ x|) v) + (δ₂ + δ₁)) +
            s * (∫ y, β y) +
-           s * (∫ v in unitCube d, gridSum d h N α v) +
-           s⁻¹ * ((∫ v in unitCube d, gridSum d h N (fun y => |β y - β₀ y|) v) + (δ₂ + δ₁))) / 2 := by
+           s * (∫ v in q3 d, q6 d h N α v) +
+           s⁻¹ * ((∫ v in q3 d, q6 d h N (fun y => |β y - β₀ y|) v) + (δ₂ + δ₁))) / 2 := by
           dsimp only [errFn]
           have hadd : ∀ {f g : (Fin d → ℝ) → ℝ},
-              IntegrableOn f (unitCube d) → IntegrableOn g (unitCube d) →
-              ∫ v in unitCube d, (f v + g v) = (∫ v in unitCube d, f v) + (∫ v in unitCube d, g v) :=
+              IntegrableOn f (q3 d) → IntegrableOn g (q3 d) →
+              ∫ v in q3 d, (f v + g v) = (∫ v in q3 d, f v) + (∫ v in q3 d, g v) :=
             fun hf hg => integral_add hf hg
           have hint_t12 : IntegrableOn (fun v =>
-              s⁻¹ * (gridSum d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) + s * (∫ y, β y)) (unitCube d) :=
+              s⁻¹ * (q6 d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) + s * (∫ y, β y)) (q3 d) :=
             hint_t1.add hint_t2
           have hint_t123 : IntegrableOn (fun v =>
-              (s⁻¹ * (gridSum d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) + s * (∫ y, β y)) +
-                s * gridSum d h N α v) (unitCube d) :=
+              (s⁻¹ * (q6 d h N (fun x => |α x - α₀ x|) v + (δ₂ + δ₁)) + s * (∫ y, β y)) +
+                s * q6 d h N α v) (q3 d) :=
             hint_t12.add hint_t3
           rw [integral_div,
             hadd hint_t123 hint_t4,
@@ -886,12 +886,12 @@ private lemma four_functions_integral (d : ℕ)
           simp only [setIntegral_const, smul_eq_mul, hQ_vol, one_mul]
       _ ≤ (s⁻¹ * (δ₁ + (δ₂ + δ₁)) + s * (∫ y, β y) + s * (∫ x, α x) +
            s⁻¹ * (δ₁ + (δ₂ + δ₁))) / 2 := by
-          have he1 : ∫ v in unitCube d, gridSum d h N (fun x => |α x - α₀ x|) v ≤ δ₁ :=
-            (setIntegral_gridSum_le d hh N (hα_int.sub hα₀_int).abs (fun _ => abs_nonneg _)).trans hα₀_err
-          have he2 : ∫ v in unitCube d, gridSum d h N (fun y => |β y - β₀ y|) v ≤ δ₁ :=
-            (setIntegral_gridSum_le d hh N (hβ_int.sub hβ₀_int).abs (fun _ => abs_nonneg _)).trans hβ₀_err
-          have he3 : ∫ v in unitCube d, gridSum d h N α v ≤ ∫ x, α x :=
-            setIntegral_gridSum_le d hh N hα_int hα_nn
+          have he1 : ∫ v in q3 d, q6 d h N (fun x => |α x - α₀ x|) v ≤ δ₁ :=
+            (r7 d hh N (hα_int.sub hα₀_int).abs (fun _ => abs_nonneg _)).trans hα₀_err
+          have he2 : ∫ v in q3 d, q6 d h N (fun y => |β y - β₀ y|) v ≤ δ₁ :=
+            (r7 d hh N (hβ_int.sub hβ₀_int).abs (fun _ => abs_nonneg _)).trans hβ₀_err
+          have he3 : ∫ v in q3 d, q6 d h N α v ≤ ∫ x, α x :=
+            r7 d hh N hα_int hα_nn
           have hs_inv : 0 < s⁻¹ := inv_pos.mpr hs
           nlinarith
       _ ≤ ε := by
@@ -912,11 +912,11 @@ private lemma four_functions_integral (d : ℕ)
 
 /-! ### Part 3: Gaussian Kernel MTP₂ Property and Main Theorem -/
 
-private lemma phi_nonneg (d : ℕ) (z : Fin d → ℝ) : 0 ≤ OMA.S_arxiv_1910_02345.φ d z := by
+private lemma s6 (d : ℕ) (z : Fin d → ℝ) : 0 ≤ OMA.S_arxiv_1910_02345.φ d z := by
   unfold OMA.S_arxiv_1910_02345.φ
   exact mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.exp_nonneg _)
 
-private lemma phi_le_const (d : ℕ) (z : Fin d → ℝ) :
+private lemma s7 (d : ℕ) (z : Fin d → ℝ) :
     OMA.S_arxiv_1910_02345.φ d z ≤ (2 * Real.pi) ^ (-(d : ℝ) / 2) := by
   unfold OMA.S_arxiv_1910_02345.φ
   have h1 : Real.exp (-(∑ i, z i ^ 2) / 2) ≤ 1 := by
@@ -928,13 +928,13 @@ private lemma phi_le_const (d : ℕ) (z : Fin d → ℝ) :
         mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg (by positivity) _)
     _ = (2 * Real.pi) ^ (-(d : ℝ) / 2) := mul_one _
 
-private lemma continuous_phi (d : ℕ) : Continuous (OMA.S_arxiv_1910_02345.φ d) := by
+private lemma s8 (d : ℕ) : Continuous (OMA.S_arxiv_1910_02345.φ d) := by
   unfold OMA.S_arxiv_1910_02345.φ
   refine continuous_const.mul (Real.continuous_exp.comp ?_)
   refine (Continuous.neg ?_).div_const 2
   exact continuous_finsetSum _ fun i _ => (continuous_apply i).pow 2
 
-private lemma sq_min_max_le (a b c d : ℝ) :
+private lemma s9 (a b c d : ℝ) :
     (min a b - min c d) ^ 2 + (max a b - max c d) ^ 2 ≤ (a - c) ^ 2 + (b - d) ^ 2 := by
   rcases le_total a b with hab | hba <;> rcases le_total c d with hcd | hdc
   · rw [min_eq_left hab, max_eq_right hab, min_eq_left hcd, max_eq_right hcd]
@@ -942,7 +942,7 @@ private lemma sq_min_max_le (a b c d : ℝ) :
   · rw [min_eq_right hba, max_eq_left hba, min_eq_left hcd, max_eq_right hcd]; nlinarith
   · rw [min_eq_right hba, max_eq_left hba, min_eq_right hdc, max_eq_left hdc]; nlinarith
 
-private lemma phi_kernel_mtp2 (d : ℕ) (x x' y y' : Fin d → ℝ) :
+private lemma t0 (d : ℕ) (x x' y y' : Fin d → ℝ) :
     OMA.S_arxiv_1910_02345.φ d (x - y) * OMA.S_arxiv_1910_02345.φ d (x' - y') ≤
     OMA.S_arxiv_1910_02345.φ d ((x ⊓ x') - (y ⊓ y')) *
       OMA.S_arxiv_1910_02345.φ d ((x ⊔ x') - (y ⊔ y')) := by
@@ -975,17 +975,17 @@ private lemma phi_kernel_mtp2 (d : ℕ) (x x' y y' : Fin d → ℝ) :
   have hsum : ∑ i, ((min (x i) (x' i) - min (y i) (y' i)) ^ 2 +
       (max (x i) (x' i) - max (y i) (y' i)) ^ 2) ≤
       ∑ i, ((x i - y i) ^ 2 + (x' i - y' i) ^ 2) :=
-    Finset.sum_le_sum fun i _ => sq_min_max_le (x i) (x' i) (y i) (y' i)
+    Finset.sum_le_sum fun i _ => s9 (x i) (x' i) (y i) (y' i)
   linarith
 
-private lemma integrable_mul_phi (d : ℕ) {f : (Fin d → ℝ) → ℝ} (hf : Integrable f) (x : Fin d → ℝ) :
+private lemma t5 (d : ℕ) {f : (Fin d → ℝ) → ℝ} (hf : Integrable f) (x : Fin d → ℝ) :
     Integrable (fun y => f y * OMA.S_arxiv_1910_02345.φ d (x - y)) := by
   have h1 : Integrable (fun y => OMA.S_arxiv_1910_02345.φ d (x - y) * f y) := by
     refine hf.bdd_mul (c := (2 * Real.pi) ^ (-(d : ℝ) / 2)) ?_ ?_
-    · exact ((continuous_phi d).comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+    · exact ((s8 d).comp (continuous_const.sub continuous_id)).aestronglyMeasurable
     · refine ae_of_all _ fun y => ?_
-      rw [Real.norm_eq_abs, abs_of_nonneg (phi_nonneg d _)]
-      exact phi_le_const d _
+      rw [Real.norm_eq_abs, abs_of_nonneg (s6 d _)]
+      exact s7 d _
   simpa [mul_comm] using h1
 
 private theorem zartash_robeva :
@@ -994,22 +994,22 @@ private theorem zartash_robeva :
       OMA.S_arxiv_1910_02345.MTP2 (OMA.S_arxiv_1910_02345.convGauss f) := by
   intro d f hf_nn hf_int _ hf_mtp2 x x'
   unfold OMA.S_arxiv_1910_02345.convGauss
-  refine four_functions_integral d
-    (fun y => mul_nonneg (hf_nn y) (phi_nonneg d (x - y)))
-    (fun y => mul_nonneg (hf_nn y) (phi_nonneg d (x' - y)))
-    (fun y => mul_nonneg (hf_nn y) (phi_nonneg d ((x ⊓ x') - y)))
-    (fun y => mul_nonneg (hf_nn y) (phi_nonneg d ((x ⊔ x') - y)))
-    (integrable_mul_phi d hf_int x)
-    (integrable_mul_phi d hf_int x')
-    (integrable_mul_phi d hf_int (x ⊓ x'))
-    (integrable_mul_phi d hf_int (x ⊔ x'))
+  refine s5 d
+    (fun y => mul_nonneg (hf_nn y) (s6 d (x - y)))
+    (fun y => mul_nonneg (hf_nn y) (s6 d (x' - y)))
+    (fun y => mul_nonneg (hf_nn y) (s6 d ((x ⊓ x') - y)))
+    (fun y => mul_nonneg (hf_nn y) (s6 d ((x ⊔ x') - y)))
+    (t5 d hf_int x)
+    (t5 d hf_int x')
+    (t5 d hf_int (x ⊓ x'))
+    (t5 d hf_int (x ⊔ x'))
     ?_
   intro y y'
   have h1 : f y * f y' ≤ f (y ⊓ y') * f (y ⊔ y') := hf_mtp2 y y'
   have h2 : OMA.S_arxiv_1910_02345.φ d (x - y) * OMA.S_arxiv_1910_02345.φ d (x' - y') ≤
       OMA.S_arxiv_1910_02345.φ d ((x ⊓ x') - (y ⊓ y')) *
         OMA.S_arxiv_1910_02345.φ d ((x ⊔ x') - (y ⊔ y')) :=
-    phi_kernel_mtp2 d x x' y y'
+    t0 d x x' y y'
   calc (f y * OMA.S_arxiv_1910_02345.φ d (x - y)) *
         (f y' * OMA.S_arxiv_1910_02345.φ d (x' - y'))
       = (f y * f y') *
@@ -1017,7 +1017,7 @@ private theorem zartash_robeva :
     _ ≤ (f (y ⊓ y') * f (y ⊔ y')) *
         (OMA.S_arxiv_1910_02345.φ d ((x ⊓ x') - (y ⊓ y')) *
           OMA.S_arxiv_1910_02345.φ d ((x ⊔ x') - (y ⊔ y'))) :=
-        mul_le_mul h1 h2 (mul_nonneg (phi_nonneg d _) (phi_nonneg d _))
+        mul_le_mul h1 h2 (mul_nonneg (s6 d _) (s6 d _))
           (mul_nonneg (hf_nn _) (hf_nn _))
     _ = (f (y ⊓ y') * OMA.S_arxiv_1910_02345.φ d ((x ⊓ x') - (y ⊓ y'))) *
         (f (y ⊔ y') * OMA.S_arxiv_1910_02345.φ d ((x ⊔ x') - (y ⊔ y'))) := by ring
