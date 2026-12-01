@@ -20,11 +20,11 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V}
 
 private def Near (G : SimpleGraph V) (x y : V) : Prop := G.Adj x y ∨ x = y
 
-private def NoFar (G : SimpleGraph V) : Prop :=
+def q22 (G : SimpleGraph V) : Prop :=
   ∀ {a b c d}, G.Adj a b → G.Adj c d →
     Near G a c ∨ Near G a d ∨ Near G b c ∨ Near G b d
 
-private theorem noFar_of_not_hasFar (h : ¬ HasFarEdges G 2) : NoFar G := by
+private theorem noFar_of_not_hasFar (h : ¬ HasFarEdges G 2) : q22 G := by
   intro a b c d hab hcd
   by_contra! hn
   apply h
@@ -47,33 +47,33 @@ private theorem mem_nbr {S : Finset V} {x y : V} :
     y ∈ nbr G S x ↔ y ∈ S ∧ G.Adj x y :=
   mem_filter
 
-private theorem nbr_mono {S T : Finset V} (h : S ⊆ T) (x : V) :
+theorem q30 {S T : Finset V} (h : S ⊆ T) (x : V) :
     nbr G S x ⊆ nbr G T x := filter_subset_filter _ h
 
-private theorem nbr_subset (S : Finset V) (x : V) : nbr G S x ⊆ S :=
+theorem q40 (S : Finset V) (x : V) : nbr G S x ⊆ S :=
   filter_subset _ _
 
-private theorem card_nbr_univ (x : V) : (nbr G univ x).card = G.degree x := by
+theorem q23 (x : V) : (nbr G univ x).card = G.degree x := by
   congr 1
   ext y
   simp [mem_nbr, mem_neighborFinset]
 
-private theorem card_nbr_le_degree (S : Finset V) (x : V) : (nbr G S x).card ≤ G.degree x := by
-  rw [← card_nbr_univ]
-  exact card_le_card (nbr_mono (subset_univ S) x)
+theorem q13 (S : Finset V) (x : V) : (nbr G S x).card ≤ G.degree x := by
+  rw [← q23]
+  exact card_le_card (q30 (subset_univ S) x)
 
-private theorem nbr_union (S T : Finset V) (x : V) :
+theorem q41 (S T : Finset V) (x : V) :
     nbr G (S ∪ T) x = nbr G S x ∪ nbr G T x := by
   ext y
   simp only [mem_nbr, mem_union]
   tauto
 
-private theorem card_nbr_add (S T : Finset V) (hd : Disjoint S T) (x : V) :
+theorem q32 (S T : Finset V) (hd : Disjoint S T) (x : V) :
     (nbr G (S ∪ T) x).card = (nbr G S x).card + (nbr G T x).card := by
-  rw [nbr_union, card_union_of_disjoint]
-  exact hd.mono (nbr_subset S x) (nbr_subset T x)
+  rw [q41, card_union_of_disjoint]
+  exact hd.mono (q40 S x) (q40 T x)
 
-private theorem sum_nbr_comm (S T : Finset V) :
+theorem q5 (S T : Finset V) :
     ∑ x ∈ S, (nbr G T x).card = ∑ y ∈ T, (nbr G S y).card := by
   simp only [nbr, card_filter]
   rw [Finset.sum_comm]
@@ -83,7 +83,7 @@ private theorem sum_nbr_comm (S T : Finset V) :
   intro x _
   rw [adj_comm]
 
-private theorem sum_nbr_weight (S : Finset V) (f : V → ℕ) :
+theorem q27 (S : Finset V) (f : V → ℕ) :
     (∑ x ∈ S, ∑ y ∈ nbr G S x, (f x + f y)) =
       2 * ∑ x ∈ S, f x * (nbr G S x).card := by
   have hcomm : (∑ x ∈ S, ∑ y ∈ nbr G S x, f y) =
@@ -99,7 +99,7 @@ private theorem sum_nbr_weight (S : Finset V) (f : V → ℕ) :
   simp only [sum_add_distrib, sum_const, nsmul_eq_mul, add_comm, hcomm, two_mul,
     mul_comm, Nat.cast_id]
 
-private theorem card_nbr_clique {K : Finset V} (hK : G.IsClique (K : Set V))
+theorem q3 {K : Finset V} (hK : G.IsClique (K : Set V))
     {x : V} (hx : x ∈ K) : (nbr G K x).card = K.card - 1 := by
   have h : nbr G K x = K.erase x := by
     ext y
@@ -108,7 +108,7 @@ private theorem card_nbr_clique {K : Finset V} (hK : G.IsClique (K : Set V))
     exact hK hx hy he.symm
   rw [h, card_erase_of_mem hx]
 
-private theorem exists_hitting_vertex (hF : NoFar G) (A B : Finset V)
+theorem q8 (hF : q22 G) (A B : Finset V)
     (hd : Disjoint A B) (hA : ∀ x ∈ A, ∀ y ∈ A, ¬ G.Adj x y)
     (hB : B.Nonempty) :
     ∃ x ∈ B, ∀ p ∈ A, ∀ q ∈ B, G.Adj p q → G.Adj x p ∨ G.Adj x q := by
@@ -142,7 +142,7 @@ private theorem mem_dom {K : Finset V} {v : V} :
     v ∈ dom G K ↔ v ∈ K ∨ ∃ u ∈ K, G.Adj u v := by
   simp [dom]
 
-private theorem clique_outside_exists_nonadj {K : Finset V} (hK : G.IsMaximumClique K)
+theorem q7 {K : Finset V} (hK : G.IsMaximumClique K)
     {y : V} (hy : y ∉ K) : ∃ x ∈ K, ¬ G.Adj y x := by
   by_contra! hn
   have hcl : G.IsClique ((insert y K : Finset V) : Set V) := by
@@ -152,7 +152,7 @@ private theorem clique_outside_exists_nonadj {K : Finset V} (hK : G.IsMaximumCli
   rw [card_insert_of_notMem hy] at h
   exact (Nat.not_succ_le_self _) h
 
-private theorem clique_nonadj_pair (hF : NoFar G) {K : Finset V} {y z : V}
+theorem q21 (hF : q22 G) {K : Finset V} {y z : V}
     (hK : G.IsClique (K : Set V)) (hy : y ∉ K) (hz : z ∉ K)
     (hyz : G.Adj y z) :
     (K.filter (fun x => ¬ G.Adj y x ∧ ¬ G.Adj z x)).card ≤ 1 := by
@@ -168,7 +168,7 @@ private theorem clique_nonadj_pair (hF : NoFar G) {K : Finset V} {y z : V}
   have haz' : ¬ Near G z a := fun h => h.elim haz (fun h => hz (h.symm ▸ haK))
   exact (hF hyz hxa).elim hxy' (fun h => h.elim hay' (fun h => h.elim hxz' haz'))
 
-private theorem exists_dominating_maximum_clique (hF : NoFar G) (h3 : 3 ≤ G.cliqueNum) :
+theorem q15 (hF : q22 G) (h3 : 3 ≤ G.cliqueNum) :
     ∃ K : Finset V, G.IsMaximumClique K ∧
       ∀ z, (∃ y, G.Adj z y) → z ∈ dom G K := by
   obtain ⟨K0, hK0⟩ := G.maximumClique_exists
@@ -184,11 +184,11 @@ private theorem exists_dominating_maximum_clique (hF : NoFar G) (h3 : 3 ≤ G.cl
   have nz (v : V) (hv : v ∈ K) : ¬ G.Adj z v :=
     fun h => hz (mem_dom.mpr (.inr ⟨v, hv, h.symm⟩))
   have nyK : y ∉ K := fun h => nz y h hzy
-  obtain ⟨x, hx, hyx⟩ := clique_outside_exists_nonadj hK nyK
+  obtain ⟨x, hx, hyx⟩ := q7 hK nyK
   have hq (q : V) (hq : q ∈ K.erase x) : G.Adj y q := by
     have hKq := (mem_erase.mp hq).2
     by_contra hyq
-    have h := clique_nonadj_pair hF hK.isClique nyK nzK hzy.symm
+    have h := q21 hF hK.isClique nyK nzK hzy.symm
     rw [card_le_one] at h
     exact (mem_erase.mp hq).1
       (h q (mem_filter.mpr ⟨hKq, hyq, nz q hKq⟩) x
@@ -251,19 +251,19 @@ private theorem exists_dominating_maximum_clique (hF : NoFar G) (h3 : 3 ≤ G.cl
     ⟨hsub, fun h => hz (h.symm ▸ zD')⟩)
   exact (not_lt_of_ge (hmax K' hKM')) hlt
 
-private def activeOutside (G : SimpleGraph V) (K : Finset V) : Finset V :=
+def q1 (G : SimpleGraph V) (K : Finset V) : Finset V :=
   univ.filter fun v => v ∉ K ∧ ∃ w, G.Adj v w
 
 private theorem mem_activeOutside {K : Finset V} {v : V} :
-    v ∈ activeOutside G K ↔ v ∉ K ∧ ∃ w, G.Adj v w := by
-  simp [activeOutside]
+    v ∈ q1 G K ↔ v ∉ K ∧ ∃ w, G.Adj v w := by
+  simp [q1]
 
-private theorem disjoint_activeOutside (K : Finset V) : Disjoint K (activeOutside G K) :=
+theorem q14 (K : Finset V) : Disjoint K (q1 G K) :=
   disjoint_left.mpr (fun _ hx hy => (mem_activeOutside.mp hy).1 hx)
 
-private theorem degree_eq_nbr_add (K : Finset V) (x : V) :
-    G.degree x = (nbr G K x).card + (nbr G (activeOutside G K) x).card := by
-  rw [← card_nbr_univ, ← card_nbr_add _ _ (disjoint_activeOutside K)]
+theorem q2 (K : Finset V) (x : V) :
+    G.degree x = (nbr G K x).card + (nbr G (q1 G K) x).card := by
+  rw [← q23, ← q32 _ _ (q14 K)]
   congr 1
   ext y
   simp only [mem_nbr, mem_univ, true_and, mem_union, mem_activeOutside]
@@ -274,45 +274,45 @@ private theorem degree_eq_nbr_add (K : Finset V) (x : V) :
     · exact ⟨.inr ⟨hy, x, h.symm⟩, h⟩
   · exact And.right
 
-private theorem double_edges_parts {K : Finset V} (hK : G.IsClique (K : Set V)) :
+theorem q12 {K : Finset V} (hK : G.IsClique (K : Set V)) :
     2 * G.edgeFinset.card =
       K.card * (K.card - 1) +
-      2 * (∑ x ∈ K, (nbr G (activeOutside G K) x).card) +
-      (∑ y ∈ activeOutside G K, (nbr G (activeOutside G K) y).card) := by
-  let Y := activeOutside G K
+      2 * (∑ x ∈ K, (nbr G (q1 G K) x).card) +
+      (∑ y ∈ q1 G K, (nbr G (q1 G K) y).card) := by
+  let Y := q1 G K
   have hdegree (x : V) : G.degree x = (nbr G K x).card + (nbr G Y x).card :=
-    degree_eq_nbr_add K x
+    q2 K x
   have hunion : ∑ x ∈ K ∪ Y, G.degree x = ∑ x : V, G.degree x := by
     apply sum_subset (subset_univ _)
     intro x _ hx
     simp only [mem_union, mem_activeOutside, Y, not_or] at hx
     exact (G.degree_eq_zero x).mpr (fun y hxy => hx.2 ⟨hx.1, y, hxy⟩)
-  rw [← G.sum_degrees_eq_twice_card_edges, ← hunion, sum_union (disjoint_activeOutside K)]
+  rw [← G.sum_degrees_eq_twice_card_edges, ← hunion, sum_union (q14 K)]
   simp only [hdegree, sum_add_distrib]
   have hk : (∑ x ∈ K, (nbr G K x).card) = K.card * (K.card - 1) := by
     calc
-      _ = ∑ _x ∈ K, (K.card - 1) := sum_congr rfl fun _ hx => card_nbr_clique hK hx
+      _ = ∑ _x ∈ K, (K.card - 1) := sum_congr rfl fun _ hx => q3 hK hx
       _ = _ := by simp [nsmul_eq_mul]
-  rw [hk, sum_nbr_comm (G := G) Y K, two_mul]
+  rw [hk, q5 (G := G) Y K, two_mul]
   simp only [Y, add_assoc]
 
-private theorem cross_count_le {K : Finset V} (hK : G.IsClique (K : Set V))
+theorem q20 {K : Finset V} (hK : G.IsClique (K : Set V))
     (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
-    (∑ x ∈ K, (nbr G (activeOutside G K) x).card) ≤ K.card * (D - (K.card - 1)) := by
+    (∑ x ∈ K, (nbr G (q1 G K) x).card) ≤ K.card * (D - (K.card - 1)) := by
   calc
     _ ≤ ∑ _x ∈ K, (D - (K.card - 1)) := by
       apply sum_le_sum
       intro x hx
       have h := hd x
-      rw [degree_eq_nbr_add K, card_nbr_clique hK hx] at h
+      rw [q2 K, q3 hK hx] at h
       omega
     _ = _ := by simp [nsmul_eq_mul]
 
-private theorem clique_weight_lower (hF : NoFar G) {K : Finset V}
+theorem q19 (hF : q22 G) {K : Finset V}
     (hK : G.IsClique (K : Set V)) {y z : V} (hy : y ∉ K) (hz : z ∉ K) (hyz : G.Adj y z) :
     K.card - 1 ≤ (nbr G K y).card + (nbr G K z).card := by
   let I := K.filter fun x => ¬ G.Adj y x ∧ ¬ G.Adj z x
-  have hI : I.card ≤ 1 := clique_nonadj_pair hF hK hy hz hyz
+  have hI : I.card ≤ 1 := q21 hF hK hy hz hyz
   have h : K ⊆ (nbr G K y ∪ nbr G K z) ∪ I := by
     intro x hx
     simp only [mem_union, mem_nbr, I, mem_filter]
@@ -322,10 +322,10 @@ private theorem clique_weight_lower (hF : NoFar G) {K : Finset V}
   have hv := card_union_le (nbr G K y) (nbr G K z)
   omega
 
-private theorem weight_upper (K : Finset V) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
-    (∑ y ∈ activeOutside G K, (nbr G K y).card * (nbr G (activeOutside G K) y).card)
-      ≤ (D - 1) * ∑ x ∈ K, (nbr G (activeOutside G K) x).card := by
-  rw [sum_nbr_comm (G := G) K (activeOutside G K), Finset.mul_sum]
+theorem q31 (K : Finset V) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
+    (∑ y ∈ q1 G K, (nbr G K y).card * (nbr G (q1 G K) y).card)
+      ≤ (D - 1) * ∑ x ∈ K, (nbr G (q1 G K) x).card := by
+  rw [q5 (G := G) K (q1 G K), Finset.mul_sum]
   apply sum_le_sum
   intro y _
   by_cases h : (nbr G K y).card = 0
@@ -333,22 +333,22 @@ private theorem weight_upper (K : Finset V) (D : ℕ) (hd : ∀ v, G.degree v �
   · rw [mul_comm (D - 1)]
     apply Nat.mul_le_mul_left
     have hy := hd y
-    rw [degree_eq_nbr_add K] at hy
+    rw [q2 K] at hy
     omega
 
-private theorem large_clique_bound (hF : NoFar G) {K : Finset V}
+theorem q29 (hF : q22 G) {K : Finset V}
     (hK : G.IsClique (K : Set V)) (h5 : 5 ≤ K.card) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
     4 * G.edgeFinset.card ≤ 5 * D ^ 2 := by
-  let Y := activeOutside G K
+  let Y := q1 G K
   let c := ∑ x ∈ K, (nbr G Y x).card
   let l := ∑ y ∈ Y, (nbr G Y y).card
   let k := K.card
   let w := ∑ y ∈ Y, (nbr G K y).card * (nbr G Y y).card
-  have hE : 2 * G.edgeFinset.card = k * (k - 1) + 2 * c + l := double_edges_parts hK
-  have hC : c ≤ k * (D - (k - 1)) := cross_count_le hK D hd
-  have hW : w ≤ (D - 1) * c := weight_upper K D hd
+  have hE : 2 * G.edgeFinset.card = k * (k - 1) + 2 * c + l := q12 hK
+  have hC : c ≤ k * (D - (k - 1)) := q20 hK D hd
+  have hW : w ≤ (D - 1) * c := q31 K D hd
   have hl : (k - 1) * l ≤ 2 * w := by
-    rw [Finset.mul_sum, ← sum_nbr_weight Y (fun y => (nbr G K y).card)]
+    rw [Finset.mul_sum, ← q27 Y (fun y => (nbr G K y).card)]
     apply sum_le_sum
     intro y hy
     have hconst : (k - 1) * (nbr G Y y).card = ∑ _z ∈ nbr G Y y, (k - 1) := by simp [mul_comm]
@@ -356,10 +356,10 @@ private theorem large_clique_bound (hF : NoFar G) {K : Finset V}
     apply sum_le_sum
     intro z hz
     obtain ⟨hz, hyz⟩ := mem_nbr.mp hz
-    exact clique_weight_lower hF hK (mem_activeOutside.mp hy).1 (mem_activeOutside.mp hz).1 hyz
+    exact q19 hF hK (mem_activeOutside.mp hy).1 (mem_activeOutside.mp hz).1 hyz
   have hk : k - 1 ≤ D := by
     obtain ⟨x, hx⟩ := card_pos.mp (by omega : 0 < K.card)
-    exact (card_nbr_clique hK hx) ▸ (card_nbr_le_degree K x).trans (hd x)
+    exact (q3 hK hx) ▸ (q13 K x).trans (hd x)
   have hkn : 5 ≤ k := h5
   have hDn : 4 ≤ D := by omega
   -- Multiplying by the positive `k-1` avoids any division.
@@ -406,7 +406,7 @@ private theorem large_clique_bound (hF : NoFar G) {K : Finset V}
       _ = _ := by ring
   exact Nat.le_of_mul_le_mul_right hf (by omega)
 
-private theorem sum_degrees_of_cover (S : Finset V)
+theorem q17 (S : Finset V)
     (hs : ∀ x y, G.Adj x y → x ∈ S) :
     (∑ x ∈ S, G.degree x) = 2 * G.edgeFinset.card := by
   rw [← G.sum_degrees_eq_twice_card_edges]
@@ -414,15 +414,15 @@ private theorem sum_degrees_of_cover (S : Finset V)
   intro x _ hx
   exact (G.degree_eq_zero x).mpr (fun y h => hx (hs x y h))
 
-private theorem degree_eq_nbr_of_all {S : Finset V} {x : V}
+theorem q18 {S : Finset V} {x : V}
     (hs : ∀ y, G.Adj x y → y ∈ S) : G.degree x = (nbr G S x).card := by
-  rw [← card_nbr_univ]
+  rw [← q23]
   congr 1
   ext y
   simp only [mem_nbr, mem_univ, true_and]
   exact ⟨fun h => ⟨hs y h, h⟩, And.right⟩
 
-private theorem bipartition_bound (hF : NoFar G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D)
+theorem q34 (hF : q22 G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D)
     (A B : Finset V) (hdj : Disjoint A B)
     (hA : ∀ x ∈ A, ∀ y ∈ A, ¬ G.Adj x y)
     (hB : ∀ x ∈ B, ∀ y ∈ B, ¬ G.Adj x y)
@@ -430,12 +430,12 @@ private theorem bipartition_bound (hF : NoFar G) (D : ℕ) (hd : ∀ v, G.degree
     (hne : B.Nonempty) :
     G.edgeFinset.card ≤ D ^ 2 := by
   have hab (x : V) (hx : x ∈ A) : G.degree x = (nbr G B x).card :=
-    degree_eq_nbr_of_all fun y hxy =>
+    q18 fun y hxy =>
       (mem_union.mp (hcover y x hxy.symm)).resolve_left (fun hy => hA x hx y hy hxy)
   have hba (x : V) (hx : x ∈ B) : G.degree x = (nbr G A x).card :=
-    degree_eq_nbr_of_all fun y hxy =>
+    q18 fun y hxy =>
       (mem_union.mp (hcover y x hxy.symm)).resolve_right (fun hy => hB x hx y hy hxy)
-  obtain ⟨b, hb, hhit⟩ := exists_hitting_vertex hF A B hdj hA hne
+  obtain ⟨b, hb, hhit⟩ := q8 hF A B hdj hA hne
   have hincl : A ⊆ G.neighborFinset b := by
     intro x hx
     obtain ⟨y, hxy⟩ := hactive x hx
@@ -445,8 +445,8 @@ private theorem bipartition_bound (hF : NoFar G) (D : ℕ) (hd : ∀ v, G.degree
     exact (hhit x hx y hy hxy).resolve_right (hB b hb y hy)
   have hcard : A.card ≤ D := (card_le_card hincl).trans (hd b)
   have hsum : (∑ x ∈ A, G.degree x) = G.edgeFinset.card := by
-    have hall := sum_degrees_of_cover (A ∪ B) hcover
-    rw [sum_union hdj, sum_congr rfl hab, sum_congr rfl hba, sum_nbr_comm B A] at hall
+    have hall := q17 (A ∪ B) hcover
+    rw [sum_union hdj, sum_congr rfl hab, sum_congr rfl hba, q5 B A] at hall
     rw [sum_congr rfl hab]
     omega
   have hs : (∑ x ∈ A, G.degree x) ≤ A.card * D :=
@@ -454,21 +454,21 @@ private theorem bipartition_bound (hF : NoFar G) (D : ℕ) (hd : ∀ v, G.degree
   rw [← hsum, pow_two]
   exact hs.trans (Nat.mul_le_mul_right _ hcard)
 
-private theorem noTriangle {a b c : V} (hT : G.CliqueFree 3)
+theorem q10 {a b c : V} (hT : G.CliqueFree 3)
     (hab : G.Adj a b) (hac : G.Adj a c) : ¬ G.Adj b c := by
   intro hbc
   exact hT {a, b, c} (is3Clique_triple_iff.mpr ⟨hab, hac, hbc⟩)
 
-private def cycleAdj (i j : Fin 5) : Prop := i + 1 = j ∨ j + 1 = i
+def q6 (i j : Fin 5) : Prop := i + 1 = j ∨ j + 1 = i
 
-private instance (i j : Fin 5) : Decidable (cycleAdj i j) :=
+private instance (i j : Fin 5) : Decidable (q6 i j) :=
   inferInstanceAs (Decidable (i + 1 = j ∨ j + 1 = i))
 
-private def FiveCycle (G : SimpleGraph V) : Prop :=
-  ∃ c : Fin 5 → V, Function.Injective c ∧ ∀ i j, G.Adj (c i) (c j) ↔ cycleAdj i j
+def q35 (G : SimpleGraph V) : Prop :=
+  ∃ c : Fin 5 → V, Function.Injective c ∧ ∀ i j, G.Adj (c i) (c j) ↔ q6 i j
 
-private theorem triangleFree_without_fiveCycle (hF : NoFar G) (hT : G.CliqueFree 3)
-    (hc : ¬ FiveCycle G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
+theorem q16 (hF : q22 G) (hT : G.CliqueFree 3)
+    (hc : ¬ q35 G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
     G.edgeFinset.card ≤ D ^ 2 := by
   by_cases h : ∃ u v, G.Adj u v
   · obtain ⟨u, v, huv⟩ := h
@@ -496,8 +496,8 @@ private theorem triangleFree_without_fiveCycle (hF : NoFar G) (hT : G.CliqueFree
       obtain ⟨a, hua, haz⟩ := ax
       obtain ⟨b, hvb, hbz⟩ := bx
       obtain ⟨huz, hvz⟩ := (mz z).mp hz
-      have hva := noTriangle hT huv hua
-      have hab := noTriangle hT haz.symm hbz.symm
+      have hva := q10 hT huv hua
+      have hab := q10 hT haz.symm hbz.symm
       have huv' := huv.ne
       have hun' := hua.ne
       have hvb' := hvb.ne
@@ -505,23 +505,23 @@ private theorem triangleFree_without_fiveCycle (hF : NoFar G) (hT : G.CliqueFree
       have hbz' := hbz.ne
       apply hc
       let c : Fin 5 → V := ![u, v, b, z, a]
-      have hub' : ¬ G.Adj u b := fun h => (noTriangle hT huv h hvb)
+      have hub' : ¬ G.Adj u b := fun h => (q10 hT huv h hvb)
       have hzu : z ≠ u := fun h => hvz (h.symm ▸ huv.symm)
       have hzv : z ≠ v := fun h => huz (h.symm ▸ huv)
       have hbu : b ≠ u := fun h => huz (h ▸ hbz)
       have hav : a ≠ v := fun h => hvz (h ▸ haz)
       have hab' : a ≠ b := fun h => hva (h.symm ▸ hvb)
-      have ch : ∀ i j, G.Adj (c i) (c j) ↔ cycleAdj i j := by
+      have ch : ∀ i j, G.Adj (c i) (c j) ↔ q6 i j := by
         intro i j
         fin_cases i <;> fin_cases j <;>
-          simp [c, cycleAdj, huv, huv.symm, hua, hua.symm, hvb, hvb.symm,
+          simp [c, q6, huv, huv.symm, hua, hua.symm, hvb, hvb.symm,
             haz, haz.symm, hbz, hbz.symm, hub', hva, huz, hvz, hab, adj_comm]
       refine ⟨c, ?_, ch⟩
       intro i j hij
       fin_cases i <;> fin_cases j <;>
         simp_all [c, ne_comm]
     have hdn : ∀ x, ¬ (G.Adj u x ∧ G.Adj v x) :=
-      fun x ⟨hux, hvx⟩ => noTriangle hT huv hux hvx
+      fun x ⟨hux, hvx⟩ => q10 hT huv hux hvx
     have am (x : V) : x ∈ A ↔ G.Adj u x ∨ x ∈ X := by simp [A]
     have bm (x : V) : x ∈ B ↔ G.Adj v x ∨ x ∈ Y := by simp [B]
     have xa (x : V) (hx : x ∈ X) (y : V) (hy : G.Adj u y) : ¬ G.Adj y x := by
@@ -538,16 +538,16 @@ private theorem triangleFree_without_fiveCycle (hF : NoFar G) (hT : G.CliqueFree
       · exact ((mz x).mp ((my x).mp hy).1).1 hu
       · exact ((mz x).mp ((mx x).mp hx).1).2 hv
       · exact exclusive x ((mx x).mp hx).1 ((my x).mp hy).2 ((mx x).mp hx).2
-    refine bipartition_bound hF D hd A B hdj ?_ ?_ ?_ ?_ ⟨u, (bm u).mpr (.inl huv.symm)⟩
+    refine q34 hF D hd A B hdj ?_ ?_ ?_ ?_ ⟨u, (bm u).mpr (.inl huv.symm)⟩
     · intro x hx y hy
       rcases (am x).mp hx with hu | hx' <;> rcases (am y).mp hy with hu' | hy'
-      · exact noTriangle hT hu hu'
+      · exact q10 hT hu hu'
       · exact xa y hy' x hu
       · exact fun h => xa x hx' y hu' h.symm
       · exact zstable x y ((mx x).mp hx').1 ((mx y).mp hy').1
     · intro x hx y hy
       rcases (bm x).mp hx with hv | hx' <;> rcases (bm y).mp hy with hv' | hy'
-      · exact noTriangle hT hv hv'
+      · exact q10 hT hv hv'
       · exact yb y hy' x hv
       · exact fun h => yb x hx' y hv' h.symm
       · exact zstable x y ((my x).mp hx').1 ((my y).mp hy').1
@@ -574,8 +574,8 @@ private theorem triangleFree_without_fiveCycle (hF : NoFar G) (hT : G.CliqueFree
     simp only [hz, Finset.sum_const_zero] at hsum
     omega
 
-private theorem fiveCycle_bound (hF : NoFar G) (hT : G.CliqueFree 3)
-    (hc : FiveCycle G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
+theorem q38 (hF : q22 G) (hT : G.CliqueFree 3)
+    (hc : q35 G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
     4 * G.edgeFinset.card ≤ 5 * D ^ 2 := by
   obtain ⟨c, hinj, hc⟩ := hc
   have next (i : Fin 5) : G.Adj (c i) (c (i+1)) := (hc _ _).2 (.inl rfl)
@@ -583,10 +583,10 @@ private theorem fiveCycle_bound (hF : NoFar G) (hT : G.CliqueFree 3)
     apply (hc _ _).2
     left
     fin_cases i <;> decide
-  have hnon (i : Fin 5) : ¬ cycleAdj i (i+2) ∧ ¬ cycleAdj i (i+3) := by
+  have hnon (i : Fin 5) : ¬ q6 i (i+2) ∧ ¬ q6 i (i+3) := by
     fin_cases i <;> decide
   have far (i : Fin 5) : ¬ Near G (c i) (c (i+2)) ∧ ¬ Near G (c i) (c (i+3)) := by
-    have hne (j : Fin 5) (h : i ≠ j) (hn : ¬ cycleAdj i j) : ¬ Near G (c i) (c j) :=
+    have hne (j : Fin 5) (h : i ≠ j) (hn : ¬ q6 i j) : ¬ Near G (c i) (c j) :=
       fun h' => h'.elim (fun h' => hn ((hc _ _).1 h')) (fun h' => h (hinj h'))
     exact ⟨hne _ (by fin_cases i <;> decide) (hnon i).1,
       hne _ (by fin_cases i <;> decide) (hnon i).2⟩
@@ -599,13 +599,13 @@ private theorem fiveCycle_bound (hF : NoFar G) (hT : G.CliqueFree 3)
         (∃ i, f i = true) →
         (∀ i, ¬ (f i = true ∧ f (i+1) = true)) →
         (∀ i, f i = true → f (i+2) = true ∨ f (i+3) = true) →
-        ∃ j, ∀ k, f k = true ↔ cycleAdj j k := by decide +kernel
-  have hdifferent : ∀ i j : Fin 5, (∀ k, cycleAdj i k ↔ cycleAdj j k) → i = j := by decide +kernel
-  let A (i : Fin 5) := univ.filter fun x => ∀ k, G.Adj x (c k) ↔ cycleAdj i k
+        ∃ j, ∀ k, f k = true ↔ q6 j k := by decide +kernel
+  have hdifferent : ∀ i j : Fin 5, (∀ k, q6 i k ↔ q6 j k) → i = j := by decide +kernel
+  let A (i : Fin 5) := univ.filter fun x => ∀ k, G.Adj x (c k) ↔ q6 i k
   have hA (x : V) (i : Fin 5) :
-      x ∈ A i ↔ ∀ k, G.Adj x (c k) ↔ cycleAdj i k := by simp [A]
+      x ∈ A i ↔ ∀ k, G.Adj x (c k) ↔ q6 i k := by simp [A]
   have hinder (w : V) (i : Fin 5) : ¬ (G.Adj w (c i) ∧ G.Adj w (c (i+1))) :=
-    fun ⟨h, h'⟩ => noTriangle hT h h' (next i)
+    fun ⟨h, h'⟩ => q10 hT h h' (next i)
   have covered (x y : V) (hxy : G.Adj x y) : ∃ i, x ∈ A i := by
     have hadj : ∃ i, G.Adj x (c i) := by
       by_contra! hn
@@ -662,7 +662,7 @@ private theorem fiveCycle_bound (hF : NoFar G) (hT : G.CliqueFree 3)
       _ ≤ ∑ _i : Fin 5, D := sum_le_sum fun i _ => bound i
       _ = _ := by simp
   have hedge : 2 * G.edgeFinset.card ≤ S.card * D := by
-    rw [← sum_degrees_of_cover S Scover]
+    rw [← q17 S Scover]
     calc
       _ ≤ ∑ _x ∈ S, D := sum_le_sum fun x _ => hd x
       _ = _ := by simp
@@ -673,14 +673,14 @@ private theorem fiveCycle_bound (hF : NoFar G) (hT : G.CliqueFree 3)
     _ ≤ (5 * D) * D := Nat.mul_le_mul_right _ hsum
     _ = _ := by ring
 
-private theorem card_nbr_pos_of_dom {K : Finset V}
-    (hdom : ∀ y, (∃ z, G.Adj y z) → y ∈ dom G K) {y : V} (hy : y ∈ activeOutside G K) :
+theorem q4 {K : Finset V}
+    (hdom : ∀ y, (∃ z, G.Adj y z) → y ∈ dom G K) {y : V} (hy : y ∈ q1 G K) :
     0 < (nbr G K y).card := by
   obtain ⟨hyK, hex⟩ := mem_activeOutside.mp hy
   obtain ⟨x, hxK, hxy⟩ := (mem_dom.mp (hdom y hex)).resolve_left hyK
   exact card_pos.mpr ⟨x, mem_nbr.mpr ⟨hxK, hxy.symm⟩⟩
 
-private theorem sum_nbr_indicator {Y A B : Finset V} (hA : A ⊆ Y) (hB : B ⊆ Y) :
+theorem q9 {Y A B : Finset V} (hA : A ⊆ Y) (hB : B ⊆ Y) :
     (∑ x ∈ Y, ∑ y ∈ nbr G Y x, if x ∈ A ∧ y ∈ B then (1 : ℕ) else 0) =
       ∑ x ∈ A, (nbr G B x).card := by
   have hre (x : V) : (∑ y ∈ nbr G Y x, if x ∈ A ∧ y ∈ B then (1 : ℕ) else 0) =
@@ -698,7 +698,7 @@ private theorem sum_nbr_indicator {Y A B : Finset V} (hA : A ⊆ Y) (hB : B ⊆ 
   simp only [mem_filter]
   exact ⟨And.right, fun hx => ⟨hA hx, hx⟩⟩
 
-private theorem cut_count_of_hit {A B : Finset V} {x : V}
+theorem q36 {A B : Finset V} {x : V}
     (hhit : ∀ p ∈ A, ∀ q ∈ B, G.Adj p q → G.Adj x p ∨ G.Adj x q) :
     (∑ p ∈ A, (nbr G B p).card) ≤
       (∑ p ∈ nbr G A x, (nbr G B p).card) +
@@ -715,17 +715,17 @@ private theorem cut_count_of_hit {A B : Finset V} {x : V}
     obtain ⟨hpA, hxp⟩ := mem_filter.mp hp
     exact ⟨fun ⟨hq, hpq⟩ => ⟨⟨hq, (hhit p hpA q hq hpq).resolve_left hxp⟩, hpq⟩,
       fun ⟨⟨hq, _⟩, hpq⟩ => ⟨hq, hpq⟩⟩
-  rw [sum_congr rfl (fun p hp => congrArg Finset.card (hres p hp)), sum_nbr_comm (G := G)]
+  rw [sum_congr rfl (fun p hp => congrArg Finset.card (hres p hp)), q5 (G := G)]
   apply sum_le_sum
   intro q _
-  exact card_le_card (nbr_mono (filter_subset _ _) q)
+  exact card_le_card (q30 (filter_subset _ _) q)
 
-private theorem four_clique_bound (hF : NoFar G) {K : Finset V}
+theorem q33 (hF : q22 G) {K : Finset V}
     (hK : G.IsClique (K : Set V)) (h4 : K.card = 4)
     (hdom : ∀ y, (∃ z, G.Adj y z) → y ∈ dom G K)
     (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
     4 * G.edgeFinset.card ≤ 5 * D ^ 2 := by
-  let Y := activeOutside G K
+  let Y := q1 G K
   let f (x : V) := (nbr G K x).card
   let A := Y.filter fun x => f x = 1
   let B := Y.filter fun x => f x = 2
@@ -734,9 +734,9 @@ private theorem four_clique_bound (hF : NoFar G) {K : Finset V}
   let w := ∑ y ∈ Y, f y * (nbr G Y y).card
   let e3 := ∑ y ∈ A, (nbr G B y).card
   have hE : 2 * G.edgeFinset.card = 12 + 2 * c + l := by
-    simpa only [h4] using (double_edges_parts hK)
-  have hC : c ≤ 4 * (D - 3) := by simpa only [h4] using (cross_count_le hK D hd)
-  have hW : w ≤ (D - 1) * c := weight_upper K D hd
+    simpa only [h4] using (q12 hK)
+  have hC : c ≤ 4 * (D - 3) := by simpa only [h4] using (q20 hK D hd)
+  have hW : w ≤ (D - 1) * c := q31 K D hd
   have subA : A ⊆ Y := filter_subset _ _
   have subB : B ⊆ Y := filter_subset _ _
   have memA {x : V} : x ∈ A ↔ x ∈ Y ∧ f x = 1 := mem_filter
@@ -749,7 +749,7 @@ private theorem four_clique_bound (hF : NoFar G) {K : Finset V}
     omega
   have Wlower {y z : V} (hy : y ∈ Y) (hz : z ∈ Y) (hyz : G.Adj y z) : 3 ≤ f y + f z := by
     simpa only [h4] using
-      clique_weight_lower hF hK (mem_activeOutside.mp hy).1 (mem_activeOutside.mp hz).1 hyz
+      q19 hF hK (mem_activeOutside.mp hy).1 (mem_activeOutside.mp hz).1 hyz
   have hstable (x : V) (hx : x ∈ A) (y : V) (hy : y ∈ A) : ¬ G.Adj x y := by
     intro h
     have h' := Wlower (subA hx) (subA hy) h
@@ -757,8 +757,8 @@ private theorem four_clique_bound (hF : NoFar G) {K : Finset V}
     omega
   have hkD : 3 ≤ D := by
     obtain ⟨x, hx⟩ := card_pos.mp (by omega : 0 < K.card)
-    have hxcard := card_nbr_clique hK hx
-    have h' := (card_nbr_le_degree K x).trans (hd x)
+    have hxcard := q3 hK hx
+    have h' := (q13 K x).trans (hd x)
     omega
   have compare (y : V) (hy : y ∈ Y) (z : V) (hz : z ∈ nbr G Y y) :
       4 ≤ f y + f z + (if y ∈ A ∧ z ∈ B then 1 else 0) +
@@ -766,8 +766,8 @@ private theorem four_clique_bound (hF : NoFar G) {K : Finset V}
     obtain ⟨hzY, hyz⟩ := mem_nbr.mp hz
     have h := Wlower hy hzY hyz
     by_cases he : f y + f z = 3
-    · have hy' : 0 < f y := card_nbr_pos_of_dom hdom hy
-      have hz' : 0 < f z := card_nbr_pos_of_dom hdom hzY
+    · have hy' : 0 < f y := q4 hdom hy
+      have hz' : 0 < f z := q4 hdom hzY
       have hcases : (f y = 1 ∧ f z = 2) ∨ (f y = 2 ∧ f z = 1) := by omega
       rcases hcases with ⟨hu, hv⟩ | ⟨hu, hv⟩ <;> simp [memA, memB, hy, hzY, hu, hv]
     · have hab : 4 ≤ f y + f z := by omega
@@ -782,33 +782,33 @@ private theorem four_clique_bound (hF : NoFar G) {K : Finset V}
       rw [hn]
       exact sum_le_sum (compare y hy)
     simp only [sum_add_distrib] at hcompare
-    have hw := sum_nbr_weight (G := G) Y f
+    have hw := q27 (G := G) Y f
     simp only [sum_add_distrib] at hw
-    rw [hw, sum_nbr_indicator subA subB] at hcompare
-    rw [sum_nbr_indicator subB subA, sum_nbr_comm (G := G) B A] at hcompare
+    rw [hw, q9 subA subB] at hcompare
+    rw [q9 subB subA, q5 (G := G) B A] at hcompare
     change 4 * l ≤ 2 * w + e3 + e3 at hcompare
     omega
   have he3 : e3 ≤ (D - 2) * (D - 1) := by
     by_cases hB : B.Nonempty
-    · obtain ⟨x, hx, hhit⟩ := exists_hitting_vertex hF A B disj hstable hB
+    · obtain ⟨x, hx, hhit⟩ := q8 hF A B disj hstable hB
       have total : (nbr G A x).card + (nbr G B x).card ≤ D - 2 := by
-        rw [← card_nbr_add A B disj]
-        have hle := card_le_card (nbr_mono (G := G) (union_subset subA subB) x)
+        rw [← q32 A B disj]
+        have hle := card_le_card (q30 (G := G) (union_subset subA subB) x)
         have hdx := hd x
-        rw [degree_eq_nbr_add K] at hdx
+        rw [q2 K] at hdx
         change f x + (nbr G Y x).card ≤ D at hdx
         rw [(memB.mp hx).2] at hdx
         omega
       have low (T : Finset V) (hT : T ⊆ Y) {y : V} (hy : y ∈ Y) : (nbr G T y).card ≤ D - 1 := by
-        have hle := card_le_card (nbr_mono (G := G) hT y)
+        have hle := card_le_card (q30 (G := G) hT y)
         have hdy := hd y
-        have hpos := card_nbr_pos_of_dom hdom hy
-        rw [degree_eq_nbr_add K] at hdy
+        have hpos := q4 hdom hy
+        rw [q2 K] at hdy
         change (nbr G K y).card + (nbr G Y y).card ≤ D at hdy
         omega
       calc
         e3 ≤ (∑ p ∈ nbr G A x, (nbr G B p).card) +
-            (∑ q ∈ nbr G B x, (nbr G A q).card) := cut_count_of_hit hhit
+            (∑ q ∈ nbr G B x, (nbr G A q).card) := q36 hhit
         _ ≤ (∑ _p ∈ nbr G A x, (D - 1)) + (∑ _q ∈ nbr G B x, (D - 1)) :=
           Nat.add_le_add (sum_le_sum (fun p hp => low B subB (subA (mem_nbr.mp hp).1)))
             (sum_le_sum (fun q hq => low A subA (subB (mem_nbr.mp hq).1)))
@@ -834,36 +834,36 @@ private theorem four_clique_bound (hF : NoFar G) {K : Finset V}
     nlinarith only [show 0 ≤ (D : ℤ) by positivity]
   omega
 
-private def Joined (G : SimpleGraph V) (A B : Finset V) : Prop :=
+def q28 (G : SimpleGraph V) (A B : Finset V) : Prop :=
   ∃ x ∈ A, ∃ y ∈ B, G.Adj x y
 
-private def FullTo (G : SimpleGraph V) (A B : Finset V) : Prop :=
+def q39 (G : SimpleGraph V) (A B : Finset V) : Prop :=
   ∃ x ∈ A, ∀ y ∈ B, G.Adj x y
 
-private theorem joined_symm {A B : Finset V} (h : Joined G A B) : Joined G B A := by
+theorem q37 {A B : Finset V} (h : q28 G A B) : q28 G B A := by
   obtain ⟨x, hx, y, hy, h⟩ := h
   exact ⟨y, hy, x, hx, h.symm⟩
 
-private theorem fullTo_or_isolated (hF : NoFar G) (A B : Finset V)
+theorem q11 (hF : q22 G) (A B : Finset V)
     (hdj : Disjoint A B) (hAst : ∀ x ∈ A, ∀ y ∈ A, ¬ G.Adj x y)
     (hBst : ∀ x ∈ B, ∀ y ∈ B, ¬ G.Adj x y) (hA : A.Nonempty) :
-    FullTo G A B ∨ ∃ y ∈ B, ∀ x ∈ A, ¬ G.Adj y x := by
-  obtain ⟨x, hx, hhit⟩ := exists_hitting_vertex hF B A hdj.symm hBst hA
+    q39 G A B ∨ ∃ y ∈ B, ∀ x ∈ A, ¬ G.Adj y x := by
+  obtain ⟨x, hx, hhit⟩ := q8 hF B A hdj.symm hBst hA
   by_cases h : ∀ y ∈ B, G.Adj x y
   · exact .inl ⟨x, hx, h⟩
   push Not at h
   obtain ⟨y, hy, hxy⟩ := h
   exact .inr ⟨y, hy, fun z hz hyz => (hhit y hy z hz hyz).elim hxy (hAst x hx z hz)⟩
 
-private theorem three_large_parts_linked (hF : NoFar G) (D : ℕ)
+theorem q24 (hF : q22 G) (D : ℕ)
     (hd : ∀ v, G.degree v ≤ D) (A : Fin 3 → Finset V)
     (hdisj : ∀ {i j}, i ≠ j → Disjoint (A i) (A j))
     (hstable : ∀ i x, x ∈ A i → ∀ y ∈ A i, ¬ G.Adj x y)
     (hlarge : ∀ i, D < 2 * (A i).card)
     (force : ∀ {i j k}, i ≠ j → i ≠ k → j ≠ k → ∀ {x y z},
       x ∈ A i → y ∈ A j → z ∈ A k → G.Adj x y → G.Adj x z ∨ G.Adj y z)
-    (hex : ∃ i j : Fin 3, i ≠ j ∧ Joined G (A i) (A j)) :
-    ∃ i j : Fin 3, i ≠ j ∧ FullTo G (A i) (A j) ∧ FullTo G (A j) (A i) := by
+    (hex : ∃ i j : Fin 3, i ≠ j ∧ q28 G (A i) (A j)) :
+    ∃ i j : Fin 3, i ≠ j ∧ q39 G (A i) (A j) ∧ q39 G (A j) (A i) := by
   have ane (i : Fin 3) : (A i).Nonempty := card_pos.mp (by have := hlarge i; omega)
   have avoid {i j} (hij : i ≠ j) (z : V) :
       ¬ ((∀ x ∈ A i, G.Adj z x) ∧ ∀ y ∈ A j, G.Adj z y) := by
@@ -878,7 +878,7 @@ private theorem three_large_parts_linked (hF : NoFar G) (D : ℕ)
     have hj' := hlarge j
     omega
   have transfer {i j k} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
-      (hEdge : Joined G (A i) (A k)) : Joined G (A i) (A j) := by
+      (hEdge : q28 G (A i) (A k)) : q28 G (A i) (A j) := by
     by_contra h
     have none (x : V) (hx : x ∈ A i) (y : V) (hy : y ∈ A j) : ¬ G.Adj x y :=
       fun hxy => h ⟨x, hx, y, hy, hxy⟩
@@ -890,23 +890,23 @@ private theorem three_large_parts_linked (hF : NoFar G) (D : ℕ)
       (force hjk.symm hik.symm hij.symm hz hy hx' (hyz y hy)).resolve_right
         (fun hyx => none x' hx' y hy hyx.symm)
     exact avoid hij z ⟨hzx, hyz⟩
-  have all (i j : Fin 3) (hij : i ≠ j) : Joined G (A i) (A j) := by
+  have all (i j : Fin 3) (hij : i ≠ j) : q28 G (A i) (A j) := by
     obtain ⟨p, q, hpq, h⟩ := hex
     obtain ⟨r, hpr, hqr⟩ : ∃ r : Fin 3, p ≠ r ∧ q ≠ r := by
       have finite : ∀ p q : Fin 3, p ≠ q → ∃ r : Fin 3, p ≠ r ∧ q ≠ r := by decide +kernel
       exact finite p q hpq
     have hprE := transfer hpr hpq hqr.symm h
-    have hqrE := transfer hqr hpq.symm hpr.symm (joined_symm h)
+    have hqrE := transfer hqr hpq.symm hpr.symm (q37 h)
     have cover (z : Fin 3) : z = p ∨ z = q ∨ z = r := by
       have finite : ∀ p q r z : Fin 3, p ≠ q → p ≠ r → q ≠ r → z = p ∨ z = q ∨ z = r := by
         decide +kernel
       exact finite p q r z hpq hpr hqr
     rcases cover i with rfl | rfl | rfl <;> rcases cover j with rfl | rfl | rfl
     all_goals
-      first | contradiction | assumption | apply joined_symm; assumption
+      first | contradiction | assumption | apply q37; assumption
   have helper {i j k} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
       (hy0 : ∃ y ∈ A j, ∀ x ∈ A i, ¬ G.Adj y x) :
-      FullTo G (A i) (A k) ∧ FullTo G (A k) (A i) := by
+      q39 G (A i) (A k) ∧ q39 G (A k) (A i) := by
     obtain ⟨y₀, hy₀, hy₀x⟩ := hy0
     obtain ⟨x₀, hx₀, z₀, hz₀, hx₀z₀⟩ := all i k hik
     have hz₀y₀ : G.Adj z₀ y₀ :=
@@ -919,7 +919,7 @@ private theorem three_large_parts_linked (hF : NoFar G) (D : ℕ)
     have hy₁x (x : V) (hx : x ∈ A i) : G.Adj y₁ x := by
       exact ((force hik hij hjk.symm hx hz₀ hy₁ (hz₀x x hx).symm).resolve_right hz₀y₁).symm
     refine ⟨?_, ⟨z₀, hz₀, hz₀x⟩⟩
-    rcases fullTo_or_isolated hF (A i) (A k) (hdisj hik) (hstable i) (hstable k) (ane i)
+    rcases q11 hF (A i) (A k) (hdisj hik) (hstable i) (hstable k) (ane i)
       with h | ⟨z₁, hz₁, hz₁x⟩
     · exact h
     · have hy₁z₁ := (force hij hik hjk hx₀ hy₁ hz₁ (hy₁x x₀ hx₀).symm).resolve_left
@@ -944,15 +944,15 @@ private theorem three_large_parts_linked (hF : NoFar G) (D : ℕ)
   have ab : a ≠ b := by decide
   have ac : a ≠ c := by decide
   have bc : b ≠ c := by decide
-  rcases fullTo_or_isolated hF (A a) (A b) (hdisj ab) (hstable a) (hstable b) (ane a)
+  rcases q11 hF (A a) (A b) (hdisj ab) (hstable a) (hstable b) (ane a)
     with hab | hab
-  · rcases fullTo_or_isolated hF (A b) (A a) (hdisj ab.symm) (hstable b) (hstable a) (ane b)
+  · rcases q11 hF (A b) (A a) (hdisj ab.symm) (hstable b) (hstable a) (ane b)
       with hba | hba
     · exact ⟨a, b, ab, hab, hba⟩
     · exact ⟨b, c, bc, helper ab.symm bc ac hba⟩
   · exact ⟨a, c, ac, helper ab ac bc hab⟩
 
-private theorem ordered_edges_of_cover {Y B : Finset V} (hB : B ⊆ Y)
+theorem q25 {Y B : Finset V} (hB : B ⊆ Y)
     (hcover : ∀ y ∈ Y, ∀ z ∈ Y, G.Adj y z → y ∈ B ∨ z ∈ B) :
     (∑ y ∈ Y, (nbr G Y y).card) ≤ 2 * ∑ y ∈ B, (nbr G Y y).card := by
   calc
@@ -969,16 +969,16 @@ private theorem ordered_edges_of_cover {Y B : Finset V} (hB : B ⊆ Y)
       · simp [hb, hy]
     _ = _ := by
       simp only [sum_add_distrib]
-      rw [sum_nbr_indicator hB (Subset.rfl), sum_nbr_indicator (Subset.rfl) hB,
-        sum_nbr_comm (G := G) Y B, two_mul]
+      rw [q9 hB (Subset.rfl), q9 (Subset.rfl) hB,
+        q5 (G := G) Y B, two_mul]
 
-private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
+theorem q26 (hF : q22 G) {K : Finset V}
     (hK : G.IsMaximumClique K) (h3 : K.card = 3)
     (hdom : ∀ y, (∃ z, G.Adj y z) → y ∈ dom G K)
     (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
     4 * G.edgeFinset.card ≤ 5 * D ^ 2 := by
   by_contra! hcontra
-  let Y := activeOutside G K
+  let Y := q1 G K
   let f (y : V) := (nbr G K y).card
   let e := (K.equivFinOfCardEq h3).symm
   let x (i : Fin 3) : V := (e i).1
@@ -992,18 +992,18 @@ private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
   let c := ∑ u ∈ K, (nbr G Y u).card
   let l := ∑ y ∈ Y, (nbr G Y y).card
   have hE : 2 * G.edgeFinset.card = 6 + 2 * c + l := by
-    simpa only [h3] using (double_edges_parts hK.isClique)
-  have hC : c ≤ 3 * (D - 2) := by simpa only [h3] using (cross_count_le hK.isClique D hd)
+    simpa only [h3] using (q12 hK.isClique)
+  have hC : c ≤ 3 * (D - 2) := by simpa only [h3] using (q20 hK.isClique D hd)
   have hD : 2 ≤ D := by
-    have h := (card_nbr_le_degree K (x 0)).trans (hd (x 0))
-    rw [card_nbr_clique hK.isClique (xmem 0), h3] at h
+    have h := (q13 K (x 0)).trans (hd (x 0))
+    rw [q3 hK.isClique (xmem 0), h3] at h
     exact h
   have hD1 : D - 1 + 1 = D := by omega
   have hD2 : D - 2 + 2 = D := by omega
-  have dc (y : V) : G.degree y = f y + (nbr G Y y).card := degree_eq_nbr_add K y
-  have pos (y : V) (hy : y ∈ Y) : 0 < f y := card_nbr_pos_of_dom hdom hy
+  have dc (y : V) : G.degree y = f y + (nbr G Y y).card := q2 K y
+  have pos (y : V) (hy : y ∈ Y) : 0 < f y := q4 hdom hy
   have upper (y : V) (hy : y ∈ Y) : f y ≤ 2 := by
-    obtain ⟨u, hu, he⟩ := clique_outside_exists_nonadj hK (mem_activeOutside.mp hy).1
+    obtain ⟨u, hu, he⟩ := q7 hK (mem_activeOutside.mp hy).1
     have hsub : nbr G K y ⊆ K.erase u := by
       intro z hz
       obtain ⟨hz, hyz⟩ := mem_nbr.mp hz
@@ -1101,7 +1101,7 @@ private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
     have hv := card_union_le (nbr G Y (x j)) (nbr G Y (x k))
     have hD' (a : Fin 3) : (nbr G Y (x a)).card ≤ D - 2 := by
       have h := hd (x a)
-      rw [degree_eq_nbr_add K, card_nbr_clique hK.isClique (xmem a), h3] at h
+      rw [q2 K, q3 hK.isClique (xmem a), h3] at h
       change 2 + (nbr G Y (x a)).card ≤ D at h
       omega
     have hj := hD' j
@@ -1109,7 +1109,7 @@ private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
     omega
   have bSmall : 2 * B.card + 4 < D := by
     have hbound : (Y.card + B.card) ≤ c := by
-      have hsum : (∑ y ∈ Y, f y) = c := sum_nbr_comm (G := G) Y K
+      have hsum : (∑ y ∈ Y, f y) = c := q5 (G := G) Y K
       rw [← hsum]
       have hBcard : B.card = ∑ y ∈ Y, (if y ∈ B then 1 else 0 : ℕ) := by
         rw [← card_filter]
@@ -1125,7 +1125,7 @@ private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
         simp [h]
         omega
     omega
-  have joined : ∃ i j : Fin 3, i ≠ j ∧ Joined G (A i) (A j) := by
+  have joined : ∃ i j : Fin 3, i ≠ j ∧ q28 G (A i) (A j) := by
     by_contra! hn
     have cover (y : V) (hy : y ∈ Y) (z : V) (hz : z ∈ Y) (hyz : G.Adj y z) : y ∈ B ∨ z ∈ B := by
       rcases classify y hy with h | ⟨i, hi⟩
@@ -1137,7 +1137,7 @@ private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
         exact (a_stable i y hi z hj hyz).elim
       · exact (hn i j hij ⟨y, hi, z, hj, hyz⟩).elim
     have hL' : l ≤ 2 * B.card * (D - 2) := by
-      have hcover := ordered_edges_of_cover (G := G) (filter_subset (fun y => f y = 2) Y) cover
+      have hcover := q25 (G := G) (filter_subset (fun y => f y = 2) Y) cover
       have hsum : (∑ y ∈ B, (nbr G Y y).card) ≤ B.card * (D - 2) := calc
         _ ≤ ∑ _y ∈ B, (D - 2) := by
           apply sum_le_sum
@@ -1167,7 +1167,7 @@ private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
     · refine .inr (h.elim id (fun he => ?_))
       exact (Finset.disjoint_left.mp (a_disj hjk) hv (he.symm ▸ hw)).elim
   obtain ⟨i, j, hij, ⟨a, ha, haall⟩, ⟨b, hb, hball⟩⟩ :=
-    three_large_parts_linked hF D hd A a_disj a_stable aLarge force joined
+    q24 hF D hd A a_disj a_stable aLarge force joined
   have hsub : Y ⊆ nbr G Y a ∪ (nbr G Y b ∪ B) := by
     intro y hy
     rcases classify y hy with hyB | ⟨k, hk⟩
@@ -1186,24 +1186,24 @@ private theorem triangle_clique_bound (hF : NoFar G) {K : Finset V}
   have hdb := dY b (a_mem.mp hb).1
   omega
 
-private theorem edges_bound (hF : NoFar G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
+private theorem edges_bound (hF : q22 G) (D : ℕ) (hd : ∀ v, G.degree v ≤ D) :
     4 * G.edgeFinset.card ≤ 5 * D ^ 2 := by
   by_cases h3 : 3 ≤ G.cliqueNum
-  · obtain ⟨K, hK, hdom⟩ := exists_dominating_maximum_clique hF h3
+  · obtain ⟨K, hK, hdom⟩ := q15 hF h3
     have h := G.maximumClique_card_eq_cliqueNum K hK
     by_cases hK3 : K.card = 3
-    · exact triangle_clique_bound hF hK hK3 hdom D hd
+    · exact q26 hF hK hK3 hdom D hd
     by_cases hK4 : K.card = 4
-    · exact four_clique_bound hF hK.isClique hK4 hdom D hd
-    exact large_clique_bound hF hK.isClique (by omega) D hd
+    · exact q33 hF hK.isClique hK4 hdom D hd
+    exact q29 hF hK.isClique (by omega) D hd
   · have hT : G.CliqueFree 3 := by
       intro s hs
       have hge := hs.isClique.card_le_cliqueNum
       rw [hs.card_eq] at hge
       omega
-    by_cases hC : FiveCycle G
-    · exact fiveCycle_bound hF hT hC D hd
-    · have h := triangleFree_without_fiveCycle hF hT hC D hd
+    by_cases hC : q35 G
+    · exact q38 hF hT hC D hd
+    · have h := q16 hF hT hC D hd
       omega
 
 end
