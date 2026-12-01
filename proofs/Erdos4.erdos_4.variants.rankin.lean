@@ -233,7 +233,7 @@ namespace LongGapsBetweenPrimes
 noncomputable section
 
 /-- The initial zero-residue sieve leaves only primes and z-smooth integers. -/
-theorem prime_or_smooth_of_survives {n H : ℕ} {x w z : ℝ}
+theorem q38 {n H : ℕ} {x w z : ℝ}
     (hn : 1 ≤ n) (hnH : n ≤ H) (hx : 0 < x) (hsmall : 2 * (H : ℝ) < x * w)
     (hsurvives : ∀ p : ℕ, p.Prime → ((p : ℝ) ≤ w ∨ (z < p ∧ (p : ℝ) ≤ x / 2)) → ¬p ∣ n) :
     n.Prime ∨ ∀ p : ℕ, p.Prime → p ∣ n → (p : ℝ) ≤ z := by
@@ -264,22 +264,22 @@ theorem prime_or_smooth_of_survives {n H : ℕ} {x w z : ℝ}
     mul_lt_mul_of_pos_left hqbig hx]
 
 /-- Elements of `S` avoiding the selected residue classes. -/
-def survivors (S ps : Finset ℕ) (a : ℕ → ℕ) : Finset ℕ :=
+def q8 (S ps : Finset ℕ) (a : ℕ → ℕ) : Finset ℕ :=
   S.filter fun n => ∀ p ∈ ps, n % p ≠ a p
 
 /-- The greedy product bound in (2.1), before applying Mertens' estimate. -/
-theorem greedy_residue_classes (S ps : Finset ℕ) (hpos : ∀ p ∈ ps, 0 < p) :
+theorem q56 (S ps : Finset ℕ) (hpos : ∀ p ∈ ps, 0 < p) :
     ∃ a : ℕ → ℕ, (∀ p ∈ ps, a p < p) ∧
-      ((survivors S ps a).card : ℝ) ≤ (S.card : ℝ) * ∏ p ∈ ps, (1 - 1 / (p : ℝ)) := by
+      ((q8 S ps a).card : ℝ) ≤ (S.card : ℝ) * ∏ p ∈ ps, (1 - 1 / (p : ℝ)) := by
   classical
   induction ps using Finset.induction_on with
   | empty =>
-      exact ⟨fun _ => 0, by simp, by simp [survivors]⟩
+      exact ⟨fun _ => 0, by simp, by simp [q8]⟩
   | @insert p ps hp ih =>
       have hp0 : 0 < p := hpos p (Finset.mem_insert_self p ps)
       have hpR : 0 < (p : ℝ) := by exact_mod_cast hp0
       obtain ⟨a, ha, hcard⟩ := ih (fun q hq => hpos q (Finset.mem_insert_of_mem hq))
-      let T := survivors S ps a
+      let T := q8 S ps a
       have hsum : (∑ r ∈ Finset.range p,
           ((T.filter fun n => n % p = r).card : ℝ)) = T.card := by
         exact_mod_cast (Finset.card_eq_sum_card_fiberwise
@@ -304,13 +304,13 @@ theorem greedy_residue_classes (S ps : Finset ℕ) (hpos : ∀ p ∈ ps, 0 < p) 
         rcases Finset.mem_insert.mp hq with rfl | hq
         · simpa using Finset.mem_range.mp hr
         · simpa [Function.update_of_ne (ne_of_mem_of_not_mem hq hp)] using ha q hq
-      · have hsurvivors : survivors S (insert p ps) (Function.update a p r) =
+      · have hsurvivors : q8 S (insert p ps) (Function.update a p r) =
             T.filter (fun n => n % p ≠ r) := by
           have hupdate : ∀ q ∈ ps, Function.update a p r q = a q := by
             intro q hq
             exact Function.update_of_ne (ne_of_mem_of_not_mem hq hp) r a
           ext n
-          simp (config := { contextual := true }) only [survivors, Finset.mem_filter,
+          simp (config := { contextual := true }) only [q8, Finset.mem_filter,
             Finset.mem_insert, forall_eq_or_imp, Function.update_self, T, hupdate]
           tauto
         rw [hsurvivors, Finset.prod_insert hp]
@@ -324,7 +324,7 @@ theorem greedy_residue_classes (S ps : Finset ℕ) (hpos : ∀ p ∈ ps, 0 < p) 
           _ = _ := by ring
 
 /-- The logarithms of distinct prime divisors sum to at most `log n`. -/
-lemma sum_log_prime_divisors_le_log {n N : ℕ} (hn : 0 < n) (hnN : n ≤ N) :
+lemma q31 {n N : ℕ} (hn : 0 < n) (hnN : n ≤ N) :
     (∑ p ∈ N.primesLE, if p ∣ n then Real.log p else 0) ≤ Real.log n := by
   have hfilter : N.primesLE.filter (fun p => p ∣ n) = n.primeFactors := by
     ext p
@@ -340,7 +340,7 @@ lemma sum_log_prime_divisors_le_log {n N : ℕ} (hn : 0 < n) (hnN : n ≤ N) :
     exact_mod_cast Nat.le_of_dvd hn (Nat.prod_primeFactors_dvd n)
 
 /-- An elementary upper bound for the logarithmically weighted prime harmonic sum. -/
-theorem sum_prime_log_div_le {N : ℕ} (hN : 1 ≤ N) :
+theorem q34 {N : ℕ} (hN : 1 ≤ N) :
     (∑ p ∈ N.primesLE, Real.log p / p) ≤ Real.log N + Real.log 4 := by
   classical
   have hNr : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
@@ -363,7 +363,7 @@ theorem sum_prime_log_div_le {N : ℕ} (hN : 1 ≤ N) :
         apply Finset.sum_le_sum
         intro n hn
         have hnN : n + 1 ≤ N := by simpa using Finset.mem_range.mp hn
-        exact (sum_log_prime_divisors_le_log (by omega : 0 < n + 1) hnN).trans
+        exact (q31 (by omega : 0 < n + 1) hnN).trans
           (Real.log_le_log (by positivity) (by exact_mod_cast hnN))
       _ = (N : ℝ) * Real.log N := by simp
   have hlower : (N : ℝ) * (∑ p ∈ N.primesLE, Real.log p / p) -
@@ -383,11 +383,11 @@ theorem sum_prime_log_div_le {N : ℕ} (hN : 1 ≤ N) :
   nlinarith
 
 /-- The finite Euler product over primes at most N. -/
-def eulerProduct (N : ℕ) (σ : ℝ) : ℝ :=
+def q1 (N : ℕ) (σ : ℝ) : ℝ :=
   ∏ p ∈ N.primesLE, (1 - (p : ℝ) ^ (-σ))⁻¹
 
 /-- The multiplicative weight `n ↦ n ^ (-σ)`. -/
-def natPowerHom (σ : ℝ) : ℕ →* ℝ where
+def q64 (σ : ℝ) : ℕ →* ℝ where
   toFun n := (n : ℝ) ^ (-σ)
   map_one' := by simp
   map_mul' a b := by
@@ -395,24 +395,24 @@ def natPowerHom (σ : ℝ) : ℕ →* ℝ where
     exact Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
 /-- The weighted sum over smooth numbers is bounded by the finite Euler product. -/
-lemma sum_smooth_le_eulerProduct {N : ℕ} {σ : ℝ} (hσ : 0 < σ)
+lemma q20 {N : ℕ} {σ : ℝ} (hσ : 0 < σ)
     (S : Finset ℕ) (hS : ∀ n ∈ S, n ∈ (N + 1).smoothNumbers) :
-    (∑ n ∈ S, (n : ℝ) ^ (-σ)) ≤ eulerProduct N σ := by
+    (∑ n ∈ S, (n : ℝ) ^ (-σ)) ≤ q1 N σ := by
   classical
-  have hprime {p : ℕ} (hp : p.Prime) : ‖natPowerHom σ p‖ < 1 := by
+  have hprime {p : ℕ} (hp : p.Prime) : ‖q64 σ p‖ < 1 := by
     change ‖(p : ℝ) ^ (-σ)‖ < 1
     rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg p) _)]
     exact Real.rpow_lt_one_of_one_lt_of_neg
       (by exact_mod_cast hp.one_lt) (neg_neg_of_pos hσ)
   have hsum :=
     (EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_geometric
-      (f := natPowerHom σ) hprime (N + 1)).2
+      (f := q64 σ) hprime (N + 1)).2
   rw [← Finset.sum_subtype_of_mem _ hS]
   exact sum_le_hasSum _ (fun n _ => Real.rpow_nonneg (Nat.cast_nonneg _) _) hsum
 
 /-- The lower half of the weak Mertens product estimate. -/
-theorem log_le_eulerProduct_one (N : ℕ) : Real.log N ≤ eulerProduct N 1 := by
-  have h := sum_smooth_le_eulerProduct (N := N) (by norm_num : (0 : ℝ) < 1)
+theorem q47 (N : ℕ) : Real.log N ≤ q1 N 1 := by
+  have h := q20 (N := N) (by norm_num : (0 : ℝ) < 1)
     (Finset.Icc 1 N) (fun n hn => Nat.mem_smoothNumbers_of_lt
       (by have := Finset.mem_Icc.mp hn; omega)
       (by have := Finset.mem_Icc.mp hn; omega))
@@ -423,7 +423,7 @@ theorem log_le_eulerProduct_one (N : ℕ) : Real.log N ≤ eulerProduct N 1 := b
   exact hlog.trans h
 
 /-- The elementary zeta-function bound obtained by integrating t^(-σ). -/
-theorem tsum_succ_rpow_le {σ : ℝ} (hσ : 1 < σ) :
+theorem q67 {σ : ℝ} (hσ : 1 < σ) :
     (∑' n : ℕ, ((n : ℝ) + 1) ^ (-σ)) ≤ 1 + 1 / (σ - 1) := by
   have hexp : -σ < -1 := neg_lt_neg hσ
   have hanti : AntitoneOn (fun x : ℝ => x ^ (-σ)) (Set.Ici 1) := by
@@ -443,27 +443,27 @@ theorem tsum_succ_rpow_le {σ : ℝ} (hσ : 1 < σ) :
   simpa only [Nat.cast_add, Nat.cast_one] using htail
 
 /-- For `σ > 1`, the finite Euler product is at most `1 + 1 / (σ - 1)`. -/
-lemma eulerProduct_le_zeta_bound {σ : ℝ} (hσ : 1 < σ) (N : ℕ) :
-    eulerProduct N σ ≤ 1 + 1 / (σ - 1) := by
+lemma q42 {σ : ℝ} (hσ : 1 < σ) (N : ℕ) :
+    q1 N σ ≤ 1 + 1 / (σ - 1) := by
   have hs : Summable (fun n : ℕ => (n : ℝ) ^ (-σ)) :=
     Real.summable_nat_rpow.mpr (by linarith)
   have ht := Summable.tsum_subtype_le (fun n : ℕ => (n : ℝ) ^ (-σ))
     ((N + 1).smoothNumbers) (fun n => Real.rpow_nonneg (Nat.cast_nonneg _) _) hs
   have hseries := (EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_geometric
-    (f := natPowerHom σ) (fun {p} hp => by
+    (f := q64 σ) (fun {p} hp => by
       change ‖(p : ℝ) ^ (-σ)‖ < 1
       rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)]
       exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hp.one_lt)
         (by linarith)) (N + 1)).2
   change HasSum (fun n : (N + 1).smoothNumbers => (n.val : ℝ) ^ (-σ))
-    (eulerProduct N σ) at hseries
+    (q1 N σ) at hseries
   rw [hseries.tsum_eq] at ht
   rw [hs.tsum_eq_zero_add, Nat.cast_zero, Real.zero_rpow (by linarith : -σ ≠ 0), zero_add] at ht
   simp only [Nat.cast_add, Nat.cast_one] at ht
-  exact ht.trans (tsum_succ_rpow_le hσ)
+  exact ht.trans (q67 hσ)
 
 /-- Compare an Euler factor at exponent one with its shift by `r`. -/
-lemma euler_factor_comparison {p r : ℝ} (hp : 2 ≤ p) (hr : 0 ≤ r) :
+lemma q49 {p r : ℝ} (hp : 2 ≤ p) (hr : 0 ≤ r) :
     (1 - p ^ (-(1 : ℝ)))⁻¹ ≤
       (1 - p ^ (-(1 + r)))⁻¹ * Real.exp (2 * r * Real.log p / p) := by
   have hp0 : 0 < p := lt_of_lt_of_le (by norm_num) hp
@@ -495,10 +495,10 @@ lemma euler_factor_comparison {p r : ℝ} (hp : 2 ≤ p) (hr : 0 ≤ r) :
       simpa [add_comm] using Real.add_one_le_exp (2 * r * Real.log p / p)
 
 /-- Moving the Euler product to the right of its pole has bounded cost. -/
-theorem eulerProduct_comparison (N : ℕ) {r : ℝ} (hr : 0 ≤ r) :
-    eulerProduct N 1 ≤ eulerProduct N (1 + r) *
+theorem q51 (N : ℕ) {r : ℝ} (hr : 0 ≤ r) :
+    q1 N 1 ≤ q1 N (1 + r) *
       Real.exp (2 * r * ∑ p ∈ N.primesLE, Real.log p / p) := by
-  unfold eulerProduct
+  unfold q1
   calc
     _ ≤ ∏ p ∈ N.primesLE,
         (1 - (p : ℝ) ^ (-(1 + r)))⁻¹ * Real.exp (2 * r * Real.log p / p) := by
@@ -510,15 +510,15 @@ theorem eulerProduct_comparison (N : ℕ) {r : ℝ} (hr : 0 ≤ r) :
           (by exact_mod_cast (Nat.mem_primesLE.mp hp).2.one_lt)
           (by norm_num : -(1 : ℝ) < 0)).le
       · intro p hp
-        exact euler_factor_comparison
+        exact q49
           (by exact_mod_cast (Nat.mem_primesLE.mp hp).2.two_le) hr
     _ = _ := by
       simp_rw [mul_div_assoc]
       rw [Finset.prod_mul_distrib, ← Real.exp_sum, ← Finset.mul_sum]
 
 /-- An explicit weak Mertens upper bound, sufficient throughout the proof. -/
-theorem eulerProduct_one_le {N : ℕ} (hN : 2 ≤ N) :
-    eulerProduct N 1 ≤ Real.exp 6 * (1 + Real.log N) := by
+theorem q40 {N : ℕ} (hN : 2 ≤ N) :
+    q1 N 1 ≤ Real.exp 6 * (1 + Real.log N) := by
   have hNr : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hlog : 0 < Real.log N := Real.log_pos (by linarith)
   have hlog4 : Real.log 4 ≤ 2 * Real.log N := by
@@ -526,115 +526,115 @@ theorem eulerProduct_one_le {N : ℕ} (hN : 2 ≤ N) :
       Real.log_le_log (by norm_num : (0 : ℝ) < 4)
         (show (4 : ℝ) ≤ (N : ℝ) ^ 2 by nlinarith)
   have hsum : (∑ p ∈ N.primesLE, Real.log p / p) ≤ 3 * Real.log N := by
-    linarith [sum_prime_log_div_le (by omega : 1 ≤ N)]
+    linarith [q34 (by omega : 1 ≤ N)]
   have hcost : 2 * (Real.log N)⁻¹ * (∑ p ∈ N.primesLE, Real.log p / p) ≤ 6 := by
     calc
       _ ≤ 2 * (Real.log N)⁻¹ * (3 * Real.log N) :=
         mul_le_mul_of_nonneg_left hsum (by positivity)
       _ = 6 := by field_simp; norm_num
-  have hzeta : eulerProduct N (1 + (Real.log N)⁻¹) ≤ 1 + Real.log N := by
-    simpa using eulerProduct_le_zeta_bound
+  have hzeta : q1 N (1 + (Real.log N)⁻¹) ≤ 1 + Real.log N := by
+    simpa using q42
       (lt_add_of_pos_right 1 (inv_pos.mpr hlog)) N
   calc
-    _ ≤ eulerProduct N (1 + (Real.log N)⁻¹) *
+    _ ≤ q1 N (1 + (Real.log N)⁻¹) *
         Real.exp (2 * (Real.log N)⁻¹ * ∑ p ∈ N.primesLE, Real.log p / p) :=
-      eulerProduct_comparison N (inv_nonneg.mpr hlog.le)
+      q51 N (inv_nonneg.mpr hlog.le)
     _ ≤ (1 + Real.log N) * Real.exp 6 :=
       mul_le_mul hzeta (Real.exp_le_exp.mpr hcost) (Real.exp_nonneg _) (by positivity)
     _ = _ := mul_comm _ _
 
 /-- The finite Euler product is positive at every positive exponent. -/
-lemma eulerProduct_pos (N : ℕ) {σ : ℝ} (hσ : 0 < σ) : 0 < eulerProduct N σ := by
+lemma q54 (N : ℕ) {σ : ℝ} (hσ : 0 < σ) : 0 < q1 N σ := by
   apply Finset.prod_pos
   intro p hp
   exact inv_pos.mpr (sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg
     (by exact_mod_cast (Nat.mem_primesLE.mp hp).2.one_lt) (by linarith)))
 
 /-- Primes in the interval `(Z, Y]`. -/
-def auxiliaryPrimes (Z Y : ℕ) : Finset ℕ := Y.primesLE \ Z.primesLE
+def q4 (Z Y : ℕ) : Finset ℕ := Y.primesLE \ Z.primesLE
 
 /-- Every auxiliary prime is prime. -/
-lemma auxiliaryPrimes_prime {Z Y p : ℕ} (hp : p ∈ auxiliaryPrimes Z Y) : p.Prime :=
+lemma q60 {Z Y p : ℕ} (hp : p ∈ q4 Z Y) : p.Prime :=
   (Nat.mem_primesLE.mp (Finset.mem_sdiff.mp hp).1).2
 
 /-- Membership in the auxiliary primes means primality and `Z < p ≤ Y`. -/
-lemma mem_auxiliaryPrimes {Z Y p : ℕ} :
-    p ∈ auxiliaryPrimes Z Y ↔ p.Prime ∧ Z < p ∧ p ≤ Y := by
-  simp only [auxiliaryPrimes, Finset.mem_sdiff, Nat.mem_primesLE, not_and_or, not_le]
+lemma q65 {Z Y p : ℕ} :
+    p ∈ q4 Z Y ↔ p.Prime ∧ Z < p ∧ p ≤ Y := by
+  simp only [q4, Finset.mem_sdiff, Nat.mem_primesLE, not_and_or, not_le]
   tauto
 
 /-- Split the Euler product at the lower cutoff `Z`. -/
-lemma auxiliary_euler_factorization {Z Y : ℕ} (hZY : Z ≤ Y) (σ : ℝ) :
-    (∏ p ∈ auxiliaryPrimes Z Y, (1 - (p : ℝ) ^ (-σ))⁻¹) * eulerProduct Z σ =
-      eulerProduct Y σ := Finset.prod_sdiff (Nat.primesLE_mono hZY)
+lemma q33 {Z Y : ℕ} (hZY : Z ≤ Y) (σ : ℝ) :
+    (∏ p ∈ q4 Z Y, (1 - (p : ℝ) ^ (-σ))⁻¹) * q1 Z σ =
+      q1 Y σ := Finset.prod_sdiff (Nat.primesLE_mono hZY)
 
 /-- An explicit absolute moment bound from a lower bound on the normalizer. -/
-def absoluteMomentBound (b : ℝ) : ℝ :=
+def q15 (b : ℝ) : ℝ :=
   Real.exp 2 + 2 * Real.exp 6 * Real.exp (6 * Real.exp 2) / b
 
 /-- The absolute moment bound divided by the normalizer lower bound. -/
-def coefficientControl (b : ℝ) : ℝ := absoluteMomentBound b / b
+def q44 (b : ℝ) : ℝ := q15 b / b
 
 /-- The absolute moment bound is positive for positive `b`. -/
-lemma absoluteMomentBound_pos {b : ℝ} (hb : 0 < b) : 0 < absoluteMomentBound b := by
-  unfold absoluteMomentBound
+lemma q25 {b : ℝ} (hb : 0 < b) : 0 < q15 b := by
+  unfold q15
   positivity
 
 /-- The coefficient control constant is positive for positive `b`. -/
-lemma coefficientControl_pos {b : ℝ} (hb : 0 < b) : 0 < coefficientControl b :=
-  div_pos (absoluteMomentBound_pos hb) hb
+lemma q57 {b : ℝ} (hb : 0 < b) : 0 < q44 b :=
+  div_pos (q25 hb) hb
 
 /-- A fixed positive lower bound used for the sieve normalizer. -/
-def normalizerLower : ℝ := 1 / (100 * Real.exp 6)
+def q23 : ℝ := 1 / (100 * Real.exp 6)
 
 /-- The fixed normalizer lower bound is positive. -/
-lemma normalizerLower_pos : 0 < normalizerLower := by
-  unfold normalizerLower
+lemma q39 : 0 < q23 := by
+  unfold q23
   positivity
 
 /-- A common constant controlling the coefficient moments. -/
-def weightConstant : ℝ :=
-  1 + absoluteMomentBound normalizerLower + coefficientControl normalizerLower
+def q45 : ℝ :=
+  1 + q15 q23 + q44 q23
 
 /-- The common coefficient constant exceeds one. -/
-lemma weightConstant_gt_one : 1 < weightConstant := by
-  unfold weightConstant
-  linarith [absoluteMomentBound_pos normalizerLower_pos,
-    coefficientControl_pos normalizerLower_pos]
+lemma q27 : 1 < q45 := by
+  unfold q45
+  linarith [q25 q39,
+    q57 q39]
 
 /-- The density threshold for simultaneously hitting all root families. -/
-def sieveDelta : ℝ := 1 / (64 * weightConstant)
+def q22 : ℝ := 1 / (64 * q45)
 
 /-- The simultaneous-root density threshold is positive. -/
-lemma sieveDelta_pos : 0 < sieveDelta := by
-  exact one_div_pos.mpr (mul_pos (by norm_num) (zero_lt_one.trans weightConstant_gt_one))
+lemma q61 : 0 < q22 := by
+  exact one_div_pos.mpr (mul_pos (by norm_num) (zero_lt_one.trans q27))
 
 /-- The simultaneous-root density threshold is less than one half. -/
-lemma sieveDelta_lt_half : sieveDelta < 1 / 2 := by
-  unfold sieveDelta
+lemma q43 : q22 < 1 / 2 := by
+  unfold q22
   apply one_div_lt_one_div_of_lt (by norm_num)
-  linarith [weightConstant_gt_one]
+  linarith [q27]
 
 /-- A uniform geometric factor for the smooth-number estimate. -/
-def smoothEulerConstant : ℝ := (1 - (2 : ℝ) ^ (-(1 / 2 : ℝ)))⁻¹
+def q2 : ℝ := (1 - (2 : ℝ) ^ (-(1 / 2 : ℝ)))⁻¹
 
 /-- The smooth Euler constant is positive. -/
-lemma smoothEulerConstant_pos : 0 < smoothEulerConstant := by
+lemma q14 : 0 < q2 := by
   exact inv_pos.mpr (sub_pos.mpr
     (Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by norm_num)))
 
 /-- The scale constant used to choose the smoothness cutoff and tilt. -/
-def smoothScaleConstant : ℝ := 3 * smoothEulerConstant + 10
+def q0 : ℝ := 3 * q2 + 10
 
 /-- The smoothness scale constant is positive. -/
-lemma smoothScaleConstant_pos : 0 < smoothScaleConstant := by
-  unfold smoothScaleConstant
-  linarith [smoothEulerConstant_pos]
+lemma q3 : 0 < q0 := by
+  unfold q0
+  linarith [q14]
 
 /-- Bound the cost of shifting an Euler factor to exponent `1 - t`. -/
-lemma euler_factor_left_comparison {p t : ℝ} (hp : 2 ≤ p) (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) :
+lemma q36 {p t : ℝ} (hp : 2 ≤ p) (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) :
     (1 - p ^ (-(1 - t)))⁻¹ ≤ (1 - p ^ (-(1 : ℝ)))⁻¹ *
-      Real.exp (smoothEulerConstant * (p ^ t - 1) / p) := by
+      Real.exp (q2 * (p ^ t - 1) / p) := by
   have hp0 : 0 < p := by linarith
   have hp1 : 1 ≤ p := by linarith
   have hpow : p ^ (-(1 - t)) ≤ (2 : ℝ) ^ (-(1 / 2 : ℝ)) := by
@@ -656,43 +656,43 @@ lemma euler_factor_left_comparison {p t : ℝ} (hp : 2 ≤ p) (ht : 0 ≤ t) (ht
     field_simp [ne_of_gt hp0, ne_of_gt (sub_pos.mpr hpt)]
     ring
   have hratio : (1 - p⁻¹) * (1 - p ^ (-(1 - t)))⁻¹ ≤
-      Real.exp (smoothEulerConstant * (p ^ t - 1) / p) := by
+      Real.exp (q2 * (p ^ t - 1) / p) := by
     rw [he]
     calc
       _ ≤ 1 + ((p ^ t - 1) / p) / (1 - (2 : ℝ) ^ (-(1 / 2 : ℝ))) := by
         exact add_le_add le_rfl
           (div_le_div_of_nonneg_left (div_nonneg hnum hp0.le) hcden (by linarith))
-      _ = 1 + smoothEulerConstant * (p ^ t - 1) / p := by
-        unfold smoothEulerConstant
+      _ = 1 + q2 * (p ^ t - 1) / p := by
+        unfold q2
         ring
       _ ≤ _ := by simpa only [add_comm] using
-        Real.add_one_le_exp (smoothEulerConstant * (p ^ t - 1) / p)
+        Real.add_one_le_exp (q2 * (p ^ t - 1) / p)
   rw [Real.rpow_neg_one, inv_mul_eq_div]
   apply (le_div_iff₀ (show 0 < 1 - p⁻¹ by
     exact sub_pos.mpr (inv_lt_one_of_one_lt₀ (by linarith)))).mpr
   simpa only [mul_comm] using hratio
 
 /-- Bound the cost of shifting the Euler product to exponent `1 - t`. -/
-lemma eulerProduct_left_comparison (N : ℕ) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) :
-    eulerProduct N (1 - t) ≤ eulerProduct N 1 *
-      Real.exp (smoothEulerConstant * ∑ p ∈ N.primesLE, ((p : ℝ) ^ t - 1) / p) := by
-  unfold eulerProduct
+lemma q37 (N : ℕ) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) :
+    q1 N (1 - t) ≤ q1 N 1 *
+      Real.exp (q2 * ∑ p ∈ N.primesLE, ((p : ℝ) ^ t - 1) / p) := by
+  unfold q1
   calc
     _ ≤ ∏ p ∈ N.primesLE, (1 - (p : ℝ) ^ (-(1 : ℝ)))⁻¹ *
-        Real.exp (smoothEulerConstant * ((p : ℝ) ^ t - 1) / p) := by
+        Real.exp (q2 * ((p : ℝ) ^ t - 1) / p) := by
       apply Finset.prod_le_prod
       · intro p hp
         exact inv_nonneg.mpr (sub_nonneg.mpr (Real.rpow_lt_one_of_one_lt_of_neg
           (by exact_mod_cast (Nat.mem_primesLE.mp hp).2.one_lt) (by linarith)).le)
       · intro p hp
-        exact euler_factor_left_comparison
+        exact q36
           (by exact_mod_cast (Nat.mem_primesLE.mp hp).2.two_le) ht ht'
     _ = _ := by
       simp_rw [mul_div_assoc]
       rw [Finset.prod_mul_distrib, ← Real.exp_sum, ← Finset.mul_sum]
 
 /-- A secant bound controls `p ^ t - 1` using the ratio `log p / log z`. -/
-lemma rpow_secant_log {p z t : ℝ} (hp : 1 ≤ p) (hpz : p ≤ z) (hz : 1 < z)
+lemma q69 {p z t : ℝ} (hp : 1 ≤ p) (hpz : p ≤ z) (hz : 1 < z)
     (ht : 0 ≤ t) : p ^ t - 1 ≤ (Real.log p / Real.log z) * (Real.exp (t * Real.log z) - 1) := by
   rcases ht.eq_or_lt with rfl | _
   · simp
@@ -709,10 +709,10 @@ lemma rpow_secant_log {p z t : ℝ} (hp : 1 ≤ p) (hpz : p ≤ z) (hz : 1 < z)
   linarith
 
 /-- Bound the shifted Euler product using the tilt and the largest prime cutoff. -/
-lemma eulerProduct_left_bound {N : ℕ} {z t : ℝ} (hN : 2 ≤ N) (hNz : (N : ℝ) ≤ z)
+lemma q50 {N : ℕ} {z t : ℝ} (hN : 2 ≤ N) (hNz : (N : ℝ) ≤ z)
     (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) :
-    eulerProduct N (1 - t) ≤ eulerProduct N 1 *
-      Real.exp (3 * smoothEulerConstant * Real.exp (t * Real.log z)) := by
+    q1 N (1 - t) ≤ q1 N 1 *
+      Real.exp (3 * q2 * Real.exp (t * Real.log z)) := by
   have hNr : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hz : 1 < z := by linarith
   have hlogz := Real.log_pos hz
@@ -723,7 +723,7 @@ lemma eulerProduct_left_bound {N : ℕ} {z t : ℝ} (hN : 2 ≤ N) (hNz : (N : �
       Real.log_le_log (by norm_num : (0 : ℝ) < 4)
         (show (4 : ℝ) ≤ z ^ 2 by nlinarith)
   have hlogs : (∑ p ∈ N.primesLE, Real.log p / p) ≤ 3 * Real.log z := by
-    linarith [sum_prime_log_div_le (by omega : 1 ≤ N)]
+    linarith [q34 (by omega : 1 ≤ N)]
   have hsum : (∑ p ∈ N.primesLE, ((p : ℝ) ^ t - 1) / p) ≤
       3 * Real.exp (t * Real.log z) := by
     calc
@@ -735,7 +735,7 @@ lemma eulerProduct_left_bound {N : ℕ} {z t : ℝ} (hN : 2 ≤ N) (hNz : (N : �
         calc
           _ ≤ (Real.log p / Real.log z) * (Real.exp (t * Real.log z) - 1) / p :=
             div_le_div_of_nonneg_right
-              (rpow_secant_log (by exact_mod_cast hp.one_lt.le)
+              (q69 (by exact_mod_cast hp.one_lt.le)
                 ((by exact_mod_cast hpN : (p : ℝ) ≤ N).trans hNz) hz ht)
               (Nat.cast_nonneg p)
           _ ≤ (Real.log p / Real.log z) * Real.exp (t * Real.log z) / p := by
@@ -747,18 +747,18 @@ lemma eulerProduct_left_bound {N : ℕ} {z t : ℝ} (hN : 2 ≤ N) (hNz : (N : �
       _ ≤ (3 * Real.log z) * (Real.exp (t * Real.log z) / Real.log z) :=
         mul_le_mul_of_nonneg_right hlogs (by positivity)
       _ = 3 * Real.exp (t * Real.log z) := by field_simp
-  apply (eulerProduct_left_comparison N ht ht').trans
-  apply mul_le_mul_of_nonneg_left _ (eulerProduct_pos N (by norm_num)).le
+  apply (q37 N ht ht').trans
+  apply mul_le_mul_of_nonneg_left _ (q54 N (by norm_num)).le
   apply Real.exp_le_exp.mpr
   simpa [mul_left_comm, mul_assoc] using
-    mul_le_mul_of_nonneg_left hsum smoothEulerConstant_pos.le
+    mul_le_mul_of_nonneg_left hsum q14.le
 
 /-- A finite Euler-product bound for the count of smooth integers up to `H`. -/
-lemma smooth_count_rankin {N H : ℕ} {σ : ℝ} (hσ : 0 < σ)
+lemma q63 {N H : ℕ} {σ : ℝ} (hσ : 0 < σ)
     (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 H)
     (hsmooth : ∀ n ∈ S, n ∈ (N + 1).smoothNumbers) :
-    (S.card : ℝ) ≤ (H : ℝ) ^ σ * eulerProduct N σ := by
-  have hsum := sum_smooth_le_eulerProduct hσ S hsmooth
+    (S.card : ℝ) ≤ (H : ℝ) ^ σ * q1 N σ := by
+  have hsum := q20 hσ S hsmooth
   have hpoint (n : ℕ) (hn : n ∈ S) : (1 : ℝ) ≤ (H : ℝ) ^ σ * (n : ℝ) ^ (-σ) := by
     have hnI := Finset.mem_Icc.mp (hS hn)
     have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
@@ -773,111 +773,111 @@ lemma smooth_count_rankin {N H : ℕ} {σ : ℝ} (hσ : 0 < σ)
     _ ≤ _ := mul_le_mul_of_nonneg_left hsum (Real.rpow_nonneg (Nat.cast_nonneg H) σ)
 
 /-- The logarithmic smoothness cutoff in the covering construction. -/
-def coverLogZ (x : ℝ) : ℝ :=
+def q7 (x : ℝ) : ℝ :=
   Real.log x * Real.log (Real.log (Real.log x)) /
-    (smoothScaleConstant * Real.log (Real.log x))
+    (q0 * Real.log (Real.log x))
 
 /-- The smoothness cutoff in the covering construction, rounded down to an integer. -/
-def coverZ (x : ℝ) : ℕ := ⌊Real.exp (coverLogZ x)⌋₊
+def q17 (x : ℝ) : ℕ := ⌊Real.exp (q7 x)⌋₊
 
 /-- The small-prime cutoff, given by the integer part of `(log x)^4`. -/
-def coverW (x : ℝ) : ℕ := ⌊(Real.log x) ^ 4⌋₊
+def q24 (x : ℝ) : ℕ := ⌊(Real.log x) ^ 4⌋₊
 
 /-- The Rankin tilt used to count smooth integers. -/
-def coverTilt (x : ℝ) : ℝ := smoothScaleConstant * Real.log (Real.log x) / Real.log x
+def q18 (x : ℝ) : ℝ := q0 * Real.log (Real.log x) / Real.log x
 
 /-- The integer interval length targeted by the covering argument. -/
-def coverLength (η x : ℝ) : ℕ :=
+def q9 (η x : ℝ) : ℕ :=
   ⌊η * x * Real.log x ^ 2 * Real.log (Real.log (Real.log x)) / Real.log (Real.log x) ^ 2⌋₊
 
 /-- The smoothness scale constant exceeds ten. -/
-lemma smoothScaleConstant_gt_ten : 10 < smoothScaleConstant := by
-  unfold smoothScaleConstant
-  linarith [smoothEulerConstant_pos]
+lemma q21 : 10 < q0 := by
+  unfold q0
+  linarith [q14]
 
 /-- The covering tilt times the logarithmic cutoff equals the third iterated logarithm. -/
-lemma coverTilt_mul_coverLogZ {x : ℝ} (hx : 1 < x) (hlog : 1 < Real.log x) :
-    coverTilt x * coverLogZ x = Real.log (Real.log (Real.log x)) := by
+lemma q52 {x : ℝ} (hx : 1 < x) (hlog : 1 < Real.log x) :
+    q18 x * q7 x = Real.log (Real.log (Real.log x)) := by
   have hl1 : Real.log x ≠ 0 := (Real.log_pos hx).ne'
   have hl2 : Real.log (Real.log x) ≠ 0 := (Real.log_pos hlog).ne'
-  unfold coverTilt coverLogZ
-  field_simp [hl1, hl2, smoothScaleConstant_pos.ne']
+  unfold q18 q7
+  field_simp [hl1, hl2, q3.ne']
 
 /-- The size, ordering, and tilt bounds for the covering parameters hold eventually. -/
-lemma eventually_cover_parameters : ∀ᶠ x : ℝ in Filter.atTop,
+lemma q5 : ∀ᶠ x : ℝ in Filter.atTop,
     2 ≤ x ∧ 2 ≤ Real.log x ∧ 1 ≤ Real.log (Real.log x) ∧ 1 ≤ Real.log (Real.log (Real.log x)) ∧
-    4 * smoothScaleConstant * Real.log (Real.log x) ^ 2 ≤ Real.log x ∧
-    0 ≤ coverTilt x ∧ coverTilt x ≤ 1 / 2 ∧
-    4 * Real.log (Real.log x) ≤ coverLogZ x ∧ coverLogZ x ≤ Real.log x := by
+    4 * q0 * Real.log (Real.log x) ^ 2 ≤ Real.log x ∧
+    0 ≤ q18 x ∧ q18 x ≤ 1 / 2 ∧
+    4 * Real.log (Real.log x) ≤ q7 x ∧ q7 x ≤ Real.log x := by
   have hlog := Real.tendsto_log_atTop
   have hloglog : Filter.Tendsto (fun x : ℝ => Real.log (Real.log x))
       Filter.atTop Filter.atTop := hlog.comp hlog
   have hlogloglog : Filter.Tendsto (fun x : ℝ => Real.log (Real.log (Real.log x)))
       Filter.atTop Filter.atTop := hlog.comp hloglog
   have hsmall : Filter.Tendsto
-      (fun x : ℝ => 4 * smoothScaleConstant * Real.log (Real.log x) ^ 2 / Real.log x)
+      (fun x : ℝ => 4 * q0 * Real.log (Real.log x) ^ 2 / Real.log x)
       Filter.atTop (nhds 0) := by
     simpa [mul_div_assoc] using ((Real.tendsto_pow_log_div_mul_add_atTop 1 0 2 one_ne_zero).comp
-      hlog).const_mul (4 * smoothScaleConstant)
+      hlog).const_mul (4 * q0)
   filter_upwards [Filter.eventually_ge_atTop (2 : ℝ), hlog.eventually_ge_atTop 2,
     hloglog.eventually_ge_atTop 1, hlogloglog.eventually_ge_atTop 1,
     hsmall.eventually_le_const zero_lt_one] with x hx hl hll hlll hsmall
   have hl0 : 0 < Real.log x := by linarith
   have hll0 : 0 < Real.log (Real.log x) := by linarith
-  have hquad : 4 * smoothScaleConstant * Real.log (Real.log x) ^ 2 ≤ Real.log x :=
+  have hquad : 4 * q0 * Real.log (Real.log x) ^ 2 ≤ Real.log x :=
     (div_le_one hl0).mp hsmall
-  have hlinear : 4 * smoothScaleConstant * Real.log (Real.log x) ≤ Real.log x := by
+  have hlinear : 4 * q0 * Real.log (Real.log x) ≤ Real.log x := by
     calc
-      _ ≤ 4 * smoothScaleConstant * Real.log (Real.log x) ^ 2 :=
+      _ ≤ 4 * q0 * Real.log (Real.log x) ^ 2 :=
         mul_le_mul_of_nonneg_left (by nlinarith)
-          (mul_nonneg (by norm_num) smoothScaleConstant_pos.le)
+          (mul_nonneg (by norm_num) q3.le)
       _ ≤ _ := hquad
   refine ⟨hx, hl, hll, hlll, hquad, ?_, ?_, ?_, ?_⟩
-  · exact div_nonneg (mul_nonneg smoothScaleConstant_pos.le hll0.le) hl0.le
-  · unfold coverTilt
+  · exact div_nonneg (mul_nonneg q3.le hll0.le) hl0.le
+  · unfold q18
     apply (div_le_iff₀ hl0).mpr
     nlinarith
-  · unfold coverLogZ
-    apply (le_div_iff₀ (mul_pos smoothScaleConstant_pos hll0)).mpr
+  · unfold q7
+    apply (le_div_iff₀ (mul_pos q3 hll0)).mpr
     calc
-      _ = 4 * smoothScaleConstant * Real.log (Real.log x) ^ 2 := by ring
+      _ = 4 * q0 * Real.log (Real.log x) ^ 2 := by ring
       _ ≤ Real.log x := hquad
       _ ≤ Real.log x * Real.log (Real.log (Real.log x)) :=
         le_mul_of_one_le_right hl0.le hlll
-  · unfold coverLogZ
-    apply (div_le_iff₀ (mul_pos smoothScaleConstant_pos hll0)).mpr
+  · unfold q7
+    apply (div_le_iff₀ (mul_pos q3 hll0)).mpr
     apply mul_le_mul_of_nonneg_left _ hl0.le
     calc
       _ ≤ Real.log (Real.log x) := by
         linarith [Real.log_le_sub_one_of_pos hll0]
-      _ ≤ smoothScaleConstant * Real.log (Real.log x) :=
-        le_mul_of_one_le_left hll0.le (by linarith [smoothScaleConstant_gt_ten])
+      _ ≤ q0 * Real.log (Real.log x) :=
+        le_mul_of_one_le_left hll0.le (by linarith [q21])
 
 /-- The small-prime cutoff does not exceed the smoothness cutoff. -/
-lemma coverW_le_coverZ {x : ℝ} (hx : 1 < x)
-    (hz : 4 * Real.log (Real.log x) ≤ coverLogZ x) : coverW x ≤ coverZ x := by
+lemma q32 {x : ℝ} (hx : 1 < x)
+    (hz : 4 * Real.log (Real.log x) ≤ q7 x) : q24 x ≤ q17 x := by
   apply Nat.floor_mono
   calc
     (Real.log x) ^ 4 = Real.exp ((4 : ℕ) * Real.log (Real.log x)) := by
       rw [Real.exp_nat_mul, Real.exp_log (Real.log_pos hx)]
-    _ ≤ Real.exp (coverLogZ x) := Real.exp_le_exp.mpr hz
+    _ ≤ Real.exp (q7 x) := Real.exp_le_exp.mpr hz
 
 /-- The smoothness cutoff is at most the integer part of `x`. -/
-lemma coverZ_le_floor {x : ℝ} (hx : 0 < x) (hz : coverLogZ x ≤ Real.log x) : coverZ x ≤ ⌊x⌋₊ := by
+lemma q58 {x : ℝ} (hx : 0 < x) (hz : q7 x ≤ Real.log x) : q17 x ≤ ⌊x⌋₊ := by
   exact Nat.floor_mono ((Real.exp_le_exp.mpr hz).trans_eq (Real.exp_log hx))
 
 /-- The small-prime cutoff is at least two when `log x ≥ 2`. -/
-lemma coverW_ge_two {x : ℝ} (hL : 2 ≤ Real.log x) : 2 ≤ coverW x := by
+lemma q66 {x : ℝ} (hL : 2 ≤ Real.log x) : 2 ≤ q24 x := by
   apply Nat.le_floor
   exact (by norm_num : (2 : ℝ) ≤ 2 ^ 4).trans
     (pow_le_pow_left₀ (by norm_num) hL 4)
 
-/-- Eventually, at most `H / (log x)^3` integers up to `H` are `coverZ x`-smooth. -/
-lemma eventually_smooth_count : ∀ᶠ x : ℝ in Filter.atTop,
+/-- Eventually, at most `H / (log x)^3` integers up to `H` are `q17 x`-smooth. -/
+lemma q48 : ∀ᶠ x : ℝ in Filter.atTop,
     ∀ H : ℕ, x ≤ H → ∀ S : Finset ℕ, S ⊆ Finset.Icc 1 H →
-    (∀ n ∈ S, ∀ p : ℕ, p.Prime → p ∣ n → p ≤ coverZ x) →
+    (∀ n ∈ S, ∀ p : ℕ, p.Prime → p ∣ n → p ≤ q17 x) →
     (S.card : ℝ) ≤ (H : ℝ) / Real.log x ^ 3 := by
-  filter_upwards [eventually_cover_parameters,
+  filter_upwards [q5,
     (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 2]
     with x hparameters hlarge
   simp only [Function.comp_apply] at hlarge
@@ -887,16 +887,16 @@ lemma eventually_smooth_count : ∀ᶠ x : ℝ in Filter.atTop,
   have hl0 : 0 < Real.log x := by linarith
   have hl1 : 1 < Real.log x := by linarith
   have hll0 : 0 < Real.log (Real.log x) := by linarith
-  have hZ : 2 ≤ coverZ x :=
-    (coverW_ge_two hl).trans (coverW_le_coverZ hx1 hZlow)
-  have hlogZ : Real.log (coverZ x) ≤ Real.log x :=
-    Real.log_le_log (by exact_mod_cast (by omega : 0 < coverZ x))
-      ((by exact_mod_cast coverZ_le_floor hx0 hZhigh : (coverZ x : ℝ) ≤ ⌊x⌋₊).trans
+  have hZ : 2 ≤ q17 x :=
+    (q66 hl).trans (q32 hx1 hZlow)
+  have hlogZ : Real.log (q17 x) ≤ Real.log x :=
+    Real.log_le_log (by exact_mod_cast (by omega : 0 < q17 x))
+      ((by exact_mod_cast q58 hx0 hZhigh : (q17 x : ℝ) ≤ ⌊x⌋₊).trans
         (Nat.floor_le hx0.le))
-  have hEulerOne : eulerProduct (coverZ x) 1 ≤
+  have hEulerOne : q1 (q17 x) 1 ≤
       Real.exp (7 * Real.log (Real.log x)) := by
     calc
-      _ ≤ Real.exp 6 * (1 + Real.log (coverZ x)) := eulerProduct_one_le hZ
+      _ ≤ Real.exp 6 * (1 + Real.log (q17 x)) := q40 hZ
       _ ≤ Real.exp 6 * Real.log x ^ 2 := by
         gcongr
         nlinarith
@@ -905,39 +905,39 @@ lemma eventually_smooth_count : ∀ᶠ x : ℝ in Filter.atTop,
           Real.log x ^ 2 by
             simpa [Real.exp_log hl0] using Real.exp_nat_mul (Real.log (Real.log x)) 2]
       _ ≤ _ := Real.exp_le_exp.mpr (by linarith)
-  have hEuler : eulerProduct (coverZ x) (1 - coverTilt x) ≤
-      Real.exp ((smoothScaleConstant - 3) * Real.log (Real.log x)) := by
-    have hbound := eulerProduct_left_bound hZ
-      (Nat.floor_le (Real.exp_pos (coverLogZ x)).le) ht ht'
-    rw [Real.log_exp, coverTilt_mul_coverLogZ hx1 hl1, Real.exp_log hll0] at hbound
+  have hEuler : q1 (q17 x) (1 - q18 x) ≤
+      Real.exp ((q0 - 3) * Real.log (Real.log x)) := by
+    have hbound := q50 hZ
+      (Nat.floor_le (Real.exp_pos (q7 x)).le) ht ht'
+    rw [Real.log_exp, q52 hx1 hl1, Real.exp_log hll0] at hbound
     calc
-      _ ≤ eulerProduct (coverZ x) 1 *
-          Real.exp (3 * smoothEulerConstant * Real.log (Real.log x)) := hbound
+      _ ≤ q1 (q17 x) 1 *
+          Real.exp (3 * q2 * Real.log (Real.log x)) := hbound
       _ ≤ Real.exp (7 * Real.log (Real.log x)) *
-          Real.exp (3 * smoothEulerConstant * Real.log (Real.log x)) := by
+          Real.exp (3 * q2 * Real.log (Real.log x)) := by
         gcongr
       _ = _ := by
         rw [← Real.exp_add]
         congr 1
-        unfold smoothScaleConstant
+        unfold q0
         ring
   intro H hxH S hS hsmooth
   have hH0 : 0 < (H : ℝ) := hx0.trans_le hxH
-  have hpower : (H : ℝ) ^ (1 - coverTilt x) ≤
-      H * Real.exp (-smoothScaleConstant * Real.log (Real.log x)) := by
+  have hpower : (H : ℝ) ^ (1 - q18 x) ≤
+      H * Real.exp (-q0 * Real.log (Real.log x)) := by
     rw [sub_eq_add_neg, Real.rpow_add hH0, Real.rpow_one]
     apply mul_le_mul_of_nonneg_left _ hH0.le
     calc
-      _ ≤ x ^ (-coverTilt x) := Real.rpow_le_rpow_of_nonpos hx0 hxH (neg_nonpos.mpr ht)
+      _ ≤ x ^ (-q18 x) := Real.rpow_le_rpow_of_nonpos hx0 hxH (neg_nonpos.mpr ht)
       _ = _ := by
         rw [Real.rpow_def_of_pos hx0]
         congr 1
-        unfold coverTilt
+        unfold q18
         field_simp
   calc
-    (S.card : ℝ) ≤ (H : ℝ) ^ (1 - coverTilt x) *
-        eulerProduct (coverZ x) (1 - coverTilt x) := by
-      apply smooth_count_rankin (by linarith) S hS
+    (S.card : ℝ) ≤ (H : ℝ) ^ (1 - q18 x) *
+        q1 (q17 x) (1 - q18 x) := by
+      apply q63 (by linarith) S hS
       intro n hn
       have hn0 : n ≠ 0 := by have := (Finset.mem_Icc.mp (hS hn)).1; omega
       apply Nat.mem_smoothNumbers.mpr
@@ -945,28 +945,28 @@ lemma eventually_smooth_count : ∀ᶠ x : ℝ in Filter.atTop,
       intro p hp
       obtain ⟨hp, hpn⟩ := (Nat.mem_primeFactorsList hn0).mp hp
       exact Nat.lt_succ_of_le (hsmooth n hn p hp hpn)
-    _ ≤ (H * Real.exp (-smoothScaleConstant * Real.log (Real.log x))) *
-        Real.exp ((smoothScaleConstant - 3) * Real.log (Real.log x)) :=
-      mul_le_mul hpower hEuler (eulerProduct_pos _ (by linarith)).le (by positivity)
+    _ ≤ (H * Real.exp (-q0 * Real.log (Real.log x))) *
+        Real.exp ((q0 - 3) * Real.log (Real.log x)) :=
+      mul_le_mul hpower hEuler (q54 _ (by linarith)).le (by positivity)
     _ = (H : ℝ) / Real.log x ^ 3 := by
       rw [mul_assoc, ← Real.exp_add,
-        show -smoothScaleConstant * Real.log (Real.log x) +
-          (smoothScaleConstant - 3) * Real.log (Real.log x) =
+        show -q0 * Real.log (Real.log x) +
+          (q0 - 3) * Real.log (Real.log x) =
           -(3 * Real.log (Real.log x)) by ring,
         Real.exp_neg, show Real.exp (3 * Real.log (Real.log x)) = Real.log x ^ 3 by
           simpa [Real.exp_log hl0] using Real.exp_nat_mul (Real.log (Real.log x)) 3,
         div_eq_mul_inv]
 
 /-- A logarithmic upper bound for the product of greedy survival factors. -/
-lemma greedy_product_le {W Z : ℕ} (hW : 2 ≤ W) (hWZ : W ≤ Z) :
-    (∏ p ∈ auxiliaryPrimes W Z, (1 - 1 / (p : ℝ))) ≤
+lemma q68 {W Z : ℕ} (hW : 2 ≤ W) (hWZ : W ≤ Z) :
+    (∏ p ∈ q4 W Z, (1 - 1 / (p : ℝ))) ≤
       Real.exp 6 * (1 + Real.log W) / Real.log Z := by
-  have hprod : 0 < ∏ p ∈ auxiliaryPrimes W Z, (1 - 1 / (p : ℝ)) := by
+  have hprod : 0 < ∏ p ∈ q4 W Z, (1 - 1 / (p : ℝ)) := by
     apply Finset.prod_pos
     intro p hp
     simpa only [one_div] using sub_pos.mpr
-      (inv_lt_one_of_one_lt₀ (by exact_mod_cast (auxiliaryPrimes_prime hp).one_lt))
-  have hfactor := auxiliary_euler_factorization hWZ 1
+      (inv_lt_one_of_one_lt₀ (by exact_mod_cast (q60 hp).one_lt))
+  have hfactor := q33 hWZ 1
   simp only [Real.rpow_neg_one] at hfactor
   rw [Finset.prod_inv_distrib, inv_mul_eq_div] at hfactor
   simp only [← one_div] at hfactor
@@ -975,79 +975,79 @@ lemma greedy_product_le {W Z : ℕ} (hW : 2 ≤ W) (hWZ : W ≤ Z) :
     Real.log_pos (by exact_mod_cast (by omega : 1 < Z))
   apply (le_div_iff₀ hlog).mpr
   calc
-    _ ≤ (∏ p ∈ auxiliaryPrimes W Z, (1 - 1 / (p : ℝ))) * eulerProduct Z 1 :=
-      mul_le_mul_of_nonneg_left (log_le_eulerProduct_one Z) hprod.le
-    _ = eulerProduct W 1 := (mul_comm _ _).trans hcancel.symm
-    _ ≤ Real.exp 6 * (1 + Real.log W) := eulerProduct_one_le hW
+    _ ≤ (∏ p ∈ q4 W Z, (1 - 1 / (p : ℝ))) * q1 Z 1 :=
+      mul_le_mul_of_nonneg_left (q47 Z) hprod.le
+    _ = q1 W 1 := (mul_comm _ _).trans hcancel.symm
+    _ ≤ Real.exp 6 * (1 + Real.log W) := q40 hW
 
 /-- The chosen cutoffs give an explicit bound for the greedy survival product. -/
-lemma eventually_greedy_product_bound : ∀ᶠ x : ℝ in Filter.atTop,
-    (∏ p ∈ auxiliaryPrimes (coverW x) (coverZ x), (1 - 1 / (p : ℝ))) ≤
-      10 * smoothScaleConstant * Real.exp 6 * Real.log (Real.log x) ^ 2 /
+lemma q26 : ∀ᶠ x : ℝ in Filter.atTop,
+    (∏ p ∈ q4 (q24 x) (q17 x), (1 - 1 / (p : ℝ))) ≤
+      10 * q0 * Real.exp 6 * Real.log (Real.log x) ^ 2 /
         (Real.log x * Real.log (Real.log (Real.log x))) := by
-  filter_upwards [eventually_cover_parameters] with x hparameters
+  filter_upwards [q5] with x hparameters
   obtain ⟨hx, hl, hll, hlll, _, _, _, hZlow, _⟩ := hparameters
   have hx1 : 1 < x := by linarith
   have hl0 : 0 < Real.log x := by linarith
   have hll0 : 0 < Real.log (Real.log x) := by linarith
   have hlll0 : 0 < Real.log (Real.log (Real.log x)) := by linarith
-  have hW : 2 ≤ coverW x := coverW_ge_two hl
-  have hWZ : coverW x ≤ coverZ x := coverW_le_coverZ hx1 hZlow
-  have hW0 : 0 < (coverW x : ℝ) := by exact_mod_cast (by omega : 0 < coverW x)
-  have hnum : 1 + Real.log (coverW x) ≤ 5 * Real.log (Real.log x) := by
-    have hlogW : Real.log (coverW x) ≤ 4 * Real.log (Real.log x) := by
+  have hW : 2 ≤ q24 x := q66 hl
+  have hWZ : q24 x ≤ q17 x := q32 hx1 hZlow
+  have hW0 : 0 < (q24 x : ℝ) := by exact_mod_cast (by omega : 0 < q24 x)
+  have hnum : 1 + Real.log (q24 x) ≤ 5 * Real.log (Real.log x) := by
+    have hlogW : Real.log (q24 x) ≤ 4 * Real.log (Real.log x) := by
       calc
         _ ≤ Real.log (Real.log x ^ 4) :=
           Real.log_le_log hW0 (Nat.floor_le (by positivity))
         _ = _ := by rw [Real.log_pow]; norm_num
     linarith
-  have hlogZ : coverLogZ x / 2 ≤ Real.log (coverZ x) := by
-    have hexp : 2 ≤ Real.exp (coverLogZ x / 2) := by
-      linarith [Real.add_one_le_exp (coverLogZ x / 2)]
-    have hsquare : Real.exp (coverLogZ x) = Real.exp (coverLogZ x / 2) ^ 2 := by
+  have hlogZ : q7 x / 2 ≤ Real.log (q17 x) := by
+    have hexp : 2 ≤ Real.exp (q7 x / 2) := by
+      linarith [Real.add_one_le_exp (q7 x / 2)]
+    have hsquare : Real.exp (q7 x) = Real.exp (q7 x / 2) ^ 2 := by
       rw [pow_two, ← Real.exp_add, add_halves]
-    have hfloor : Real.exp (coverLogZ x) < (coverZ x : ℝ) + 1 :=
+    have hfloor : Real.exp (q7 x) < (q17 x : ℝ) + 1 :=
       Nat.lt_floor_add_one _
     calc
-      _ = Real.log (Real.exp (coverLogZ x / 2)) := (Real.log_exp _).symm
+      _ = Real.log (Real.exp (q7 x / 2)) := (Real.log_exp _).symm
       _ ≤ _ := Real.log_le_log (Real.exp_pos _) (by nlinarith)
   calc
-    _ ≤ Real.exp 6 * (1 + Real.log (coverW x)) / Real.log (coverZ x) :=
-      greedy_product_le hW hWZ
-    _ ≤ Real.exp 6 * (5 * Real.log (Real.log x)) / (coverLogZ x / 2) := by
+    _ ≤ Real.exp 6 * (1 + Real.log (q24 x)) / Real.log (q17 x) :=
+      q68 hW hWZ
+    _ ≤ Real.exp 6 * (5 * Real.log (Real.log x)) / (q7 x / 2) := by
       gcongr
       linarith
     _ = _ := by
-      unfold coverLogZ
-      field_simp [smoothScaleConstant_pos.ne', hl0.ne', hll0.ne', hlll0.ne']
+      unfold q7
+      field_simp [q3.ne', hl0.ne', hll0.ne', hlll0.ne']
       ring
 
 /-- Primes assigned residue zero before the greedy covering step. -/
-def zeroCoverPrimes (x : ℝ) : Finset ℕ :=
-  (coverW x).primesLE ∪ (⌊x / 2⌋₊.primesLE \ (coverZ x).primesLE)
+def q13 (x : ℝ) : Finset ℕ :=
+  (q24 x).primesLE ∪ (⌊x / 2⌋₊.primesLE \ (q17 x).primesLE)
 
 /-- Integers in `[1, H]` surviving the initial zero-residue sieve. -/
-def zeroSurvivors (x : ℝ) (H : ℕ) : Finset ℕ :=
-  survivors (Finset.Icc 1 H) (zeroCoverPrimes x) (fun _ => 0)
+def q19 (x : ℝ) (H : ℕ) : Finset ℕ :=
+  q8 (Finset.Icc 1 H) (q13 x) (fun _ => 0)
 
 /-- Combine a zero-residue sieve with greedy choices on a disjoint set of moduli. -/
-lemma combine_greedy_residues (S ps₀ ps₁ ps : Finset ℕ)
+lemma q53 (S ps₀ ps₁ ps : Finset ℕ)
     (h₀ : ps₀ ⊆ ps) (h₁ : ps₁ ⊆ ps) (hdisj : Disjoint ps₀ ps₁)
     (hpos : ∀ p ∈ ps, 0 < p) :
     ∃ a : ℕ → ℕ, (∀ p ∈ ps, a p < p) ∧
-      ((survivors S ps a).card : ℝ) ≤
-        ((survivors S ps₀ (fun _ => 0)).card : ℝ) * ∏ p ∈ ps₁, (1 - 1 / (p : ℝ)) := by
+      ((q8 S ps a).card : ℝ) ≤
+        ((q8 S ps₀ (fun _ => 0)).card : ℝ) * ∏ p ∈ ps₁, (1 - 1 / (p : ℝ)) := by
   classical
-  obtain ⟨b, hb, hcard⟩ := greedy_residue_classes
-    (survivors S ps₀ (fun _ => 0)) ps₁ (fun p hp => hpos p (h₁ hp))
+  obtain ⟨b, hb, hcard⟩ := q56
+    (q8 S ps₀ (fun _ => 0)) ps₁ (fun p hp => hpos p (h₁ hp))
   let a : ℕ → ℕ := fun p => if p ∈ ps₁ then b p else 0
   refine ⟨a, ?_, ?_⟩
   · intro p hp
     by_cases hp₁ : p ∈ ps₁
     · simpa [a, hp₁] using hb p hp₁
     · simpa [a, hp₁] using hpos p hp
-  · have hsubset : survivors S ps a ⊆
-        survivors (survivors S ps₀ (fun _ => 0)) ps₁ b := by
+  · have hsubset : q8 S ps a ⊆
+        q8 (q8 S ps₀ (fun _ => 0)) ps₁ b := by
       intro n hn
       obtain ⟨hnS, hn⟩ := Finset.mem_filter.mp hn
       refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨hnS, ?_⟩, ?_⟩
@@ -1059,16 +1059,16 @@ lemma combine_greedy_residues (S ps₀ ps₁ ps : Finset ℕ)
     exact (Nat.cast_le.mpr (Finset.card_le_card hsubset)).trans hcard
 
 /-- A zero-sieve survivor is prime or has all prime factors at most the smoothness cutoff. -/
-lemma zeroSurvivors_prime_or_smooth {x : ℝ} {H n : ℕ} (hx : 0 < x)
-    (hsmall : 2 * (H : ℝ) < x * (coverW x : ℝ)) (hn : n ∈ zeroSurvivors x H) :
-    n.Prime ∨ ∀ p : ℕ, p.Prime → p ∣ n → p ≤ coverZ x := by
+lemma q30 {x : ℝ} {H n : ℕ} (hx : 0 < x)
+    (hsmall : 2 * (H : ℝ) < x * (q24 x : ℝ)) (hn : n ∈ q19 x H) :
+    n.Prime ∨ ∀ p : ℕ, p.Prime → p ∣ n → p ≤ q17 x := by
   obtain ⟨hnI, hsurvives⟩ := Finset.mem_filter.mp hn
   obtain ⟨hn1, hnH⟩ := Finset.mem_Icc.mp hnI
-  have h := prime_or_smooth_of_survives hn1 hnH hx hsmall (z := (coverZ x : ℝ))
+  have h := q38 hn1 hnH hx hsmall (z := (q17 x : ℝ))
   apply Or.imp_right (fun hs p hp hpn => by exact_mod_cast hs p hp hpn) (h ?_)
   intro p hp hrange hpn
   apply hsurvives p ?_ (Nat.mod_eq_zero_of_dvd hpn)
-  simp only [zeroCoverPrimes, Finset.mem_union, Finset.mem_sdiff, Nat.mem_primesLE]
+  simp only [q13, Finset.mem_union, Finset.mem_sdiff, Nat.mem_primesLE]
   rcases hrange with hpW | ⟨hpZ, hpx⟩
   · exact Or.inl ⟨by exact_mod_cast hpW, hp⟩
   · refine Or.inr ⟨⟨Nat.le_floor hpx, hp⟩, ?_⟩
@@ -1076,20 +1076,20 @@ lemma zeroSurvivors_prime_or_smooth {x : ℝ} {H n : ℕ} (hx : 0 < x)
     exact (not_le_of_gt hpZ) (by exact_mod_cast hpZ')
 
 /-- The small-prime cutoff exceeds `2 * (log x)^2`. -/
-lemma coverW_large {x : ℝ} (hL : 2 ≤ Real.log x) :
-    2 * Real.log x ^ 2 < (coverW x : ℝ) := by
-  have hfloor : Real.log x ^ 4 < (coverW x : ℝ) + 1 := Nat.lt_floor_add_one _
+lemma q73 {x : ℝ} (hL : 2 ≤ Real.log x) :
+    2 * Real.log x ^ 2 < (q24 x : ℝ) := by
+  have hfloor : Real.log x ^ 4 < (q24 x : ℝ) + 1 := Nat.lt_floor_add_one _
   nlinarith [sq_nonneg (Real.log x ^ 2 - 2)]
 
-/-- An explicit `H / log x` bound for the initial sieve's survivors. -/
-lemma eventually_zeroSurvivors_bound : ∀ᶠ x : ℝ in Filter.atTop,
+/-- An explicit `H / log x` bound for the initial sieve's q8. -/
+lemma q28 : ∀ᶠ x : ℝ in Filter.atTop,
     ∀ H : ℕ, x ≤ H → (H : ℝ) ≤ x * Real.log x ^ 2 →
-      ((zeroSurvivors x H).card : ℝ) ≤ (Real.log 4 + 2) * H / Real.log x := by
+      ((q19 x H).card : ℝ) ≤ (Real.log 4 + 2) * H / Real.log x := by
   classical
   obtain ⟨B, hB⟩ := Filter.eventually_atTop.mp
     (Chebyshev.eventually_primeCounting_le (by norm_num : (0 : ℝ) < 1))
-  filter_upwards [Filter.eventually_ge_atTop B, eventually_smooth_count,
-    eventually_cover_parameters] with x hxB hsmooth hp
+  filter_upwards [Filter.eventually_ge_atTop B, q48,
+    q5] with x hxB hsmooth hp
   obtain ⟨hx, hL, _, _, _, _, _, _, _⟩ := hp
   have hx0 : 0 < x := by linarith
   have hL0 : 0 < Real.log x := by linarith
@@ -1101,18 +1101,18 @@ lemma eventually_zeroSurvivors_bound : ∀ᶠ x : ℝ in Filter.atTop,
     have h := Real.log_pos (by norm_num : (1 : ℝ) < 4)
     linarith
   have hprime := hprime.trans (div_le_div_of_nonneg_left (by positivity) hL0 hlog)
-  have hsmall : 2 * (H : ℝ) < x * (coverW x : ℝ) := by
-    have hw := mul_lt_mul_of_pos_left (coverW_large hL) hx0
+  have hsmall : 2 * (H : ℝ) < x * (q24 x : ℝ) := by
+    have hw := mul_lt_mul_of_pos_left (q73 hL) hx0
     nlinarith
   let smooth : Finset ℕ := (Finset.Icc 1 H).filter
-    (fun n => ∀ p : ℕ, p.Prime → p ∣ n → p ≤ coverZ x)
-  have hsub : zeroSurvivors x H ⊆ H.primesLE ∪ smooth := by
+    (fun n => ∀ p : ℕ, p.Prime → p ∣ n → p ≤ q17 x)
+  have hsub : q19 x H ⊆ H.primesLE ∪ smooth := by
     intro n hn
     have hnI := (Finset.mem_filter.mp hn).1
-    rcases zeroSurvivors_prime_or_smooth hx0 hsmall hn with hpn | hsn
+    rcases q30 hx0 hsmall hn with hpn | hsn
     · exact Finset.mem_union_left _ (Nat.mem_primesLE.mpr ⟨(Finset.mem_Icc.mp hnI).2, hpn⟩)
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hnI, hsn⟩)
-  have hcard : ((zeroSurvivors x H).card : ℝ) ≤ (H.primesLE.card : ℝ) + smooth.card := by
+  have hcard : ((q19 x H).card : ℝ) ≤ (H.primesLE.card : ℝ) + smooth.card := by
     exact_mod_cast (Finset.card_le_card hsub).trans (Finset.card_union_le H.primesLE smooth)
   have hsm := hsmooth H hxH smooth (Finset.filter_subset _ _)
     (fun n hn => (Finset.mem_filter.mp hn).2)
@@ -1129,89 +1129,89 @@ lemma eventually_zeroSurvivors_bound : ∀ᶠ x : ℝ in Filter.atTop,
     _ = _ := by ring
 
 /-- The real scale of the interval covered by the sieve. -/
-def coverScale (x : ℝ) : ℝ :=
+def q6 (x : ℝ) : ℝ :=
   x * Real.log x ^ 2 * Real.log (Real.log (Real.log x)) / Real.log (Real.log x) ^ 2
 
-/-- The covering length is the integer part of `η * coverScale x`. -/
-lemma coverLength_eq (η x : ℝ) : coverLength η x = ⌊η * coverScale x⌋₊ := by
-  simp only [coverLength, coverScale, mul_div_assoc, mul_assoc]
+/-- The covering length is the integer part of `η * q6 x`. -/
+lemma q62 (η x : ℝ) : q9 η x = ⌊η * q6 x⌋₊ := by
+  simp only [q9, q6, mul_div_assoc, mul_assoc]
 
 /-- The constant combining the initial sieve and greedy survival bounds. -/
-def coveringConstant : ℝ :=
-  10 * smoothScaleConstant * Real.exp 6 * (Real.log 4 + 2)
+def q11 : ℝ :=
+  10 * q0 * Real.exp 6 * (Real.log 4 + 2)
 
 /-- The combined covering constant is positive. -/
-lemma coveringConstant_pos : 0 < coveringConstant := by
-  have := smoothScaleConstant_pos
-  unfold coveringConstant
+lemma q12 : 0 < q11 := by
+  have := q3
+  unfold q11
   positivity
 
 /-- A covering scale small enough to meet the short-translate density threshold. -/
-def coverEta : ℝ := sieveDelta / (2 * (1 + coveringConstant))
+def q10 : ℝ := q22 / (2 * (1 + q11))
 
 /-- The chosen covering scale is positive. -/
-lemma coverEta_pos : 0 < coverEta := by
-  exact div_pos sieveDelta_pos
-    (mul_pos (by norm_num) (add_pos zero_lt_one coveringConstant_pos))
+lemma q29 : 0 < q10 := by
+  exact div_pos q61
+    (mul_pos (by norm_num) (add_pos zero_lt_one q12))
 
 /-- The chosen covering scale is at most one. -/
-lemma coverEta_le_one : coverEta ≤ 1 := by
-  unfold coverEta
-  apply (div_le_one (by linarith [coveringConstant_pos])).mpr
-  linarith [sieveDelta_lt_half, coveringConstant_pos]
+lemma q59 : q10 ≤ 1 := by
+  unfold q10
+  apply (div_le_one (by linarith [q12])).mpr
+  linarith [q43, q12]
 
 /-- The combined covering bound fits within the sieve density threshold. -/
-lemma coveringConstant_mul_eta_le : coveringConstant * coverEta ≤ sieveDelta := by
-  have hC := coveringConstant_pos
-  have hδ := sieveDelta_pos
-  unfold coverEta
+lemma q41 : q11 * q10 ≤ q22 := by
+  have hC := q12
+  have hδ := q61
+  unfold q10
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith [mul_pos hC hδ]
 
 /-- Eventually, the rounded covering length has the required size and retains half its scale. -/
-lemma eventually_coverLength_bounds {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
-    ∀ᶠ x : ℝ in Filter.atTop, x < (coverLength η x : ℝ) ∧
-      (coverLength η x : ℝ) ≤ x * Real.log x ^ 2 ∧
-      (η / 2) * coverScale x ≤ (coverLength η x : ℝ) := by
-  filter_upwards [eventually_cover_parameters,
+lemma q16 {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) :
+    ∀ᶠ x : ℝ in Filter.atTop, x < (q9 η x : ℝ) ∧
+      (q9 η x : ℝ) ≤ x * Real.log x ^ 2 ∧
+      (η / 2) * q6 x ≤ (q9 η x : ℝ) := by
+  filter_upwards [q5,
     Real.tendsto_log_atTop.eventually_ge_atTop (2 / η)] with x hp hηL
   obtain ⟨hx, hL, hLL, hLLL, hquad, _, _, _, _⟩ := hp
   have hx0 : 0 < x := by linarith
   have hL0 : 0 < Real.log x := by linarith
   have hLL0 : 0 < Real.log (Real.log x) := by linarith
   have hden : Real.log (Real.log x) ^ 2 ≤ Real.log x := by
-    nlinarith [smoothScaleConstant_gt_ten, sq_nonneg (Real.log (Real.log x))]
-  have hlower : x * Real.log x ≤ coverScale x := by
-    unfold coverScale
+    nlinarith [q21, sq_nonneg (Real.log (Real.log x))]
+  have hlower : x * Real.log x ≤ q6 x := by
+    unfold q6
     apply (le_div_iff₀ (sq_pos_of_pos hLL0)).mpr
     calc
       _ ≤ x * Real.log x * Real.log x :=
         mul_le_mul_of_nonneg_left hden (by positivity)
       _ = x * Real.log x ^ 2 := by ring
       _ ≤ _ := le_mul_of_one_le_right (by positivity) hLLL
-  have hbig : 2 * x ≤ η * coverScale x := by
+  have hbig : 2 * x ≤ η * q6 x := by
     calc
       _ ≤ (Real.log x * η) * x :=
         mul_le_mul_of_nonneg_right ((div_le_iff₀ hη).mp hηL) hx0.le
       _ = η * (x * Real.log x) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hlower hη.le
-  have hscale0 : 0 ≤ coverScale x := (by positivity : 0 ≤ x * Real.log x).trans hlower
-  have hupper : η * coverScale x ≤ x * Real.log x ^ 2 := by
+  have hscale0 : 0 ≤ q6 x := (by positivity : 0 ≤ x * Real.log x).trans hlower
+  have hupper : η * q6 x ≤ x * Real.log x ^ 2 := by
     calc
-      _ ≤ coverScale x := mul_le_of_le_one_left hscale0 hη1
+      _ ≤ q6 x := mul_le_of_le_one_left hscale0 hη1
       _ ≤ _ := by
-        unfold coverScale
+        unfold q6
         apply (div_le_iff₀ (sq_pos_of_pos hLL0)).mpr
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         nlinarith [Real.log_le_sub_one_of_pos hLL0]
-  rw [coverLength_eq]
-  have hfloor := Nat.lt_floor_add_one (η * coverScale x)
+  rw [q62]
+  have hfloor := Nat.lt_floor_add_one (η * q6 x)
   exact ⟨by linarith, (Nat.floor_le (mul_nonneg hη.le hscale0)).trans hupper,
     by linarith⟩
 
 /-- Every prime in the zero-residue sieve is at most `x`. -/
-lemma zeroCoverPrimes_subset {x : ℝ} (hx : 0 ≤ x) (hW : coverW x ≤ ⌊x⌋₊) :
-    zeroCoverPrimes x ⊆ ⌊x⌋₊.primesLE := by
+lemma q55 {x : ℝ} (hx : 0 ≤ x) (hW : q24 x ≤ ⌊x⌋₊) :
+    q13 x ⊆ ⌊x⌋₊.primesLE := by
   intro p hp
   rcases Finset.mem_union.mp hp with hp | hp
   · exact Nat.mem_primesLE.mpr ⟨(Nat.mem_primesLE.mp hp).1.trans hW, (Nat.mem_primesLE.mp hp).2⟩
@@ -1219,62 +1219,62 @@ lemma zeroCoverPrimes_subset {x : ℝ} (hx : 0 ≤ x) (hW : coverW x ≤ ⌊x⌋
     exact Nat.mem_primesLE.mpr ⟨hm.1.trans (Nat.floor_mono (by linarith : x / 2 ≤ x)), hm.2⟩
 
 /-- The zero-residue and greedy prime sets are disjoint. -/
-lemma zeroCoverPrimes_disjoint (x : ℝ) :
-    Disjoint (zeroCoverPrimes x) (auxiliaryPrimes (coverW x) (coverZ x)) := by
-  simp only [zeroCoverPrimes, auxiliaryPrimes, Finset.disjoint_left, Finset.mem_union,
+lemma q46 (x : ℝ) :
+    Disjoint (q13 x) (q4 (q24 x) (q17 x)) := by
+  simp only [q13, q4, Finset.disjoint_left, Finset.mem_union,
     Finset.mem_sdiff]
   tauto
 
-/-- For large `x`, residue classes leave at most `sieveDelta * x` integers uncovered. -/
-lemma eventually_covering_residues : ∀ᶠ x : ℝ in Filter.atTop,
+/-- For large `x`, residue classes leave at most `q22 * x` integers uncovered. -/
+lemma q35 : ∀ᶠ x : ℝ in Filter.atTop,
     ∃ a : ℕ → ℕ, (∀ p ∈ ⌊x⌋₊.primesLE, a p < p) ∧
-      ((survivors (Finset.Icc 1 (coverLength coverEta x)) ⌊x⌋₊.primesLE a).card : ℝ) ≤
-        sieveDelta * x := by
+      ((q8 (Finset.Icc 1 (q9 q10 x)) ⌊x⌋₊.primesLE a).card : ℝ) ≤
+        q22 * x := by
   classical
-  filter_upwards [eventually_cover_parameters,
-    eventually_coverLength_bounds coverEta_pos coverEta_le_one,
-    eventually_zeroSurvivors_bound, eventually_greedy_product_bound]
+  filter_upwards [q5,
+    q16 q29 q59,
+    q28, q26]
     with x hparameters hlength hzero hgreedy
   obtain ⟨hx, hL, hLL, hLLL, _, _, _, hZlow, hZhigh⟩ := hparameters
   have hx0 : 0 < x := by linarith
   have hL0 : 0 < Real.log x := by linarith
   have hLL0 : 0 < Real.log (Real.log x) := by linarith
   have hLLL0 : 0 < Real.log (Real.log (Real.log x)) := by linarith
-  have hZ := coverZ_le_floor hx0 hZhigh
-  have hW := (coverW_le_coverZ (by linarith) hZlow).trans hZ
-  obtain ⟨a, ha, hcard⟩ := combine_greedy_residues
-    (Finset.Icc 1 (coverLength coverEta x)) (zeroCoverPrimes x)
-    (auxiliaryPrimes (coverW x) (coverZ x)) ⌊x⌋₊.primesLE
-    (zeroCoverPrimes_subset hx0.le hW)
+  have hZ := q58 hx0 hZhigh
+  have hW := (q32 (by linarith) hZlow).trans hZ
+  obtain ⟨a, ha, hcard⟩ := q53
+    (Finset.Icc 1 (q9 q10 x)) (q13 x)
+    (q4 (q24 x) (q17 x)) ⌊x⌋₊.primesLE
+    (q55 hx0.le hW)
     (by
       intro p hp
-      obtain ⟨hp, _, hpZ⟩ := mem_auxiliaryPrimes.mp hp
+      obtain ⟨hp, _, hpZ⟩ := q65.mp hp
       exact Nat.mem_primesLE.mpr ⟨hpZ.trans hZ, hp⟩)
-    (zeroCoverPrimes_disjoint x) (fun p hp => (Nat.mem_primesLE.mp hp).2.pos)
+    (q46 x) (fun p hp => (Nat.mem_primesLE.mp hp).2.pos)
   refine ⟨a, ha, ?_⟩
-  have hfloor : (coverLength coverEta x : ℝ) ≤ coverEta * coverScale x := by
-    rw [coverLength_eq]
+  have hfloor : (q9 q10 x : ℝ) ≤ q10 * q6 x := by
+    rw [q62]
     apply Nat.floor_le
-    unfold coverScale
-    exact mul_nonneg coverEta_pos.le (by positivity)
-  have hzero' := hzero (coverLength coverEta x) hlength.1.le hlength.2.1
-  have hC := smoothScaleConstant_pos
+    unfold q6
+    exact mul_nonneg q29.le (by positivity)
+  have hzero' := hzero (q9 q10 x) hlength.1.le hlength.2.1
+  have hC := q3
   calc
-    _ ≤ ((zeroSurvivors x (coverLength coverEta x)).card : ℝ) *
-        ∏ p ∈ auxiliaryPrimes (coverW x) (coverZ x), (1 - 1 / (p : ℝ)) := hcard
-    _ ≤ ((zeroSurvivors x (coverLength coverEta x)).card : ℝ) *
-        (10 * smoothScaleConstant * Real.exp 6 * Real.log (Real.log x) ^ 2 /
+    _ ≤ ((q19 x (q9 q10 x)).card : ℝ) *
+        ∏ p ∈ q4 (q24 x) (q17 x), (1 - 1 / (p : ℝ)) := hcard
+    _ ≤ ((q19 x (q9 q10 x)).card : ℝ) *
+        (10 * q0 * Real.exp 6 * Real.log (Real.log x) ^ 2 /
           (Real.log x * Real.log (Real.log (Real.log x)))) :=
       mul_le_mul_of_nonneg_left hgreedy (Nat.cast_nonneg _)
-    _ ≤ ((Real.log 4 + 2) * (coverEta * coverScale x) / Real.log x) *
-        (10 * smoothScaleConstant * Real.exp 6 * Real.log (Real.log x) ^ 2 /
+    _ ≤ ((Real.log 4 + 2) * (q10 * q6 x) / Real.log x) *
+        (10 * q0 * Real.exp 6 * Real.log (Real.log x) ^ 2 /
           (Real.log x * Real.log (Real.log (Real.log x)))) := by
       gcongr
       exact hzero'.trans (by gcongr)
-    _ = (coveringConstant * coverEta) * x := by
-      unfold coveringConstant coverScale
+    _ = (q11 * q10) * x := by
+      unfold q11 q6
       field_simp
-    _ ≤ sieveDelta * x := mul_le_mul_of_nonneg_right coveringConstant_mul_eta_le hx0.le
+    _ ≤ q22 * x := mul_le_mul_of_nonneg_right q41 hx0.le
 
 
 end
@@ -1282,12 +1282,12 @@ end LongGapsBetweenPrimes
 open Finset Filter Real LongGapsBetweenPrimes
 namespace ERankin
 
-private lemma complete_cover {H y z : ℕ} (hz : z ≤ y) (a : ℕ → ℕ)
+private lemma q70 {H y z : ℕ} (hz : z ≤ y) (a : ℕ → ℕ)
     (ha : ∀ p ∈ z.primesLE, a p < p)
-    (hc : (survivors (Icc 1 H) z.primesLE a).card ≤ (y.primesLE \ z.primesLE).card) :
+    (hc : (q8 (Icc 1 H) z.primesLE a).card ≤ (y.primesLE \ z.primesLE).card) :
     ∃ x : ℕ, ∀ i ∈ Icc 1 H, ∃ p : ℕ, p.Prime ∧ p ≤ y ∧ p ∣ x+i := by
   classical
-  let S := survivors (Icc 1 H) z.primesLE a
+  let S := q8 (Icc 1 H) z.primesLE a
   obtain ⟨e,he⟩ := Function.Embedding.exists_of_card_le_finset (α := S)
     (s := y.primesLE \ z.primesLE) (by simpa [S] using hc)
   have hem (s : S) := mem_sdiff.mp (he ⟨s,rfl⟩)
@@ -1302,7 +1302,7 @@ private lemma complete_cover {H y z : ℕ} (hz : z ≤ y) (a : ℕ → ℕ)
       refine ⟨e s,(hem s).1,?_⟩
       simp only [r,dif_pos h,e.injective h.choose_spec]
       rfl
-    · obtain ⟨p,hp,hmod⟩ : ∃ p ∈ z.primesLE, i % p = a p := by simpa [S,survivors,hi] using hs
+    · obtain ⟨p,hp,hmod⟩ : ∃ p ∈ z.primesLE, i % p = a p := by simpa [S,q8,hi] using hs
       have hn : ¬∃ s : S, e s = p := by rintro ⟨s,rfl⟩; exact (hem s).2 hp
       obtain ⟨hpz,hprime⟩ := Nat.mem_primesLE.mp hp
       exact ⟨p,Nat.mem_primesLE.mpr ⟨hpz.trans hz,hprime⟩,by simpa only [r,dif_neg hn,Nat.mod_eq_of_lt (ha p hp)] using hmod⟩
@@ -1320,14 +1320,14 @@ private lemma complete_cover {H y z : ℕ} (hz : z ≤ y) (a : ℕ → ℕ)
       rw [Nat.add_mod, hb, hmod, Nat.add_mod (p-r p),Nat.mod_eq_of_lt (hr p hp)]
     _ = 0 := by rw [Nat.sub_add_cancel (hr p hp).le,Nat.mod_self]
 
-private lemma half_log {u v : ℝ} (hv : 4 ≤ v) (hu : v/2 ≤ u) : log v/2 ≤ log u := by
+private lemma q75 {u v : ℝ} (hv : 4 ≤ v) (hu : v/2 ≤ u) : log v/2 ≤ log u := by
   rw [← Real.log_sqrt (by linarith)]
   apply Real.log_le_log (Real.sqrt_pos.2 (by linarith))
   apply le_trans _ hu
   apply (Real.sqrt_le_iff).mpr
   constructor <;> nlinarith [mul_nonneg (show 0 ≤ v by linarith) (show 0 ≤ v-4 by linarith)]
 
-private lemma primes_lower : ∀ᶠ y : ℕ in atTop, (y:ℝ)/4 ≤ (y.primeCounting:ℝ)*log y := by
+private lemma q72 : ∀ᶠ y : ℕ in atTop, (y:ℝ)/4 ≤ (y.primeCounting:ℝ)*log y := by
   have hf : Tendsto (fun y : ℕ => (y:ℝ)+1) atTop atTop :=
     tendsto_atTop_mono (fun _ => le_add_of_nonneg_right zero_le_one) tendsto_natCast_atTop_atTop
   filter_upwards [hf.eventually (isLittleO_log_id_atTop.bound (show (0:ℝ)<1/8 by norm_num)),
@@ -1352,12 +1352,12 @@ lemma rankin : ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, ∀ y : ℕ, Y ≤ y → ∃ 
     apply (le_div_iff₀ (by positivity : 0 < 16*log y)).mpr
     nlinarith [Real.sq_sqrt (Nat.cast_nonneg (α:=ℝ) y),mul_le_mul_of_nonneg_left hy (sqrt_nonneg (y:ℝ))]
   have hf : Tendsto f atTop atTop := tendsto_atTop_mono' _ hroot (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
-  refine ⟨coverEta/256,div_pos coverEta_pos (by norm_num),?_⟩
+  refine ⟨q10/256,div_pos q29 (by norm_num),?_⟩
   apply eventually_atTop.mp
-  filter_upwards [hroot, hf.eventually eventually_covering_residues,
-    hf.eventually (eventually_coverLength_bounds coverEta_pos coverEta_le_one),
+  filter_upwards [hroot, hf.eventually q35,
+    hf.eventually (q16 q29 q59),
     hf.eventually_ge_atTop 4,hl.eventually_ge_atTop 4,hll.eventually_ge_atTop 4,
-    primes_lower] with y hrt hres hlen hx hy hyy hpr
+    q72] with y hrt hres hlen hx hy hyy hpr
   change 4 ≤ log (log y) at hyy
   let x := f y
   have hx4 : 4 ≤ x := hx
@@ -1369,8 +1369,8 @@ lemma rankin : ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, ∀ y : ℕ, Y ≤ y → ∃ 
   have hxy : x ≤ y := div_le_self hy0.le (by linarith)
   have hxy' : ⌊x⌋₊ ≤ y := by exact_mod_cast (Nat.floor_le (by linarith : 0 ≤ x)).trans hxy
   obtain ⟨a,ha,hS⟩ := hres
-  let H := coverLength coverEta x
-  let S := survivors (Icc 1 H) ⌊x⌋₊.primesLE a
+  let H := q9 q10 x
+  let S := q8 (Icc 1 H) ⌊x⌋₊.primesLE a
   have hcard : S.card ≤ (y.primesLE \ ⌊x⌋₊.primesLE).card := by
     have hcount : ⌊x⌋₊.primesLE.card ≤ ⌊x⌋₊+1 := by
       calc
@@ -1385,28 +1385,28 @@ lemma rankin : ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, ∀ y : ℕ, Y ≤ y → ∃ 
       calc
         _ = (y:ℝ)/4/log y := by ring
         _ ≤ _ := h
-    have hs : (S.card:ℝ) ≤ x := hS.trans (mul_le_of_le_one_left (by linarith) (by linarith [sieveDelta_lt_half]))
+    have hs : (S.card:ℝ) ≤ x := hS.trans (mul_le_of_le_one_left (by linarith) (by linarith [q43]))
     have hc' : (⌊x⌋₊.primesLE.card:ℝ) ≤ (⌊x⌋₊:ℕ)+1 := by exact_mod_cast hcount
     have hh' : (y.primeCounting:ℝ) ≤ ((y.primesLE \ ⌊x⌋₊.primesLE).card:ℝ)+⌊x⌋₊.primesLE.card := by exact_mod_cast hh
     exact_mod_cast (show (S.card:ℝ) ≤ ((y.primesLE \ ⌊x⌋₊.primesLE).card:ℝ) by linarith [Nat.floor_le (by linarith : 0 ≤ x)])
-  obtain ⟨u,hu⟩ := complete_cover hxy' a ha hcard
+  obtain ⟨u,hu⟩ := q70 hxy' a ha hcard
   have h1 : log (y:ℝ)/2 ≤ log x := by
     rw [← log_sqrt hy0.le]
     exact log_le_log (sqrt_pos.2 hy0) hrt
-  have h2 := half_log hy h1
-  have h3 := half_log hyy h2
+  have h2 := q75 hy h1
+  have h3 := q75 hyy h2
   have h4 : log (log x) ≤ log (log y) :=
     log_le_log (by linarith) (log_le_log (by linarith) hxy)
   have hyy0 : 0 < log (log (log y)) := log_pos (by linarith)
-  have he := coverEta_pos
+  have he := q29
   have hxpos : 0 < x := by linarith
   have hxll : 0 < log (log x) := by linarith
   have hxlll : 0 < log (log (log x)) := by linarith
-  have hs : coverEta/256 * y * log y * log (log (log y)) / log (log y)^2 ≤
-      (coverEta/2)*coverScale x := by
-    unfold coverScale
+  have hs : q10/256 * y * log y * log (log (log y)) / log (log y)^2 ≤
+      (q10/2)*q6 x := by
+    unfold q6
     calc
-      _ = (coverEta/2)*(x*(log y/2)^2*(log (log (log y))/2)/(log (log y))^2) := by
+      _ = (q10/2)*(x*(log y/2)^2*(log (log (log y))/2)/(log (log y))^2) := by
         dsimp [x,f]; field_simp; ring
       _ ≤ _ := by gcongr
   refine ⟨u, fun i hi hle => hu i (mem_Icc.mpr ⟨hi,?_⟩)⟩
@@ -1510,7 +1510,7 @@ lemma gap (x M : ℕ) (hx : 2 ≤ x) (hc : ∀ i, 1 ≤ i → i ≤ M → ¬ (x 
 
 /-- Place a representative of a specified residue class just beyond the Nth
 prime. A modulus at most N / 2 fits before the prime with index 2N. -/
-lemma place_residue (N P r : ℕ) (hP : 0 < P) (hPN : 2 * P ≤ N) :
+lemma q71 (N P r : ℕ) (hP : 0 < P) (hPN : 2 * P ≤ N) :
     ∃ x : ℕ, Nat.nth Nat.Prime N ≤ x ∧ x < Nat.nth Nat.Prime (2 * N) ∧
       x ≡ r [MOD P] := by
   let p := Nat.nth Nat.Prime N
@@ -1532,7 +1532,7 @@ lemma place_residue (N P r : ℕ) (hP : 0 < P) (hPN : 2 * P ≤ N) :
 
 /-- The scale y is one below the base-four logarithm of N. Throughout
 [N, 2N], log n is comparable to y with the constants used by the sieve. -/
-lemma log_window {N n y : ℕ} (hy : 16 ≤ y) (hlo : 4 ^ (y + 1) ≤ N)
+lemma q76 {N n y : ℕ} (hy : 16 ≤ y) (hlo : 4 ^ (y + 1) ≤ N)
     (hhi : N < 4 ^ (y + 2)) (hn : N ≤ n) (hn' : n ≤ 2 * N) :
     (y : ℝ) / 4 ≤ log n ∧ log n ≤ 3 * y := by
   have hn0 : (0 : ℝ) < n := by
@@ -1555,7 +1555,7 @@ lemma log_window {N n y : ℕ} (hy : 16 ≤ y) (hlo : 4 ^ (y + 1) ≤ N)
 
 /-- Every sufficiently large dyadic block of prime indices contains
 consecutive primes with a gap of Rankin's order. -/
-theorem dyadic_gaps : ∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop,
+theorem q74 : ∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop,
     ∃ n : ℕ, N ≤ n ∧ n ≤ 2 * N ∧
       C * log (log n) * log (log (log (log n))) / (log (log (log n))) ^ 2 * log n <
         (Nat.nth Nat.Prime (n + 1) : ℝ) - (Nat.nth Nat.Prime n : ℝ) := by
@@ -1576,7 +1576,7 @@ theorem dyadic_gaps : ∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop,
   have hP0 : 0 < P := primorial_pos y
   have hP4 : P ≤ 4 ^ y := primorial_le_four_pow y
   have hPN : 2 * P ≤ N := by rw [pow_succ] at hlow; omega
-  obtain ⟨x, hxlo, hxhi, hxmod⟩ := place_residue N P x0 hP0 hPN
+  obtain ⟨x, hxlo, hxhi, hxmod⟩ := q71 N P x0 hP0 hPN
   have hNy : y ≤ N := le_trans (Nat.sub_le _ _) (Nat.log_le_self 4 N)
   have hxy := Nat.add_two_le_nth_prime N
   set L : ℝ := c * y * log y * log (log (log y)) / (log (log y)) ^ 2 with hL
@@ -1612,7 +1612,7 @@ theorem dyadic_gaps : ∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop,
     push_cast at hl
     linarith [Real.log_two_gt_d9]
   set A := log (n : ℝ) with hA
-  obtain ⟨hA1,hA2⟩ := log_window (by omega : 16 ≤ y) hlow hhigh hnlo hnhi
+  obtain ⟨hA1,hA2⟩ := q76 (by omega : 16 ≤ y) hlow hhigh hnlo hnhi
   have hk := key (y : ℝ) A hlogy (by linarith : (0 : ℝ) < y) hA1 hA2
   have hg : ((x + M + 1 : ℕ) : ℝ) - (x : ℝ) ≤
       (Nat.nth Nat.Prime (n + 1) : ℝ) - (Nat.nth Nat.Prime n : ℝ) := by
@@ -1639,7 +1639,7 @@ theorem dyadic_gaps : ∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop,
 end RankinDyadic
 
 theorem OMA.solution : type_of% @Erdos4.erdos_4.variants.rankin := by
-  obtain ⟨C, hC, h⟩ := RankinDyadic.dyadic_gaps
+  obtain ⟨C, hC, h⟩ := RankinDyadic.q74
   obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp h
   refine ⟨C, hC, Set.infinite_of_forall_exists_gt ?_⟩
   intro N
