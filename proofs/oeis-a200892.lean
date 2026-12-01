@@ -435,89 +435,14 @@ theorem a_sum (n : ℕ) : Mine.S_oeis_a200892.a n =
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
   ring
 
-theorem ch1 (N : ℕ) : (1 : ℤ) * (N.choose 1 : ℤ) = N := by
-  rw [Nat.choose_one_right, one_mul]
-
-theorem ch2 (N : ℕ) : 2 * (N.choose 2 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 2 = N.choose 1 + N.choose 2 := Nat.choose_succ_succ' N 1
-    have h1 := ch1 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch3 (N : ℕ) : 6 * (N.choose 3 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 3 = N.choose 2 + N.choose 3 := Nat.choose_succ_succ' N 2
-    have h1 := ch2 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch4 (N : ℕ) : 24 * (N.choose 4 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 4 = N.choose 3 + N.choose 4 := Nat.choose_succ_succ' N 3
-    have h1 := ch3 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch5 (N : ℕ) : 120 * (N.choose 5 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 5 = N.choose 4 + N.choose 5 := Nat.choose_succ_succ' N 4
-    have h1 := ch4 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch6 (N : ℕ) : 720 * (N.choose 6 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 6 = N.choose 5 + N.choose 6 := Nat.choose_succ_succ' N 5
-    have h1 := ch5 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch7 (N : ℕ) : 5040 * (N.choose 7 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) * ((N : ℤ) - 6) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 7 = N.choose 6 + N.choose 7 := Nat.choose_succ_succ' N 6
-    have h1 := ch6 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch8 (N : ℕ) : 40320 * (N.choose 8 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) * ((N : ℤ) - 6) * ((N : ℤ) - 7) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 8 = N.choose 7 + N.choose 8 := Nat.choose_succ_succ' N 7
-    have h1 := ch7 N
-    rw [e]
-    push_cast
-    linarith
-
-theorem ch9 (N : ℕ) : 362880 * (N.choose 9 : ℤ) = (N : ℤ) * ((N : ℤ) - 1) * ((N : ℤ) - 2) * ((N : ℤ) - 3) * ((N : ℤ) - 4) * ((N : ℤ) - 5) * ((N : ℤ) - 6) * ((N : ℤ) - 7) * ((N : ℤ) - 8) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have e : (N + 1).choose 9 = N.choose 8 + N.choose 9 := Nat.choose_succ_succ' N 8
-    have h1 := ch8 N
-    rw [e]
-    push_cast
-    linarith
-
+theorem ch (k N : ℕ) : ((k.factorial : ℕ) : ℤ) * (N.choose k : ℤ) = (range k).prod (fun i => ((N : ℤ) - i)) := by
+  by_cases h : k ≤ N
+  · rw [← Nat.cast_mul, ← Nat.descFactorial_eq_factorial_mul_choose,
+      Nat.descFactorial_eq_prod_range, Nat.cast_prod]
+    exact Finset.prod_congr rfl (fun i hi => by
+      rw [Nat.cast_sub (by have := Finset.mem_range.mp hi; omega)])
+  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero]
+    exact (Finset.prod_eq_zero (Finset.mem_range.mpr (Nat.lt_of_not_le h)) (by simp)).symm
 theorem hF (n : ℕ) : 362880 * (Mine.S_oeis_a200892.a n : ℤ) =
     362880 * (((n : ℤ) + 1)) + 35925120 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1)) + 209381760 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2)) + 291967200 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3)) + 145699344 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4)) + 30252096 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5)) + 2648448 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6)) + 82368 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) * (((n : ℤ) + 1) - 7)) + 256 * (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) * (((n : ℤ) + 1) - 7) * (((n : ℤ) + 1) - 8)) := by
   have ha : (Mine.S_oeis_a200892.a n : ℤ) =
@@ -526,41 +451,32 @@ theorem hF (n : ℕ) : 362880 * (Mine.S_oeis_a200892.a n : ℤ) =
     push_cast
     ring
   have h1 : 1 * ((n + 1).choose 1 : ℤ) = ((n : ℤ) + 1) := by
-    have := ch1 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 1 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h2 : 2 * ((n + 1).choose 2 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) := by
-    have := ch2 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 2 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h3 : 6 * ((n + 1).choose 3 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) := by
-    have := ch3 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 3 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h4 : 24 * ((n + 1).choose 4 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) := by
-    have := ch4 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 4 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h5 : 120 * ((n + 1).choose 5 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) := by
-    have := ch5 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 5 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h6 : 720 * ((n + 1).choose 6 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) := by
-    have := ch6 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 6 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h7 : 5040 * ((n + 1).choose 7 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) := by
-    have := ch7 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 7 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h8 : 40320 * ((n + 1).choose 8 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) * (((n : ℤ) + 1) - 7) := by
-    have := ch8 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 8 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   have h9 : 362880 * ((n + 1).choose 9 : ℤ) = ((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) * (((n : ℤ) + 1) - 2) * (((n : ℤ) + 1) - 3) * (((n : ℤ) + 1) - 4) * (((n : ℤ) + 1) - 5) * (((n : ℤ) + 1) - 6) * (((n : ℤ) + 1) - 7) * (((n : ℤ) + 1) - 8) := by
-    have := ch9 (n + 1)
-    push_cast at this
-    linear_combination this
+    have h := ch 9 (n + 1)
+    norm_num [prod_range_succ] at h ⊢ <;> exact h
   linear_combination 362880 * ha + 362880 * h1 + 35925120 * h2 + 209381760 * h3 + 291967200 * h4 + 145699344 * h5 + 30252096 * h6 + 2648448 * h7 + 82368 * h8 + 256 * h9
 
 theorem a_val (n : ℕ) (v : ℤ)
