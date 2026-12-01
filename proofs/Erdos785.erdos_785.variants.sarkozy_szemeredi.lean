@@ -24,43 +24,43 @@ namespace RuzsaProof
 
 open Erdos785
 
-lemma trunc_bdd (A : Set ℕ) (x : ℕ) : BddAbove (A ∩ Icc 1 x) :=
+lemma x2 (A : Set ℕ) (x : ℕ) : BddAbove (A ∩ Icc 1 x) :=
   ⟨x, fun _ ha => ha.2.2⟩
 
-lemma le_star {A : Set ℕ} {x a : ℕ} (ha : a ∈ A ∩ Icc 1 x) : a ≤ aStar A x :=
-  le_csSup (trunc_bdd A x) ha
+lemma x4 {A : Set ℕ} {x a : ℕ} (ha : a ∈ A ∩ Icc 1 x) : a ≤ aStar A x :=
+  le_csSup (x2 A x) ha
 
-lemma star_mem {A : Set ℕ} {x : ℕ} (h : (A ∩ Icc 1 x).Nonempty) :
+lemma u1 {A : Set ℕ} {x : ℕ} (h : (A ∩ Icc 1 x).Nonempty) :
     aStar A x ∈ A ∩ Icc 1 x :=
-  Nat.sSup_mem h (trunc_bdd A x)
+  Nat.sSup_mem h (x2 A x)
 
-lemma trunc_eq {A : Set ℕ} {x y : ℕ} (hy : y ≤ x) (hstar : aStar A x ≤ y) :
+lemma x8 {A : Set ℕ} {x y : ℕ} (hy : y ≤ x) (hstar : aStar A x ≤ y) :
     A ∩ Icc 1 y = A ∩ Icc 1 x := by
   apply Subset.antisymm
   · intro a ha
     exact ⟨ha.1, ha.2.1, ha.2.2.trans hy⟩
   · intro a ha
-    exact ⟨ha.1, ha.2.1, (le_star ha).trans hstar⟩
+    exact ⟨ha.1, ha.2.1, (x4 ha).trans hstar⟩
 
-lemma counting_eq {A : Set ℕ} {x y : ℕ} (hy : y ≤ x) (hstar : aStar A x ≤ y) :
+lemma q9 {A : Set ℕ} {x y : ℕ} (hy : y ≤ x) (hstar : aStar A x ≤ y) :
     counting A y = counting A x :=
-  congrArg Set.ncard (trunc_eq hy hstar)
+  congrArg Set.ncard (x8 hy hstar)
 
-lemma star_eventually_mem {A : Set ℕ} (hA : A.Infinite) :
+lemma z9 {A : Set ℕ} (hA : A.Infinite) :
     ∀ᶠ x : ℕ in atTop, aStar A x ∈ A ∩ Icc 1 x := by
   obtain ⟨a, ha, ha1⟩ := hA.exists_gt 1
   filter_upwards [eventually_ge_atTop a] with x hax
-  exact star_mem ⟨a, ha, ha1.le, hax⟩
+  exact u1 ⟨a, ha, ha1.le, hax⟩
 
-lemma star_tendsto {A : Set ℕ} (hA : A.Infinite) :
+lemma w3 {A : Set ℕ} (hA : A.Infinite) :
     Tendsto (aStar A) atTop atTop := by
   refine tendsto_atTop.mpr fun M => ?_
   obtain ⟨x, hx, hMx⟩ := hA.exists_gt (max M 1)
   filter_upwards [eventually_ge_atTop x] with y hy
-  exact (le_max_left M 1).trans (hMx.le.trans (le_star
+  exact (le_max_left M 1).trans (hMx.le.trans (x4
     ⟨hx, (le_max_right M 1).trans hMx.le, hy⟩))
 
-lemma count_tendsto {A : Set ℕ} (hA : A.Infinite) (hA0 : 0 ∉ A) :
+lemma z6 {A : Set ℕ} (hA : A.Infinite) (hA0 : 0 ∉ A) :
     Tendsto (counting A) atTop atTop := by
   refine tendsto_atTop.mpr fun M => ?_
   obtain ⟨S, hSA, hSf, hc⟩ := hA.exists_subset_ncard_eq M
@@ -74,11 +74,11 @@ lemma count_tendsto {A : Set ℕ} (hA : A.Infinite) (hA0 : 0 ∉ A) :
   rw [← hc]
   exact Set.ncard_le_ncard hh ((finite_Icc 1 x).subset inter_subset_right)
 
-lemma sparse {A B : Set ℕ} (hB : B.Infinite) (hB0 : 0 ∉ B)
+lemma u3 {A B : Set ℕ} (hB : B.Infinite) (hB0 : 0 ∉ B)
     (hprod : Tendsto (fun x : ℕ => (counting A x : ℝ) * counting B x / x) atTop (𝓝 1)) :
     Tendsto (fun x : ℕ => (counting A x : ℝ) / x) atTop (𝓝 0) := by
   have hBt : Tendsto (fun x : ℕ => (counting B x : ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp (count_tendsto hB hB0)
+    tendsto_natCast_atTop_atTop.comp (z6 hB hB0)
   have hi : Tendsto (fun x : ℕ => (counting B x : ℝ)⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp hBt
   have hj : Tendsto (fun x : ℕ => ((counting A x : ℝ) * counting B x / x) *
@@ -89,7 +89,7 @@ lemma sparse {A B : Set ℕ} (hB : B.Infinite) (hB0 : 0 ∉ B)
   have hp : (counting B x : ℝ) ≠ 0 := (zero_lt_one.trans_le hB1).ne'
   field_simp [hp]
 
-lemma prod_bounds {A B : Set ℕ}
+lemma v1 {A B : Set ℕ}
     (hprod : Tendsto (fun x : ℕ => (counting A x : ℝ) * counting B x / x) atTop (𝓝 1))
     {η : ℝ} (hη : 0 < η) : ∀ᶠ x : ℕ in atTop,
     (1 - η) * (x : ℝ) ≤ (counting A x : ℝ) * counting B x ∧
@@ -99,7 +99,7 @@ lemma prod_bounds {A B : Set ℕ}
   have hx0 : 0 < (x : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp h1)
   exact ⟨((lt_div_iff₀ hx0).mp hx.1).le, ((div_lt_iff₀ hx0).mp hx.2).le⟩
 
-lemma loss_small {s t K η : ℝ} (hs : 1 ≤ s) (ht : 0 < t)
+lemma v7 {s t K η : ℝ} (hs : 1 ≤ s) (ht : 0 < t)
     (hK : 0 ≤ K) (hloss : 2 * (K + 1) * (s / t) < η) :
     2 * K * s < η * t := by
   have h := (mul_lt_mul_iff_of_pos_right ht).mpr hloss
@@ -107,7 +107,7 @@ lemma loss_small {s t K η : ℝ} (hs : 1 ≤ s) (ht : 0 < t)
   rw [hh] at h
   linarith only [h, hs, hK]
 
-lemma finish_small {s B V S D x t K ε η : ℝ}
+lemma x7 {s B V S D x t K ε η : ℝ}
     (hs : 1 ≤ s) (ht : 0 < t) (hη : 0 < η) (hε : 8 * η ≤ ε) (hK : 0 ≤ K)
     (hloss : 2 * K * s < η * t)
     (hex : s * V - S + B - V ≤ s * B - x + K)
@@ -122,7 +122,7 @@ lemma finish_small {s B V S D x t K ε η : ℝ}
   have hc := mul_lt_mul_of_pos_right (show 4 * η < ε by linarith) ht
   nlinarith only [hm, henergy, hdiff, hbase, hKs, hloss, hc]
 
-lemma finish_large {s B V x t K ε η : ℝ}
+lemma x3 {s B V x t K ε η : ℝ}
     (hs : 1 ≤ s) (ht : 0 < t) (hη : 0 < η) (hε : 8 * η ≤ ε) (hK : 0 ≤ K)
     (hloss : 2 * K * s < η * t) (hxt : x ≤ 2 * t)
     (hex : B - V ≤ s * B - x + K)
@@ -141,33 +141,33 @@ end RuzsaProof
 namespace RuzsaLimits
 
 open scoped Classical in
-noncomputable def slice (A : Set ℕ) (x : ℕ) : Finset ℕ :=
+noncomputable def z1 (A : Set ℕ) (x : ℕ) : Finset ℕ :=
   (Finset.Icc 1 x).filter (fun a => a ∈ A)
 
-private lemma mem_slice {A : Set ℕ} {x a : ℕ} :
-    a ∈ slice A x ↔ a ∈ A ∧ 1 ≤ a ∧ a ≤ x := by
+private lemma z0 {A : Set ℕ} {x a : ℕ} :
+    a ∈ z1 A x ↔ a ∈ A ∧ 1 ≤ a ∧ a ≤ x := by
   classical
-  simp only [slice,Finset.mem_filter,Finset.mem_Icc]
+  simp only [z1,Finset.mem_filter,Finset.mem_Icc]
   tauto
 
-theorem slice_card (A : Set ℕ) (x : ℕ) : (slice A x).card = counting A x := by
+theorem q0 (A : Set ℕ) (x : ℕ) : (z1 A x).card = counting A x := by
   rw [counting, ← Set.ncard_coe_finset]
   congr 1
   ext a
-  exact mem_slice
+  exact z0
 
-private lemma slice_mono (A : Set ℕ) {x y : ℕ} (h : x ≤ y) :
-    slice A x ⊆ slice A y := by
+private lemma z5 (A : Set ℕ) {x y : ℕ} (h : x ≤ y) :
+    z1 A x ⊆ z1 A y := by
   intro a ha
-  obtain ⟨haA,ha₁,hax⟩ := mem_slice.1 ha
-  exact mem_slice.2 ⟨haA,ha₁,hax.trans h⟩
+  obtain ⟨haA,ha₁,hax⟩ := z0.1 ha
+  exact z0.2 ⟨haA,ha₁,hax.trans h⟩
 
-theorem counting_monotone (A : Set ℕ) : Monotone (counting A) := by
+theorem z3 (A : Set ℕ) : Monotone (counting A) := by
   intro x y hxy
-  rw [← slice_card A x,← slice_card A y]
-  exact Finset.card_le_card (slice_mono A hxy)
+  rw [← q0 A x,← q0 A y]
+  exact Finset.card_le_card (z5 A hxy)
 
-private lemma eventually_counting_pos {A : Set ℕ}
+private lemma z7 {A : Set ℕ}
     (hsmall : Tendsto (fun x : ℕ => (counting A (2*x) : ℝ) / counting A x) atTop (𝓝 1)) :
     ∀ᶠ x : ℕ in atTop, 0 < counting A x := by
   filter_upwards [hsmall.eventually (lt_mem_nhds (show (0 : ℝ) < 1 by norm_num))] with x hx
@@ -176,11 +176,11 @@ private lemma eventually_counting_pos {A : Set ℕ}
   change 0 < (counting A (2*x) : ℝ) / counting A x at hx
   simp [he] at hx
 
-theorem dyadic_ratio {A : Set ℕ}
+theorem x6 {A : Set ℕ}
     (hsmall : Tendsto (fun x : ℕ => (counting A (2*x) : ℝ) / counting A x) atTop (𝓝 1))
     (k : ℕ) :
     Tendsto (fun x : ℕ => (counting A (2^k*x) : ℝ) / counting A x) atTop (𝓝 1) := by
-  have hp := eventually_counting_pos hsmall
+  have hp := z7 hsmall
   induction k with
   | zero =>
     refine (tendsto_const_nhds (x := (1 : ℝ))).congr' ?_
@@ -199,27 +199,27 @@ theorem dyadic_ratio {A : Set ℕ}
     refine h.congr' ?_
     filter_upwards [hp] with x hx
     have hn : (counting A (2^k*x) : ℝ) ≠ 0 := by
-      exact_mod_cast (hx.trans_le (counting_monotone A (hle x))).ne'
+      exact_mod_cast (hx.trans_le (z3 A (hle x))).ne'
     change ((counting A (2*(2^k*x)) : ℝ) / counting A (2^k*x)) *
       ((counting A (2^k*x) : ℝ) / counting A x) =
         (counting A (2^(k+1)*x) : ℝ) / counting A x
     rw [pow_succ',mul_assoc]
     exact div_mul_div_cancel₀ hn
 
-private lemma dyadic_bound {A : Set ℕ}
+private lemma w2 {A : Set ℕ}
     (hsmall : Tendsto (fun x : ℕ => (counting A (2*x) : ℝ) / counting A x) atTop (𝓝 1))
     (k : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ x : ℕ in atTop, (counting A (2^k*x) : ℝ) ≤ (1+δ) * counting A x := by
-  filter_upwards [eventually_counting_pos hsmall,
-    (dyadic_ratio hsmall k).eventually (gt_mem_nhds (lt_add_of_pos_right (1 : ℝ) hδ))] with x hx h
+  filter_upwards [z7 hsmall,
+    (x6 hsmall k).eventually (gt_mem_nhds (lt_add_of_pos_right (1 : ℝ) hδ))] with x hx h
   have hp : 0 < (counting A x : ℝ) := by exact_mod_cast hx
   exact (div_le_iff₀ hp).1 h.le
 
-private def cutoff (k x : ℕ) : ℕ := x / 2^k + 1
+private def q6 (k x : ℕ) : ℕ := x / 2^k + 1
 
-private lemma cutoff_estimates {ε : ℝ} (hε : 0 < ε) :
-    ∃ k : ℕ, Tendsto (cutoff k) atTop atTop ∧
-      ∀ᶠ x in atTop, cutoff k x ≤ x ∧ x ≤ 2^k * cutoff k x ∧ (cutoff k x : ℝ) ≤ ε * (x : ℝ) := by
+private lemma q2 {ε : ℝ} (hε : 0 < ε) :
+    ∃ k : ℕ, Tendsto (q6 k) atTop atTop ∧
+      ∀ᶠ x in atTop, q6 k x ≤ x ∧ x ≤ 2^k * q6 k x ∧ (q6 k x : ℝ) ≤ ε * (x : ℝ) := by
   have hPow : Tendsto (fun k : ℕ => (2 : ℝ)^k) atTop atTop :=
     tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
   obtain ⟨k,hk,hLarge⟩ := ((eventually_ge_atTop (1 : ℕ)).and (tendsto_atTop.1 hPow (2/ε))).exists
@@ -243,8 +243,8 @@ private lemma cutoff_estimates {ε : ℝ} (hε : 0 < ε) :
     filter_upwards [eventually_ge_atTop (2 : ℕ),tendsto_atTop.1 hCast (2/ε)] with x hx hX
     have hD := Nat.div_mul_le_self x K
     have hD₂ : (x/K)*2 ≤ x := (Nat.mul_le_mul_left _ hK₂).trans hD
-    have hLe : cutoff k x ≤ x := by change x/K+1 ≤ x; omega
-    have hMul : x ≤ 2^k * cutoff k x := (Nat.lt_mul_div_succ x hK).le
+    have hLe : q6 k x ≤ x := by change x/K+1 ≤ x; omega
+    have hMul : x ≤ 2^k * q6 k x := (Nat.lt_mul_div_succ x hK).le
     have hdiv : ((x/K : ℕ) : ℝ) ≤ (x : ℝ)/(K : ℝ) :=
       (le_div_iff₀ hKR).2 (by exact_mod_cast hD)
     have hhalf : (x : ℝ)/(K : ℝ) ≤ (ε/2)*(x : ℝ) := by
@@ -260,7 +260,7 @@ private lemma cutoff_estimates {ε : ℝ} (hε : 0 < ε) :
     linarith only [hdiv,hhalf,hOne]
 
 
-theorem uniform_upper {A B : Set ℕ}
+theorem x1 {A B : Set ℕ}
     (hprod : Tendsto (fun x : ℕ => (counting A x * counting B x : ℝ) / (x : ℝ)) atTop (𝓝 1))
     (hsmall : Tendsto (fun x : ℕ => (counting A (2*x) : ℝ) / counting A x) atTop (𝓝 1))
     {η : ℝ} (hη : 0 < η) :
@@ -272,17 +272,17 @@ theorem uniform_upper {A B : Set ℕ}
   have hδSq : (1+δ)^2 ≤ 1+η/2 := by
     nlinarith only [mul_nonneg hδ.le (sub_nonneg.2 hδ₀),hδη,hη]
   have hδOne : 0 ≤ 1 + δ := by positivity
-  obtain ⟨k,huLim,hu⟩ := cutoff_estimates (half_pos hη)
+  obtain ⟨k,huLim,hu⟩ := q2 (half_pos hη)
   have hUpper : ∀ᶠ t : ℕ in atTop, (counting A t * counting B t : ℝ) ≤ (1+δ)*t := by
     filter_upwards [hprod.eventually (gt_mem_nhds (lt_add_of_pos_right (1 : ℝ) hδ)),
       eventually_gt_atTop (0 : ℕ)] with t ht ht₀
     have hpos : 0 < (t : ℝ) := by exact_mod_cast ht₀
     exact (div_le_iff₀ hpos).1 ht.le
-  obtain ⟨N,hN⟩ := eventually_atTop.1 ((dyadic_bound hsmall k hδ).and hUpper)
+  obtain ⟨N,hN⟩ := eventually_atTop.1 ((w2 hsmall k hδ).and hUpper)
   filter_upwards [hu,tendsto_atTop.1 huLim N] with x hcut hx
   obtain ⟨huX,hxMul,huSmall⟩ := hcut
   intro y hy
-  let u := cutoff k x
+  let u := q6 k x
   let z := max y u
   have huz : u ≤ z := le_max_right _ _
   have hyz : y ≤ z := le_max_left _ _
@@ -291,9 +291,9 @@ theorem uniform_upper {A B : Set ℕ}
   obtain ⟨hA,hB⟩ := hN z (hx.trans huz)
   have hAz : (counting A x : ℝ) ≤ (1+δ)*counting A z := by
     have hAx : (counting A x : ℝ) ≤ counting A (2^k*z) := by
-      exact_mod_cast counting_monotone A hxz
+      exact_mod_cast z3 A hxz
     exact hAx.trans hA
-  have hBy : (counting B y : ℝ) ≤ counting B z := by exact_mod_cast counting_monotone B hyz
+  have hBy : (counting B y : ℝ) ≤ counting B z := by exact_mod_cast z3 B hyz
   have hAB : (counting A x * counting B y : ℝ) ≤ (1+δ)^2 * (z : ℝ) := by
     calc
       _ ≤ ((1+δ)*(counting A z : ℝ)) * counting B z :=
@@ -309,47 +309,47 @@ theorem uniform_upper {A B : Set ℕ}
   change (u : ℝ) ≤ η/2 * (x : ℝ) at huSmall
   nlinarith only [hzSum,huSmall,hzScale]
 
-theorem mean_small {A : Set ℕ}
+theorem v4 {A : Set ℕ}
     (hsmall : Tendsto (fun x : ℕ => (counting A (2*x) : ℝ) / counting A x) atTop (𝓝 1))
     {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ x : ℕ in atTop, (∑ a ∈ slice A x, (a : ℝ)) ≤ η*(x : ℝ)*counting A x := by
-  obtain ⟨k,huLim,hu⟩ := cutoff_estimates (half_pos hη)
-  have hDyad := huLim.eventually (dyadic_bound hsmall k (half_pos hη))
+    ∀ᶠ x : ℕ in atTop, (∑ a ∈ z1 A x, (a : ℝ)) ≤ η*(x : ℝ)*counting A x := by
+  obtain ⟨k,huLim,hu⟩ := q2 (half_pos hη)
+  have hDyad := huLim.eventually (w2 hsmall k (half_pos hη))
   filter_upwards [hu,hDyad] with x hCut hDyad
   obtain ⟨huX,hxMul,huSmall⟩ := hCut
-  let u := cutoff k x
-  let D := slice A x \ slice A u
-  have hSub : slice A u ⊆ slice A x := slice_mono A huX
-  have hDecomp : (∑ a ∈ D, (a : ℝ)) + (∑ a ∈ slice A u, (a : ℝ)) =
-      ∑ a ∈ slice A x, (a : ℝ) := Finset.sum_sdiff hSub
+  let u := q6 k x
+  let D := z1 A x \ z1 A u
+  have hSub : z1 A u ⊆ z1 A x := z5 A huX
+  have hDecomp : (∑ a ∈ D, (a : ℝ)) + (∑ a ∈ z1 A u, (a : ℝ)) =
+      ∑ a ∈ z1 A x, (a : ℝ) := Finset.sum_sdiff hSub
   have hCards : (D.card : ℝ) = (counting A x : ℝ) - counting A u := by
     have h := Finset.card_sdiff_add_card_eq_card hSub
-    change D.card + (slice A u).card = (slice A x).card at h
-    rw [slice_card, slice_card] at h
+    change D.card + (z1 A u).card = (z1 A x).card at h
+    rw [q0, q0] at h
     have h' : (D.card : ℝ) + (counting A u : ℝ) = counting A x := by exact_mod_cast h
     linarith only [h']
   have hMono : (counting A u : ℝ) ≤ counting A x := by
-    exact_mod_cast counting_monotone A huX
+    exact_mod_cast z3 A huX
   have hAx : (counting A x : ℝ) ≤ (counting A (2^k*u) : ℝ) := by
-    exact_mod_cast counting_monotone A hxMul
+    exact_mod_cast z3 A hxMul
   have hRem : (D.card : ℝ) ≤ η/2 * (counting A x : ℝ) := by
     have hA : (counting A x : ℝ) ≤ (1+η/2)*counting A u := hAx.trans hDyad
     have hScaled := mul_le_mul_of_nonneg_left hMono (half_pos hη).le
     rw [hCards]
     nlinarith only [hA,hScaled]
-  have hSmallSum : (∑ a ∈ slice A u, (a : ℝ)) ≤ (u : ℝ) * (counting A u : ℝ) := by
+  have hSmallSum : (∑ a ∈ z1 A u, (a : ℝ)) ≤ (u : ℝ) * (counting A u : ℝ) := by
     calc
-      _ ≤ ∑ a ∈ slice A u, (u : ℝ) := by
+      _ ≤ ∑ a ∈ z1 A u, (u : ℝ) := by
         apply Finset.sum_le_sum
         intro a ha
-        exact_mod_cast (mem_slice.1 ha).2.2
-      _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,slice_card,mul_comm]
+        exact_mod_cast (z0.1 ha).2.2
+      _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,q0,mul_comm]
   have hBigSum : (∑ a ∈ D, (a : ℝ)) ≤ (x : ℝ) * (D.card : ℝ) := by
     calc
       _ ≤ ∑ a ∈ D, (x : ℝ) := by
         apply Finset.sum_le_sum
         intro a ha
-        exact_mod_cast (mem_slice.1 (Finset.mem_sdiff.1 ha).1).2.2
+        exact_mod_cast (z0.1 (Finset.mem_sdiff.1 ha).1).2.2
       _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,mul_comm]
   change (u : ℝ) ≤ η/2 * (x : ℝ) at huSmall
   have hSmallProduct : (u : ℝ) * (counting A u : ℝ) ≤
@@ -359,7 +359,7 @@ theorem mean_small {A : Set ℕ}
       (x : ℝ) * (η/2 * (counting A x : ℝ)) :=
     mul_le_mul_of_nonneg_left hRem (Nat.cast_nonneg x)
   calc
-    _ = (∑ a ∈ D, (a : ℝ)) + (∑ a ∈ slice A u, (a : ℝ)) := hDecomp.symm
+    _ = (∑ a ∈ D, (a : ℝ)) + (∑ a ∈ z1 A u, (a : ℝ)) := hDecomp.symm
     _ ≤ _ := add_le_add (hBigSum.trans hLargeProduct) (hSmallSum.trans hSmallProduct)
     _ = _ := by ring
 end RuzsaLimits
@@ -371,46 +371,46 @@ open scoped BigOperators
 def sums (U V : Finset ℕ) : Finset ℕ :=
   (U ×ˢ V).image (fun p => p.1 + p.2)
 
-def diffs (U V : Finset ℕ) : Finset ℤ :=
+def x9 (U V : Finset ℕ) : Finset ℤ :=
   (U ×ˢ V).image (fun p => (p.2 : ℤ) - p.1)
 
-private def sumValue (p : ℕ × ℕ) : ℕ := p.1 + p.2
+private def q3 (p : ℕ × ℕ) : ℕ := p.1 + p.2
 
-private def diffValue (p : ℕ × ℕ) : ℤ := (p.2 : ℤ) - p.1
+private def w0 (p : ℕ × ℕ) : ℤ := (p.2 : ℤ) - p.1
 
 section Fibers
 
 variable {α β : Type*} [DecidableEq β]
 
-private def fiber (S : Finset α) (f : α → β) (b : β) : Finset α :=
+private def z8 (S : Finset α) (f : α → β) (b : β) : Finset α :=
   S.filter (fun a => f a = b)
 
-private def collisions (S : Finset α) (f : α → β) : Finset (α × α) :=
+private def z4 (S : Finset α) (f : α → β) : Finset (α × α) :=
   S.offDiag.filter (fun p => f p.1 = f p.2)
 
-private lemma mem_collisions {S : Finset α} {f : α → β} {p : α × α} :
-    p ∈ collisions S f ↔ (p.1 ∈ S ∧ p.2 ∈ S ∧ p.1 ≠ p.2) ∧ f p.1 = f p.2 := by
-  rw [collisions, Finset.mem_filter, Finset.mem_offDiag]
+private lemma q8 {S : Finset α} {f : α → β} {p : α × α} :
+    p ∈ z4 S f ↔ (p.1 ∈ S ∧ p.2 ∈ S ∧ p.1 ≠ p.2) ∧ f p.1 = f p.2 := by
+  rw [z4, Finset.mem_filter, Finset.mem_offDiag]
 
-private lemma fiber_pos (S : Finset α) (f : α → β) {b : β} (hb : b ∈ S.image f) :
-    1 ≤ (fiber S f b).card := by
+private lemma w8 (S : Finset α) (f : α → β) {b : β} (hb : b ∈ S.image f) :
+    1 ≤ (z8 S f b).card := by
   obtain ⟨a,ha,hfa⟩ := Finset.mem_image.mp hb
   exact Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr ⟨ha,hfa⟩⟩
 
-private lemma fiber_collisions (S : Finset α) (f : α → β) (b : β) :
-    fiber (collisions S f) (fun p => f p.1) b = (fiber S f b).offDiag := by
+private lemma w6 (S : Finset α) (f : α → β) (b : β) :
+    z8 (z4 S f) (fun p => f p.1) b = (z8 S f b).offDiag := by
   ext p
-  simp only [fiber, collisions, Finset.mem_filter, Finset.mem_offDiag]
+  simp only [z8, z4, Finset.mem_filter, Finset.mem_offDiag]
   constructor
   · rintro ⟨⟨⟨h₁,h₂,hne⟩,hEq⟩,h₃⟩
     exact ⟨⟨h₁,h₃⟩,⟨h₂,hEq.symm.trans h₃⟩,hne⟩
   · rintro ⟨⟨h₁,h₃⟩,⟨h₂,h₄⟩,hne⟩
     exact ⟨⟨⟨h₁,h₂,hne⟩,h₃.trans h₄.symm⟩,h₃⟩
 
-private lemma collision_count (S : Finset α) (f : α → β) :
-    ((collisions S f).card : ℝ) =
-      ∑ b ∈ S.image f, ((fiber S f b).card : ℝ) * ((fiber S f b).card - 1 : ℝ) := by
-  have hMaps : ((collisions S f : Finset (α × α)) : Set (α × α)).MapsTo
+private lemma q4 (S : Finset α) (f : α → β) :
+    ((z4 S f).card : ℝ) =
+      ∑ b ∈ S.image f, ((z8 S f b).card : ℝ) * ((z8 S f b).card - 1 : ℝ) := by
+  have hMaps : ((z4 S f : Finset (α × α)) : Set (α × α)).MapsTo
       (fun p => f p.1) (S.image f : Set β) := by
     intro p hp
     have hp' := Finset.mem_offDiag.mp (Finset.mem_filter.mp hp).1
@@ -418,41 +418,41 @@ private lemma collision_count (S : Finset α) (f : α → β) :
   rw [Finset.card_eq_sum_card_fiberwise hMaps, Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro b hb
-  change (((fiber (collisions S f) (fun p => f p.1) b).card : ℕ) : ℝ) = _
-  rw [fiber_collisions, Finset.offDiag_card]
-  have hLe : (fiber S f b).card ≤ (fiber S f b).card * (fiber S f b).card := by
-    simpa only [Nat.mul_one] using Nat.mul_le_mul_left (fiber S f b).card (fiber_pos S f hb)
+  change (((z8 (z4 S f) (fun p => f p.1) b).card : ℕ) : ℝ) = _
+  rw [w6, Finset.offDiag_card]
+  have hLe : (z8 S f b).card ≤ (z8 S f b).card * (z8 S f b).card := by
+    simpa only [Nat.mul_one] using Nat.mul_le_mul_left (z8 S f b).card (w8 S f hb)
   rw [Nat.cast_sub hLe, Nat.cast_mul]
   ring
 
-private lemma sum_excess (S : Finset α) (f : α → β) :
-    (∑ b ∈ S.image f, (((fiber S f b).card : ℝ) - 1)) = (S.card : ℝ) - (S.image f).card := by
-  have hCast : (∑ b ∈ S.image f, ((fiber S f b).card : ℝ)) = (S.card : ℝ) := by
+private lemma x0 (S : Finset α) (f : α → β) :
+    (∑ b ∈ S.image f, (((z8 S f b).card : ℝ) - 1)) = (S.card : ℝ) - (S.image f).card := by
+  have hCast : (∑ b ∈ S.image f, ((z8 S f b).card : ℝ)) = (S.card : ℝ) := by
     exact_mod_cast (Finset.card_eq_sum_card_image f S).symm
   rw [Finset.sum_sub_distrib, hCast, Finset.sum_const, nsmul_eq_mul, mul_one]
 
-private lemma excess_le_collisions (S : Finset α) (f : α → β) :
-    (S.card : ℝ) - (S.image f).card ≤ ((collisions S f).card : ℝ) := by
-  rw [← sum_excess S f, collision_count]
+private lemma q5 (S : Finset α) (f : α → β) :
+    (S.card : ℝ) - (S.image f).card ≤ ((z4 S f).card : ℝ) := by
+  rw [← x0 S f, q4]
   apply Finset.sum_le_sum
   intro b hb
-  have hb' : (1 : ℝ) ≤ (fiber S f b).card := by exact_mod_cast fiber_pos S f hb
+  have hb' : (1 : ℝ) ≤ (z8 S f b).card := by exact_mod_cast w8 S f hb
   simpa only [one_mul] using mul_le_mul_of_nonneg_right hb' (sub_nonneg.mpr hb')
 
-private lemma collisions_le_excess (S : Finset α) (f : α → β) (M : ℕ)
-    (hM : ∀ b ∈ S.image f, (fiber S f b).card ≤ M) :
-    ((collisions S f).card : ℝ) ≤ (M : ℝ) * ((S.card : ℝ) - (S.image f).card) := by
-  rw [collision_count, ← sum_excess S f, Finset.mul_sum]
+private lemma q7 (S : Finset α) (f : α → β) (M : ℕ)
+    (hM : ∀ b ∈ S.image f, (z8 S f b).card ≤ M) :
+    ((z4 S f).card : ℝ) ≤ (M : ℝ) * ((S.card : ℝ) - (S.image f).card) := by
+  rw [q4, ← x0 S f, Finset.mul_sum]
   apply Finset.sum_le_sum
   intro b hb
-  have hb' : (1 : ℝ) ≤ (fiber S f b).card := by exact_mod_cast fiber_pos S f hb
-  have ht : ((fiber S f b).card : ℝ) ≤ M := by exact_mod_cast hM b hb
+  have hb' : (1 : ℝ) ≤ (z8 S f b).card := by exact_mod_cast w8 S f hb
+  have ht : ((z8 S f b).card : ℝ) ≤ M := by exact_mod_cast hM b hb
   exact mul_le_mul_of_nonneg_right ht (sub_nonneg.mpr hb')
 
 end Fibers
 
-private lemma sum_fiber_le (U V : Finset ℕ) (b : ℕ) :
-    (fiber (U ×ˢ V) sumValue b).card ≤ U.card := by
+private lemma x5 (U V : Finset ℕ) (b : ℕ) :
+    (z8 (U ×ˢ V) q3 b).card ≤ U.card := by
   apply Finset.card_le_card_of_injOn Prod.fst
   · intro p hp
     exact (Finset.mem_product.mp (Finset.mem_filter.mp hp).1).1
@@ -460,21 +460,21 @@ private lemma sum_fiber_le (U V : Finset ℕ) (b : ℕ) :
     apply Prod.ext hEq
     have hp' := (Finset.mem_filter.mp hp).2
     have hq' := (Finset.mem_filter.mp hq).2
-    unfold sumValue at hp' hq'
+    unfold q3 at hp' hq'
     omega
 
-private lemma collision_bijection (U V : Finset ℕ) :
-    (collisions (U ×ˢ V) diffValue).card = (collisions (U ×ˢ V) sumValue).card := by
+private lemma w1 (U V : Finset ℕ) :
+    (z4 (U ×ˢ V) w0).card = (z4 (U ×ˢ V) q3).card := by
   let swap (q : (ℕ × ℕ) × (ℕ × ℕ)) : (ℕ × ℕ) × (ℕ × ℕ) :=
     ((q.2.1,q.1.2),(q.1.1,q.2.2))
   have hInv : Function.Involutive swap := by
     intro q
     rfl
   have hMem (q : (ℕ × ℕ) × (ℕ × ℕ)) :
-      q ∈ collisions (U ×ˢ V) diffValue ↔ swap q ∈ collisions (U ×ˢ V) sumValue := by
-    rw [mem_collisions, mem_collisions]
+      q ∈ z4 (U ×ˢ V) w0 ↔ swap q ∈ z4 (U ×ˢ V) q3 := by
+    rw [q8, q8]
     rcases q with ⟨⟨a,b⟩,⟨c,d⟩⟩
-    simp only [Finset.mem_product, swap, diffValue, sumValue]
+    simp only [Finset.mem_product, swap, w0, q3]
     constructor
     · rintro ⟨⟨⟨ha,hb⟩,⟨hc,hd⟩,hne⟩,he⟩
       refine ⟨⟨⟨hc,hb⟩,⟨ha,hd⟩,?_⟩,by omega⟩
@@ -498,12 +498,12 @@ private lemma collision_bijection (U V : Finset ℕ) :
 /-- The excess multiplicity of differences is bounded by the excess multiplicity of sums
 times the number of possible first coordinates (Ruzsa, Exact additive complements, Lemma 2.1,
 https://arxiv.org/abs/1510.00812). -/
-theorem excess (U V : Finset ℕ) :
-    ((U.card : ℝ) * V.card - (diffs U V).card) ≤
+theorem v6 (U V : Finset ℕ) :
+    ((U.card : ℝ) * V.card - (x9 U V).card) ≤
       (U.card : ℝ) * ((U.card : ℝ) * V.card - (sums U V).card) := by
-  have hDiff := excess_le_collisions (U ×ˢ V) diffValue
-  have hSum := collisions_le_excess (U ×ˢ V) sumValue U.card (fun b _ => sum_fiber_le U V b)
-  rw [collision_bijection U V] at hDiff
+  have hDiff := q5 (U ×ˢ V) w0
+  have hSum := q7 (U ×ˢ V) q3 U.card (fun b _ => x5 U V b)
+  rw [w1 U V] at hDiff
   have h := hDiff.trans hSum
   rw [Finset.card_product, Nat.cast_mul] at h
   exact h
@@ -513,38 +513,38 @@ end RuzsaEnergy
 namespace RuzsaCount
 
 /-- The positive elements of a set up to a finite cutoff. -/
-noncomputable def slice (S : Set ℕ) (x : ℕ) : Finset ℕ := by
+noncomputable def z1 (S : Set ℕ) (x : ℕ) : Finset ℕ := by
   classical
   exact (Finset.Icc 1 x).filter (fun a => a ∈ S)
 
-theorem mem_slice {S : Set ℕ} {x a : ℕ} :
-    a ∈ slice S x ↔ a ∈ S ∧ 1 ≤ a ∧ a ≤ x := by
+theorem z0 {S : Set ℕ} {x a : ℕ} :
+    a ∈ z1 S x ↔ a ∈ S ∧ 1 ≤ a ∧ a ≤ x := by
   classical
-  simp only [slice, Finset.mem_filter, Finset.mem_Icc, and_comm]
+  simp only [z1, Finset.mem_filter, Finset.mem_Icc, and_comm]
 
-theorem card_slice (S : Set ℕ) (x : ℕ) : (slice S x).card = Erdos785.counting S x := by
-  have h : ((slice S x : Finset ℕ) : Set ℕ) = S ∩ Set.Icc 1 x := by
+theorem z2 (S : Set ℕ) (x : ℕ) : (z1 S x).card = Erdos785.counting S x := by
+  have h : ((z1 S x : Finset ℕ) : Set ℕ) = S ∩ Set.Icc 1 x := by
     ext a
-    simp only [Finset.mem_coe, mem_slice, Set.mem_inter_iff, Set.mem_Icc]
+    simp only [Finset.mem_coe, z0, Set.mem_inter_iff, Set.mem_Icc]
   rw [Erdos785.counting, ← h, Set.ncard_coe_finset]
 
-theorem slice_mono (S : Set ℕ) : Monotone (slice S) := by
+theorem z5 (S : Set ℕ) : Monotone (z1 S) := by
   intro x y hxy a ha
-  obtain ⟨hS, h₁, hx⟩ := mem_slice.mp ha
-  exact mem_slice.mpr ⟨hS, h₁, hx.trans hxy⟩
+  obtain ⟨hS, h₁, hx⟩ := z0.mp ha
+  exact z0.mpr ⟨hS, h₁, hx.trans hxy⟩
 
 /-- Among pairs whose second coordinate lies beyond `x - t`, the pairs
 whose first coordinate is `t` cannot contribute to covering `[K,x]`. -/
-theorem excess (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K x t : ℕ)
-    (hcov : ∀ n ≥ K, n ∈ A + B) (ht : t ∈ slice A x) :
-    let U := slice A x
-    let V := slice B (x - t)
+theorem v6 (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K x t : ℕ)
+    (hcov : ∀ n ≥ K, n ∈ A + B) (ht : t ∈ z1 A x) :
+    let U := z1 A x
+    let V := z1 B (x - t)
     (U.card : ℝ) * V.card - ((U ×ˢ V).image (fun p => p.1 + p.2)).card +
       (Erdos785.counting B x : ℝ) - Erdos785.counting B (x - t) ≤
         (Erdos785.counting A x : ℝ) * Erdos785.counting B x - x + K := by
-  let U := slice A x
-  let V := slice B (x - t)
-  let W := slice B x
+  let U := z1 A x
+  let V := z1 B (x - t)
+  let W := z1 B x
   let f (p : ℕ × ℕ) : ℕ := p.1 + p.2
   let S := (U ×ˢ V).image f
   let T := ((U.erase t) ×ˢ (W \ V)).image f
@@ -556,14 +556,14 @@ theorem excess (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K x t : ℕ)
     obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_add.mp (hcov n hKn)
     have ha₁ : 1 ≤ a := Nat.pos_of_ne_zero (fun h => hA0 (h ▸ ha))
     have hb₁ : 1 ≤ b := Nat.pos_of_ne_zero (fun h => hB0 (h ▸ hb))
-    have haU : a ∈ U := mem_slice.mpr ⟨ha, ha₁, by omega⟩
-    have hbW : b ∈ W := mem_slice.mpr ⟨hb, hb₁, by omega⟩
+    have haU : a ∈ U := z0.mpr ⟨ha, ha₁, by omega⟩
+    have hbW : b ∈ W := z0.mpr ⟨hb, hb₁, by omega⟩
     by_cases hbV : b ∈ V
     · exact Finset.mem_union_left _ (Finset.mem_image.mpr
         ⟨(a, b), Finset.mem_product.mpr ⟨haU, hbV⟩, hab⟩)
     · have hbt : x - t < b := by
         by_contra! h
-        exact hbV (mem_slice.mpr ⟨hb, hb₁, h⟩)
+        exact hbV (z0.mpr ⟨hb, hb₁, h⟩)
       have hat : a ≠ t := by
         intro h
         omega
@@ -579,37 +579,37 @@ theorem excess (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K x t : ℕ)
     omega
   have hReal : (x : ℝ) ≤ (S.card : ℝ) + (U.erase t).card * (W \ V).card + K := by
     exact_mod_cast hNat
-  have hVW : V ⊆ W := slice_mono B (Nat.sub_le x t)
+  have hVW : V ⊆ W := z5 B (Nat.sub_le x t)
   have hUpos : 1 ≤ U.card := Finset.card_pos.mpr ⟨t, ht⟩
   rw [Finset.card_erase_of_mem ht, Finset.card_sdiff_of_subset hVW,
     Nat.cast_sub hUpos, Nat.cast_sub (Finset.card_le_card hVW), Nat.cast_one] at hReal
-  rw [← card_slice A x, ← card_slice B x, ← card_slice B (x - t)]
+  rw [← z2 A x, ← z2 B x, ← z2 B (x - t)]
   change (U.card : ℝ) * V.card - S.card + (W.card : ℝ) - V.card ≤
     (U.card : ℝ) * W.card - x + K
   nlinarith only [hReal]
 
 /-- For a difference at most `t`, the second coordinate lies in the slice
 up to the first coordinate plus `t`. Larger differences occupy a short interval. -/
-theorem diff_upper (A B : Set ℕ) (x t : ℕ) (hxt : 2 * t ≤ x) :
-    let U := slice A x
-    let V := slice B (x - t)
+theorem v5 (A B : Set ℕ) (x t : ℕ) (hxt : 2 * t ≤ x) :
+    let U := z1 A x
+    let V := z1 B (x - t)
     ((U ×ˢ V).image (fun p => (p.2 : ℤ) - (p.1 : ℤ))).card ≤
       (∑ a ∈ U, Erdos785.counting B (a + t)) + (x - 2 * t) := by
-  let U := slice A x
-  let V := slice B (x - t)
-  let L (a : ℕ) : Finset ℤ := (slice B (a + t)).image (fun b : ℕ => (b : ℤ) - (a : ℤ))
+  let U := z1 A x
+  let V := z1 B (x - t)
+  let L (a : ℕ) : Finset ℤ := (z1 B (a + t)).image (fun b : ℕ => (b : ℤ) - (a : ℤ))
   let T := Finset.Icc ((t : ℤ) + 1) ((x : ℤ) - (t : ℤ))
   let D := (U ×ˢ V).image (fun p => (p.2 : ℤ) - (p.1 : ℤ))
   have hsub : D ⊆ U.biUnion L ∪ T := by
     intro z hz
     obtain ⟨⟨a, b⟩, hab, rfl⟩ := Finset.mem_image.mp hz
     obtain ⟨ha, hb⟩ := Finset.mem_product.mp hab
-    obtain ⟨_, ha₁, _⟩ := mem_slice.mp ha
-    obtain ⟨hbB, hb₁, hbx⟩ := mem_slice.mp hb
+    obtain ⟨_, ha₁, _⟩ := z0.mp ha
+    obtain ⟨hbB, hb₁, hbx⟩ := z0.mp hb
     by_cases h : (b : ℤ) - (a : ℤ) ≤ (t : ℤ)
     · apply Finset.mem_union_left
       exact Finset.mem_biUnion.mpr ⟨a, ha, Finset.mem_image.mpr
-        ⟨b, mem_slice.mpr ⟨hbB, hb₁, by omega⟩, rfl⟩⟩
+        ⟨b, z0.mpr ⟨hbB, hb₁, by omega⟩, rfl⟩⟩
     · apply Finset.mem_union_right
       apply Finset.mem_Icc.mpr
       omega
@@ -617,7 +617,7 @@ theorem diff_upper (A B : Set ℕ) (x t : ℕ) (hxt : 2 * t ≤ x) :
     apply Finset.card_biUnion_le.trans
     apply Finset.sum_le_sum
     intro a _
-    rw [← card_slice]
+    rw [← z2]
     exact Finset.card_image_le
   have hT : T.card = x - 2 * t := by
     rw [Int.card_Icc]
@@ -631,7 +631,7 @@ namespace RuzsaProof
 
 open Erdos785
 
-private lemma sum_bound (U : Finset ℕ) (f : ℕ → ℝ) {s t η : ℝ}
+private lemma v9 (U : Finset ℕ) (f : ℕ → ℝ) {s t η : ℝ}
     (hcard : (U.card : ℝ) = s) (hs : 0 < s) (ht : 0 ≤ t) (hη : 0 ≤ η) (hη1 : η ≤ 1)
     (hmean : ∑ a ∈ U, (a : ℝ) ≤ η * t * s)
     (hpoint : ∀ a ∈ U, s * f a ≤ (1 + η) * ((a : ℝ) + t)) :
@@ -663,39 +663,39 @@ theorem RuzsaProof.lower_bound : type_of% @Erdos785.erdos_785.variants.ruzsa_low
   have hηε : 8 * η ≤ ε := by
     have hle : η ≤ ε / 8 := min_le_left _ _
     linarith
-  obtain ⟨N, hN⟩ := eventually_atTop.mp (prod_bounds h.2 hη)
-  have hstar := star_tendsto hA
-  have hUniform := RuzsaLimits.uniform_upper h.2 hsmall hη
-  have hMean := hstar.eventually (RuzsaLimits.mean_small hsmall hη)
-  have hAone := (tendsto_atTop.mp (count_tendsto hA hA0)) 1
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (v1 h.2 hη)
+  have hstar := w3 hA
+  have hUniform := RuzsaLimits.x1 h.2 hsmall hη
+  have hMean := hstar.eventually (RuzsaLimits.v4 hsmall hη)
+  have hAone := (tendsto_atTop.mp (z6 hA hA0)) 1
   have hScaled : Tendsto (fun x : ℕ => 2 * ((K : ℝ) + 1) * ((counting A x : ℝ) / x)) atTop (𝓝 0) := by
     have hc : Tendsto (fun _ : ℕ => 2 * ((K : ℝ) + 1)) atTop (𝓝 (2 * ((K : ℝ) + 1))) :=
       tendsto_const_nhds
-    simpa only [mul_zero, Pi.mul_def] using hc.mul (sparse hB hB0 h.2)
+    simpa only [mul_zero, Pi.mul_def] using hc.mul (u3 hB hB0 h.2)
   have hLoss := hstar.eventually (hScaled.eventually (Iio_mem_nhds hη))
-  filter_upwards [star_eventually_mem hA, (tendsto_atTop.mp hstar) N, hUniform, hMean, hAone, hLoss]
+  filter_upwards [z9 hA, (tendsto_atTop.mp hstar) N, hUniform, hMean, hAone, hLoss]
     with x ht hNt huniform hmean hAone hloss
   let t := aStar A x
-  let U := RuzsaCount.slice A x
-  let V := RuzsaCount.slice B (x - t)
+  let U := RuzsaCount.z1 A x
+  let V := RuzsaCount.z1 B (x - t)
   have ht1 : 1 ≤ t := ht.2.1
   have htx : t ≤ x := ht.2.2
   have ht0 : (0 : ℝ) < t := Nat.cast_pos.mpr ht1
-  have hcardU : U.card = counting A x := RuzsaCount.card_slice A x
-  have hcardV : V.card = counting B (x - t) := RuzsaCount.card_slice B (x - t)
-  have hAt : counting A t = counting A x := counting_eq htx le_rfl
+  have hcardU : U.card = counting A x := RuzsaCount.z2 A x
+  have hcardV : V.card = counting B (x - t) := RuzsaCount.z2 B (x - t)
+  have hAt : counting A t = counting A x := q9 htx le_rfl
   have hA1 : 1 ≤ (counting A x : ℝ) := by exact_mod_cast hAone
   have hApos : 0 < (counting A x : ℝ) := zero_lt_one.trans_le hA1
-  have htU : t ∈ U := RuzsaCount.mem_slice.mpr ht
-  have hMax (a : ℕ) (ha : a ∈ U) : a ≤ t := le_star (RuzsaCount.mem_slice.mp ha)
+  have htU : t ∈ U := RuzsaCount.z0.mpr ht
+  have hMax (a : ℕ) (ha : a ∈ U) : a ≤ t := x4 (RuzsaCount.z0.mp ha)
   have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg _
   have hloss' : 2 * (K : ℝ) * (counting A x : ℝ) < η * (t : ℝ) := by
-    apply loss_small hA1 ht0 hK0
+    apply v7 hA1 ht0 hK0
     change 2 * ((K : ℝ) + 1) * ((counting A t : ℝ) / (t : ℝ)) < η at hloss
     simpa only [hAt] using hloss
   have hEx : (counting A x : ℝ) * counting B (x - t) - (RuzsaEnergy.sums U V).card +
       (counting B x : ℝ) - counting B (x - t) ≤ (counting A x : ℝ) * counting B x - x + K := by
-    have hh := RuzsaCount.excess A B hA0 hB0 K x t hCov htU
+    have hh := RuzsaCount.v6 A B hA0 hB0 K x t hCov htU
     change (U.card : ℝ) * V.card - (RuzsaEnergy.sums U V).card +
       (counting B x : ℝ) - counting B (x - t) ≤ (counting A x : ℝ) * counting B x - x + K at hh
     simpa only [hcardU, hcardV] using hh
@@ -708,53 +708,53 @@ theorem RuzsaProof.lower_bound : type_of% @Erdos785.erdos_785.variants.ruzsa_low
   have hWaste : (counting B x : ℝ) - counting B (x - t) ≤
       (counting A x : ℝ) * counting B x - x + K := by linarith only [hEx, hSCr]
   have hBmono : (counting B (x - t) : ℝ) ≤ counting B x := by
-    have hh := Finset.card_le_card (RuzsaCount.slice_mono B (Nat.sub_le x t))
-    rw [RuzsaCount.card_slice, RuzsaCount.card_slice] at hh
+    have hh := Finset.card_le_card (RuzsaCount.z5 B (Nat.sub_le x t))
+    rw [RuzsaCount.z2, RuzsaCount.z2] at hh
     exact_mod_cast hh
   change (1 - ε) * (t : ℝ) / (counting A x : ℝ) < (counting A x : ℝ) * counting B x - x
   by_cases hx : 2 * t ≤ x
   · have hbase : -(K : ℝ) ≤ (counting A x : ℝ) * counting B x - x := by
       linarith only [hWaste, hBmono]
-    have hSlice : RuzsaLimits.slice A t = U := by
+    have hSlice : RuzsaLimits.z1 A t = U := by
       ext a
       change a ∈ ((Finset.Icc 1 t).filter fun z => z ∈ A) ↔
         a ∈ ((Finset.Icc 1 x).filter fun z => z ∈ A)
       simp only [Finset.mem_filter, Finset.mem_Icc]
-      have ht' := Set.ext_iff.mp (trunc_eq (A := A) htx (le_refl t)) a
+      have ht' := Set.ext_iff.mp (x8 (A := A) htx (le_refl t)) a
       simpa only [Set.mem_inter_iff, Set.mem_Icc, and_comm] using ht'
     have hMeanU : ∑ a ∈ U, (a : ℝ) ≤ η * (t : ℝ) * counting A x := by
-      change (∑ a ∈ RuzsaLimits.slice A t, (a : ℝ)) ≤ η * (t : ℝ) * counting A t at hmean
+      change (∑ a ∈ RuzsaLimits.z1 A t, (a : ℝ)) ≤ η * (t : ℝ) * counting A t at hmean
       simpa only [hSlice, hAt] using hmean
     have hPoint (a : ℕ) (ha : a ∈ U) :
         (counting A x : ℝ) * counting B (a + t) ≤ (1 + η) * ((a : ℝ) + t) := by
       have hax : a + t ≤ x := by have hh := hMax a ha; omega
-      have hAat : counting A (a + t) = counting A x := counting_eq hax (by omega : t ≤ a + t)
+      have hAat : counting A (a + t) = counting A x := q9 hax (by omega : t ≤ a + t)
       have hb := (hN (a + t) (hNt.trans (by omega : t ≤ a + t))).2
       simpa only [hAat, Nat.cast_add] using hb
-    have hUS := sum_bound U (fun a => (counting B (a + t) : ℝ))
+    have hUS := v9 U (fun a => (counting B (a + t) : ℝ))
       (by exact_mod_cast hcardU) hApos ht0.le hη.le hη1 hMeanU hPoint
-    have hD : (RuzsaEnergy.diffs U V).card ≤ (∑ a ∈ U, counting B (a + t)) + (x - 2 * t) :=
-      RuzsaCount.diff_upper A B x t hx
-    have hD' : ((RuzsaEnergy.diffs U V).card : ℝ) ≤
+    have hD : (RuzsaEnergy.x9 U V).card ≤ (∑ a ∈ U, counting B (a + t)) + (x - 2 * t) :=
+      RuzsaCount.v5 A B x t hx
+    have hD' : ((RuzsaEnergy.x9 U V).card : ℝ) ≤
         (∑ a ∈ U, (counting B (a + t) : ℝ)) + ((x : ℝ) - 2 * (t : ℝ)) := by
-      have hh : ((RuzsaEnergy.diffs U V).card : ℝ) ≤
+      have hh : ((RuzsaEnergy.x9 U V).card : ℝ) ≤
           (((∑ a ∈ U, counting B (a + t)) + (x - 2 * t) : ℕ) : ℝ) := by exact_mod_cast hD
       simpa only [Nat.cast_add, Nat.cast_sum, Nat.cast_sub hx, Nat.cast_mul, Nat.cast_ofNat] using hh
-    have hDb : ((RuzsaEnergy.diffs U V).card : ℝ) ≤ (x : ℝ) - (1 - 3 * η) * (t : ℝ) := by
+    have hDb : ((RuzsaEnergy.x9 U V).card : ℝ) ≤ (x : ℝ) - (1 - 3 * η) * (t : ℝ) := by
       linarith only [hD', hUS]
-    have hEnergy := RuzsaEnergy.excess U V
+    have hEnergy := RuzsaEnergy.v6 U V
     rw [hcardU, hcardV] at hEnergy
-    exact finish_small hA1 ht0 hη hηε hK0 hloss' hEx hEnergy hDb hbase
+    exact x7 hA1 ht0 hη hηε hK0 hloss' hEx hEnergy hDb hbase
   · have hxt : (x : ℝ) ≤ 2 * (t : ℝ) := by exact_mod_cast (le_of_not_ge hx)
     have hV := huniform (x - t) (Nat.sub_le x t)
     rw [Nat.cast_sub htx] at hV
-    exact finish_large hA1 ht0 hη hηε hK0 hloss' hxt hWaste (hN x (hNt.trans htx)).1 hV
+    exact x3 hA1 ht0 hη hηε hK0 hloss' hxt hWaste (hN x (hNt.trans htx)).1 hV
 
 namespace ChenFinish
 
 open Erdos785
 
-lemma sparse_bound (A B : Set ℕ) (hA : A.Infinite) (hB : B.Infinite)
+lemma w4 (A B : Set ℕ) (hA : A.Infinite) (hB : B.Infinite)
     (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (h : IsExactAdditiveComplement A B)
     (hslow : Tendsto (fun n : ℕ => (counting A (2 * n) : ℝ) / counting A n) atTop (𝓝 1))
     (hPow : ∀ p : ℕ, Tendsto (fun n : ℕ => (counting A n : ℝ) ^ p / (n : ℝ)) atTop (𝓝 0))
@@ -768,14 +768,14 @@ lemma sparse_bound (A B : Set ℕ) (hA : A.Infinite) (hB : B.Infinite)
   have hpM : M ≤ ((p - 1 : ℕ) : ℝ) := by
     rw [Nat.cast_sub hp1, Nat.cast_one]
     linarith
-  have hTail := (RuzsaProof.star_tendsto hA).eventually
+  have hTail := (RuzsaProof.w3 hA).eventually
     ((hPow p).eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
   have hR := RuzsaProof.lower_bound A B hA hB hA0 hB0 h hslow (1 / 2) (by norm_num)
-  have hAone := (tendsto_atTop.mp (RuzsaProof.count_tendsto hA hA0)) 1
-  filter_upwards [hTail, hR, RuzsaProof.star_eventually_mem hA, hAone] with x hx hR hstar hone
+  have hAone := (tendsto_atTop.mp (RuzsaProof.z6 hA hA0)) 1
+  filter_upwards [hTail, hR, RuzsaProof.z9 hA, hAone] with x hx hR hstar hone
   let t := aStar A x
   have ht0 : 0 < (t : ℝ) := Nat.cast_pos.mpr hstar.2.1
-  have hcount : counting A t = counting A x := RuzsaProof.counting_eq hstar.2.2 le_rfl
+  have hcount : counting A t = counting A x := RuzsaProof.q9 hstar.2.2 le_rfl
   have hAx1 : 1 ≤ (counting A x : ℝ) := by exact_mod_cast hone
   have hAx0 : 0 < (counting A x : ℝ) := zero_lt_one.trans_le hAx1
   change (counting A t : ℝ) ^ p / (t : ℝ) < 1 / 2 at hx
@@ -805,32 +805,32 @@ end ChenFinish
 namespace ChenCount
 
 open Erdos785 (counting)
-open RuzsaCount (slice mem_slice card_slice slice_mono)
+open RuzsaCount (z1 z0 z2 z5)
 
 theorem jump (A : Set ℕ) (n : ℕ) : counting A (n + 1) ≤ counting A n + 1 := by
-  have hsub : slice A (n + 1) ⊆ insert (n + 1) (slice A n) := by
+  have hsub : z1 A (n + 1) ⊆ insert (n + 1) (z1 A n) := by
     intro a ha
-    obtain ⟨hA, ha1, hax⟩ := mem_slice.mp ha
+    obtain ⟨hA, ha1, hax⟩ := z0.mp ha
     by_cases he : a = n + 1
     · exact Finset.mem_insert.mpr (Or.inl he)
-    · exact Finset.mem_insert.mpr (Or.inr (mem_slice.mpr ⟨hA, ha1, by omega⟩))
-  rw [← card_slice, ← card_slice]
+    · exact Finset.mem_insert.mpr (Or.inr (z0.mpr ⟨hA, ha1, by omega⟩))
+  rw [← z2, ← z2]
   exact (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
 
 /-- Coverage by sums through `2*x` omits the rectangle in which both coordinates exceed `x`. -/
-theorem rectangle (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K : ℕ)
+theorem v8 (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K : ℕ)
     (hCov : ∀ j ≥ K, j ∈ A + B) (x : ℕ) :
     ((counting A (2 * x) : ℝ) - counting A x) * ((counting B (2 * x) : ℝ) - counting B x) ≤
       (counting A (2 * x) : ℝ) * counting B (2 * x) - (2 * x : ℕ) + K := by
-  let U := slice A (2 * x)
-  let V := slice B (2 * x)
-  let U₀ := slice A x
-  let V₀ := slice B x
+  let U := z1 A (2 * x)
+  let V := z1 B (2 * x)
+  let U₀ := z1 A x
+  let V₀ := z1 B x
   let P := U ×ˢ V
   let Q := (U \ U₀) ×ˢ (V \ V₀)
   let f (p : ℕ × ℕ) : ℕ := p.1 + p.2
-  have hU : U₀ ⊆ U := slice_mono A (by omega)
-  have hV : V₀ ⊆ V := slice_mono B (by omega)
+  have hU : U₀ ⊆ U := z5 A (by omega)
+  have hV : V₀ ⊆ V := z5 B (by omega)
   have hQP : Q ⊆ P := by
     intro p hp
     obtain ⟨ha, hb⟩ := Finset.mem_product.mp hp
@@ -841,18 +841,18 @@ theorem rectangle (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K : ℕ)
     obtain ⟨a, haA, b, hbB, hab⟩ := Set.mem_add.mp (hCov j hKj)
     have ha : 1 ≤ a := Nat.pos_of_ne_zero (fun h => hA0 (h ▸ haA))
     have hb : 1 ≤ b := Nat.pos_of_ne_zero (fun h => hB0 (h ▸ hbB))
-    have haU : a ∈ U := mem_slice.mpr ⟨haA, ha, by omega⟩
-    have hbV : b ∈ V := mem_slice.mpr ⟨hbB, hb, by omega⟩
+    have haU : a ∈ U := z0.mpr ⟨haA, ha, by omega⟩
+    have hbV : b ∈ V := z0.mpr ⟨hbB, hb, by omega⟩
     refine Finset.mem_image.mpr ⟨(a, b), Finset.mem_sdiff.mpr
       ⟨Finset.mem_product.mpr ⟨haU, hbV⟩, ?_⟩, hab⟩
     intro h
     obtain ⟨haQ, hbQ⟩ := Finset.mem_product.mp h
     have hax : x < a := by
       by_contra! hn
-      exact (Finset.mem_sdiff.mp haQ).2 (mem_slice.mpr ⟨haA, ha, hn⟩)
+      exact (Finset.mem_sdiff.mp haQ).2 (z0.mpr ⟨haA, ha, hn⟩)
     have hbx : x < b := by
       by_contra! hn
-      exact (Finset.mem_sdiff.mp hbQ).2 (mem_slice.mpr ⟨hbB, hb, hn⟩)
+      exact (Finset.mem_sdiff.mp hbQ).2 (z0.mpr ⟨hbB, hb, hn⟩)
     omega
   have hcount := (Finset.card_le_card hsub).trans Finset.card_image_le
   rw [Nat.card_Icc, Finset.card_sdiff_of_subset hQP] at hcount
@@ -870,7 +870,7 @@ theorem rectangle (A B : Set ℕ) (hA0 : 0 ∉ A) (hB0 : 0 ∉ B) (K : ℕ)
     change (((U ×ˢ V).card : ℝ)) = _
     rw [Finset.card_product, Nat.cast_mul]
   rw [hQprod, hPprod] at hR
-  rw [← card_slice A (2 * x), ← card_slice A x, ← card_slice B (2 * x), ← card_slice B x]
+  rw [← z2 A (2 * x), ← z2 A x, ← z2 B (2 * x), ← z2 B x]
   change ((U.card : ℝ) - U₀.card) * ((V.card : ℝ) - V₀.card) ≤
     (U.card : ℝ) * V.card - (2 * x : ℕ) + K
   linarith only [hR]
@@ -879,7 +879,7 @@ end ChenCount
 
 namespace ChenSparse
 
-private lemma log2_div_tendsto {N : ℕ} (hN : 0 < N) :
+private lemma w7 {N : ℕ} (hN : 0 < N) :
     Tendsto (fun n : ℕ => (n/N).log2) atTop atTop := by
   apply tendsto_atTop.2
   intro k
@@ -888,7 +888,7 @@ private lemma log2_div_tendsto {N : ℕ} (hN : 0 < N) :
   have hq : n/N ≠ 0 := (lt_of_lt_of_le (by positivity) hpow).ne'
   exact (Nat.le_log2 hq).2 hpow
 
-private lemma ratio_tendsto_of_doubling {f : ℕ → ℝ} (h₀ : ∀ n, 0 ≤ f n)
+private lemma q1 {f : ℕ → ℝ} (h₀ : ∀ n, 0 ≤ f n)
     (hf : Monotone f) (hd : ∀ᶠ n in atTop, f (2*n) ≤ (3/2 : ℝ)*f n) :
     Tendsto (fun n : ℕ => f n / (n : ℝ)) atTop (𝓝 0) := by
   obtain ⟨N,hN⟩ := eventually_atTop.1 hd
@@ -912,7 +912,7 @@ private lemma ratio_tendsto_of_doubling {f : ℕ → ℝ} (h₀ : ∀ n, 0 ≤ f
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 3/4)
         (by norm_num)).const_mul C
   have hLim : Tendsto (fun n : ℕ => C * (3/4 : ℝ)^(n/s).log2) atTop (𝓝 0) :=
-    hC.comp (log2_div_tendsto hs)
+    hC.comp (w7 hs)
   apply squeeze_zero' (Eventually.of_forall (fun n => div_nonneg (h₀ n) (Nat.cast_nonneg n))) _ hLim
   filter_upwards [eventually_ge_atTop s] with n hn
   let k := (n/s).log2
@@ -938,7 +938,7 @@ private lemma ratio_tendsto_of_doubling {f : ℕ → ℝ} (h₀ : ∀ n, 0 ≤ f
       dsimp [C]
       field_simp [hsR.ne', pow_ne_zero k (by norm_num : (2 : ℝ) ≠ 0)]
 
-theorem power_ratio {a : ℕ → ℕ} (ha : Monotone a)
+theorem w9 {a : ℕ → ℕ} (ha : Monotone a)
     (hslow : Tendsto (fun n : ℕ => (a (2*n) : ℝ) / a n) atTop (𝓝 1)) (p : ℕ) :
     Tendsto (fun n : ℕ => (a n : ℝ)^p/(n : ℝ)) atTop (𝓝 0) := by
   let f (n : ℕ) : ℝ := (a n : ℝ)^p
@@ -960,7 +960,7 @@ theorem power_ratio {a : ℕ → ℕ} (ha : Monotone a)
     change ((a (2*n) : ℝ)/(a n : ℝ))^p < (3/2 : ℝ) at h
     rw [div_pow] at h
     exact (div_le_iff₀ (pow_pos ha₀ _)).1 h.le
-  exact ratio_tendsto_of_doubling h₀ hf hd
+  exact q1 h₀ hf hd
 
 end ChenSparse
 
@@ -969,7 +969,7 @@ namespace ChenDichotomy
 open Filter
 open scoped Topology
 
-private lemma separated {r s : ℝ} (hs : 1 ≤ s) (hp : 19 / 10 < r * s)
+private lemma u0 {r s : ℝ} (hs : 1 ≤ s) (hp : 19 / 10 < r * s)
     (hd : (r - 1) * (s - 1) < 1 / 20) : r < 5 / 4 ∨ 3 / 2 < r := by
   by_contra! h
   have hS : 6 / 5 < s := by
@@ -983,7 +983,7 @@ private lemma separated {r s : ℝ} (hs : 1 ≤ s) (hp : 19 / 10 < r * s)
       _ ≤ _ := mul_le_mul (by linarith [h.1]) (by linarith) (by norm_num) (by linarith [h.1])
   linarith
 
-private lemma step_bound {A A' T T' : ℝ} (hA : 32 ≤ A) (hAlo : A ≤ A')
+private lemma v3 {A A' T T' : ℝ} (hA : 32 ≤ A) (hAlo : A ≤ A')
     (hAhi : A' ≤ A + 1) (hTlo : T ≤ T') (hThi : T' ≤ T + 2) (hr0 : 0 ≤ T / A)
     (hr3 : T / A ≤ 3) : |T' / A' - T / A| < 1 / 4 := by
   have hApos : 0 < A := by linarith
@@ -1003,7 +1003,7 @@ private lemma step_bound {A A' T T' : ℝ} (hA : 32 ≤ A) (hAlo : A ≤ A')
   rw [hEq, abs_div, abs_of_pos hApos', div_lt_iff₀ hApos']
   exact abs_lt.mpr ⟨by linarith, by linarith⟩
 
-private lemma stable (r : ℕ → ℝ)
+private lemma u2 (r : ℕ → ℝ)
     (hGap : ∀ᶠ n in atTop, r n < 5 / 4 ∨ 3 / 2 < r n)
     (hStep : ∀ᶠ n in atTop, |r (n + 1) - r n| < 1 / 4) :
     (∀ᶠ n in atTop, r n < 5 / 4) ∨ (∀ᶠ n in atTop, 3 / 2 < r n) := by
@@ -1029,7 +1029,7 @@ private lemma stable (r : ℕ → ℝ)
     filter_upwards [hUniform, hGap] with n hn hg
     exact hg.resolve_left (fun hl => hBase (hn.mp hl))
 
-private lemma near_one {r s D : ℕ → ℝ} (hD : Tendsto D atTop (𝓝 0))
+private lemma v0 {r s D : ℕ → ℝ} (hD : Tendsto D atTop (𝓝 0))
     (hFactor : ∀ᶠ n in atTop, (r n - 1) * (s n - 1) = D n)
     (hr : ∀ᶠ n in atTop, 1 ≤ r n) (hs : ∀ᶠ n in atTop, 3 / 2 < s n) :
     Tendsto r atTop (𝓝 1) := by
@@ -1043,7 +1043,7 @@ private lemma near_one {r s D : ℕ → ℝ} (hD : Tendsto D atTop (𝓝 0))
   linarith
 
 /-- Under exact product asymptotics and the rectangle bound, one side is sparse. -/
-theorem sparse_side {a b : ℕ → ℕ} {K : ℝ} (ha : Monotone a) (hb : Monotone b)
+theorem v2 {a b : ℕ → ℕ} {K : ℝ} (ha : Monotone a) (hb : Monotone b)
     (haInf : Tendsto a atTop atTop) (hbInf : Tendsto b atTop atTop)
     (hJump : ∀ n, a (n + 1) ≤ a n + 1)
     (hprod : Tendsto (fun n => (a n : ℝ) * b n / (n : ℝ)) atTop (𝓝 1))
@@ -1112,7 +1112,7 @@ theorem sparse_side {a b : ℕ → ℕ} {K : ℝ} (ha : Monotone a) (hb : Monoto
   have hSeparated : ∀ᶠ n in atTop, r n < 5 / 4 ∨ 3 / 2 < r n := by
     filter_upwards [hOne, hProdLo, hD.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 20))]
       with n hn hp hd
-    exact separated hn.2 hp hd
+    exact u0 hn.2 hp hd
   have hStep : ∀ᶠ n in atTop, |r (n + 1) - r n| < 1 / 4 := by
     filter_upwards [haBig, hOne, hProdHi] with n haN ho hp
     have hr0 : 0 ≤ r n := by linarith [ho.1]
@@ -1126,10 +1126,10 @@ theorem sparse_side {a b : ℕ → ℕ} {K : ℝ} (ha : Monotone a) (hb : Monoto
       rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega]
       omega
     change |(a (2 * (n + 1)) : ℝ) / a (n + 1) - (a (2 * n) : ℝ) / a n| < 1 / 4
-    exact step_bound (by exact_mod_cast haN) (by exact_mod_cast ha (Nat.le_succ n))
+    exact v3 (by exact_mod_cast haN) (by exact_mod_cast ha (Nat.le_succ n))
       (by exact_mod_cast hJump n) (by exact_mod_cast ha (by omega : 2 * n ≤ 2 * (n + 1)))
       (by exact_mod_cast haDouble) hr0 hr3
-  rcases stable r hSeparated hStep with hlo | hhi
+  rcases u2 r hSeparated hStep with hlo | hhi
   · left
     have hsHi : ∀ᶠ n in atTop, 3 / 2 < s n := by
       filter_upwards [hlo, hProdLo, hOne] with n hr hp ho
@@ -1137,33 +1137,33 @@ theorem sparse_side {a b : ℕ → ℕ} {K : ℝ} (ha : Monotone a) (hb : Monoto
       have hmul : r n * s n ≤ (5 / 4 : ℝ) * (3 / 2) :=
         mul_le_mul hr.le hs (by linarith [ho.2]) (by norm_num)
       linarith
-    exact near_one hD (Eventually.of_forall fun _ => rfl) (hOne.mono fun _ hn => hn.1) hsHi
+    exact v0 hD (Eventually.of_forall fun _ => rfl) (hOne.mono fun _ hn => hn.1) hsHi
   · right
-    exact near_one hD (Eventually.of_forall fun _ => mul_comm _ _) (hOne.mono fun _ hn => hn.2) hhi
+    exact v0 hD (Eventually.of_forall fun _ => mul_comm _ _) (hOne.mono fun _ hn => hn.2) hhi
 
 end ChenDichotomy
 
-private theorem chenFangEstimate : type_of% @Erdos785.erdos_785.variants.chen_fang := by
+private theorem w5 : type_of% @Erdos785.erdos_785.variants.chen_fang := by
   intro A B hA hB hA0 hB0 h M hM
   obtain ⟨K, hCov⟩ := eventually_atTop.mp h.1
-  have ha := RuzsaLimits.counting_monotone A
-  have hb := RuzsaLimits.counting_monotone B
-  have hD := ChenDichotomy.sparse_side (K := (K : ℝ)) ha hb
-    (RuzsaProof.count_tendsto hA hA0) (RuzsaProof.count_tendsto hB hB0)
-    (ChenCount.jump A) h.2 (Eventually.of_forall (ChenCount.rectangle A B hA0 hB0 K hCov))
+  have ha := RuzsaLimits.z3 A
+  have hb := RuzsaLimits.z3 B
+  have hD := ChenDichotomy.v2 (K := (K : ℝ)) ha hb
+    (RuzsaProof.z6 hA hA0) (RuzsaProof.z6 hB hB0)
+    (ChenCount.jump A) h.2 (Eventually.of_forall (ChenCount.v8 A B hA0 hB0 K hCov))
   rcases hD with hSlow | hSlow
-  · exact ChenFinish.sparse_bound A B hA hB hA0 hB0 h hSlow
-      (ChenSparse.power_ratio ha hSlow) M hM
+  · exact ChenFinish.w4 A B hA hB hA0 hB0 h hSlow
+      (ChenSparse.w9 ha hSlow) M hM
   · have hSwap : IsExactAdditiveComplement B A :=
       ⟨h.1.symm, by simpa only [mul_comm] using h.2⟩
-    have hBound := ChenFinish.sparse_bound B A hB hA hB0 hA0 hSwap hSlow
-      (ChenSparse.power_ratio hb hSlow) M hM
+    have hBound := ChenFinish.w4 B A hB hA hB0 hA0 hSwap hSlow
+      (ChenSparse.w9 hb hSlow) M hM
     simpa only [min_comm, mul_comm] using hBound
 
 theorem OMA.solution : type_of% @Erdos785.erdos_785.variants.sarkozy_szemeredi := by
   intro A B hA hB hA0 hB0 h
   refine ⟨1, zero_lt_one, ?_⟩
-  filter_upwards [chenFangEstimate A B hA hB hA0 hB0 h 2 (by norm_num)] with x hx
+  filter_upwards [w5 A B hA hB hA0 hB0 h 2 (by norm_num)] with x hx
   rw [Real.rpow_two] at hx
   rw [one_mul]
   have count_le_sq (k : ℕ) : (k : ℝ) ≤ (k : ℝ) ^ 2 := by
