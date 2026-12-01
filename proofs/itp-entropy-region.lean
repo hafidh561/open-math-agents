@@ -1,43 +1,5 @@
 import OMAStatements.S_itp_entropy_region
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.GroupWithZero.Units.Fintype
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Algebra.Polynomial.Inductions
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Nat.Prime.Infinite
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.Finiteness
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Vandermonde
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.Order.Monotone
+import Mathlib
 
 /-!
 Disproof of semialgebraicity of the four-variable almost-entropic cone.
@@ -55,7 +17,7 @@ noncomputable def mass (f : Ω → X) (x : X) : ℝ := by
   exact ((univ.filter fun a => f a = x).card : ℝ) / Fintype.card Ω
 
 /-- Summing the joint masses over complete configurations induces the same
-marginal as counting directly in the row space. The restriction map of the
+q7 as counting directly in the q16 space. The restriction map of the
 official statement is the special case g(x)=x restricted to the subset. -/
 theorem marginal_count (f : Ω → X) (g : X → Y) (y : Y) :
     (∑ x : X, if g x = y then mass f x else 0) = mass (g ∘ f) y := by
@@ -98,10 +60,10 @@ end
 section
 namespace EntropySlice
 
-abbrev Weights (R : Type*) := Fin 5 → R
+abbrev q5 (R : Type*) := Fin 5 → R
 
 /-- Coordinates of weights are f, l, m, δ=P/4 and v=V. Masks use A=1,B=2,C=4,D=8. -/
-def profile {R : Type*} [CommRing R] (w : Weights R) (i : Fin 16) : R :=
+def q1 {R : Type*} [CommRing R] (w : q5 R) (i : Fin 16) : R :=
   let f := w 0
   let L := w 1 + w 2
   let m := w 2
@@ -123,15 +85,15 @@ def V {R : Type*} [CommRing R] (h : Fin 16 → R) :=
 def P {R : Type*} [CommRing R] (h : Fin 16 → R) :=
   (h 3+h 6-h 2-h 7)+(h 3+h 5-h 1-h 7)+(h 3+h 10-h 2-h 11)+(h 3+h 9-h 1-h 11)
 
-theorem profile_forms {R : Type*} [CommRing R] (w : Weights R) :
-    J (profile w) = 2*w 0-3*w 3-w 4 ∧
-    V (profile w) = w 4 ∧ P (profile w) = 4*w 3 := by
-  refine ⟨?_,?_,?_⟩ <;> simp [J,V,P,profile] <;> ring
+theorem profile_forms {R : Type*} [CommRing R] (w : q5 R) :
+    J (q1 w) = 2*w 0-3*w 3-w 4 ∧
+    V (q1 w) = w 4 ∧ P (q1 w) = 4*w 3 := by
+  refine ⟨?_,?_,?_⟩ <;> simp [J,V,P,q1] <;> ring
 
-def cell {R : Type*} [Field R] (x y : R) : Weights R := ![1/2,1,1,x*y/4,y]
+def cell {R : Type*} [Field R] (x y : R) : q5 R := ![1/2,1,1,x*y/4,y]
 
-/-- Properties pulled back from an almost-entropic cone by the linear profile. -/
-structure ConeInputs (E : Set (Weights ℝ)) : Prop where
+/-- Properties pulled back from an almost-entropic cone by the linear q1. -/
+structure ConeInputs (E : Set (q5 ℝ)) : Prop where
   add : ∀ a ∈ E, ∀ b ∈ E, a+b ∈ E
   scale : ∀ a ∈ E, ∀ c : ℝ, 0 ≤ c → c • a ∈ E
   shared : ![1,0,0,0,0] ∈ E
@@ -146,7 +108,7 @@ theorem neutral_mem {E} (c : ConeInputs E) {a b m : ℝ} (ha : 0 ≤ a) (hb : 0 
   funext i
   fin_cases i <;> simp [Pi.add_apply,Pi.smul_apply,smul_eq_mul]
 
-theorem pad_ray {E} (c : ConeInputs E) {w : Weights ℝ} (hw : w ∈ E)
+theorem pad_ray {E} (c : ConeInputs E) {w : q5 ℝ} (hw : w ∈ E)
     {x : ℝ} (hpos : 0 < w 4) (hray : 4*w 3=x*w 4) :
     ∃ y : ℝ, 0 < y ∧ cell x y ∈ E := by
   let B := 1+|w 0|+|w 1|+|w 2|
@@ -171,7 +133,7 @@ theorem pad_ray {E} (c : ConeInputs E) {w : Weights ℝ} (hw : w ∈ E)
 
 /-- The positive and negative tables may be combined and padded to hit each desired ray. -/
 theorem hit_ray {E} (c : ConeInputs E) {x : ℝ} (hx : 0 < x)
-    {u v : Weights ℝ} (hu : u ∈ E) (hv : v ∈ E) (hup : 0 < u 3) (hvp : 0 < v 3)
+    {u v : q5 ℝ} (hu : u ∈ E) (hv : v ∈ E) (hup : 0 < u 3) (hvp : 0 < v 3)
     (huv : 4*u 3 < x*u 4) (hvv : x*v 4 < 4*v 3) :
     ∃ y : ℝ, 0 < y ∧ cell x y ∈ E := by
   let a := 4*v 3-x*v 4
@@ -191,7 +153,7 @@ theorem dyadic_cap (n : ℕ) (y : ℝ) (hy : 0 ≤ y) :
     let s := (2:ℕ)^n
     let T := (2:ℝ)^s
     let x := (1/2:ℝ)^(n+3)
-    let h := profile (cell x y)
+    let h := q1 (cell x y)
     (2*T-1)*V h ≤ J h+(((s:ℝ)-1)*T+1)*P h →
       y ≤ (1/2:ℝ)^s := by
   dsimp only
@@ -207,7 +169,7 @@ theorem dyadic_cap (n : ℕ) (y : ℝ) (hy : 0 ≤ y) :
     rw [pow_add]
     calc (2:ℝ)^n * ((1/2:ℝ)^n*(1/2:ℝ)^3) = (2*(1/2:ℝ))^n*(1/2:ℝ)^3 := by rw [mul_pow]; ring
          _ = _ := by norm_num
-  change (2*T-1)*V (profile (cell x y)) ≤ _ → _
+  change (2*T-1)*V (q1 (cell x y)) ≤ _ → _
   intro h
   rw [hforms.1,hforms.2.1,hforms.2.2] at h
   simp only [cell,Matrix.cons_val_zero,Matrix.cons_val_succ,Matrix.cons_val_fin_one] at h
@@ -306,26 +268,26 @@ section
 open Finset
 namespace EntropyPushforward
 
-noncomputable def push {Ω X : Type*} [Fintype Ω] (p : Ω → ℝ) (f : Ω → X) (x : X) : ℝ := by
+noncomputable def q6 {Ω X : Type*} [Fintype Ω] (p : Ω → ℝ) (f : Ω → X) (x : X) : ℝ := by
   classical exact ∑ a, if f a=x then p a else 0
 
 theorem sum_push {Ω X : Type*} [Fintype Ω] [Fintype X] (p : Ω → ℝ) (f : Ω → X) :
-    ∑ x, push p f x = ∑ a, p a := by classical simp [push,Finset.sum_comm]
+    ∑ x, q6 p f x = ∑ a, p a := by classical simp [q6,Finset.sum_comm]
 
 theorem push_nonneg {Ω X : Type*} [Fintype Ω] (p : Ω → ℝ) (hp : ∀ a, 0 ≤ p a)
-    (f : Ω → X) (x : X) : 0 ≤ push p f x := by
+    (f : Ω → X) (x : X) : 0 ≤ q6 p f x := by
   classical exact Finset.sum_nonneg (fun a _ => by split <;> simp [hp a])
 
 theorem push_comp {Ω X Y : Type*} [Fintype Ω] [Fintype X] (p : Ω → ℝ) (f : Ω → X)
-    (g : X → Y) : push (push p f) g = push p (g ∘ f) := by
+    (g : X → Y) : q6 (q6 p f) g = q6 p (g ∘ f) := by
   classical
   funext y
-  change (∑ x : X, if g x=y then push p f x else 0) = _
+  change (∑ x : X, if g x=y then q6 p f x else 0) = _
   calc
     _ = ∑ x : X, ∑ a : Ω, if g x=y then (if f a=x then p a else 0) else 0 := by
       apply sum_congr rfl
       intro x _
-      by_cases h : g x=y <;> simp [h,push]
+      by_cases h : g x=y <;> simp [h,q6]
     _ = _ := by
       rw [Finset.sum_comm]
       apply sum_congr rfl
@@ -337,9 +299,9 @@ theorem push_comp {Ω X Y : Type*} [Fintype Ω] [Fintype X] (p : Ω → ℝ) (f 
 
 theorem push_prod {Ω Ξ X Y : Type*} [Fintype Ω] [Fintype Ξ]
     (p : Ω → ℝ) (q : Ξ → ℝ) (f : Ω → X) (g : Ξ → Y) (x : X) (y : Y) :
-    push (fun a : Ω × Ξ => p a.1*q a.2) (Prod.map f g) (x,y) = push p f x*push q g y := by
+    q6 (fun a : Ω × Ξ => p a.1*q a.2) (Prod.map f g) (x,y) = q6 p f x*q6 q g y := by
   classical
-  simp only [push,Fintype.sum_prod_type]
+  simp only [q6,Fintype.sum_prod_type]
   rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]
   apply sum_congr rfl
@@ -349,10 +311,10 @@ theorem push_prod {Ω Ξ X Y : Type*} [Fintype Ω] [Fintype Ξ]
   by_cases h : f a=x <;> by_cases k : g b=y <;> simp [Prod.map,h,k]
 
 theorem push_injective {X Y : Type*} [Fintype X] (p : X → ℝ) (f : X → Y)
-    (hf : Function.Injective f) (a : X) : push p f (f a) = p a := by
-  classical simp [push,hf.eq_iff]
+    (hf : Function.Injective f) (a : X) : q6 p f (f a) = p a := by
+  classical simp [q6,hf.eq_iff]
 theorem push_off_image {X Y : Type*} [Fintype X] (p : X → ℝ) (f : X → Y)
-    (y : Y) (hy : y ∉ Set.range f) : push p f y = 0 := by
+    (y : Y) (hy : y ∉ Set.range f) : q6 p f y = 0 := by
   classical
   apply sum_eq_zero
   intro a _
@@ -402,23 +364,23 @@ private theorem boundedOne (p : K[X]) :
       exact (abs_add_le ..).trans (add_le_add (hm _ hx hx1) (hn _ hx hx1))⟩
 
 /-- Inner variable X is evaluated at x, outer variable Y at y. -/
-noncomputable def value (p : (K[X])[X]) (x y : K) : K := (p.eval (C y)).eval x
+noncomputable def q4 (p : (K[X])[X]) (x y : K) : K := (p.eval (C y)).eval x
 
 private theorem boundedTwo (p : (K[X])[X]) :
-    ∃ M : K, 0 ≤ M ∧ ∀ x y : K, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |value p x y| ≤ M := by
+    ∃ M : K, 0 ≤ M ∧ ∀ x y : K, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |q4 p x y| ≤ M := by
   induction p using Polynomial.induction_on' with
   | monomial n a =>
     obtain ⟨M,hM,hm⟩ := boundedOne a
     refine ⟨M,hM,?_⟩
     intro x y hx hx1 hy hy1
-    simp only [value,eval_monomial,eval_mul,eval_pow,eval_C,abs_mul,abs_of_nonneg (pow_nonneg hy n)]
+    simp only [q4,eval_monomial,eval_mul,eval_pow,eval_C,abs_mul,abs_of_nonneg (pow_nonneg hy n)]
     exact (mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ hy hy1)).trans (hm _ hx hx1)
   | add p q hp hq =>
     obtain ⟨M,hM,hm⟩ := hp
     obtain ⟨N,hN,hn⟩ := hq
     refine ⟨M+N,add_nonneg hM hN,?_⟩
     intro x y hx hx1 hy hy1
-    simp only [value, eval_add]
+    simp only [q4, eval_add]
     exact (abs_add_le ..).trans (add_le_add (hm _ _ hx hx1 hy hy1) (hn _ _ hx hx1 hy hy1))
 
 /-- S contains positive points below every prescribed power near the origin. -/
@@ -430,7 +392,7 @@ def HasFlatPoints (S : Set (K × K)) : Prop :=
 cannot lie in the zero set of any nonzero bivariate polynomial. -/
 theorem flat_points_escape_polynomial {S : Set (K × K)} (hs : HasFlatPoints S)
     {p : (K[X])[X]} (hp : p ≠ 0) :
-    ∃ x y : K, (x,y) ∈ S ∧ value p x y ≠ 0 := by
+    ∃ x y : K, (x,y) ∈ S ∧ q4 p x y ≠ 0 := by
   obtain ⟨j,a,B,ha,hpform⟩ := stripLow hp
   obtain ⟨d,c,T,hc,haform⟩ := stripLow ha
   obtain ⟨M,hM,hT⟩ := boundedOne T
@@ -446,24 +408,24 @@ theorem flat_points_escape_polynomial {S : Set (K × K)} (hs : HasFlatPoints S)
   refine ⟨x,y,hxy,?_⟩
   intro hz
   rw [hpform] at hz
-  simp only [value,eval_mul,eval_pow,eval_X,eval_add,eval_C] at hz
+  simp only [q4,eval_mul,eval_pow,eval_X,eval_add,eval_C] at hz
   have hzero := (mul_eq_zero.mp hz).resolve_left (pow_ne_zero _ hy.ne')
   rw [haform] at hzero
   simp only [eval_mul,eval_pow,eval_X,eval_add,eval_C] at hzero
   have hxd := pow_pos hx d
   have hq : y/x^d < ε := (div_lt_iff₀ hxd).mpr hflat
   have hq0 : 0 ≤ y/x^d := (div_pos hy hxd).le
-  have hcancel : c = -(x*T.eval x + (y/x^d)*value B x y) := by
+  have hcancel : c = -(x*T.eval x + (y/x^d)*q4 B x y) := by
     apply (mul_right_cancel₀ hxd.ne')
-    dsimp [value]
+    dsimp [q4]
     field_simp [hxd.ne']
     nlinarith only [hzero]
   have hbad : |c| ≤ ε*(M+N) := calc
-    |c| = |x*T.eval x + (y/x^d)*value B x y| := by
-      calc |c| = |-(x*T.eval x + (y/x^d)*value B x y)| := congrArg abs hcancel
+    |c| = |x*T.eval x + (y/x^d)*q4 B x y| := by
+      calc |c| = |-(x*T.eval x + (y/x^d)*q4 B x y)| := congrArg abs hcancel
            _ = _ := abs_neg _
-    _ ≤ |x*T.eval x| + |(y/x^d)*value B x y| := abs_add_le ..
-    _ = x*|T.eval x| + (y/x^d)*|value B x y| := by rw [abs_mul,abs_mul,abs_of_pos hx,abs_of_nonneg hq0]
+    _ ≤ |x*T.eval x| + |(y/x^d)*q4 B x y| := abs_add_le ..
+    _ = x*|T.eval x| + (y/x^d)*|q4 B x y| := by rw [abs_mul,abs_mul,abs_of_pos hx,abs_of_nonneg hq0]
     _ ≤ ε*M+ε*N := add_le_add
       (mul_le_mul hxe.le (hT _ hx.le hx1) (abs_nonneg _) heps.le)
       (mul_le_mul hq.le (hB _ _ hx.le hx1 hy.le hy1) (abs_nonneg _) heps.le)
@@ -503,26 +465,26 @@ theorem dyadic_samples_escape_polynomial [Archimedean K] {S : Set (K × K)}
     (samples : ∀ n : ℕ, ∃ y : K, (((1/2 : K)^(n+3)),y) ∈ S ∧
       0 < y ∧ y ≤ (1/2 : K)^(2^n : ℕ))
     {p : (K[X])[X]} (hp : p ≠ 0) :
-    ∃ x y : K, (x,y) ∈ S ∧ value p x y ≠ 0 :=
+    ∃ x y : K, (x,y) ∈ S ∧ q4 p x y ≠ 0 :=
   flat_points_escape_polynomial (dyadic_points_are_flat samples) hp
 
 
 private theorem pos_near (p : (K[X])[X]) {x y : K}
-    (hx : 0 ≤ x) (hx1 : x ≤ 1) (hp : 0 < value p x y) :
-    ∃ e : K, 0 < e ∧ ∀ δ : K, 0 < δ → δ < e → 0 < value p x (y+δ) := by
+    (hx : 0 ≤ x) (hx1 : x ≤ 1) (hp : 0 < q4 p x y) :
+    ∃ e : K, 0 < e ∧ ∀ δ : K, 0 < δ → δ < e → 0 < q4 p x (y+δ) := by
   let q := p.comp (X + C (C y))
   obtain ⟨M,hM,hm⟩ := boundedTwo q.divX
-  have ht (δ : K) : value q x δ = value p x (y+δ) := by
-    simp [value,q,eval_comp,map_add,add_comm]
-  have he (δ : K) : value q x δ = δ * value q.divX x δ + (q.coeff 0).eval x := by
+  have ht (δ : K) : q4 q x δ = q4 p x (y+δ) := by
+    simp [q4,q,eval_comp,map_add,add_comm]
+  have he (δ : K) : q4 q x δ = δ * q4 q.divX x δ + (q.coeff 0).eval x := by
     conv_lhs => rw [← X_mul_divX_add q]
-    simp only [value,eval_add,eval_mul,eval_X,eval_C]
-  have hconst : (q.coeff 0).eval x = value p x y := by
+    simp only [q4,eval_add,eval_mul,eval_X,eval_C]
+  have hconst : (q.coeff 0).eval x = q4 p x y := by
     have h1 := he 0
     rw [ht] at h1
     simpa using h1.symm
   have hd : 0 < M+1 := by linarith
-  refine ⟨min 1 (value p x y/(M+1)),lt_min zero_lt_one (div_pos hp hd),?_⟩
+  refine ⟨min 1 (q4 p x y/(M+1)),lt_min zero_lt_one (div_pos hp hd),?_⟩
   intro δ hδ hδe
   have hδ1 := (lt_min_iff.mp hδe).1.le
   have hδm := (lt_div_iff₀ hd).mp (lt_min_iff.mp hδe).2
@@ -531,8 +493,8 @@ private theorem pos_near (p : (K[X])[X]) {x y : K}
   nlinarith only [hδm,hδ,mul_le_mul_of_nonneg_left hlow hδ.le]
 
 private theorem pos_list (qs : List ((K[X])[X])) {x y : K}
-    (hx : 0 ≤ x) (hx1 : x ≤ 1) (hq : ∀ p ∈ qs, 0 < value p x y) :
-    ∃ e : K, 0 < e ∧ ∀ δ : K, 0 < δ → δ < e → ∀ p ∈ qs, 0 < value p x (y+δ) := by
+    (hx : 0 ≤ x) (hx1 : x ≤ 1) (hq : ∀ p ∈ qs, 0 < q4 p x y) :
+    ∃ e : K, 0 < e ∧ ∀ δ : K, 0 < δ → δ < e → ∀ p ∈ qs, 0 < q4 p x (y+δ) := by
   induction qs with
   | nil => exact ⟨1,zero_lt_one,by simp⟩
   | cons p qs ih =>
@@ -547,8 +509,8 @@ private theorem pos_list (qs : List ((K[X])[X])) {x y : K}
 /-- Every nonzero polynomial in a finite list is nonvanishing wherever this
 single nonzero product is nonvanishing. Identically zero tests are skipped. -/
 private theorem avoid_list (ps : List ((K[X])[X])) :
-    ∃ p : (K[X])[X], p ≠ 0 ∧ ∀ x y, value p x y ≠ 0 →
-      ∀ q ∈ ps, q ≠ 0 → value q x y ≠ 0 := by
+    ∃ p : (K[X])[X], p ≠ 0 ∧ ∀ x y, q4 p x y ≠ 0 →
+      ∀ q ∈ ps, q ≠ 0 → q4 q x y ≠ 0 := by
   classical
   induction ps with
   | nil => exact ⟨1,one_ne_zero,by simp⟩
@@ -561,53 +523,24 @@ private theorem avoid_list (ps : List ((K[X])[X])) :
         · exact hs x y hv t h hne⟩
     · refine ⟨q*p,mul_ne_zero hq hp,?_⟩
       intro x y hv t ht hne
-      have hmult : value q x y * value p x y ≠ 0 := by simpa [value] using hv
+      have hmult : q4 q x y * q4 p x y ≠ 0 := by simpa [q4] using hv
       rcases List.mem_cons.mp ht with rfl | h
       · exact left_ne_zero_of_mul hmult
       · exact hs x y (right_ne_zero_of_mul hmult) t h hne
 
 /-- Finite unions of basic sets defined by polynomial equalities and strict
 positivities. The polynomials are in K[X][Y]. -/
-def HasPlaneDescription (S : Set (K × K)) : Prop :=
+def q14 (S : Set (K × K)) : Prop :=
   ∃ pieces : List (List ((K[X])[X]) × List ((K[X])[X])), ∀ x y,
     (x,y) ∈ S ↔ ∃ w ∈ pieces,
-      (∀ p ∈ w.1, value p x y = 0) ∧ (∀ q ∈ w.2, 0 < value q x y)
-
-/-- No single-valued planar set with the dyadic samples furnished by the
-stability estimate admits a finite basic semialgebraic description. -/
-theorem dyadic_graph_not_semialgebraic [Archimedean K] {S : Set (K × K)}
-    (single : ∀ x y z, (x,y) ∈ S → (x,z) ∈ S → y = z)
-    (samples : ∀ n : ℕ, ∃ y : K, (((1/2 : K)^(n+3)),y) ∈ S ∧
-      0 < y ∧ y ≤ (1/2 : K)^(2^n : ℕ)) : ¬ HasPlaneDescription S := by
-  rintro ⟨pieces,desc⟩
-  let S' : Set (K × K) := {u | u ∈ S ∧ 0 ≤ u.1 ∧ u.1 ≤ 1}
-  have samples' (n : ℕ) : ∃ y : K, (((1/2 : K)^(n+3)),y) ∈ S' ∧
-      0 < y ∧ y ≤ (1/2 : K)^(2^n : ℕ) := by
-    obtain ⟨y,h,hy,hyb⟩ := samples n
-    exact ⟨y,⟨h,pow_nonneg (by norm_num) _,pow_le_one₀ (by norm_num) (by norm_num)⟩,hy,hyb⟩
-  obtain ⟨p,hp,havoid⟩ := avoid_list (pieces.flatMap Prod.fst)
-  obtain ⟨x,y,⟨hs,hx,hx1⟩,hv⟩ := dyadic_samples_escape_polynomial samples' hp
-  obtain ⟨w,hw,heq,hpos⟩ := (desc x y).mp hs
-  have hz : ∀ q ∈ w.1, q = 0 := by
-    intro q hq
-    by_contra hne
-    exact (havoid x y hv q (List.mem_flatMap.mpr ⟨w,hw,hq⟩) hne) (heq q hq)
-  obtain ⟨e,he,hnear⟩ := pos_list w.2 hx hx1 hpos
-  have h1 : 0 < e/2 := by linarith
-  have h2 : e/2 < e := by linarith
-  have hother : (x,y+e/2) ∈ S := (desc _ _).mpr
-    ⟨w,hw,fun q hq => by simp [hz q hq,value],hnear _ h1 h2⟩
-  have := single _ _ _ hs hother
-  linarith
-
-
+      (∀ p ∈ w.1, q4 p x y = 0) ∧ (∀ q ∈ w.2, 0 < q4 q x y)
 /-- Boundary points of a basic description must be on its equation loci
 when the only allowed one-sided motion is in the vertical direction. Only
 the original set, not the set of its fibre maxima, needs a description. -/
 theorem capped_fibres_not_semialgebraic [Archimedean K] {S : Set (K × K)}
     (samples : ∀ n : ℕ, let x := (1/2 : K)^(n+3)
       ∃ y : K, (x,y) ∈ S ∧ 0 < y ∧ y ≤ (1/2 : K)^(2^n : ℕ) ∧
-        ∀ t, (x,t) ∈ S → t ≤ y) : ¬ HasPlaneDescription S := by
+        ∀ t, (x,t) ∈ S → t ≤ y) : ¬ q14 S := by
   rintro ⟨pieces,desc⟩
   let T : Set (K × K) := {u | u ∈ S ∧ 0 ≤ u.1 ∧ u.1 ≤ 1 ∧ ∀ t, (u.1,t) ∈ S → t ≤ u.2}
   have sam (n : ℕ) : ∃ y : K, (((1/2 : K)^(n+3)),y) ∈ T ∧
@@ -624,7 +557,7 @@ theorem capped_fibres_not_semialgebraic [Archimedean K] {S : Set (K × K)}
   have h₁ : 0 < e/2 := by linarith
   have h₂ : e/2 < e := by linarith
   have hother : (x,y+e/2) ∈ S := (desc _ _).mpr
-    ⟨w,hw,fun q hq => by simp [hz q hq,value],hnear _ h₁ h₂⟩
+    ⟨w,hw,fun q hq => by simp [hz q hq,q4],hnear _ h₁ h₂⟩
   have := htop _ hother
   linarith
 
@@ -637,7 +570,7 @@ namespace EntropyCounts
 
 noncomputable def bits (n : ℕ) := Real.log n / Real.log 2
 
-/-- Entropy of a uniform marginal, including all zero-mass configurations. -/
+/-- Entropy of a uniform q7, including all zero-mass configurations. -/
 theorem flat_entropy {Y : Type*} [Fintype Y] [DecidableEq Y]
     (S : Finset Y) (hS : 0 < S.card) :
     (∑ y : Y, let p := if y∈S then (S.card : ℝ)⁻¹ else 0; -p*Real.log p)/Real.log 2
@@ -651,11 +584,11 @@ theorem flat_entropy {Y : Type*} [Fintype Y] [DecidableEq Y]
   simp_rw [hterm]
   simp [bits,Finset.sum_ite_mem, nsmul_eq_mul,← mul_assoc,hn]
 
-noncomputable def weights (d q m : ℕ) : Weights ℝ :=
+noncomputable def weights (d q m : ℕ) : q5 ℝ :=
   ![(d:ℝ)*bits q,bits q-bits m,bits m,bits m-bits (d+1),
     bits (q-1)-bits q+3*bits (d+1)-2*bits m]
 
-/-- d=r-1. All joint support orders, indexed by the mask of the marginal. -/
+/-- d=r-1. All joint support orders, indexed by the q8 of the q7. -/
 def supportCard (d q m : ℕ) (i : Fin 16) : ℕ :=
   let N := q^(2*d+1)
   match i.val with
@@ -669,23 +602,14 @@ def supportCard (d q m : ℕ) (i : Fin 16) : ℕ :=
   | _ => N*m*(d+1)*(q-1)
 
 theorem support_profile (d q m : ℕ) (hq : 2 ≤ q) (hm : 0 < m) (i : Fin 16) :
-    bits (supportCard d q m i) = profile (weights d q m) i := by
+    bits (supportCard d q m i) = q1 (weights d q m) i := by
   have hq' : (q:ℝ) ≠ 0 := by exact_mod_cast (by omega : q≠0)
   have hm' : (m:ℝ) ≠ 0 := by exact_mod_cast hm.ne'
   have ht' : ((q-1:ℕ):ℝ) ≠ 0 := by exact_mod_cast (by omega : q-1≠0)
   have hr' : ((d+1:ℕ):ℝ) ≠ 0 := by exact_mod_cast (by omega : d+1≠0)
   have hr'' : (d:ℝ)+1 ≠ 0 := by exact_mod_cast (by omega : d+1≠0)
-  fin_cases i <;> simp [supportCard,profile,weights,bits,Nat.cast_sub (show 1≤q by omega),
+  fin_cases i <;> simp [supportCard,q1,weights,bits,Nat.cast_sub (show 1≤q by omega),
     Real.log_mul,Real.log_pow,hq',hm',ht',hr',hr'',sub_ne_zero.mpr (show (q:ℝ)≠1 by exact_mod_cast (by omega : q≠1))] <;> ring
-
-/-- This conclusion uses the sixteen marginal entropies, with no MI assumptions. -/
-theorem information_of_counts (d q m : ℕ) (hq : 2 ≤ q) (hm : 0 < m)
-    (h : Fin 16 → ℝ) (counts : ∀ i, h i = bits (supportCard d q m i)) :
-    V h = bits (q-1)-bits q+3*bits (d+1)-2*bits m ∧ P h=4*(bits m-bits (d+1)) := by
-  have e : h=profile (weights d q m) := funext (fun i => (counts i).trans (support_profile _ _ _ hq hm i))
-  rw [e]
-  exact (profile_forms _).2
-
 end EntropyCounts
 end
 
@@ -699,7 +623,7 @@ theorem decode_code : ∀ S : Finset (Fin 4), decode (code S) = S := by decide +
 theorem code_decode : ∀ i : Fin 16, code (decode i) = i := by decide +kernel
 
 -- A sample is encoded by its low bits. Every variable has alphabet Fin 32.
-def row (t : Fin 4) (a : Fin (if t=3 then 32 else 8)) (i : Fin 4) : Fin 32 :=
+def q16 (t : Fin 4) (a : Fin (if t=3 then 32 else 8)) (i : Fin 4) : Fin 32 :=
   let z := a.val
   let k := match t.val with
     | 0 => match i.val with | 0 | 1 => z%4 | 2 => z%2 | _ => (z/2)%2
@@ -709,8 +633,8 @@ def row (t : Fin 4) (a : Fin (if t=3 then 32 else 8)) (i : Fin 4) : Fin 32 :=
     | _ => z &&& (![3,12,21,26] i : ℕ)
   Fin.ofNat 32 k
 
-def view (t : Fin 4) (S : Finset (Fin 4)) (a : Fin (if t=3 then 32 else 8)) :=
-  fun i : S => row t a i.1
+def q15 (t : Fin 4) (S : Finset (Fin 4)) (a : Fin (if t=3 then 32 else 8)) :=
+  fun i : S => q16 t a i.1
 
 -- Integer entropies in bits for each projected table. The order of masks is ABCD low-to-high.
 def rank (t : Fin 4) (i : Fin 16) : ℕ :=
@@ -724,8 +648,8 @@ set_option maxRecDepth 16000 in
 set_option maxHeartbeats 2000000 in
 /-- Exact finite enumeration of four small models, including all nonempty fibres. -/
 theorem counts : ∀ (t : Fin 4) (S : Finset (Fin 4)),
-    (univ.image (view t S)).card = 2^(rank t (code S)) ∧
-    ∀ a, (univ.filter fun b => view t S b = view t S a).card * 2^(rank t (code S)) =
+    (univ.image (q15 t S)).card = 2^(rank t (code S)) ∧
+    ∀ a, (univ.filter fun b => q15 t S b = q15 t S a).card * 2^(rank t (code S)) =
       (if t=3 then 32 else 8) := by decide +kernel
 
 def wt (t : Fin 4) (j : Fin 5) : ℝ :=
@@ -737,8 +661,8 @@ def wt (t : Fin 4) (j : Fin 5) : ℝ :=
   | _,_ => 0
 
 theorem rank_profile (t : Fin 4) (i : Fin 16) :
-    (rank t i : ℝ) = EntropySlice.profile (wt t) i := by
-  fin_cases t <;> fin_cases i <;> dsimp [rank,wt,EntropySlice.profile,Matrix.cons_val] <;> norm_num
+    (rank t i : ℝ) = EntropySlice.q1 (wt t) i := by
+  fin_cases t <;> fin_cases i <;> dsimp [rank,wt,EntropySlice.q1,Matrix.cons_val] <;> norm_num
 
 end EntropyFixtures
 end
@@ -750,15 +674,15 @@ namespace EntropyOperations
 noncomputable def ent {X : Type*} [Fintype X] (p : X → ℝ) : ℝ :=
   (∑ x, negMulLog (p x))/log 2
 noncomputable def obs {Ω X : Type*} [Fintype Ω] [Fintype X] (p : Ω → ℝ) (f : Ω → X) : ℝ :=
-  ent (push p f)
+  ent (q6 p f)
 
 theorem ent_inj {X Y : Type*} [Fintype X] [Fintype Y] (p : X → ℝ) (f : X → Y)
-    (hf : Function.Injective f) : ent (push p f) = ent p := by
+    (hf : Function.Injective f) : ent (q6 p f) = ent p := by
   classical
   unfold ent
   congr 1
   calc
-    _ = ∑ y ∈ univ.image f, negMulLog (push p f y) := by
+    _ = ∑ y ∈ univ.image f, negMulLog (q6 p f y) := by
       symm
       apply sum_subset (subset_univ _)
       intro y _ hy
@@ -768,7 +692,7 @@ theorem ent_inj {X Y : Type*} [Fintype X] [Fintype Y] (p : X → ℝ) (f : X →
 
 theorem obs_inj {Ω X Y : Type*} [Fintype Ω] [Fintype X] [Fintype Y] (p : Ω → ℝ)
     (f : Ω → X) (g : X → Y) (hg : Function.Injective g) : obs p (g ∘ f) = obs p f := by
-  simpa only [obs,← push_comp] using ent_inj (push p f) g hg
+  simpa only [obs,← push_comp] using ent_inj (q6 p f) g hg
 
 theorem ent_prod {X Y : Type*} [Fintype X] [Fintype Y] (p : X → ℝ) (q : Y → ℝ)
     (hp : ∑ x,p x=1) (hq : ∑ y,q y=1) :
@@ -784,8 +708,8 @@ theorem obs_prod {Ω Ξ X Y : Type*} [Fintype Ω] [Fintype Ξ] [Fintype X] [Fint
     (f : Ω → X) (g : Ξ → Y) :
     obs (fun a : Ω × Ξ => p a.1*q a.2) (Prod.map f g) = obs p f+obs q g := by
   unfold obs
-  have e : push (fun a : Ω × Ξ => p a.1*q a.2) (Prod.map f g) =
-      fun z => push p f z.1 * push q g z.2 := funext fun ⟨x,y⟩ => push_prod p q f g x y
+  have e : q6 (fun a : Ω × Ξ => p a.1*q a.2) (Prod.map f g) =
+      fun z => q6 p f z.1 * q6 q g z.2 := funext fun ⟨x,y⟩ => push_prod p q f g x y
   rw [e]
   exact ent_prod _ _ ((sum_push p f).trans hp) ((sum_push q g).trans hq)
 
@@ -802,12 +726,12 @@ theorem obs_flagged {Ω X : Type*} [Fintype Ω] [Fintype X] (p : Ω → ℝ)
     (hp : ∑ a,p a=1) (f : Ω → X) (t : ℝ) :
     obs (flagged t p) (Sum.map f (id : Unit → Unit)) = t*obs p f+tag t := by
   classical
-  have e : push (flagged t p) (Sum.map f (id : Unit → Unit)) = flagged t (push p f) := by
+  have e : q6 (flagged t p) (Sum.map f (id : Unit → Unit)) = flagged t (q6 p f) := by
     funext z
     cases z with
-    | inr z => simp [push,Fintype.sum_sum_type,flagged]
+    | inr z => simp [q6,Fintype.sum_sum_type,flagged]
     | inl x =>
-      simp [push,Fintype.sum_sum_type,flagged,Finset.mul_sum,mul_ite]
+      simp [q6,Fintype.sum_sum_type,flagged,Finset.mul_sum,mul_ite]
   unfold obs ent tag
   rw [e]
   simp only [Fintype.sum_sum_type,flagged,Sum.elim_inl,Sum.elim_inr,negMulLog_mul,
@@ -833,15 +757,13 @@ def BasicDescription {ι : Type*} (A : Set (ι → ℝ)) : Prop :=
 abbrev Bi := (ℝ[X])[X]
 noncomputable def constants : ℝ →+* Bi := C.comp C
 noncomputable def atPoint (x y : ℝ) : Bi →+* ℝ := (evalRingHom x).comp (evalRingHom (C y))
-private theorem atPoint_eq (x y : ℝ) (p : Bi) : atPoint x y p = value p x y := rfl
-
 theorem preimage {ι : Type*} (A : Set (ι → ℝ)) (φ : ι → Bi) (hA : BasicDescription A) :
-    HasPlaneDescription {u : ℝ × ℝ | (fun i => value (φ i) u.1 u.2) ∈ A} := by
+    q14 {u : ℝ × ℝ | (fun i => q4 (φ i) u.1 u.2) ∈ A} := by
   classical
   obtain ⟨m,r,s,P,Q,hA⟩ := hA
   let liftP : MvPolynomial ι ℝ →+* Bi := MvPolynomial.eval₂Hom constants φ
   have he (x y : ℝ) (p : MvPolynomial ι ℝ) :
-      value (liftP p) x y = MvPolynomial.eval (fun i => value (φ i) x y) p := by
+      q4 (liftP p) x y = MvPolynomial.eval (fun i => q4 (φ i) x y) p := by
     change atPoint x y (MvPolynomial.eval₂Hom constants φ p) = _
     rw [MvPolynomial.map_eval₂Hom]
     have hh : (atPoint x y).comp constants = RingHom.id ℝ := by
@@ -854,23 +776,23 @@ theorem preimage {ι : Type*} (A : Set (ι → ℝ)) (φ : ι → Bi) (hA : Basi
   simp only [Set.mem_setOf_eq,hA,Set.mem_iUnion,List.mem_ofFn,exists_exists_eq_and,
     forall_exists_index,forall_apply_eq_imp_iff,he]
 
-noncomputable def polyWeights : Weights Bi :=
+noncomputable def polyWeights : q5 Bi :=
   ![constants (1/2),1,1,constants (1/4)*C X*X,X]
 
 theorem weights_at (x y : ℝ) (j : Fin 5) : atPoint x y (polyWeights j) = cell x y j := by
   fin_cases j <;> simp [atPoint,polyWeights,constants,cell] <;> ring
 
 theorem profile_at (x y : ℝ) (k : Fin 16) :
-    value (profile polyWeights k) x y = profile (cell x y) k := by
-  change atPoint x y (profile polyWeights k) = _
-  fin_cases k <;> simp [profile,weights_at,map_ofNat]
+    q4 (q1 polyWeights k) x y = q1 (cell x y) k := by
+  change atPoint x y (q1 polyWeights k) = _
+  fin_cases k <;> simp [q1,weights_at,map_ofNat]
 
 /-- Polynomial substitution of the fixed slice into an arbitrary finite family
 of polynomials in entropy coordinates. No projection or quantifier elimination. -/
-theorem slice_preimage {ι : Type*} (mask : ι → Fin 16) (A : Set (ι → ℝ))
+theorem slice_preimage {ι : Type*} (q8 : ι → Fin 16) (A : Set (ι → ℝ))
     (hA : BasicDescription A) :
-    HasPlaneDescription {u : ℝ × ℝ | (fun i => profile (cell u.1 u.2) (mask i)) ∈ A} := by
-  simpa only [profile_at] using preimage A (fun i => profile polyWeights (mask i)) hA
+    q14 {u : ℝ × ℝ | (fun i => q1 (cell u.1 u.2) (q8 i)) ∈ A} := by
+  simpa only [profile_at] using preimage A (fun i => q1 polyWeights (q8 i)) hA
 
 end EntropyPullback
 end
@@ -940,7 +862,7 @@ namespace EntropyConditionalCopy
 
 variable {X R : Type*} [Fintype X] [Fintype R]
 
-/-- Conditional joining over one fixed value of the shared coordinates. -/
+/-- Conditional joining over one fixed q4 of the shared coordinates. -/
 noncomputable def glue (p : X → ℝ) (c : R → ℝ) (x : X) (r : R) :=
   p x*(c r/(∑ y,p y))
 
@@ -987,15 +909,15 @@ theorem entropy_identity (p : X → ℝ) (c : R → ℝ)
 
 variable {I C D : Type*} [Fintype I] [Fintype C] [Fintype D]
 
-noncomputable def marginal (p : I → C × D → ℝ) (i : I) (c : C) := ∑ d,p i (c,d)
-noncomputable def copy (p : I → C × D → ℝ) (i : I) := glue (p i) (marginal p i)
+noncomputable def q7 (p : I → C × D → ℝ) (i : I) (c : C) := ∑ d,p i (c,d)
+noncomputable def copy (p : I → C × D → ℝ) (i : I) := glue (p i) (q7 p i)
 
 theorem marginal_sum (p : I → C × D → ℝ) (i : I) :
-    ∑ c,marginal p i c=∑ x,p i x := by simp [marginal,Fintype.sum_prod_type]
+    ∑ c,q7 p i c=∑ x,p i x := by simp [q7,Fintype.sum_prod_type]
 
 theorem preserves_law (p : I → C × D → ℝ) (hp : ∀ i x,0≤p i x) (i : I) :
     (∀ x, ∑ r,copy p i x r=p i x) ∧
-    (∀ r, ∑ x,copy p i x r=marginal p i r) := by
+    (∀ r, ∑ x,copy p i x r=q7 p i r) := by
   exact ⟨left_marginal _ _ (hp i) (marginal_sum p i),
     right_marginal _ _ (fun r => sum_nonneg fun _ _ => hp _ _) (marginal_sum p i)⟩
 
@@ -1008,7 +930,7 @@ theorem copy_entropy (p : I → C × D → ℝ) (hp : ∀ i x,0≤p i x) :
     ent (fun z : I × (C × D) × C => copy p z.1 z.2.1 z.2.2) +
       ent (fun i => ∑ x,p i x) =
     ent (fun z : I × (C × D) => p z.1 z.2) +
-      ent (fun z : I × C => marginal p z.1 z.2) := by
+      ent (fun z : I × C => q7 p z.1 z.2) := by
   unfold ent
   rw [← add_div,← add_div]
   congr 1
@@ -1016,7 +938,7 @@ theorem copy_entropy (p : I → C × D → ℝ) (hp : ∀ i x,0≤p i x) :
   apply sum_congr rfl
   intro i _
   simpa only [copy,Fintype.sum_prod_type,← sum_add_distrib] using
-    entropy_identity (p i) (marginal p i) (hp i) (fun c => sum_nonneg fun _ _ => hp _ _) (marginal_sum p i)
+    entropy_identity (p i) (q7 p i) (hp i) (fun c => sum_nonneg fun _ _ => hp _ _) (marginal_sum p i)
 
 end EntropyConditionalCopy
 end
@@ -1041,7 +963,7 @@ theorem sub_eq {n k : ℕ} (p : (Fin n → Fin k) → ℝ) (S : Idx n) :
   apply sum_congr rfl
   intro y _
   congr 1
-  unfold marginalMass push
+  unfold marginalMass q6
   apply sum_congr rfl
   intro a _
   by_cases he : restr S a=y
@@ -1054,13 +976,13 @@ theorem realize {n : ℕ} {Ω X : Type*} [Fintype Ω] [Fintype X]
   classical
   let e := Fintype.equivFin X
   let f (a : Ω) (i : Fin n) := e (r a i)
-  refine ⟨Fintype.card X,push p f,push_nonneg p hp f,(sum_push p f).trans hs,?_⟩
+  refine ⟨Fintype.card X,q6 p f,push_nonneg p hp f,(sum_push p f).trans hs,?_⟩
   intro S
   rw [sub_eq]
   let g (v : S.1 → X) := fun i => e (v i)
   have hg : Function.Injective g := fun a b h => funext fun i => e.injective (congrFun h i)
   have hc := obs_inj p (restr S ∘ r) g hg
-  change obs p (restr S ∘ r) = ent (push (push p f) (restr S))
+  change obs p (restr S ∘ r) = ent (q6 (q6 p f) (restr S))
   rw [push_comp]
   exact hc.symm
 
@@ -1115,8 +1037,8 @@ theorem flag_mem {n : ℕ} {h : Idx n → ℝ} (hh : h ∈ entropicVectors n)
     rw [vec,hh,obs_inj _ _ _ hg,obs_flagged _ hs,h₁ S,sub_eq]
   rwa [e] at hv
 
-/-- Every marginal of a uniform list of rows is literally the marginal in
-the frozen problem, after the row distribution is pushed to the joint alphabet. -/
+/-- Every q7 of a uniform list of rows is literally the q7 in
+the frozen problem, after the q16 distribution is pushed to the joint alphabet. -/
 theorem rows_subsetEntropy {n k : ℕ} {Ω : Type*} [Fintype Ω]
     (f : Ω → Fin n → Fin k) (S : Idx n) (support : Finset (S.1 → Fin k)) (F : ℕ)
     (hS : 0<support.card) (hF : 0<F) (hc : Fintype.card Ω = support.card*F)
@@ -1125,11 +1047,11 @@ theorem rows_subsetEntropy {n k : ℕ} {Ω : Type*} [Fintype Ω]
   classical
   rw [sub_eq]
   unfold obs ent
-  have he : push (mass f) (restr S) = fun y => if y∈support then (support.card:ℝ)⁻¹ else 0 := by
+  have he : q6 (mass f) (restr S) = fun y => if y∈support then (support.card:ℝ)⁻¹ else 0 := by
     funext y
     calc
       _ = ∑ x, if restr S x = y then mass f x else 0 := by
-        unfold push
+        unfold q6
         apply sum_congr rfl
         intro a _
         by_cases h : restr S a = y <;> simp [h]
@@ -1145,11 +1067,11 @@ section
 open EntropySlice EntropyPullback EntropyPolynomialGraph
 namespace EntropyConeBridge
 
-def coords {ι : Type*} (mask : ι → Fin 16) (w : Weights ℝ) : ι → ℝ :=
-  fun i => profile w (mask i)
+def q9 {ι : Type*} (q8 : ι → Fin 16) (w : q5 ℝ) : ι → ℝ :=
+  fun i => q1 w (q8 i)
 
-private theorem coord_cts (k : Fin 16) : Continuous (fun w : Weights ℝ => profile w k) := by
-  fin_cases k <;> simp only [profile] <;> fun_prop
+private theorem coord_cts (k : Fin 16) : Continuous (fun w : q5 ℝ => q1 w k) := by
+  fin_cases k <;> simp only [q1] <;> fun_prop
 
 private theorem cell_cts (x : ℝ) : Continuous (cell x) := by
   apply continuous_pi
@@ -1162,25 +1084,19 @@ def Bound (s : ℕ) (h : Fin 16 → ℝ) : Prop :=
 
 theorem bound_closed (s : ℕ) : IsClosed {h : Fin 16 → ℝ | Bound s h} := by
   apply isClosed_le <;> simp only [V,J,P] <;> fun_prop
-
-/-- Continuity extends each DFZ inequality from actual vectors to their closure. -/
-theorem bound_on_closure (s : ℕ) {D : Set (Fin 16 → ℝ)}
-    (hD : ∀ h ∈ D, Bound s h) : ∀ h ∈ closure D, Bound s h :=
-  fun _ hh => closure_minimal hD (bound_closed s) hh
-
 /-- The target dimension and number of inequalities are arbitrary. All
 remaining entropy-specific inputs are stated explicitly. -/
-theorem disproof_of_profiles {ι : Type*} (mask : ι → Fin 16) (A : Set (ι → ℝ))
+theorem disproof_of_profiles {ι : Type*} (q8 : ι → Fin 16) (A : Set (ι → ℝ))
     (hclosed : IsClosed A)
-    (cone : ConeInputs {w | coords mask w ∈ A})
-    (high : ∀ z : ℝ, 0 < z → ∃ w : Weights ℝ, coords mask w ∈ A ∧
+    (cone : ConeInputs {w | q9 q8 w ∈ A})
+    (high : ∀ z : ℝ, 0 < z → ∃ w : q5 ℝ, q9 q8 w ∈ A ∧
       0 < w 3 ∧ z*(4*w 3) < w 4)
-    (low : ∃ w : Weights ℝ, coords mask w ∈ A ∧ 0 < w 3 ∧ w 4 ≤ 0)
-    (dfz : ∀ (w : Weights ℝ), coords mask w ∈ A → 0 ≤ w 3 → ∀ s : ℕ, 0 < s → Bound s (profile w)) :
+    (low : ∃ w : q5 ℝ, q9 q8 w ∈ A ∧ 0 < w 3 ∧ w 4 ≤ 0)
+    (dfz : ∀ (w : q5 ℝ), q9 q8 w ∈ A → 0 ≤ w 3 → ∀ s : ℕ, 0 < s → Bound s (q1 w)) :
     ¬ BasicDescription A := by
   intro hA
-  let S : Set (ℝ × ℝ) := {u | coords mask (cell u.1 u.2) ∈ A}
-  have hplane : HasPlaneDescription S := slice_preimage mask A hA
+  let S : Set (ℝ × ℝ) := {u | q9 q8 (cell u.1 u.2) ∈ A}
+  have hplane : q14 S := slice_preimage q8 A hA
   apply capped_fibres_not_semialgebraic (S:=S) _ hplane
   intro n
   let x := (1/2:ℝ)^(n+3)
@@ -1193,12 +1109,12 @@ theorem disproof_of_profiles {ι : Type*} (mask : ι → Fin 16) (A : Set (ι �
   have hv' : x*v 4 < 4*v 3 :=
     lt_of_le_of_lt (mul_nonpos_of_nonneg_of_nonpos hx.le hvr) (by linarith)
   obtain ⟨y,hy,hmem⟩ := hit_ray cone hx hu hv hup hvp hu' hv'
-  let T : Set ℝ := {t | coords mask (cell x t) ∈ A}
+  let T : Set ℝ := {t | q9 q8 (cell x t) ∈ A}
   have ht : IsClosed T := by
     apply hclosed.preimage
     apply continuous_pi
     intro i
-    exact (coord_cts (mask i)).comp (cell_cts x)
+    exact (coord_cts (q8 i)).comp (cell_cts x)
   let b := (1/2:ℝ)^(2^n : ℕ)
   have hcap : ∀ t ∈ T, t ≤ b := by
     intro t ht'
@@ -1422,11 +1338,6 @@ theorem scale_closed {h : Idx n → ℝ} (hh : h ∈ cone n) {c : ℝ} (hc : 0�
   have hs : IsClosed {b : Idx n → ℝ | c • b ∈ cone n} :=
     isClosed_closure.preimage (continuous_const_smul c)
   exact closure_minimal (fun _ hb => scale_actual hb hc) hs hh
-
-theorem normalize {h : Idx n → ℝ} (hh : h ∈ cone n) (i : Idx n) (hi : 0<h i) :
-    (h i)⁻¹ • h ∈ cone n ∧ ((h i)⁻¹ • h) i = 1 := by
-  exact ⟨scale_closed hh (inv_nonneg.mpr hi.le),inv_mul_cancel₀ hi.ne'⟩
-
 end EntropyClosedCone
 end
 
@@ -1461,36 +1372,36 @@ theorem symmetrize (s : ℕ) (h : Fin 16 → ℝ)
   rw [p,v]
   nlinarith only [a,b]
 
-theorem to_bound {s : ℕ} {w : Weights ℝ} (hw : 0 ≤ w 3)
-    (hs : Symmetric s (profile w)) : Bound s (profile w) := by
-  let h := profile w
-  have hi : Icd h=w 3 := by simp [Icd,h,profile]; ring
+theorem to_bound {s : ℕ} {w : q5 ℝ} (hw : 0 ≤ w 3)
+    (hs : Symmetric s (q1 w)) : Bound s (q1 w) := by
+  let h := q1 w
+  have hi : Icd h=w 3 := by simp [Icd,h,q1]; ring
   have hv : V h=J h-U h-W h-Icd h := rfl
   change 2*((2:ℝ)^s-1)*V h ≤ _ at hs
   change (2*(2:ℝ)^s-1)*V h ≤ _
   nlinarith only [hs,hv,hi,hw]
 
-def maskOf (S : {S : Finset (Fin 4) // S.Nonempty}) := code S.1
+def q3 (S : {S : Finset (Fin 4) // S.Nonempty}) := code S.1
 noncomputable def inflate (h : {S : Finset (Fin 4) // S.Nonempty} → ℝ) (i : Fin 16) :=
   if hi : (decode i).Nonempty then h ⟨decode i,hi⟩ else 0
 
-theorem inflate_coords (w : Weights ℝ) : inflate (coords maskOf w) = profile w := by
+theorem inflate_coords (w : q5 ℝ) : inflate (q9 q3 w) = q1 w := by
   funext i
   by_cases hi : (decode i).Nonempty
-  · simp [inflate,hi,coords,maskOf,code_decode]
+  · simp [inflate,hi,q9,q3,code_decode]
   · have h0 : i=0 := by
       rw [← code_decode i,Finset.not_nonempty_iff_eq_empty.mp hi]
       decide
     subst i
-    simp [inflate,hi,profile]
+    simp [inflate,hi,q1]
 
 /-- Both inequalities need only be proved for actual entropy vectors. -/
 theorem on_closure {D : Set ({S : Finset (Fin 4) // S.Nonempty} → ℝ)}
     (s : ℕ) (actual : ∀ h ∈ D, let H := inflate h
       Direction s (J H) (U H) (W H) (Icd H) (CErr H) (DErr H) ∧
       Direction s (J H) (W H) (U H) (Icd H) (DErr H) (CErr H))
-    {w : Weights ℝ} (hw : coords maskOf w ∈ closure D) (hp : 0 ≤ w 3) :
-    Bound s (profile w) := by
+    {w : q5 ℝ} (hw : q9 q3 w ∈ closure D) (hp : 0 ≤ w 3) :
+    Bound s (q1 w) := by
   have hc : Continuous (inflate) := by
     apply continuous_pi
     intro i
@@ -1498,7 +1409,7 @@ theorem on_closure {D : Set ({S : Finset (Fin 4) // S.Nonempty} → ℝ)}
   have hs : IsClosed {h : Fin 16 → ℝ | Symmetric s h} := by
     apply isClosed_le <;> simp only [V,J,P,U,W] <;> fun_prop
   have hh : ∀ h ∈ D, Symmetric s (inflate h) := fun h ha => symmetrize _ _ (actual h ha).1 (actual h ha).2
-  have h' : Symmetric s (inflate (coords maskOf w)) := closure_minimal hh (hs.preimage hc) hw
+  have h' : Symmetric s (inflate (q9 q3 w)) := closure_minimal hh (hs.preimage hc) hw
   rw [inflate_coords] at h'
   exact to_bound hp h'
 
@@ -1516,9 +1427,9 @@ theorem uniform_realized {n k : ℕ} {Ω : Type*} [Fintype Ω] [Nonempty Ω]
     (fun S : Idx n => subsetEntropy (mass f) S.1) ∈ entropicVectors n := by
   classical
   have hN : (Fintype.card Ω : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_pos.ne'
-  have hm : mass f = push (fun _ : Ω => (Fintype.card Ω:ℝ)⁻¹) f := by
+  have hm : mass f = q6 (fun _ : Ω => (Fintype.card Ω:ℝ)⁻¹) f := by
     funext x
-    unfold mass push
+    unfold mass q6
     rw [Finset.card_filter]
     simp only [Nat.cast_sum,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,Finset.sum_div]
     apply sum_congr rfl
@@ -1527,15 +1438,15 @@ theorem uniform_realized {n k : ℕ} {Ω : Type*} [Fintype Ω] [Nonempty Ω]
   refine ⟨k,mass f,fun x => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _),?_,fun _=>rfl⟩
   rw [hm,sum_push]; simp [nsmul_eq_mul,hN]
 
-theorem fixture_mem (t : Fin 4) : coords maskOf (wt t) ∈ entropicVectors 4 := by
+theorem fixture_mem (t : Fin 4) : q9 q3 (wt t) ∈ entropicVectors 4 := by
   classical
   letI : NeZero (if t=3 then 32 else 8) := ⟨by split <;> decide⟩
-  have hv := uniform_realized (row t)
-  have hh (S : Idx 4) : subsetEntropy (mass (row t)) S.1 = profile (wt t) (maskOf S) := by
-    let S' := univ.image (view t S.1)
+  have hv := uniform_realized (q16 t)
+  have hh (S : Idx 4) : subsetEntropy (mass (q16 t)) S.1 = q1 (wt t) (q3 S) := by
+    let S' := univ.image (q15 t S.1)
     let K := 2^rank t (code S.1)
     let a₀ : Fin (if t=3 then 32 else 8) := 0
-    let F := (univ.filter fun b => view t S.1 b=view t S.1 a₀).card
+    let F := (univ.filter fun b => q15 t S.1 b=q15 t S.1 a₀).card
     have hpK : 0 < K := Nat.pow_pos (by decide)
     have hSK : S'.card=K := (counts t S.1).1
     have hbasic (a) := (counts t S.1).2 a
@@ -1543,7 +1454,7 @@ theorem fixture_mem (t : Fin 4) : coords maskOf (wt t) ∈ entropicVectors 4 := 
     have hf0 : 0 < F := card_pos.mpr ⟨a₀,mem_filter.mpr ⟨mem_univ _,rfl⟩⟩
     have hc : Fintype.card (Fin (if t=3 then 32 else 8)) = S'.card*F := by
       rw [Fintype.card_fin,hSK,mul_comm,he]
-    have hall (y : S.1 → Fin 32) : (univ.filter fun b => restr S (row t b)=y).card =
+    have hall (y : S.1 → Fin 32) : (univ.filter fun b => restr S (q16 t b)=y).card =
         if y∈S' then F else 0 := by
       by_cases hy : y∈S'
       · rw [if_pos hy]
@@ -1555,10 +1466,10 @@ theorem fixture_mem (t : Fin 4) : coords maskOf (wt t) ∈ entropicVectors 4 := 
         apply eq_empty_iff_forall_notMem.mpr
         intro b hb
         exact hy (mem_image.mpr ⟨b,mem_univ _,(mem_filter.mp hb).2⟩)
-    rw [rows_subsetEntropy (row t) S S' F (hSK ▸ hpK) hf0 hc hall,hSK]
+    rw [rows_subsetEntropy (q16 t) S S' F (hSK ▸ hpK) hf0 hc hall,hSK]
     change bits (2 ^ rank t (code S.1)) = _
     rw [← rank_profile]
-    simp [bits,maskOf,Real.log_pow,Real.log_ne_zero_of_pos_of_ne_one (by norm_num : (0:ℝ)<2) (by norm_num : (2:ℝ)≠1)]
+    simp [bits,q3,Real.log_pow,Real.log_ne_zero_of_pos_of_ne_one (by norm_num : (0:ℝ)<2) (by norm_num : (2:ℝ)≠1)]
   convert hv using 1
   exact funext fun S => (hh S).symm
 
@@ -1577,21 +1488,21 @@ abbrev ProjectedTable (j k N : ℕ) := Fin N → Fin j → Fin k
 For each subset, exhibit its image and identical positive fibre sizes. -/
 def LargeTable (k : ℕ) : Prop := ∃ (q K N : ℕ) (_ : 2 ≤ q) (_ : 0 < N)
     (f : ProjectedTable 4 K N), ∀ S : Idx 4, ∃ (s : Finset (S.1 → Fin K)) (F : ℕ),
-      s.card = supportCard (size k-1) q (modulus k) (maskOf S) ∧
+      s.card = supportCard (size k-1) q (modulus k) (q3 S) ∧
       0 < s.card ∧ 0 < F ∧ N = s.card*F ∧
       ∀ y, (univ.filter fun a => restr S (f a)=y).card = if y∈s then F else 0
 
 theorem high_tables_finite (tables : ∀ k, LargeTable k) (z : ℝ) (hz : 0<z) :
-    ∃ w : Weights ℝ, coords maskOf w ∈ entropicVectors 4 ∧ 0<w 3 ∧ z*(4*w 3)<w 4 := by
+    ∃ w : q5 ℝ, q9 q3 w ∈ entropicVectors 4 ∧ 0<w 3 ∧ z*(4*w 3)<w 4 := by
   obtain ⟨k,hk⟩ := exists_nat_gt z
   obtain ⟨q,K,N,hq,hN,f,hf⟩ := tables k
   letI : NeZero N := ⟨hN.ne'⟩
   let w := weights (size k-1) q (modulus k)
-  have hh (S : Idx 4) : subsetEntropy (EntropyFiniteRows.mass f) S.1 = coords maskOf w S := by
+  have hh (S : Idx 4) : subsetEntropy (EntropyFiniteRows.mass f) S.1 = q9 q3 w S := by
     obtain ⟨s,F,he,hs,hF,hc,hist⟩ := hf S
     rw [rows_subsetEntropy f S s F hs hF (by simpa using hc) hist,he]
     exact support_profile _ _ _ hq (lt_trans (size_pos k) (size_lt_modulus k)) _
-  have hmem : coords maskOf w ∈ entropicVectors 4 := by
+  have hmem : q9 q3 w ∈ entropicVectors 4 := by
     have he := funext hh
     rw [← he]
     exact uniform_realized f
@@ -1599,29 +1510,29 @@ theorem high_tables_finite (tables : ∀ k, LargeTable k) (z : ℝ) (hz : 0<z) :
   exact ⟨w,hmem,hp,(mul_lt_mul_of_pos_right hk (by linarith : 0<4*w 3)).trans hv⟩
 
 theorem high_tables (tables : ∀ k, LargeTable k) (z : ℝ) (hz : 0<z) :
-    ∃ w : Weights ℝ, coords maskOf w ∈ cone 4 ∧ 0<w 3 ∧ z*(4*w 3)<w 4 := by
+    ∃ w : q5 ℝ, q9 q3 w ∈ cone 4 ∧ 0<w 3 ∧ z*(4*w 3)<w 4 := by
   obtain ⟨w,hw,hp,hv⟩ := high_tables_finite tables z hz
   exact ⟨w,subset_closure hw,hp,hv⟩
 
-theorem add_coords (a b : Weights ℝ) : coords maskOf (a+b)=coords maskOf a+coords maskOf b := by
+theorem add_coords (a b : q5 ℝ) : q9 q3 (a+b)=q9 q3 a+q9 q3 b := by
   funext S
-  change profile (a+b) (maskOf S) = profile a (maskOf S)+profile b (maskOf S)
-  generalize maskOf S = i
-  fin_cases i <;> simp [profile,Pi.add_apply] <;> ring
+  change q1 (a+b) (q3 S) = q1 a (q3 S)+q1 b (q3 S)
+  generalize q3 S = i
+  fin_cases i <;> simp [q1,Pi.add_apply] <;> ring
 
-theorem scale_coords (a : Weights ℝ) (c : ℝ) : coords maskOf (c • a) = c • coords maskOf a := by
+theorem scale_coords (a : q5 ℝ) (c : ℝ) : q9 q3 (c • a) = c • q9 q3 a := by
   funext S
-  change profile (c • a) (maskOf S) = c * profile a (maskOf S)
-  generalize maskOf S = i
-  fin_cases i <;> simp [profile,Pi.smul_apply,smul_eq_mul] <;> ring
+  change q1 (c • a) (q3 S) = c * q1 a (q3 S)
+  generalize q3 S = i
+  fin_cases i <;> simp [q1,Pi.smul_apply,smul_eq_mul] <;> ring
 
-theorem cone_inputs : ConeInputs {w | coords maskOf w ∈ cone 4} := by
+theorem cone_inputs : ConeInputs {w | q9 q3 w ∈ cone 4} := by
   constructor
   · intro a ha b hb
-    change coords maskOf (a+b) ∈ cone 4
+    change q9 q3 (a+b) ∈ cone 4
     rw [add_coords]; exact add_closed ha hb
   · intro a ha c hc
-    change coords maskOf (c • a) ∈ cone 4
+    change q9 q3 (c • a) ∈ cone 4
     rw [scale_coords]; exact scale_closed ha hc
   · have e : wt 0 = ![1,0,0,0,0] := by funext i; fin_cases i <;> rfl
     exact e ▸ subset_closure (fixture_mem 0)
@@ -1639,7 +1550,7 @@ def FiniteDFZ : Prop :=
 
 theorem conditional_disproof (tables : ∀ k, LargeTable k) (dfz : FiniteDFZ) :
     ¬ IsSemialgebraic (closure (entropicVectors 4)) := by
-  apply disproof_of_profiles maskOf _ isClosed_closure cone_inputs (high_tables tables)
+  apply disproof_of_profiles q3 _ isClosed_closure cone_inputs (high_tables tables)
   · exact ⟨wt 3,subset_closure (fixture_mem 3),by change (0:ℝ)<1; norm_num,
       by change (-1:ℝ)≤0; norm_num⟩
   · exact fun _ hw hp s hs => on_closure s (dfz s hs) hw hp
@@ -1652,35 +1563,35 @@ open EntropySlice EntropyStability EntropyFinalBridge OMA.S_itp_entropy_region
 namespace EntropyCopyInduction
 
 /-- Masks in ABCDR have weights 1,2,4,8,16. Mask 0 has entropy zero. -/
-abbrev ArrayH := ℕ → ℝ
+abbrev q13 := ℕ → ℝ
 
-def mi (H : ArrayH) (a b k : ℕ) :=
+def mi (H : q13) (a b k : ℕ) :=
   H (a ||| k) + H (b ||| k) - H k - H (a ||| b ||| k)
 
-def err (H : ArrayH) (a b c : ℕ) := mi H a c b + mi H b c a
+def err (H : q13) (a b c : ℕ) := mi H a c b + mi H b c a
 
 /-- Coefficients u = 2^s-1, d = (s-2) 2^s/2+1. -/
-def gap (H : ArrayH) (a b c e : ℕ) (u d z : ℝ) :=
+def gap (H : q13) (a b c e : ℕ) (u d z : ℝ) :=
   (u+z)*mi H a b c + u*mi H a b e + u*mi H c e 0 +
   (d+u)*err H a b c + d*err H a b e - u*mi H a b 0
 
-def copyLaw (H : ArrayH) : Prop :=
+def copyLaw (H : q13) : Prop :=
   H 16=H 4 ∧ H 17=H 5 ∧ H 18=H 6 ∧ H 19=H 7 ∧ mi H 16 12 3=0
 
-def elemental (H : ArrayH) : Prop := ∀ a b k : ℕ, a &&& b = 0 →
+def elemental (H : q13) : Prop := ∀ a b k : ℕ, a &&& b = 0 →
   a &&& k = 0 → b &&& k = 0 → a ||| b ||| k < 32 → 0 ≤ mi H a b k
 
-def cert0 (H : ArrayH) :=
+def cert0 (H : q13) :=
   2*mi H 1 16 14 + 2*mi H 2 16 12 + 3*mi H 4 16 1 + 3*mi H 4 16 2 + 4*mi H 4 16 11 + 3*mi H 8 16 1 + 3*mi H 8 16 2 + 4*mi H 8 16 7
 
-def cert1 (H : ArrayH) :=
+def cert1 (H : q13) :=
   2*mi H 4 16 1 + 2*mi H 4 16 2 + 4*mi H 4 16 11 + 2*mi H 8 16 1 + 2*mi H 8 16 2 + 4*mi H 8 16 7
 
-def cert2 (H : ArrayH) :=
+def cert2 (H : q13) :=
   1*mi H 1 16 14 + 1*mi H 2 16 12 + 1*mi H 4 8 16 + 1*mi H 4 16 1 + 1*mi H 4 16 2 + 1*mi H 4 16 11 + 1*mi H 8 16 1 + 1*mi H 8 16 2 + 1*mi H 8 16 7
 
 /-- Exact polynomial identity for the two substitutions in DFZ Section IX, Rule 6. -/
-theorem step_identity (H : ArrayH) (hc : copyLaw H) (u d : ℝ) :
+theorem step_identity (H : q13) (hc : copyLaw H) (u d : ℝ) :
     gap H 1 2 4 8 (2*u+1) (2*d+u) 1 =
       gap H 17 18 24 4 u d 1 + gap H 17 18 20 8 u d 1 +
       u*cert0 H + d*cert1 H + cert2 H := by
@@ -1691,7 +1602,7 @@ theorem step_identity (H : ArrayH) (hc : copyLaw H) (u d : ℝ) :
   rw [e₄,e₀,e₁,e₂,e₃]
   ring
 
-theorem step (H : ArrayH) (hc : copyLaw H) (he : elemental H) (u d : ℝ)
+theorem step (H : q13) (hc : copyLaw H) (he : elemental H) (u d : ℝ)
     (hu : 0 ≤ u) (hd : 0 ≤ d) (left : 0 ≤ gap H 17 18 24 4 u d 1)
     (right : 0 ≤ gap H 17 18 20 8 u d 1) :
     0 ≤ gap H 1 2 4 8 (2*u+1) (2*d+u) 1 := by
@@ -1726,11 +1637,11 @@ theorem positive_coefficients (s : ℕ) : 0 ≤ u s ∧ 0 ≤ d s := by
     constructor <;> positivity
 
 /-- Read the entropy distribution of any four grouped coordinates of H. -/
-def groupH (H : ArrayH) (a b c e : ℕ) (i : ℕ) :=
+def groupH (H : q13) (a b c e : ℕ) (i : ℕ) :=
   H ((if i.testBit 0 then a else 0) ||| (if i.testBit 1 then b else 0) |||
     (if i.testBit 2 then c else 0) ||| (if i.testBit 3 then e else 0))
 
-theorem group_gap (H : ArrayH) (a b c e : ℕ) (v w : ℝ) :
+theorem group_gap (H : q13) (a b c e : ℕ) (v w : ℝ) :
     gap (groupH H a b c e) 1 2 4 8 v w 1 = gap H a b c e v w 1 := by
   have lc (x y z : ℕ) : x ||| (y ||| z) = y ||| (x ||| z) := by
     rw [← Nat.or_assoc, Nat.or_comm x y, Nat.or_assoc]
@@ -1738,12 +1649,12 @@ theorem group_gap (H : ArrayH) (a b c e : ℕ) (v w : ℝ) :
 
 /-- Finite entropy models are closed under the two groupings of a conditional copy.
 The base is ordinary CMI nonnegativity on four variables. -/
-structure CopyInputs (D : Set ArrayH) : Prop where
+structure CopyInputs (D : Set q13) : Prop where
   base : ∀ h ∈ D, 0 ≤ mi h 1 2 4
-  extendCopy : ∀ h ∈ D, ∃ H : ArrayH, copyLaw H ∧ elemental H ∧
+  extendCopy : ∀ h ∈ D, ∃ H : q13, copyLaw H ∧ elemental H ∧
     (∀ i < 16, H i=h i) ∧ groupH H 17 18 24 4 ∈ D ∧ groupH H 17 18 20 8 ∈ D
 
-theorem induction_on_copies {D : Set ArrayH} (laws : CopyInputs D) (s : ℕ) :
+theorem induction_on_copies {D : Set q13} (laws : CopyInputs D) (s : ℕ) :
     ∀ h ∈ D, 0 ≤ gap h 1 2 4 8 (u s) (d s) 1 := by
   induction s with
   | zero =>
@@ -1762,14 +1673,14 @@ theorem induction_on_copies {D : Set ArrayH} (laws : CopyInputs D) (s : ℕ) :
     simp only [gap,err,mi,Nat.reduceOr]
     simp only [h₀ 0 (by decide), h₀ 1 (by decide), h₀ 2 (by decide), h₀ 3 (by decide), h₀ 4 (by decide), h₀ 5 (by decide), h₀ 6 (by decide), h₀ 7 (by decide), h₀ 8 (by decide), h₀ 9 (by decide), h₀ 10 (by decide), h₀ 11 (by decide), h₀ 12 (by decide)]
 
-noncomputable def arrayOf (h : EntropyOfficial.Idx 4 → ℝ) : ArrayH :=
+noncomputable def arrayOf (h : EntropyOfficial.Idx 4 → ℝ) : q13 :=
   fun i => inflate h (Fin.ofNat 16 i)
 
-def Models : Set ArrayH := {g | ∃ h ∈ entropicVectors 4,
+def Models : Set q13 := {g | ∃ h ∈ entropicVectors 4,
   (∀ i < 16, g i=arrayOf h i) ∨ (∀ i < 16, g i=groupH (arrayOf h) 1 2 8 4 i)}
 
 theorem direction_iff (H : Fin 16 → ℝ) (hz : H 0=0) (s : ℕ) (sw : Bool) :
-    let h : ArrayH := fun i => H (Fin.ofNat 16 i)
+    let h : q13 := fun i => H (Fin.ofNat 16 i)
     let c := if sw then 8 else 4
     let e := if sw then 4 else 8
     0 ≤ gap h 1 2 c e (u s) (d s) 1 ↔
@@ -1800,34 +1711,34 @@ section
 open Finset
 namespace EntropyRegularRows
 
-/-- Number of preimages at an observed value. -/
+/-- Number of preimages at an observed q4. -/
 noncomputable def mult {Ω X : Type*} (f : Ω → X) (a : Ω) := Nat.card {b // f b=f a}
 
-def Regular {Ω X : Type*} (f : Ω → X) (n : ℕ) := ∀ a, mult f a=n
+def q2 {Ω X : Type*} (f : Ω → X) (n : ℕ) := ∀ a, mult f a=n
 
 theorem same {Ω X Y : Type*} {f : Ω → X} {g : Ω → Y} {n : ℕ}
-    (h : ∀ x y, f x=f y ↔ g x=g y) (hr : Regular g n) : Regular f n := by
+    (h : ∀ x y, f x=f y ↔ g x=g y) (hr : q2 g n) : q2 f n := by
   intro a
   exact (Nat.card_congr (Equiv.subtypeEquivRight fun b => h b a)).trans (hr a)
 
 theorem chart {Ω Ω' X : Type*} (e : Ω ≃ Ω') (f : Ω' → X) {n : ℕ}
-    (hr : Regular f n) : Regular (f ∘ e) n := by
+    (hr : q2 f n) : q2 (f ∘ e) n := by
   intro a
   exact (Nat.card_congr (e.subtypeEquiv fun _ => Iff.rfl)).trans (hr (e a))
 
-theorem ident (Ω : Type*) : Regular (id : Ω → Ω) 1 := by
+theorem ident (Ω : Type*) : q2 (id : Ω → Ω) 1 := by
   intro a
   let e : {b // id b=id a} ≃ Unit :=
     { toFun := fun _ => (), invFun := fun _ => ⟨a,rfl⟩
       left_inv := fun b => Subtype.ext b.2.symm, right_inv := fun _ => rfl }
   simpa [mult] using Nat.card_congr e
 
-theorem const (Ω : Type*) : Regular (fun _ : Ω => Unit.unit) (Nat.card Ω) := by
+theorem const (Ω : Type*) : q2 (fun _ : Ω => Unit.unit) (Nat.card Ω) := by
   intro a
   exact Nat.card_congr (Equiv.subtypeUnivEquiv (by simp))
 
 theorem product {Ω Ξ X Y : Type*} {f : Ω → X} {g : Ξ → Y} {m n : ℕ}
-    (hf : Regular f m) (hg : Regular g n) : Regular (Prod.map f g) (m*n) := by
+    (hf : q2 f m) (hg : q2 g n) : q2 (Prod.map f g) (m*n) := by
   intro ⟨a,b⟩
   let e : {y : Ω × Ξ // Prod.map f g y=Prod.map f g (a,b)} ≃
       {v // f v=f a} × {v // g v=g b} :=
@@ -1839,7 +1750,7 @@ theorem product {Ω Ξ X Y : Type*} {f : Ω → X} {g : Ξ → Y} {m n : ℕ}
 
 /-- A tag is retained. Only the fibre over that fixed tag contributes. -/
 theorem tagged {I Ω X : Type*} (f : I → Ω → X) {n : ℕ}
-    (h : ∀ i, Regular (f i) n) : Regular (fun x : I × Ω => (x.1,f x.1 x.2)) n := by
+    (h : ∀ i, q2 (f i) n) : q2 (fun x : I × Ω => (x.1,f x.1 x.2)) n := by
   intro ⟨i,a⟩
   let e : {y : I × Ω // (y.1,f y.1 y.2)=(i,f i a)} ≃ {b // f i b=f i a} :=
     { toFun := fun ⟨⟨j,b⟩,hh⟩ => ⟨b, by
@@ -1850,20 +1761,20 @@ theorem tagged {I Ω X : Type*} (f : I → Ω → X) {n : ℕ}
       right_inv := fun _ => rfl }
   exact (Nat.card_congr e).trans (h i a)
 
-theorem ignoreRight {Ω Ξ X : Type*} {f : Ω → X} {n : ℕ} (h : Regular f n) :
-    Regular (fun x : Ω × Ξ => f x.1) (n*Nat.card Ξ) :=
+theorem ignoreRight {Ω Ξ X : Type*} {f : Ω → X} {n : ℕ} (h : q2 f n) :
+    q2 (fun x : Ω × Ξ => f x.1) (n*Nat.card Ξ) :=
   same (fun _ _ => by simp [Prod.map,Prod.ext_iff]) (product h (const Ξ))
 
-theorem ignoreLeft {Ω Ξ Y : Type*} {g : Ξ → Y} {n : ℕ} (h : Regular g n) :
-    Regular (fun x : Ω × Ξ => g x.2) (Nat.card Ω*n) :=
+theorem ignoreLeft {Ω Ξ Y : Type*} {g : Ξ → Y} {n : ℕ} (h : q2 g n) :
+    q2 (fun x : Ω × Ξ => g x.2) (Nat.card Ω*n) :=
   same (fun _ _ => by simp [Prod.map,Prod.ext_iff]) (product (const Ω) h)
 
-theorem inj_reg {Ω X : Type*} {f : Ω → X} (hf : Function.Injective f) : Regular f 1 :=
+theorem inj_reg {Ω X : Type*} {f : Ω → X} (hf : Function.Injective f) : q2 f 1 :=
   same (fun _ _ => hf.eq_iff) (ident Ω)
 
 /-- Uniformity on attained values gives the full histogram, including missing values. -/
 theorem histogram {Ω X : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq X]
-    (f : Ω → X) (n : ℕ) (h : Regular f n) :
+    (f : Ω → X) (n : ℕ) (h : q2 f n) :
     let s := univ.image f
     0 < s.card ∧ 0 < n ∧ Fintype.card Ω = s.card*n ∧
     ∀ y, (univ.filter fun x => f x=y).card=if y∈s then n else 0 := by
@@ -1896,7 +1807,7 @@ open Finset EntropyOfficial EntropyOperations EntropyPushforward EntropyCopyIndu
 namespace EntropyMaskLaws
 variable {Ω X Y Z : Type} [Fintype Ω] [Fintype X] [Fintype Y] [Fintype Z]
 
-theorem obs_same (p : Ω → ℝ) (f : Ω → X) (g : Ω → Y)
+theorem q12 (p : Ω → ℝ) (f : Ω → X) (g : Ω → Y)
     (same : ∀ a b, f a=f b ↔ g a=g b) : obs p f=obs p g := by
   classical
   letI := Fintype.ofFinite (Set.range f)
@@ -1913,26 +1824,22 @@ theorem obs_same (p : Ω → ℝ) (f : Ω → X) (g : Ω → Y)
   exact h₁.trans h₂.symm
 
 theorem obs_push (p : Ω → ℝ) (f : Ω → X) (g : X → Y) :
-    obs (push p f) g = obs p (g ∘ f) := by unfold obs; rw [push_comp]
+    obs (q6 p f) g = obs p (g ∘ f) := by unfold obs; rw [push_comp]
 
-theorem proj_left (p : X × Y → ℝ) : push p Prod.fst = fun x => ∑ y,p (x,y) := by
+theorem proj_left (p : X × Y → ℝ) : q6 p Prod.fst = fun x => ∑ y,p (x,y) := by
   classical
   funext x
-  simp only [push,Fintype.sum_prod_type]
+  simp only [q6,Fintype.sum_prod_type]
   rw [sum_eq_single x]
   · simp
   · intro y _ hn; simp [hn]
   · simp
-
-theorem proj_right (p : X × Y → ℝ) : push p Prod.snd = fun y => ∑ x,p (x,y) := by
-  classical funext y; simp [push,Fintype.sum_prod_type]
-
 theorem proj12 (p : X × Y × Z → ℝ) :
-    push p (fun t => (t.1,t.2.1)) = fun v => ∑ z,p (v.1,v.2,z) := by
+    q6 p (fun t => (t.1,t.2.1)) = fun v => ∑ z,p (v.1,v.2,z) := by
   classical
   funext v
   obtain ⟨v₁,v₂⟩ := v
-  simp only [push,Fintype.sum_prod_type,Prod.mk.injEq]
+  simp only [q6,Fintype.sum_prod_type,Prod.mk.injEq]
   rw [sum_eq_single v₁]
   · rw [sum_eq_single v₂]
     · simp
@@ -1942,11 +1849,11 @@ theorem proj12 (p : X × Y × Z → ℝ) :
   · simp
 
 theorem proj13 (p : X × Y × Z → ℝ) :
-    push p (fun t => (t.1,t.2.2)) = fun v => ∑ y,p (v.1,y,v.2) := by
+    q6 p (fun t => (t.1,t.2.2)) = fun v => ∑ y,p (v.1,y,v.2) := by
   classical
   funext v
   obtain ⟨v₁,v₂⟩ := v
-  simp only [push,Fintype.sum_prod_type,Prod.mk.injEq]
+  simp only [q6,Fintype.sum_prod_type,Prod.mk.injEq]
   rw [sum_eq_single v₁]
   · simp
   · intro x _ hn; simp [hn]
@@ -1954,20 +1861,20 @@ theorem proj13 (p : X × Y × Z → ℝ) :
 
 variable {n : ℕ}
 
-def mask (r : Ω → Fin n → X) (m : ℕ) (x : Ω) (j : Fin n) : Option X :=
+def q8 (r : Ω → Fin n → X) (m : ℕ) (x : Ω) (j : Fin n) : Option X :=
   if m.testBit j.val then some (r x j) else none
 
-noncomputable def H (p : Ω → ℝ) (r : Ω → Fin n → X) (m : ℕ) := obs p (mask r m)
+noncomputable def H (p : Ω → ℝ) (r : Ω → Fin n → X) (m : ℕ) := obs p (q8 r m)
 
 theorem mask_eq (r : Ω → Fin n → X) (m : ℕ) (x y : Ω) :
-    mask r m x=mask r m y ↔ ∀ j : Fin n, m.testBit j.val=true → r x j=r y j := by
+    q8 r m x=q8 r m y ↔ ∀ j : Fin n, m.testBit j.val=true → r x j=r y j := by
   constructor
-  · intro h j hj; simpa [mask,hj] using congrFun h j
-  · intro h; funext j; by_cases e : m.testBit j.val=true <;> simp [mask,e,h]
+  · intro h j hj; simpa [q8,hj] using congrFun h j
+  · intro h; funext j; by_cases e : m.testBit j.val=true <;> simp [q8,e,h]
 
 theorem union_eq (r : Ω → Fin n → X) (a b : ℕ) (x y : Ω) :
-    mask r (a ||| b) x=mask r (a ||| b) y ↔
-    mask r a x=mask r a y ∧ mask r b x=mask r b y := by
+    q8 r (a ||| b) x=q8 r (a ||| b) y ↔
+    q8 r a x=q8 r a y ∧ q8 r b x=q8 r b y := by
   simp only [mask_eq,Nat.testBit_or,Bool.or_eq_true]
   constructor
   · intro h; exact ⟨fun j e => h j (Or.inl e),fun j e => h j (Or.inr e)⟩
@@ -1976,18 +1883,18 @@ theorem union_eq (r : Ω → Fin n → X) (a b : ℕ) (x y : Ω) :
 
 theorem mi_nonneg (p : Ω → ℝ) (hp : ∀ x,0≤p x) (r : Ω → Fin n → X)
     (a b k : ℕ) : 0 ≤ mi (H p r) a b k := by
-  let f x := (mask r k x,mask r a x,mask r b x)
-  let P := push p f
+  let f x := (q8 r k x,q8 r a x,q8 r b x)
+  let P := q6 p f
   have h := EntropyShannon.conditional (fun i j l => P (i,j,l))
     (fun i j l => push_nonneg p hp f (i,j,l))
-  have full : H p r (a ||| b ||| k)=ent P := obs_same p _ f (fun x y => by
+  have full : H p r (a ||| b ||| k)=ent P := q12 p _ f (fun x y => by
     simp only [union_eq,f,Prod.mk.injEq]; tauto)
   have h₀ : H p r k=obs P Prod.fst := by rw [obs_push]; rfl
   have h₁ : H p r (a ||| k)=obs P (fun z => (z.1,z.2.1)) := by
-    rw [obs_push]; apply obs_same
+    rw [obs_push]; apply q12
     intro x y; simp only [Function.comp_apply,f,union_eq,Prod.mk.injEq]; tauto
   have h₂ : H p r (b ||| k)=obs P (fun z => (z.1,z.2.2)) := by
-    rw [obs_push]; apply obs_same
+    rw [obs_push]; apply q12
     intro x y; simp only [Function.comp_apply,f,union_eq,Prod.mk.injEq]; tauto
   simp only [obs,proj_left,proj12,proj13,Fintype.sum_prod_type] at h₀ h₁ h₂
   unfold mi
@@ -2029,11 +1936,11 @@ theorem diff_count (K : AddSubgroup W) (a : W) :
       right_inv := fun b => Subtype.ext (add_sub_cancel_right _ _) }
   exact Nat.card_congr e
 
-theorem single (K : AddSubgroup W) : Regular (cos K) (Nat.card K) := fun a =>
+theorem single (K : AddSubgroup W) : q2 (cos K) (Nat.card K) := fun a =>
   (Nat.card_congr (Equiv.subtypeEquivRight fun b => cos_eq K b a)).trans (diff_count K a)
 
 theorem joint (L R : AddSubgroup W) :
-    Regular (fun a => (cos L a,cos R a)) (Nat.card (L ⊓ R : AddSubgroup W)) := by
+    q2 (fun a => (cos L a,cos R a)) (Nat.card (L ⊓ R : AddSubgroup W)) := by
   intro a
   apply Eq.trans _ (diff_count (L ⊓ R) a)
   apply Nat.card_congr (Equiv.subtypeEquivRight _)
@@ -2043,46 +1950,46 @@ theorem joint (L R : AddSubgroup W) :
 abbrev Row (W E S T : Type*) := (E × S) × (W × T)
 variable (shift : E → T → W) (p : S → E)
 
-def point (x : Row W E S T) := x.2.1 + shift x.1.1 x.2.2
+def q10 (x : Row W E S T) := x.2.1 + shift x.1.1 x.2.2
 def tag (p : S → E) (x : Row W E S T) := x.1.1+p x.1.2
 def side (p : S → E) (L : E → AddSubgroup W) (x : Row W E S T) :=
   (tag p x,cos (L (tag p x)) x.2.1)
 
 /-- (edge, parameter, origin, scalar) may be sampled as (tag, endpoint, parameter, scalar). -/
 def sideChart : Row W E S T ≃ E × (W × (S × T)) where
-  toFun x := (tag p x, point shift x, x.1.2,x.2.2)
+  toFun x := (tag p x, q10 shift x, x.1.2,x.2.2)
   invFun y := ((y.1-p y.2.2.1,y.2.2.1),
     (y.2.1-shift (y.1-p y.2.2.1) y.2.2.2,y.2.2.2))
-  left_inv x := by rcases x with ⟨⟨e,s⟩,a,t⟩; simp [tag,point]
-  right_inv y := by rcases y with ⟨i,b,s,t⟩; simp [tag,point]
+  left_inv x := by rcases x with ⟨⟨e,s⟩,a,t⟩; simp [tag,q10]
+  right_inv y := by rcases y with ⟨i,b,s,t⟩; simp [tag,q10]
 
-theorem point_reg : Regular (point (S:=S) shift) (Nat.card E * (Nat.card S * Nat.card T)) := by
+theorem point_reg : q2 (q10 (S:=S) shift) (Nat.card E * (Nat.card S * Nat.card T)) := by
   have hh := chart (sideChart shift (fun _ : S => (0:E)))
     (fun y : E × (W × (S × T)) => y.2.1)
     (ignoreLeft (Ω:=E) (ignoreRight (Ξ:=S × T) (ident W)))
-  change Regular (fun x : Row W E S T => point shift x) _
+  change q2 (fun x : Row W E S T => q10 shift x) _
   simpa [Nat.card_prod,Function.comp_def,sideChart] using hh
 
 theorem side_reg (L : E → AddSubgroup W) (l : ℕ) (h : ∀ i, Nat.card (L i)=l) :
-    Regular (side (T:=T) p L) (l*(Nat.card S*Nat.card T)) := by
-  have hh (i : E) : Regular (fun y : W × (S × T) => cos (L i) y.1) (l*(Nat.card S*Nat.card T)) := by
+    q2 (side (T:=T) p L) (l*(Nat.card S*Nat.card T)) := by
+  have hh (i : E) : q2 (fun y : W × (S × T) => cos (L i) y.1) (l*(Nat.card S*Nat.card T)) := by
     simpa [Nat.card_prod,h] using ignoreRight (Ξ:=S × T) (single (L i))
   have hr := chart (sideChart (fun _ _ => (0:W)) p) _ (tagged _ hh)
-  change Regular (fun x : Row W E S T => (tag p x,cos (L (tag p x)) x.2.1)) _
-  simpa [Function.comp_def,sideChart,point] using hr
+  change q2 (fun x : Row W E S T => (tag p x,cos (L (tag p x)) x.2.1)) _
+  simpa [Function.comp_def,sideChart,q10] using hr
 
 theorem point_side (L : E → AddSubgroup W)
     (mem : ∀ (e : E) (s : S) (t : T), shift e t ∈ L (e+p s)) :
-    Regular (fun x => (point shift x,side p L x)) (Nat.card S*Nat.card T) := by
-  have hh (i : E) : Regular (fun y : W × (S × T) => y.1) (Nat.card S*Nat.card T) := by
+    q2 (fun x => (q10 shift x,side p L x)) (Nat.card S*Nat.card T) := by
+  have hh (i : E) : q2 (fun y : W × (S × T) => y.1) (Nat.card S*Nat.card T) := by
     simpa [Nat.card_prod] using ignoreRight (Ξ:=S × T) (ident W)
   have hr := chart (sideChart shift p) _ (tagged _ hh)
   apply same _ hr
   intro x y
-  have inv (z : Row W E S T) : cos (L (tag p z)) (point shift z)=cos (L (tag p z)) z.2.1 :=
-    (cos_eq _ _ _).mpr (by simpa [point,tag] using mem z.1.1 z.1.2 z.2.2)
-  change (point shift x,side p L x)=(point shift y,side p L y) ↔
-    (tag p x,point shift x)=(tag p y,point shift y)
+  have inv (z : Row W E S T) : cos (L (tag p z)) (q10 shift z)=cos (L (tag p z)) z.2.1 :=
+    (cos_eq _ _ _).mpr (by simpa [q10,tag] using mem z.1.1 z.1.2 z.2.2)
+  change (q10 shift x,side p L x)=(q10 shift y,side p L y) ↔
+    (tag p x,q10 shift x)=(tag p y,q10 shift y)
   simp only [side,← inv,Prod.mk.injEq]
   constructor
   · rintro ⟨ha,hi,_⟩; exact ⟨hi,ha⟩
@@ -2091,9 +1998,9 @@ theorem point_side (L : E → AddSubgroup W)
 theorem side_pair (p r : S → E) (L R : E → AddSubgroup W)
     (decode : Function.Injective fun v : E × S => (v.1+p v.2,v.1+r v.2))
     (l : ℕ) (dim : ∀ (e : E) (s : S), Nat.card (L (e+p s) ⊓ R (e+r s) : AddSubgroup W)=l) :
-    Regular (fun x : Row W E S T => (side p L x,side r R x)) (l*Nat.card T) := by
+    q2 (fun x : Row W E S T => (side p L x,side r R x)) (l*Nat.card T) := by
   let f (v : E × S) (a : W) := (cos (L (v.1+p v.2)) a,cos (R (v.1+r v.2)) a)
-  have h (v : E × S) : Regular (fun z : W × T => f v z.1) (l*Nat.card T) := by
+  have h (v : E × S) : q2 (fun z : W × T => f v z.1) (l*Nat.card T) := by
     rw [← dim v.1 v.2]
     exact ignoreRight (Ξ:=T) (joint (L (v.1+p v.2)) (R (v.1+r v.2)))
   apply same _ (tagged _ h)
@@ -2107,7 +2014,7 @@ theorem side_pair (p r : S → E) (L R : E → AddSubgroup W)
 
 /-- Keeping the two endpoints determines the edge label and scalar. -/
 theorem endpoints (inj : Function.Injective fun z : E × T => shift z.1 z.2) :
-    Regular (fun x : Row W E S T => (x.2.1,point shift x)) (Nat.card S) := by
+    q2 (fun x : Row W E S T => (x.2.1,q10 shift x)) (Nat.card S) := by
   let e : Row W E S T ≃ (W × E × T) × S :=
     { toFun := fun x => ((x.2.1,x.1.1,x.2.2),x.1.2)
       invFun := fun y => ((y.1.2.1,y.2),y.1.1,y.1.2.2)
@@ -2127,7 +2034,7 @@ theorem endpoints (inj : Function.Injective fun z : E × T => shift z.1 z.2) :
 theorem endpoints_side (L : E → AddSubgroup W)
     (inj : Function.Injective fun z : E × T => shift z.1 z.2)
     (hp : Function.Injective p) :
-    Function.Injective fun x : Row W E S T => (x.2.1,point shift x,side p L x) := by
+    Function.Injective fun x : Row W E S T => (x.2.1,q10 shift x,side p L x) := by
   rintro ⟨⟨e,s⟩,a,t⟩ ⟨⟨j,r⟩,b,u⟩ h
   obtain ⟨rfl,hrest⟩ := Prod.mk.inj h
   obtain ⟨hb,hc⟩ := Prod.mk.inj hrest
@@ -2140,22 +2047,22 @@ theorem endpoints_side (L : E → AddSubgroup W)
 theorem endpoint_both (p r : S → E) (L R : E → AddSubgroup W)
     (decode : Function.Injective fun v : E × S => (v.1+p v.2,v.1+r v.2))
     (ml : ∀ e s t, shift e t ∈ L (e+p s)) (mr : ∀ e s t, shift e t ∈ R (e+r s)) :
-    Regular (fun x : Row W E S T => (point shift x,side p L x,side r R x)) (Nat.card T) := by
+    q2 (fun x : Row W E S T => (q10 shift x,side p L x,side r R x)) (Nat.card T) := by
   let c : Row W E S T ≃ ((E × S) × W) × T :=
-    { toFun := fun x => ((x.1,point shift x),x.2.2)
+    { toFun := fun x => ((x.1,q10 shift x),x.2.2)
       invFun := fun y => (y.1.1,y.1.2-shift y.1.1.1 y.2,y.2)
-      left_inv := fun x => by simp [point]
-      right_inv := fun y => by simp [point] }
+      left_inv := fun x => by simp [q10]
+      right_inv := fun y => by simp [q10] }
   have h := chart c _ (ignoreRight (Ξ:=T) (ident ((E × S) × W)))
   rw [one_mul] at h
   apply same _ h
   intro x y
   have inv (u : S → E) (K : E → AddSubgroup W)
       (m : ∀ e s t, shift e t ∈ K (e+u s)) (z : Row W E S T) :
-      cos (K (tag u z)) (point shift z)=cos (K (tag u z)) z.2.1 :=
-    (cos_eq _ _ _).mpr (by simpa [point,tag] using m z.1.1 z.1.2 z.2.2)
-  change (point shift x,side p L x,side r R x)=(point shift y,side p L y,side r R y) ↔
-    (x.1,point shift x)=(y.1,point shift y)
+      cos (K (tag u z)) (q10 shift z)=cos (K (tag u z)) z.2.1 :=
+    (cos_eq _ _ _).mpr (by simpa [q10,tag] using m z.1.1 z.1.2 z.2.2)
+  change (q10 shift x,side p L x,side r R x)=(q10 shift y,side p L y,side r R y) ↔
+    (x.1,q10 shift x)=(y.1,q10 shift y)
   simp only [side,← inv p L ml,← inv r R mr,Prod.mk.injEq]
   constructor
   · rintro ⟨ha,⟨hl,_⟩,hr,_⟩; exact ⟨decode (Prod.ext hl hr),ha⟩
@@ -2174,7 +2081,7 @@ namespace EntropyMaskModels
 variable {Ω X : Type} [Fintype Ω] [Fintype X]
 
 theorem eq4 (r : Ω → Fin 4 → X) (m : ℕ) (x y : Ω) :
-    mask r m x=mask r m y ↔
+    q8 r m x=q8 r m y ↔
     (m.testBit 0=true → r x 0=r y 0) ∧ (m.testBit 1=true → r x 1=r y 1) ∧ (m.testBit 2=true → r x 2=r y 2) ∧ (m.testBit 3=true → r x 3=r y 3) := by
   rw [mask_eq]
   constructor
@@ -2183,7 +2090,7 @@ theorem eq4 (r : Ω → Fin 4 → X) (m : ℕ) (x y : Ω) :
     exacts [h0,h1,h2,h3]
 
 theorem eq5 (r : Ω → Fin 5 → X) (m : ℕ) (x y : Ω) :
-    mask r m x=mask r m y ↔
+    q8 r m x=q8 r m y ↔
     (m.testBit 0=true → r x 0=r y 0) ∧ (m.testBit 1=true → r x 1=r y 1) ∧ (m.testBit 2=true → r x 2=r y 2) ∧ (m.testBit 3=true → r x 3=r y 3) ∧ (m.testBit 4=true → r x 4=r y 4) := by
   rw [mask_eq]
   constructor
@@ -2191,21 +2098,21 @@ theorem eq5 (r : Ω → Fin 5 → X) (m : ℕ) (x y : Ω) :
   · rintro ⟨h0,h1,h2,h3,h4⟩ j; fin_cases j
     exacts [h0,h1,h2,h3,h4]
 
-def Concrete : Set ArrayH := {h | ∃ (Ω X : Type) (_ : Fintype Ω) (_ : Fintype X)
+def Concrete : Set q13 := {h | ∃ (Ω X : Type) (_ : Fintype Ω) (_ : Fintype X)
   (p : Ω → ℝ) (r : Ω → Fin 4 → X), (∀ x,0≤p x) ∧ (∑ x,p x=1) ∧
     ∀ i < 16, h i = H p r i}
 
 theorem group_real {n : ℕ} (p : Ω → ℝ) (r : Ω → Fin n → X) (a b c d : ℕ)
     (hp : ∀ x,0≤p x) (hs : ∑ x,p x=1) : groupH (H p r) a b c d ∈ Concrete := by
-  let rows x := ![mask r a x,mask r b x,mask r c x,mask r d x]
+  let rows x := ![q8 r a x,q8 r b x,q8 r c x,q8 r d x]
   refine ⟨Ω,Fin n → Option X,inferInstance,inferInstance,p,rows,hp,hs,?_⟩
   intro i _
-  apply obs_same
+  apply q12
   intro x y
-  change mask r ((if i.testBit 0 then a else 0) ||| (if i.testBit 1 then b else 0) |||
+  change q8 r ((if i.testBit 0 then a else 0) ||| (if i.testBit 1 then b else 0) |||
     (if i.testBit 2 then c else 0) ||| (if i.testBit 3 then d else 0)) x = _ ↔ _
-  have h (j k : ℕ) : mask r (if i.testBit j then k else 0) x =
-      mask r (if i.testBit j then k else 0) y ↔ (i.testBit j=true → mask r k x=mask r k y) := by
+  have h (j k : ℕ) : q8 r (if i.testBit j then k else 0) x =
+      q8 r (if i.testBit j then k else 0) y ↔ (i.testBit j=true → q8 r k x=q8 r k y) := by
     cases h : i.testBit j <;> simp [mask_eq]
   rw [union_eq,union_eq,union_eq,eq4]
   simp only [h,rows,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three]
@@ -2213,10 +2120,10 @@ theorem group_real {n : ℕ} (p : Ω → ℝ) (r : Ω → Fin n → X) (a b c d 
 
 theorem obs_empty (p : Ω → ℝ) (hs : ∑ x,p x=1) {n : ℕ} (r : Ω → Fin n → X) :
     H p r 0=0 := by
-  have e := obs_same p (mask r 0) (fun _ => ()) (fun x y => by simp [mask_eq])
-  change obs p (mask r 0)=0
+  have e := q12 p (q8 r 0) (fun _ => ()) (fun x y => by simp [mask_eq])
+  change obs p (q8 r 0)=0
   rw [e]
-  simp [obs,ent,push,hs]
+  simp [obs,ent,q6,hs]
 
 theorem coordinates (p : Ω → ℝ) (hs : ∑ x,p x=1) (r : Ω → Fin 4 → X) (i : ℕ) (hi : i<16) :
     arrayOf (vec p r) i=H p r i := by
@@ -2225,7 +2132,7 @@ theorem coordinates (p : Ω → ℝ) (hs : ∑ x,p x=1) (r : Ω → Fin 4 → X)
   by_cases hn : (decode k).Nonempty
   · change (if hh : (decode k).Nonempty then vec p r ⟨decode k,hh⟩ else 0)=_
     rw [dif_pos hn]
-    apply obs_same
+    apply q12
     intro a b
     rw [mask_eq]
     constructor
@@ -2247,11 +2154,11 @@ theorem actual {h : EntropyOfficial.Idx 4 → ℝ} (hh : h∈entropicVectors 4) 
   have he : _ = vec p id := funext (fun S => (h S).trans (sub_eq p S))
   exact ⟨_,_,inferInstance,inferInstance,p,id,hp,hs,fun i hi => he ▸ coordinates p hs id i hi⟩
 
-theorem in_models {h : ArrayH} (hh : h∈Concrete) : h∈Models := by
+theorem in_models {h : q13} (hh : h∈Concrete) : h∈Models := by
   obtain ⟨Ω,X,fo,fx,p,r,hp,hs,hg⟩ := hh
   exact ⟨vec p r,realize p r hp hs,Or.inl (fun i hi => (hg i hi).trans (coordinates p hs r i hi).symm)⟩
 
-theorem concrete_replace {g h : ArrayH} (hg : g∈Concrete) (he : ∀ i<16, h i=g i) : h∈Concrete := by
+theorem concrete_replace {g h : q13} (hg : g∈Concrete) (he : ∀ i<16, h i=g i) : h∈Concrete := by
   obtain ⟨Ω,X,fo,fx,p,r,hp,hs,hg⟩ := hg
   exact ⟨Ω,X,fo,fx,p,r,hp,hs,fun i hi => (he i hi).trans (hg i hi)⟩
 
@@ -2313,15 +2220,15 @@ structure Geometry (W E S T : Type) [AddCommGroup W] [AddCommGroup E] (d q m : �
 abbrev Alphabet (W E : Type) := W ⊕ (E × Set W)
 variable {W E S T : Type} [AddCommGroup W] [AddCommGroup E] {d q m : ℕ}
 
-def row (g : Geometry W E S T d q m) (x : Row W E S T) : Fin 4 → Alphabet W E :=
-  ![Sum.inl x.2.1,Sum.inl (point g.shift x),
+def q16 (g : Geometry W E S T d q m) (x : Row W E S T) : Fin 4 → Alphabet W E :=
+  ![Sum.inl x.2.1,Sum.inl (q10 g.shift x),
     Sum.inr (side (fun s => -g.colour s) g.L x),Sum.inr (side g.colour g.R x)]
 
-def view {Ω X : Type} (f : Ω → Fin 4 → X) (i : Fin 16) (a : Ω) :=
+def q15 {Ω X : Type} (f : Ω → Fin 4 → X) (i : Fin 16) (a : Ω) :=
   fun t : decode i => f a t.1
 
-theorem view_eq {Ω X : Type} (f : Ω → Fin 4 → X) (i : Fin 16) (a b : Ω) :
-    view f i a=view f i b ↔
+theorem q11 {Ω X : Type} (f : Ω → Fin 4 → X) (i : Fin 16) (a b : Ω) :
+    q15 f i a=q15 f i b ↔
     (i.val.testBit 0=true → f a 0=f b 0) ∧ (i.val.testBit 1=true → f a 1=f b 1) ∧
     (i.val.testBit 2=true → f a 2=f b 2) ∧ (i.val.testBit 3=true → f a 3=f b 3) := by
   have hv (t : Fin 4) : t∈decode i ↔ i.val.testBit t.val=true := by simp [decode]
@@ -2336,7 +2243,7 @@ theorem view_eq {Ω X : Type} (f : Ω → Fin 4 → X) (i : Fin 16) (a b : Ω) :
     exacts [h₀ hh,h₁ hh,h₂ hh,h₃ hh]
 
 theorem regular (g : Geometry W E S T d q m) (i : Fin 16) :
-    Regular (view (row g) i) (fibre d q m i) := by
+    q2 (q15 (q16 g) i) (fibre d q m i) := by
   let p := fun s => -g.colour s
   let r := g.colour
   let z := fun (_ : E) (_ : T) => (0:W)
@@ -2349,74 +2256,74 @@ theorem regular (g : Geometry W E S T d q m) (i : Fin 16) :
   have ni : Function.Injective p := fun _ _ h => ci (neg_inj.mp h)
   have both := endpoints_side g.shift p g.L g.jump ni
   have four : Function.Injective (fun x : Row W E S T =>
-      (x.2.1,point g.shift x,side p g.L x,side r g.R x)) := by
+      (x.2.1,q10 g.shift x,side p g.L x,side r g.R x)) := by
     intro a b h
     simp only [Prod.mk.injEq] at h
     exact both (Prod.ext h.1 (Prod.ext h.2.1 h.2.2.1))
   fin_cases i
   · have h := const (Row W E S T)
-    have hh := same (f:=view (row g) 0) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 0) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := point_reg (S:=S) z
-    have hh := same (f:=view (row g) 1) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq,point,z]) h
+    have hh := same (f:=q15 (q16 g) 1) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq,q10,z]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := point_reg (S:=S) g.shift
-    have hh := same (f:=view (row g) 2) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 2) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := endpoints (S:=S) g.shift g.jump
-    have hh := same (f:=view (row g) 3) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 3) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := side_reg (T:=T) p g.L _ g.left_size
-    have hh := same (f:=view (row g) 4) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 4) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := point_side z p g.L lc
-    have hh := same (f:=view (row g) 5) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq,point,z]) h
+    have hh := same (f:=q15 (q16 g) 5) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq,q10,z]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := point_side g.shift p g.L g.left_mem
-    have hh := same (f:=view (row g) 6) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 6) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := inj_reg both
-    have hh := same (f:=view (row g) 7) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 7) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := side_reg (T:=T) r g.R _ g.right_size
-    have hh := same (f:=view (row g) 8) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 8) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := point_side z r g.R rc
-    have hh := same (f:=view (row g) 9) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq,point,z]) h
+    have hh := same (f:=q15 (q16 g) 9) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq,q10,z]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := point_side g.shift r g.R g.right_mem
-    have hh := same (f:=view (row g) 10) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 10) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := inj_reg (endpoints_side g.shift r g.R g.jump ci)
-    have hh := same (f:=view (row g) 11) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 11) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := side_pair (T:=T) p r g.L g.R g.edge q g.overlap
-    have hh := same (f:=view (row g) 12) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 12) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := endpoint_both z p r g.L g.R g.edge lc rc
-    have hh := same (f:=view (row g) 13) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq,point,z]) h
+    have hh := same (f:=q15 (q16 g) 13) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq,q10,z]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := endpoint_both g.shift p r g.L g.R g.edge g.left_mem g.right_mem
-    have hh := same (f:=view (row g) 14) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 14) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
   · have h := inj_reg four
-    have hh := same (f:=view (row g) 15) (n:=_) (g:=_) (fun x y => by
-      simp [view_eq,row,Nat.testBit,p,r,Prod.mk.injEq]) h
+    have hh := same (f:=q15 (q16 g) 15) (n:=_) (g:=_) (fun x y => by
+      simp [q11,q16,Nat.testBit,p,r,Prod.mk.injEq]) h
     simpa [fibre,Row,Nat.card_prod,g.points,g.labels,g.colours,g.scalars,mul_assoc,mul_left_comm,mul_comm] using hh
 
 end EntropyTableGeometry
@@ -2442,7 +2349,7 @@ theorem largeTable (k : ℕ) (hg : FiniteGeometry k) : LargeTable k := by
   let X := Alphabet W E
   let domain := Fintype.equivFin Ω
   let alphabet := Fintype.equivFin X
-  let f (a : Fin (Fintype.card Ω)) (i : Fin 4) := alphabet (row g (domain.symm a) i)
+  let f (a : Fin (Fintype.card Ω)) (i : Fin 4) := alphabet (q16 g (domain.symm a) i)
   let d := size k-1
   let m := modulus k
   have hc : Fintype.card Ω = q^(2*d+1)*m*(d+1)*(q-1) := by
@@ -2456,10 +2363,10 @@ theorem largeTable (k : ℕ) (hg : FiniteGeometry k) : LargeTable k := by
   have hN : 0<Fintype.card Ω := hc ▸ Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.pow_pos hq0) hm) (Nat.succ_pos d)) hq1
   refine ⟨q,Fintype.card X,Fintype.card Ω,hq,hN,f,?_⟩
   intro V
-  let i := maskOf V
+  let i := q3 V
   have he : decode i=V.1 := decode_code _
-  have hr := chart domain.symm (view (row g) i) (regular g i)
-  have hh : Regular (fun a => restr V (f a)) (fibre d q m i) := by
+  have hr := chart domain.symm (q15 (q16 g) i) (regular g i)
+  have hh : q2 (fun a => restr V (f a)) (fibre d q m i) := by
     apply same _ hr
     intro a b
     constructor
@@ -2636,20 +2543,20 @@ def firstC (z : Four X) := (z.1,z.2.1)
 theorem extend (p : Ω → ℝ) (r : Ω → Fin 4 → X) (hp : ∀ x,0≤p x) (hs : ∑ x,p x=1) :
     ∃ G, copyLaw G ∧ elemental G ∧ (∀ i < 16, G i=H p r i) ∧
       groupH G 17 18 24 4 ∈ Concrete ∧ groupH G 17 18 20 8 ∈ Concrete := by
-  let P := push p (pack r)
+  let P := q6 p (pack r)
   let law (i v : X × X) := P (i,v)
   let Q (z : Five X) := copy law z.1 z.2.1 z.2.2
   have hp' (i x) : 0≤law i x := push_nonneg p hp (pack r) (i,x)
   have pr := preserves_law law hp'
   have hQ x : 0≤Q x := copy_nonneg law hp' _ _ _
-  have ho : push Q orig=P := by
+  have ho : q6 Q orig=P := by
     rw [show orig (X:=X)=(fun z => (z.1,z.2.1)) from rfl,proj12]
     exact funext fun ⟨i,x⟩ => (pr i).1 x
-  have hc : push Q clone=fun z => marginal law z.1 z.2 := by
+  have hc : q6 Q clone=fun z => q7 law z.1 z.2 := by
     rw [show clone (X:=X)=(fun z => (z.1,z.2.2)) from rfl,proj13]
     exact funext fun ⟨i,v⟩ => (pr i).2 v
-  have hc₀ : push P firstC=fun z => marginal law z.1 z.2 := proj12 P
-  have heq : push Q clone=push Q (firstC ∘ orig) := by rw [← push_comp,ho,hc,hc₀]
+  have hc₀ : q6 P firstC=fun z => q7 law z.1 z.2 := proj12 P
+  have heq : q6 Q clone=q6 Q (firstC ∘ orig) := by rw [← push_comp,ho,hc,hc₀]
   have dist {Y : Type} [Fintype Y] (f : (X × X) × X → Y) :
       obs Q (f ∘ clone)=obs Q (f ∘ firstC ∘ orig) := by
     rw [← obs_push,← obs_push,heq]
@@ -2657,10 +2564,10 @@ theorem extend (p : Ω → ℝ) (r : Ω → Fin 4 → X) (hp : ∀ x,0≤p x) (h
   let G := H Q five
   have laws : copyLaw G := by
     have eqn {Y : Type} [Fintype Y] (a b : ℕ) (f : (X × X) × X → Y)
-        (h₁ : ∀ x y, mask five a x=mask five a y ↔ (f ∘ clone) x=(f ∘ clone) y)
-        (h₂ : ∀ x y, mask five b x=mask five b y ↔ (f ∘ firstC ∘ orig) x=(f ∘ firstC ∘ orig) y) :
+        (h₁ : ∀ x y, q8 five a x=q8 five a y ↔ (f ∘ clone) x=(f ∘ clone) y)
+        (h₂ : ∀ x y, q8 five b x=q8 five b y ↔ (f ∘ firstC ∘ orig) x=(f ∘ firstC ∘ orig) y) :
         G a=G b :=
-      (obs_same Q _ _ h₁).trans ((dist f).trans (obs_same Q _ _ h₂).symm)
+      (q12 Q _ _ h₁).trans ((dist f).trans (q12 Q _ _ h₂).symm)
     have e0 : G 16=G 4 := by
       apply eqn 16 4 Prod.snd <;> intro x y <;>
         simp [eq5,five,Nat.testBit,Function.comp_def,clone,firstC,orig,Prod.ext_iff,and_assoc]
@@ -2674,43 +2581,43 @@ theorem extend (p : Ω → ℝ) (r : Ω → Fin 4 → X) (hp : ∀ x,0≤p x) (h
       apply eqn 19 7 id <;> intro x y <;>
         simp [eq5,five,Nat.testBit,Function.comp_def,clone,firstC,orig,Prod.ext_iff,and_assoc]
 
-    have h19 : G 19=ent (fun z : (X × X) × X => marginal law z.1 z.2) := by
+    have h19 : G 19=ent (fun z : (X × X) × X => q7 law z.1 z.2) := by
       rw [← hc]
-      apply obs_same
+      apply q12
       intro x y; simp [eq5,five,Nat.testBit,clone,Prod.ext_iff,and_assoc]
     have h15 : G 15=ent P := by
       rw [← ho]
-      apply obs_same
+      apply q12
       intro x y; simp [eq5,five,Nat.testBit,orig,Prod.ext_iff,and_assoc]
     have h3 : G 3=ent (fun i => ∑ v,law i v) := by
-      have h := obs_same Q (mask five 3) (Prod.fst ∘ orig) (fun x y => by
+      have h := q12 Q (q8 five 3) (Prod.fst ∘ orig) (fun x y => by
         simp [eq5,five,Nat.testBit,orig,Prod.ext_iff,and_assoc])
       rw [← obs_push,ho] at h
       simp only [obs,proj_left] at h
       exact h
     have h31 : G 31=ent Q := by
-      have e : push Q id=Q := funext fun z => push_injective Q id Function.injective_id z
+      have e : q6 Q id=Q := funext fun z => push_injective Q id Function.injective_id z
       rw [← e]
-      apply obs_same
+      apply q12
       intro x y; simp [eq5,five,Nat.testBit,Prod.ext_iff,and_assoc]
     refine ⟨e0,e1,e2,e3,?_⟩
     change G 19+G 15-G 3-G 31=0
     rw [h19,h15,h3,h31]
     have hh := copy_entropy law hp'
     change ent Q + ent (fun i => ∑ v,law i v) = ent P +
-      ent (fun z : (X × X) × X => marginal law z.1 z.2) at hh
+      ent (fun z : (X × X) × X => q7 law z.1 z.2) at hh
     linarith only [hh]
   refine ⟨G,laws,fun a b k _ _ _ _ => mi_nonneg Q hQ five a b k,?_,
     group_real Q five _ _ _ _ hQ norm,group_real Q five _ _ _ _ hQ norm⟩
   intro i hi
   let four (v : Four X) : Fin 4 → X := ![v.1.1,v.1.2,v.2.1,v.2.2]
-  have e₅ : G i=obs Q (mask four i ∘ orig) := by
-    apply obs_same
+  have e₅ : G i=obs Q (q8 four i ∘ orig) := by
+    apply q12
     intro x y
     have e : i.testBit 4=false := Nat.testBit_lt_two_pow hi
     simp [eq5,eq4,Function.comp_def,five,four,orig,e]
   rw [e₅,← obs_push,ho,obs_push]
-  apply obs_same
+  apply q12
   intro a b
   simp [eq4,Function.comp_def,pack,four]
 
@@ -2785,18 +2692,6 @@ theorem all_geometry (k : ℕ) : FiniteGeometry k := by
   change Nonempty (EntropyTableGeometry.Geometry (Fin (2*d+1) → K) G S Kˣ d (Nat.card K) (Nat.card G)) at block
   rw [nk,hgs] at block
   exact block
-
-/-- Arbitrary ratio on actual finite distributions before taking the closure. -/
-theorem finite_ratio (z : ℝ) (hz : 0<z) : ∃ h ∈ entropicVectors 4,
-    0 < EntropySlice.P (EntropyStability.inflate h) ∧
-    z * EntropySlice.P (EntropyStability.inflate h) < EntropySlice.V (EntropyStability.inflate h) := by
-  obtain ⟨w,hw,hp,hv⟩ := EntropyFinalBridge.high_tables_finite
-    (fun k => largeTable k (all_geometry k)) z hz
-  refine ⟨_,hw,?_⟩
-  rw [EntropyStability.inflate_coords,(EntropySlice.profile_forms w).2.1,
-    (EntropySlice.profile_forms w).2.2]
-  exact ⟨mul_pos (by norm_num) hp,hv⟩
-
 /-- The four-variable almost-entropic cone of the official finite-distribution
 definition is not semialgebraic over the reals. -/
 theorem not_semialgebraic :
