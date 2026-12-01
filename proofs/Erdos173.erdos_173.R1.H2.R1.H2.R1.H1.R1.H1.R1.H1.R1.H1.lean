@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos173_erdos_173_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
+open BoundedContinuousFunction
 -- Step Erdos173.erdos_173.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1: hypothesis H1 of reduction Erdos173.erdos_173.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1
 -- Credit: @Raimo33
 -- Proof adapted from the merged proof of Erdos173.erdos_173.R1.H2.R1.H1.R1.H2.R1.H1.R1.H1 (same statement word for word).
@@ -15,8 +16,6 @@ namespace ParishMix
 noncomputable section
 open scoped ComplexConjugate
 noncomputable section
-open scoped BigOperators
-
 noncomputable section
 open scoped BigOperators BoundedContinuousFunction
 open Filter Topology
@@ -31,10 +30,6 @@ private def shift (g : G) (f : G →ᵇ ℝ) : G →ᵇ ℝ :=
 
 @[simp] lemma shift_apply (g x : G) (f : G →ᵇ ℝ) : shift g f x = f (x+g) := rfl
 
-lemma shift_comm (g h : G) (f : G →ᵇ ℝ) : shift g (shift h f) = shift h (shift g f) := by
-  ext x
-  simp only [shift_apply, add_assoc, add_comm g h]
-
 @[simp] lemma shift_add (g : G) (f h : G →ᵇ ℝ) : shift g (f+h) = shift g f + shift g h := by
   ext x
   rfl
@@ -48,7 +43,7 @@ lemma shift_comm (g h : G) (f : G →ᵇ ℝ) : shift g (shift h f) = shift h (s
   rfl
 
 lemma shift_norm_le (g : G) (f : G →ᵇ ℝ) : ‖shift g f‖ ≤ ‖f‖ := by
-  exact BoundedContinuousFunction.norm_compContinuous_le _ _
+  exact norm_compContinuous_le _ _
 
 private def single (g : G) (n : ℕ) (f : G →ᵇ ℝ) : G →ᵇ ℝ :=
   ((n+1 : ℕ) : ℝ)⁻¹ • ∑ k ∈ Finset.range (n+1), shift (k • g) f
@@ -93,9 +88,9 @@ lemma single_shift (g h : G) (n : ℕ) (f : G →ᵇ ℝ) :
   abel
 
 lemma single_const (g : G) (n : ℕ) (c : ℝ) :
-    single g n (BoundedContinuousFunction.const G c) = BoundedContinuousFunction.const G c := by
+    single g n (const G c) = const G c := by
   ext x
-  simp only [single_apply, BoundedContinuousFunction.const_apply, Finset.sum_const,
+  simp only [single_apply, const_apply, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul]
   rw [← mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)), one_mul]
 
@@ -117,9 +112,9 @@ lemma single_telescope (g x : G) (n : ℕ) (f : G →ᵇ ℝ) :
   simp_rw [he]
   simpa only [zero_nsmul, add_zero] using Finset.sum_range_sub (fun k => f (x+k • g)) (n+1)
 
-lemma single_coboundary_norm (g : G) (n : ℕ) (f : G →ᵇ ℝ) :
+lemma sbn (g : G) (n : ℕ) (f : G →ᵇ ℝ) :
     ‖single g n (shift g f - f)‖ ≤ 2 * ‖f‖ / (n+1 : ℕ) := by
-  apply (BoundedContinuousFunction.norm_le (by positivity)).mpr
+  apply (norm_le (by positivity)).mpr
   intro x
   rw [single_telescope, Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < ((n+1 : ℕ) : ℝ)⁻¹)]
   have hb : |f (x+(n+1) • g) - f x| ≤ 2 * ‖f‖ := by
@@ -165,7 +160,7 @@ lemma cube_shift (L : List G) (g : G) (n : ℕ) (f : G →ᵇ ℝ) :
   | cons g L ih => simp only [cube, ih, single_smul]
 
 lemma cube_const (L : List G) (n : ℕ) (c : ℝ) :
-    cube L n (BoundedContinuousFunction.const G c) = BoundedContinuousFunction.const G c := by
+    cube L n (const G c) = const G c := by
   induction L with
   | nil => rfl
   | cons g L ih => simp only [cube, ih, single_const]
@@ -176,14 +171,14 @@ lemma cube_nonneg (L : List G) (n : ℕ) (f : G →ᵇ ℝ) (hf : ∀ x, 0 ≤ f
   | nil => exact hf
   | cons g L ih => exact single_nonneg g n _ ih
 
-lemma cube_coboundary_norm (L : List G) (g : G) (hg : g ∈ L) (n : ℕ) (f : G →ᵇ ℝ) :
+lemma cbn (L : List G) (g : G) (hg : g ∈ L) (n : ℕ) (f : G →ᵇ ℝ) :
     ‖cube L n (shift g f-f)‖ ≤ 2 * ‖f‖ / (n+1 : ℕ) := by
   induction L with
   | nil => simp at hg
   | cons h L ih =>
     rcases List.mem_cons.mp hg with rfl | hg
     · rw [cube, cube_sub, cube_shift]
-      apply (single_coboundary_norm g n _).trans
+      apply (sbn g n _).trans
       exact div_le_div_of_nonneg_right
         (mul_le_mul_of_nonneg_left (cube_norm_le L n f) (by norm_num)) (by positivity)
     · exact (single_norm_le h n _).trans (ih hg)
@@ -194,31 +189,31 @@ private def approx (i : Finset G × ℕ) (f : G →ᵇ ℝ) : ℝ :=
 lemma approx_norm_le (i : Finset G × ℕ) (f : G →ᵇ ℝ) : ‖approx i f‖ ≤ ‖f‖ :=
   ((cube i.1.toList i.2 f).norm_coe_le_norm 0).trans (cube_norm_le _ _ _)
 
-private def averagingUF (G : Type*) [AddCommGroup G] : Ultrafilter (Finset G × ℕ) :=
+private def avUF (G : Type*) [AddCommGroup G] : Ultrafilter (Finset G × ℕ) :=
   Ultrafilter.of atTop
 
 omit [TopologicalSpace G] [DiscreteTopology G] in
-lemma averagingUF_le : (averagingUF G : Filter (Finset G × ℕ)) ≤ atTop :=
+lemma avUF_le : (avUF G : Filter (Finset G × ℕ)) ≤ atTop :=
   Ultrafilter.of_le _
 
-lemma approx_has_limit (f : G →ᵇ ℝ) :
-    ∃ r : ℝ, Tendsto (fun i => approx i f) (averagingUF G : Filter _) (𝓝 r) := by
-  have hb : (Ultrafilter.map (fun i => approx i f) (averagingUF G) : Filter ℝ) ≤
+lemma ahl (f : G →ᵇ ℝ) :
+    ∃ r : ℝ, Tendsto (fun i => approx i f) (avUF G : Filter _) (𝓝 r) := by
+  have hb : (Ultrafilter.map (fun i => approx i f) (avUF G) : Filter ℝ) ≤
       𝓟 (Set.Icc (-‖f‖) ‖f‖) := by
     rw [Ultrafilter.coe_map, Filter.le_principal_iff, Filter.mem_map]
     apply Filter.Eventually.of_forall
     intro i
     exact abs_le.mp (approx_norm_le i f)
   obtain ⟨r, _, hr⟩ := isCompact_Icc.ultrafilter_le_nhds
-    (Ultrafilter.map (fun i => approx i f) (averagingUF G)) hb
+    (Ultrafilter.map (fun i => approx i f) (avUF G)) hb
   exact ⟨r, hr⟩
 
 private def mean (f : G →ᵇ ℝ) : ℝ :=
-  (averagingUF G : Filter _).limUnder (fun i => approx i f)
+  (avUF G : Filter _).limUnder (fun i => approx i f)
 
 lemma tendsto_approx (f : G →ᵇ ℝ) :
-    Tendsto (fun i => approx i f) (averagingUF G : Filter _) (𝓝 (mean f)) :=
-  tendsto_nhds_limUnder (approx_has_limit f)
+    Tendsto (fun i => approx i f) (avUF G : Filter _) (𝓝 (mean f)) :=
+  tendsto_nhds_limUnder (ahl f)
 
 lemma mean_add (f h : G →ᵇ ℝ) : mean (f+h) = mean f + mean h := by
   apply Tendsto.limUnder_eq
@@ -230,11 +225,11 @@ lemma mean_smul (c : ℝ) (f : G →ᵇ ℝ) : mean (c • f) = c * mean f := by
   convert (tendsto_approx f).const_mul c using 1
   simp only [approx, cube_smul, BoundedContinuousFunction.smul_apply, smul_eq_mul]
 
-lemma mean_const (c : ℝ) : mean (BoundedContinuousFunction.const G c) = c := by
+lemma mean_const (c : ℝ) : mean (const G c) = c := by
   apply Tendsto.limUnder_eq
   convert (tendsto_const_nhds : Tendsto (fun _ : Finset G × ℕ => c)
-    (averagingUF G : Filter _) (𝓝 c)) using 1
-  simp only [approx, cube_const, BoundedContinuousFunction.const_apply]
+    (avUF G : Filter _) (𝓝 c)) using 1
+  simp only [approx, cube_const, const_apply]
 
 lemma mean_nonneg (f : G →ᵇ ℝ) (hf : ∀ x, 0 ≤ f x) : 0 ≤ mean f := by
   exact ge_of_tendsto (tendsto_approx f) (Filter.Eventually.of_forall fun i =>
@@ -245,17 +240,17 @@ lemma mean_norm_le (f : G →ᵇ ℝ) : ‖mean f‖ ≤ ‖f‖ := by
     (Filter.Eventually.of_forall fun i => approx_norm_le i f)
 
 omit [TopologicalSpace G] [DiscreteTopology G] in
-lemma eventually_mem (g : G) : ∀ᶠ i : Finset G × ℕ in (averagingUF G : Filter _), g ∈ i.1 := by
+lemma eventually_mem (g : G) : ∀ᶠ i : Finset G × ℕ in (avUF G : Filter _), g ∈ i.1 := by
   classical
-  apply Filter.Eventually.filter_mono averagingUF_le
+  apply Filter.Eventually.filter_mono avUF_le
   apply Filter.eventually_atTop.mpr
   refine ⟨({g}, 0), fun i hi => ?_⟩
   exact hi.1 (Finset.mem_singleton_self g)
 
 omit [TopologicalSpace G] [DiscreteTopology G] in
 lemma tendsto_index : Tendsto (fun i : Finset G × ℕ => i.2)
-    (averagingUF G : Filter _) atTop := by
-  apply Tendsto.mono_left _ averagingUF_le
+    (avUF G : Filter _) atTop := by
+  apply Tendsto.mono_left _ avUF_le
   apply tendsto_atTop.mpr
   intro n
   apply Filter.eventually_atTop.mpr
@@ -264,20 +259,20 @@ lemma tendsto_index : Tendsto (fun i : Finset G × ℕ => i.2)
 omit [DiscreteTopology G] in
 lemma tendsto_boundary (f : G →ᵇ ℝ) :
     Tendsto (fun i : Finset G × ℕ => 2 * ‖f‖ / (i.2+1 : ℕ))
-      (averagingUF G : Filter _) (𝓝 0) := by
+      (avUF G : Filter _) (𝓝 0) := by
   have hn : Tendsto (fun i : Finset G × ℕ => ((i.2+1 : ℕ) : ℝ))
-      (averagingUF G : Filter _) atTop :=
+      (avUF G : Filter _) atTop :=
     tendsto_natCast_atTop_atTop.comp ((tendsto_add_atTop_nat 1).comp tendsto_index)
   simpa only [div_eq_mul_inv, mul_zero, Function.comp_def] using
     (tendsto_inv_atTop_zero.comp hn).const_mul (2 * ‖f‖)
 
 lemma mean_shift (g : G) (f : G →ᵇ ℝ) : mean (shift g f) = mean f := by
   have hz : Tendsto (fun i : Finset G × ℕ => approx i (shift g f) - approx i f)
-      (averagingUF G : Filter _) (𝓝 0) := by
+      (avUF G : Filter _) (𝓝 0) := by
     apply squeeze_zero_norm' _ (tendsto_boundary f)
     filter_upwards [eventually_mem g] with i hi
     have h := ((cube i.1.toList i.2 (shift g f-f)).norm_coe_le_norm 0).trans
-      (cube_coboundary_norm i.1.toList g (Finset.mem_toList.mpr hi) i.2 f)
+      (cbn i.1.toList g (Finset.mem_toList.mpr hi) i.2 f)
     simpa only [cube_sub, BoundedContinuousFunction.sub_apply, approx] using h
   exact sub_eq_zero.mp (tendsto_nhds_unique ((tendsto_approx _).sub (tendsto_approx _)) hz)
 
@@ -315,7 +310,7 @@ private def shift {E : Type*} [PseudoMetricSpace E] (g : G) (f : G →ᵇ E) : G
 
 private structure Mean where
   map : (G →ᵇ ℝ) →L[ℝ] ℝ
-  map_const : ∀ c, map (BoundedContinuousFunction.const G c) = c
+  map_const : ∀ c, map (const G c) = c
   positive : ∀ f, (∀ x, 0 ≤ f x) → 0 ≤ map f
   invariant : ∀ g f, map (shift G g f) = map f
 
@@ -333,23 +328,15 @@ lemma abs_le (f h : G →ᵇ ℝ) (hf : ∀ x, |f x| ≤ h x) : |M.map f| ≤ M.
     simpa only [map_neg] using this
   · exact M.mono f h fun x => (_root_.abs_le.mp (hf x)).2
 
-lemma exists_lt {f : G →ᵇ ℝ} {ε : ℝ} (h : M.map f < ε) : ∃ g, f g < ε := by
-  by_contra hn
-  push Not at hn
-  have := M.mono (BoundedContinuousFunction.const G ε) f hn
-  rw [M.map_const] at this
-  exact (not_lt_of_ge this) h
-
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
-
 private def normFn (V : G →ᵇ H) : G →ᵇ ℝ :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun x => ‖V x‖)
+  ofNormedAddCommGroup (fun x => ‖V x‖)
     (continuous_norm.comp V.continuous) ‖V‖ (fun x => by simpa using V.norm_coe_le_norm x)
 omit [AddCommGroup G] [DiscreteTopology G] [InnerProductSpace ℝ H] [CompleteSpace H] in
 @[simp] lemma normFn_apply (V : G →ᵇ H) (x : G) : normFn V x = ‖V x‖ := rfl
 
 private def pairing (V : G →ᵇ H) (v : H) : G →ᵇ ℝ :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun x => inner ℝ (V x) v)
+  ofNormedAddCommGroup (fun x => inner ℝ (V x) v)
     (V.continuous.inner continuous_const) (‖V‖ * ‖v‖)
     (fun x => (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (V.norm_coe_le_norm x) (norm_nonneg v)))
 omit [AddCommGroup G] [DiscreteTopology G] [CompleteSpace H] in
@@ -383,23 +370,6 @@ private def vector (V : G →ᵇ H) : H := (InnerProductSpace.toDual ℝ H).symm
 lemma vector_pair (V : G →ᵇ H) (v : H) :
     inner ℝ (M.vector V) v = M.map (pairing V v) := InnerProductSpace.toDual_symm_apply
 
-lemma vector_norm_le (V : G →ᵇ H) : ‖M.vector V‖ ≤ M.map (normFn V) := by
-  rw [vector, LinearIsometryEquiv.norm_map]
-  apply (M.pairingMap V).opNorm_le_bound (M.positive _ (fun x => by simp))
-  exact M.pairing_bound V
-
-lemma vector_add (V W : G →ᵇ H) : M.vector (V+W) = M.vector V + M.vector W := by
-  apply ext_inner_right ℝ; intro v
-  rw [inner_add_left, M.vector_pair, M.vector_pair, M.vector_pair]
-  have he : pairing (V+W) v = pairing V v + pairing W v := by ext; simp [inner_add_left]
-  rw [he, map_add]
-
-lemma vector_smul (c : ℝ) (V : G →ᵇ H) : M.vector (c • V) = c • M.vector V := by
-  apply ext_inner_right ℝ; intro v
-  rw [real_inner_smul_left, M.vector_pair, M.vector_pair]
-  have he : pairing (c • V) v = c • pairing V v := by ext; simp [real_inner_smul_left]
-  rw [he, map_smul]; rfl
-
 lemma vector_shift (V : G →ᵇ H) (g : G) : M.vector (shift G g V) = M.vector V := by
   apply ext_inner_right ℝ; intro v
   rw [M.vector_pair, M.vector_pair]
@@ -423,7 +393,7 @@ variable (M : Mean G)
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 private def orbit (U : G → H ≃ₗᵢ[ℝ] H) (v : H) : G →ᵇ H :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun g => U g v)
+  ofNormedAddCommGroup (fun g => U g v)
     continuous_of_discreteTopology ‖v‖ (fun g => le_of_eq ((U g).norm_map v))
 
 omit [AddCommGroup G] [CompleteSpace H] in
@@ -551,9 +521,6 @@ lemma memLp (f : Func X) (p : ℝ≥0∞) : MemLp (f : X → ℂ) p μ :=
 private def lp (p : ℝ≥0∞) (f : Func X) : Lp ℂ p μ := (memLp μ f p).toLp f
 lemma coe_lp (p : ℝ≥0∞) (f : Func X) : lp μ p f =ᵐ[μ] f := MemLp.coeFn_toLp _
 
-lemma lp_congr (p : ℝ≥0∞) {f g : Func X} (h : f =ᵐ[μ] g) : lp μ p f = lp μ p g :=
-  MemLp.toLp_congr _ _ h
-
 lemma lp_add (p : ℝ≥0∞) (f g : Func X) : lp μ p (f+g) = lp μ p f + lp μ p g :=
   (MemLp.toLp_add (memLp μ f p) (memLp μ g p)).symm
 
@@ -592,14 +559,6 @@ variable {G X : Type*} [AddCommGroup G] [MeasurableSpace X]
 
 private def act (g : G) (f : Func X) : Func X := comp f (fun x => g +ᵥ x) (measurable_const_vadd g)
 @[simp] lemma act_apply (g : G) (f : Func X) (x : X) : act g f x = f (g +ᵥ x) := rfl
-lemma act_add (g h : G) (f : Func X) : act (g+h) f = act g (act h f) := by
-  apply ext
-  intro x
-  simp only [act_apply, ← add_vadd, add_comm g h]
-lemma act_mul (g : G) (f h : Func X) : act g (f*h) = act g f * act g h := rfl
-lemma act_conj (g : G) (f : Func X) : act g (bmConj f) = bmConj (act g f) := rfl
-lemma act_sub (g : G) (f h : Func X) : act g (f-h) = act g f - act g h := rfl
-
 variable (μ : Measure X) [IsProbabilityMeasure μ] [VAddInvariantMeasure G X μ]
 lemma l2_act (g : G) (f : Func X) :
     l2 μ (act g f) = Amenable.Koopman.action μ g (l2 μ f) := by
