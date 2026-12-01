@@ -1,12 +1,12 @@
 import OMAStatements.S_oeis_a259562
 
-open Polynomial
+open Polynomial Finset Int OMA.S_oeis_a259562
 
 namespace OMA_A259562_Proof
 
 /-! ### Part 1: Covering primes and CRT -/
 
-private lemma exists_stepPrime (B c : ℕ) :
+lemma exists_stepPrime (B c : ℕ) :
     ∃ q : ℕ, q.Prime ∧ B < q ∧ q ∣ 6 * (c * B.factorial) ^ 2 + 84 * (c * B.factorial) + c := by
   let K := 6 * c * B.factorial ^ 2 + 84 * B.factorial + 1
   have hK : K ≠ 1 := by
@@ -28,7 +28,7 @@ private lemma exists_stepPrime (B c : ℕ) :
     rw [hmul]
     exact dvd_mul_of_dvd_right hqK c
 
-private lemma exists_covering_seq : ∀ n : ℕ,
+lemma exists_covering_seq : ∀ n : ℕ,
     ∃ (q a : ℕ → ℕ),
       (∀ i < n, (q i).Prime) ∧
       (∀ i < n, 145 < q i) ∧
@@ -87,24 +87,24 @@ private lemma exists_covering_seq : ∀ n : ℕ,
         rw [heq]
         exact hqndvd
 
-private lemma exists_crt : ∀ (n : ℕ) (m a : ℕ → ℕ),
+lemma exists_crt : ∀ (n : ℕ) (m a : ℕ → ℕ),
     (∀ i j, i < j → j < n → Nat.Coprime (m i) (m j)) →
     ∃ r : ℕ, ∀ i < n, r ≡ a i [MOD m i]
   | 0, _, _, _ => ⟨0, fun _ h => absurd h (Nat.not_lt_zero _)⟩
   | n + 1, m, a, hcop => by
     obtain ⟨r, hr⟩ := exists_crt n m a (fun i j hij hj => hcop i j hij (Nat.lt_succ_of_lt hj))
-    let P := ∏ i ∈ Finset.range n, m i
+    let P := ∏ i ∈ range n, m i
     have hcopP : Nat.Coprime P (m n) := by
       refine Nat.Coprime.prod_left fun i hi => ?_
-      exact hcop i n (Finset.mem_range.mp hi) (Nat.lt_succ_self n)
+      exact hcop i n (mem_range.mp hi) (Nat.lt_succ_self n)
     let cr := Nat.chineseRemainder hcopP r (a n)
     refine ⟨cr.val, fun i hi => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
-    · have hdvd : m i ∣ P := Finset.dvd_prod_of_mem m (Finset.mem_range.mpr hlt)
+    · have hdvd : m i ∣ P := dvd_prod_of_mem m (mem_range.mpr hlt)
       exact (cr.property.1.of_dvd hdvd).trans (hr i hlt)
     · exact cr.property.2
 
-private lemma exists_covering :
+lemma exists_covering :
     ∃ (M r : ℕ) (q a : ℕ → ℕ),
       0 < M ∧
       (∀ i < 142, (q i).Prime ∧ 145 < q i ∧ q i ∣ M ∧
@@ -116,31 +116,31 @@ private lemma exists_covering :
     exact (Nat.coprime_primes (hqp i (lt_trans hij hj)) (hqp j hj)).mpr
       (ne_of_lt (hqmono i j hij hj))
   obtain ⟨r, hr⟩ := exists_crt 142 q a hcop
-  let M := ∏ i ∈ Finset.range 142, q i
-  have hM_pos : 0 < M := Finset.prod_pos fun i hi => (hqp i (Finset.mem_range.mp hi)).pos
+  let M := ∏ i ∈ range 142, q i
+  have hM_pos : 0 < M := prod_pos fun i hi => (hqp i (mem_range.mp hi)).pos
   refine ⟨M, r, q, a, hM_pos, ?_, ?_⟩
   · intro i hi
-    exact ⟨hqp i hi, hq145 i hi, Finset.dvd_prod_of_mem q (Finset.mem_range.mpr hi),
+    exact ⟨hqp i hi, hq145 i hi, dvd_prod_of_mem q (mem_range.mpr hi),
       hr i hi, hqdvd i hi⟩
   · intro p hp hpM
     have hp' : Prime p := Nat.prime_iff.mp hp
     obtain ⟨i, hi_mem, hpi⟩ := (hp'.dvd_finsetProd_iff _).mp hpM
-    have hi : i < 142 := Finset.mem_range.mp hi_mem
+    have hi : i < 142 := mem_range.mp hi_mem
     exact ⟨i, hi, (Nat.prime_dvd_prime_iff_eq hp (hqp i hi)).mp hpi⟩
 
 /-! ### Part 2: Non-divisibility of the 6 base values modulo each covering prime -/
 
-private lemma quad_mod_eq {q a r : ℕ} (h : r ≡ a [MOD q]) (c : ℕ) :
+lemma quad_mod_eq {q a r : ℕ} (h : r ≡ a [MOD q]) (c : ℕ) :
     6 * r ^ 2 + 84 * r + c ≡ 6 * a ^ 2 + 84 * a + c [MOD q] := by
   have h1 : 6 * r ^ 2 ≡ 6 * a ^ 2 [MOD q] := (h.pow 2).mul_left 6
   have h2 : 84 * r ≡ 84 * a [MOD q] := h.mul_left 84
   exact (h1.add h2).add_right c
 
-private lemma not_dvd_of_modEq {q x y : ℕ} (h : x ≡ y [MOD q]) (hy : ¬ q ∣ y) : ¬ q ∣ x := by
+lemma not_dvd_of_modEq {q x y : ℕ} (h : x ≡ y [MOD q]) (hy : ¬ q ∣ y) : ¬ q ∣ x := by
   intro hx
   exact hy (Nat.modEq_zero_iff_dvd.mp (h.symm.trans (Nat.modEq_zero_iff_dvd.mpr hx)))
 
-private lemma not_dvd_six_base {q a j : ℕ} (hq : 145 < q) (hj1 : 1 ≤ j) (hj2 : j ≤ 142)
+lemma not_dvd_six_base {q a j : ℕ} (hq : 145 < q) (hj1 : 1 ≤ j) (hj2 : j ≤ 142)
     (hdvd : q ∣ 6 * a ^ 2 + 84 * a + 1 + j) :
     ¬ q ∣ a ∧ ¬ q ∣ (a + 2) ∧ ¬ q ∣ (a + 12) ∧ ¬ q ∣ (a + 14) ∧
     ¬ q ∣ (6 * a ^ 2 + 84 * a + 1) ∧ ¬ q ∣ (6 * a ^ 2 + 84 * a + 145) := by
@@ -191,7 +191,7 @@ private lemma not_dvd_six_base {q a j : ℕ} (hq : 145 < q) (hj1 : 1 ≤ j) (hj2
 
 /-! ### Part 3: Irreducibility of linear and quadratic polynomials over ℤ -/
 
-private lemma sq_ne_two_mul_odd_mul_sq (k : ℕ) (hk : k % 2 = 1) :
+lemma sq_ne_two_mul_odd_mul_sq (k : ℕ) (hk : k % 2 = 1) :
     ∀ M t : ℕ, 0 < M → t ^ 2 ≠ 2 * k * M ^ 2 := by
   intro M
   induction M using Nat.strong_induction_on with
@@ -214,7 +214,7 @@ private lemma sq_ne_two_mul_odd_mul_sq (k : ℕ) (hk : k % 2 = 1) :
     have hM'_lt : M' < 2 * M' := by omega
     exact ih M' hM'_lt t' hM'_pos (by linarith)
 
-private lemma sq_ne_eight_mul_odd_mul_sq (k : ℕ) (hk : k % 2 = 1) (M t : ℕ) (hM : 0 < M) :
+lemma sq_ne_eight_mul_odd_mul_sq (k : ℕ) (hk : k % 2 = 1) (M t : ℕ) (hM : 0 < M) :
     t ^ 2 ≠ 8 * k * M ^ 2 := by
   intro heq
   have ht_even : 2 ∣ t := by
@@ -223,19 +223,19 @@ private lemma sq_ne_eight_mul_odd_mul_sq (k : ℕ) (hk : k % 2 = 1) (M t : ℕ) 
   obtain ⟨t', rfl⟩ := ht_even
   exact sq_ne_two_mul_odd_mul_sq k hk M t' hM (by linarith)
 
-private lemma linear_natDegree (a b : ℤ) (ha : a ≠ 0) :
+lemma linear_natDegree (a b : ℤ) (ha : a ≠ 0) :
     (C a * X + C b).natDegree = 1 := by
-  have h1 : (C a * X).natDegree = 1 := Polynomial.natDegree_C_mul_X _ ha
-  have h2 : (C b).natDegree = 0 := Polynomial.natDegree_C _
-  rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt (by omega), h1]
+  have h1 : (C a * X).natDegree = 1 := natDegree_C_mul_X _ ha
+  have h2 : (C b).natDegree = 0 := natDegree_C _
+  rw [natDegree_add_eq_left_of_natDegree_lt (by omega), h1]
 
-private lemma linear_leadingCoeff (a b : ℤ) (ha : a ≠ 0) :
+lemma linear_leadingCoeff (a b : ℤ) (ha : a ≠ 0) :
     (C a * X + C b).leadingCoeff = a := by
-  rw [Polynomial.leadingCoeff, linear_natDegree a b ha]
-  simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X, Polynomial.coeff_C]
+  rw [leadingCoeff, linear_natDegree a b ha]
+  simp only [coeff_add, coeff_C_mul, coeff_X, coeff_C]
   norm_num
 
-private lemma irreducible_linear_int (a b : ℕ) (ha : 0 < a) (hcop : Nat.Coprime a b) :
+lemma irreducible_linear_int (a b : ℕ) (ha : 0 < a) (hcop : Nat.Coprime a b) :
     Irreducible (C (a : ℤ) * X + C (b : ℤ)) := by
   set P : Polynomial ℤ := C (a : ℤ) * X + C (b : ℤ)
   have ha' : (a : ℤ) ≠ 0 := by omega
@@ -244,16 +244,16 @@ private lemma irreducible_linear_int (a b : ℕ) (ha : 0 < a) (hcop : Nat.Coprim
     intro h; rw [h] at hdeg; simp at hdeg
   refine ⟨?_, ?_⟩
   · intro hu
-    have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu
+    have h0 := natDegree_eq_zero_of_isUnit hu
     omega
   · intro u v huv
     have hu0 : u ≠ 0 := fun h => hP0 (by rw [huv, h, zero_mul])
     have hv0 : v ≠ 0 := fun h => hP0 (by rw [huv, h, mul_zero])
     have hsum : u.natDegree + v.natDegree = 1 := by
-      rw [← Polynomial.natDegree_mul hu0 hv0, ← huv, hdeg]
+      rw [← natDegree_mul hu0 hv0, ← huv, hdeg]
     have key : ∀ (w z : Polynomial ℤ), P = w * z → w.natDegree = 0 → IsUnit w := by
       intro w z hwz hw0
-      rw [Polynomial.eq_C_of_natDegree_eq_zero hw0] at hwz ⊢
+      rw [eq_C_of_natDegree_eq_zero hw0] at hwz ⊢
       set c := w.coeff 0
       have hc1 : c ∣ (a : ℤ) := by
         have h := congr_arg (fun p => p.coeff 1) hwz
@@ -263,46 +263,46 @@ private lemma irreducible_linear_int (a b : ℕ) (ha : 0 < a) (hcop : Nat.Coprim
         have h := congr_arg (fun p => p.coeff 0) hwz
         simp [P] at h
         exact ⟨z.coeff 0, h⟩
-      have hna1 : c.natAbs ∣ a := Int.natCast_dvd.mp (Int.natAbs_dvd.mpr hc1)
-      have hna0 : c.natAbs ∣ b := Int.natCast_dvd.mp (Int.natAbs_dvd.mpr hc0)
+      have hna1 : c.natAbs ∣ a := natCast_dvd.mp (natAbs_dvd.mpr hc1)
+      have hna0 : c.natAbs ∣ b := natCast_dvd.mp (natAbs_dvd.mpr hc0)
       have hna : c.natAbs = 1 := Nat.dvd_one.mp (hcop ▸ Nat.dvd_gcd hna1 hna0)
-      exact (Int.isUnit_iff_natAbs_eq.mpr hna).map C
+      exact (isUnit_iff_natAbs_eq.mpr hna).map C
     rcases (by omega : u.natDegree = 0 ∨ v.natDegree = 0) with hu0' | hv0'
     · exact Or.inl (key u v huv hu0')
     · exact Or.inr (key v u (by rw [huv, mul_comm]) hv0')
 
-private lemma quad_coeffs (a b c : ℤ) :
+lemma quad_coeffs (a b c : ℤ) :
     (C a * X ^ 2 + C b * X + C c).coeff 2 = a ∧
     (C a * X ^ 2 + C b * X + C c).coeff 1 = b ∧
     (C a * X ^ 2 + C b * X + C c).coeff 0 = c := by
   refine ⟨?_, ?_, ?_⟩ <;>
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      Polynomial.coeff_X, Polynomial.coeff_C] <;>
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow,
+      coeff_X, coeff_C] <;>
     norm_num
 
-private lemma quad_natDegree_gen (a b c : ℤ) (ha : a ≠ 0) :
+lemma quad_natDegree_gen (a b c : ℤ) (ha : a ≠ 0) :
     (C a * X ^ 2 + C b * X + C c).natDegree = 2 := by
-  have h2 : (C a * X ^ 2).natDegree = 2 := Polynomial.natDegree_C_mul_X_pow 2 a ha
+  have h2 : (C a * X ^ 2).natDegree = 2 := natDegree_C_mul_X_pow 2 a ha
   have h1 : (C b * X).natDegree ≤ 1 :=
-    le_trans Polynomial.natDegree_mul_le (by simp)
-  have h0 : (C c).natDegree = 0 := Polynomial.natDegree_C c
+    le_trans natDegree_mul_le (by simp)
+  have h0 : (C c).natDegree = 0 := natDegree_C c
   have h12 : (C a * X ^ 2 + C b * X).natDegree = 2 := by
-    rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt (by omega), h2]
-  rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt (by omega), h12]
+    rw [natDegree_add_eq_left_of_natDegree_lt (by omega), h2]
+  rw [natDegree_add_eq_left_of_natDegree_lt (by omega), h12]
 
-private lemma quad_leadingCoeff_gen (a b c : ℤ) (ha : a ≠ 0) :
+lemma quad_leadingCoeff_gen (a b c : ℤ) (ha : a ≠ 0) :
     (C a * X ^ 2 + C b * X + C c).leadingCoeff = a := by
-  rw [Polynomial.leadingCoeff, quad_natDegree_gen a b c ha]
+  rw [leadingCoeff, quad_natDegree_gen a b c ha]
   exact (quad_coeffs a b c).1
 
-private lemma quad_poly_expand (M r d : ℕ) :
+lemma quad_poly_expand (M r d : ℕ) :
     C (6 : ℤ) * (C (M : ℤ) * X + C (r : ℤ)) ^ 2 + C (84 : ℤ) * (C (M : ℤ) * X + C (r : ℤ)) + C (d : ℤ) =
     C (6 * (M : ℤ) ^ 2) * X ^ 2 + C (12 * (M : ℤ) * ((r : ℤ) + 7)) * X +
       C (6 * (r : ℤ) ^ 2 + 84 * (r : ℤ) + (d : ℤ)) := by
   simp only [map_add, map_mul, map_pow, map_ofNat]
   ring
 
-private lemma irreducible_quad_int (M r d : ℕ) (hM : 0 < M) (hd : d = 1 ∨ d = 145)
+lemma irreducible_quad_int (M r d : ℕ) (hM : 0 < M) (hd : d = 1 ∨ d = 145)
     (hcop : Nat.Coprime M (6 * r ^ 2 + 84 * r + d)) :
     Irreducible (C (6 * (M : ℤ) ^ 2) * X ^ 2 + C (12 * (M : ℤ) * ((r : ℤ) + 7)) * X +
       C (6 * (r : ℤ) ^ 2 + 84 * (r : ℤ) + (d : ℤ))) := by
@@ -324,16 +324,16 @@ private lemma irreducible_quad_int (M r d : ℕ) (hM : 0 < M) (hd : d = 1 ∨ d 
     hcop6.mul_left (hcop.pow_left 2)
   refine ⟨?_, ?_⟩
   · intro hu
-    have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu
+    have h0 := natDegree_eq_zero_of_isUnit hu
     omega
   · intro u v huv
     have hu0 : u ≠ 0 := fun h => hP0 (by rw [huv, h, zero_mul])
     have hv0 : v ≠ 0 := fun h => hP0 (by rw [huv, h, mul_zero])
     have hsum : u.natDegree + v.natDegree = 2 := by
-      rw [← Polynomial.natDegree_mul hu0 hv0, ← huv, hdeg]
+      rw [← natDegree_mul hu0 hv0, ← huv, hdeg]
     have key0 : ∀ (w z : Polynomial ℤ), P = w * z → w.natDegree = 0 → IsUnit w := by
       intro w z hwz hw0
-      rw [Polynomial.eq_C_of_natDegree_eq_zero hw0] at hwz ⊢
+      rw [eq_C_of_natDegree_eq_zero hw0] at hwz ⊢
       set c := w.coeff 0
       have hd2 : c ∣ (6 * M ^ 2 : ℕ) := by
         have h := congr_arg (fun p => p.coeff 2) hwz
@@ -345,19 +345,19 @@ private lemma irreducible_quad_int (M r d : ℕ) (hM : 0 < M) (hd : d = 1 ∨ d 
         rw [hc0] at h
         simp at h
         exact ⟨z.coeff 0, by push_cast; exact h⟩
-      have hna2 : c.natAbs ∣ 6 * M ^ 2 := Int.natCast_dvd.mp (Int.natAbs_dvd.mpr hd2)
-      have hna0 : c.natAbs ∣ 6 * r ^ 2 + 84 * r + d := Int.natCast_dvd.mp (Int.natAbs_dvd.mpr hd0)
+      have hna2 : c.natAbs ∣ 6 * M ^ 2 := natCast_dvd.mp (natAbs_dvd.mpr hd2)
+      have hna0 : c.natAbs ∣ 6 * r ^ 2 + 84 * r + d := natCast_dvd.mp (natAbs_dvd.mpr hd0)
       have hna : c.natAbs = 1 := Nat.dvd_one.mp (hcopAll ▸ Nat.dvd_gcd hna2 hna0)
-      exact (Int.isUnit_iff_natAbs_eq.mpr hna).map C
+      exact (isUnit_iff_natAbs_eq.mpr hna).map C
     rcases (by omega : u.natDegree = 0 ∨ v.natDegree = 0 ∨ (u.natDegree = 1 ∧ v.natDegree = 1)) with
       hu0' | hv0' | ⟨hu1, hv1⟩
     · exact Or.inl (key0 u v huv hu0')
     · exact Or.inr (key0 v u (by rw [huv, mul_comm]) hv0')
     · exfalso
       have hu_eq : u = C (u.coeff 1) * X + C (u.coeff 0) :=
-        Polynomial.eq_X_add_C_of_natDegree_le_one (by omega)
+        eq_X_add_C_of_natDegree_le_one (by omega)
       have hv_eq : v = C (v.coeff 1) * X + C (v.coeff 0) :=
-        Polynomial.eq_X_add_C_of_natDegree_le_one (by omega)
+        eq_X_add_C_of_natDegree_le_one (by omega)
       set a1 := u.coeff 1
       set b1 := u.coeff 0
       set a2 := v.coeff 1
@@ -391,7 +391,7 @@ private lemma irreducible_quad_int (M r d : ℕ) (hM : 0 < M) (hd : d = 1 ∨ d 
             rw [sq_abs, hdisc]
             push_cast
             ring
-          exact Int.ofNat.inj hz
+          exact ofNat.inj hz
         exact sq_ne_eight_mul_odd_mul_sq 879 (by norm_num) M t.natAbs hM hnat
       · have hnat : t.natAbs ^ 2 = 8 * 447 * M ^ 2 := by
           have hz : ((t.natAbs ^ 2 : ℕ) : ℤ) = ((8 * 447 * M ^ 2 : ℕ) : ℤ) := by
@@ -399,12 +399,12 @@ private lemma irreducible_quad_int (M r d : ℕ) (hM : 0 < M) (hd : d = 1 ∨ d 
             rw [sq_abs, hdisc]
             push_cast
             ring
-          exact Int.ofNat.inj hz
+          exact ofNat.inj hz
         exact sq_ne_eight_mul_odd_mul_sq 447 (by norm_num) M t.natAbs hM hnat
 
 /-! ### Part 4: No fixed prime divisor for the 6 polynomials -/
 
-private lemma exists_not_dvd_base (p : ℕ) (hp : p.Prime) :
+lemma exists_not_dvd_base (p : ℕ) (hp : p.Prime) :
     ∃ y : ℤ, ¬ (p : ℤ) ∣ y * (y + 2) * (y + 12) * (y + 14) *
       (6 * y ^ 2 + 84 * y + 1) * (6 * y ^ 2 + 84 * y + 145) := by
   by_cases h2 : p = 2
@@ -437,7 +437,7 @@ private lemma exists_not_dvd_base (p : ℕ) (hp : p.Prime) :
     have := Nat.le_of_dvd (by norm_num) hd
     omega
   have hHne : H ≠ 0 := by
-    have hf0 : (X : Polynomial (ZMod p)) ≠ 0 := Polynomial.X_ne_zero
+    have hf0 : (X : Polynomial (ZMod p)) ≠ 0 := X_ne_zero
     have hf1 : (X + C (2 : ZMod p)) ≠ 0 := fun h => by
       have := congr_arg (fun q => q.coeff 1) h; simp at this
     have hf2 : (X + C (12 : ZMod p)) ≠ 0 := fun h => by
@@ -448,43 +448,43 @@ private lemma exists_not_dvd_base (p : ℕ) (hp : p.Prime) :
       have := congr_arg (fun q => q.coeff 0) h; simp at this
     have hf5 : (C (6 : ZMod p) * X ^ 2 + C 84 * X + C 145) ≠ 0 := fun h => by
       have := congr_arg (fun q => q.coeff 2) h
-      simp [Polynomial.coeff_X_pow] at this
+      simp [coeff_X_pow] at this
       exact h6ne this
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero hf0 hf1) hf2) hf3) hf4) hf5
   have hHdeg : H.natDegree ≤ 8 := by
-    have d1 : (X : Polynomial (ZMod p)).natDegree ≤ 1 := Polynomial.natDegree_X_le
+    have d1 : (X : Polynomial (ZMod p)).natDegree ≤ 1 := natDegree_X_le
     have d2 : (X + C (2 : ZMod p)).natDegree ≤ 1 :=
-      le_trans (Polynomial.natDegree_add_le _ _) (max_le Polynomial.natDegree_X_le (by simp))
+      le_trans (natDegree_add_le _ _) (max_le natDegree_X_le (by simp))
     have d3 : (X + C (12 : ZMod p)).natDegree ≤ 1 :=
-      le_trans (Polynomial.natDegree_add_le _ _) (max_le Polynomial.natDegree_X_le (by simp))
+      le_trans (natDegree_add_le _ _) (max_le natDegree_X_le (by simp))
     have d4 : (X + C (14 : ZMod p)).natDegree ≤ 1 :=
-      le_trans (Polynomial.natDegree_add_le _ _) (max_le Polynomial.natDegree_X_le (by simp))
+      le_trans (natDegree_add_le _ _) (max_le natDegree_X_le (by simp))
     have d5 : (C (6 : ZMod p) * X ^ 2 + C 84 * X + C 1).natDegree ≤ 2 := by
-      refine le_trans (Polynomial.natDegree_add_le _ _) (max_le ?_ (by simp))
-      refine le_trans (Polynomial.natDegree_add_le _ _) (max_le ?_ ?_)
-      · exact le_trans Polynomial.natDegree_mul_le (by simp)
-      · exact le_trans Polynomial.natDegree_mul_le (by simp)
+      refine le_trans (natDegree_add_le _ _) (max_le ?_ (by simp))
+      refine le_trans (natDegree_add_le _ _) (max_le ?_ ?_)
+      · exact le_trans natDegree_mul_le (by simp)
+      · exact le_trans natDegree_mul_le (by simp)
     have d6 : (C (6 : ZMod p) * X ^ 2 + C 84 * X + C 145).natDegree ≤ 2 := by
-      refine le_trans (Polynomial.natDegree_add_le _ _) (max_le ?_ (by simp))
-      refine le_trans (Polynomial.natDegree_add_le _ _) (max_le ?_ ?_)
-      · exact le_trans Polynomial.natDegree_mul_le (by simp)
-      · exact le_trans Polynomial.natDegree_mul_le (by simp)
-    have m1 := le_trans Polynomial.natDegree_mul_le (add_le_add d1 d2)
-    have m2 := le_trans Polynomial.natDegree_mul_le (add_le_add m1 d3)
-    have m3 := le_trans Polynomial.natDegree_mul_le (add_le_add m2 d4)
-    have m4 := le_trans Polynomial.natDegree_mul_le (add_le_add m3 d5)
-    exact le_trans Polynomial.natDegree_mul_le (add_le_add m4 d6)
-  have hcard : H.roots.toFinset.card < (Finset.univ : Finset (ZMod p)).card := by
+      refine le_trans (natDegree_add_le _ _) (max_le ?_ (by simp))
+      refine le_trans (natDegree_add_le _ _) (max_le ?_ ?_)
+      · exact le_trans natDegree_mul_le (by simp)
+      · exact le_trans natDegree_mul_le (by simp)
+    have m1 := le_trans natDegree_mul_le (add_le_add d1 d2)
+    have m2 := le_trans natDegree_mul_le (add_le_add m1 d3)
+    have m3 := le_trans natDegree_mul_le (add_le_add m2 d4)
+    have m4 := le_trans natDegree_mul_le (add_le_add m3 d5)
+    exact le_trans natDegree_mul_le (add_le_add m4 d6)
+  have hcard : H.roots.toFinset.card < (univ : Finset (ZMod p)).card := by
     have h1 : H.roots.toFinset.card ≤ H.roots.card := Multiset.toFinset_card_le _
-    have h2 : H.roots.card ≤ H.natDegree := Polynomial.card_roots' H
-    have h3 : (Finset.univ : Finset (ZMod p)).card = p := by
-      rw [Finset.card_univ, ZMod.card]
+    have h2 : H.roots.card ≤ H.natDegree := card_roots' H
+    have h3 : (univ : Finset (ZMod p)).card = p := by
+      rw [card_univ, ZMod.card]
     omega
-  obtain ⟨z, _, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+  obtain ⟨z, _, hz⟩ := exists_mem_notMem_of_card_lt_card hcard
   have heval : H.eval z ≠ 0 := by
     intro h0
     apply hz
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hHne]
+    rw [Multiset.mem_toFinset, mem_roots hHne]
     exact h0
   refine ⟨(z.val : ℤ), ?_⟩
   intro hdvd
@@ -494,15 +494,15 @@ private lemma exists_not_dvd_base (p : ℕ) (hp : p.Prime) :
       (6 * (z.val : ℤ) ^ 2 + 84 * (z.val : ℤ) + 145) : ℤ) : ZMod p) = 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hdvd
   have hcast : ((z.val : ℤ) : ZMod p) = z := by
-    rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+    rw [cast_natCast, ZMod.natCast_zmod_val]
   simpa [H, hcast] using hz0
 
 /-! ### Part 5: Conjunct 2 (every p ∈ S gives a term of A259562) -/
 
-private lemma conjunct2 :
-    ∀ p ∈ OMA.S_oeis_a259562.S, ∀ n : ℕ, 1 ≤ n →
-      OMA.S_oeis_a259562.P n = 6 * p ^ 2 + 84 * p + 1 →
-      OMA.S_oeis_a259562.InSeq n := by
+lemma conjunct2 :
+    ∀ p ∈ S, ∀ n : ℕ, 1 ≤ n →
+      P n = 6 * p ^ 2 + 84 * p + 1 →
+      InSeq n := by
   intro p hpS n hn hPn
   rcases hpS with ⟨hp, hp2, hp12, hp14, hq1, hq2, hgap⟩
   have hp5 : 5 ≤ p := by
@@ -513,17 +513,17 @@ private lemma conjunct2 :
     · exact absurd hp2 (by norm_num)
     · exact absurd hp12 (by norm_num)
     · exact absurd hp (by norm_num)
-  have hPn1 : OMA.S_oeis_a259562.P (n + 1) = 6 * p ^ 2 + 84 * p + 145 := by
+  have hPn1 : P (n + 1) = 6 * p ^ 2 + 84 * p + 145 := by
     have hinf := Nat.infinite_setOfPred_prime
     have hstrict := Nat.nth_strictMono hinf
-    have hlt1 : OMA.S_oeis_a259562.P n < OMA.S_oeis_a259562.P (n + 1) := by
-      unfold OMA.S_oeis_a259562.P
+    have hlt1 : P n < P (n + 1) := by
+      unfold P
       simpa [Nat.add_sub_cancel] using hstrict (show n - 1 < n by omega)
-    have hprime1 : (OMA.S_oeis_a259562.P (n + 1)).Prime := by
-      unfold OMA.S_oeis_a259562.P
+    have hprime1 : (P (n + 1)).Prime := by
+      unfold P
       simp only [Nat.add_sub_cancel]
       exact Nat.nth_mem_of_infinite hinf n
-    have hle1 : OMA.S_oeis_a259562.P (n + 1) ≤ 6 * p ^ 2 + 84 * p + 145 := by
+    have hle1 : P (n + 1) ≤ 6 * p ^ 2 + 84 * p + 145 := by
       set m := Nat.count Nat.Prime (6 * p ^ 2 + 84 * p + 145)
       have hm : Nat.nth Nat.Prime m = 6 * p ^ 2 + 84 * p + 145 := Nat.nth_count hq2
       have hkm : n - 1 < m := by
@@ -531,16 +531,16 @@ private lemma conjunct2 :
         push Not at hge
         have := hstrict.monotone hge
         rw [hm] at this
-        change 6 * p ^ 2 + 84 * p + 145 ≤ OMA.S_oeis_a259562.P n at this
+        change 6 * p ^ 2 + 84 * p + 145 ≤ P n at this
         omega
       have hnm : n ≤ m := by omega
       have := hstrict.monotone hnm
       rw [hm] at this
-      simpa [OMA.S_oeis_a259562.P, Nat.add_sub_cancel] using this
+      simpa [P, Nat.add_sub_cancel] using this
     by_contra hne
-    have hlt2 : OMA.S_oeis_a259562.P (n + 1) < 6 * p ^ 2 + 84 * p + 145 := by omega
+    have hlt2 : P (n + 1) < 6 * p ^ 2 + 84 * p + 145 := by omega
     rw [hPn] at hlt1
-    exact hgap (OMA.S_oeis_a259562.P (n + 1)) hlt1 hlt2 hprime1
+    exact hgap (P (n + 1)) hlt1 hlt2 hprime1
   refine ⟨hn, ?_⟩
   rw [hPn, hPn1]
   have hf1 : (6 * p ^ 2 + 84 * p + 1 - 1).primeFactors = {2, 3, p, p + 14} := by
@@ -568,19 +568,19 @@ private lemma conjunct2 :
       Nat.Prime.primeFactors hp12]
     ext x; simp
   rw [hf1, hf2]
-  rw [Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-      Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-      Finset.sum_insert (by simp only [Finset.mem_singleton]; omega),
-      Finset.sum_singleton]
-  rw [Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-      Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-      Finset.sum_insert (by simp only [Finset.mem_singleton]; omega),
-      Finset.sum_singleton]
+  rw [sum_insert (by simp only [mem_insert, mem_singleton]; omega),
+      sum_insert (by simp only [mem_insert, mem_singleton]; omega),
+      sum_insert (by simp only [mem_singleton]; omega),
+      sum_singleton]
+  rw [sum_insert (by simp only [mem_insert, mem_singleton]; omega),
+      sum_insert (by simp only [mem_insert, mem_singleton]; omega),
+      sum_insert (by simp only [mem_singleton]; omega),
+      sum_singleton]
   omega
 
 /-! ### Part 6: Conjunct 1 (SchinzelH → S.Infinite) -/
 
-private lemma conjunct1 : OMA.S_oeis_a259562.SchinzelH → OMA.S_oeis_a259562.S.Infinite := by
+lemma conjunct1 : SchinzelH → S.Infinite := by
   intro hSch
   obtain ⟨M, r, q, a, hM_pos, hcov, hM_prime_dvd⟩ := exists_covering
   have hM_ne : (M : ℤ) ≠ 0 := by omega
@@ -694,7 +694,7 @@ private lemma conjunct1 : OMA.S_oeis_a259562.SchinzelH → OMA.S_oeis_a259562.S.
         push_cast; ring
       rw [← hcast] at hdvd
       have hnat : q i ∣ r * (r + 2) * (r + 12) * (r + 14) *
-          (6 * r ^ 2 + 84 * r + 1) * (6 * r ^ 2 + 84 * r + 145) := Int.ofNat_dvd.mp hdvd
+          (6 * r ^ 2 + 84 * r + 1) * (6 * r ^ 2 + 84 * r + 145) := ofNat_dvd.mp hdvd
       rcases hp.dvd_mul.mp hnat with h1 | h6
       · rcases hp.dvd_mul.mp h1 with h2 | h5
         · rcases hp.dvd_mul.mp h2 with h3 | h4
@@ -716,7 +716,7 @@ private lemma conjunct1 : OMA.S_oeis_a259562.SchinzelH → OMA.S_oeis_a259562.S.
       refine ⟨x, ?_⟩
       rw [hprod_eval x]
       have hcong : (M : ℤ) * x + (r : ℤ) ≡ y [ZMOD (p : ℤ)] := by
-        rw [Int.modEq_iff_dvd]
+        rw [modEq_iff_dvd]
         refine ⟨Nat.gcdB M p * (y - (r : ℤ)), ?_⟩
         have : y - ((M : ℤ) * x + (r : ℤ)) = (1 - (M : ℤ) * Nat.gcdA M p) * (y - (r : ℤ)) := by
           dsimp [x]; ring
@@ -739,17 +739,17 @@ private lemma conjunct1 : OMA.S_oeis_a259562.SchinzelH → OMA.S_oeis_a259562.S.
         have c4 := (((hcong.pow 2).mul_left 6).add (hcong.mul_left 84)).add_right 1
         have c5 := (((hcong.pow 2).mul_left 6).add (hcong.mul_left 84)).add_right 145
         exact ((((c0.mul c1).mul c2).mul c3).mul c4).mul c5
-      exact Int.modEq_zero_iff_dvd.mp (hpoly_cong.symm.trans (Int.modEq_zero_iff_dvd.mpr hdvd))
+      exact modEq_zero_iff_dvd.mp (hpoly_cong.symm.trans (modEq_zero_iff_dvd.mpr hdvd))
   have hTinf : Set.Infinite {x : ℕ | ∀ i : Fin 6, Prime ((f i).eval (x : ℤ))} :=
     hSch 6 f hirr hnodiv
   have hTpos : Set.Infinite ({x : ℕ | ∀ i : Fin 6, Prime ((f i).eval (x : ℤ))} \ {0}) :=
     hTinf.sdiff (Set.finite_singleton 0)
   have hmaps : Set.MapsTo (fun x : ℕ => M * x + r)
       ({x : ℕ | ∀ i : Fin 6, Prime ((f i).eval (x : ℤ))} \ {0})
-      OMA.S_oeis_a259562.S := by
+      S := by
     intro x ⟨hxT, hx0⟩
     have hx_pos : 1 ≤ x := Nat.pos_of_ne_zero (Set.notMem_singleton_iff.mp hx0)
-    change M * x + r ∈ OMA.S_oeis_a259562.S
+    change M * x + r ∈ S
     set p := M * x + r
     have eval_nat : ∀ i : Fin 6,
         (f i).eval (x : ℤ) = match i with
@@ -762,7 +762,7 @@ private lemma conjunct1 : OMA.S_oeis_a259562.SchinzelH → OMA.S_oeis_a259562.S.
       intro i
       fin_cases i <;> simp [f, L, p]
     have prime_of : ∀ (n : ℕ), Prime (n : ℤ) → n.Prime := fun n h => by
-      simpa using Int.prime_iff_natAbs_prime.mp h
+      simpa using prime_iff_natAbs_prime.mp h
     have hp0 : p.Prime := prime_of _ (by simpa [eval_nat 0] using hxT 0)
     have hp1 : (p + 2).Prime := prime_of _ (by simpa [eval_nat 1] using hxT 1)
     have hp2 : (p + 12).Prime := prime_of _ (by simpa [eval_nat 2] using hxT 2)
@@ -813,24 +813,24 @@ private lemma conjunct1 : OMA.S_oeis_a259562.SchinzelH → OMA.S_oeis_a259562.S.
 
 /-! ### Part 7: Conjunct 3 (SchinzelH → {n | InSeq n}.Infinite) -/
 
-private lemma conjunct3 : OMA.S_oeis_a259562.SchinzelH →
-    Set.Infinite {n : ℕ | OMA.S_oeis_a259562.InSeq n} := by
+lemma conjunct3 : SchinzelH →
+    Set.Infinite {n : ℕ | InSeq n} := by
   intro hSch
   have hS := conjunct1 hSch
   let φ : ℕ → ℕ := fun p => Nat.count Nat.Prime (6 * p ^ 2 + 84 * p + 1) + 1
-  have hmaps : Set.MapsTo φ OMA.S_oeis_a259562.S {n : ℕ | OMA.S_oeis_a259562.InSeq n} := by
+  have hmaps : Set.MapsTo φ S {n : ℕ | InSeq n} := by
     intro p hpS
-    have hPφ : OMA.S_oeis_a259562.P (φ p) = 6 * p ^ 2 + 84 * p + 1 := by
-      unfold OMA.S_oeis_a259562.P φ
+    have hPφ : P (φ p) = 6 * p ^ 2 + 84 * p + 1 := by
+      unfold P φ
       rw [Nat.add_sub_cancel]
       exact Nat.nth_count hpS.2.2.2.2.1
     exact conjunct2 p hpS (φ p) (Nat.succ_pos _) hPφ
-  have hinj : Set.InjOn φ OMA.S_oeis_a259562.S := by
+  have hinj : Set.InjOn φ S := by
     intro p1 hp1 p2 hp2 heq
-    have h1 : OMA.S_oeis_a259562.P (φ p1) = 6 * p1 ^ 2 + 84 * p1 + 1 := by
-      unfold OMA.S_oeis_a259562.P φ; rw [Nat.add_sub_cancel]; exact Nat.nth_count hp1.2.2.2.2.1
-    have h2 : OMA.S_oeis_a259562.P (φ p2) = 6 * p2 ^ 2 + 84 * p2 + 1 := by
-      unfold OMA.S_oeis_a259562.P φ; rw [Nat.add_sub_cancel]; exact Nat.nth_count hp2.2.2.2.2.1
+    have h1 : P (φ p1) = 6 * p1 ^ 2 + 84 * p1 + 1 := by
+      unfold P φ; rw [Nat.add_sub_cancel]; exact Nat.nth_count hp1.2.2.2.2.1
+    have h2 : P (φ p2) = 6 * p2 ^ 2 + 84 * p2 + 1 := by
+      unfold P φ; rw [Nat.add_sub_cancel]; exact Nat.nth_count hp2.2.2.2.2.1
     rw [heq] at h1
     have hq : 6 * p1 ^ 2 + 84 * p1 + 1 = 6 * p2 ^ 2 + 84 * p2 + 1 := h1.symm.trans h2
     nlinarith
