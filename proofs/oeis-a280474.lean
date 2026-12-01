@@ -489,143 +489,36 @@ def cinit : Bool := (List.range 9).all fun cc =>
 def c0 : Bool := (List.range 324).all fun s =>
   !(reach s) || (tab0 s == if exrT (qcOf s) (ccOf s) 0 + eOf s = 2 then 1 else 0)
 
-def c1 : Bool := (List.range 324).all fun s =>
-  !(reach s) || (tab1 s ==
-    (if guardB s 0 = true then tab0 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab0 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab0 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab0 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab0 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab0 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab0 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab0 (succS s 7) else 0) +
-    (if guardB s 8 = true then tab0 (succS s 8) else 0))
+/-- The neighbourhood sum of a table entry. -/
+def ck (a b : ℕ → ℕ) : Bool := (List.range 324).all fun s =>
+  !(reach s) || (a s == ∑ rc ∈ range 9, if guardB s rc = true then b (succS s rc) else 0)
 
-def c2 : Bool := (List.range 324).all fun s =>
-  !(reach s) || (tab2 s ==
-    (if guardB s 0 = true then tab1 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab1 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab1 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab1 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab1 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab1 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab1 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab1 (succS s 7) else 0) +
-    (if guardB s 8 = true then tab1 (succS s 8) else 0))
+def c1 : Bool := ck tab1 tab0
 
-def c3 : Bool := (List.range 324).all fun s =>
-  !(reach s) || (tab3 s ==
-    (if guardB s 0 = true then tab2 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab2 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab2 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab2 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab2 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab2 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab2 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab2 (succS s 7) else 0) +
-    (if guardB s 8 = true then tab2 (succS s 8) else 0))
+def c2 : Bool := ck tab2 tab1
 
-def c4 : Bool := (List.range 324).all fun s =>
-  !(reach s) || (tab4 s ==
-    (if guardB s 0 = true then tab3 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab3 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab3 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab3 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab3 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab3 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab3 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab3 (succS s 7) else 0) +
-    (if guardB s 8 = true then tab3 (succS s 8) else 0))
+def c3 : Bool := ck tab3 tab2
 
-def c5 : Bool := (List.range 324).all fun s =>
-  !(reach s) || (tab5 s ==
-    (if guardB s 0 = true then tab4 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab4 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab4 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab4 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab4 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab4 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab4 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab4 (succS s 7) else 0) +
-    (if guardB s 8 = true then tab4 (succS s 8) else 0))
+def c4 : Bool := ck tab4 tab3
 
-def c6 : Bool := (List.range 324).all fun s =>
-  !(reach s) || (tab6 s ==
-    (if guardB s 0 = true then tab5 (succS s 0) else 0) +
-    (if guardB s 1 = true then tab5 (succS s 1) else 0) +
-    (if guardB s 2 = true then tab5 (succS s 2) else 0) +
-    (if guardB s 3 = true then tab5 (succS s 3) else 0) +
-    (if guardB s 4 = true then tab5 (succS s 4) else 0) +
-    (if guardB s 5 = true then tab5 (succS s 5) else 0) +
-    (if guardB s 6 = true then tab5 (succS s 6) else 0) +
-    (if guardB s 7 = true then tab5 (succS s 7) else 0) +
-    (if guardB s 8 = true then tab5 (succS s 8) else 0))
+def c5 : Bool := ck tab5 tab4
 
-def cval0 : Bool :=
-    (if rgsC 0 0 = true then tab0 (enc 0 0 (limC 0 0) 0) else 0) +
-    (if rgsC 0 1 = true then tab0 (enc 0 1 (limC 0 1) 0) else 0) +
-    (if rgsC 0 2 = true then tab0 (enc 0 2 (limC 0 2) 0) else 0) +
-    (if rgsC 0 3 = true then tab0 (enc 0 3 (limC 0 3) 0) else 0) +
-    (if rgsC 0 4 = true then tab0 (enc 0 4 (limC 0 4) 0) else 0) +
-    (if rgsC 0 5 = true then tab0 (enc 0 5 (limC 0 5) 0) else 0) +
-    (if rgsC 0 6 = true then tab0 (enc 0 6 (limC 0 6) 0) else 0) +
-    (if rgsC 0 7 = true then tab0 (enc 0 7 (limC 0 7) 0) else 0) +
-    (if rgsC 0 8 = true then tab0 (enc 0 8 (limC 0 8) 0) else 0) == 1
+def c6 : Bool := ck tab6 tab5
 
-def cval1 : Bool :=
-    (if rgsC 0 0 = true then tab1 (enc 0 0 (limC 0 0) 0) else 0) +
-    (if rgsC 0 1 = true then tab1 (enc 0 1 (limC 0 1) 0) else 0) +
-    (if rgsC 0 2 = true then tab1 (enc 0 2 (limC 0 2) 0) else 0) +
-    (if rgsC 0 3 = true then tab1 (enc 0 3 (limC 0 3) 0) else 0) +
-    (if rgsC 0 4 = true then tab1 (enc 0 4 (limC 0 4) 0) else 0) +
-    (if rgsC 0 5 = true then tab1 (enc 0 5 (limC 0 5) 0) else 0) +
-    (if rgsC 0 6 = true then tab1 (enc 0 6 (limC 0 6) 0) else 0) +
-    (if rgsC 0 7 = true then tab1 (enc 0 7 (limC 0 7) 0) else 0) +
-    (if rgsC 0 8 = true then tab1 (enc 0 8 (limC 0 8) 0) else 0) == 6
+def val (t : ℕ → ℕ) (c : ℕ) : Bool :=
+  (∑ rc ∈ range 9, if rgsC 0 rc = true then t (enc 0 rc (limC 0 rc) 0) else 0) == c
 
-def cval2 : Bool :=
-    (if rgsC 0 0 = true then tab2 (enc 0 0 (limC 0 0) 0) else 0) +
-    (if rgsC 0 1 = true then tab2 (enc 0 1 (limC 0 1) 0) else 0) +
-    (if rgsC 0 2 = true then tab2 (enc 0 2 (limC 0 2) 0) else 0) +
-    (if rgsC 0 3 = true then tab2 (enc 0 3 (limC 0 3) 0) else 0) +
-    (if rgsC 0 4 = true then tab2 (enc 0 4 (limC 0 4) 0) else 0) +
-    (if rgsC 0 5 = true then tab2 (enc 0 5 (limC 0 5) 0) else 0) +
-    (if rgsC 0 6 = true then tab2 (enc 0 6 (limC 0 6) 0) else 0) +
-    (if rgsC 0 7 = true then tab2 (enc 0 7 (limC 0 7) 0) else 0) +
-    (if rgsC 0 8 = true then tab2 (enc 0 8 (limC 0 8) 0) else 0) == 30
+def cval0 : Bool := val tab0 1
 
-def cval3 : Bool :=
-    (if rgsC 0 0 = true then tab3 (enc 0 0 (limC 0 0) 0) else 0) +
-    (if rgsC 0 1 = true then tab3 (enc 0 1 (limC 0 1) 0) else 0) +
-    (if rgsC 0 2 = true then tab3 (enc 0 2 (limC 0 2) 0) else 0) +
-    (if rgsC 0 3 = true then tab3 (enc 0 3 (limC 0 3) 0) else 0) +
-    (if rgsC 0 4 = true then tab3 (enc 0 4 (limC 0 4) 0) else 0) +
-    (if rgsC 0 5 = true then tab3 (enc 0 5 (limC 0 5) 0) else 0) +
-    (if rgsC 0 6 = true then tab3 (enc 0 6 (limC 0 6) 0) else 0) +
-    (if rgsC 0 7 = true then tab3 (enc 0 7 (limC 0 7) 0) else 0) +
-    (if rgsC 0 8 = true then tab3 (enc 0 8 (limC 0 8) 0) else 0) == 158
+def cval1 : Bool := val tab1 6
 
-def cval4 : Bool :=
-    (if rgsC 0 0 = true then tab4 (enc 0 0 (limC 0 0) 0) else 0) +
-    (if rgsC 0 1 = true then tab4 (enc 0 1 (limC 0 1) 0) else 0) +
-    (if rgsC 0 2 = true then tab4 (enc 0 2 (limC 0 2) 0) else 0) +
-    (if rgsC 0 3 = true then tab4 (enc 0 3 (limC 0 3) 0) else 0) +
-    (if rgsC 0 4 = true then tab4 (enc 0 4 (limC 0 4) 0) else 0) +
-    (if rgsC 0 5 = true then tab4 (enc 0 5 (limC 0 5) 0) else 0) +
-    (if rgsC 0 6 = true then tab4 (enc 0 6 (limC 0 6) 0) else 0) +
-    (if rgsC 0 7 = true then tab4 (enc 0 7 (limC 0 7) 0) else 0) +
-    (if rgsC 0 8 = true then tab4 (enc 0 8 (limC 0 8) 0) else 0) == 846
+def cval2 : Bool := val tab2 30
 
-def cval5 : Bool :=
-    (if rgsC 0 0 = true then tab5 (enc 0 0 (limC 0 0) 0) else 0) +
-    (if rgsC 0 1 = true then tab5 (enc 0 1 (limC 0 1) 0) else 0) +
-    (if rgsC 0 2 = true then tab5 (enc 0 2 (limC 0 2) 0) else 0) +
-    (if rgsC 0 3 = true then tab5 (enc 0 3 (limC 0 3) 0) else 0) +
-    (if rgsC 0 4 = true then tab5 (enc 0 4 (limC 0 4) 0) else 0) +
-    (if rgsC 0 5 = true then tab5 (enc 0 5 (limC 0 5) 0) else 0) +
-    (if rgsC 0 6 = true then tab5 (enc 0 6 (limC 0 6) 0) else 0) +
-    (if rgsC 0 7 = true then tab5 (enc 0 7 (limC 0 7) 0) else 0) +
-    (if rgsC 0 8 = true then tab5 (enc 0 8 (limC 0 8) 0) else 0) == 4446
+def cval3 : Bool := val tab3 158
+
+def cval4 : Bool := val tab4 846
+
+def cval5 : Bool := val tab5 4446
 
 set_option maxRecDepth 100000 in
 theorem tabs : (xcheck && (crec && (cclos && (cinit && (c0 && (c1 && (c2 && (c3 && (c4 && (c5 && (c6 && (cval0 && (cval1 && (cval2 && (cval3 && (cval4 && (cval5))))))))))))))))) = true := by
@@ -736,7 +629,7 @@ theorem tab_eq0 (s : ℕ) (hs : s < 324) (hr : reach s = true) : Ncode s 0 = tab
 theorem tab_eq1 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
     Ncode s 1 = tab1 s := by
   have h := tabs_split.2.2.2.2.2.1
-  unfold c1 at h
+  unfold c1 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [hr, Bool.not_true, Bool.false_or, beq_iff_eq] at hc
@@ -749,12 +642,11 @@ theorem tab_eq1 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
         (reach_succ s rc hs (mem_range.mp hrc) hg hr)
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq2 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
     Ncode s 2 = tab2 s := by
   have h := tabs_split.2.2.2.2.2.2.1
-  unfold c2 at h
+  unfold c2 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [hr, Bool.not_true, Bool.false_or, beq_iff_eq] at hc
@@ -767,12 +659,11 @@ theorem tab_eq2 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
         (reach_succ s rc hs (mem_range.mp hrc) hg hr)
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq3 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
     Ncode s 3 = tab3 s := by
   have h := tabs_split.2.2.2.2.2.2.2.1
-  unfold c3 at h
+  unfold c3 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [hr, Bool.not_true, Bool.false_or, beq_iff_eq] at hc
@@ -785,12 +676,11 @@ theorem tab_eq3 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
         (reach_succ s rc hs (mem_range.mp hrc) hg hr)
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq4 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
     Ncode s 4 = tab4 s := by
   have h := tabs_split.2.2.2.2.2.2.2.2.1
-  unfold c4 at h
+  unfold c4 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [hr, Bool.not_true, Bool.false_or, beq_iff_eq] at hc
@@ -803,12 +693,11 @@ theorem tab_eq4 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
         (reach_succ s rc hs (mem_range.mp hrc) hg hr)
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq5 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
     Ncode s 5 = tab5 s := by
   have h := tabs_split.2.2.2.2.2.2.2.2.2.1
-  unfold c5 at h
+  unfold c5 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [hr, Bool.not_true, Bool.false_or, beq_iff_eq] at hc
@@ -821,12 +710,11 @@ theorem tab_eq5 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
         (reach_succ s rc hs (mem_range.mp hrc) hg hr)
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 theorem tab_eq6 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
     Ncode s 6 = tab6 s := by
   have h := tabs_split.2.2.2.2.2.2.2.2.2.2.1
-  unfold c6 at h
+  unfold c6 ck at h
   rw [List.all_eq_true] at h
   have hc := h s (List.mem_range.mpr hs)
   rw [hr, Bool.not_true, Bool.false_or, beq_iff_eq] at hc
@@ -839,7 +727,6 @@ theorem tab_eq6 (s : ℕ) (hs : s < 324) (hr : reach s = true) :
         (reach_succ s rc hs (mem_range.mp hrc) hg hr)
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
 
 /-- The recurrence of order 6 of the continuation counts, on every reachable state. -/
 theorem Ncode_rec (m : ℕ) : ∀ s, s < 324 → reach s = true →
@@ -900,9 +787,8 @@ theorem v1 : a 1 = 1 := by
     · exact tab_eq0 _ (init_ok cc (mem_range.mp hcc) hg).1 (init_ok cc (mem_range.mp hcc) hg).2
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
   have h := tabs_split.2.2.2.2.2.2.2.2.2.2.2.1
-  unfold cval0 at h
+  unfold cval0 val at h
   exact beq_iff_eq.mp h
 
 theorem v2 : a 2 = 6 := by
@@ -914,9 +800,8 @@ theorem v2 : a 2 = 6 := by
     · exact tab_eq1 _ (init_ok cc (mem_range.mp hcc) hg).1 (init_ok cc (mem_range.mp hcc) hg).2
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
   have h := tabs_split.2.2.2.2.2.2.2.2.2.2.2.2.1
-  unfold cval1 at h
+  unfold cval1 val at h
   exact beq_iff_eq.mp h
 
 theorem v3 : a 3 = 30 := by
@@ -928,9 +813,8 @@ theorem v3 : a 3 = 30 := by
     · exact tab_eq2 _ (init_ok cc (mem_range.mp hcc) hg).1 (init_ok cc (mem_range.mp hcc) hg).2
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
   have h := tabs_split.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  unfold cval2 at h
+  unfold cval2 val at h
   exact beq_iff_eq.mp h
 
 theorem v4 : a 4 = 158 := by
@@ -942,9 +826,8 @@ theorem v4 : a 4 = 158 := by
     · exact tab_eq3 _ (init_ok cc (mem_range.mp hcc) hg).1 (init_ok cc (mem_range.mp hcc) hg).2
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
   have h := tabs_split.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  unfold cval3 at h
+  unfold cval3 val at h
   exact beq_iff_eq.mp h
 
 theorem v5 : a 5 = 846 := by
@@ -956,9 +839,8 @@ theorem v5 : a 5 = 846 := by
     · exact tab_eq4 _ (init_ok cc (mem_range.mp hcc) hg).1 (init_ok cc (mem_range.mp hcc) hg).2
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
   have h := tabs_split.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  unfold cval4 at h
+  unfold cval4 val at h
   exact beq_iff_eq.mp h
 
 theorem v6 : a 6 = 4446 := by
@@ -970,9 +852,8 @@ theorem v6 : a 6 = 4446 := by
     · exact tab_eq5 _ (init_ok cc (mem_range.mp hcc) hg).1 (init_ok cc (mem_range.mp hcc) hg).2
     · rfl
   rw [sum_congr rfl e]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
   have h := tabs_split.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  unfold cval5 at h
+  unfold cval5 val at h
   exact beq_iff_eq.mp h
 
 /-- Barker's g.f., as A(x) ((1 - X) ^ 3 * (1 - 4 * X) ^ 3) = X * (1 - 3 * X) * (1 - 6 * X + 9 * X ^ 2 + 12 * X ^ 3) in Z[[x]], with A(x) = Sum_{n >= 1} a(n) x^n. -/
