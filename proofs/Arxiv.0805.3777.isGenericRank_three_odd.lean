@@ -56,83 +56,83 @@ private def idx3 {n : ℕ} (k : Fin 3) (i j : Fin n) : HolorIndex [3, n, n] :=
   ⟨[k.1, i.1, j.1],
     List.Forall₂.cons k.isLt (List.Forall₂.cons i.isLt (List.Forall₂.cons j.isLt List.Forall₂.nil))⟩
 
-private def sliceMat {R : Type*} {n : ℕ} (T : Holor R [3, n, n]) (k : Fin 3) :
+private def q37 {R : Type*} {n : ℕ} (T : Holor R [3, n, n]) (k : Fin 3) :
     Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j => T (idx3 k i j)
 
-private lemma sliceMat_continuous {n : ℕ} (k : Fin 3) :
-    Continuous (fun T : Holor ℂ [3, n, n] => sliceMat T k) :=
+private lemma q38 {n : ℕ} (k : Fin 3) :
+    Continuous (fun T : Holor ℂ [3, n, n] => q37 T k) :=
   continuous_matrix fun i j => continuous_apply (idx3 k i j)
 
-private noncomputable def commAdjugate {R : Type*} [CommRing R] {n : ℕ}
+private noncomputable def q6 {R : Type*} [CommRing R] {n : ℕ}
     (T : Holor R [3, n, n]) : Matrix (Fin n) (Fin n) R :=
-  sliceMat T 1 * (sliceMat T 0).adjugate * sliceMat T 2 -
-    sliceMat T 2 * (sliceMat T 0).adjugate * sliceMat T 1
+  q37 T 1 * (q37 T 0).adjugate * q37 T 2 -
+    q37 T 2 * (q37 T 0).adjugate * q37 T 1
 
-private noncomputable def polyObstruction {R : Type*} [CommRing R] {n : ℕ}
+private noncomputable def q32 {R : Type*} [CommRing R] {n : ℕ}
     (T : Holor R [3, n, n]) : R :=
-  (sliceMat T 0).det * (commAdjugate T).det
+  (q37 T 0).det * (q6 T).det
 
-private lemma polyObstruction_continuous {n : ℕ} :
-    Continuous (fun T : Holor ℂ [3, n, n] => polyObstruction T) := by
-  have h0 : Continuous (fun T : Holor ℂ [3, n, n] => sliceMat T 0) := sliceMat_continuous 0
-  have h1 : Continuous (fun T : Holor ℂ [3, n, n] => sliceMat T 1) := sliceMat_continuous 1
-  have h2 : Continuous (fun T : Holor ℂ [3, n, n] => sliceMat T 2) := sliceMat_continuous 2
-  have hadj : Continuous (fun T : Holor ℂ [3, n, n] => (sliceMat T 0).adjugate) :=
+private lemma q33 {n : ℕ} :
+    Continuous (fun T : Holor ℂ [3, n, n] => q32 T) := by
+  have h0 : Continuous (fun T : Holor ℂ [3, n, n] => q37 T 0) := q38 0
+  have h1 : Continuous (fun T : Holor ℂ [3, n, n] => q37 T 1) := q38 1
+  have h2 : Continuous (fun T : Holor ℂ [3, n, n] => q37 T 2) := q38 2
+  have hadj : Continuous (fun T : Holor ℂ [3, n, n] => (q37 T 0).adjugate) :=
     h0.matrix_adjugate
-  have hcomm : Continuous (fun T : Holor ℂ [3, n, n] => commAdjugate T) :=
+  have hcomm : Continuous (fun T : Holor ℂ [3, n, n] => q6 T) :=
     ((h1.matrix_mul hadj).matrix_mul h2).sub ((h2.matrix_mul hadj).matrix_mul h1)
   exact h0.matrix_det.mul hcomm.matrix_det
 
-private lemma sliceMat_map {R S : Type*} [CommRing R] [CommRing S] {n : ℕ}
+private lemma q39 {R S : Type*} [CommRing R] [CommRing S] {n : ℕ}
     (f : R →+* S) (T : Holor R [3, n, n]) (k : Fin 3) :
-    sliceMat (fun idx => f (T idx)) k = f.mapMatrix (sliceMat T k) :=
+    q37 (fun idx => f (T idx)) k = f.mapMatrix (q37 T k) :=
   rfl
 
-private lemma map_polyObstruction {R S : Type*} [CommRing R] [CommRing S] {n : ℕ}
+private lemma q27 {R S : Type*} [CommRing R] [CommRing S] {n : ℕ}
     (f : R →+* S) (T : Holor R [3, n, n]) :
-    f (polyObstruction T) = polyObstruction (fun idx => f (T idx)) := by
-  simp only [polyObstruction, commAdjugate, map_mul, map_sub, RingHom.map_det,
-    RingHom.map_adjugate, ← sliceMat_map]
+    f (q32 T) = q32 (fun idx => f (T idx)) := by
+  simp only [q32, q6, map_mul, map_sub, RingHom.map_det,
+    RingHom.map_adjugate, ← q39]
 
-private def witnessMat0 (n : ℕ) : Matrix (Fin n) (Fin n) ℂ := 1
+private def q53 (n : ℕ) : Matrix (Fin n) (Fin n) ℂ := 1
 
-private def witnessMat1 (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
+private def q54 (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.diagonal fun i => (i.1 : ℂ)
 
-private def witnessMat2 (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
+private def q55 (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun i j => if (i.1 + 1) % n = j.1 then (1 : ℂ) else 0
 
-private def witnessTensor (n : ℕ) : Holor ℂ [3, n, n] := fun idx =>
+private def q56 (n : ℕ) : Holor ℂ [3, n, n] := fun idx =>
   match idx.1 with
-  | [0, i, j] => if h : i < n ∧ j < n then witnessMat0 n ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
-  | [1, i, j] => if h : i < n ∧ j < n then witnessMat1 n ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
-  | [2, i, j] => if h : i < n ∧ j < n then witnessMat2 n ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+  | [0, i, j] => if h : i < n ∧ j < n then q53 n ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+  | [1, i, j] => if h : i < n ∧ j < n then q54 n ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+  | [2, i, j] => if h : i < n ∧ j < n then q55 n ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
   | _ => 0
 
-private lemma sliceMat_witness_0 (n : ℕ) : sliceMat (witnessTensor n) 0 = witnessMat0 n := by
+private lemma q40 (n : ℕ) : q37 (q56 n) 0 = q53 n := by
   ext i j
-  simp [sliceMat, idx3, witnessTensor]
+  simp [q37, idx3, q56]
 
-private lemma sliceMat_witness_1 (n : ℕ) : sliceMat (witnessTensor n) 1 = witnessMat1 n := by
+private lemma q41 (n : ℕ) : q37 (q56 n) 1 = q54 n := by
   ext i j
-  simp [sliceMat, idx3, witnessTensor]
+  simp [q37, idx3, q56]
 
-private lemma sliceMat_witness_2 (n : ℕ) : sliceMat (witnessTensor n) 2 = witnessMat2 n := by
+private lemma q42 (n : ℕ) : q37 (q56 n) 2 = q55 n := by
   ext i j
-  simp [sliceMat, idx3, witnessTensor]
+  simp [q37, idx3, q56]
 
-private lemma polyObstruction_witness_ne_zero {n : ℕ} (hn : 2 ≤ n) :
-    polyObstruction (witnessTensor n) ≠ 0 := by
-  have hdet0 : (sliceMat (witnessTensor n) 0).det = 1 := by
-    rw [sliceMat_witness_0, witnessMat0, Matrix.det_one]
-  have hadj0 : (sliceMat (witnessTensor n) 0).adjugate = 1 := by
-    rw [sliceMat_witness_0, witnessMat0, Matrix.adjugate_one]
+private lemma q34 {n : ℕ} (hn : 2 ≤ n) :
+    q32 (q56 n) ≠ 0 := by
+  have hdet0 : (q37 (q56 n) 0).det = 1 := by
+    rw [q40, q53, Matrix.det_one]
+  have hadj0 : (q37 (q56 n) 0).adjugate = 1 := by
+    rw [q40, q53, Matrix.adjugate_one]
   have hcomm_eq :
-      commAdjugate (witnessTensor n) =
-        witnessMat1 n * witnessMat2 n - witnessMat2 n * witnessMat1 n := by
-    simp [commAdjugate, sliceMat_witness_1, sliceMat_witness_2, hadj0]
-  have hcomm_det : (commAdjugate (witnessTensor n)).det ≠ 0 := by
+      q6 (q56 n) =
+        q54 n * q55 n - q55 n * q54 n := by
+    simp [q6, q41, q42, hadj0]
+  have hcomm_det : (q6 (q56 n)).det ≠ 0 := by
     intro hzero
     obtain ⟨x, hxne, hmul⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hzero
     apply hxne
@@ -142,9 +142,9 @@ private lemma polyObstruction_witness_ne_zero {n : ℕ} (hn : 2 ≤ n) :
       intro i
       have hi := congrFun hmul i
       rw [hcomm_eq, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec] at hi
-      have h2_mul : ∀ y : Fin n → ℂ, (witnessMat2 n *ᵥ y) i = y (nextIdx i) := by
+      have h2_mul : ∀ y : Fin n → ℂ, (q55 n *ᵥ y) i = y (nextIdx i) := by
         intro y
-        simp only [witnessMat2, Matrix.mulVec, dotProduct, Matrix.of_apply]
+        simp only [q55, Matrix.mulVec, dotProduct, Matrix.of_apply]
         rw [Finset.sum_eq_single (nextIdx i)]
         · simp [nextIdx]
         · intro k _ hkne
@@ -156,14 +156,14 @@ private lemma polyObstruction_witness_ne_zero {n : ℕ} (hn : 2 ≤ n) :
         · intro hmem
           exact absurd (Finset.mem_univ (nextIdx i)) hmem
       have h1_mul : ∀ (k : Fin n) (y : Fin n → ℂ),
-          (witnessMat1 n *ᵥ y) k = (k.1 : ℂ) * y k := by
+          (q54 n *ᵥ y) k = (k.1 : ℂ) * y k := by
         intro k y
-        simp [witnessMat1, Matrix.mulVec_diagonal]
-      have h12 : (witnessMat1 n *ᵥ (witnessMat2 n *ᵥ x)) i = (i.1 : ℂ) * x (nextIdx i) := by
-        rw [h1_mul i (witnessMat2 n *ᵥ x), h2_mul x]
-      have h21 : (witnessMat2 n *ᵥ (witnessMat1 n *ᵥ x)) i =
+        simp [q54, Matrix.mulVec_diagonal]
+      have h12 : (q54 n *ᵥ (q55 n *ᵥ x)) i = (i.1 : ℂ) * x (nextIdx i) := by
+        rw [h1_mul i (q55 n *ᵥ x), h2_mul x]
+      have h21 : (q55 n *ᵥ (q54 n *ᵥ x)) i =
           ((nextIdx i).1 : ℂ) * x (nextIdx i) := by
-        rw [h2_mul (witnessMat1 n *ᵥ x), h1_mul (nextIdx i) x]
+        rw [h2_mul (q54 n *ᵥ x), h1_mul (nextIdx i) x]
       have hdiff : ((i.1 : ℂ) - ((nextIdx i).1 : ℂ)) * x (nextIdx i) = 0 := by
         rw [Pi.sub_apply, h12, h21, ← sub_mul] at hi
         exact hi
@@ -187,33 +187,33 @@ private lemma polyObstruction_witness_ne_zero {n : ℕ} (hn : 2 ≤ n) :
         simp [Nat.add_mod]
       rw [hmod, Nat.sub_add_cancel hle, Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
     simpa [hprev] using hshift prevIdx
-  rw [polyObstruction, hdet0, one_mul]
+  rw [q32, hdet0, one_mul]
   exact hcomm_det
 
-private lemma open_and_dense_nonvanishing {n : ℕ} (hn : 2 ≤ n) :
-    let U : Set (Holor ℂ [3, n, n]) := {T | polyObstruction T ≠ 0}
+private lemma q29 {n : ℕ} (hn : 2 ≤ n) :
+    let U : Set (Holor ℂ [3, n, n]) := {T | q32 T ≠ 0}
     IsOpen U ∧ Dense U := by
   intro U
-  refine ⟨isOpen_ne.preimage polyObstruction_continuous, ?_⟩
+  refine ⟨isOpen_ne.preimage q33, ?_⟩
   rw [dense_iff_closure_eq, Set.eq_univ_iff_forall]
   intro T
   let Tpoly : Holor (Polynomial ℂ) [3, n, n] := fun idx =>
-    Polynomial.C (T idx) + Polynomial.X * Polynomial.C (witnessTensor n idx - T idx)
-  let P : Polynomial ℂ := polyObstruction Tpoly
+    Polynomial.C (T idx) + Polynomial.X * Polynomial.C (q56 n idx - T idx)
+  let P : Polynomial ℂ := q32 Tpoly
   have hP_eval : ∀ t : ℂ, P.eval t =
-      polyObstruction (fun idx => T idx + t * (witnessTensor n idx - T idx)) := by
+      q32 (fun idx => T idx + t * (q56 n idx - T idx)) := by
     intro t
-    have h := map_polyObstruction (Polynomial.evalRingHom t) Tpoly
+    have h := q27 (Polynomial.evalRingHom t) Tpoly
     simpa [P, Tpoly, Polynomial.coe_evalRingHom] using h
   have hP_ne : P ≠ 0 := by
     intro h0
     have hev := hP_eval 1
     rw [h0, Polynomial.eval_zero] at hev
-    have hW : (fun idx => T idx + 1 * (witnessTensor n idx - T idx)) = witnessTensor n := by
+    have hW : (fun idx => T idx + 1 * (q56 n idx - T idx)) = q56 n := by
       ext idx
       ring
     rw [hW] at hev
-    exact polyObstruction_witness_ne_zero hn hev.symm
+    exact q34 hn hev.symm
   let seq : ℕ → ℂ := fun k => 1 / ((k : ℂ) + 1)
   have hseq_inj : Function.Injective seq := by
     intro a b hab
@@ -225,16 +225,16 @@ private lemma open_and_dense_nonvanishing {n : ℕ} (hn : 2 ≤ n) :
     (P.roots.toFinset.finite_toSet).preimage hseq_inj.injOn
   obtain ⟨N, hN⟩ := hbad_fin.bddAbove
   let pts : ℕ → Holor ℂ [3, n, n] := fun k =>
-    fun idx => T idx + seq k * (witnessTensor n idx - T idx)
+    fun idx => T idx + seq k * (q56 n idx - T idx)
   have h_tend : Filter.Tendsto pts Filter.atTop (nhds T) := by
     refine tendsto_pi_nhds.2 fun idx => ?_
     have hs : Filter.Tendsto seq Filter.atTop (nhds (0 : ℂ)) :=
       tendsto_one_div_add_atTop_nhds_zero_nat
-    have hmul := hs.mul_const (witnessTensor n idx - T idx)
+    have hmul := hs.mul_const (q56 n idx - T idx)
     simpa [pts, zero_mul, add_zero] using tendsto_const_nhds.add hmul
   have h_mem : ∀ᶠ k in Filter.atTop, pts k ∈ U := by
     refine Filter.eventually_atTop.2 ⟨N + 1, fun k hk => ?_⟩
-    show polyObstruction (pts k) ≠ 0
+    show q32 (pts k) ≠ 0
     rw [← hP_eval (seq k)]
     intro hroot
     have hk_mem : k ∈ bad := by
@@ -244,11 +244,11 @@ private lemma open_and_dense_nonvanishing {n : ℕ} (hn : 2 ≤ n) :
     omega
   exact mem_closure_of_tendsto h_tend h_mem
 
-private lemma cprankMax1_decomp {n : ℕ} {x : Holor ℂ [3, n, n]} (hx : Holor.CPRankMax1 x) :
+private lemma q9 {n : ℕ} {x : Holor ℂ [3, n, n]} (hx : Holor.CPRankMax1 x) :
     ∃ (α β γ : ℂ) (v w : Fin n → ℂ),
-      (∀ i j : Fin n, sliceMat x 0 i j = α * v i * w j) ∧
-      (∀ i j : Fin n, sliceMat x 1 i j = β * v i * w j) ∧
-      (∀ i j : Fin n, sliceMat x 2 i j = γ * v i * w j) := by
+      (∀ i j : Fin n, q37 x 0 i j = α * v i * w j) ∧
+      (∀ i j : Fin n, q37 x 1 i j = β * v i * w j) ∧
+      (∀ i j : Fin n, q37 x 2 i j = γ * v i * w j) := by
   cases hx with
   | cons u y hy =>
     cases hy with
@@ -277,38 +277,38 @@ private lemma cprankMax1_decomp {n : ℕ} {x : Holor ℂ [3, n, n]} (hx : Holor.
             dsimp only [u2, c0, vv, ww]
             ring
 
-private lemma cprankMax_decomp {n : ℕ} :
+private lemma q10 {n : ℕ} :
     ∀ (r : ℕ) {T : Holor ℂ [3, n, n]}, Holor.CPRankMax r T →
       ∃ (α β γ : Fin r → ℂ) (v w : Fin r → Fin n → ℂ),
-        (∀ i j : Fin n, sliceMat T 0 i j = ∑ k : Fin r, α k * v k i * w k j) ∧
-        (∀ i j : Fin n, sliceMat T 1 i j = ∑ k : Fin r, β k * v k i * w k j) ∧
-        (∀ i j : Fin n, sliceMat T 2 i j = ∑ k : Fin r, γ k * v k i * w k j)
+        (∀ i j : Fin n, q37 T 0 i j = ∑ k : Fin r, α k * v k i * w k j) ∧
+        (∀ i j : Fin n, q37 T 1 i j = ∑ k : Fin r, β k * v k i * w k j) ∧
+        (∀ i j : Fin n, q37 T 2 i j = ∑ k : Fin r, γ k * v k i * w k j)
   | 0, T, h => by
     cases h with
     | zero =>
       refine ⟨Fin.elim0, Fin.elim0, Fin.elim0, Fin.elim0, Fin.elim0, ?_, ?_, ?_⟩ <;>
-        intro i j <;> simp [sliceMat] <;> rfl
+        intro i j <;> simp [q37] <;> rfl
   | r + 1, T, h => by
     cases h with
     | succ _ x y hx hy =>
-      obtain ⟨a0, b0, c0, v0, w0, hx0, hx1, hx2⟩ := cprankMax1_decomp hx
-      obtain ⟨ar, br, cr, vr, wr, hy0, hy1, hy2⟩ := cprankMax_decomp r hy
+      obtain ⟨a0, b0, c0, v0, w0, hx0, hx1, hx2⟩ := q9 hx
+      obtain ⟨ar, br, cr, vr, wr, hy0, hy1, hy2⟩ := q10 r hy
       refine ⟨Fin.cons a0 ar, Fin.cons b0 br, Fin.cons c0 cr,
         Fin.cons v0 vr, Fin.cons w0 wr, ?_, ?_, ?_⟩
       · intro i j
-        have hadd : sliceMat (x + y) 0 i j = sliceMat x 0 i j + sliceMat y 0 i j := rfl
+        have hadd : q37 (x + y) 0 i j = q37 x 0 i j + q37 y 0 i j := rfl
         rw [hadd, hx0 i j, hy0 i j, Fin.sum_univ_succ]
         simp
       · intro i j
-        have hadd : sliceMat (x + y) 1 i j = sliceMat x 1 i j + sliceMat y 1 i j := rfl
+        have hadd : q37 (x + y) 1 i j = q37 x 1 i j + q37 y 1 i j := rfl
         rw [hadd, hx1 i j, hy1 i j, Fin.sum_univ_succ]
         simp
       · intro i j
-        have hadd : sliceMat (x + y) 2 i j = sliceMat x 2 i j + sliceMat y 2 i j := rfl
+        have hadd : q37 (x + y) 2 i j = q37 x 2 i j + q37 y 2 i j := rfl
         rw [hadd, hx2 i j, hy2 i j, Fin.sum_univ_succ]
         simp
 
-private lemma sum_split_nz {r : ℕ} (α : Fin r → ℂ) (f : Fin r → ℂ) :
+private lemma q45 {r : ℕ} (α : Fin r → ℂ) (f : Fin r → ℂ) :
     (∑ k : Fin r, f k) =
       (∑ k : {k : Fin r // α k ≠ 0}, f k.1) + ∑ k : {k : Fin r // α k = 0}, f k.1 := by
   let e : {k : Fin r // α k ≠ 0} ⊕ {k : Fin r // α k = 0} ≃ Fin r :=
@@ -323,15 +323,15 @@ private lemma sum_split_nz {r : ℕ} (α : Fin r → ℂ) (f : Fin r → ℂ) :
   rw [← Equiv.sum_comp e f, Fintype.sum_sum_type]
   rfl
 
-private lemma commAdjugate_det_eq_zero_of_cprankMax {p r : ℕ} {T : Holor ℂ [3, 2 * p + 1, 2 * p + 1]}
+private lemma q7 {p r : ℕ} {T : Holor ℂ [3, 2 * p + 1, 2 * p + 1]}
     (hr : r ≤ 3 * p + 1) (hcp : Holor.CPRankMax r T)
-    (hdet0 : (sliceMat T 0).det ≠ 0) :
-    (commAdjugate T).det = 0 := by
+    (hdet0 : (q37 T 0).det ≠ 0) :
+    (q6 T).det = 0 := by
   let n : ℕ := 2 * p + 1
-  obtain ⟨α, β, γ, v, w, hA0, hA1, hA2⟩ := cprankMax_decomp r hcp
-  let A₀ : Matrix (Fin n) (Fin n) ℂ := sliceMat T 0
-  let A₁ : Matrix (Fin n) (Fin n) ℂ := sliceMat T 1
-  let A₂ : Matrix (Fin n) (Fin n) ℂ := sliceMat T 2
+  obtain ⟨α, β, γ, v, w, hA0, hA1, hA2⟩ := q10 r hcp
+  let A₀ : Matrix (Fin n) (Fin n) ℂ := q37 T 0
+  let A₁ : Matrix (Fin n) (Fin n) ℂ := q37 T 1
+  let A₂ : Matrix (Fin n) (Fin n) ℂ := q37 T 2
   have hu : IsUnit A₀.det := hdet0.isUnit
   have hinv_mul : A₀⁻¹ * A₀ = 1 := Matrix.nonsing_inv_mul A₀ hu
   have hadj_eq : A₀.adjugate = A₀.det • A₀⁻¹ := by
@@ -415,7 +415,7 @@ private lemma commAdjugate_det_eq_zero_of_cprankMax {p r : ℕ} {T : Holor ℂ [
     ext i
     have hmul : (A₀⁻¹ *ᵥ ((Matrix.of fun a b => ∑ k : Fin r, α k * v k a * w k b) *ᵥ x)) i = x i := by
       rw [← hA0_mat, Matrix.mulVec_mulVec, hinv_mul, Matrix.one_mulVec]
-    rw [← hmul, hvtilde_sum α x i, sum_split_nz α]
+    rw [← hmul, hvtilde_sum α x i, q45 α]
     have hzero : (∑ k : Kc, α k.1 * (w k.1 ⬝ᵥ x) * vtilde k.1 i) = 0 := by
       refine Finset.sum_eq_zero fun k _ => ?_
       simp [k.2]
@@ -450,7 +450,7 @@ private lemma commAdjugate_det_eq_zero_of_cprankMax {p r : ℕ} {T : Holor ℂ [
     ext i
     dsimp only [B, B_K, E₁, LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk]
     rw [Pi.add_apply, Finset.sum_apply, ← Matrix.mulVec_mulVec, hA1_mat, hvtilde_sum β x i,
-      sum_split_nz α]
+      q45 α]
     congr 1
     simp only [U, D₁, W, LinearMap.coe_mk, AddHom.coe_mk, u, b₁, Pi.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
@@ -461,7 +461,7 @@ private lemma commAdjugate_det_eq_zero_of_cprankMax {p r : ℕ} {T : Holor ℂ [
     ext i
     dsimp only [C, C_K, E₂, LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk]
     rw [Pi.add_apply, Finset.sum_apply, ← Matrix.mulVec_mulVec, hA2_mat, hvtilde_sum γ x i,
-      sum_split_nz α]
+      q45 α]
     congr 1
     simp only [U, D₂, W, LinearMap.coe_mk, AddHom.coe_mk, u, b₂, Pi.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
@@ -571,7 +571,7 @@ private lemma commAdjugate_det_eq_zero_of_cprankMax {p r : ℕ} {T : Holor ℂ [
       rw [← Matrix.mulVec_mulVec, hBx, hC_split (B_K x)]
     rw [Matrix.sub_mulVec, hBCx, hCBx, hBK_CK]
     simpa [add_sub_add_left_eq_sub] using hE12_diff
-  have hcomm_adj : commAdjugate T *ᵥ x = 0 := by
+  have hcomm_adj : q6 T *ᵥ x = 0 := by
     have hmul_inv : A₀ * A₀⁻¹ = 1 := Matrix.mul_nonsing_inv A₀ hu
     have h1 : A₀ * (B * C) = A₁ * A₀⁻¹ * A₂ := by
       calc
@@ -585,9 +585,9 @@ private lemma commAdjugate_det_eq_zero_of_cprankMax {p r : ℕ} {T : Holor ℂ [
           simp only [B, C, Matrix.mul_assoc]
         _ = A₂ * A₀⁻¹ * A₁ := by
           rw [hmul_inv, Matrix.one_mul, Matrix.mul_assoc]
-    have hmat : commAdjugate T = A₀.det • (A₀ * (B * C - C * B)) := by
+    have hmat : q6 T = A₀.det • (A₀ * (B * C - C * B)) := by
       rw [Matrix.mul_sub, h1, h2]
-      simp only [commAdjugate, A₀, A₁, A₂, hadj_eq, Matrix.mul_smul, Matrix.smul_mul, smul_sub]
+      simp only [q6, A₀, A₁, A₂, hadj_eq, Matrix.mul_smul, Matrix.smul_mul, smul_sub]
     have hsmul_mv : ∀ (c : ℂ) (M : Matrix (Fin n) (Fin n) ℂ) (y : Fin n → ℂ),
         (c • M) *ᵥ y = c • (M *ᵥ y) := by
       intro c M y
@@ -603,8 +603,8 @@ open scoped Arxiv.«0805.3777» in
 theorem Arxiv08053777H1.lower (p : ℕ) (hp : 1 ≤ p) :
     ∃ U : Set (Holor ℂ [3, 2 * p + 1, 2 * p + 1]),
       IsOpen U ∧ Dense U ∧ ∀ T ∈ U, 3 * p + 2 ≤ T.cprank := by
-  obtain ⟨hopen, hdense⟩ := Arxiv08053777H1.open_and_dense_nonvanishing (n := 2 * p + 1) (by omega)
-  refine ⟨{T | Arxiv08053777H1.polyObstruction T ≠ 0}, hopen, hdense, ?_⟩
+  obtain ⟨hopen, hdense⟩ := Arxiv08053777H1.q29 (n := 2 * p + 1) (by omega)
+  refine ⟨{T | Arxiv08053777H1.q32 T ≠ 0}, hopen, hdense, ?_⟩
   intro T hT
   by_contra! hlt
   have hle : T.cprank ≤ 3 * p + 1 := by omega
@@ -612,13 +612,13 @@ theorem Arxiv08053777H1.lower (p : ℕ) (hp : 1 ≤ p) :
     unfold Holor.cprank
     exact @Nat.find_spec (fun n => Holor.CPRankMax n T) (Classical.decPred _)
       ⟨([3, 2 * p + 1, 2 * p + 1] : List ℕ).prod, Holor.cprankMax_upper_bound T⟩
-  have hdet0 : (Arxiv08053777H1.sliceMat T 0).det ≠ 0 := by
+  have hdet0 : (Arxiv08053777H1.q37 T 0).det ≠ 0 := by
     intro h0
     apply hT
-    simp [Arxiv08053777H1.polyObstruction, h0]
-  have hcomm0 := Arxiv08053777H1.commAdjugate_det_eq_zero_of_cprankMax hle hcp hdet0
+    simp [Arxiv08053777H1.q32, h0]
+  have hcomm0 := Arxiv08053777H1.q7 hle hcp hdet0
   apply hT
-  simp [Arxiv08053777H1.polyObstruction, hcomm0]
+  simp [Arxiv08053777H1.q32, hcomm0]
 
 namespace ThreeEven
 
@@ -650,7 +650,7 @@ open MvPolynomial
 
 /-- A single surjective specialization gives a polynomial whose nonvanishing
 guarantees surjectivity. Its determinant uses a fixed right inverse at that point. -/
-lemma surjectivity_polynomial {I J V : Type} [Fintype I] [DecidableEq I] [Fintype J]
+lemma q47 {I J V : Type} [Fintype I] [DecidableEq I] [Fintype J]
     (M : Matrix I J (MvPolynomial V ℂ)) (x₀ : V → ℂ)
     (h₀ : Function.Surjective (M.map (eval x₀)).mulVec) :
     ∃ Q : MvPolynomial V ℂ, Q ≠ 0 ∧ ∀ x : V → ℂ,
@@ -678,7 +678,7 @@ lemma surjectivity_polynomial {I J V : Type} [Fintype I] [DecidableEq I] [Fintyp
     rw [Matrix.mulVec_mulVec]
     exact hz
 
-lemma avoid_two {V : Type} {P Q : MvPolynomial V ℂ} (hP : P ≠ 0) (hQ : Q ≠ 0) :
+lemma q4 {V : Type} {P Q : MvPolynomial V ℂ} (hP : P ≠ 0) (hQ : Q ≠ 0) :
     ∃ x : V → ℂ, eval x P ≠ 0 ∧ eval x Q ≠ 0 := by
   by_contra! h
   apply (mul_ne_zero hP hQ)
@@ -691,7 +691,7 @@ lemma avoid_two {V : Type} {P Q : MvPolynomial V ℂ} (hP : P ≠ 0) (hQ : Q ≠
 
 /-- Separate specializations can verify blocks depending on the same parameters:
 the product of their certificate polynomials is nonzero over the complex numbers. -/
-lemma simultaneous_surjectivity {K V : Type} [Fintype K] {I J : K → Type}
+lemma q36 {K V : Type} [Fintype K] {I J : K → Type}
     [∀ k, Fintype (I k)] [∀ k, DecidableEq (I k)] [∀ k, Fintype (J k)]
     (M : ∀ k, Matrix (I k) (J k) (MvPolynomial V ℂ))
     (h : ∀ k, ∃ x : V → ℂ, Function.Surjective ((M k).map (eval x)).mulVec)
@@ -699,9 +699,9 @@ lemma simultaneous_surjectivity {K V : Type} [Fintype K] {I J : K → Type}
     ∃ x : V → ℂ, eval x P ≠ 0 ∧ ∀ k, Function.Surjective ((M k).map (eval x)).mulVec := by
   classical
   choose z hz using h
-  choose Q hQ hgood using fun k => surjectivity_polynomial (M k) (z k) (hz k)
+  choose Q hQ hgood using fun k => q47 (M k) (z k) (hz k)
   have hprod : (∏ k, Q k) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun k _ => hQ k
-  obtain ⟨x, hx, hrest⟩ := avoid_two hP hprod
+  obtain ⟨x, hx, hrest⟩ := q4 hP hprod
   have hvals : (∏ k, eval x (Q k)) ≠ 0 := by simpa only [map_prod] using hrest
   exact ⟨x, hx, fun k => hgood k x (Finset.prod_ne_zero_iff.mp hvals k (Finset.mem_univ k))⟩
 end ThreeEven.Grid
@@ -733,7 +733,7 @@ lemma action {G : Type} [DecidableEq G] (z : Param G → ℂ) (g h : G) (y : Col
     simp [Fintype.sum_prod_type,Fintype.sum_sum_type,mat,he,Finset.sum_ite_eq',
       mul_comm,mul_left_comm,add_assoc]
 
-lemma cell_iff {G : Type} [DecidableEq G] (z : Param G → ℂ) (g h : G) :
+lemma q5 {G : Type} [DecidableEq G] (z : Param G → ℂ) (g h : G) :
     Cell (g=h) (a z g) (a z h) (b z g) (c z h) ↔ Function.Surjective (mat z g h).mulVec := by
   constructor
   · intro hs T
@@ -750,7 +750,7 @@ lemma cell_iff {G : Type} [DecidableEq G] (z : Param G → ℂ) (g h : G) :
     intro i j k
     exact (congrFun hy (i,j,k)).symm.trans (action z g h y i j k)
 
-lemma eval_matrix {G : Type} [DecidableEq G] (z : Param G → ℂ) (g h : G) :
+lemma q17 {G : Type} [DecidableEq G] (z : Param G → ℂ) (g h : G) :
     (mat (MvPolynomial.X : Param G → MvPolynomial (Param G) ℂ) g h).map (eval z)=mat z g h := by
   ext ⟨i,j,k⟩ ⟨t,u⟩
   rcases u with u | u | u
@@ -760,7 +760,7 @@ lemma eval_matrix {G : Type} [DecidableEq G] (z : Param G → ℂ) (g h : G) :
 
 def pad {G : Type} [DecidableEq G] (g : G) (f : Fin 2 → ℂ) (i : G×Fin 2) := if g=i.1 then f i.2 else 0
 
-lemma assemble {G : Type} [Fintype G] [DecidableEq G] (z : Param G → ℂ)
+lemma q3 {G : Type} [Fintype G] [DecidableEq G] (z : Param G → ℂ)
     (hc : ∀g h, Cell (g=h) (a z g) (a z h) (b z g) (c z h))
     (T : Fin 3 → (G×Fin 2) → (G×Fin 2) → ℂ) :
     ∃ u : (G×Fin 3) → Fin 3 → ℂ, ∃ v w : (G×Fin 3) → (G×Fin 2) → ℂ, ∀ i j k,
@@ -783,17 +783,17 @@ namespace ThreeEven
 
 private def delta (t i : Fin 3) : ℂ := if t=i then 1 else 0
 
-private def direction (t : Fin 3) (j : Fin 2) : ℤ :=
+private def q14 (t : Fin 3) (j : Fin 2) : ℤ :=
   (![![1,0],![0,1],![1,1]] : Fin 3 → Fin 2 → ℤ) t j
 
-private lemma vec_two {α : Type} (a : α) (f : Fin 2 → α) :
+private lemma q51 {α : Type} (a : α) (f : Fin 2 → α) :
     Matrix.vecCons a f (2 : Fin 3) = f 1 := rfl
 
 /-- For each slice the two diagonal entries are free. At the last point the
 two variations in the second factor fix both off-diagonal entries. -/
-lemma diagonal_cell :
+lemma q13 :
     ∃ a : Fin 3 → Fin 3 → ℂ, ∃ b c : Fin 3 → Fin 2 → ℂ, Cell True a a b c := by
-  refine ⟨delta,fun t j => (direction t j : ℂ),fun t k => (direction t k : ℂ),?_⟩
+  refine ⟨delta,fun t j => (q14 t j : ℂ),fun t k => (q14 t k : ℂ),?_⟩
   intro T
   let u : Fin 3 → Fin 3 → ℂ :=
     ![![T 0 0 0,T 1 0 0,T 2 0 0-T 2 0 1],![T 0 1 1,T 1 1 1,T 2 1 1-T 2 1 0],![0,0,0]]
@@ -802,7 +802,7 @@ lemma diagonal_cell :
   refine ⟨u,v,w,?_⟩
   intro i j k
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    simp (disch := decide) [Fin.sum_univ_three,u,v,w,delta,direction,vec_two]
+    simp (disch := decide) [Fin.sum_univ_three,u,v,w,delta,q14,q51]
 
 private abbrev R := Fin 3 × Fin 2 × Fin 2
 private abbrev Q := Fin 2 × Fin 3 × Fin 2
@@ -811,10 +811,10 @@ private def A (t i : Fin 3) : ℤ := (![![1,0,1],![1,1,0],![1,1,1]] : Fin 3 → 
 private def B (t : Fin 3) (j : Fin 2) : ℤ := (![![0,1],![1,0],![1,1]] : Fin 3 → Fin 2 → ℤ) t j
 
 private def M : Matrix R Q ℤ := fun ⟨i,j,k⟩ ⟨q,t,h⟩ =>
-  if q=0 then (if h=j then (if t=i then direction t k else 0) else 0)
+  if q=0 then (if h=j then (if t=i then q14 t k else 0) else 0)
   else (if h=k then A t i * B t j else 0)
 
-private def entries : Array ℤ := #[
+private def q15 : Array ℤ := #[
   1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 1, -1, 0, 0, 0, 0, 0, 0, -1, 1,
   0, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
@@ -829,9 +829,9 @@ private def entries : Array ℤ := #[
   0, 0, 0, 0, 0, 0, 1, 0, -1, 1, 0, 0]
 
 private def N : Matrix Q R ℤ := fun ⟨q,t,h⟩ ⟨i,j,k⟩ =>
-  entries[((q.val*3+t.val)*2+h.val)*12 + (i.val*2+j.val)*2+k.val]?.getD 0
+  q15[((q.val*3+t.val)*2+h.val)*12 + (i.val*2+j.val)*2+k.val]?.getD 0
 
-private lemma exact_inverse : M * N = 1 := by
+private lemma q19 : M * N = 1 := by
   have h : ∀ (i : Fin 3) (j k : Fin 2) (a : Fin 3) (b c : Fin 2),
       (M * N) (i,j,k) (a,b,c) = (1 : Matrix R R ℤ) (i,j,k) (a,b,c) := by decide +kernel
   exact Matrix.ext fun ⟨i,j,k⟩ ⟨a,b,c⟩ => h i j k a b c
@@ -839,14 +839,14 @@ private lemma exact_inverse : M * N = 1 := by
 
 /-- The two independent three-point families give complementary directions
 on the twelve coordinates of a pair of distinct blocks. -/
-lemma off_diagonal_cell :
+lemma q28 :
     ∃ a₁ a₂ : Fin 3 → Fin 3 → ℂ, ∃ b c : Fin 3 → Fin 2 → ℂ, Cell False a₁ a₂ b c := by
   classical
   have hs : Function.Surjective (M.map (Int.castRingHom ℂ)).mulVec := by
     apply Matrix.mulVec_surjective_iff_exists_right_inverse.mpr
     refine ⟨N.map (Int.castRingHom ℂ), ?_⟩
-    rw [← Matrix.map_mul,exact_inverse,← RingHom.mapMatrix_apply,map_one]
-  refine ⟨fun t i => (A t i : ℂ),delta,fun t j => (B t j : ℂ),fun t k => (direction t k : ℂ),?_⟩
+    rw [← Matrix.map_mul,q19,← RingHom.mapMatrix_apply,map_one]
+  refine ⟨fun t i => (A t i : ℂ),delta,fun t j => (B t j : ℂ),fun t k => (q14 t k : ℂ),?_⟩
   intro T
   obtain ⟨y,hy⟩ := hs fun z => T z.1 z.2.1 z.2.2
   refine ⟨0,fun t j => y (0,t,j),fun t k => y (1,t,k),?_⟩
@@ -866,7 +866,7 @@ open scoped Topology
 
 namespace Dimension
 
-lemma interior_polynomial_zero_locus {J : Type} (P : MvPolynomial J ℂ) (hP : P ≠ 0) :
+lemma q26 {J : Type} (P : MvPolynomial J ℂ) (hP : P ≠ 0) :
     interior {y : J → ℂ | MvPolynomial.eval y P = 0} = ∅ := by
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro a ha
@@ -880,7 +880,7 @@ lemma interior_polynomial_zero_locus {J : Type} (P : MvPolynomial J ℂ) (hP : P
   have hzero : MvPolynomial.eval y P = 0 := hsub hyI
   simpa only [map_zero] using hzero
 
-lemma eval_substitution {I J : Type} (F : J → MvPolynomial I ℂ) (x : I → ℂ)
+lemma q18 {I J : Type} (F : J → MvPolynomial I ℂ) (x : I → ℂ)
     (P : MvPolynomial J ℂ) :
     MvPolynomial.eval x (MvPolynomial.aeval F P) =
       MvPolynomial.eval (fun j => MvPolynomial.eval x (F j)) P := by
@@ -890,7 +890,7 @@ lemma eval_substitution {I J : Type} (F : J → MvPolynomial I ℂ) (x : I → �
     simp [MvPolynomial.aeval_eq_eval]
   exact DFunLike.congr_fun he P
 
-def index_cons_equiv (n : ℕ) (ds : List ℕ) : HolorIndex (n :: ds) ≃ Fin n × HolorIndex ds where
+def q24 (n : ℕ) (ds : List ℕ) : HolorIndex (n :: ds) ≃ Fin n × HolorIndex ds where
   toFun
     | ⟨i :: is, h⟩ => (⟨i, (List.forall₂_cons.mp h).1⟩, ⟨is, (List.forall₂_cons.mp h).2⟩)
     | ⟨[], h⟩ => nomatch h
@@ -909,10 +909,10 @@ end ThreeEven
 namespace ThreeEven.Dominance
 
 open Set Filter
-open ThreeEven.Dimension (interior_polynomial_zero_locus eval_substitution index_cons_equiv)
+open ThreeEven.Dimension (q26 q18 q24)
 open scoped Topology Classical
 
-lemma vector_is_simple {n : ℕ} (v : Holor ℂ [n]) : Holor.CPRankMax1 v := by
+lemma q52 {n : ℕ} (v : Holor ℂ [n]) : Holor.CPRankMax1 v := by
   let oneScalar : Holor ℂ [] := fun _ => 1
   have he : Holor.mul v oneScalar = v := by
     funext t
@@ -924,17 +924,17 @@ lemma vector_is_simple {n : ℕ} (v : Holor ℂ [n]) : Holor.CPRankMax1 v := by
   rw [← he]
   exact Holor.CPRankMax1.cons _ _ (.nil _)
 
-lemma tensor_sum_rank {d e f r : ℕ} (a : Fin r → Holor ℂ [d])
+lemma q48 {d e f r : ℕ} (a : Fin r → Holor ℂ [d])
     (b : Fin r → Holor ℂ [e]) (c : Fin r → Holor ℂ [f]) :
     Holor.CPRankMax r (∑ i, Holor.mul (a i) (Holor.mul (b i) (c i))) := by
   have hs (i : Fin r) : Holor.CPRankMax1 (Holor.mul (a i) (Holor.mul (b i) (c i))) :=
-    .cons _ _ (.cons _ _ (vector_is_simple (c i)))
+    .cons _ _ (.cons _ _ (q52 (c i)))
   simpa using Holor.cprankMax_sum (n := 1) Finset.univ
     (fun i => Holor.mul (a i) (Holor.mul (b i) (c i))) (fun i _ => Holor.cprankMax_1 (hs i))
 
 /-- A constructible spectral image containing the generic point contains a
 principal open neighborhood of it. -/
-lemma open_in_spectral_image {A B : Type} [CommRing A] [IsDomain A] [CommRing B] [IsDomain B]
+lemma q30 {A B : Type} [CommRing A] [IsDomain A] [CommRing B] [IsDomain B]
     (φ : A →+* B) (hinj : Function.Injective φ) (hfp : φ.FinitePresentation) :
     ∃ f : A, f ≠ 0 ∧ ∀ q : PrimeSpectrum A, f ∉ q.asIdeal →
       q ∈ Set.range (PrimeSpectrum.comap φ) := by
@@ -974,7 +974,7 @@ lemma open_in_spectral_image {A B : Type} [CommRing A] [IsDomain A] [CommRing B]
 
 /-- Hilbert's Nullstellensatz converts the principal open in the spectral image
 to actual complex points in the image of the polynomial map. -/
-lemma principal_open_in_image {I J : Type} [Finite I] [Finite J] (F : J → MvPolynomial I ℂ)
+lemma q35 {I J : Type} [Finite I] [Finite J] (F : J → MvPolynomial I ℂ)
     (hinj : Function.Injective (MvPolynomial.aeval F : MvPolynomial J ℂ →ₐ[ℂ] MvPolynomial I ℂ)) :
     ∃ P : MvPolynomial J ℂ, P ≠ 0 ∧ ∀ y : J → ℂ, MvPolynomial.eval y P ≠ 0 →
       ∃ x : I → ℂ, ∀ j, MvPolynomial.eval x (F j) = y j := by
@@ -988,7 +988,7 @@ lemma principal_open_in_image {I J : Type} [Finite I] [Finite J] (F : J → MvPo
       RingHom.ext (fun a => φ.commutes a)
     rw [he]
     exact RingHom.finiteType_algebraMap.mpr inferInstance
-  obtain ⟨P, hP, hU⟩ := open_in_spectral_image φ.toRingHom hinj hfp
+  obtain ⟨P, hP, hU⟩ := q30 φ.toRingHom hinj hfp
   refine ⟨P, hP, ?_⟩
   intro y hy
   let m := MvPolynomial.pointToPoint (k := ℂ) y
@@ -1010,7 +1010,7 @@ lemma principal_open_in_image {I J : Type} [Finite I] [Finite J] (F : J → MvPo
   have he := (MvPolynomial.mem_vanishingIdeal_singleton_iff x _).mp hMx
   simpa [φ, v, MvPolynomial.aeval_eq_eval, sub_eq_zero] using he
 
-lemma dense_image_interior_of_nonempty {I J : Type} [Finite I] [Finite J] (F : J → MvPolynomial I ℂ)
+lemma q11 {I J : Type} [Finite I] [Finite J] (F : J → MvPolynomial I ℂ)
     (h : (interior (Set.range (fun x : I → ℂ => fun j => MvPolynomial.eval x (F j)))).Nonempty) :
     Dense (interior (Set.range (fun x : I → ℂ => fun j => MvPolynomial.eval x (F j)))) := by
   classical
@@ -1023,15 +1023,15 @@ lemma dense_image_interior_of_nonempty {I J : Type} [Finite I] [Finite J] (F : J
     have hs : image ⊆ {y : J → ℂ | MvPolynomial.eval y Q = 0} := by
       rintro _ ⟨x, rfl⟩
       change MvPolynomial.eval (fun j => MvPolynomial.eval x (F j)) Q = 0
-      rw [← eval_substitution F x Q, hQ, map_zero]
+      rw [← q18 F x Q, hQ, map_zero]
     obtain ⟨y, hy⟩ := h
     have bad := interior_mono hs hy
-    rw [interior_polynomial_zero_locus Q hne] at bad
+    rw [q26 Q hne] at bad
     exact bad
-  obtain ⟨P, hP, hsurj⟩ := principal_open_in_image F hinj
+  obtain ⟨P, hP, hsurj⟩ := q35 F hinj
   let Z := {y : J → ℂ | MvPolynomial.eval y P = 0}
   have ho : IsOpen Zᶜ := (isClosed_eq (MvPolynomial.continuous_eval P) continuous_const).isOpen_compl
-  have hd : Dense Zᶜ := interior_eq_empty_iff_dense_compl.mp (interior_polynomial_zero_locus P hP)
+  have hd : Dense Zᶜ := interior_eq_empty_iff_dense_compl.mp (q26 P hP)
   apply hd.mono
   apply interior_maximal _ ho
   intro y hy
@@ -1039,7 +1039,7 @@ lemma dense_image_interior_of_nonempty {I J : Type} [Finite I] [Finite J] (F : J
   exact ⟨x, funext hx⟩
 
 /-- The derivative of each coordinate is the sum of its three factor variations. -/
-lemma trilinear_image_has_interior {I J S : Type} [Fintype I] [Fintype J] [Fintype S]
+lemma q49 {I J S : Type} [Fintype I] [Fintype J] [Fintype S]
     (a b c : S → J → I) (base : I → ℂ)
     (hspan : ∀ y : J → ℂ, ∃ z : I → ℂ, ∀ j,
       y j = ∑ t : S, (z (a t j) * (base (b t j) * base (c t j)) +
@@ -1076,52 +1076,52 @@ lemma trilinear_image_has_interior {I J S : Type} [Fintype I] [Fintype J] [Finty
     exact Filter.range_mem_map
   exact ⟨φ base, mem_interior_iff_mem_nhds.mpr hN⟩
 
-def index_nil_equiv : HolorIndex [] ≃ Unit where
+def q25 : HolorIndex [] ≃ Unit where
   toFun _ := ()
   invFun _ := ⟨[], .nil⟩
   left_inv := by rintro ⟨l, h⟩; cases h; rfl
   right_inv := by intro x; cases x; rfl
 
-lemma finite_index (ds : List ℕ) : Finite (HolorIndex ds) := by
+lemma q20 (ds : List ℕ) : Finite (HolorIndex ds) := by
   induction ds with
-  | nil => exact Finite.of_equiv Unit index_nil_equiv.symm
+  | nil => exact Finite.of_equiv Unit q25.symm
   | cons n ds ih =>
     let _ : Finite (HolorIndex ds) := ih
-    exact Finite.of_equiv (Fin n × HolorIndex ds) (index_cons_equiv n ds).symm
+    exact Finite.of_equiv (Fin n × HolorIndex ds) (q24 n ds).symm
 
-lemma eval_holor_sum {ds : List ℕ} {r : ℕ} (u : Fin r → Holor ℂ ds) (j : HolorIndex ds) :
+lemma q16 {ds : List ℕ} {r : ℕ} (u : Fin r → Holor ℂ ds) (j : HolorIndex ds) :
     (∑ i, u i) j = ∑ i, u i j :=
   Finset.sum_apply (M := fun _ : HolorIndex ds => ℂ) j Finset.univ (fun i x => u i x)
 
 def point {d e f : ℕ} (i : Fin d) (j : Fin e) (k : Fin f) : HolorIndex [d,e,f] :=
   ⟨[i.val,j.val,k.val], .cons i.isLt (.cons j.isLt (.cons k.isLt .nil))⟩
 
-lemma point_surjective {d e f : ℕ} (z : HolorIndex [d,e,f]) :
+lemma q31 {d e f : ℕ} (z : HolorIndex [d,e,f]) :
     ∃ i j k, z = point i j k := by
-  obtain ⟨⟨i,z⟩,rfl⟩ := (index_cons_equiv d [e,f]).symm.surjective z
-  obtain ⟨⟨j,z⟩,rfl⟩ := (index_cons_equiv e [f]).symm.surjective z
-  obtain ⟨⟨k,z⟩,rfl⟩ := (index_cons_equiv f []).symm.surjective z
-  obtain ⟨⟨⟩,rfl⟩ := index_nil_equiv.symm.surjective z
+  obtain ⟨⟨i,z⟩,rfl⟩ := (q24 d [e,f]).symm.surjective z
+  obtain ⟨⟨j,z⟩,rfl⟩ := (q24 e [f]).symm.surjective z
+  obtain ⟨⟨k,z⟩,rfl⟩ := (q24 f []).symm.surjective z
+  obtain ⟨⟨⟩,rfl⟩ := q25.symm.surjective z
   exact ⟨i,j,k,rfl⟩
 
-abbrev Coordinate (p : ℕ) := HolorIndex [3,2*p,2*p]
-abbrev Parameter (p : ℕ) := Fin (3*p) × (Fin 3 ⊕ (Fin (2*p) ⊕ Fin (2*p)))
+abbrev q0 (p : ℕ) := HolorIndex [3,2*p,2*p]
+abbrev q1 (p : ℕ) := Fin (3*p) × (Fin 3 ⊕ (Fin (2*p) ⊕ Fin (2*p)))
 
-def entry {n : ℕ} (i : HolorIndex [n]) : Fin n := (index_cons_equiv n [] i).1
+def entry {n : ℕ} (i : HolorIndex [n]) : Fin n := (q24 n [] i).1
 
-def first {p : ℕ} (t : Fin (3*p)) (z : Coordinate p) : Parameter p :=
+def first {p : ℕ} (t : Fin (3*p)) (z : q0 p) : q1 p :=
   (t, Sum.inl (entry (HolorIndex.take (ds₁ := [3]) (ds₂ := [2*p,2*p]) z)))
 
-def second {p : ℕ} (t : Fin (3*p)) (z : Coordinate p) : Parameter p :=
+def second {p : ℕ} (t : Fin (3*p)) (z : q0 p) : q1 p :=
   (t, Sum.inr (.inl (entry (HolorIndex.take (ds₁ := [2*p]) (ds₂ := [2*p])
     (HolorIndex.drop (ds₁ := [3]) (ds₂ := [2*p,2*p]) z)))))
 
-def third {p : ℕ} (t : Fin (3*p)) (z : Coordinate p) : Parameter p :=
+def third {p : ℕ} (t : Fin (3*p)) (z : q0 p) : q1 p :=
   (t, Sum.inr (.inr (entry (HolorIndex.drop (ds₁ := [2*p]) (ds₂ := [2*p])
     (HolorIndex.drop (ds₁ := [3]) (ds₂ := [2*p,2*p]) z)))))
 
 def pack {p : ℕ} (a : Fin (3*p) → Fin 3 → ℂ) (b c : Fin (3*p) → Fin (2*p) → ℂ)
-    (q : Parameter p) : ℂ :=
+    (q : q1 p) : ℂ :=
   q.2.elim (a q.1) (Sum.elim (b q.1) (c q.1))
 
 end ThreeEven.Dominance
@@ -1136,25 +1136,25 @@ theorem upper (p : ℕ) (hs : Spans p) : ∃ U : Set (Holor ℂ [3,2*p,2*p]),
     IsOpen U ∧ Dense U ∧ ∀ T ∈ U, T.cprank ≤ 3*p := by
   classical
   obtain ⟨a,b,c,hspan⟩ := hs
-  let _ : Finite (Coordinate p) := finite_index _
-  let _ : Fintype (Coordinate p) := Fintype.ofFinite _
-  let φ (x : Parameter p → ℂ) (j : Coordinate p) :=
+  let _ : Finite (q0 p) := q20 _
+  let _ : Fintype (q0 p) := Fintype.ofFinite _
+  let φ (x : q1 p → ℂ) (j : q0 p) :=
     ∑ t : Fin (3*p), x (first t j) * (x (second t j) * x (third t j))
   have hopen : (interior (Set.range φ)).Nonempty := by
-    apply trilinear_image_has_interior first second third (pack a b c)
+    apply q49 first second third (pack a b c)
     intro y
     obtain ⟨u,v,w,h⟩ := hspan fun i j k => y (point i j k)
     refine ⟨pack u v w, ?_⟩
     intro z
-    obtain ⟨i,j,k,rfl⟩ := point_surjective z
+    obtain ⟨i,j,k,rfl⟩ := q31 z
     exact h i j k
-  let F (j : Coordinate p) : MvPolynomial (Parameter p) ℂ :=
+  let F (j : q0 p) : MvPolynomial (q1 p) ℂ :=
     ∑ t : Fin (3*p), MvPolynomial.X (first t j) *
       (MvPolynomial.X (second t j) * MvPolynomial.X (third t j))
-  have he : (fun x : Parameter p → ℂ => fun j => MvPolynomial.eval x (F j)) = φ := by
+  have he : (fun x : q1 p → ℂ => fun j => MvPolynomial.eval x (F j)) = φ := by
     funext x j
     simp [F, φ]
-  have hd := dense_image_interior_of_nonempty F (by rw [he]; exact hopen)
+  have hd := q11 F (by rw [he]; exact hopen)
   rw [he] at hd
   refine ⟨interior (Set.range φ), isOpen_interior, hd, ?_⟩
   intro T hT
@@ -1164,10 +1164,10 @@ theorem upper (p : ℕ) (hs : Spans p) : ∃ U : Set (Holor ℂ [3,2*p,2*p]),
   let xc (t : Fin (3*p)) (k : HolorIndex [2*p]) := x (t, Sum.inr (.inr (entry k)))
   have hx : (φ x : Holor ℂ [3,2*p,2*p]) = ∑ t, Holor.mul (xa t) (Holor.mul (xb t) (xc t)) := by
     funext j
-    rw [eval_holor_sum]
+    rw [q16]
     rfl
   rw [hx]
-  exact Nat.find_min' _ (tensor_sum_rank xa xb xc)
+  exact Nat.find_min' _ (q48 xa xb xc)
 
 end ThreeEven
 
@@ -1176,7 +1176,7 @@ namespace ThreeEven.Grid
 open MvPolynomial
 
 /-- The lemma `common`, with an extra polynomial condition on the parameters. -/
-lemma common_avoiding {G : Type} [Fintype G] [DecidableEq G]
+lemma q8 {G : Type} [Fintype G] [DecidableEq G]
     (diag : ∃ a : Fin 3 → Fin 3 → ℂ, ∃ b c : Fin 3 → Fin 2 → ℂ, Cell True a a b c)
     (off : ∃ a₁ a₂ : Fin 3 → Fin 3 → ℂ, ∃ b c : Fin 3 → Fin 2 → ℂ, Cell False a₁ a₂ b c)
     (P : MvPolynomial (Param G) ℂ) (hP : P ≠ 0) :
@@ -1191,18 +1191,18 @@ lemma common_avoiding {G : Type} [Fintype G] [DecidableEq G]
       obtain ⟨aa,bb,cc,hh⟩ := diag
       let z : Param G → ℂ := fun t => t.2.elim (aa t.1.2) (Sum.elim (bb t.1.2) (cc t.1.2))
       refine ⟨z,?_⟩
-      rw [eval_matrix,← cell_iff]
+      rw [q17,← q5]
       simpa [Cell,z,a,b,c] using hh
     · obtain ⟨a₁,a₂,bb,cc,hh⟩ := off
       let z : Param G → ℂ := fun t => t.2.elim (fun i => if t.1.1=g then a₁ t.1.2 i else a₂ t.1.2 i)
         (Sum.elim (bb t.1.2) (cc t.1.2))
       refine ⟨z,?_⟩
-      rw [eval_matrix,← cell_iff]
+      rw [q17,← q5]
       simpa [Cell,z,a,b,c,he,Ne.symm he] using hh
-  obtain ⟨z,hzP,hz⟩ := simultaneous_surjectivity
+  obtain ⟨z,hzP,hz⟩ := q36
     (fun r : G×G => mat (MvPolynomial.X : Param G → MvPolynomial (Param G) ℂ) r.1 r.2) separate P hP
-  refine ⟨z,hzP,fun g h => (cell_iff z g h).mpr ?_⟩
-  simpa only [eval_matrix] using hz (g,h)
+  refine ⟨z,hzP,fun g h => (q5 z g h).mpr ?_⟩
+  simpa only [q17] using hz (g,h)
 
 end ThreeEven.Grid
 
@@ -1210,7 +1210,7 @@ namespace ThreeOdd
 
 open MvPolynomial ThreeEven ThreeEven.Grid
 
-theorem det_poly_ne_zero {σ : Type} [DecidableEq σ] (p q r s : σ) (hrp : r ≠ p) (hrq : r ≠ q) :
+theorem q12 {σ : Type} [DecidableEq σ] (p q r s : σ) (hrp : r ≠ p) (hrq : r ≠ q) :
     (X p * X q - X r * X s : MvPolynomial σ ℂ) ≠ 0 := by
   intro h
   have h2 := congrArg (eval (fun x : σ => if x = p ∨ x = q then (1 : ℂ) else 0)) h
@@ -1229,14 +1229,14 @@ noncomputable def good (G : Type) [Fintype G] : MvPolynomial (Param G) ℂ :=
         X (((g, 0), Sum.inr (Sum.inr 1)) : Param G) *
           X (((g, 1), Sum.inr (Sum.inr 0)) : Param G))))
 
-theorem good_ne_zero (G : Type) [Fintype G] [DecidableEq G] : good G ≠ 0 := by
+theorem q21 (G : Type) [Fintype G] [DecidableEq G] : good G ≠ 0 := by
   unfold good
   refine mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun t _ => X_ne_zero _)
     (mul_ne_zero
-      (Finset.prod_ne_zero_iff.mpr fun g _ => det_poly_ne_zero _ _ _ _ (by simp) (by simp))
-      (Finset.prod_ne_zero_iff.mpr fun g _ => det_poly_ne_zero _ _ _ _ (by simp) (by simp)))
+      (Finset.prod_ne_zero_iff.mpr fun g _ => q12 _ _ _ _ (by simp) (by simp))
+      (Finset.prod_ne_zero_iff.mpr fun g _ => q12 _ _ _ _ (by simp) (by simp)))
 
-theorem good_spec {G : Type} [Fintype G] (z : Param G → ℂ) (h : eval z (good G) ≠ 0) :
+theorem q22 {G : Type} [Fintype G] (z : Param G → ℂ) (h : eval z (good G) ≠ 0) :
     (∀ g t, a z g t 0 ≠ 0) ∧
     (∀ g, b z g 0 0 * b z g 1 1 - b z g 0 1 * b z g 1 0 ≠ 0) ∧
     (∀ g, c z g 0 0 * c z g 1 1 - c z g 0 1 * c z g 1 0 ≠ 0) := by
@@ -1269,13 +1269,13 @@ theorem solve2 (b0 b1 : Fin 2 → ℂ) (α0 α1 : ℂ) (hα0 : α0 ≠ 0) (hα1 
     ring
 
 /-- The tangent spaces at the points `(a t, b t, c t)` span all tensors with three slices. -/
-def SpansOn (S J : Type) [Fintype S] : Prop :=
+def q2 (S J : Type) [Fintype S] : Prop :=
   ∃ a : S → Fin 3 → ℂ, ∃ b c : S → J → ℂ,
     ∀ T : Fin 3 → J → J → ℂ, ∃ u : S → Fin 3 → ℂ, ∃ v w : S → J → ℂ, ∀ i j k,
       T i j k = ∑ t, (u t i * (b t j * c t k) + a t i * (v t j * c t k) +
         a t i * (b t j * w t k))
 
-theorem sum_succ (f : Fin 3 → ℂ) (hf : f 0 = 0) (i : Fin 3) :
+theorem q46 (f : Fin 3 → ℂ) (hf : f 0 = 0) (i : Fin 3) :
     ∑ σ : Fin 2, (if i = σ.succ then (1 : ℂ) else 0) * f σ.succ = f i := by
   rw [Fin.sum_univ_two]
   fin_cases i
@@ -1285,19 +1285,19 @@ theorem sum_succ (f : Fin 3 → ℂ) (hf : f 0 = 0) (i : Fin 3) :
 
 /-- One more coordinate and two more points: the even configuration of `3 p` points, padded by
 zero, together with two points `(e₁, e, e)` and `(e₂, e, e)` at the new coordinate `e`. -/
-theorem spansOn_odd (G : Type) [Fintype G] [DecidableEq G] :
-    SpansOn ((G × Fin 3) ⊕ Fin 2) ((G × Fin 2) ⊕ Unit) := by
+theorem q44 (G : Type) [Fintype G] [DecidableEq G] :
+    q2 ((G × Fin 3) ⊕ Fin 2) ((G × Fin 2) ⊕ Unit) := by
   classical
-  obtain ⟨z, hzP, hz⟩ := common_avoiding (G := G) diagonal_cell off_diagonal_cell (good G)
-    (good_ne_zero G)
-  obtain ⟨ha0, hbdet, hcdet⟩ := good_spec z hzP
+  obtain ⟨z, hzP, hz⟩ := q8 (G := G) q13 q28 (good G)
+    (q21 G)
+  obtain ⟨ha0, hbdet, hcdet⟩ := q22 z hzP
   refine ⟨Sum.elim (fun t => a z t.1 t.2) (fun σ i => if i = σ.succ then 1 else 0),
     Sum.elim (fun t => Sum.elim (pad t.1 (b z t.1 t.2)) (fun _ => 0))
       (fun _ => Sum.elim (fun _ => 0) (fun _ => 1)),
     Sum.elim (fun t => Sum.elim (pad t.1 (c z t.1 t.2)) (fun _ => 0))
       (fun _ => Sum.elim (fun _ => 0) (fun _ => 1)), ?_⟩
   intro T
-  obtain ⟨u₀, v₀, w₀, h₀⟩ := assemble z hz (fun i j k => T i (Sum.inl j) (Sum.inl k))
+  obtain ⟨u₀, v₀, w₀, h₀⟩ := q3 z hz (fun i j k => T i (Sum.inl j) (Sum.inl k))
   choose ω0 ω1 hω using fun g => solve2 (b z g 0) (b z g 1) (a z g 0 0) (a z g 1 0)
     (ha0 g 0) (ha0 g 1) (hbdet g) (fun j => T 0 (Sum.inl (g, j)) (Sum.inr ()))
   choose ν0 ν1 hν using fun g => solve2 (c z g 0) (c z g 1) (a z g 0 0) (a z g 1 0)
@@ -1347,11 +1347,11 @@ theorem spansOn_odd (G : Type) [Fintype G] [DecidableEq G] :
   · simp only [Sum.elim_inl, Sum.elim_inr, mul_zero, zero_mul, add_zero, Finset.sum_const_zero]
     exact h₀ i j k
   · simp only [Sum.elim_inl, Sum.elim_inr, mul_zero, add_zero, zero_add, mul_one]
-    rw [hcol i j, sum_succ (colRes j) (hcol0 j) i]
+    rw [hcol i j, q46 (colRes j) (hcol0 j) i]
     simp only [colRes]
     ring
   · simp only [Sum.elim_inl, Sum.elim_inr, mul_zero, zero_mul, add_zero, zero_add, one_mul]
-    rw [hrow i k, sum_succ (rowRes k) (hrow0 k) i]
+    rw [hrow i k, q46 (rowRes k) (hrow0 k) i]
     simp only [rowRes]
     ring
   · simp only [Sum.elim_inl, Sum.elim_inr, mul_zero, zero_mul, add_zero, zero_add, mul_one,
@@ -1359,9 +1359,9 @@ theorem spansOn_odd (G : Type) [Fintype G] [DecidableEq G] :
     rw [Fin.sum_univ_two]
     simp
 
-theorem spansOn_fin (p : ℕ) : SpansOn (Fin (3 * p + 2)) (Fin (2 * p + 1)) := by
+theorem q43 (p : ℕ) : q2 (Fin (3 * p + 2)) (Fin (2 * p + 1)) := by
   classical
-  obtain ⟨A, B, C, h⟩ := spansOn_odd (Fin p)
+  obtain ⟨A, B, C, h⟩ := q44 (Fin p)
   let eS : Fin (3 * p + 2) ≃ (Fin p × Fin 3) ⊕ Fin 2 := Fintype.equivOfCardEq (by
     rw [Fintype.card_fin, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
       Fintype.card_fin, Fintype.card_fin]
@@ -1387,7 +1387,7 @@ abbrev Par (n r : ℕ) := Fin r × (Fin 3 ⊕ (Fin n ⊕ Fin n))
 def gfirst {n r : ℕ} (t : Fin r) (z : Coord n) : Par n r :=
   (t, Sum.inl (Dominance.entry (HolorIndex.take (ds₁ := [3]) (ds₂ := [n, n]) z)))
 
-def gsecond {n r : ℕ} (t : Fin r) (z : Coord n) : Par n r :=
+def q23 {n r : ℕ} (t : Fin r) (z : Coord n) : Par n r :=
   (t, Sum.inr (.inl (Dominance.entry (HolorIndex.take (ds₁ := [n]) (ds₂ := [n])
     (HolorIndex.drop (ds₁ := [3]) (ds₂ := [n, n]) z)))))
 
@@ -1400,29 +1400,29 @@ def gpack {n r : ℕ} (a : Fin r → Fin 3 → ℂ) (b c : Fin r → Fin n → �
 
 open Set Arxiv.«0805.3777» in
 /-- The theorem `ThreeEven.upper` for a general number of points and a general side length. -/
-theorem upper_gen (n r : ℕ) (hs : SpansOn (Fin r) (Fin n)) :
+theorem q50 (n r : ℕ) (hs : q2 (Fin r) (Fin n)) :
     ∃ U : Set (Holor ℂ [3, n, n]), IsOpen U ∧ Dense U ∧ ∀ T ∈ U, T.cprank ≤ r := by
   classical
   obtain ⟨a,b,c,hspan⟩ := hs
-  let _ : Finite (Coord n) := Dominance.finite_index _
+  let _ : Finite (Coord n) := Dominance.q20 _
   let _ : Fintype (Coord n) := Fintype.ofFinite _
   let φ (x : Par n r → ℂ) (j : Coord n) :=
-    ∑ t : Fin r, x (gfirst t j) * (x (gsecond t j) * x (gthird t j))
+    ∑ t : Fin r, x (gfirst t j) * (x (q23 t j) * x (gthird t j))
   have hopen : (interior (Set.range φ)).Nonempty := by
-    apply Dominance.trilinear_image_has_interior gfirst gsecond gthird (gpack a b c)
+    apply Dominance.q49 gfirst q23 gthird (gpack a b c)
     intro y
     obtain ⟨u,v,w,h⟩ := hspan fun i j k => y (Dominance.point i j k)
     refine ⟨gpack u v w, ?_⟩
     intro z
-    obtain ⟨i,j,k,rfl⟩ := Dominance.point_surjective z
+    obtain ⟨i,j,k,rfl⟩ := Dominance.q31 z
     exact h i j k
   let F (j : Coord n) : MvPolynomial (Par n r) ℂ :=
     ∑ t : Fin r, MvPolynomial.X (gfirst t j) *
-      (MvPolynomial.X (gsecond t j) * MvPolynomial.X (gthird t j))
+      (MvPolynomial.X (q23 t j) * MvPolynomial.X (gthird t j))
   have he : (fun x : Par n r → ℂ => fun j => MvPolynomial.eval x (F j)) = φ := by
     funext x j
     simp [F, φ]
-  have hd := Dominance.dense_image_interior_of_nonempty F (by rw [he]; exact hopen)
+  have hd := Dominance.q11 F (by rw [he]; exact hopen)
   rw [he] at hd
   refine ⟨interior (Set.range φ), isOpen_interior, hd, ?_⟩
   intro T hT
@@ -1432,16 +1432,16 @@ theorem upper_gen (n r : ℕ) (hs : SpansOn (Fin r) (Fin n)) :
   let xc (t : Fin r) (k : HolorIndex [n]) := x (t, Sum.inr (.inr (Dominance.entry k)))
   have hx : (φ x : Holor ℂ [3,n,n]) = ∑ t, Holor.mul (xa t) (Holor.mul (xb t) (xc t)) := by
     funext j
-    rw [Dominance.eval_holor_sum]
+    rw [Dominance.q16]
     rfl
   rw [hx]
-  exact Nat.find_min' _ (Dominance.tensor_sum_rank xa xb xc)
+  exact Nat.find_min' _ (Dominance.q48 xa xb xc)
 
 open Arxiv.«0805.3777» in
 /-- The generic upper bound: tensors of rank at most `3 p + 2` contain a dense open set. -/
 theorem upper (p : ℕ) : ∃ V : Set (Holor ℂ [3, 2 * p + 1, 2 * p + 1]),
     IsOpen V ∧ Dense V ∧ ∀ T ∈ V, T.cprank ≤ 3 * p + 2 :=
-  upper_gen (2 * p + 1) (3 * p + 2) (spansOn_fin p)
+  q50 (2 * p + 1) (3 * p + 2) (q43 p)
 
 end ThreeOdd
 
