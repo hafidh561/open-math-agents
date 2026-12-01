@@ -582,93 +582,21 @@ end Conjectures.XXOXX
 
 namespace Conjectures.XXOXX
 
-theorem check_1_east_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .east i.val j.val)=true := by decide +kernel
-theorem check_1_east_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .east i.val j.val)=true := by decide +kernel
-theorem check_1_east_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .east i.val j.val)=true := by decide +kernel
-theorem check_1_east_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .east i.val j.val)=true := by decide +kernel
-theorem check_1_east_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .east i.val j.val)=true := by decide +kernel
-theorem check_1_east_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .east i.val j.val)=true := by decide +kernel
-theorem check_1_rise2_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .rise2 i.val j.val)=true := by decide +kernel
-theorem check_1_rise2_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .rise2 i.val j.val)=true := by decide +kernel
-theorem check_1_rise2_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .rise2 i.val j.val)=true := by decide +kernel
-theorem check_1_rise2_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .rise2 i.val j.val)=true := by decide +kernel
-theorem check_1_rise2_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .rise2 i.val j.val)=true := by decide +kernel
-theorem check_1_rise2_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .rise2 i.val j.val)=true := by decide +kernel
-theorem check_1_rise3_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .rise3 i.val j.val)=true := by decide +kernel
-theorem check_1_rise3_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .rise3 i.val j.val)=true := by decide +kernel
-theorem check_1_rise3_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .rise3 i.val j.val)=true := by decide +kernel
-theorem check_1_rise3_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .rise3 i.val j.val)=true := by decide +kernel
-theorem check_1_rise3_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .rise3 i.val j.val)=true := by decide +kernel
-theorem check_1_rise3_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .rise3 i.val j.val)=true := by decide +kernel
 
 end Conjectures.XXOXX
 
 namespace Conjectures.XXOXX
 
-theorem check_1_rise4_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .rise4 i.val j.val)=true := by decide +kernel
-theorem check_1_rise4_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .rise4 i.val j.val)=true := by decide +kernel
-theorem check_1_rise4_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .rise4 i.val j.val)=true := by decide +kernel
-theorem check_1_rise4_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .rise4 i.val j.val)=true := by decide +kernel
-theorem check_1_rise4_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .rise4 i.val j.val)=true := by decide +kernel
-theorem check_1_rise4_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .rise4 i.val j.val)=true := by decide +kernel
-theorem check_1_northEast_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .northEast i.val j.val)=true := by decide +kernel
-theorem check_1_northEast_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .northEast i.val j.val)=true := by decide +kernel
-theorem check_1_northEast_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .northEast i.val j.val)=true := by decide +kernel
-theorem check_1_northEast_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .northEast i.val j.val)=true := by decide +kernel
-theorem check_1_northEast_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .northEast i.val j.val)=true := by decide +kernel
-theorem check_1_northEast_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .northEast i.val j.val)=true := by decide +kernel
-theorem check_1_north_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .north i.val j.val)=true := by decide +kernel
-theorem check_1_north_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .north i.val j.val)=true := by decide +kernel
-theorem check_1_north_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .north i.val j.val)=true := by decide +kernel
-theorem check_1_north_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .north i.val j.val)=true := by decide +kernel
-theorem check_1_north_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .north i.val j.val)=true := by decide +kernel
-theorem check_1_north_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .north i.val j.val)=true := by decide +kernel
 
 end Conjectures.XXOXX
 
 namespace Conjectures.XXOXX
 
-theorem check_1_west_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .west i.val j.val)=true := by decide +kernel
-theorem check_1_west_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .west i.val j.val)=true := by decide +kernel
-theorem check_1_west_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .west i.val j.val)=true := by decide +kernel
-theorem check_1_west_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .west i.val j.val)=true := by decide +kernel
-theorem check_1_west_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .west i.val j.val)=true := by decide +kernel
-theorem check_1_west_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .west i.val j.val)=true := by decide +kernel
-theorem check_1_fall4_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .fall4 i.val j.val)=true := by decide +kernel
-theorem check_1_fall4_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .fall4 i.val j.val)=true := by decide +kernel
-theorem check_1_fall4_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .fall4 i.val j.val)=true := by decide +kernel
-theorem check_1_fall4_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .fall4 i.val j.val)=true := by decide +kernel
-theorem check_1_fall4_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .fall4 i.val j.val)=true := by decide +kernel
-theorem check_1_fall4_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .fall4 i.val j.val)=true := by decide +kernel
-theorem check_1_fall3_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .fall3 i.val j.val)=true := by decide +kernel
-theorem check_1_fall3_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .fall3 i.val j.val)=true := by decide +kernel
-theorem check_1_fall3_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .fall3 i.val j.val)=true := by decide +kernel
-theorem check_1_fall3_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .fall3 i.val j.val)=true := by decide +kernel
-theorem check_1_fall3_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .fall3 i.val j.val)=true := by decide +kernel
-theorem check_1_fall3_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .fall3 i.val j.val)=true := by decide +kernel
 
 end Conjectures.XXOXX
 
 namespace Conjectures.XXOXX
 
-theorem check_1_fall2_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .fall2 i.val j.val)=true := by decide +kernel
-theorem check_1_fall2_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .fall2 i.val j.val)=true := by decide +kernel
-theorem check_1_fall2_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .fall2 i.val j.val)=true := by decide +kernel
-theorem check_1_fall2_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .fall2 i.val j.val)=true := by decide +kernel
-theorem check_1_fall2_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .fall2 i.val j.val)=true := by decide +kernel
-theorem check_1_fall2_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .fall2 i.val j.val)=true := by decide +kernel
-theorem check_1_southWest_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .southWest i.val j.val)=true := by decide +kernel
-theorem check_1_southWest_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .southWest i.val j.val)=true := by decide +kernel
-theorem check_1_southWest_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .southWest i.val j.val)=true := by decide +kernel
-theorem check_1_southWest_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .southWest i.val j.val)=true := by decide +kernel
-theorem check_1_southWest_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .southWest i.val j.val)=true := by decide +kernel
-theorem check_1_southWest_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .southWest i.val j.val)=true := by decide +kernel
-theorem check_1_south_0 : ∀ (i j : Fin 8), testMetric 1 0 (.face .south i.val j.val)=true := by decide +kernel
-theorem check_1_south_1 : ∀ (i j : Fin 8), testMetric 1 1 (.face .south i.val j.val)=true := by decide +kernel
-theorem check_1_south_2 : ∀ (i j : Fin 8), testMetric 1 2 (.face .south i.val j.val)=true := by decide +kernel
-theorem check_1_south_3 : ∀ (i j : Fin 8), testMetric 1 3 (.face .south i.val j.val)=true := by decide +kernel
-theorem check_1_south_4 : ∀ (i j : Fin 8), testMetric 1 4 (.face .south i.val j.val)=true := by decide +kernel
-theorem check_1_south_5 : ∀ (i j : Fin 8), testMetric 1 5 (.face .south i.val j.val)=true := by decide +kernel
 
 end Conjectures.XXOXX
 
@@ -754,93 +682,69 @@ theorem metric_of_checks (o : Base) (verified : Checked o) (v : Vertex) : graph.
     (show graph.Reachable v (origin (baseKind o)) from ⟨w⟩)
   simpa only [hu,base_zero,add_zero] using walk_bound o verified u
 
+private theorem check_east : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .east i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_rise2 : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .rise2 i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_rise3 : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .rise3 i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_rise4 : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .rise4 i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_northEast : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .northEast i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_north : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .north i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_west : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .west i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_fall4 : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .fall4 i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_fall3 : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .fall3 i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_fall2 : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .fall2 i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_southWest : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .southWest i.val j.val)=true := by
+  decide +kernel
+
+private theorem check_south : ∀ (t : Kind) (i j : Fin 8),
+    testMetric 1 t (.face .south i.val j.val)=true := by
+  decide +kernel
+
 private theorem verifiedColor : Checked 1 := by
   intro f t i j
   cases f
-  · fin_cases t
-    · exact check_1_east_0 i j
-    · exact check_1_east_1 i j
-    · exact check_1_east_2 i j
-    · exact check_1_east_3 i j
-    · exact check_1_east_4 i j
-    · exact check_1_east_5 i j
-  · fin_cases t
-    · exact check_1_rise2_0 i j
-    · exact check_1_rise2_1 i j
-    · exact check_1_rise2_2 i j
-    · exact check_1_rise2_3 i j
-    · exact check_1_rise2_4 i j
-    · exact check_1_rise2_5 i j
-  · fin_cases t
-    · exact check_1_rise3_0 i j
-    · exact check_1_rise3_1 i j
-    · exact check_1_rise3_2 i j
-    · exact check_1_rise3_3 i j
-    · exact check_1_rise3_4 i j
-    · exact check_1_rise3_5 i j
-  · fin_cases t
-    · exact check_1_rise4_0 i j
-    · exact check_1_rise4_1 i j
-    · exact check_1_rise4_2 i j
-    · exact check_1_rise4_3 i j
-    · exact check_1_rise4_4 i j
-    · exact check_1_rise4_5 i j
-  · fin_cases t
-    · exact check_1_northEast_0 i j
-    · exact check_1_northEast_1 i j
-    · exact check_1_northEast_2 i j
-    · exact check_1_northEast_3 i j
-    · exact check_1_northEast_4 i j
-    · exact check_1_northEast_5 i j
-  · fin_cases t
-    · exact check_1_north_0 i j
-    · exact check_1_north_1 i j
-    · exact check_1_north_2 i j
-    · exact check_1_north_3 i j
-    · exact check_1_north_4 i j
-    · exact check_1_north_5 i j
-  · fin_cases t
-    · exact check_1_west_0 i j
-    · exact check_1_west_1 i j
-    · exact check_1_west_2 i j
-    · exact check_1_west_3 i j
-    · exact check_1_west_4 i j
-    · exact check_1_west_5 i j
-  · fin_cases t
-    · exact check_1_fall4_0 i j
-    · exact check_1_fall4_1 i j
-    · exact check_1_fall4_2 i j
-    · exact check_1_fall4_3 i j
-    · exact check_1_fall4_4 i j
-    · exact check_1_fall4_5 i j
-  · fin_cases t
-    · exact check_1_fall3_0 i j
-    · exact check_1_fall3_1 i j
-    · exact check_1_fall3_2 i j
-    · exact check_1_fall3_3 i j
-    · exact check_1_fall3_4 i j
-    · exact check_1_fall3_5 i j
-  · fin_cases t
-    · exact check_1_fall2_0 i j
-    · exact check_1_fall2_1 i j
-    · exact check_1_fall2_2 i j
-    · exact check_1_fall2_3 i j
-    · exact check_1_fall2_4 i j
-    · exact check_1_fall2_5 i j
-  · fin_cases t
-    · exact check_1_southWest_0 i j
-    · exact check_1_southWest_1 i j
-    · exact check_1_southWest_2 i j
-    · exact check_1_southWest_3 i j
-    · exact check_1_southWest_4 i j
-    · exact check_1_southWest_5 i j
-  · fin_cases t
-    · exact check_1_south_0 i j
-    · exact check_1_south_1 i j
-    · exact check_1_south_2 i j
-    · exact check_1_south_3 i j
-    · exact check_1_south_4 i j
-    · exact check_1_south_5 i j
+  · exact check_east t i j
+  · exact check_rise2 t i j
+  · exact check_rise3 t i j
+  · exact check_rise4 t i j
+  · exact check_northEast t i j
+  · exact check_north t i j
+  · exact check_west t i j
+  · exact check_fall4 t i j
+  · exact check_fall3 t i j
+  · exact check_fall2 t i j
+  · exact check_southWest t i j
+  · exact check_south t i j
 
 end Conjectures.XXOXX
 
