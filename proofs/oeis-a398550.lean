@@ -31,36 +31,36 @@ noncomputable section
 
 open scoped BigOperators
 
-def prefixSum (f : ℕ → ℝ) (n : ℕ) : ℝ :=
+def q0 (f : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range n, f i
 
-def prefixProd (f : ℕ → ℝ) (n : ℕ) : ℝ :=
+def q3 (f : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∏ i ∈ Finset.range n, f i
 
-@[simp] theorem prefixSum_zero (f : ℕ → ℝ) : prefixSum f 0 = 0 := by
-  simp [prefixSum]
+@[simp] theorem r1 (f : ℕ → ℝ) : q0 f 0 = 0 := by
+  simp [q0]
 
-@[simp] theorem prefixProd_zero (f : ℕ → ℝ) : prefixProd f 0 = 1 := by
-  simp [prefixProd]
+@[simp] theorem prefixProd_zero (f : ℕ → ℝ) : q3 f 0 = 1 := by
+  simp [q3]
 
-theorem prefixSum_succ (f : ℕ → ℝ) (n : ℕ) :
-    prefixSum f (n+1) = prefixSum f n + f n := Finset.sum_range_succ f n
+theorem w2 (f : ℕ → ℝ) (n : ℕ) :
+    q0 f (n+1) = q0 f n + f n := Finset.sum_range_succ f n
 
-theorem prefixProd_succ (f : ℕ → ℝ) (n : ℕ) :
-    prefixProd f (n+1) = prefixProd f n * f n := Finset.prod_range_succ f n
+theorem e9 (f : ℕ → ℝ) (n : ℕ) :
+    q3 f (n+1) = q3 f n * f n := Finset.prod_range_succ f n
 
-theorem prefixProd_pos (f : ℕ → ℝ) (n : ℕ) (h : ∀ i < n, 0 < f i) :
-    0 < prefixProd f n :=
+theorem e2 (f : ℕ → ℝ) (n : ℕ) (h : ∀ i < n, 0 < f i) :
+    0 < q3 f n :=
   Finset.prod_pos fun i hi => h i (Finset.mem_range.mp hi)
 
-private theorem weighted_prefix (d w : ℕ → ℝ) (n : ℕ)
-    (hd : ∀ j ≤ n, 0 ≤ prefixSum d j)
+private theorem i3 (d w : ℕ → ℝ) (n : ℕ)
+    (hd : ∀ j ≤ n, 0 ≤ q0 d j)
     (hw : ∀ i, i + 1 < n → w i ≤ w (i+1)) :
-    prefixSum (fun i => d i * w i) n ≤ prefixSum d n * w (n-1) := by
+    q0 (fun i => d i * w i) n ≤ q0 d n * w (n-1) := by
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [prefixSum_succ, prefixSum_succ, Nat.succ_sub_one]
+      rw [w2, w2, Nat.succ_sub_one]
       by_cases hn : n = 0
       · subst n
         simp
@@ -70,29 +70,29 @@ private theorem weighted_prefix (d w : ℕ → ℝ) (n : ℕ)
           rwa [Nat.sub_add_cancel (by omega : 1 ≤ n)] at h
         have hsum := hb.trans (mul_le_mul_of_nonneg_left hmono (hd n (by omega)))
         calc
-          _ ≤ prefixSum d n * w n + d n * w n := add_le_add hsum le_rfl
+          _ ≤ q0 d n * w n + d n * w n := add_le_add hsum le_rfl
           _ = _ := (add_mul _ _ _).symm
 
 /-- Equal total and smaller prefix sums give a larger product for a decreasing positive list. -/
-theorem prefix_product_comparison (x y : ℕ → ℝ) (n : ℕ)
+theorem e8 (x y : ℕ → ℝ) (n : ℕ)
     (hx : ∀ i < n, 0 < x i) (hy : ∀ i < n, 0 < y i)
     (hxsort : ∀ i, i + 1 < n → x (i+1) ≤ x i)
-    (hprefix : ∀ j ≤ n, prefixSum x j ≤ prefixSum y j)
-    (htotal : prefixSum x n = prefixSum y n) :
-    prefixProd y n ≤ prefixProd x n := by
+    (hprefix : ∀ j ≤ n, q0 x j ≤ q0 y j)
+    (htotal : q0 x n = q0 y n) :
+    q3 y n ≤ q3 x n := by
   let d : ℕ → ℝ := fun i => y i - x i
   let w : ℕ → ℝ := fun i => (x i)⁻¹
-  have hdiff (j : ℕ) : prefixSum d j = prefixSum y j - prefixSum x j := by
-    simp [d, prefixSum, Finset.sum_sub_distrib]
-  have hnonneg (j : ℕ) (hj : j ≤ n) : 0 ≤ prefixSum d j := by
+  have hdiff (j : ℕ) : q0 d j = q0 y j - q0 x j := by
+    simp [d, q0, Finset.sum_sub_distrib]
+  have hnonneg (j : ℕ) (hj : j ≤ n) : 0 ≤ q0 d j := by
     rw [hdiff]
     exact sub_nonneg.mpr (hprefix j hj)
   have hmono (i : ℕ) (hi : i+1 < n) : w i ≤ w (i+1) := by
     exact inv_anti₀ (hx (i+1) hi) (hxsort i hi)
-  have hweighted := weighted_prefix d w n hnonneg hmono
+  have hweighted := i3 d w n hnonneg hmono
   rw [hdiff, htotal, sub_self, zero_mul] at hweighted
   have hlogs : (∑ i ∈ Finset.range n, (Real.log (y i) - Real.log (x i))) ≤
-      prefixSum (fun i => d i * w i) n := by
+      q0 (fun i => d i * w i) n := by
     apply Finset.sum_le_sum
     intro i hi
     have hx' := hx i (Finset.mem_range.mp hi)
@@ -100,29 +100,29 @@ theorem prefix_product_comparison (x y : ℕ → ℝ) (n : ℕ)
     rw [← Real.log_div hy'.ne' hx'.ne']
     apply (Real.log_le_sub_one_of_pos (div_pos hy' hx')).trans_eq
     simp [d, w, div_eq_mul_inv, sub_mul, hx'.ne']
-  have hlogprod : Real.log (prefixProd y n) ≤ Real.log (prefixProd x n) := by
-    unfold prefixProd
+  have hlogprod : Real.log (q3 y n) ≤ Real.log (q3 x n) := by
+    unfold q3
     rw [Real.log_prod (fun i hi => (hy i (Finset.mem_range.mp hi)).ne'),
       Real.log_prod (fun i hi => (hx i (Finset.mem_range.mp hi)).ne')]
     apply sub_nonpos.mp
     simpa only [Finset.sum_sub_distrib] using hlogs.trans hweighted
-  exact (Real.log_le_log_iff (prefixProd_pos y n hy) (prefixProd_pos x n hx)).mp hlogprod
+  exact (Real.log_le_log_iff (e2 y n hy) (e2 x n hx)).mp hlogprod
 
 /-- Trimming the last entry at the first prefix overshoot permits exact-total comparison. -/
-theorem product_at_first_overshoot (x y : ℕ → ℝ) (n : ℕ)
+theorem t4 (x y : ℕ → ℝ) (n : ℕ)
     (hx : ∀ i < n+1, 0 < x i) (hy : ∀ i < n+1, 0 < y i)
     (hxsort : ∀ i, i + 1 < n+1 → x (i+1) ≤ x i)
-    (hprefix : ∀ j ≤ n, prefixSum x j ≤ prefixSum y j)
-    (hgt : prefixSum y (n+1) < prefixSum x (n+1)) :
-    prefixProd y (n+1) ≤ prefixProd x (n+1) := by
-  let a := prefixSum y (n+1) - prefixSum x n
+    (hprefix : ∀ j ≤ n, q0 x j ≤ q0 y j)
+    (hgt : q0 y (n+1) < q0 x (n+1)) :
+    q3 y (n+1) ≤ q3 x (n+1) := by
+  let a := q0 y (n+1) - q0 x n
   let z : ℕ → ℝ := fun i => if i = n then a else x i
   have ha0 : 0 < a := by
     unfold a
-    rw [prefixSum_succ y]
+    rw [w2 y]
     linarith [hprefix n le_rfl, hy n (by omega)]
   have ha1 : a ≤ x n := by
-    rw [prefixSum_succ x] at hgt
+    rw [w2 x] at hgt
     unfold a
     linarith
   have hz (i : ℕ) (hi : i < n+1) : 0 < z i := by
@@ -137,64 +137,64 @@ theorem product_at_first_overshoot (x y : ℕ → ℝ) (n : ℕ)
     have hne : i ≠ n := by omega
     rw [show z i = x i by simp [z, hne]]
     exact (hzx (i+1) hi).trans (hxsort i hi)
-  have hsum (j : ℕ) (hj : j ≤ n) : prefixSum z j = prefixSum x j := by
+  have hsum (j : ℕ) (hj : j ≤ n) : q0 z j = q0 x j := by
     apply Finset.sum_congr rfl
     intro i hi
     have hlt := Finset.mem_range.mp hi
     simp [z, show i ≠ n by omega]
-  have hend : prefixSum z (n+1) = prefixSum y (n+1) := by
-    rw [prefixSum_succ z, hsum n le_rfl]
+  have hend : q0 z (n+1) = q0 y (n+1) := by
+    rw [w2 z, hsum n le_rfl]
     simp [z, a]
-  have hprefix' (j : ℕ) (hj : j ≤ n+1) : prefixSum z j ≤ prefixSum y j := by
+  have hprefix' (j : ℕ) (hj : j ≤ n+1) : q0 z j ≤ q0 y j := by
     by_cases he : j = n+1
     · simp [he, hend]
     · rw [hsum j (by omega)]
       exact hprefix j (by omega)
-  have hzy := prefix_product_comparison z y (n+1) hz hy hzsort hprefix' hend
+  have hzy := e8 z y (n+1) hz hy hzsort hprefix' hend
   exact hzy.trans (Finset.prod_le_prod
     (fun i hi => (hz i (Finset.mem_range.mp hi)).le)
     (fun i hi => hzx i (Finset.mem_range.mp hi)))
 
-def fraction (weight denominator : ℕ → ℕ) (i : ℕ) : ℝ :=
+def q7 (weight denominator : ℕ → ℕ) (i : ℕ) : ℝ :=
   (weight i : ℝ) / (denominator i : ℝ)
 
-private theorem residual_integral (target : ℤ) (weight denominator : ℕ → ℕ) (n : ℕ)
+private theorem u5 (target : ℤ) (weight denominator : ℕ → ℕ) (n : ℕ)
     (hden : ∀ i < n, 0 < denominator i) :
-    ∃ z : ℤ, ((target : ℝ) - prefixSum (fraction weight denominator) n) *
-      prefixProd (fun i => (denominator i : ℝ)) n = z := by
+    ∃ z : ℤ, ((target : ℝ) - q0 (q7 weight denominator) n) *
+      q3 (fun i => (denominator i : ℝ)) n = z := by
   induction n with
   | zero => exact ⟨target, by simp⟩
   | succ n ih =>
       obtain ⟨z,hz⟩ := ih (fun i hi => hden i (by omega))
       let Q := ∏ i ∈ Finset.range n, denominator i
-      have hQ : prefixProd (fun i => (denominator i : ℝ)) n = (Q : ℝ) := by
-        simp [Q, prefixProd]
+      have hQ : q3 (fun i => (denominator i : ℝ)) n = (Q : ℝ) := by
+        simp [Q, q3]
       have hd : (denominator n : ℝ) ≠ 0 := by
         exact_mod_cast (hden n (by omega)).ne'
       refine ⟨z * (denominator n : ℤ) - (weight n : ℤ) * (Q : ℤ), ?_⟩
-      rw [prefixSum_succ, prefixProd_succ]
+      rw [w2, e9]
       push_cast
       calc
-        _ = (((target : ℝ) - prefixSum (fraction weight denominator) n) *
-              prefixProd (fun i => (denominator i : ℝ)) n) * (denominator n : ℝ) -
-            (weight n : ℝ) * prefixProd (fun i => (denominator i : ℝ)) n := by
-              simp only [fraction]
+        _ = (((target : ℝ) - q0 (q7 weight denominator) n) *
+              q3 (fun i => (denominator i : ℝ)) n) * (denominator n : ℝ) -
+            (weight n : ℝ) * q3 (fun i => (denominator i : ℝ)) n := by
+              simp only [q7]
               field_simp [hd]; ring
         _ = _ := by rw [hz, hQ]
 
-theorem residual_gap (target : ℤ) (weight denominator : ℕ → ℕ) (n : ℕ)
+theorem u6 (target : ℤ) (weight denominator : ℕ → ℕ) (n : ℕ)
     (hden : ∀ i < n, 0 < denominator i) (hweight : ∀ i < n, 0 < weight i)
-    (hR : 0 < (target : ℝ) - prefixSum (fraction weight denominator) n) :
-    prefixProd (fraction weight denominator) n /
-        prefixProd (fun i => (weight i : ℝ)) n ≤
-      (target : ℝ) - prefixSum (fraction weight denominator) n := by
-  let D := prefixProd (fun i => (denominator i : ℝ)) n
-  let W := prefixProd (fun i => (weight i : ℝ)) n
-  have hD : 0 < D := prefixProd_pos _ _ (fun i hi => by exact_mod_cast hden i hi)
-  have hW : 0 < W := prefixProd_pos _ _ (fun i hi => by exact_mod_cast hweight i hi)
-  have hprod : prefixProd (fraction weight denominator) n = W/D := by
-    simp [D, W, prefixProd, fraction, Finset.prod_div_distrib]
-  obtain ⟨z,hz⟩ := residual_integral target weight denominator n hden
+    (hR : 0 < (target : ℝ) - q0 (q7 weight denominator) n) :
+    q3 (q7 weight denominator) n /
+        q3 (fun i => (weight i : ℝ)) n ≤
+      (target : ℝ) - q0 (q7 weight denominator) n := by
+  let D := q3 (fun i => (denominator i : ℝ)) n
+  let W := q3 (fun i => (weight i : ℝ)) n
+  have hD : 0 < D := e2 _ _ (fun i hi => by exact_mod_cast hden i hi)
+  have hW : 0 < W := e2 _ _ (fun i hi => by exact_mod_cast hweight i hi)
+  have hprod : q3 (q7 weight denominator) n = W/D := by
+    simp [D, W, q3, q7, Finset.prod_div_distrib]
+  obtain ⟨z,hz⟩ := u5 target weight denominator n hden
   have hz' : (0 : ℤ) < z := by
     exact_mod_cast (show (0 : ℝ) < (z : ℝ) from hz ▸ mul_pos hR hD)
   have hz1 : (1 : ℝ) ≤ (z : ℝ) := by exact_mod_cast (show (1 : ℤ) ≤ z by omega)
@@ -215,59 +215,59 @@ namespace A398550
 noncomputable section
 
 /-- The descending list of weights from 1 to n with the reserved weight omitted. -/
-def availableWeight (n w i : ℕ) : ℕ :=
+def q5 (n w i : ℕ) : ℕ :=
   if w < n - i then n - i else n - i - 1
 
-theorem availableWeight_mem {n w i : ℕ} (hi : i < n-1) :
-    0 < availableWeight n w i ∧ availableWeight n w i ≤ n ∧ availableWeight n w i ≠ w := by
-  unfold availableWeight
+theorem t3 {n w i : ℕ} (hi : i < n-1) :
+    0 < q5 n w i ∧ q5 n w i ≤ n ∧ q5 n w i ≠ w := by
+  unfold q5
   split <;> omega
 
-theorem availableWeight_strict {n w i j : ℕ} (hij : i < j) (hj : j < n-1) :
-    availableWeight n w j < availableWeight n w i := by
-  unfold availableWeight
+theorem w9 {n w i j : ℕ} (hij : i < j) (hj : j < n-1) :
+    q5 n w j < q5 n w i := by
+  unfold q5
   split <;> split <;> omega
 
-theorem availableWeight_surj {n w v : ℕ} (hw : 0 < w) (hwn : w ≤ n)
+theorem r7 {n w v : ℕ} (hw : 0 < w) (hwn : w ≤ n)
     (hv : 0 < v) (hvn : v ≤ n) (hvw : v ≠ w) :
-    ∃ i < n-1, availableWeight n w i = v := by
+    ∃ i < n-1, q5 n w i = v := by
   by_cases h : w < v
   · refine ⟨n-v,by omega,?_⟩
-    unfold availableWeight
+    unfold q5
     rw [show n-(n-v) = v by omega, if_pos h]
   · refine ⟨n-v-1,by omega,?_⟩
-    unfold availableWeight
+    unfold q5
     rw [show n-(n-v-1) = v+1 by omega, if_neg (by omega : ¬w < v+1)]
     omega
 
 /-- The reference starts with the second-largest available weight except when n is reserved. -/
-def weightIndex (n w i : ℕ) : ℕ :=
+def w4 (n w i : ℕ) : ℕ :=
   if w = n then i else if i = 0 then 1 else if i = 1 then 0 else i
 
-def refWeight (n w i : ℕ) : ℕ := availableWeight n w (weightIndex n w i)
+def q4 (n w i : ℕ) : ℕ := q5 n w (w4 n w i)
 
-theorem weightIndex_involution (n w i : ℕ) :
-    weightIndex n w (weightIndex n w i) = i := by
+theorem r2 (n w i : ℕ) :
+    w4 n w (w4 n w i) = i := by
   by_cases h : w = n
-  · simp [weightIndex,h]
+  · simp [w4,h]
   · by_cases h0 : i = 0
-    · simp [weightIndex,h,h0]
+    · simp [w4,h,h0]
     · by_cases h1 : i = 1
-      · simp [weightIndex,h,h1]
-      · simp [weightIndex,h,h0,h1]
+      · simp [w4,h,h1]
+      · simp [w4,h,h0,h1]
 
-theorem weightIndex_lt {n w j i : ℕ} (h : 2 ≤ j) (hi : i < j) :
-    weightIndex n w i < j := by
-  unfold weightIndex
+theorem e6 {n w j i : ℕ} (h : 2 ≤ j) (hi : i < j) :
+    w4 n w i < j := by
+  unfold w4
   split_ifs <;> omega
 
-theorem refWeight_mem {n w i : ℕ} (hn : 4 ≤ n) (hi : i < n-1) :
-    0 < refWeight n w i ∧ refWeight n w i ≤ n ∧ refWeight n w i ≠ w :=
-  availableWeight_mem (weightIndex_lt (by omega) hi)
+theorem e3 {n w i : ℕ} (hn : 4 ≤ n) (hi : i < n-1) :
+    0 < q4 n w i ∧ q4 n w i ≤ n ∧ q4 n w i ≠ w :=
+  t3 (e6 (by omega) hi)
 
-theorem refWeight_first {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
-    refWeight n w 0 = if w = n-1 then n-2 else n-1 := by
-  unfold refWeight weightIndex availableWeight
+theorem t1 {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
+    q4 n w 0 = if w = n-1 then n-2 else n-1 := by
+  unfold q4 w4 q5
   split
   · rename_i h
     subst w
@@ -277,27 +277,27 @@ theorem refWeight_first {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
     · simp [he]; omega
     · simp [he, show w < n-1 by omega]
 
-theorem refWeight_second {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
-    refWeight n w 1 = if w = n then n-2 else n := by
+theorem u9 {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
+    q4 n w 1 = if w = n then n-2 else n := by
   by_cases h : w = n
-  · simp [refWeight,weightIndex,availableWeight,h,show ¬n < n-1 by omega]; omega
-  · simp [refWeight,weightIndex,availableWeight,h,show w<n by omega]
+  · simp [q4,w4,q5,h,show ¬n < n-1 by omega]; omega
+  · simp [q4,w4,q5,h,show w<n by omega]
 
-theorem refWeight_tail {n w i : ℕ} (hi : 2 ≤ i) :
-    refWeight n w i = if w < n-i then n-i else n-i-1 := by
-  unfold refWeight weightIndex availableWeight
+theorem w8 {n w i : ℕ} (hi : 2 ≤ i) :
+    q4 n w i = if w < n-i then n-i else n-i-1 := by
+  unfold q4 w4 q5
   by_cases h : w=n
   · simp [h]
   · simp [h,show i≠0 by omega,show i≠1 by omega]
 
-def baseProduct (n w : ℕ) : ℝ :=
-  ((refWeight n w 1 : ℝ) + 1) / ((n : ℝ) - (refWeight n w 0 : ℝ))
+def q8 (n w : ℕ) : ℝ :=
+  ((q4 n w 1 : ℝ) + 1) / ((n : ℝ) - (q4 n w 0 : ℝ))
 
-theorem baseProduct_cases {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
-    baseProduct n w =
+theorem w3 {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
+    q8 n w =
       if w = n then (n : ℝ)-1 else if w = n-1 then ((n : ℝ)+1)/2 else (n : ℝ)+1 := by
-  unfold baseProduct
-  rw [refWeight_first hn hw, refWeight_second hn hw]
+  unfold q8
+  rw [t1 hn hw, u9 hn hw]
   have h1 : (((n-1 : ℕ) : ℝ)) = (n : ℝ)-1 := by
     rw [Nat.cast_sub (by omega : 1 ≤ n),Nat.cast_one]
   have h2 : (((n-2 : ℕ) : ℝ)) = (n : ℝ)-2 := by
@@ -310,117 +310,117 @@ theorem baseProduct_cases {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) :
     · simp [h',h2,show n-1 ≠ n by omega]
     · simp [h,h',h1]
 
-def growth (weight : ℕ) (q : ℝ) : ℝ := q * ((weight : ℝ)*q+1)
+def y2 (weight : ℕ) (q : ℝ) : ℝ := q * ((weight : ℝ)*q+1)
 
 /-- Product of the first j reference denominators. -/
-def refProduct (n w : ℕ) : ℕ → ℝ
+def q1 (n w : ℕ) : ℕ → ℝ
   | 0 => 1
   | 1 => 1
-  | 2 => baseProduct n w
-  | j+3 => growth (refWeight n w (j+2)) (refProduct n w (j+2))
+  | 2 => q8 n w
+  | j+3 => y2 (q4 n w (j+2)) (q1 n w (j+2))
 
-def refDenominator (n w : ℕ) : ℕ → ℝ
+def w7 (n w : ℕ) : ℕ → ℝ
   | 0 => 1
-  | 1 => baseProduct n w
-  | j+2 => (refWeight n w (j+2) : ℝ) * refProduct n w (j+2) + 1
+  | 1 => q8 n w
+  | j+2 => (q4 n w (j+2) : ℝ) * q1 n w (j+2) + 1
 
-def refFraction (n w : ℕ) (i : ℕ) : ℝ :=
-  (refWeight n w i : ℝ) / refDenominator n w i
+def q9 (n w : ℕ) (i : ℕ) : ℝ :=
+  (q4 n w i : ℝ) / w7 n w i
 
-theorem refProduct_succ {n w j : ℕ} (hj : 2 ≤ j) :
-    refProduct n w (j+1) = growth (refWeight n w j) (refProduct n w j) := by
+theorem w6 {n w j : ℕ} (hj : 2 ≤ j) :
+    q1 n w (j+1) = y2 (q4 n w j) (q1 n w j) := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le' hj
   rfl
 
-theorem refProduct_ge_one {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (j : ℕ) :
-    1 ≤ refProduct n w j := by
+theorem w0 {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (j : ℕ) :
+    1 ≤ q1 n w j := by
   induction j with
-  | zero => norm_num [refProduct]
+  | zero => norm_num [q1]
   | succ j ih =>
       by_cases h : 2 ≤ j
-      · rw [refProduct_succ h]
-        unfold growth
-        have hnonneg : 0 ≤ (refWeight n w j : ℝ) := by positivity
+      · rw [w6 h]
+        unfold y2
+        have hnonneg : 0 ≤ (q4 n w j : ℝ) := by positivity
         exact ih.trans (le_mul_of_one_le_right (zero_le_one.trans ih)
           (le_add_of_nonneg_left (mul_nonneg hnonneg (zero_le_one.trans ih))))
       · have hj : j = 0 ∨ j = 1 := by omega
         rcases hj with rfl | rfl
-        · norm_num [refProduct]
-        · change 1 ≤ baseProduct n w
-          rw [baseProduct_cases hn hw]
+        · norm_num [q1]
+        · change 1 ≤ q8 n w
+          rw [w3 hn hw]
           have hN : (4 : ℝ) ≤ n := by exact_mod_cast hn
           split_ifs <;> linarith
 
-theorem refDenominator_pos {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (i : ℕ) :
-    0 < refDenominator n w i := by
+theorem t5 {n w : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (i : ℕ) :
+    0 < w7 n w i := by
   cases i with
-  | zero => norm_num [refDenominator]
+  | zero => norm_num [w7]
   | succ i =>
       cases i with
       | zero =>
-          have h := refProduct_ge_one hn hw 2
-          change 0 < baseProduct n w
-          change 1 ≤ baseProduct n w at h
+          have h := w0 hn hw 2
+          change 0 < q8 n w
+          change 1 ≤ q8 n w at h
           linarith
       | succ i =>
-          change 0 < (refWeight n w (i+2) : ℝ) * refProduct n w (i+2) + 1
-          have h := refProduct_ge_one hn hw (i+2)
+          change 0 < (q4 n w (i+2) : ℝ) * q1 n w (i+2) + 1
+          have h := w0 hn hw (i+2)
           exact add_pos_of_nonneg_of_pos (mul_nonneg (by positivity) (zero_le_one.trans h)) zero_lt_one
 
-theorem refFraction_pos {n w i : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (hi : i < n-1) :
-    0 < refFraction n w i :=
-  div_pos (by exact_mod_cast (refWeight_mem hn hi).1) (refDenominator_pos hn hw i)
+theorem y5 {n w i : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (hi : i < n-1) :
+    0 < q9 n w i :=
+  div_pos (by exact_mod_cast (e3 hn hi).1) (t5 hn hw i)
 
-theorem ref_denominator_product (n w j : ℕ) :
-    prefixProd (refDenominator n w) j = refProduct n w j := by
+theorem t9 (n w j : ℕ) :
+    q3 (w7 n w) j = q1 n w j := by
   induction j with
-  | zero => simp [refProduct]
+  | zero => simp [q1]
   | succ j ih =>
-      rw [prefixProd_succ, ih]
+      rw [e9, ih]
       cases j with
-      | zero => norm_num [refProduct,refDenominator]
+      | zero => norm_num [q1,w7]
       | succ j =>
           cases j with
-          | zero => simp [refProduct,refDenominator]
+          | zero => simp [q1,w7]
           | succ j => rfl
 
-theorem ref_fraction_product (n w j : ℕ) :
-    prefixProd (refFraction n w) j =
-      prefixProd (fun i => (refWeight n w i : ℝ)) j / refProduct n w j := by
-  unfold refFraction
-  simp only [prefixProd, Finset.prod_div_distrib]
-  change _ / prefixProd (refDenominator n w) j = _
-  rw [ref_denominator_product]
+theorem r8 (n w j : ℕ) :
+    q3 (q9 n w) j =
+      q3 (fun i => (q4 n w i : ℝ)) j / q1 n w j := by
+  unfold q9
+  simp only [q3, Finset.prod_div_distrib]
+  change _ / q3 (w7 n w) j = _
+  rw [t9]
 
-theorem ref_gap {n w j : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (hj : 2 ≤ j) :
-    (n : ℝ) - prefixSum (refFraction n w) j = 1 / refProduct n w j := by
+theorem o0 {n w j : ℕ} (hn : 4 ≤ n) (hw : w ≤ n) (hj : 2 ≤ j) :
+    (n : ℝ) - q0 (q9 n w) j = 1 / q1 n w j := by
   induction j, hj using Nat.le_induction with
   | base =>
-      rw [prefixSum_succ, prefixSum_succ, prefixSum_zero,zero_add]
-      change (n : ℝ) - (((refWeight n w 0 : ℝ) / 1) +
-        (refWeight n w 1 : ℝ) / baseProduct n w) = 1 / baseProduct n w
+      rw [w2, w2, r1,zero_add]
+      change (n : ℝ) - (((q4 n w 0 : ℝ) / 1) +
+        (q4 n w 1 : ℝ) / q8 n w) = 1 / q8 n w
       rw [div_one]
-      have hsub : (n : ℝ) - (refWeight n w 0 : ℝ) ≠ 0 := by
-        have h := refWeight_first hn hw
-        have hne : n ≠ refWeight n w 0 := by split_ifs at h <;> omega
+      have hsub : (n : ℝ) - (q4 n w 0 : ℝ) ≠ 0 := by
+        have h := t1 hn hw
+        have hne : n ≠ q4 n w 0 := by split_ifs at h <;> omega
         exact sub_ne_zero.mpr (by exact_mod_cast hne)
-      unfold baseProduct
-      field_simp [hsub,show (refWeight n w 1 : ℝ)+1 ≠ 0 by positivity]
+      unfold q8
+      field_simp [hsub,show (q4 n w 1 : ℝ)+1 ≠ 0 by positivity]
       ; ring
   | succ j hj ih =>
-      rw [prefixSum_succ, refProduct_succ hj]
-      have hden : refDenominator n w j =
-          (refWeight n w j : ℝ) * refProduct n w j + 1 := by
+      rw [w2, w6 hj]
+      have hden : w7 n w j =
+          (q4 n w j : ℝ) * q1 n w j + 1 := by
         obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le' hj
         rfl
-      rw [show (n : ℝ) - (prefixSum (refFraction n w) j + refFraction n w j) =
-          ((n : ℝ) - prefixSum (refFraction n w) j) - refFraction n w j by ring,
-        ih,refFraction,hden]
-      have hq : 0 < refProduct n w j := (by norm_num : (0 : ℝ) < 1).trans_le
-        (refProduct_ge_one hn hw j)
-      have hD : 0 < (refWeight n w j : ℝ)*refProduct n w j+1 :=
+      rw [show (n : ℝ) - (q0 (q9 n w) j + q9 n w j) =
+          ((n : ℝ) - q0 (q9 n w) j) - q9 n w j by ring,
+        ih,q9,hden]
+      have hq : 0 < q1 n w j := (by norm_num : (0 : ℝ) < 1).trans_le
+        (w0 hn hw j)
+      have hD : 0 < (q4 n w j : ℝ)*q1 n w j+1 :=
         add_pos_of_nonneg_of_pos (mul_nonneg (by positivity) hq.le) zero_lt_one
-      unfold growth
+      unfold y2
       field_simp [hq.ne',hD.ne']
       ; ring
 
@@ -434,50 +434,50 @@ noncomputable section
 
 open scoped BigOperators
 
-theorem available_injOn {n w j : ℕ} (hj : j ≤ n-1) :
-    Set.InjOn (availableWeight n w) ↑(Finset.range j) := by
+theorem y6 {n w j : ℕ} (hj : j ≤ n-1) :
+    Set.InjOn (q5 n w) ↑(Finset.range j) := by
   intro a ha b hb he
   have ha' : a < j := Finset.mem_range.mp ha
   have hb' : b < j := Finset.mem_range.mp hb
   rcases lt_trichotomy a b with hab | rfl | hba
-  · exact ((availableWeight_strict hab (hb'.trans_le hj)).ne he.symm).elim
+  · exact ((w9 hab (hb'.trans_le hj)).ne he.symm).elim
   · rfl
-  · exact ((availableWeight_strict hba (ha'.trans_le hj)).ne he).elim
+  · exact ((w9 hba (ha'.trans_le hj)).ne he).elim
 
-theorem reference_injOn {n w j : ℕ} (hj : 2 ≤ j) (hjn : j ≤ n-1) :
-    Set.InjOn (refWeight n w) ↑(Finset.range j) := by
+theorem t2 {n w j : ℕ} (hj : 2 ≤ j) (hjn : j ≤ n-1) :
+    Set.InjOn (q4 n w) ↑(Finset.range j) := by
   intro a ha b hb he
-  have hab := available_injOn hjn
-    (Finset.mem_range.mpr (weightIndex_lt hj (Finset.mem_range.mp ha)))
-    (Finset.mem_range.mpr (weightIndex_lt hj (Finset.mem_range.mp hb))) he
-  have := congrArg (weightIndex n w) hab
-  simpa only [weightIndex_involution] using this
+  have hab := y6 hjn
+    (Finset.mem_range.mpr (e6 hj (Finset.mem_range.mp ha)))
+    (Finset.mem_range.mpr (e6 hj (Finset.mem_range.mp hb))) he
+  have := congrArg (w4 n w) hab
+  simpa only [r2] using this
 
-theorem reference_image {n w j : ℕ} (hj : 2 ≤ j) :
-    (Finset.range j).image (refWeight n w) = (Finset.range j).image (availableWeight n w) := by
+theorem y7 {n w j : ℕ} (hj : 2 ≤ j) :
+    (Finset.range j).image (q4 n w) = (Finset.range j).image (q5 n w) := by
   ext v
   simp only [Finset.mem_image]
   constructor
   · rintro ⟨i,hi,rfl⟩
-    exact ⟨weightIndex n w i,Finset.mem_range.mpr (weightIndex_lt hj (Finset.mem_range.mp hi)),rfl⟩
+    exact ⟨w4 n w i,Finset.mem_range.mpr (e6 hj (Finset.mem_range.mp hi)),rfl⟩
   · rintro ⟨i,hi,rfl⟩
-    refine ⟨weightIndex n w i,Finset.mem_range.mpr (weightIndex_lt hj (Finset.mem_range.mp hi)),?_⟩
-    simp only [refWeight,weightIndex_involution]
+    refine ⟨w4 n w i,Finset.mem_range.mpr (e6 hj (Finset.mem_range.mp hi)),?_⟩
+    simp only [q4,r2]
 
-def weightProduct (n w : ℕ) (j : ℕ) : ℝ :=
-  prefixProd (fun i => (refWeight n w i : ℝ)) j
+def e4 (n w : ℕ) (j : ℕ) : ℝ :=
+  q3 (fun i => (q4 n w i : ℝ)) j
 
 /-- Among subsets of equal size, the decreasing available list has the greatest product. -/
-theorem weight_product_le {n w j : ℕ} (hw : 0 < w) (hwn : w ≤ n)
+theorem u7 {n w j : ℕ} (hw : 0 < w) (hwn : w ≤ n)
     (hj : 2 ≤ j) (hjn : j ≤ n-1) (v : ℕ → ℕ)
     (hvinj : Set.InjOn v ↑(Finset.range j))
     (hv : ∀ i < j, 0 < v i ∧ v i ≤ n ∧ v i ≠ w) :
-    prefixProd (fun i => (v i : ℝ)) j ≤ weightProduct n w j := by
+    q3 (fun i => (v i : ℝ)) j ≤ e4 n w j := by
   let A := (Finset.range j).image v
-  let B := (Finset.range j).image (availableWeight n w)
-  let c : ℝ := (availableWeight n w (j-1) : ℝ)
+  let B := (Finset.range j).image (q5 n w)
+  let c : ℝ := (q5 n w (j-1) : ℝ)
   have hA : A.card = j := (Finset.card_image_of_injOn hvinj).trans (Finset.card_range j)
-  have hB : B.card = j := (Finset.card_image_of_injOn (available_injOn hjn)).trans (Finset.card_range j)
+  have hB : B.card = j := (Finset.card_image_of_injOn (y6 hjn)).trans (Finset.card_range j)
   have hcard : (A \ B).card = (B \ A).card := by
     rw [Finset.card_sdiff, Finset.card_sdiff, Finset.inter_comm B A,hA,hB]
   have hlow : ∀ a ∈ A \ B, (a : ℝ) ≤ c := by
@@ -485,21 +485,21 @@ theorem weight_product_le {n w j : ℕ} (hw : 0 < w) (hwn : w ≤ n)
     obtain ⟨haA,haB⟩ := Finset.mem_sdiff.mp ha
     obtain ⟨i,hi,he⟩ := Finset.mem_image.mp haA
     have hvi := hv i (Finset.mem_range.mp hi)
-    obtain ⟨t,ht,htval⟩ := availableWeight_surj hw hwn (he ▸ hvi.1)
+    obtain ⟨t,ht,htval⟩ := r7 hw hwn (he ▸ hvi.1)
       (he ▸ hvi.2.1) (he ▸ hvi.2.2)
     have ht' : j ≤ t := by
       by_contra! ht'
       exact haB (Finset.mem_image.mpr ⟨t,Finset.mem_range.mpr ht',htval⟩)
     unfold c
     rw [← htval]
-    exact_mod_cast (availableWeight_strict (by omega : j-1<t) ht).le
+    exact_mod_cast (w9 (by omega : j-1<t) ht).le
   have hhigh : ∀ b ∈ B \ A, c ≤ (b : ℝ) := by
     intro b hb
     obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp (Finset.mem_sdiff.mp hb).1
     have ht' := Finset.mem_range.mp ht
-    have hmono : availableWeight n w (j-1) ≤ availableWeight n w t := by
+    have hmono : q5 n w (j-1) ≤ q5 n w t := by
       rcases lt_or_eq_of_le (by omega : t ≤ j-1) with hlt | rfl
-      · exact (availableWeight_strict hlt (by omega : j-1<n-1)).le
+      · exact (w9 hlt (by omega : j-1<n-1)).le
       · rfl
     unfold c
     exact_mod_cast hmono
@@ -516,47 +516,47 @@ theorem weight_product_le {n w j : ℕ} (hw : 0 < w) (hwn : w ≤ n)
   have hright : B \ (A ∩ B) = B \ A := by ext a; simp
   rw [← hleft,← hright,Finset.prod_sdiff Finset.inter_subset_left,
     Finset.prod_sdiff Finset.inter_subset_right] at hsame
-  unfold weightProduct prefixProd
-  rw [← Finset.prod_image hvinj, ← Finset.prod_image (reference_injOn hj hjn), reference_image hj]
+  unfold e4 q3
+  rw [← Finset.prod_image hvinj, ← Finset.prod_image (t2 hj hjn), y7 hj]
   exact hsame
 
-def totalWeight (n : ℕ) : ℝ := ∏ w ∈ Finset.Icc 1 n, (w : ℝ)
+def r9 (n : ℕ) : ℝ := ∏ w ∈ Finset.Icc 1 n, (w : ℝ)
 
-theorem totalWeight_pos (n : ℕ) : 0 < totalWeight n := by
-  unfold totalWeight
+theorem totalWeight_pos (n : ℕ) : 0 < r9 n := by
+  unfold r9
   apply Finset.prod_pos
   intro a ha
   have := (Finset.mem_Icc.mp ha).1
   exact_mod_cast (by omega : 0 < a)
 
-theorem available_image_full {n w : ℕ} (hw : 0 < w) (hwn : w ≤ n) :
-    (Finset.range (n-1)).image (availableWeight n w) = (Finset.Icc 1 n).erase w := by
+theorem y9 {n w : ℕ} (hw : 0 < w) (hwn : w ≤ n) :
+    (Finset.range (n-1)).image (q5 n w) = (Finset.Icc 1 n).erase w := by
   ext v
   simp only [Finset.mem_image,Finset.mem_range,Finset.mem_erase,Finset.mem_Icc]
   constructor
   · rintro ⟨i,hi,rfl⟩
-    have hm := availableWeight_mem (w := w) hi
+    have hm := t3 (w := w) hi
     omega
   · rintro ⟨hv,hl,hu⟩
-    exact availableWeight_surj hw hwn (by omega) hu hv
+    exact r7 hw hwn (by omega) hu hv
 
-theorem complete_weight_product {n w : ℕ} (hw : 0 < w) (hwn : w ≤ n)
+theorem r0 {n w : ℕ} (hw : 0 < w) (hwn : w ≤ n)
     (v : ℕ → ℕ) (hvinj : Set.InjOn v ↑(Finset.range (n-1)))
     (himage : (Finset.range (n-1)).image v = (Finset.Icc 1 n).erase w) :
-    prefixProd (fun i => (v i : ℝ)) (n-1) * (w : ℝ) = totalWeight n := by
-  unfold prefixProd totalWeight
+    q3 (fun i => (v i : ℝ)) (n-1) * (w : ℝ) = r9 n := by
+  unfold q3 r9
   rw [← Finset.prod_image hvinj,himage]
   exact Finset.prod_erase_mul _ _ (Finset.mem_Icc.mpr ⟨by omega,hwn⟩)
 
-theorem reference_total_weight {n w : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n) :
-    weightProduct n w (n-2) * (if w ≤ 2 then 2 else (w : ℝ)) = totalWeight n := by
-  have ht := complete_weight_product hw hwn (refWeight n w) (reference_injOn (by omega) le_rfl)
-    ((reference_image (by omega : 2 ≤ n-1)).trans (available_image_full hw hwn))
-  rw [show n-1 = n-2+1 by omega, prefixProd_succ] at ht
-  have hlast : refWeight n w (n-2) = if w = 1 then 2 else 1 := by
-    rw [refWeight_tail (by omega), show n-(n-2)=2 by omega]
+theorem y3 {n w : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n) :
+    e4 n w (n-2) * (if w ≤ 2 then 2 else (w : ℝ)) = r9 n := by
+  have ht := r0 hw hwn (q4 n w) (t2 (by omega) le_rfl)
+    ((y7 (by omega : 2 ≤ n-1)).trans (y9 hw hwn))
+  rw [show n-1 = n-2+1 by omega, e9] at ht
+  have hlast : q4 n w (n-2) = if w = 1 then 2 else 1 := by
+    rw [w8 (by omega), show n-(n-2)=2 by omega]
     split_ifs <;> omega
-  have hfactor : (refWeight n w (n-2) : ℝ) * (w : ℝ) =
+  have hfactor : (q4 n w (n-2) : ℝ) * (w : ℝ) =
       if w ≤ 2 then 2 else (w : ℝ) := by
     rw [hlast]
     by_cases h : w = 1
@@ -564,7 +564,7 @@ theorem reference_total_weight {n w : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w 
     · by_cases h2 : w = 2
       · simp [h2]
       · simp [h,show ¬w ≤ 2 by omega]
-  unfold weightProduct
+  unfold e4
   rw [← hfactor,← mul_assoc]
   exact ht
 
@@ -574,50 +574,50 @@ end A398550
 
 namespace A398550
 
-theorem prefixSum_monotone_to (f : ℕ → ℝ) (n : ℕ) (hp : ∀ i < n, 0 ≤ f i)
-    {i j : ℕ} (hij : i ≤ j) (hj : j ≤ n) : prefixSum f i ≤ prefixSum f j := by
+theorem r6 (f : ℕ → ℝ) (n : ℕ) (hp : ∀ i < n, 0 ≤ f i)
+    {i j : ℕ} (hij : i ≤ j) (hj : j ≤ n) : q0 f i ≤ q0 f j := by
   induction j, hij using Nat.le_induction with
   | base => rfl
   | succ j hij ih =>
-      rw [prefixSum_succ]
+      rw [w2]
       exact (ih (by omega)).trans (le_add_of_nonneg_right (hp j (by omega)))
 
-theorem positive_fraction {v d : ℕ → ℕ} {i : ℕ} (hv : 0 < v i) (hd : 0 < d i) :
-    0 < fraction v d i := by
-  unfold fraction
+theorem r3 {v d : ℕ → ℕ} {i : ℕ} (hv : 0 < v i) (hd : 0 < d i) :
+    0 < q7 v d i := by
+  unfold q7
   exact div_pos (by exact_mod_cast hv) (by exact_mod_cast hd)
 
-theorem first_dominated {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n)
+theorem i4 {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n)
     (hX : 0 < X) (v d : ℕ → ℕ) (hv : ∀ i < n-1, 0 < v i ∧ v i ≤ n ∧ v i ≠ w)
     (hd : ∀ i < n-1, 0 < d i)
-    (hsum : prefixSum (fraction v d) (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ)) :
-    prefixSum (fraction v d) 1 ≤ prefixSum (refFraction n w) 1 := by
+    (hsum : q0 (q7 v d) (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ)) :
+    q0 (q7 v d) 1 ≤ q0 (q9 n w) 1 := by
   have hv0 := hv 0 (by omega)
   have hd0 := hd 0 (by omega)
   have hreserve : 0 < (w : ℝ)/(X : ℝ) :=
     div_pos (by exact_mod_cast hw) (by exact_mod_cast hX)
-  have hsingle : prefixSum (fraction v d) 1 ≤ prefixSum (fraction v d) (n-1) :=
-    prefixSum_monotone_to _ _ (fun i hi => (positive_fraction (hv i hi).1 (hd i hi)).le)
+  have hsingle : q0 (q7 v d) 1 ≤ q0 (q7 v d) (n-1) :=
+    r6 _ _ (fun i hi => (r3 (hv i hi).1 (hd i hi)).le)
       (by omega) le_rfl
-  rw [prefixSum_succ (fraction v d) 0, prefixSum_zero,zero_add] at hsingle
-  rw [prefixSum_succ (fraction v d) 0,prefixSum_succ (refFraction n w) 0,
-    prefixSum_zero,prefixSum_zero,zero_add,zero_add]
-  change fraction v d 0 ≤ (refWeight n w 0 : ℝ)/1
-  rw [div_one, refWeight_first hn hwn]
+  rw [w2 (q7 v d) 0, r1,zero_add] at hsingle
+  rw [w2 (q7 v d) 0,w2 (q9 n w) 0,
+    r1,r1,zero_add,zero_add]
+  change q7 v d 0 ≤ (q4 n w 0 : ℝ)/1
+  rw [div_one, t1 hn hwn]
   have hnR : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hD : 0 < (d 0 : ℝ) := by exact_mod_cast hd0
   have hV : ((v 0 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast hv0.2.1
   by_cases h0 : d 0 = 1
   · have hlt : v 0 < n := by
-      have hh : fraction v d 0 < (n : ℝ) := by linarith
-      have hcast : (v 0 : ℝ) < (n : ℝ) := by simpa [fraction,h0] using hh
+      have hh : q7 v d 0 < (n : ℝ) := by linarith
+      have hcast : (v 0 : ℝ) < (n : ℝ) := by simpa [q7,h0] using hh
       exact_mod_cast hcast
-    simp only [fraction,h0,Nat.cast_one,div_one]
+    simp only [q7,h0,Nat.cast_one,div_one]
     split_ifs with h
     · exact_mod_cast (show v 0 ≤ n-2 by omega)
     · exact_mod_cast (show v 0 ≤ n-1 by omega)
   · have hD2 : (2 : ℝ) ≤ d 0 := by exact_mod_cast (show 2 ≤ d 0 by omega)
-    have hh : fraction v d 0 ≤ (n : ℝ)/2 := by
+    have hh : q7 v d 0 ≤ (n : ℝ)/2 := by
       apply (div_le_iff₀ hD).mpr
       nlinarith [mul_nonneg (show 0 ≤ (n : ℝ) by positivity) (sub_nonneg.mpr hD2)]
     apply hh.trans
@@ -630,14 +630,14 @@ theorem first_dominated {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n
       linarith
 
 /-- A proper prefix cannot outrun a saturated reference with the largest available weights. -/
-theorem prefix_dominance {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n)
+theorem i2 {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n)
     (hX : 0 < X) (v d : ℕ → ℕ) (hv : ∀ i < n-1, 0 < v i ∧ v i ≤ n ∧ v i ≠ w)
     (hvinj : Set.InjOn v ↑(Finset.range (n-1))) (hd : ∀ i < n-1, 0 < d i)
-    (hsort : ∀ i, i+1 < n-1 → fraction v d (i+1) ≤ fraction v d i)
-    (hsum : prefixSum (fraction v d) (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ)) :
-    ∀ j ≤ n-2, prefixSum (fraction v d) j ≤ prefixSum (refFraction n w) j := by
-  let f := fraction v d
-  have hp : ∀ i < n-1, 0 < f i := fun i hi => positive_fraction (hv i hi).1 (hd i hi)
+    (hsort : ∀ i, i+1 < n-1 → q7 v d (i+1) ≤ q7 v d i)
+    (hsum : q0 (q7 v d) (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ)) :
+    ∀ j ≤ n-2, q0 (q7 v d) j ≤ q0 (q9 n w) j := by
+  let f := q7 v d
+  have hp : ∀ i < n-1, 0 < f i := fun i hi => r3 (hv i hi).1 (hd i hi)
   have hreserve : 0 < (w : ℝ)/(X : ℝ) :=
     div_pos (by exact_mod_cast hw) (by exact_mod_cast hX)
   intro j
@@ -649,40 +649,40 @@ theorem prefix_dominance {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ 
       | succ k =>
           by_cases hk : k = 0
           · subst k
-            exact first_dominated hn hw hwn hX v d hv hd hsum
+            exact i4 hn hw hwn hX v d hv hd hsum
           · have h2 : 2 ≤ k+1 := by omega
             by_contra! he
-            have hpre := product_at_first_overshoot f (refFraction n w) k
-              (fun i hi => hp i (by omega)) (fun i hi => refFraction_pos hn hwn (by omega))
+            have hpre := t4 f (q9 n w) k
+              (fun i hi => hp i (by omega)) (fun i hi => y5 hn hwn (by omega))
               (fun i hi => hsort i (by omega)) (fun i hi => ih i (by omega) (by omega)) he
-            have hweight := weight_product_le hw hwn h2 (by omega) v
+            have hweight := u7 hw hwn h2 (by omega) v
               (fun a ha b hb => hvinj
                 (Finset.mem_range.mpr (by have := Finset.mem_range.mp ha; omega))
                 (Finset.mem_range.mpr (by have := Finset.mem_range.mp hb; omega)))
               (fun i hi => hv i (by omega))
-            have hR : 0 < (n : ℝ) - prefixSum f (k+1) := by
-              have hle := prefixSum_monotone_to f (n-1)
+            have hR : 0 < (n : ℝ) - q0 f (k+1) := by
+              have hle := r6 f (n-1)
                 (fun i hi => (hp i hi).le) (show k+1 ≤ n-1 by omega) le_rfl
-              change prefixSum f (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ) at hsum
+              change q0 f (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ) at hsum
               linarith
-            have hRint := residual_gap (n : ℤ) v d (k+1)
+            have hRint := u6 (n : ℤ) v d (k+1)
               (fun i hi => hd i (by omega)) (fun i hi => (hv i (by omega)).1)
               (by simpa only [Int.cast_natCast] using hR)
             rw [Int.cast_natCast] at hRint
-            let Q := refProduct n w (k+1)
-            have hQ : 0 < Q := zero_lt_one.trans_le (refProduct_ge_one hn hwn _)
-            have hW : 0 < prefixProd (fun i => (v i : ℝ)) (k+1) :=
-              prefixProd_pos _ _ (fun i hi => by exact_mod_cast (hv i (by omega)).1)
-            have hjoin : 1/Q ≤ prefixProd f (k+1) / prefixProd (fun i => (v i : ℝ)) (k+1) := by
+            let Q := q1 n w (k+1)
+            have hQ : 0 < Q := zero_lt_one.trans_le (w0 hn hwn _)
+            have hW : 0 < q3 (fun i => (v i : ℝ)) (k+1) :=
+              e2 _ _ (fun i hi => by exact_mod_cast (hv i (by omega)).1)
+            have hjoin : 1/Q ≤ q3 f (k+1) / q3 (fun i => (v i : ℝ)) (k+1) := by
               apply (le_div_iff₀ hW).mpr
-              rw [ref_fraction_product] at hpre
-              exact (show 1/Q * prefixProd (fun i => (v i : ℝ)) (k+1) ≤ weightProduct n w (k+1)/Q
+              rw [r8] at hpre
+              exact (show 1/Q * q3 (fun i => (v i : ℝ)) (k+1) ≤ e4 n w (k+1)/Q
                 from by rw [one_div_mul_eq_div]; exact div_le_div_of_nonneg_right hweight hQ.le).trans hpre
-            have hRef : (n : ℝ) - prefixSum (refFraction n w) (k+1) = 1/Q := ref_gap hn hwn h2
+            have hRef : (n : ℝ) - q0 (q9 n w) (k+1) = 1/Q := o0 hn hwn h2
             linarith [hjoin.trans hRint]
 
 /-- Clearing the last reserve inequality after the product comparison. -/
-private theorem reserve_algebra (X w Q K A W : ℝ)
+private theorem i5 (X w Q K A W : ℝ)
     (hX : 0 < X) (hw : 0 < w) (hQ : 0 < Q) (hK : 0 < K) (hW : 0 < W)
     (hprod : A*w = W*K) (h : ((W/Q)*(1/Q-w/X))/A ≤ w/X) :
     X ≤ K*Q^2+w*Q := by
@@ -700,31 +700,31 @@ private theorem reserve_algebra (X w Q K A W : ℝ)
   rw [lhs,rhs] at h''
   linarith [le_of_mul_le_mul_right h'' hw]
 
-theorem reserve_bound {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n)
+theorem i9 {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n)
     (hX : 0 < X) (v d : ℕ → ℕ) (hv : ∀ i < n-1, 0 < v i ∧ v i ≤ n ∧ v i ≠ w)
     (hvinj : Set.InjOn v ↑(Finset.range (n-1)))
     (himage : (Finset.range (n-1)).image v = (Finset.Icc 1 n).erase w)
     (hd : ∀ i < n-1, 0 < d i)
-    (hsort : ∀ i, i+1 < n-1 → fraction v d (i+1) ≤ fraction v d i)
-    (hsum : prefixSum (fraction v d) (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ)) :
-    (X : ℝ) ≤ (if w ≤ 2 then 2 else (w : ℝ)) * (refProduct n w (n-2))^2 +
-      (w : ℝ) * refProduct n w (n-2) := by
-  let f := fraction v d
-  let Q := refProduct n w (n-2)
+    (hsort : ∀ i, i+1 < n-1 → q7 v d (i+1) ≤ q7 v d i)
+    (hsum : q0 (q7 v d) (n-1) + (w : ℝ)/(X : ℝ) = (n : ℝ)) :
+    (X : ℝ) ≤ (if w ≤ 2 then 2 else (w : ℝ)) * (q1 n w (n-2))^2 +
+      (w : ℝ) * q1 n w (n-2) := by
+  let f := q7 v d
+  let Q := q1 n w (n-2)
   let K : ℝ := if w ≤ 2 then 2 else (w : ℝ)
-  let W := weightProduct n w (n-2)
-  let A := prefixProd (fun i => (v i : ℝ)) (n-1)
+  let W := e4 n w (n-2)
+  let A := q3 (fun i => (v i : ℝ)) (n-1)
   let r := (w : ℝ)/(X : ℝ)
   have hX' : (0 : ℝ) < (X : ℝ) := by exact_mod_cast hX
   have hw' : (0 : ℝ) < (w : ℝ) := by exact_mod_cast hw
   have hr : 0 < r := div_pos hw' hX'
-  have hQ : 0 < Q := zero_lt_one.trans_le (refProduct_ge_one hn hwn _)
+  have hQ : 0 < Q := zero_lt_one.trans_le (w0 hn hwn _)
   have hK : 0 < K := by unfold K; split <;> positivity
-  have hW : 0 < W := prefixProd_pos _ _ (fun i hi => by
-    exact_mod_cast (refWeight_mem (w := w) hn (show i<n-1 by omega)).1)
-  have hA : 0 < A := prefixProd_pos _ _ (fun i hi => by exact_mod_cast (hv i hi).1)
+  have hW : 0 < W := e2 _ _ (fun i hi => by
+    exact_mod_cast (e3 (w := w) hn (show i<n-1 by omega)).1)
+  have hA : 0 < A := e2 _ _ (fun i hi => by exact_mod_cast (hv i hi).1)
   change (X : ℝ) ≤ K*Q^2 + (w : ℝ)*Q
-  change prefixSum f (n-1) + r = (n : ℝ) at hsum
+  change q0 f (n-1) + r = (n : ℝ) at hsum
   by_cases h : 1/Q ≤ r
   · have hx : (X : ℝ) ≤ (w : ℝ)*Q := by
       have hXQ := (le_div_iff₀ hX').mp h
@@ -732,74 +732,74 @@ theorem reserve_bound {n w X : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n)
       simpa only [one_div_mul_eq_div] using hXQ
     linarith [show 0 ≤ K*Q^2 by positivity]
   · have ht : 0 < 1/Q-r := sub_pos.mpr (lt_of_not_ge h)
-    let g : ℕ → ℝ := fun i => if i = n-2 then 1/Q-r else refFraction n w i
+    let g : ℕ → ℝ := fun i => if i = n-2 then 1/Q-r else q9 n w i
     have hg (i : ℕ) (hi : i < n-1) : 0 < g i := by
       unfold g
       split
       · exact ht
-      · exact refFraction_pos hn hwn hi
-    have hex (i : ℕ) (hi : i < n-2) : g i = refFraction n w i := by
+      · exact y5 hn hwn hi
+    have hex (i : ℕ) (hi : i < n-2) : g i = q9 n w i := by
       simp [g, show i ≠ n-2 by omega]
     have hpresum (j : ℕ) (hj : j ≤ n-2) :
-        prefixSum g j = prefixSum (refFraction n w) j := by
-      unfold prefixSum
+        q0 g j = q0 (q9 n w) j := by
+      unfold q0
       exact Finset.sum_congr rfl (fun i hi => hex i ((Finset.mem_range.mp hi).trans_le hj))
-    have hpreprod : prefixProd g (n-2) = prefixProd (refFraction n w) (n-2) := by
-      unfold prefixProd
+    have hpreprod : q3 g (n-2) = q3 (q9 n w) (n-2) := by
+      unfold q3
       exact Finset.prod_congr rfl (fun i hi => hex i (Finset.mem_range.mp hi))
-    have hfull : prefixSum f (n-1) = prefixSum g (n-1) := by
-      have hgap : (n : ℝ)-prefixSum (refFraction n w) (n-2) = 1/Q := ref_gap hn hwn (by omega)
-      conv_rhs => rw [show n-1=n-2+1 by omega,prefixSum_succ,hpresum _ le_rfl]
+    have hfull : q0 f (n-1) = q0 g (n-1) := by
+      have hgap : (n : ℝ)-q0 (q9 n w) (n-2) = 1/Q := o0 hn hwn (by omega)
+      conv_rhs => rw [show n-1=n-2+1 by omega,w2,hpresum _ le_rfl]
       have htail : g (n-2) = 1/Q-r := if_pos rfl
       linarith
-    have hcomp := prefix_product_comparison f g (n-1)
-      (fun i hi => positive_fraction (hv i hi).1 (hd i hi)) hg hsort
+    have hcomp := e8 f g (n-1)
+      (fun i hi => r3 (hv i hi).1 (hd i hi)) hg hsort
       (fun j hj => by
         by_cases hj' : j ≤ n-2
         · rw [hpresum j hj']
-          exact prefix_dominance hn hw hwn hX v d hv hvinj hd hsort hsum j hj'
+          exact i2 hn hw hwn hX v d hv hvinj hd hsort hsum j hj'
         · rw [show j=n-1 by omega,hfull]) hfull
-    have hcomp' : (W/Q)*(1/Q-r) ≤ prefixProd f (n-1) := by
+    have hcomp' : (W/Q)*(1/Q-r) ≤ q3 f (n-1) := by
       have htail : g (n-2) = 1/Q-r := if_pos rfl
       conv_lhs at hcomp =>
-        rw [show n-1 = n-2+1 by omega,prefixProd_succ,hpreprod,htail,
-          ref_fraction_product]
+        rw [show n-1 = n-2+1 by omega,e9,hpreprod,htail,
+          r8]
       exact hcomp
-    have hgap := residual_gap (n : ℤ) v d (n-1) hd (fun i hi => (hv i hi).1)
-      (by rw [Int.cast_natCast]; change 0 < (n : ℝ)-prefixSum f (n-1); linarith)
+    have hgap := u6 (n : ℤ) v d (n-1) hd (fun i hi => (hv i hi).1)
+      (by rw [Int.cast_natCast]; change 0 < (n : ℝ)-q0 f (n-1); linarith)
     rw [Int.cast_natCast] at hgap
-    have hgap' : prefixProd f (n-1)/A ≤ r :=
-      hgap.trans_eq (by change prefixSum f (n-1)+r=(n : ℝ) at hsum; linarith)
+    have hgap' : q3 f (n-1)/A ≤ r :=
+      hgap.trans_eq (by change q0 f (n-1)+r=(n : ℝ) at hsum; linarith)
     have hprod : A*(w : ℝ)=W*K :=
-      (complete_weight_product hw hwn v hvinj himage).trans (reference_total_weight hn hw hwn).symm
-    exact reserve_algebra _ _ _ _ _ _ hX' hw' hQ hK hW hprod
+      (r0 hw hwn v hvinj himage).trans (y3 hn hw hwn).symm
+    exact i5 _ _ _ _ _ _ hX' hw' hQ hK hW hprod
       ((div_le_div_of_nonneg_right hcomp' hA.le).trans hgap')
 
 end A398550
 
 namespace A398550
 
-theorem reference_agrees {n w j : ℕ} (hn : 4 ≤ n) (_hw : w ≤ n-2)
+theorem y0 {n w j : ℕ} (hn : 4 ≤ n) (_hw : w ≤ n-2)
     (hj : j ≤ n-2) (hjw : j ≤ n-w) :
-    refProduct n w j = refProduct n 2 j := by
+    q1 n w j = q1 n 2 j := by
   induction j with
   | zero => rfl
   | succ j ih =>
       by_cases h : 2 ≤ j
-      · rw [refProduct_succ h,refProduct_succ h,ih (by omega) (by omega),
-          refWeight_tail h,refWeight_tail h,if_pos (by omega : w < n-j),
+      · rw [w6 h,w6 h,ih (by omega) (by omega),
+          w8 h,w8 h,if_pos (by omega : w < n-j),
           if_pos (by omega : 2 < n-j)]
       · rcases (show j=0 ∨ j=1 by omega) with rfl | rfl
         · rfl
-        · change baseProduct n w = baseProduct n 2
-          rw [baseProduct_cases hn (by omega),baseProduct_cases hn (by omega)]
+        · change q8 n w = q8 n 2
+          rw [w3 hn (by omega),w3 hn (by omega)]
           simp [show w ≠ n by omega,show w ≠ n-1 by omega,
             show 2 ≠ n by omega,show 2 ≠ n-1 by omega]
 
 /-- Advancing by one weight lowers the denominator of the comparison ratio by one. -/
-private theorem growth_ratio_step (a : ℕ) (u q t : ℝ) (ha : 1 ≤ a) (ht : 1 ≤ t)
+private theorem u8 (a : ℕ) (u q t : ℝ) (ha : 1 ≤ a) (ht : 1 ≤ t)
     (hscale : 1 ≤ u/((a : ℝ)+1)) (hq : u/((a : ℝ)+1)*t ≤ q) :
-    u/(a : ℝ) * growth (a-1) t ≤ growth a q := by
+    u/(a : ℝ) * y2 (a-1) t ≤ y2 a q := by
   let z : ℝ := u/((a : ℝ)+1)
   have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
   have ha0 : (0 : ℝ) < (a : ℝ) := by linarith
@@ -811,7 +811,7 @@ private theorem growth_ratio_step (a : ℕ) (u q t : ℝ) (ha : 1 ≤ a) (ht : 1
     unfold z
     field_simp [ha0.ne',show (a : ℝ)+1 ≠ 0 by linarith]
   rw [he]
-  unfold growth
+  unfold y2
   have hs : (((a : ℝ)+1)/(a : ℝ)) * (((a-1 : ℕ) : ℝ)*t+1) ≤ (a : ℝ)*t+1 := by
     rw [div_mul_eq_mul_div,div_le_iff₀ ha0,Nat.cast_sub ha]
     push_cast
@@ -821,21 +821,21 @@ private theorem growth_ratio_step (a : ℕ) (u q t : ℝ) (ha : 1 ≤ a) (ht : 1
     _ ≤ z*t * ((a : ℝ)*t+1) := mul_le_mul_of_nonneg_left hs hzt
     _ ≤ q * ((a : ℝ)*q+1) := mul_le_mul hq (by gcongr) (by positivity) (hzt.trans hq)
 
-theorem reference_shift_ratio {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn : w ≤ n) :
-    ((w : ℝ)+1)/3 * refProduct n w (n-2) ≤ refProduct n 2 (n-2) := by
+theorem y8 {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn : w ≤ n) :
+    ((w : ℝ)+1)/3 * q1 n w (n-2) ≤ q1 n 2 (n-2) := by
   let s := max 2 (n-w)
   have hs2 : 2 ≤ s := le_max_left _ _
   have hsw : n-w ≤ s := le_max_right _ _
   have hsn : s ≤ n-2 := max_le (by omega) (by omega)
-  have hbase : ((w : ℝ)+1)/(((n-s : ℕ) : ℝ)+1) * refProduct n w s ≤ refProduct n 2 s := by
+  have hbase : ((w : ℝ)+1)/(((n-s : ℕ) : ℝ)+1) * q1 n w s ≤ q1 n 2 s := by
     by_cases hs : w ≤ n-2
     · have he : s = n-w := max_eq_right (by omega)
       rw [he,show n-(n-w) = w by omega,div_self (by positivity),one_mul]
-      exact (reference_agrees hn hs (by omega) le_rfl).le
+      exact (y0 hn hs (by omega) le_rfl).le
     · have he : s = 2 := max_eq_left (by omega)
       rw [he]
-      change ((w : ℝ)+1)/(((n-2 : ℕ) : ℝ)+1) * baseProduct n w ≤ baseProduct n 2
-      rw [baseProduct_cases hn hwn,baseProduct_cases hn (by omega)]
+      change ((w : ℝ)+1)/(((n-2 : ℕ) : ℝ)+1) * q8 n w ≤ q8 n 2
+      rw [w3 hn hwn,w3 hn (by omega)]
       simp only [if_neg (show 2 ≠ n by omega),if_neg (show 2 ≠ n-1 by omega)]
       rw [Nat.cast_sub (by omega : 2 ≤ n)]
       push_cast
@@ -854,7 +854,7 @@ theorem reference_shift_ratio {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn : w
         nlinarith [mul_nonneg (show 0 ≤ (n : ℝ)+1 by linarith)
           (show 0 ≤ (n : ℝ)-2 by linarith)]
   have hratio (j : ℕ) (hsj : s ≤ j) (hjn : j ≤ n-2) :
-      ((w : ℝ)+1)/(((n-j : ℕ) : ℝ)+1) * refProduct n w j ≤ refProduct n 2 j := by
+      ((w : ℝ)+1)/(((n-j : ℕ) : ℝ)+1) * q1 n w j ≤ q1 n 2 j := by
     induction j, hsj using Nat.le_induction with
     | base => exact hbase
     | succ j hj ih =>
@@ -865,60 +865,60 @@ theorem reference_shift_ratio {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn : w
           apply (le_div_iff₀ (by positivity)).mpr
           have hh' : ((n-j : ℕ) : ℝ) ≤ w := by exact_mod_cast hh
           linarith
-        rw [refProduct_succ h2,refProduct_succ h2,refWeight_tail h2,refWeight_tail h2,
+        rw [w6 h2,w6 h2,w8 h2,w8 h2,
           if_neg (by omega : ¬w < n-j),if_pos (by omega : 2 < n-j),
           show n-(j+1) = n-j-1 by omega,Nat.cast_sub hpos]
         push_cast
         rw [show ((n-j : ℕ) : ℝ)-1+1 = ((n-j : ℕ) : ℝ) by ring]
-        exact growth_ratio_step (n-j) ((w : ℝ)+1) _ _ hpos
-          (refProduct_ge_one hn hwn _) hscale (ih (by omega))
+        exact u8 (n-j) ((w : ℝ)+1) _ _ hpos
+          (w0 hn hwn _) hscale (ih (by omega))
   simpa only [show n-(n-2)=2 by omega,Nat.cast_ofNat,show (2 : ℝ)+1=3 by norm_num] using
     hratio (n-2) hsn le_rfl
 
-private theorem refProduct_mono {n w i j : ℕ} (hn : 4 ≤ n) (hw : w ≤ n)
-    (hi : 2 ≤ i) (hij : i ≤ j) : refProduct n w i ≤ refProduct n w j := by
+private theorem i6 {n w i j : ℕ} (hn : 4 ≤ n) (hw : w ≤ n)
+    (hi : 2 ≤ i) (hij : i ≤ j) : q1 n w i ≤ q1 n w j := by
   induction j, hij using Nat.le_induction with
   | base => rfl
   | succ j hij ih =>
-      rw [refProduct_succ (hi.trans hij)]
+      rw [w6 (hi.trans hij)]
       exact ih.trans (le_mul_of_one_le_right
-        (zero_le_one.trans (refProduct_ge_one hn hw j))
+        (zero_le_one.trans (w0 hn hw j))
         (le_add_of_nonneg_left (mul_nonneg (by positivity)
-          (zero_le_one.trans (refProduct_ge_one hn hw j)))))
+          (zero_le_one.trans (w0 hn hw j)))))
 
-private theorem reference_at_least_six {n w : ℕ} (hn : 5 ≤ n) (hw : w ≤ n) :
-    6 ≤ refProduct n w (n-2) := by
-  apply le_trans _ (refProduct_mono (by omega) hw (i := 3) (by omega) (by omega))
-  rw [refProduct_succ (j := 2) (by omega)]
-  have hq : 3 ≤ refProduct n w 2 := by
-    change 3 ≤ baseProduct n w
-    rw [baseProduct_cases (by omega) hw]
+private theorem y4 {n w : ℕ} (hn : 5 ≤ n) (hw : w ≤ n) :
+    6 ≤ q1 n w (n-2) := by
+  apply le_trans _ (i6 (by omega) hw (i := 3) (by omega) (by omega))
+  rw [w6 (j := 2) (by omega)]
+  have hq : 3 ≤ q1 n w 2 := by
+    change 3 ≤ q8 n w
+    rw [w3 (by omega) hw]
     have hN : (5 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
     split_ifs <;> linarith
-  have hweight : 2 ≤ refWeight n w 2 := by rw [refWeight_tail (by omega)]; split <;> omega
-  have hv : (2 : ℝ) ≤ (refWeight n w 2 : ℝ) := by exact_mod_cast hweight
-  unfold growth
-  have hm : (2 : ℝ)*3 ≤ (refWeight n w 2 : ℝ) * refProduct n w 2 :=
+  have hweight : 2 ≤ q4 n w 2 := by rw [w8 (by omega)]; split <;> omega
+  have hv : (2 : ℝ) ≤ (q4 n w 2 : ℝ) := by exact_mod_cast hweight
+  unfold y2
+  have hm : (2 : ℝ)*3 ≤ (q4 n w 2 : ℝ) * q1 n w 2 :=
     mul_le_mul hv hq (by norm_num) (by positivity)
-  have hr : (3 : ℝ)*7 ≤ refProduct n w 2 * ((refWeight n w 2 : ℝ)*refProduct n w 2+1) :=
+  have hr : (3 : ℝ)*7 ≤ q1 n w 2 * ((q4 n w 2 : ℝ)*q1 n w 2+1) :=
     mul_le_mul hq (by linarith) (by norm_num) (by linarith)
   linarith
 
-theorem shifted_reference_bound {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn : w ≤ n) :
-    (w : ℝ) * refProduct n w (n-2) * (refProduct n w (n-2)+1) ≤
-      2*refProduct n 2 (n-2)*(refProduct n 2 (n-2)+1) := by
+theorem y1 {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn : w ≤ n) :
+    (w : ℝ) * q1 n w (n-2) * (q1 n w (n-2)+1) ≤
+      2*q1 n 2 (n-2)*(q1 n 2 (n-2)+1) := by
   by_cases hh : n=4
   · subst n
     interval_cases w <;>
-      change _ * baseProduct 4 _ * (baseProduct 4 _ + 1) ≤
-        2*baseProduct 4 2*(baseProduct 4 2+1) <;>
-      rw [baseProduct_cases (by omega) (by omega),baseProduct_cases (by omega) (by omega)] <;>
+      change _ * q8 4 _ * (q8 4 _ + 1) ≤
+        2*q8 4 2*(q8 4 2+1) <;>
+      rw [w3 (by omega) (by omega),w3 (by omega) (by omega)] <;>
       norm_num
-  · let Q := refProduct n w (n-2)
-    let q := refProduct n 2 (n-2)
+  · let Q := q1 n w (n-2)
+    let q := q1 n 2 (n-2)
     change (w : ℝ)*Q*(Q+1) ≤ 2*q*(q+1)
-    have hQ : 6 ≤ Q := reference_at_least_six (by omega) hwn
-    have hratio : ((w : ℝ)+1)/3 * Q ≤ q := reference_shift_ratio hn hw hwn
+    have hQ : 6 ≤ Q := y4 (by omega) hwn
+    have hratio : ((w : ℝ)+1)/3 * Q ≤ q := y8 hn hw hwn
     have hw' : (3 : ℝ) ≤ (w : ℝ) := by exact_mod_cast hw
     have hc : (7*(w : ℝ))/6 ≤ 2*(((w : ℝ)+1)/3)^2 := by
       nlinarith [sq_nonneg ((w : ℝ)-3)]
@@ -929,7 +929,7 @@ theorem shifted_reference_bound {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn :
         _ = _ := by ring
     have hsq : (((w : ℝ)+1)/3*Q)^2 ≤ q^2 :=
       pow_le_pow_left₀ (mul_nonneg (by positivity) (by linarith)) hratio 2
-    have hq : 0 ≤ q := zero_le_one.trans (refProduct_ge_one hn (by omega) _)
+    have hq : 0 ≤ q := zero_le_one.trans (w0 hn (by omega) _)
     calc
       _ ≤ (7*(w : ℝ))/6*Q^2 := hmul
       _ ≤ (2*(((w : ℝ)+1)/3)^2)*Q^2 := mul_le_mul_of_nonneg_right hc (sq_nonneg Q)
@@ -937,17 +937,17 @@ theorem shifted_reference_bound {n w : ℕ} (hn : 4 ≤ n) (hw : 3 ≤ w) (hwn :
       _ ≤ 2*q^2 := mul_le_mul_of_nonneg_left hsq (by norm_num)
       _ ≤ _ := by nlinarith
 
-theorem all_reserves_bound {n w : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n) :
-    (if w ≤ 2 then 2 else (w : ℝ)) * (refProduct n w (n-2))^2 +
-        (w : ℝ) * refProduct n w (n-2) ≤
-      2*refProduct n 2 (n-2)*(refProduct n 2 (n-2)+1) := by
+theorem u2 {n w : ℕ} (hn : 4 ≤ n) (hw : 0 < w) (hwn : w ≤ n) :
+    (if w ≤ 2 then 2 else (w : ℝ)) * (q1 n w (n-2))^2 +
+        (w : ℝ) * q1 n w (n-2) ≤
+      2*q1 n 2 (n-2)*(q1 n 2 (n-2)+1) := by
   by_cases hw' : w ≤ 2
-  · rw [if_pos hw',reference_agrees hn (by omega) le_rfl (by omega)]
+  · rw [if_pos hw',y0 hn (by omega) le_rfl (by omega)]
     have hwR : (w : ℝ) ≤ 2 := by exact_mod_cast hw'
-    have hq : 0 ≤ refProduct n 2 (n-2) := zero_le_one.trans (refProduct_ge_one hn (by omega) _)
+    have hq : 0 ≤ q1 n 2 (n-2) := zero_le_one.trans (w0 hn (by omega) _)
     nlinarith [mul_nonneg (sub_nonneg.mpr hwR) hq]
   · rw [if_neg hw']
-    have h := shifted_reference_bound hn (by omega : 3 ≤ w) hwn
+    have h := y1 hn (by omega : 3 ≤ w) hwn
     convert h using 1; ring
 
 end A398550
@@ -963,7 +963,7 @@ theorem admissible_sum_real {n : ℕ} (x : Fin n → ℕ)
   have hc := congrArg (fun q : ℚ => (q : ℝ)) h
   simpa only [Rat.cast_sum,Rat.cast_div,Rat.cast_natCast] using hc
 
-theorem admissible_sum_rat {n : ℕ} (x : Fin n → ℕ)
+theorem u3 {n : ℕ} (x : Fin n → ℕ)
     (h : (∑ i, ((i.val+1 : ℕ) : ℝ)/(x i : ℝ)) = (n : ℝ)) :
     (∑ i, ((i.val+1 : ℕ) : ℚ)/(x i : ℚ)) = (n : ℚ) := by
   exact Rat.cast_injective (α := ℝ) (by
@@ -971,7 +971,7 @@ theorem admissible_sum_rat {n : ℕ} (x : Fin n → ℕ)
 
 theorem upper_bound {n : ℕ} (hn : 4 ≤ n) (x : Fin n → ℕ) (hpos : ∀ i, 0 < x i)
     (hfull : (∑ i, ((i.val+1 : ℕ) : ℝ)/(x i : ℝ)) = (n : ℝ)) (r : Fin n) :
-    (x r : ℝ) ≤ 2*refProduct n 2 (n-2)*(refProduct n 2 (n-2)+1) := by
+    (x r : ℝ) ≤ 2*q1 n 2 (n-2)*(q1 n 2 (n-2)+1) := by
   classical
   let rows := (Finset.univ : Finset (Fin n)).erase r
   have hr : rows.card = n-1 := by simp [rows,Finset.card_erase_of_mem]
@@ -1014,17 +1014,17 @@ theorem upper_bound {n : ℕ} (hn : 4 ≤ n) (x : Fin n → ℕ) (hpos : ∀ i, 
       change a-1+1=a
       omega
   have hd (i : ℕ) (hi : i<n-1) : 0 < d i := by simp only [d,dif_pos hi]; exact hpos _
-  have hscore (i : Fin (n-1)) : fraction v d i.val = f (e i).val := by
-    simp [fraction,v,d,f,i.isLt]
-  have hsort (i : ℕ) (hi : i+1<n-1) : fraction v d (i+1) ≤ fraction v d i := by
+  have hscore (i : Fin (n-1)) : q7 v d i.val = f (e i).val := by
+    simp [q7,v,d,f,i.isLt]
+  have hsort (i : ℕ) (hi : i+1<n-1) : q7 v d (i+1) ≤ q7 v d i := by
     let i0 : Fin (n-1) := ⟨i,by omega⟩
     let i1 : Fin (n-1) := ⟨i+1,hi⟩
-    change fraction v d i1.val ≤ fraction v d i0.val
+    change q7 v d i1.val ≤ q7 v d i0.val
     rw [hscore,hscore]
     exact Tuple.monotone_sort dualScore (show i0 ≤ i1 by exact Nat.le_succ i)
-  have hsum : prefixSum (fraction v d) (n-1) + (w : ℝ)/(x r : ℝ) = (n : ℝ) := by
-    have hsum' : prefixSum (fraction v d) (n-1) = ∑ i ∈ rows, f i := by
-      unfold prefixSum
+  have hsum : q0 (q7 v d) (n-1) + (w : ℝ)/(x r : ℝ) = (n : ℝ) := by
+    have hsum' : q0 (q7 v d) (n-1) = ∑ i ∈ rows, f i := by
+      unfold q0
       rw [← Fin.sum_univ_eq_sum_range]
       simp_rw [hscore]
       rw [e.sum_comp (fun i : rows => f i.val)]
@@ -1034,8 +1034,8 @@ theorem upper_bound {n : ℕ} (hn : 4 ≤ n) (x : Fin n → ℕ) (hpos : ∀ i, 
     unfold rows
     rw [Finset.sum_erase_add _ _ (Finset.mem_univ r)]
     exact hfull
-  exact (reserve_bound hn hw hwn (hpos r) v d hv hvinj himage hd hsort hsum).trans
-    (all_reserves_bound hn hw hwn)
+  exact (i9 hn hw hwn (hpos r) v d hv hvinj himage hd hsort hsum).trans
+    (u2 hn hw hwn)
 
 end A398550
 
@@ -1046,158 +1046,158 @@ noncomputable section
 open scoped BigOperators
 open OMA.S_oeis_a398550
 
-def canonicalProduct (n : ℕ) : ℕ → ℕ
+def q6 (n : ℕ) : ℕ → ℕ
   | 0 => 1
   | 1 => 1
   | 2 => n+1
-  | j+3 => canonicalProduct n (j+2) *
-      (refWeight n 2 (j+2) * canonicalProduct n (j+2) + 1)
+  | j+3 => q6 n (j+2) *
+      (q4 n 2 (j+2) * q6 n (j+2) + 1)
 
-def canonicalDenominator (n : ℕ) : ℕ → ℕ
+def w5 (n : ℕ) : ℕ → ℕ
   | 0 => 1
   | 1 => n+1
-  | j+2 => refWeight n 2 (j+2) * canonicalProduct n (j+2) + 1
+  | j+2 => q4 n 2 (j+2) * q6 n (j+2) + 1
 
-def attainingWeight (n i : ℕ) : ℕ := if i < n-1 then refWeight n 2 i else 2
+def w1 (n i : ℕ) : ℕ := if i < n-1 then q4 n 2 i else 2
 
-def attainingDenominator (n i : ℕ) : ℕ :=
-  if i < n-1 then canonicalDenominator n i else 2*canonicalProduct n (n-1)
+def q2 (n i : ℕ) : ℕ :=
+  if i < n-1 then w5 n i else 2*q6 n (n-1)
 
-theorem canonical_step (n : ℕ) {j : ℕ} (hj : 2 ≤ j) :
-    canonicalProduct n (j+1) = canonicalProduct n j *
-      (refWeight n 2 j * canonicalProduct n j+1) := by
+theorem t6 (n : ℕ) {j : ℕ} (hj : 2 ≤ j) :
+    q6 n (j+1) = q6 n j *
+      (q4 n 2 j * q6 n j+1) := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le' hj
   rfl
 
-theorem canonical_product_cast {n : ℕ} (hn : 4 ≤ n) (j : ℕ) :
-    (canonicalProduct n j : ℝ) = refProduct n 2 j := by
+theorem e1 {n : ℕ} (hn : 4 ≤ n) (j : ℕ) :
+    (q6 n j : ℝ) = q1 n 2 j := by
   induction j with
-  | zero => norm_num [canonicalProduct,refProduct]
+  | zero => norm_num [q6,q1]
   | succ j ih =>
       by_cases hj : 2 ≤ j
-      · rw [canonical_step n hj,refProduct_succ hj]
+      · rw [t6 n hj,w6 hj]
         push_cast
         rw [ih]
         rfl
       · rcases (show j=0 ∨ j=1 by omega) with rfl | rfl
-        · norm_num [canonicalProduct,refProduct]
-        · change ((n+1 : ℕ) : ℝ) = baseProduct n 2
-          rw [baseProduct_cases hn (by omega)]
+        · norm_num [q6,q1]
+        · change ((n+1 : ℕ) : ℝ) = q8 n 2
+          rw [w3 hn (by omega)]
           simp [show 2≠n by omega,show 2≠n-1 by omega]
 
-theorem canonical_denominator_cast {n : ℕ} (hn : 4 ≤ n) (j : ℕ) :
-    (canonicalDenominator n j : ℝ) = refDenominator n 2 j := by
+theorem e7 {n : ℕ} (hn : 4 ≤ n) (j : ℕ) :
+    (w5 n j : ℝ) = w7 n 2 j := by
   cases j with
-  | zero => norm_num [canonicalDenominator,refDenominator]
+  | zero => norm_num [w5,w7]
   | succ j =>
       cases j with
       | zero =>
-          change ((n+1 : ℕ) : ℝ) = baseProduct n 2
-          rw [baseProduct_cases hn (by omega)]
+          change ((n+1 : ℕ) : ℝ) = q8 n 2
+          rw [w3 hn (by omega)]
           simp [show 2≠n by omega,show 2≠n-1 by omega]
       | succ j =>
-          change ((refWeight n 2 (j+2)*canonicalProduct n (j+2)+1 : ℕ) : ℝ) =
-            (refWeight n 2 (j+2) : ℝ)*refProduct n 2 (j+2)+1
+          change ((q4 n 2 (j+2)*q6 n (j+2)+1 : ℕ) : ℝ) =
+            (q4 n 2 (j+2) : ℝ)*q1 n 2 (j+2)+1
           push_cast
-          rw [canonical_product_cast hn]
+          rw [e1 hn]
 
-private theorem canonical_product_pos {n : ℕ} (hn : 4 ≤ n) (j : ℕ) :
-    0 < canonicalProduct n j := by
-  have h : (0 : ℝ) < (canonicalProduct n j : ℝ) := by
-    rw [canonical_product_cast hn]
-    exact zero_lt_one.trans_le (refProduct_ge_one hn (by omega) j)
+private theorem e5 {n : ℕ} (hn : 4 ≤ n) (j : ℕ) :
+    0 < q6 n j := by
+  have h : (0 : ℝ) < (q6 n j : ℝ) := by
+    rw [e1 hn]
+    exact zero_lt_one.trans_le (w0 hn (by omega) j)
   exact_mod_cast h
 
-private theorem denominator_le_product {n : ℕ} (hn : 4 ≤ n) (i : ℕ) :
-    canonicalDenominator n i ≤ canonicalProduct n (i+1) := by
+private theorem r4 {n : ℕ} (hn : 4 ≤ n) (i : ℕ) :
+    w5 n i ≤ q6 n (i+1) := by
   by_cases h : 2 ≤ i
-  · have hd : canonicalDenominator n i = refWeight n 2 i*canonicalProduct n i+1 := by
+  · have hd : w5 n i = q4 n 2 i*q6 n i+1 := by
       obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le' h
       rfl
-    rw [canonical_step n h,← hd]
-    exact Nat.le_mul_of_pos_left _ (canonical_product_pos hn _)
+    rw [t6 n h,← hd]
+    exact Nat.le_mul_of_pos_left _ (e5 hn _)
   · rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> rfl
 
-theorem attaining_denom_pos {n : ℕ} (hn : 4 ≤ n) (i : ℕ) : 0 < attainingDenominator n i := by
-  unfold attainingDenominator
+theorem u1 {n : ℕ} (hn : 4 ≤ n) (i : ℕ) : 0 < q2 n i := by
+  unfold q2
   split
-  · have h : (0 : ℝ) < (canonicalDenominator n i : ℝ) := by
-      rw [canonical_denominator_cast hn]
-      exact refDenominator_pos hn (by omega) i
+  · have h : (0 : ℝ) < (w5 n i : ℝ) := by
+      rw [e7 hn]
+      exact t5 hn (by omega) i
     exact_mod_cast h
-  · exact Nat.mul_pos (by omega) (canonical_product_pos hn _)
+  · exact Nat.mul_pos (by omega) (e5 hn _)
 
-private theorem attaining_denom_step {n : ℕ} (hn : 4 ≤ n) {i : ℕ} (hi : i+1 < n) :
-    attainingDenominator n i < attainingDenominator n (i+1) := by
-  rw [attainingDenominator,if_pos (by omega : i<n-1)]
+private theorem t0 {n : ℕ} (hn : 4 ≤ n) {i : ℕ} (hi : i+1 < n) :
+    q2 n i < q2 n (i+1) := by
+  rw [q2,if_pos (by omega : i<n-1)]
   by_cases h : i+1<n-1
-  · rw [attainingDenominator,if_pos h]
+  · rw [q2,if_pos h]
     by_cases hi0 : i=0
     · subst i
       change 1 < n+1
       omega
-    · have hD : canonicalDenominator n (i+1) =
-          refWeight n 2 (i+1)*canonicalProduct n (i+1)+1 := by
+    · have hD : w5 n (i+1) =
+          q4 n 2 (i+1)*q6 n (i+1)+1 := by
         obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ i+1 by omega)
         rw [hk]
         rfl
       rw [hD]
-      have ht := (refWeight_mem (w := 2) hn h).1
-      exact lt_of_le_of_lt (denominator_le_product hn i)
+      have ht := (e3 (w := 2) hn h).1
+      exact lt_of_le_of_lt (r4 hn i)
         (Nat.lt_succ_of_le (Nat.le_mul_of_pos_left _ ht))
   · have hi' : i+1=n-1 := by omega
-    rw [attainingDenominator,if_neg h]
-    have hc := denominator_le_product hn i
+    rw [q2,if_neg h]
+    have hc := r4 hn i
     rw [hi'] at hc
-    have hp := canonical_product_pos hn (n-1)
+    have hp := e5 hn (n-1)
     omega
 
-theorem attaining_denom_injective {n : ℕ} (hn : 4 ≤ n) :
-    Function.Injective (fun i : Fin n => attainingDenominator n i.val) := by
+theorem t8 {n : ℕ} (hn : 4 ≤ n) :
+    Function.Injective (fun i : Fin n => q2 n i.val) := by
   apply StrictMono.injective
   intro i j hij
-  change attainingDenominator n i.val < attainingDenominator n j.val
+  change q2 n i.val < q2 n j.val
   have hg (a b : ℕ) (hab : a+1 ≤ b) (hb : b<n) :
-      attainingDenominator n a < attainingDenominator n b := by
+      q2 n a < q2 n b := by
     induction b, hab using Nat.le_induction with
-    | base => exact attaining_denom_step hn hb
-    | succ b _ ih => exact (ih (by omega)).trans (attaining_denom_step hn hb)
+    | base => exact t0 hn hb
+    | succ b _ ih => exact (ih (by omega)).trans (t0 hn hb)
   exact hg _ _ (Nat.succ_le_of_lt hij) j.isLt
 
-theorem attaining_weight_range {n : ℕ} (hn : 4 ≤ n) {i : ℕ} (_hi : i<n) :
-    0 < attainingWeight n i ∧ attainingWeight n i ≤ n := by
-  unfold attainingWeight
+theorem r5 {n : ℕ} (hn : 4 ≤ n) {i : ℕ} (_hi : i<n) :
+    0 < w1 n i ∧ w1 n i ≤ n := by
+  unfold w1
   split
-  · exact ⟨(refWeight_mem hn ‹_›).1,(refWeight_mem hn ‹_›).2.1⟩
+  · exact ⟨(e3 hn ‹_›).1,(e3 hn ‹_›).2.1⟩
   · omega
 
-theorem attaining_weight_injective {n : ℕ} (hn : 4 ≤ n) :
-    Function.Injective (fun i : Fin n => attainingWeight n i.val) := by
+theorem t7 {n : ℕ} (hn : 4 ≤ n) :
+    Function.Injective (fun i : Fin n => w1 n i.val) := by
   intro i j he
   have hi := i.isLt
   have hj := j.isLt
   by_cases hi' : i.val<n-1 <;> by_cases hj' : j.val<n-1 <;>
-    simp [attainingWeight,hi',hj'] at he
-  · exact Fin.ext (reference_injOn (by omega : 2≤n-1) le_rfl
+    simp [w1,hi',hj'] at he
+  · exact Fin.ext (t2 (by omega : 2≤n-1) le_rfl
       (Finset.mem_range.mpr hi') (Finset.mem_range.mpr hj') he)
-  · exact ((refWeight_mem hn hi').2.2 he).elim
-  · exact ((refWeight_mem hn hj').2.2 he.symm).elim
+  · exact ((e3 hn hi').2.2 he).elim
+  · exact ((e3 hn hj').2.2 he.symm).elim
   · exact Fin.ext (by omega)
 
-private theorem canonical_fold (n k : ℕ) :
-    canonicalProduct n (k+2) =
-      ((List.range k).map (fun i => refWeight n 2 (i+2))).foldl
+private theorem i7 (n k : ℕ) :
+    q6 n (k+2) =
+      ((List.range k).map (fun i => q4 n 2 (i+2))).foldl
         (fun q w => q*(w*q+1)) (n+1) := by
   induction k with
   | zero => rfl
   | succ k ih =>
-      rw [show k+1+2=k+2+1 by omega,canonical_step n (by omega),List.range_succ,
+      rw [show k+1+2=k+2+1 by omega,t6 n (by omega),List.range_succ,
         List.map_append,List.foldl_append]
       simp only [List.map_cons,List.map_nil,List.foldl_cons,List.foldl_nil]
       rw [ih]
 
-private theorem canonical_tail {n : ℕ} (hn : 4 ≤ n) :
-    (List.range (n-3)).map (fun i => refWeight n 2 (i+2)) =
+private theorem i8 {n : ℕ} (hn : 4 ≤ n) :
+    (List.range (n-3)).map (fun i => q4 n 2 (i+2)) =
       ((List.range (n-4)).reverse.map (fun i => i+3)) ++ [1] := by
   have he : n-3=n-4+1 := by omega
   rw [he,List.range_succ,List.map_append]
@@ -1207,85 +1207,85 @@ private theorem canonical_tail {n : ℕ} (hn : 4 ≤ n) :
     · intro i hi hj
       have hpos : i<n-4 := by simpa using hi
       simp only [List.getElem_map,List.getElem_reverse,List.getElem_range,List.length_range]
-      rw [refWeight_tail (by omega),if_pos (by omega : 2 < n-(i+2))]
+      rw [w8 (by omega),if_pos (by omega : 2 < n-(i+2))]
       omega
   · simp only [List.map_cons,List.map_nil,List.cons.injEq,and_true]
-    rw [refWeight_tail (by omega)]
+    rw [w8 (by omega)]
     split <;> omega
 
-theorem attaining_last {n : ℕ} (hn : 4 ≤ n) :
-    attainingDenominator n (n-1) = greedyMaximum n := by
-  rw [attainingDenominator,if_neg (not_lt_of_ge le_rfl)]
+theorem u0 {n : ℕ} (hn : 4 ≤ n) :
+    q2 n (n-1) = greedyMaximum n := by
+  rw [q2,if_neg (not_lt_of_ge le_rfl)]
   unfold greedyMaximum
-  rw [show n-1=n-3+2 by omega,canonical_fold,canonical_tail hn]
+  rw [show n-1=n-3+2 by omega,i7,i8 hn]
 
 theorem greedy_cast {n : ℕ} (hn : 4 ≤ n) :
-    (greedyMaximum n : ℝ) = 2*refProduct n 2 (n-2)*(refProduct n 2 (n-2)+1) := by
-  rw [← attaining_last hn,attainingDenominator,if_neg (not_lt_of_ge le_rfl)]
+    (greedyMaximum n : ℝ) = 2*q1 n 2 (n-2)*(q1 n 2 (n-2)+1) := by
+  rw [← u0 hn,q2,if_neg (not_lt_of_ge le_rfl)]
   push_cast
-  rw [canonical_product_cast hn,show n-1=n-2+1 by omega,refProduct_succ (by omega)]
-  have hlast : refWeight n 2 (n-2)=1 := by rw [refWeight_tail (by omega)]; split <;> omega
+  rw [e1 hn,show n-1=n-2+1 by omega,w6 (by omega)]
+  have hlast : q4 n 2 (n-2)=1 := by rw [w8 (by omega)]; split <;> omega
   rw [hlast]
-  unfold growth
+  unfold y2
   push_cast
   ring
 
-private theorem attaining_real_sum {n : ℕ} (hn : 4 ≤ n) :
-    (∑ i : Fin n, (attainingWeight n i.val : ℝ)/(attainingDenominator n i.val : ℝ)) =
+private theorem u4 {n : ℕ} (hn : 4 ≤ n) :
+    (∑ i : Fin n, (w1 n i.val : ℝ)/(q2 n i.val : ℝ)) =
       (n : ℝ) := by
-  let f : ℕ → ℝ := fun i => (attainingWeight n i : ℝ)/(attainingDenominator n i : ℝ)
+  let f : ℕ → ℝ := fun i => (w1 n i : ℝ)/(q2 n i : ℝ)
   change (∑ i : Fin n, f i.val) = _
   rw [Fin.sum_univ_eq_sum_range]
-  change prefixSum f n = _
-  conv_lhs => rw [show n=n-1+1 by omega,prefixSum_succ]
-  have hprefix : prefixSum f (n-1) = prefixSum (refFraction n 2) (n-1) := by
-    unfold prefixSum
+  change q0 f n = _
+  conv_lhs => rw [show n=n-1+1 by omega,w2]
+  have hprefix : q0 f (n-1) = q0 (q9 n 2) (n-1) := by
+    unfold q0
     apply Finset.sum_congr rfl
     intro i hi
     have hi' := Finset.mem_range.mp hi
-    simp only [f,attainingWeight,attainingDenominator,if_pos hi',canonical_denominator_cast hn,
-      refFraction]
+    simp only [f,w1,q2,if_pos hi',e7 hn,
+      q9]
   rw [hprefix]
-  have hgap := ref_gap (w := 2) hn (by omega) (show 2 ≤ n-1 by omega)
-  have hlast : f (n-1) = 1 / refProduct n 2 (n-1) := by
-    simp only [f,attainingWeight,attainingDenominator,lt_irrefl,if_false,Nat.cast_mul,
-      Nat.cast_ofNat,canonical_product_cast hn]
-    have hQ : 0 < refProduct n 2 (n-1) := zero_lt_one.trans_le (refProduct_ge_one hn (by omega) _)
+  have hgap := o0 (w := 2) hn (by omega) (show 2 ≤ n-1 by omega)
+  have hlast : f (n-1) = 1 / q1 n 2 (n-1) := by
+    simp only [f,w1,q2,lt_irrefl,if_false,Nat.cast_mul,
+      Nat.cast_ofNat,e1 hn]
+    have hQ : 0 < q1 n 2 (n-1) := zero_lt_one.trans_le (w0 hn (by omega) _)
     field_simp [hQ.ne']
   linarith
 
 theorem greedy_attained {n : ℕ} (hn : 4 ≤ n) :
     ∃ x : Fin n → ℕ, Admissible x ∧ ∃ i, x i = greedyMaximum n := by
-  let index : Fin n → Fin n := fun i => ⟨attainingWeight n i.val-1,
-    by have := attaining_weight_range hn i.isLt; omega⟩
-  have hindex (i : Fin n) : (index i).val+1 = attainingWeight n i.val := by
-    have := (attaining_weight_range hn i.isLt).1
-    change attainingWeight n i.val-1+1=attainingWeight n i.val
+  let index : Fin n → Fin n := fun i => ⟨w1 n i.val-1,
+    by have := r5 hn i.isLt; omega⟩
+  have hindex (i : Fin n) : (index i).val+1 = w1 n i.val := by
+    have := (r5 hn i.isLt).1
+    change w1 n i.val-1+1=w1 n i.val
     omega
   have hi : Function.Injective index := by
     intro i j h
     have hv : (index i).val+1=(index j).val+1 := congrArg (fun k : Fin n => k.val+1) h
     rw [hindex,hindex] at hv
-    exact attaining_weight_injective hn hv
+    exact t7 hn hv
   let e : Fin n ≃ Fin n := Equiv.ofBijective index hi.bijective_of_finite
-  let d : Fin n → ℕ := fun i => attainingDenominator n i.val
+  let d : Fin n → ℕ := fun i => q2 n i.val
   let x := d ∘ e.symm
-  refine ⟨x,⟨(attaining_denom_injective hn).comp e.symm.injective,fun i => attaining_denom_pos hn _,?_⟩,?_⟩
-  · apply admissible_sum_rat
+  refine ⟨x,⟨(t8 hn).comp e.symm.injective,fun i => u1 hn _,?_⟩,?_⟩
+  · apply u3
     let f : Fin n → ℝ := fun i => ((i.val+1 : ℕ) : ℝ)/(x i : ℝ)
     change (∑ i, f i) = _
     rw [← e.sum_comp f]
     have hterm (i : Fin n) :
-        f (e i) = (attainingWeight n i.val : ℝ)/(attainingDenominator n i.val : ℝ) := by
+        f (e i) = (w1 n i.val : ℝ)/(q2 n i.val : ℝ) := by
       change ((((index i).val+1 : ℕ) : ℝ)/(d (e.symm (e i)) : ℝ)) = _
       rw [e.symm_apply_apply,hindex]
     simp_rw [hterm]
-    exact attaining_real_sum hn
+    exact u4 hn
   · let last : Fin n := ⟨n-1,by omega⟩
     refine ⟨e last,?_⟩
     change d (e.symm (e last)) = greedyMaximum n
     rw [e.symm_apply_apply]
-    exact attaining_last hn
+    exact u0 hn
 
 end
 
