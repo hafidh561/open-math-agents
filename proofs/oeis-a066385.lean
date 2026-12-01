@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a066385
 import Mathlib
+open Finset
 
 -- Problem: A066385: Smallest maximum of sum of 3 consecutive terms in any arrangement of [1..n] in a circle.
 -- Upstream: statements/oeis-a066385.lean (declaration OMA.S_oeis_a066385.main)
@@ -58,25 +59,25 @@ We give explicit two-block piecewise-linear permutations for each congruence cla
 namespace NeonA066385
 
 /-- The consecutive triple sum at cyclic position `i` for a permutation `p` of `{1, ..., n}`. -/
-def tripleSum {n : ℕ} (p : Equiv.Perm (Fin n)) (i : Fin n) : ℕ :=
+def ts {n : ℕ} (p : Equiv.Perm (Fin n)) (i : Fin n) : ℕ :=
   ((p i).val + 1) +
   ((p ⟨(i.val + 1) % n, Nat.mod_lt _ (Fin.pos i)⟩).val + 1) +
   ((p ⟨(i.val + 2) % n, Nat.mod_lt _ (Fin.pos i)⟩).val + 1)
 
 /-- The maximum consecutive triple sum of a circular permutation `p` of `{1, ..., n}`. -/
-def maxTripleSum {n : ℕ} (p : Equiv.Perm (Fin n)) : ℕ :=
-  Finset.univ.sup (tripleSum p)
+def mts {n : ℕ} (p : Equiv.Perm (Fin n)) : ℕ :=
+  univ.sup (ts p)
 
 /-- OEIS A066385: the minimum over all circular permutations of `{1, ..., n}` of the maximum
 consecutive triple sum. -/
 noncomputable def a (n : ℕ) : ℕ :=
-  sInf (Set.range (maxTripleSum (n := n)))
+  sInf (Set.range (mts (n := n)))
 
 section ProofHelpers
 
 /-! ### Arithmetic helper for `⌈(3 / 2) * n⌉ + 3` -/
 
-private lemma ceil_three_halves_odd (k : ℕ) :
+private lemma ctho (k : ℕ) :
     Nat.ceil ((3 : ℚ) * (2 * k + 1 : ℕ) / 2) + 3 = 3 * k + 5 := by
   have hceil : Nat.ceil ((3 : ℚ) * (2 * k + 1 : ℕ) / 2) = 3 * k + 2 := by
     rw [Nat.ceil_eq_iff (by omega : 3 * k + 2 ≠ 0)]
@@ -86,18 +87,18 @@ private lemma ceil_three_halves_odd (k : ℕ) :
 
 /-! ### Part 1: Cycle Variation Lower Bound -/
 
-private lemma sum_Ico_sub_rev (f : ℕ → ℤ) {m L : ℕ} (hm : m ≤ L) :
-    ∑ r ∈ Finset.Ico m L, (f r - f (r + 1)) = f m - f L := by
+private lemma sir (f : ℕ → ℤ) {m L : ℕ} (hm : m ≤ L) :
+    ∑ r ∈ Ico m L, (f r - f (r + 1)) = f m - f L := by
   induction L, hm using Nat.le_induction with
   | base => simp
   | succ L hL ih =>
-    rw [Finset.sum_Ico_succ_top hL, ih]
+    rw [sum_Ico_succ_top hL, ih]
     ring
 
-private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
+private lemma cvb {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     (x : ZMod L → ℤ) (hx : Function.Injective x) :
     let Δ : ZMod L → ℤ := fun j => x (j + 1) - x j
-    let SC : Finset (ZMod L) := Finset.univ.filter (fun j => Δ j * Δ (j + 1) < 0)
+    let SC : Finset (ZMod L) := univ.filter (fun j => Δ j * Δ (j + 1) < 0)
     2 ≤ SC.card ∧ (2 * (L : ℤ) - 4 + (SC.card : ℤ) ≤ ∑ j : ZMod L, |Δ j|) := by
   intro Δ SC
   -- Nonzero step differences
@@ -112,9 +113,9 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     have hj := hx heq
     exact h1ne0 (add_left_cancel (by simpa using hj : j + 1 = j + 0))
   -- Global minimum and maximum on ZMod L
-  have hne : (Finset.univ : Finset (ZMod L)).Nonempty := Finset.univ_nonempty
-  obtain ⟨u, _, hu_min⟩ := Finset.exists_min_image Finset.univ x hne
-  obtain ⟨v, _, hv_max⟩ := Finset.exists_max_image Finset.univ x hne
+  have hne : (univ : Finset (ZMod L)).Nonempty := univ_nonempty
+  obtain ⟨u, _, hu_min⟩ := exists_min_image univ x hne
+  obtain ⟨v, _, hv_max⟩ := exists_max_image univ x hne
   -- Shift coordinates so that the global minimum is at 0
   let y : ZMod L → ℤ := fun t => x (u + t)
   have hy_inj : Function.Injective y := fun a b h => add_left_cancel (hx h)
@@ -123,11 +124,11 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     intro t; simp only [δ, Δ, y, add_assoc]
   have hδ_ne : ∀ t : ZMod L, δ t ≠ 0 := fun t => by rw [hδ_eq]; exact hΔ_ne (u + t)
   have hy_min : ∀ t : ZMod L, y 0 ≤ y t := fun t => by
-    simpa [y] using hu_min (u + t) (Finset.mem_univ _)
+    simpa [y] using hu_min (u + t) (mem_univ _)
   let v₀ : ZMod L := v - u
   have hy_max : ∀ t : ZMod L, y t ≤ y v₀ := fun t => by
     have : u + v₀ = v := by simp [v₀]
-    simpa [y, this] using hv_max (u + t) (Finset.mem_univ _)
+    simpa [y, this] using hv_max (u + t) (mem_univ _)
   have hv₀_ne0 : v₀ ≠ 0 := by
     intro h
     have heq : y 0 = y v₀ := by rw [h]
@@ -135,34 +136,34 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     exact h1ne0 (hy_inj (hconst 1))
   -- Span bound: L - 1 ≤ y v₀ - y 0
   have hspan : (L : ℤ) - 1 ≤ y v₀ - y 0 := by
-    have hcard : (Finset.univ : Finset (ZMod L)).card ≤ (Finset.Icc (y 0) (y v₀)).card := by
-      apply Finset.card_le_card_of_injOn y
+    have hcard : (univ : Finset (ZMod L)).card ≤ (Icc (y 0) (y v₀)).card := by
+      apply card_le_card_of_injOn y
       · intro t _
-        exact Finset.mem_Icc.mpr ⟨hy_min t, hy_max t⟩
+        exact mem_Icc.mpr ⟨hy_min t, hy_max t⟩
       · intro a _ b _ hab
         exact hy_inj hab
-    rw [Finset.card_univ, ZMod.card, Int.card_Icc] at hcard
+    rw [card_univ, ZMod.card, Int.card_Icc] at hcard
     have hle : y 0 ≤ y v₀ := hy_min v₀
     omega
   -- Local maxima and local minima of y
-  let LMax : Finset (ZMod L) := Finset.univ.filter (fun t => 0 < δ (t - 1) ∧ δ t < 0)
-  let LMin : Finset (ZMod L) := Finset.univ.filter (fun t => δ (t - 1) < 0 ∧ 0 < δ t)
+  let LMax : Finset (ZMod L) := univ.filter (fun t => 0 < δ (t - 1) ∧ δ t < 0)
+  let LMin : Finset (ZMod L) := univ.filter (fun t => δ (t - 1) < 0 ∧ 0 < δ t)
   -- SC.card = LMax.card + LMin.card
   have hSC_card : SC.card = LMax.card + LMin.card := by
     have hdisj : Disjoint LMax LMin := by
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro t ht1 ht2
-      simp only [LMax, LMin, Finset.mem_filter] at ht1 ht2
+      simp only [LMax, LMin, mem_filter] at ht1 ht2
       omega
-    rw [← Finset.card_union_of_disjoint hdisj]
-    refine Finset.card_bij (fun j _ => j - u + 1) ?_ ?_ ?_
+    rw [← card_union_of_disjoint hdisj]
+    refine card_bij (fun j _ => j - u + 1) ?_ ?_ ?_
     · intro j hj
-      simp only [SC, Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      simp only [SC, mem_filter, mem_univ, true_and] at hj
       have h1 : δ (j - u) = Δ j := by rw [hδ_eq]; congr 1; ring
       have h2 : δ (j - u + 1) = Δ (j + 1) := by rw [hδ_eq]; congr 1; ring
       have hprod : δ (j - u) * δ (j - u + 1) < 0 := by rw [h1, h2]; exact hj
-      rw [Finset.mem_union]
-      simp only [LMax, LMin, Finset.mem_filter, Finset.mem_univ, true_and, add_sub_cancel_right]
+      rw [mem_union]
+      simp only [LMax, LMin, mem_filter, mem_univ, true_and, add_sub_cancel_right]
       rcases lt_or_gt_of_ne (hδ_ne (j - u)) with hneg | hpos
       · right
         exact ⟨hneg, by nlinarith⟩
@@ -173,23 +174,23 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
       exact sub_left_inj.mp h'
     · intro t ht
       refine ⟨u + (t - 1), ?_, by ring⟩
-      simp only [SC, Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [SC, mem_filter, mem_univ, true_and]
       have h1 : Δ (u + (t - 1)) = δ (t - 1) := (hδ_eq (t - 1)).symm
       have h2 : Δ (u + (t - 1) + 1) = δ t := by
         have : u + (t - 1) + 1 = u + t := by ring
         rw [this, ← hδ_eq]
       rw [h1, h2]
-      rw [Finset.mem_union] at ht
+      rw [mem_union] at ht
       rcases ht with ht | ht
-      · simp only [LMax, Finset.mem_filter] at ht
+      · simp only [LMax, mem_filter] at ht
         nlinarith
-      · simp only [LMin, Finset.mem_filter] at ht
+      · simp only [LMin, mem_filter] at ht
         nlinarith
   -- LMax.card = LMin.card via sign telescoping
   have hLMax_eq_LMin : LMax.card = LMin.card := by
     let sgn : ℤ → ℤ := fun z => if 0 < z then 1 else -1
     have hsum0 : ∑ t : ZMod L, (sgn (δ (t - 1)) - sgn (δ t)) = 0 := by
-      rw [Finset.sum_sub_distrib]
+      rw [sum_sub_distrib]
       have hshift : ∑ t : ZMod L, sgn (δ (t - 1)) = ∑ t : ZMod L, sgn (δ t) :=
         Equiv.sum_comp (Equiv.subRight (1 : ZMod L)) (fun t => sgn (δ t))
       rw [hshift, sub_self]
@@ -199,15 +200,15 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
       intro t
       have h1 := hδ_ne (t - 1)
       have h2 := hδ_ne t
-      simp only [sgn, LMax, LMin, Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [sgn, LMax, LMin, mem_filter, mem_univ, true_and]
       split_ifs <;> omega
     simp_rw [hterm] at hsum0
-    rw [Finset.sum_sub_distrib] at hsum0
-    simp only [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul] at hsum0
+    rw [sum_sub_distrib] at hsum0
+    simp only [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul] at hsum0
     omega
   -- v₀ ∈ LMax and 0 ∉ LMax
   have hv₀_mem : v₀ ∈ LMax := by
-    simp only [LMax, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [LMax, mem_filter, mem_univ, true_and]
     have hlt1 : y (v₀ - 1) < y v₀ := lt_of_le_of_ne (hy_max (v₀ - 1)) (fun h => by
       have := hy_inj h; exact h1ne0 (by linear_combination -this))
     have hlt2 : y (v₀ + 1) < y v₀ := lt_of_le_of_ne (hy_max (v₀ + 1)) (fun h => by
@@ -216,11 +217,11 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     simp only [δ, hsub]
     omega
   have h0_not_mem : (0 : ZMod L) ∉ LMax := by
-    simp only [LMax, Finset.mem_filter, Finset.mem_univ, true_and, not_and, not_lt]
+    simp only [LMax, mem_filter, mem_univ, true_and, not_and, not_lt]
     intro _
     have hle : y 0 ≤ y (0 + 1) := hy_min (0 + 1)
     dsimp [δ]; omega
-  have h1_le_LMax : 1 ≤ LMax.card := Finset.one_le_card.mpr ⟨v₀, hv₀_mem⟩
+  have h1_le_LMax : 1 ≤ LMax.card := one_le_card.mpr ⟨v₀, hv₀_mem⟩
   -- Split total variation along the two arcs [0, m) and [m, L) where m = v₀.val
   let m : ℕ := v₀.val
   have hm_pos : 0 < m := by
@@ -231,54 +232,54 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     simp
   have hm_lt : m < L := ZMod.val_lt v₀
   have hm_cast : (m : ZMod L) = v₀ := ZMod.natCast_zmod_val v₀
-  -- Convert ∑ j : ZMod L, |Δ j| to ∑ r ∈ Finset.range L, |δ (r : ZMod L)|
-  have hvar_eq : ∑ j : ZMod L, |Δ j| = ∑ r ∈ Finset.range L, |δ (r : ZMod L)| := by
+  -- Convert ∑ j : ZMod L, |Δ j| to ∑ r ∈ range L, |δ (r : ZMod L)|
+  have hvar_eq : ∑ j : ZMod L, |Δ j| = ∑ r ∈ range L, |δ (r : ZMod L)| := by
     have h1 : ∑ j : ZMod L, |Δ j| = ∑ t : ZMod L, |δ t| := by
       simp_rw [hδ_eq]
       exact (Equiv.sum_comp (Equiv.addLeft u) (fun j => |Δ j|)).symm
     rw [h1]
-    refine Finset.sum_bij (fun t _ => t.val) ?_ ?_ ?_ ?_
-    · intro t _; exact Finset.mem_range.mpr (ZMod.val_lt t)
+    refine sum_bij (fun t _ => t.val) ?_ ?_ ?_ ?_
+    · intro t _; exact mem_range.mpr (ZMod.val_lt t)
     · intro a _ b _ hab
       rw [← ZMod.natCast_zmod_val a, ← ZMod.natCast_zmod_val b, hab]
     · intro r hr
-      refine ⟨(r : ZMod L), Finset.mem_univ _, ?_⟩
-      exact ZMod.val_natCast_of_lt (Finset.mem_range.mp hr)
+      refine ⟨(r : ZMod L), mem_univ _, ?_⟩
+      exact ZMod.val_natCast_of_lt (mem_range.mp hr)
     · intro t _
       rw [ZMod.natCast_zmod_val]
   -- Split range L into range m and Ico m L
-  have hsplit : ∑ r ∈ Finset.range L, |δ (r : ZMod L)| =
-      (∑ r ∈ Finset.range m, |δ (r : ZMod L)|) +
-      (∑ r ∈ Finset.Ico m L, |δ (r : ZMod L)|) := by
-    rw [← Finset.sum_union (Finset.disjoint_left.mpr (fun r hr1 hr2 => by
-      simp only [Finset.mem_range, Finset.mem_Ico] at hr1 hr2; omega))]
+  have hsplit : ∑ r ∈ range L, |δ (r : ZMod L)| =
+      (∑ r ∈ range m, |δ (r : ZMod L)|) +
+      (∑ r ∈ Ico m L, |δ (r : ZMod L)|) := by
+    rw [← sum_union (disjoint_left.mpr (fun r hr1 hr2 => by
+      simp only [mem_range, mem_Ico] at hr1 hr2; omega))]
     congr 1
     ext r
-    simp only [Finset.mem_range, Finset.mem_union, Finset.mem_Ico]
+    simp only [mem_range, mem_union, mem_Ico]
     omega
   -- Partition LMax into {v₀}, arc1 (0 < t.val < m), and arc2 (m < t.val < L)
   let A1 : Finset ℕ := (LMax.filter (fun t => t.val < m)).image ZMod.val
   let A2 : Finset ℕ := (LMax.filter (fun t => m < t.val)).image (fun t => t.val - 1)
-  have hA1_sub : A1 ⊆ Finset.range m := by
+  have hA1_sub : A1 ⊆ range m := by
     intro r hr
-    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hr
-    exact Finset.mem_range.mpr (Finset.mem_filter.mp ht).2
-  have hA2_sub : A2 ⊆ Finset.Ico m L := by
+    obtain ⟨t, ht, rfl⟩ := mem_image.mp hr
+    exact mem_range.mpr (mem_filter.mp ht).2
+  have hA2_sub : A2 ⊆ Ico m L := by
     intro r hr
-    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hr
+    obtain ⟨t, ht, rfl⟩ := mem_image.mp hr
     have hlt := ZMod.val_lt t
-    have hgt := (Finset.mem_filter.mp ht).2
-    exact Finset.mem_Ico.mpr ⟨by omega, by omega⟩
+    have hgt := (mem_filter.mp ht).2
+    exact mem_Ico.mpr ⟨by omega, by omega⟩
   have hA1_card : A1.card = (LMax.filter (fun t => t.val < m)).card := by
-    apply Finset.card_image_of_injective
+    apply card_image_of_injective
     intro a b hab
     rw [← ZMod.natCast_zmod_val a, ← ZMod.natCast_zmod_val b, hab]
   have hA2_card : A2.card = (LMax.filter (fun t => m < t.val)).card := by
-    apply Finset.card_image_of_injOn
+    apply card_image_of_injOn
     intro a ha b hb hab
     dsimp only at hab
-    have ha' := (Finset.mem_filter.mp ha).2
-    have hb' := (Finset.mem_filter.mp hb).2
+    have ha' := (mem_filter.mp ha).2
+    have hb' := (mem_filter.mp hb).2
     have hval : a.val = b.val := by omega
     rw [← ZMod.natCast_zmod_val a, ← ZMod.natCast_zmod_val b, hval]
   have hLMax_decomp : LMax.card = 1 + A1.card + A2.card := by
@@ -286,7 +287,7 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     have hpart : LMax = insert v₀ ((LMax.filter (fun t => t.val < m)) ∪
         (LMax.filter (fun t => m < t.val))) := by
       ext t
-      simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_filter]
+      simp only [mem_insert, mem_union, mem_filter]
       constructor
       · intro ht
         rcases lt_trichotomy t.val m with hlt | heq | hgt
@@ -300,66 +301,66 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
         · exact ht
     have hv₀_not_in : v₀ ∉ (LMax.filter (fun t => t.val < m)) ∪
         (LMax.filter (fun t => m < t.val)) := by
-      simp only [Finset.mem_union, Finset.mem_filter, not_or, not_and, not_lt]
+      simp only [mem_union, mem_filter, not_or, not_and, not_lt]
       exact ⟨fun _ => le_refl m, fun _ => le_refl m⟩
     have hdisj12 : Disjoint (LMax.filter (fun t => t.val < m))
         (LMax.filter (fun t => m < t.val)) := by
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro t ht1 ht2
-      have h1 := (Finset.mem_filter.mp ht1).2
-      have h2 := (Finset.mem_filter.mp ht2).2
+      have h1 := (mem_filter.mp ht1).2
+      have h2 := (mem_filter.mp ht2).2
       omega
     have hcard : LMax.card = 1 + (LMax.filter (fun t => t.val < m)).card +
         (LMax.filter (fun t => m < t.val)).card := by
       conv_lhs => rw [hpart]
-      rw [Finset.card_insert_of_notMem hv₀_not_in, Finset.card_union_of_disjoint hdisj12]
+      rw [card_insert_of_notMem hv₀_not_in, card_union_of_disjoint hdisj12]
       omega
     exact hcard
   -- Bound Arc 1: ∑ r ∈ range m, |δ r| ≥ (y v₀ - y 0) + 2 * A1.card
-  have harc1 : (y v₀ - y 0) + 2 * (A1.card : ℤ) ≤ ∑ r ∈ Finset.range m, |δ (r : ZMod L)| := by
-    have htele : ∑ r ∈ Finset.range m, δ (r : ZMod L) = y v₀ - y 0 := by
+  have harc1 : (y v₀ - y 0) + 2 * (A1.card : ℤ) ≤ ∑ r ∈ range m, |δ (r : ZMod L)| := by
+    have htele : ∑ r ∈ range m, δ (r : ZMod L) = y v₀ - y 0 := by
       have h1 : ∀ r : ℕ, δ (r : ZMod L) = y ((r + 1 : ℕ) : ZMod L) - y (r : ZMod L) := by
         intro r; simp [δ, Nat.cast_add]
       simp_rw [h1]
-      rw [Finset.sum_range_sub (fun r : ℕ => y (r : ZMod L)) m]
+      rw [sum_range_sub (fun r : ℕ => y (r : ZMod L)) m]
       simp [hm_cast]
-    have hpt : ∑ r ∈ Finset.range m, (δ (r : ZMod L) + if r ∈ A1 then (2 : ℤ) else 0) ≤
-        ∑ r ∈ Finset.range m, |δ (r : ZMod L)| := by
-      apply Finset.sum_le_sum
+    have hpt : ∑ r ∈ range m, (δ (r : ZMod L) + if r ∈ A1 then (2 : ℤ) else 0) ≤
+        ∑ r ∈ range m, |δ (r : ZMod L)| := by
+      apply sum_le_sum
       intro r hr
       by_cases hrA : r ∈ A1
       · simp only [hrA, ↓reduceIte]
-        obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hrA
-        have htL : t ∈ LMax := (Finset.mem_filter.mp ht).1
-        have hneg : δ t < 0 := (Finset.mem_filter.mp htL).2.2
+        obtain ⟨t, ht, rfl⟩ := mem_image.mp hrA
+        have htL : t ∈ LMax := (mem_filter.mp ht).1
+        have hneg : δ t < 0 := (mem_filter.mp htL).2.2
         rw [ZMod.natCast_zmod_val]
         have habs : |δ t| = -δ t := abs_of_neg hneg
         omega
       · simp only [hrA, ↓reduceIte, add_zero]
         exact le_abs_self _
-    rw [Finset.sum_add_distrib, htele] at hpt
-    have hsumA1 : ∑ r ∈ Finset.range m, (if r ∈ A1 then (2 : ℤ) else 0) = 2 * (A1.card : ℤ) := by
-      rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr hA1_sub, Finset.sum_const, nsmul_eq_mul]
+    rw [sum_add_distrib, htele] at hpt
+    have hsumA1 : ∑ r ∈ range m, (if r ∈ A1 then (2 : ℤ) else 0) = 2 * (A1.card : ℤ) := by
+      rw [sum_ite_mem, inter_eq_right.mpr hA1_sub, sum_const, nsmul_eq_mul]
       ring
     linarith
   -- Bound Arc 2: ∑ r ∈ Ico m L, |δ r| ≥ (y v₀ - y 0) + 2 * A2.card
-  have harc2 : (y v₀ - y 0) + 2 * (A2.card : ℤ) ≤ ∑ r ∈ Finset.Ico m L, |δ (r : ZMod L)| := by
-    have htele : ∑ r ∈ Finset.Ico m L, (-δ (r : ZMod L)) = y v₀ - y 0 := by
+  have harc2 : (y v₀ - y 0) + 2 * (A2.card : ℤ) ≤ ∑ r ∈ Ico m L, |δ (r : ZMod L)| := by
+    have htele : ∑ r ∈ Ico m L, (-δ (r : ZMod L)) = y v₀ - y 0 := by
       have h1 : ∀ r : ℕ, -δ (r : ZMod L) = y (r : ZMod L) - y ((r + 1 : ℕ) : ZMod L) := by
         intro r; simp [δ, Nat.cast_add]
       simp_rw [h1]
-      rw [sum_Ico_sub_rev (fun r : ℕ => y (r : ZMod L)) (le_of_lt hm_lt)]
+      rw [sir (fun r : ℕ => y (r : ZMod L)) (le_of_lt hm_lt)]
       simp [hm_cast]
-    have hpt : ∑ r ∈ Finset.Ico m L, (-δ (r : ZMod L) + if r ∈ A2 then (2 : ℤ) else 0) ≤
-        ∑ r ∈ Finset.Ico m L, |δ (r : ZMod L)| := by
-      apply Finset.sum_le_sum
+    have hpt : ∑ r ∈ Ico m L, (-δ (r : ZMod L) + if r ∈ A2 then (2 : ℤ) else 0) ≤
+        ∑ r ∈ Ico m L, |δ (r : ZMod L)| := by
+      apply sum_le_sum
       intro r hr
       by_cases hrA : r ∈ A2
       · simp only [hrA, ↓reduceIte]
-        obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hrA
-        have htL : t ∈ LMax := (Finset.mem_filter.mp ht).1
-        have hgt : m < t.val := (Finset.mem_filter.mp ht).2
-        have hpos : 0 < δ (t - 1) := (Finset.mem_filter.mp htL).2.1
+        obtain ⟨t, ht, rfl⟩ := mem_image.mp hrA
+        have htL : t ∈ LMax := (mem_filter.mp ht).1
+        have hgt : m < t.val := (mem_filter.mp ht).2
+        have hpos : 0 < δ (t - 1) := (mem_filter.mp htL).2.1
         have hcast : ((t.val - 1 : ℕ) : ZMod L) = t - 1 := by
           have h1le : 1 ≤ t.val := by omega
           rw [Nat.cast_sub h1le, ZMod.natCast_zmod_val, Nat.cast_one]
@@ -368,9 +369,9 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
         omega
       · simp only [hrA, ↓reduceIte, add_zero]
         exact neg_le_abs _
-    rw [Finset.sum_add_distrib, htele] at hpt
-    have hsumA2 : ∑ r ∈ Finset.Ico m L, (if r ∈ A2 then (2 : ℤ) else 0) = 2 * (A2.card : ℤ) := by
-      rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr hA2_sub, Finset.sum_const, nsmul_eq_mul]
+    rw [sum_add_distrib, htele] at hpt
+    have hsumA2 : ∑ r ∈ Ico m L, (if r ∈ A2 then (2 : ℤ) else 0) = 2 * (A2.card : ℤ) := by
+      rw [sum_ite_mem, inter_eq_right.mpr hA2_sub, sum_const, nsmul_eq_mul]
       ring
     linarith
   -- Combine everything
@@ -381,16 +382,16 @@ private lemma cycle_variation_bound {L : ℕ} [NeZero L] (hL : 2 ≤ L)
 
 /-! ### Part 2: Main Lower Bound for Odd `n ≥ 7`, `n ∉ {9, 15}` -/
 
-private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n ≠ 9) (hn15 : n ≠ 15)
+private lemma lbo {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n ≠ 9) (hn15 : n ≠ 15)
     (p : Equiv.Perm (Fin n)) :
-    3 * ((n - 1) / 2) + 5 ≤ maxTripleSum p := by
+    3 * ((n - 1) / 2) + 5 ≤ mts p := by
   obtain ⟨k, rfl⟩ := hodd
   have hk3 : 3 ≤ k := by omega
   have hdiv : (2 * k + 1 - 1) / 2 = k := by omega
   rw [hdiv]
   by_contra hlt
   push Not at hlt
-  have hle : maxTripleSum p ≤ 3 * k + 4 := by omega
+  have hle : mts p ≤ 3 * k + 4 := by omega
   have hn_pos : 0 < 2 * k + 1 := by omega
   let N := 2 * k + 1
   have : NeZero N := ⟨by omega⟩
@@ -408,17 +409,17 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
   let s : ZMod N → ℤ := fun i => q i + q (i + 1) + q (i + 2)
   have hs_le : ∀ i : ZMod N, s i ≤ 3 * (k : ℤ) + 4 := by
     intro i
-    have hi : tripleSum p ⟨i.val, ZMod.val_lt i⟩ ≤ maxTripleSum p :=
-      Finset.le_sup (f := tripleSum p) (Finset.mem_univ _)
-    have hi' : tripleSum p ⟨i.val, ZMod.val_lt i⟩ ≤ 3 * k + 4 := le_trans hi hle
+    have hi : ts p ⟨i.val, ZMod.val_lt i⟩ ≤ mts p :=
+      Finset.le_sup (f := ts p) (mem_univ _)
+    have hi' : ts p ⟨i.val, ZMod.val_lt i⟩ ≤ 3 * k + 4 := le_trans hi hle
     have h1 : (i + 1).val = (i.val + 1) % N := by
       rw [ZMod.val_add, ZMod.val_one'' (by omega)]
     have h2 : (i + 2).val = (i.val + 2) % N := by
       have h2v : (2 : ZMod N).val = 2 := by
         simpa using ZMod.val_natCast_of_lt (by omega : 2 < N)
       rw [ZMod.val_add, h2v]
-    have hs_eq : s i = (tripleSum p ⟨i.val, ZMod.val_lt i⟩ : ℤ) := by
-      simp only [s, q, tripleSum]
+    have hs_eq : s i = (ts p ⟨i.val, ZMod.val_lt i⟩ : ℤ) := by
+      simp only [s, q, ts]
       have hf1 : (⟨(i + 1).val, ZMod.val_lt (i + 1)⟩ : Fin N) =
           ⟨(i.val + 1) % N, Nat.mod_lt _ hn_pos⟩ := Fin.ext h1
       have hf2 : (⟨(i + 2).val, ZMod.val_lt (i + 2)⟩ : Fin N) =
@@ -431,25 +432,25 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
   -- Sum of q over ZMod N
   have hsum_q : ∑ i : ZMod N, q i = (N : ℤ) * ((k : ℤ) + 1) := by
     have h1 : ∑ i : ZMod N, q i = ∑ i : Fin N, ((p i).val + 1 : ℤ) := by
-      refine Finset.sum_bij (fun i _ => ⟨i.val, ZMod.val_lt i⟩) ?_ ?_ ?_ ?_
-      · intro _ _; exact Finset.mem_univ _
+      refine sum_bij (fun i _ => ⟨i.val, ZMod.val_lt i⟩) ?_ ?_ ?_ ?_
+      · intro _ _; exact mem_univ _
       · intro a _ b _ hab
         have hv : a.val = b.val := congrArg Fin.val hab
         rw [← ZMod.natCast_zmod_val a, ← ZMod.natCast_zmod_val b, hv]
       · intro f _
-        refine ⟨(f.val : ZMod N), Finset.mem_univ _, Fin.ext ?_⟩
+        refine ⟨(f.val : ZMod N), mem_univ _, Fin.ext ?_⟩
         exact ZMod.val_natCast_of_lt f.isLt
       · intro _ _; rfl
     rw [h1]
     have h2 : ∑ i : Fin N, ((p i).val + 1 : ℤ) = ∑ i : Fin N, ((i.val : ℤ) + 1) :=
       Equiv.sum_comp p (fun i : Fin N => ((i.val : ℤ) + 1))
     rw [h2, Fin.sum_univ_eq_sum_range (fun r : ℕ => ((r : ℤ) + 1))]
-    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-    have hnat : 2 * ∑ r ∈ Finset.range N, r = N * (N - 1) := by
-      have := Finset.sum_range_id_mul_two N
+    rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, mul_one]
+    have hnat : 2 * ∑ r ∈ range N, r = N * (N - 1) := by
+      have := sum_range_id_mul_two N
       omega
-    have hint : 2 * ∑ r ∈ Finset.range N, (r : ℤ) = (N : ℤ) * ((N : ℤ) - 1) := by
-      have hcast : ∑ r ∈ Finset.range N, (r : ℤ) = ((∑ r ∈ Finset.range N, r : ℕ) : ℤ) := by
+    have hint : 2 * ∑ r ∈ range N, (r : ℤ) = (N : ℤ) * ((N : ℤ) - 1) := by
+      have hcast : ∑ r ∈ range N, (r : ℤ) = ((∑ r ∈ range N, r : ℕ) : ℤ) := by
         push_cast; rfl
       rw [hcast]
       have : (N : ℤ) - 1 = ((N - 1 : ℕ) : ℤ) := by omega
@@ -462,14 +463,14 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
   have hd_nonneg : ∀ i : ZMod N, 0 ≤ d i := fun i => by dsimp [d]; linarith [hs_le i]
   have hsum_d : ∑ i : ZMod N, d i = (N : ℤ) := by
     have hsum_s : ∑ i : ZMod N, s i = 3 * ∑ i : ZMod N, q i := by
-      simp only [s, Finset.sum_add_distrib]
+      simp only [s, sum_add_distrib]
       have hsh1 : ∑ i : ZMod N, q (i + 1) = ∑ i : ZMod N, q i :=
         Equiv.sum_comp (Equiv.addRight (1 : ZMod N)) q
       have hsh2 : ∑ i : ZMod N, q (i + 2) = ∑ i : ZMod N, q i :=
         Equiv.sum_comp (Equiv.addRight (2 : ZMod N)) q
       rw [hsh1, hsh2]
       ring
-    simp only [d, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, ZMod.card,
+    simp only [d, sum_sub_distrib, sum_const, card_univ, ZMod.card,
       nsmul_eq_mul, hsum_s, hsum_q]
     ring
   -- Step-3 differences e(i) = q(i+3) - q(i) = d(i) - d(i+1) ≠ 0
@@ -495,19 +496,19 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
     intro i h
     exact he_ne i (by rw [he_eq, h, sub_self])
   -- Bad edges and upper bound on total variation V = ∑ |e i| ≤ 2N - 2B
-  let Bad : Finset (ZMod N) := Finset.univ.filter (fun i => 0 < d i ∧ 0 < d (i + 1))
+  let Bad : Finset (ZMod N) := univ.filter (fun i => 0 < d i ∧ 0 < d (i + 1))
   let B : ℕ := Bad.card
   have hV_upper : ∑ i : ZMod N, |e i| ≤ 2 * (N : ℤ) - 2 * (B : ℤ) := by
     have hpt : ∑ i : ZMod N, |e i| ≤
         ∑ i : ZMod N, (d i + d (i + 1) - if i ∈ Bad then (2 : ℤ) else 0) := by
-      apply Finset.sum_le_sum
+      apply sum_le_sum
       intro i _
       rw [he_eq]
       have ha := hd_nonneg i
       have hb := hd_nonneg (i + 1)
       by_cases hi : i ∈ Bad
       · simp only [hi, ↓reduceIte]
-        have hpos := (Finset.mem_filter.mp hi).2
+        have hpos := (mem_filter.mp hi).2
         rcases le_or_gt (d i) (d (i + 1)) with h | h
         · rw [abs_of_nonpos (by omega)]; omega
         · rw [abs_of_pos (by omega)]; omega
@@ -515,47 +516,47 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
         rcases le_or_gt (d i) (d (i + 1)) with h | h
         · rw [abs_of_nonpos (by omega)]; omega
         · rw [abs_of_pos (by omega)]; omega
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib] at hpt
+    rw [sum_sub_distrib, sum_add_distrib] at hpt
     have hsh : ∑ i : ZMod N, d (i + 1) = ∑ i : ZMod N, d i :=
       Equiv.sum_comp (Equiv.addRight (1 : ZMod N)) d
     have hbad : ∑ i : ZMod N, (if i ∈ Bad then (2 : ℤ) else 0) = 2 * (B : ℤ) := by
-      rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
+      rw [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul]
       ring
     linarith
   -- Sign changes SC and lower bound N ≤ SC.card + 4 * B
-  let SC : Finset (ZMod N) := Finset.univ.filter (fun i => e i * e (i + 3) < 0)
+  let SC : Finset (ZMod N) := univ.filter (fun i => e i * e (i + 3) < 0)
   have hSC_lower : (N : ℤ) ≤ (SC.card : ℤ) + 4 * (B : ℤ) := by
-    let NonSC : Finset (ZMod N) := Finset.univ.filter (fun i => ¬ (e i * e (i + 3) < 0))
+    let NonSC : Finset (ZMod N) := univ.filter (fun i => ¬ (e i * e (i + 3) < 0))
     have hpart : SC.card + NonSC.card = N := by
       have hdisj : Disjoint SC NonSC := by
-        rw [Finset.disjoint_left]
+        rw [disjoint_left]
         intro i hi1 hi2
-        simp only [SC, NonSC, Finset.mem_filter] at hi1 hi2
+        simp only [SC, NonSC, mem_filter] at hi1 hi2
         exact hi2.2 hi1.2
-      have hunion : SC ∪ NonSC = Finset.univ := by
+      have hunion : SC ∪ NonSC = univ := by
         ext i
-        simp only [SC, NonSC, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+        simp only [SC, NonSC, mem_union, mem_filter, mem_univ, true_and]
         exact iff_true_intro (em _)
-      rw [← Finset.card_union_of_disjoint hdisj, hunion, Finset.card_univ, ZMod.card]
+      rw [← card_union_of_disjoint hdisj, hunion, card_univ, ZMod.card]
     have hsub : NonSC ⊆ Bad ∪ Bad.image (fun j => j - 1) ∪
         Bad.image (fun j => j - 2) ∪ Bad.image (fun j => j - 3) := by
       intro i hi
-      simp only [NonSC, Finset.mem_filter, Finset.mem_univ, true_and] at hi
+      simp only [NonSC, mem_filter, mem_univ, true_and] at hi
       by_contra hnot
       have hnb0 : i ∉ Bad := fun h => hnot (by simp [h])
       have hnb1 : i + 1 ∉ Bad := fun h => hnot (by
         have hm : i ∈ Bad.image (fun j => j - 1) :=
-          Finset.mem_image.mpr ⟨i + 1, h, by ring⟩
+          mem_image.mpr ⟨i + 1, h, by ring⟩
         simp [hm])
       have hnb2 : i + 2 ∉ Bad := fun h => hnot (by
         have hm : i ∈ Bad.image (fun j => j - 2) :=
-          Finset.mem_image.mpr ⟨i + 2, h, by ring⟩
+          mem_image.mpr ⟨i + 2, h, by ring⟩
         simp [hm])
       have hnb3 : i + 3 ∉ Bad := fun h => hnot (by
         have hm : i ∈ Bad.image (fun j => j - 3) :=
-          Finset.mem_image.mpr ⟨i + 3, h, by ring⟩
+          mem_image.mpr ⟨i + 3, h, by ring⟩
         simp [hm])
-      simp only [Bad, Finset.mem_filter, Finset.mem_univ, true_and, not_and, not_lt] at hnb0 hnb1 hnb2 hnb3
+      simp only [Bad, mem_filter, mem_univ, true_and, not_and, not_lt] at hnb0 hnb1 hnb2 hnb3
       have h12 : i + 1 + 1 = i + 2 := by ring
       have h23 : i + 2 + 1 = i + 3 := by ring
       have h34 : i + 3 + 1 = i + 4 := by ring
@@ -593,17 +594,17 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
     have hcard_le : NonSC.card ≤ 4 * B := by
       calc NonSC.card
           ≤ (Bad ∪ Bad.image (fun j => j - 1) ∪ Bad.image (fun j => j - 2) ∪
-              Bad.image (fun j => j - 3)).card := Finset.card_le_card hsub
+              Bad.image (fun j => j - 3)).card := card_le_card hsub
         _ ≤ (Bad ∪ Bad.image (fun j => j - 1) ∪ Bad.image (fun j => j - 2)).card +
-              (Bad.image (fun j => j - 3)).card := Finset.card_union_le _ _
+              (Bad.image (fun j => j - 3)).card := card_union_le _ _
         _ ≤ (Bad ∪ Bad.image (fun j => j - 1)).card + (Bad.image (fun j => j - 2)).card +
-              (Bad.image (fun j => j - 3)).card := by linarith [Finset.card_union_le (Bad ∪ Bad.image (fun j => j - 1)) (Bad.image (fun j => j - 2))]
+              (Bad.image (fun j => j - 3)).card := by linarith [card_union_le (Bad ∪ Bad.image (fun j => j - 1)) (Bad.image (fun j => j - 2))]
         _ ≤ Bad.card + (Bad.image (fun j => j - 1)).card + (Bad.image (fun j => j - 2)).card +
-              (Bad.image (fun j => j - 3)).card := by linarith [Finset.card_union_le Bad (Bad.image (fun j => j - 1))]
+              (Bad.image (fun j => j - 3)).card := by linarith [card_union_le Bad (Bad.image (fun j => j - 1))]
         _ ≤ B + B + B + B := by
-              have h1 := Finset.card_image_le (s := Bad) (f := fun j => j - 1)
-              have h2 := Finset.card_image_le (s := Bad) (f := fun j => j - 2)
-              have h3 := Finset.card_image_le (s := Bad) (f := fun j => j - 3)
+              have h1 := card_image_le (s := Bad) (f := fun j => j - 1)
+              have h2 := card_image_le (s := Bad) (f := fun j => j - 2)
+              have h3 := card_image_le (s := Bad) (f := fun j => j - 3)
               omega
         _ = 4 * B := by omega
     omega
@@ -651,7 +652,7 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
           _ = ((r.val + 3 * m : ℕ) : ZMod N) := by push_cast; ring
           _ = ((r.val + 3 * (m - 1) + 3 : ℕ) : ZMod N) := by rw [hstep]
           _ = ((r.val + 3 * (m - 1) : ℕ) : ZMod N) + 3 := by push_cast; ring
-    -- Apply cycle_variation_bound to each of the 3 cycles r = 0, 1, 2
+    -- Apply cvb to each of the 3 cycles r = 0, 1, 2
     let x : Fin 3 → ZMod m → ℤ := fun r j => q (φ (r, j))
     have hx_inj : ∀ r : Fin 3, Function.Injective (x r) := fun r a b hab => by
       have h := hφ_bij.1 (hq_inj hab)
@@ -660,11 +661,11 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
       intro r j
       simp only [x, e, hφ_step]
     let SCr : Fin 3 → Finset (ZMod m) := fun r =>
-      Finset.univ.filter (fun j => (x r (j + 1) - x r j) * (x r (j + 1 + 1) - x r (j + 1)) < 0)
+      univ.filter (fun j => (x r (j + 1) - x r j) * (x r (j + 1 + 1) - x r (j + 1)) < 0)
     have hbound_r : ∀ r : Fin 3, 2 ≤ (SCr r).card ∧
         2 * (m : ℤ) - 4 + ((SCr r).card : ℤ) ≤ ∑ j : ZMod m, |e (φ (r, j))| := by
       intro r
-      have hb := cycle_variation_bound (by omega : 2 ≤ m) (x r) (hx_inj r)
+      have hb := cvb (by omega : 2 ≤ m) (x r) (hx_inj r)
       simpa only [SCr, hΔ_eq] using hb
     -- Sum variations over Fin 3 × ZMod m
     have hV_split : ∑ i : ZMod N, |e i| = ∑ r : Fin 3, ∑ j : ZMod m, |e (φ (r, j))| := by
@@ -672,27 +673,27 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
       exact (Equiv.sum_comp eφ (fun i => |e i|)).symm
     -- Sum SCr.card over Fin 3 equals SC.card
     have hSC_split : SC.card = ∑ r : Fin 3, (SCr r).card := by
-      have h1 : SC.card = (Finset.univ.filter (fun p : Fin 3 × ZMod m =>
+      have h1 : SC.card = (univ.filter (fun p : Fin 3 × ZMod m =>
           e (φ p) * e (φ p + 3) < 0)).card := by
-        refine Finset.card_bij (fun i _ => eφ.symm i) ?_ ?_ ?_
+        refine card_bij (fun i _ => eφ.symm i) ?_ ?_ ?_
         · intro i hi
-          simp only [SC, Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+          simp only [SC, mem_filter, mem_univ, true_and] at hi ⊢
           have hfe : φ (eφ.symm i) = i := eφ.apply_symm_apply i
           rw [hfe]; exact hi
         · intro a _ b _ hab; exact eφ.symm.injective hab
         · intro p hp
           refine ⟨φ p, ?_, eφ.symm_apply_apply p⟩
-          simp only [SC, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+          simp only [SC, mem_filter, mem_univ, true_and] at hp ⊢
           exact hp
       rw [h1]
-      have h2 : (Finset.univ.filter (fun p : Fin 3 × ZMod m => e (φ p) * e (φ p + 3) < 0)).card =
+      have h2 : (univ.filter (fun p : Fin 3 × ZMod m => e (φ p) * e (φ p + 3) < 0)).card =
           ∑ r : Fin 3, ∑ j : ZMod m, if e (φ (r, j)) * e (φ (r, j) + 3) < 0 then 1 else 0 := by
-        rw [Finset.card_filter, ← Fintype.sum_prod_type']
+        rw [card_filter, ← Fintype.sum_prod_type']
       rw [h2]
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro r _
-      rw [Finset.card_filter]
-      apply Finset.sum_congr rfl
+      rw [card_filter]
+      apply sum_congr rfl
       intro j _
       have hstep1 : x r (j + 1) - x r j = e (φ (r, j)) := hΔ_eq r j
       have hstep2 : x r (j + 1 + 1) - x r (j + 1) = e (φ (r, j) + 3) := by
@@ -729,22 +730,22 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
       rw [he3_apply, he3_apply]; exact hq_inj hab)
     have hΔ_eq : ∀ j : ZMod N, x (j + 1) - x j = e (3 * j) := by
       intro j; simp only [x, e, mul_add, mul_one]
-    have hb := cycle_variation_bound (by omega : 2 ≤ N) x hx_inj
+    have hb := cvb (by omega : 2 ≤ N) x hx_inj
     dsimp only at hb
     have hV_eq : ∑ j : ZMod N, |x (j + 1) - x j| = ∑ i : ZMod N, |e i| := by
       simp_rw [hΔ_eq, ← he3_apply]
       exact Equiv.sum_comp e3 (fun i => |e i|)
-    have hSC_eq : (Finset.univ.filter (fun j : ZMod N =>
+    have hSC_eq : (univ.filter (fun j : ZMod N =>
         (x (j + 1) - x j) * (x (j + 1 + 1) - x (j + 1)) < 0)).card = SC.card := by
-      refine Finset.card_bij (fun j _ => e3 j) ?_ ?_ ?_
+      refine card_bij (fun j _ => e3 j) ?_ ?_ ?_
       · intro j hj
-        simp only [SC, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+        simp only [SC, mem_filter, mem_univ, true_and] at hj ⊢
         rw [hΔ_eq j, hΔ_eq (j + 1), mul_add, mul_one] at hj
         rw [he3_apply]; exact hj
       · intro a _ b _ hab; exact e3.injective hab
       · intro i hi
         refine ⟨e3.symm i, ?_, e3.apply_symm_apply i⟩
-        simp only [SC, Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+        simp only [SC, mem_filter, mem_univ, true_and] at hi ⊢
         rw [hΔ_eq, hΔ_eq, mul_add, mul_one, ← he3_apply, e3.apply_symm_apply]
         exact hi
     rw [hV_eq, hSC_eq] at hb
@@ -753,9 +754,9 @@ private lemma lower_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) (hn9 : n 
 
 /-! ### Part 3: Explicit Upper Bound Constructions for All Odd `n ≥ 7` -/
 
-/-- Helper: constructing an `Equiv.Perm (Fin n)` with bounded `maxTripleSum` from a 0-based
+/-- Helper: constructing an `Equiv.Perm (Fin n)` with bounded `mts` from a 0-based
 injective function `f : ℕ → ℕ` mapping `{0, ..., n - 1}` into itself. -/
-private lemma upper_bound_of_fn {n M : ℕ} (_hn : 0 < n) (f : ℕ → ℕ)
+private lemma ubof {n M : ℕ} (_hn : 0 < n) (f : ℕ → ℕ)
     (hlt : ∀ i < n, f i < n)
     (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j)
     (hsum : ∀ i < n, (f i + 1) + (f ((i + 1) % n) + 1) + (f ((i + 2) % n) + 1) ≤ M) :
@@ -764,11 +765,11 @@ private lemma upper_bound_of_fn {n M : ℕ} (_hn : 0 < n) (f : ℕ → ℕ)
   have hg_inj : Function.Injective g := fun i j hij =>
     Fin.ext (hinj i.val i.isLt j.val j.isLt (congrArg Fin.val hij))
   let p : Equiv.Perm (Fin n) := Equiv.ofBijective g (Finite.injective_iff_bijective.mp hg_inj)
-  have hmax : maxTripleSum p ≤ M := by
+  have hmax : mts p ≤ M := by
     apply Finset.sup_le
     intro i _
     have hp : ∀ x : Fin n, (p x).val = f x.val := fun x => rfl
-    simp only [tripleSum, hp]
+    simp only [ts, hp]
     exact hsum i.val i.isLt
   exact le_trans (Nat.sInf_le ⟨p, rfl⟩) hmax
 
@@ -786,26 +787,26 @@ private def f6t1 (t i : ℕ) : ℕ :=
     else if (i - (3 * t + 1)) % 3 = 1 then 3 * t - (i - (3 * t + 1)) / 3
     else 4 * t + 2 + 2 * ((i - (3 * t + 1)) / 3)
 
-private lemma f6t1_b1 {t i : ℕ} (hi : i < 3 * t) :
+private lemma z1 {t i : ℕ} (hi : i < 3 * t) :
     f6t1 t i =
       if i % 3 = 0 then i / 3
       else if i % 3 = 1 then 3 * t + 1 + i / 3
       else 6 * t - 1 - 2 * (i / 3) := by
   unfold f6t1; rw [if_pos hi]
 
-private lemma f6t1_mid (t : ℕ) : f6t1 t (3 * t) = t := by
+private lemma z3 (t : ℕ) : f6t1 t (3 * t) = t := by
   unfold f6t1; simp
 
-private lemma f6t1_b2 {t i : ℕ} (hi : 3 * t < i) :
+private lemma z2 {t i : ℕ} (hi : 3 * t < i) :
     f6t1 t i =
       if (i - (3 * t + 1)) % 3 = 0 then 2 * t - (i - (3 * t + 1)) / 3
       else if (i - (3 * t + 1)) % 3 = 1 then 3 * t - (i - (3 * t + 1)) / 3
       else 4 * t + 2 + 2 * ((i - (3 * t + 1)) / 3) := by
   unfold f6t1; rw [if_neg (by omega), if_neg (by omega)]
 
-private lemma upper_bound_6t1 {t : ℕ} (ht : 1 ≤ t) :
+private lemma ub1 {t : ℕ} (ht : 1 ≤ t) :
     a (6 * t + 1) ≤ 9 * t + 5 := by
-  apply upper_bound_of_fn (by omega) (f6t1 t)
+  apply ubof (by omega) (f6t1 t)
   · intro i hi
     unfold f6t1
     split_ifs <;> omega
@@ -815,7 +816,7 @@ private lemma upper_bound_6t1 {t : ℕ} (ht : 1 ≤ t) :
   · intro i hi
     by_cases h1 : i + 2 < 3 * t
     · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-        f6t1_b1 (by omega), f6t1_b1 (by omega), f6t1_b1 (by omega)]
+        z1 (by omega), z1 (by omega), z1 (by omega)]
       rcases (by omega : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2) with hr | hr | hr <;>
         simp [show (i + 1) % 3 = (i % 3 + 1) % 3 by omega,
               show (i + 2) % 3 = (i % 3 + 2) % 3 by omega, hr] <;> omega
@@ -823,7 +824,7 @@ private lemma upper_bound_6t1 {t : ℕ} (ht : 1 ≤ t) :
       · subst h2
         rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
           show 3 * t - 2 + 2 = 3 * t by omega,
-          f6t1_b1 (by omega), f6t1_b1 (by omega), f6t1_mid]
+          z1 (by omega), z1 (by omega), z3]
         have hm0 : (3 * t - 2) % 3 = 1 := by omega
         have hm1 : (3 * t - 2 + 1) % 3 = 2 := by omega
         simp [hm0, hm1]; omega
@@ -831,20 +832,20 @@ private lemma upper_bound_6t1 {t : ℕ} (ht : 1 ≤ t) :
         · subst h3
           rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
             show 3 * t - 1 + 1 = 3 * t by omega,
-            f6t1_b1 (by omega), f6t1_mid, f6t1_b2 (by omega)]
+            z1 (by omega), z3, z2 (by omega)]
           have hm0 : (3 * t - 1) % 3 = 2 := by omega
           have hm2 : (3 * t - 1 + 2 - (3 * t + 1)) % 3 = 0 := by omega
           rw [hm0, hm2]; norm_num; omega
         · by_cases h4 : i = 3 * t
           · subst h4
             rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-              f6t1_mid, f6t1_b2 (by omega), f6t1_b2 (by omega)]
+              z3, z2 (by omega), z2 (by omega)]
             have hm1 : (3 * t + 1 - (3 * t + 1)) % 3 = 0 := by omega
             have hm2 : (3 * t + 2 - (3 * t + 1)) % 3 = 1 := by omega
             rw [hm1, hm2]; norm_num; omega
           · by_cases h5 : i + 2 < 6 * t + 1
             · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-                f6t1_b2 (by omega), f6t1_b2 (by omega), f6t1_b2 (by omega)]
+                z2 (by omega), z2 (by omega), z2 (by omega)]
               rcases (by omega : (i - (3 * t + 1)) % 3 = 0 ∨ (i - (3 * t + 1)) % 3 = 1 ∨
                   (i - (3 * t + 1)) % 3 = 2) with hr | hr | hr
               · rw [show (i + 1 - (3 * t + 1)) % 3 = 1 by omega,
@@ -859,7 +860,7 @@ private lemma upper_bound_6t1 {t : ℕ} (ht : 1 ≤ t) :
                   rw [show 6 * t - 1 + 1 = 6 * t by omega, Nat.mod_eq_of_lt (by omega)]
                 have hm2 : (6 * t - 1 + 2) % (6 * t + 1) = 0 := by
                   rw [show 6 * t - 1 + 2 = 6 * t + 1 by omega, Nat.mod_self]
-                rw [hm1, hm2, f6t1_b2 (by omega), f6t1_b2 (by omega), f6t1_b1 (by omega)]
+                rw [hm1, hm2, z2 (by omega), z2 (by omega), z1 (by omega)]
                 have hr0 : (6 * t - 1 - (3 * t + 1)) % 3 = 1 := by omega
                 have hr1 : (6 * t - (3 * t + 1)) % 3 = 2 := by omega
                 rw [hr0, hr1]; norm_num; omega
@@ -869,7 +870,7 @@ private lemma upper_bound_6t1 {t : ℕ} (ht : 1 ≤ t) :
                 have hm2 : (6 * t + 2) % (6 * t + 1) = 1 := by
                   rw [show 6 * t + 2 = (6 * t + 1) + 1 by omega, Nat.add_mod_left,
                     Nat.mod_eq_of_lt (by omega)]
-                rw [hm1, hm2, f6t1_b2 (by omega), f6t1_b1 (by omega), f6t1_b1 (by omega)]
+                rw [hm1, hm2, z2 (by omega), z1 (by omega), z1 (by omega)]
                 have hr0 : (6 * t - (3 * t + 1)) % 3 = 2 := by omega
                 rw [hr0]; norm_num; omega
 
@@ -885,23 +886,23 @@ private def f6t3 (t i : ℕ) : ℕ :=
     else if (i - (3 * t + 3)) % 3 = 1 then 2 * t + 1 + (i - (3 * t + 3)) / 3
     else 6 * t + 1 - 2 * ((i - (3 * t + 3)) / 3)
 
-private lemma f6t3_b1 {t i : ℕ} (hi : i < 3 * t + 3) :
+private lemma z4 {t i : ℕ} (hi : i < 3 * t + 3) :
     f6t3 t i =
       if i % 3 = 0 then i / 3
       else if i % 3 = 1 then 3 * t + 1 + i / 3
       else 6 * t + 2 - 2 * (i / 3) := by
   unfold f6t3; rw [if_pos hi]
 
-private lemma f6t3_b2 {t i : ℕ} (hi : 3 * t + 3 ≤ i) :
+private lemma z5 {t i : ℕ} (hi : 3 * t + 3 ≤ i) :
     f6t3 t i =
       if (i - (3 * t + 3)) % 3 = 0 then t + 1 + (i - (3 * t + 3)) / 3
       else if (i - (3 * t + 3)) % 3 = 1 then 2 * t + 1 + (i - (3 * t + 3)) / 3
       else 6 * t + 1 - 2 * ((i - (3 * t + 3)) / 3) := by
   unfold f6t3; rw [if_neg (by omega)]
 
-private lemma upper_bound_6t3 {t : ℕ} (ht : 1 ≤ t) :
+private lemma ub3 {t : ℕ} (ht : 1 ≤ t) :
     a (6 * t + 3) ≤ 9 * t + 8 := by
-  apply upper_bound_of_fn (by omega) (f6t3 t)
+  apply ubof (by omega) (f6t3 t)
   · intro i hi
     unfold f6t3
     split_ifs <;> omega
@@ -911,14 +912,14 @@ private lemma upper_bound_6t3 {t : ℕ} (ht : 1 ≤ t) :
   · intro i hi
     by_cases h1 : i + 2 < 3 * t + 3
     · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-        f6t3_b1 (by omega), f6t3_b1 (by omega), f6t3_b1 (by omega)]
+        z4 (by omega), z4 (by omega), z4 (by omega)]
       rcases (by omega : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2) with hr | hr | hr <;>
         simp [show (i + 1) % 3 = (i % 3 + 1) % 3 by omega,
               show (i + 2) % 3 = (i % 3 + 2) % 3 by omega, hr] <;> omega
     · by_cases h2 : i = 3 * t + 1
       · subst h2
         rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-          f6t3_b1 (by omega), f6t3_b1 (by omega), f6t3_b2 (by omega)]
+          z4 (by omega), z4 (by omega), z5 (by omega)]
         have hr0 : (3 * t + 1) % 3 = 1 := by omega
         have hr1 : (3 * t + 1 + 1) % 3 = 2 := by omega
         have hr2 : (3 * t + 1 + 2 - (3 * t + 3)) % 3 = 0 := by omega
@@ -926,14 +927,14 @@ private lemma upper_bound_6t3 {t : ℕ} (ht : 1 ≤ t) :
       · by_cases h3 : i = 3 * t + 2
         · subst h3
           rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-            f6t3_b1 (by omega), f6t3_b2 (by omega), f6t3_b2 (by omega)]
+            z4 (by omega), z5 (by omega), z5 (by omega)]
           have hr0 : (3 * t + 2) % 3 = 2 := by omega
           have hr1 : (3 * t + 2 + 1 - (3 * t + 3)) % 3 = 0 := by omega
           have hr2 : (3 * t + 2 + 2 - (3 * t + 3)) % 3 = 1 := by omega
           rw [hr0, hr1, hr2]; norm_num; omega
         · by_cases h4 : i + 2 < 6 * t + 3
           · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-              f6t3_b2 (by omega), f6t3_b2 (by omega), f6t3_b2 (by omega)]
+              z5 (by omega), z5 (by omega), z5 (by omega)]
             rcases (by omega : (i - (3 * t + 3)) % 3 = 0 ∨ (i - (3 * t + 3)) % 3 = 1 ∨
                 (i - (3 * t + 3)) % 3 = 2) with hr | hr | hr
             · rw [show (i + 1 - (3 * t + 3)) % 3 = 1 by omega,
@@ -947,7 +948,7 @@ private lemma upper_bound_6t3 {t : ℕ} (ht : 1 ≤ t) :
               have hm1 : (6 * t + 1 + 1) % (6 * t + 3) = 6 * t + 2 := Nat.mod_eq_of_lt (by omega)
               have hm2 : (6 * t + 1 + 2) % (6 * t + 3) = 0 := by
                 rw [show 6 * t + 1 + 2 = 6 * t + 3 by omega, Nat.mod_self]
-              rw [hm1, hm2, f6t3_b2 (by omega), f6t3_b2 (by omega), f6t3_b1 (by omega)]
+              rw [hm1, hm2, z5 (by omega), z5 (by omega), z4 (by omega)]
               have hr0 : (6 * t + 1 - (3 * t + 3)) % 3 = 1 := by omega
               have hr1 : (6 * t + 2 - (3 * t + 3)) % 3 = 2 := by omega
               rw [hr0, hr1]; norm_num; omega
@@ -958,7 +959,7 @@ private lemma upper_bound_6t3 {t : ℕ} (ht : 1 ≤ t) :
               have hm2 : (6 * t + 2 + 2) % (6 * t + 3) = 1 := by
                 rw [show 6 * t + 2 + 2 = (6 * t + 3) + 1 by omega, Nat.add_mod_left,
                   Nat.mod_eq_of_lt (by omega)]
-              rw [hm1, hm2, f6t3_b2 (by omega), f6t3_b1 (by omega), f6t3_b1 (by omega)]
+              rw [hm1, hm2, z5 (by omega), z4 (by omega), z4 (by omega)]
               have hr0 : (6 * t + 2 - (3 * t + 3)) % 3 = 2 := by omega
               rw [hr0]; norm_num; omega
 
@@ -978,29 +979,29 @@ private def f6t5 (t i : ℕ) : ℕ :=
     else if (i - (3 * t + 5)) % 3 = 1 then 3 * t + 1 - (i - (3 * t + 5)) / 3
     else 4 * t + 5 + 2 * ((i - (3 * t + 5)) / 3)
 
-private lemma f6t5_b1 {t i : ℕ} (hi : i < 3 * t + 3) :
+private lemma z6 {t i : ℕ} (hi : i < 3 * t + 3) :
     f6t5 t i =
       if i % 3 = 0 then i / 3
       else if i % 3 = 1 then 3 * t + 2 + i / 3
       else 6 * t + 4 - 2 * (i / 3) := by
   unfold f6t5; rw [if_pos hi]
 
-private lemma f6t5_m1 (t : ℕ) : f6t5 t (3 * t + 3) = t + 1 := by
+private lemma z8 (t : ℕ) : f6t5 t (3 * t + 3) = t + 1 := by
   unfold f6t5; simp
 
-private lemma f6t5_m2 (t : ℕ) : f6t5 t (3 * t + 4) = 4 * t + 3 := by
+private lemma z9 (t : ℕ) : f6t5 t (3 * t + 4) = 4 * t + 3 := by
   unfold f6t5; rw [if_neg (by omega), if_neg (by omega), if_pos rfl]
 
-private lemma f6t5_b2 {t i : ℕ} (hi : 3 * t + 5 ≤ i) :
+private lemma z7 {t i : ℕ} (hi : 3 * t + 5 ≤ i) :
     f6t5 t i =
       if (i - (3 * t + 5)) % 3 = 0 then 2 * t + 1 - (i - (3 * t + 5)) / 3
       else if (i - (3 * t + 5)) % 3 = 1 then 3 * t + 1 - (i - (3 * t + 5)) / 3
       else 4 * t + 5 + 2 * ((i - (3 * t + 5)) / 3) := by
   unfold f6t5; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
-private lemma upper_bound_6t5 {t : ℕ} (ht : 1 ≤ t) :
+private lemma ub5 {t : ℕ} (ht : 1 ≤ t) :
     a (6 * t + 5) ≤ 9 * t + 11 := by
-  apply upper_bound_of_fn (by omega) (f6t5 t)
+  apply ubof (by omega) (f6t5 t)
   · intro i hi
     unfold f6t5
     split_ifs <;> omega
@@ -1010,7 +1011,7 @@ private lemma upper_bound_6t5 {t : ℕ} (ht : 1 ≤ t) :
   · intro i hi
     by_cases h1 : i + 2 < 3 * t + 3
     · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-        f6t5_b1 (by omega), f6t5_b1 (by omega), f6t5_b1 (by omega)]
+        z6 (by omega), z6 (by omega), z6 (by omega)]
       rcases (by omega : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2) with hr | hr | hr <;>
         simp [show (i + 1) % 3 = (i % 3 + 1) % 3 by omega,
               show (i + 2) % 3 = (i % 3 + 2) % 3 by omega, hr] <;> omega
@@ -1018,7 +1019,7 @@ private lemma upper_bound_6t5 {t : ℕ} (ht : 1 ≤ t) :
       · subst h2
         rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
           show 3 * t + 1 + 2 = 3 * t + 3 by omega,
-          f6t5_b1 (by omega), f6t5_b1 (by omega), f6t5_m1]
+          z6 (by omega), z6 (by omega), z8]
         have hr0 : (3 * t + 1) % 3 = 1 := by omega
         have hr1 : (3 * t + 1 + 1) % 3 = 2 := by omega
         simp [hr0, hr1]; omega
@@ -1027,26 +1028,26 @@ private lemma upper_bound_6t5 {t : ℕ} (ht : 1 ≤ t) :
           rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
             show 3 * t + 2 + 1 = 3 * t + 3 by omega,
             show 3 * t + 2 + 2 = 3 * t + 4 by omega,
-            f6t5_b1 (by omega), f6t5_m1, f6t5_m2]
+            z6 (by omega), z8, z9]
           have hr0 : (3 * t + 2) % 3 = 2 := by omega
           simp [hr0]; omega
         · by_cases h4 : i = 3 * t + 3
           · subst h4
             rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
               show 3 * t + 3 + 1 = 3 * t + 4 by omega,
-              f6t5_m1, f6t5_m2, f6t5_b2 (by omega)]
+              z8, z9, z7 (by omega)]
             have hr2 : (3 * t + 3 + 2 - (3 * t + 5)) % 3 = 0 := by omega
             rw [hr2]; norm_num; omega
           · by_cases h5 : i = 3 * t + 4
             · subst h5
               rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-                f6t5_m2, f6t5_b2 (by omega), f6t5_b2 (by omega)]
+                z9, z7 (by omega), z7 (by omega)]
               have hr1 : (3 * t + 4 + 1 - (3 * t + 5)) % 3 = 0 := by omega
               have hr2 : (3 * t + 4 + 2 - (3 * t + 5)) % 3 = 1 := by omega
               rw [hr1, hr2]; norm_num; omega
             · by_cases h6 : i + 2 < 6 * t + 5
               · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega),
-                  f6t5_b2 (by omega), f6t5_b2 (by omega), f6t5_b2 (by omega)]
+                  z7 (by omega), z7 (by omega), z7 (by omega)]
                 rcases (by omega : (i - (3 * t + 5)) % 3 = 0 ∨ (i - (3 * t + 5)) % 3 = 1 ∨
                     (i - (3 * t + 5)) % 3 = 2) with hr | hr | hr
                 · rw [show (i + 1 - (3 * t + 5)) % 3 = 1 by omega,
@@ -1060,7 +1061,7 @@ private lemma upper_bound_6t5 {t : ℕ} (ht : 1 ≤ t) :
                   have hm1 : (6 * t + 3 + 1) % (6 * t + 5) = 6 * t + 4 := Nat.mod_eq_of_lt (by omega)
                   have hm2 : (6 * t + 3 + 2) % (6 * t + 5) = 0 := by
                     rw [show 6 * t + 3 + 2 = 6 * t + 5 by omega, Nat.mod_self]
-                  rw [hm1, hm2, f6t5_b2 (by omega), f6t5_b2 (by omega), f6t5_b1 (by omega)]
+                  rw [hm1, hm2, z7 (by omega), z7 (by omega), z6 (by omega)]
                   have hr0 : (6 * t + 3 - (3 * t + 5)) % 3 = 1 := by omega
                   have hr1 : (6 * t + 4 - (3 * t + 5)) % 3 = 2 := by omega
                   rw [hr0, hr1]; norm_num; omega
@@ -1071,11 +1072,11 @@ private lemma upper_bound_6t5 {t : ℕ} (ht : 1 ≤ t) :
                   have hm2 : (6 * t + 4 + 2) % (6 * t + 5) = 1 := by
                     rw [show 6 * t + 4 + 2 = (6 * t + 5) + 1 by omega, Nat.add_mod_left,
                       Nat.mod_eq_of_lt (by omega)]
-                  rw [hm1, hm2, f6t5_b2 (by omega), f6t5_b1 (by omega), f6t5_b1 (by omega)]
+                  rw [hm1, hm2, z7 (by omega), z6 (by omega), z6 (by omega)]
                   have hr0 : (6 * t + 4 - (3 * t + 5)) % 3 = 2 := by omega
                   rw [hr0]; norm_num; omega
 
-private lemma upper_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) :
+private lemma ubo {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) :
     a n ≤ 3 * ((n - 1) / 2) + 5 := by
   have hmod : n % 6 = 1 ∨ n % 6 = 3 ∨ n % 6 = 5 := by
     obtain ⟨k, rfl⟩ := hodd; omega
@@ -1085,41 +1086,41 @@ private lemma upper_bound_odd {n : ℕ} (hodd : Odd n) (hn7 : 7 ≤ n) :
     have hEq : n = 6 * t + 1 := by omega
     have hval : 3 * ((n - 1) / 2) + 5 = 9 * t + 5 := by omega
     rw [hval, hEq]
-    exact upper_bound_6t1 ht
+    exact ub1 ht
   · have ht : 1 ≤ t := by omega
     have hEq : n = 6 * t + 3 := by omega
     have hval : 3 * ((n - 1) / 2) + 5 = 9 * t + 8 := by omega
     rw [hval, hEq]
-    exact upper_bound_6t3 ht
+    exact ub3 ht
   · have ht : 1 ≤ t := by omega
     have hEq : n = 6 * t + 5 := by omega
     have hval : 3 * ((n - 1) / 2) + 5 = 9 * t + 11 := by omega
     rw [hval, hEq]
-    exact upper_bound_6t5 ht
+    exact ub5 ht
 
 end ProofHelpers
 
 /-- Exact formula for all odd `n ≥ 7` outside the exceptional values `n = 9, 15`. -/
-theorem odd_exact : ∀ n : ℕ, Odd n → 7 ≤ n → n ≠ 9 → n ≠ 15 →
+theorem oe : ∀ n : ℕ, Odd n → 7 ≤ n → n ≠ 9 → n ≠ 15 →
     a n = Nat.ceil ((3 : ℚ) * n / 2) + 3 := by
   intro n hodd hn7 hn9 hn15
   obtain ⟨k, rfl⟩ := hodd
-  rw [ceil_three_halves_odd]
+  rw [ctho]
   have hdiv : (2 * k + 1 - 1) / 2 = k := by omega
   apply le_antisymm
-  · simpa [hdiv] using upper_bound_odd ⟨k, rfl⟩ hn7
+  · simpa [hdiv] using ubo ⟨k, rfl⟩ hn7
   · unfold a
-    have hne : (Set.range (maxTripleSum (n := 2 * k + 1))).Nonempty :=
-      ⟨maxTripleSum (Equiv.refl (Fin (2 * k + 1))), Equiv.refl _, rfl⟩
+    have hne : (Set.range (mts (n := 2 * k + 1))).Nonempty :=
+      ⟨mts (Equiv.refl (Fin (2 * k + 1))), Equiv.refl _, rfl⟩
     apply le_csInf hne
     rintro _ ⟨p, rfl⟩
-    simpa [hdiv] using lower_bound_odd ⟨k, rfl⟩ hn7 hn9 hn15 p
+    simpa [hdiv] using lbo ⟨k, rfl⟩ hn7 hn9 hn15 p
 
 /-! ### Exact Bridge to Canonical Statement `OMA.S_oeis_a066385` -/
 
-lemma maxTriple_eq_maxTripleSum {n : ℕ} [NeZero n] (σ : Equiv.Perm (Fin n)) :
-    OMA.S_oeis_a066385.maxTriple σ = maxTripleSum σ := by
-  unfold OMA.S_oeis_a066385.maxTriple maxTripleSum tripleSum
+lemma maxTriple_eq_mts {n : ℕ} [NeZero n] (σ : Equiv.Perm (Fin n)) :
+    OMA.S_oeis_a066385.maxTriple σ = mts σ := by
+  unfold OMA.S_oeis_a066385.maxTriple mts ts
   congr 1
   funext i
   have h1 : i + 1 = ⟨(i.val + 1) % n, Nat.mod_lt _ (Fin.pos i)⟩ := by
@@ -1130,27 +1131,27 @@ lemma maxTriple_eq_maxTripleSum {n : ℕ} [NeZero n] (σ : Equiv.Perm (Fin n)) :
     simp [Fin.val_add, Nat.add_mod_mod]
   rw [h1, h2]
 
-lemma a_eq_canonical (n : ℕ) [NeZero n] :
+lemma aec (n : ℕ) [NeZero n] :
     OMA.S_oeis_a066385.a n = a n := by
   unfold OMA.S_oeis_a066385.a a
   congr 1
   ext y
-  simp [maxTriple_eq_maxTripleSum]
+  simp [maxTriple_eq_mts]
 
-lemma ceil_three_halves_eq_div (n : ℕ) :
+lemma cthe (n : ℕ) :
     Nat.ceil ((3 : ℚ) * n / 2) + 3 = (3 * n + 1) / 2 + 3 := by
   rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · have hceil : Nat.ceil ((3 : ℚ) * (k + k : ℕ) / 2) = 3 * k := by
       have hq : (3 : ℚ) * (k + k : ℕ) / 2 = (3 * k : ℕ) := by push_cast; ring
       rw [hq, Nat.ceil_natCast]
     omega
-  · rw [ceil_three_halves_odd]
+  · rw [ctho]
     omega
 
 end NeonA066385
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a066385.main := by
   intro m hm hodd
-  rw [NeonA066385.a_eq_canonical (m + 1),
-    NeonA066385.odd_exact (m + 1) hodd (by omega) (by omega) (by omega),
-    NeonA066385.ceil_three_halves_eq_div (m + 1)]
+  rw [NeonA066385.aec (m + 1),
+    NeonA066385.oe (m + 1) hodd (by omega) (by omega) (by omega),
+    NeonA066385.cthe (m + 1)]
