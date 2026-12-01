@@ -1,7 +1,5 @@
 import OMAStatements.S_oeis_a329647
 
-open scoped BigOperators
-
 namespace OMA.A329647Proof
 
 open OMA.S_oeis_a329647
@@ -588,58 +586,6 @@ private lemma recPos_strictMono : StrictMono recPos := by
       have h4eq : 4 ^ (2 ^ r) = 2 ^ (2 ^ (r + 1)) := by
         rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, show 2 * 2 ^ r = 2 ^ (r + 1) by ring]
       omega
-
-private lemma orv_recPos (v : ℕ) : orv (recPos v) = v := by
-  unfold recPos
-  by_cases hv : v = 0
-  · subst hv
-    simp [orv, a108951, a267116]
-  · simp only [hv, ↓reduceIte]
-    set r := Nat.log 2 v
-    set b := v - 2 ^ r
-    set a := 2 ^ r - b
-    have hlo : 2 ^ r ≤ v := Nat.pow_log_le_self 2 hv
-    have hhi : v < 2 ^ (r + 1) := Nat.lt_pow_succ_log_self (by omega) v
-    have hb_lt : b < 2 ^ r := by
-      have : 2 ^ (r + 1) = 2 * 2 ^ r := by ring
-      omega
-    set m := 2 ^ a * 3 ^ b
-    have hm_ne : m ≠ 0 := by positivity
-    have hf : ∀ p : ℕ, m.factorization p =
-        (if p = 2 then a else 0) + (if p = 3 then b else 0) := by
-      intro p
-      dsimp only [m]
-      rw [Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-        Nat.factorization_pow, Nat.factorization_pow, Finsupp.smul_apply, Finsupp.smul_apply,
-        smul_eq_mul, smul_eq_mul, (by norm_num : Nat.Prime 2).factorization,
-        (by norm_num : Nat.Prime 3).factorization, Finsupp.single_apply, Finsupp.single_apply]
-      split_ifs <;> omega
-    have hS5 : ∀ q : ℕ, 5 ≤ q → S m q = 0 := by
-      intro q hq
-      unfold S
-      apply Finset.sum_eq_zero
-      intro p hp
-      rw [Finset.mem_filter] at hp
-      rw [hf p]
-      have : p ≠ 2 := by omega
-      have : p ≠ 3 := by omega
-      simp [*]
-    have hR5 : R_at 5 m = 0 := by
-      apply Nat.eq_of_testBit_eq
-      intro k
-      rw [Nat.zero_testBit]
-      cases h : (R_at 5 m).testBit k with
-      | false => rfl
-      | true =>
-        rcases (R_at_testBit 5 m k).mp h with ⟨q, _, hq5, hbit⟩
-        rw [hS5 q hq5, Nat.zero_testBit] at hbit
-        exact Bool.noConfusion hbit
-    have hS3 : S m 3 = b := by
-      rw [S_3_eq, hS5 5 (le_refl _), hf 3]; simp
-    have hS2 : S m 2 = 2 ^ r := by
-      rw [S_2_eq, hS3, hf 2]; simp; omega
-    rw [orv_eq_or, hS2, hS3, hR5, Nat.or_zero, pow_two_or_of_lt hb_lt]
-    omega
 
 private lemma recPos_le_of_orv {n : ℕ} (hn : 1 ≤ n) : recPos (orv n) ≤ n := by
   set v := orv n
