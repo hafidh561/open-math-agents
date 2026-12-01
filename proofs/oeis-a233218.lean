@@ -217,33 +217,6 @@ def tB18 (v : Fin 6) : Fin 6 := if v = 2 then 3 else if v = 3 then 2 else v
 def tC18 (v : Fin 6) : Fin 6 :=
   if v = 1 then 2 else if v = 2 then 1 else if v = 3 then 4 else if v = 4 then 3 else v
 
-theorem tA18_inv : ∀ v, tA18 (tA18 v) = v := by decide
-theorem tB18_inv : ∀ v, tB18 (tB18 v) = v := by decide
-theorem tC18_inv : ∀ v, tC18 (tC18 v) = v := by decide
-theorem tA18_cl : ∀ u v, clash (tA18 u) (tA18 v) ↔ clash u v := by decide
-theorem tB18_cl : ∀ u v, clash (tB18 u) (tB18 v) ↔ clash u v := by decide
-theorem tC18_cl : ∀ u v, clash (tC18 u) (tC18 v) ↔ clash u v := by decide
-theorem tA18_0 : ∀ v, tA18 v = 0 ↔ v = 0 := by decide
-theorem tB18_0 : ∀ v, tB18 v = 0 ↔ v = 0 := by decide
-theorem tC18_0 : ∀ v, tC18 v = 0 ↔ v = 0 := by decide
-theorem tA18_12 : ∀ v, p1_18 (tA18 v) = p4_18 v := by decide
-theorem tA18_21 : ∀ v, p4_18 (tA18 v) = p1_18 v := by decide
-theorem tB18_12 : ∀ v, p2_18 (tB18 v) = p3_18 v := by decide
-theorem tB18_21 : ∀ v, p3_18 (tB18 v) = p2_18 v := by decide
-theorem tC18_12 : ∀ v, p14_18 (tC18 v) = p23_18 v := by decide
-theorem tC18_21 : ∀ v, p23_18 (tC18 v) = p14_18 v := by decide
-theorem dA18 : ∀ v, p1_18 v = true → p4_18 v = true → False := by decide
-theorem dB18 : ∀ v, p2_18 v = true → p3_18 v = true → False := by decide
-theorem dC18 : ∀ v, p14_18 v = true → p23_18 v = true → False := by decide
-theorem fA18 : ∀ v, p1_18 v = false → p4_18 v = false → tA18 v = v := by decide
-theorem fB18 : ∀ v, p2_18 v = false → p3_18 v = false → tB18 v = v := by decide
-theorem fC18 : ∀ v, p14_18 v = false → p23_18 v = false → tC18 v = v := by decide
-theorem tA18_p14 : ∀ v, p14_18 (tA18 v) = p14_18 v := by decide
-theorem tA18_p23 : ∀ v, p23_18 (tA18 v) = p23_18 v := by decide
-theorem tA18_p2 : ∀ v, p2_18 (tA18 v) = p2_18 v := by decide
-theorem tA18_p3 : ∀ v, p3_18 (tA18 v) = p3_18 v := by decide
-theorem tB18_p14 : ∀ v, p14_18 (tB18 v) = p14_18 v := by decide
-theorem tB18_p23 : ∀ v, p23_18 (tB18 v) = p23_18 v := by decide
 theorem oU18 : ∀ v, p2_18 v = false → p3_18 v = false → p23_18 v = false := by decide
 theorem oZ1_18 : ∀ v, p1_18 v = false → p4_18 v = false → p14_18 v = false := by decide
 theorem oZ2_18 : ∀ v, p23_18 v = false → p3_18 v = false := by decide
@@ -343,21 +316,21 @@ theorem count18 (n : ℕ) : 8 * a n = (T18 n).card + 2 * (U18 n).card + 5 * (Z18
   have hA := a_eq18 n
   have hStA : 2 * ((N13_18 n).filter (FO18 n p1_18 p4_18)).card =
       (N13_18 n).card + ((N13_18 n).filter (NoV18 n p1_18 p4_18)).card := by
-    refine twiceFO18 n p1_18 p4_18 tA18 tA18_inv tA18_12 tA18_21 dA18 fA18 (N13_18 n) ?_
+    refine twiceFO18 n p1_18 p4_18 tA18 (by decide) (by decide) (by decide) (by decide) (by decide) (N13_18 n) ?_
     intro x hx
     rw [memN13_18, memN1_18] at hx ⊢
-    exact ⟨⟨mapT18 n tA18 tA18_cl tA18_0 x hx.1.1,
-      (FO18_map n p14_18 p23_18 tA18 tA18_p14 tA18_p23 x).2 hx.1.2⟩,
-      (FO18_map n p2_18 p3_18 tA18 tA18_p2 tA18_p3 x).2 hx.2⟩
+    exact ⟨⟨mapT18 n tA18 (by decide) (by decide) x hx.1.1,
+      (FO18_map n p14_18 p23_18 tA18 (by decide) (by decide) x).2 hx.1.2⟩,
+      (FO18_map n p2_18 p3_18 tA18 (by decide) (by decide) x).2 hx.2⟩
   have hStB : 2 * (N13_18 n).card = (N1_18 n).card + ((N1_18 n).filter (NoV18 n p2_18 p3_18)).card := by
-    refine twiceFO18 n p2_18 p3_18 tB18 tB18_inv tB18_12 tB18_21 dB18 fB18 (N1_18 n) ?_
+    refine twiceFO18 n p2_18 p3_18 tB18 (by decide) (by decide) (by decide) (by decide) (by decide) (N1_18 n) ?_
     intro x hx
     rw [memN1_18] at hx ⊢
-    exact ⟨mapT18 n tB18 tB18_cl tB18_0 x hx.1,
-      (FO18_map n p14_18 p23_18 tB18 tB18_p14 tB18_p23 x).2 hx.2⟩
+    exact ⟨mapT18 n tB18 (by decide) (by decide) x hx.1,
+      (FO18_map n p14_18 p23_18 tB18 (by decide) (by decide) x).2 hx.2⟩
   have hStC : 2 * (N1_18 n).card = (T18 n).card + (Z18 n).card :=
-    twiceFO18 n p14_18 p23_18 tC18 tC18_inv tC18_12 tC18_21 dC18 fC18 (T18 n)
-      (fun x hx => mapT18 n tC18 tC18_cl tC18_0 x hx)
+    twiceFO18 n p14_18 p23_18 tC18 (by decide) (by decide) (by decide) (by decide) (by decide) (T18 n)
+      (fun x hx => mapT18 n tC18 (by decide) (by decide) x hx)
   have eU : (N1_18 n).filter (NoV18 n p2_18 p3_18) = U18 n := by
     ext x
     unfold U18
@@ -684,35 +657,6 @@ theorem cardZ18 (m : ℕ) : (Z18 (m + 1)).card = (W18 R18 F18 KZ18 m).card := by
       exact ⟨⟨h1, h2⟩, hk.2 h3⟩
   rw [e, card_toP18]
 
-theorem wTs18 : ∀ d : Fin 6 × Fin 6, KT18 d = true →
-    (Finset.univ.filter (fun c : Fin 6 × Fin 6 =>
-      KT18 c = true ∧ R18 d c = true ∧ QS18 c = true)).card = if QS18 d = true then 5 else 4 := by
-  decide +kernel
-
-theorem wTn18 : ∀ d : Fin 6 × Fin 6, KT18 d = true →
-    (Finset.univ.filter (fun c : Fin 6 × Fin 6 =>
-      KT18 c = true ∧ R18 d c = true ∧ QN18 c = true)).card = if QS18 d = true then 20 else 16 := by
-  decide +kernel
-
-theorem wUs18 : ∀ d : Fin 6 × Fin 6, KU18 d = true →
-    (Finset.univ.filter (fun c : Fin 6 × Fin 6 =>
-      KU18 c = true ∧ R18 d c = true ∧ QS18 c = true)).card = if QS18 d = true then 3 else 2 := by
-  decide +kernel
-
-theorem wUn18 : ∀ d : Fin 6 × Fin 6, KU18 d = true →
-    (Finset.univ.filter (fun c : Fin 6 × Fin 6 =>
-      KU18 c = true ∧ R18 d c = true ∧ QN18 c = true)).card = if QS18 d = true then 6 else 4 := by
-  decide +kernel
-
-theorem wZs18 : ∀ d : Fin 6 × Fin 6, KZ18 d = true →
-    (Finset.univ.filter (fun c : Fin 6 × Fin 6 =>
-      KZ18 c = true ∧ R18 d c = true ∧ QS18 c = true)).card = if QS18 d = true then 1 else 0 := by
-  decide +kernel
-
-theorem wZn18 : ∀ d : Fin 6 × Fin 6, KZ18 d = true →
-    (Finset.univ.filter (fun c : Fin 6 × Fin 6 =>
-      KZ18 c = true ∧ R18 d c = true ∧ QN18 c = true)).card = if QS18 d = true then 0 else 0 := by
-  decide +kernel
 
 theorem bases18 :
     (Finset.univ.filter (fun c : Fin 6 × Fin 6 =>
@@ -776,15 +720,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a233218.main := by
   have rT : ∀ m, ce (m + 1) = ce m * 5 + cn m * 4 ∧ cn (m + 1) = ce m * 20 + cn m * 16 := by
     intro m
     rw [hce (m + 1), hcn (m + 1), hce m, hcn m]
-    exact steps18 KT18 m 5 4 20 16 wTs18 wTn18
+    exact steps18 KT18 m 5 4 20 16 (by decide +kernel) (by decide +kernel)
   have rU : ∀ m, ue (m + 1) = ue m * 3 + un m * 2 ∧ un (m + 1) = ue m * 6 + un m * 4 := by
     intro m
     rw [hue (m + 1), hun (m + 1), hue m, hun m]
-    exact steps18 KU18 m 3 2 6 4 wUs18 wUn18
+    exact steps18 KU18 m 3 2 6 4 (by decide +kernel) (by decide +kernel)
   have rZ : ∀ m, ze (m + 1) = ze m * 1 + zn m * 0 ∧ zn (m + 1) = ze m * 0 + zn m * 0 := by
     intro m
     rw [hze (m + 1), hzn (m + 1), hze m, hzn m]
-    exact steps18 KZ18 m 1 0 0 0 wZs18 wZn18
+    exact steps18 KZ18 m 1 0 0 0 (by decide +kernel) (by decide +kernel)
   obtain ⟨b1, b2, b3, b4, b5, b6⟩ := bases18
   have ce0 : ce 0 = 1 := by
     rw [hce 0, baseW18 R18 F18 KT18 QS18]
