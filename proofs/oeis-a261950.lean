@@ -193,94 +193,9 @@ def testRow (i : ℤ) : Bool :=
     if relevant i j then testBlock i j else true)
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row0 : testRow (0-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row1 : testRow (1-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row2 : testRow (2-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row3 : testRow (3-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row4 : testRow (4-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row5 : testRow (5-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row6 : testRow (6-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row7 : testRow (7-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row8 : testRow (8-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row9 : testRow (9-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row10 : testRow (10-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row11 : testRow (11-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row12 : testRow (12-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row13 : testRow (13-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row14 : testRow (14-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row15 : testRow (15-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row16 : testRow (16-8) = true := by decide
-
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 0 in
 theorem rows_checked (i : Fin 17) : testRow ((i.val : ℤ)-8) = true := by
-  fin_cases i
-  · exact row0
-  · exact row1
-  · exact row2
-  · exact row3
-  · exact row4
-  · exact row5
-  · exact row6
-  · exact row7
-  · exact row8
-  · exact row9
-  · exact row10
-  · exact row11
-  · exact row12
-  · exact row13
-  · exact row14
-  · exact row15
-  · exact row16
-
+  fin_cases i <;> decide
 theorem bounded_test {i j r s : ℤ} (hi : -8 ≤ i ∧ i ≤ 8) (hj : -8 ≤ j ∧ j ≤ 8)
     (re : relevant i j) (hr : 0 ≤ r ∧ r < 7) (hs : 0 ≤ s ∧ s < 7) (p : Bool) :
     testSite i j r s p = true := by
