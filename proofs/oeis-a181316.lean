@@ -5,26 +5,28 @@ namespace OMA.S_oeis_a181316
 
 open PowerSeries BigOperators
 
-private def expLogCoeffs (C : ℕ → ℤ) : ℕ → ℚ
+private noncomputable abbrev Xq : PowerSeries ℚ := PowerSeries.X
+
+private def q1 (C : ℕ → ℤ) : ℕ → ℚ
   | 0 => 1
   | n + 1 =>
-      (∑ k : Fin (n + 1), (C (k.val + 1) : ℚ) * expLogCoeffs C (n - k.val)) / ((n + 1 : ℕ) : ℚ)
+      (∑ k : Fin (n + 1), (C (k.val + 1) : ℚ) * q1 C (n - k.val)) / ((n + 1 : ℕ) : ℚ)
 termination_by n => n
 decreasing_by
   have := k.isLt
   omega
 
-private noncomputable def expLogSeries (C : ℕ → ℤ) : PowerSeries ℚ :=
-  PowerSeries.mk (expLogCoeffs C)
+private noncomputable def q2 (C : ℕ → ℤ) : PowerSeries ℚ :=
+  PowerSeries.mk (q1 C)
 
-private def isIntegerSeries (F : PowerSeries ℚ) : Prop :=
+private def q3 (F : PowerSeries ℚ) : Prop :=
   ∀ n : ℕ, ∃ z : ℤ, PowerSeries.coeff n F = (z : ℚ)
 
-/-- Differential equation characterizing `expLogSeries C`:
-`X * (expLogSeries C)' = (expLogSeries C) * (∑_{n ≥ 1} C(n) * X^n)`. -/
-private lemma expLogSeries_ode (C : ℕ → ℤ) :
-    PowerSeries.X * PowerSeries.derivative ℚ (expLogSeries C) =
-      expLogSeries C * PowerSeries.mk fun n => if n = 0 then 0 else (C n : ℚ) := by
+/-- Differential equation characterizing `q2 C`:
+`X * (q2 C)' = (q2 C) * (∑_{n ≥ 1} C(n) * X^n)`. -/
+private lemma q4 (C : ℕ → ℤ) :
+    Xq * PowerSeries.derivative ℚ (q2 C) =
+      q2 C * PowerSeries.mk fun n => if n = 0 then 0 else (C n : ℚ) := by
   apply PowerSeries.ext; intro n
   cases n with
   | zero =>
@@ -32,20 +34,20 @@ private lemma expLogSeries_ode (C : ℕ → ℤ) :
           ← PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.coeff_mk]
       simp
   | succ n =>
-      rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative, expLogSeries,
+      rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative, q2,
           PowerSeries.coeff_mk, PowerSeries.coeff_mul,
           Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-            (fun i j => PowerSeries.coeff i (PowerSeries.mk (expLogCoeffs C)) *
+            (fun i j => PowerSeries.coeff i (PowerSeries.mk (q1 C)) *
               PowerSeries.coeff j (PowerSeries.mk fun m => if m = 0 then 0 else (C m : ℚ)))]
-      rw [expLogCoeffs]
+      rw [q1]
       have hpos : ((n : ℚ) + 1) ≠ 0 := by positivity
       push_cast
       rw [div_mul_cancel₀ _ hpos]
       rw [Finset.sum_range_succ, PowerSeries.coeff_mk, PowerSeries.coeff_mk, Nat.sub_self]
       simp only [↓reduceIte, mul_zero, add_zero]
       -- Reverse the sum `i ↦ n - i`!
-      rw [Fin.sum_univ_eq_sum_range (fun k => (C (k + 1) : ℚ) * expLogCoeffs C (n - k)) (n + 1)]
-      rw [← Finset.sum_range_reflect (fun k => (C (k + 1) : ℚ) * expLogCoeffs C (n - k)) (n + 1)]
+      rw [Fin.sum_univ_eq_sum_range (fun k => (C (k + 1) : ℚ) * q1 C (n - k)) (n + 1)]
+      rw [← Finset.sum_range_reflect (fun k => (C (k + 1) : ℚ) * q1 C (n - k)) (n + 1)]
       refine Finset.sum_congr rfl fun i hi => ?_
       have hilt : i < n + 1 := Finset.mem_range.mp hi
       rw [PowerSeries.coeff_mk, PowerSeries.coeff_mk]
@@ -56,14 +58,14 @@ private lemma expLogSeries_ode (C : ℕ → ℤ) :
       ring
 
 /-- Integer-coefficient power series `(1 - X^d)^(-m)` for `d ≥ 1` and `m : ℤ`. -/
-private noncomputable def eulerFactor (d : ℕ) (m : ℤ) : PowerSeries ℚ :=
+private noncomputable def q5 (d : ℕ) (m : ℤ) : PowerSeries ℚ :=
   if 0 ≤ m then
     ((PowerSeries.mk fun n => if d ∣ n then (1 : ℚ) else 0) ^ m.toNat)
   else
-    ((1 - PowerSeries.X ^ d) ^ (-m).toNat)
+    ((1 - Xq ^ d) ^ (-m).toNat)
 
-private lemma isIntegerSeries_mul {f g : PowerSeries ℚ}
-    (hf : isIntegerSeries f) (hg : isIntegerSeries g) : isIntegerSeries (f * g) := by
+private lemma q6 {f g : PowerSeries ℚ}
+    (hf : q3 f) (hg : q3 g) : q3 (f * g) := by
   intro n
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
     (fun i j => PowerSeries.coeff i f * PowerSeries.coeff j g)]
@@ -74,43 +76,43 @@ private lemma isIntegerSeries_mul {f g : PowerSeries ℚ}
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [hzf k, hzg (n - k), Int.cast_mul]
 
-private lemma isIntegerSeries_one : isIntegerSeries (1 : PowerSeries ℚ) := by
+private lemma q7 : q3 (1 : PowerSeries ℚ) := by
   intro n
   rw [PowerSeries.coeff_one]
   split_ifs
   · exact ⟨1, by simp⟩
   · exact ⟨0, by simp⟩
 
-private lemma isIntegerSeries_pow {f : PowerSeries ℚ} (hf : isIntegerSeries f) :
-    ∀ k : ℕ, isIntegerSeries (f ^ k)
-  | 0 => by simpa using isIntegerSeries_one
-  | k + 1 => by rw [pow_succ]; exact isIntegerSeries_mul (isIntegerSeries_pow hf k) hf
+private lemma q8 {f : PowerSeries ℚ} (hf : q3 f) :
+    ∀ k : ℕ, q3 (f ^ k)
+  | 0 => by simpa using q7
+  | k + 1 => by rw [pow_succ]; exact q6 (q8 hf k) hf
 
-private lemma isIntegerSeries_prod {ι : Type*} (s : Finset ι) (f : ι → PowerSeries ℚ)
-    (hf : ∀ i ∈ s, isIntegerSeries (f i)) : isIntegerSeries (∏ i ∈ s, f i) := by
+private lemma q9 {ι : Type*} (s : Finset ι) (f : ι → PowerSeries ℚ)
+    (hf : ∀ i ∈ s, q3 (f i)) : q3 (∏ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using isIntegerSeries_one
+  | empty => simpa using q7
   | @insert a s has ih =>
       rw [Finset.prod_insert has]
-      exact isIntegerSeries_mul (hf a (Finset.mem_insert_self a s))
+      exact q6 (hf a (Finset.mem_insert_self a s))
         (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
-private lemma isIntegerSeries_eulerFactor (d : ℕ) (m : ℤ) : isIntegerSeries (eulerFactor d m) := by
-  unfold eulerFactor
+private lemma q10 (d : ℕ) (m : ℤ) : q3 (q5 d m) := by
+  unfold q5
   split_ifs
-  · apply isIntegerSeries_pow
+  · apply q8
     intro n; rw [PowerSeries.coeff_mk]
     split_ifs
     · exact ⟨1, by simp⟩
     · exact ⟨0, by simp⟩
-  · apply isIntegerSeries_pow
+  · apply q8
     intro n; rw [map_sub, PowerSeries.coeff_one, PowerSeries.coeff_X_pow]
     refine ⟨(if n = 0 then 1 else 0) - (if n = d then 1 else 0), ?_⟩
     push_cast; split_ifs <;> ring
 
-private lemma geom_mul_one_sub (d : ℕ) (hd : 1 ≤ d) :
-    (1 - PowerSeries.X ^ d) * (PowerSeries.mk fun n => if d ∣ n then (1 : ℚ) else 0) = 1 := by
+private lemma q11 (d : ℕ) (hd : 1 ≤ d) :
+    (1 - Xq ^ d) * (PowerSeries.mk fun n => if d ∣ n then (1 : ℚ) else 0) = 1 := by
   apply PowerSeries.ext; intro n
   rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_mk, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_one]
   by_cases hn0 : n = 0
@@ -131,9 +133,9 @@ private lemma geom_mul_one_sub (d : ℕ) (hd : 1 ≤ d) :
       have hndiv : ¬ d ∣ n := fun h => hle (Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) h)
       simp [hndiv]
 
-private lemma coeff_zero_eulerFactor (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
-    PowerSeries.coeff 0 (eulerFactor d m) = 1 := by
-  unfold eulerFactor
+private lemma q12 (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
+    PowerSeries.coeff 0 (q5 d m) = 1 := by
+  unfold q5
   split_ifs
   · rw [PowerSeries.coeff_zero_eq_constantCoeff, map_pow, ← PowerSeries.coeff_zero_eq_constantCoeff,
         PowerSeries.coeff_mk]
@@ -141,13 +143,13 @@ private lemma coeff_zero_eulerFactor (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
   · rw [PowerSeries.coeff_zero_eq_constantCoeff, map_pow, map_sub, map_one, map_pow,
         PowerSeries.constantCoeff_X, zero_pow (by omega), sub_zero, one_pow]
 
-private lemma eulerFactor_ode (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
-    PowerSeries.X * PowerSeries.derivative ℚ (eulerFactor d m) =
-      eulerFactor d m * PowerSeries.mk fun n => if n ≠ 0 ∧ d ∣ n then ((d : ℚ) * (m : ℚ)) else 0 := by
+private lemma q13 (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
+    Xq * PowerSeries.derivative ℚ (q5 d m) =
+      q5 d m * PowerSeries.mk fun n => if n ≠ 0 ∧ d ∣ n then ((d : ℚ) * (m : ℚ)) else 0 := by
   set G : PowerSeries ℚ := PowerSeries.mk fun n => if d ∣ n then (1 : ℚ) else 0
-  have hG : (1 - PowerSeries.X ^ d) * G = 1 := geom_mul_one_sub d hd
+  have hG : (1 - Xq ^ d) * G = 1 := q11 d hd
   have hG_tail : PowerSeries.mk (fun n => if n ≠ 0 ∧ d ∣ n then (1 : ℚ) else 0) =
-      PowerSeries.X ^ d * G := by
+      Xq ^ d * G := by
     apply PowerSeries.ext; intro n
     rw [PowerSeries.coeff_mk, PowerSeries.coeff_X_pow_mul']
     by_cases hle : d ≤ n
@@ -166,46 +168,46 @@ private lemma eulerFactor_ode (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
       · rfl
   have hRHS_eq :
       PowerSeries.mk (fun n => if n ≠ 0 ∧ d ∣ n then ((d : ℚ) * (m : ℚ)) else 0) =
-      PowerSeries.C ((d : ℚ) * (m : ℚ)) * (PowerSeries.X ^ d * G) := by
+      PowerSeries.C ((d : ℚ) * (m : ℚ)) * (Xq ^ d * G) := by
     rw [← hG_tail]
     apply PowerSeries.ext; intro n
     rw [PowerSeries.coeff_mk, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk]
     split_ifs <;> ring
   rw [hRHS_eq]
-  have hd_one_sub : PowerSeries.X * PowerSeries.derivative ℚ (1 - PowerSeries.X ^ d) =
-      -PowerSeries.C (d : ℚ) * PowerSeries.X ^ d := by
+  have hd_one_sub : Xq * PowerSeries.derivative ℚ (1 - Xq ^ d) =
+      -PowerSeries.C (d : ℚ) * Xq ^ d := by
     rw [map_sub, Derivation.map_one_eq_zero, zero_sub, mul_neg, Derivation.leibniz_pow,
         PowerSeries.derivative_X, smul_eq_mul, mul_one, nsmul_eq_mul]
-    have hX : PowerSeries.X * ((d : PowerSeries ℚ) * PowerSeries.X ^ (d - 1)) =
-        PowerSeries.C (d : ℚ) * PowerSeries.X ^ d := by
-      have hpow : (PowerSeries.X : PowerSeries ℚ) * PowerSeries.X ^ (d - 1) = PowerSeries.X ^ d := by
+    have hX : Xq * ((d : PowerSeries ℚ) * Xq ^ (d - 1)) =
+        PowerSeries.C (d : ℚ) * Xq ^ d := by
+      have hpow : (Xq : PowerSeries ℚ) * Xq ^ (d - 1) = Xq ^ d := by
         rw [← pow_succ']; congr 1; omega
       rw [show (d : PowerSeries ℚ) = PowerSeries.C (d : ℚ) by rw [map_natCast]]
       linear_combination PowerSeries.C (d : ℚ) * hpow
     rw [hX]; ring
-  have hdG : PowerSeries.X * PowerSeries.derivative ℚ G =
-      PowerSeries.C (d : ℚ) * PowerSeries.X ^ d * G * G := by
-    have hdiff := congr_arg (fun f => PowerSeries.X * PowerSeries.derivative ℚ f) hG
+  have hdG : Xq * PowerSeries.derivative ℚ G =
+      PowerSeries.C (d : ℚ) * Xq ^ d * G * G := by
+    have hdiff := congr_arg (fun f => Xq * PowerSeries.derivative ℚ f) hG
     rw [Derivation.leibniz, Derivation.map_one_eq_zero, mul_zero, mul_add] at hdiff
     simp only [smul_eq_mul] at hdiff
-    have h1 : PowerSeries.X * (G * PowerSeries.derivative ℚ (1 - PowerSeries.X ^ d)) =
-        -PowerSeries.C (d : ℚ) * PowerSeries.X ^ d * G := by
+    have h1 : Xq * (G * PowerSeries.derivative ℚ (1 - Xq ^ d)) =
+        -PowerSeries.C (d : ℚ) * Xq ^ d * G := by
       calc
-        PowerSeries.X * (G * PowerSeries.derivative ℚ (1 - PowerSeries.X ^ d))
-          = G * (PowerSeries.X * PowerSeries.derivative ℚ (1 - PowerSeries.X ^ d)) := by ring
-        _ = G * (-PowerSeries.C (d : ℚ) * PowerSeries.X ^ d) := by rw [hd_one_sub]
-        _ = -PowerSeries.C (d : ℚ) * PowerSeries.X ^ d * G := by ring
-    have h2 : (1 - PowerSeries.X ^ d) * (PowerSeries.X * PowerSeries.derivative ℚ G) =
-        PowerSeries.C (d : ℚ) * PowerSeries.X ^ d * G := by
+        Xq * (G * PowerSeries.derivative ℚ (1 - Xq ^ d))
+          = G * (Xq * PowerSeries.derivative ℚ (1 - Xq ^ d)) := by ring
+        _ = G * (-PowerSeries.C (d : ℚ) * Xq ^ d) := by rw [hd_one_sub]
+        _ = -PowerSeries.C (d : ℚ) * Xq ^ d * G := by ring
+    have h2 : (1 - Xq ^ d) * (Xq * PowerSeries.derivative ℚ G) =
+        PowerSeries.C (d : ℚ) * Xq ^ d * G := by
       linear_combination hdiff - h1
     calc
-      PowerSeries.X * PowerSeries.derivative ℚ G
-        = ((1 - PowerSeries.X ^ d) * G) * (PowerSeries.X * PowerSeries.derivative ℚ G) := by
+      Xq * PowerSeries.derivative ℚ G
+        = ((1 - Xq ^ d) * G) * (Xq * PowerSeries.derivative ℚ G) := by
             rw [hG, one_mul]
-      _ = G * ((1 - PowerSeries.X ^ d) * (PowerSeries.X * PowerSeries.derivative ℚ G)) := by ring
-      _ = G * (PowerSeries.C (d : ℚ) * PowerSeries.X ^ d * G) := by rw [h2]
-      _ = PowerSeries.C (d : ℚ) * PowerSeries.X ^ d * G * G := by ring
-  unfold eulerFactor
+      _ = G * ((1 - Xq ^ d) * (Xq * PowerSeries.derivative ℚ G)) := by ring
+      _ = G * (PowerSeries.C (d : ℚ) * Xq ^ d * G) := by rw [h2]
+      _ = PowerSeries.C (d : ℚ) * Xq ^ d * G * G := by ring
+  unfold q5
   split_ifs with hm
   · cases hk : m.toNat with
     | zero =>
@@ -220,13 +222,13 @@ private lemma eulerFactor_ode (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
           exact_mod_cast this
         rw [Derivation.leibniz_pow, nsmul_eq_mul]
         simp only [Nat.add_sub_cancel]
-        change PowerSeries.X * (((k + 1 : ℕ) : PowerSeries ℚ) * (G ^ k * PowerSeries.derivative ℚ G)) = _
+        change Xq * (((k + 1 : ℕ) : PowerSeries ℚ) * (G ^ k * PowerSeries.derivative ℚ G)) = _
         calc
-          PowerSeries.X * (((k + 1 : ℕ) : PowerSeries ℚ) * (G ^ k * PowerSeries.derivative ℚ G))
-            = ((k + 1 : ℕ) : PowerSeries ℚ) * G ^ k * (PowerSeries.X * PowerSeries.derivative ℚ G) := by ring
-          _ = ((k + 1 : ℕ) : PowerSeries ℚ) * G ^ k * (PowerSeries.C (d : ℚ) * PowerSeries.X ^ d * G * G) := by
+          Xq * (((k + 1 : ℕ) : PowerSeries ℚ) * (G ^ k * PowerSeries.derivative ℚ G))
+            = ((k + 1 : ℕ) : PowerSeries ℚ) * G ^ k * (Xq * PowerSeries.derivative ℚ G) := by ring
+          _ = ((k + 1 : ℕ) : PowerSeries ℚ) * G ^ k * (PowerSeries.C (d : ℚ) * Xq ^ d * G * G) := by
                 rw [hdG]
-          _ = G ^ (k + 1) * (PowerSeries.C ((d : ℚ) * (m : ℚ)) * (PowerSeries.X ^ d * G)) := by
+          _ = G ^ (k + 1) * (PowerSeries.C ((d : ℚ) * (m : ℚ)) * (Xq ^ d * G)) := by
                 rw [pow_succ, ← hmk, map_mul, show ((k + 1 : ℕ) : PowerSeries ℚ) =
                   PowerSeries.C ((k + 1 : ℕ) : ℚ) by rw [map_natCast]]
                 ring
@@ -245,17 +247,17 @@ private lemma eulerFactor_ode (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
         rw [Derivation.leibniz_pow, nsmul_eq_mul]
         simp only [Nat.add_sub_cancel]
         calc
-          PowerSeries.X * (((k + 1 : ℕ) : PowerSeries ℚ) * ((1 - PowerSeries.X ^ d) ^ k *
-              PowerSeries.derivative ℚ (1 - PowerSeries.X ^ d)))
-            = ((k + 1 : ℕ) : PowerSeries ℚ) * (1 - PowerSeries.X ^ d) ^ k *
-                (PowerSeries.X * PowerSeries.derivative ℚ (1 - PowerSeries.X ^ d)) := by ring
-          _ = ((k + 1 : ℕ) : PowerSeries ℚ) * (1 - PowerSeries.X ^ d) ^ k *
-                (-PowerSeries.C (d : ℚ) * PowerSeries.X ^ d) := by rw [hd_one_sub]
-          _ = ((k + 1 : ℕ) : PowerSeries ℚ) * (1 - PowerSeries.X ^ d) ^ k *
-                (-PowerSeries.C (d : ℚ) * PowerSeries.X ^ d) * ((1 - PowerSeries.X ^ d) * G) := by
+          Xq * (((k + 1 : ℕ) : PowerSeries ℚ) * ((1 - Xq ^ d) ^ k *
+              PowerSeries.derivative ℚ (1 - Xq ^ d)))
+            = ((k + 1 : ℕ) : PowerSeries ℚ) * (1 - Xq ^ d) ^ k *
+                (Xq * PowerSeries.derivative ℚ (1 - Xq ^ d)) := by ring
+          _ = ((k + 1 : ℕ) : PowerSeries ℚ) * (1 - Xq ^ d) ^ k *
+                (-PowerSeries.C (d : ℚ) * Xq ^ d) := by rw [hd_one_sub]
+          _ = ((k + 1 : ℕ) : PowerSeries ℚ) * (1 - Xq ^ d) ^ k *
+                (-PowerSeries.C (d : ℚ) * Xq ^ d) * ((1 - Xq ^ d) * G) := by
                 rw [hG, mul_one]
-          _ = (1 - PowerSeries.X ^ d) ^ (k + 1) *
-                (PowerSeries.C ((d : ℚ) * (m : ℚ)) * (PowerSeries.X ^ d * G)) := by
+          _ = (1 - Xq ^ d) ^ (k + 1) *
+                (PowerSeries.C ((d : ℚ) * (m : ℚ)) * (Xq ^ d * G)) := by
                 have hm_eq : PowerSeries.C (m : ℚ) = -((k + 1 : ℕ) : PowerSeries ℚ) := by
                   have h1 : (m : ℚ) = -((k + 1 : ℕ) : ℚ) := by linarith
                   rw [h1, map_neg, map_natCast]
@@ -263,9 +265,9 @@ private lemma eulerFactor_ode (d : ℕ) (hd : 1 ≤ d) (m : ℤ) :
                 ring
 
 /-- Product rule for `X * (∏ f_i)' = (∏ f_i) * ∑ (X * f_i' / f_i)`. -/
-private lemma prod_eulerFactor_ode (N : ℕ) (M : ℕ → ℤ) :
-    PowerSeries.X * PowerSeries.derivative ℚ (∏ d ∈ Finset.Icc 1 N, eulerFactor d (M d)) =
-      (∏ d ∈ Finset.Icc 1 N, eulerFactor d (M d)) *
+private lemma q14 (N : ℕ) (M : ℕ → ℤ) :
+    Xq * PowerSeries.derivative ℚ (∏ d ∈ Finset.Icc 1 N, q5 d (M d)) =
+      (∏ d ∈ Finset.Icc 1 N, q5 d (M d)) *
         ∑ d ∈ Finset.Icc 1 N,
           PowerSeries.mk fun n => if n ≠ 0 ∧ d ∣ n then ((d : ℚ) * (M d : ℚ)) else 0 := by
   induction N with
@@ -277,14 +279,14 @@ private lemma prod_eulerFactor_ode (N : ℕ) (M : ℕ → ℤ) :
       have hnot : N + 1 ∉ Finset.Icc 1 N := by simp
       rw [hIcc, Finset.prod_insert hnot, Finset.sum_insert hnot, Derivation.leibniz,
           smul_eq_mul, smul_eq_mul, mul_add]
-      set P := ∏ d ∈ Finset.Icc 1 N, eulerFactor d (M d)
-      set F := eulerFactor (N + 1) (M (N + 1))
-      have hF := eulerFactor_ode (N + 1) (by omega) (M (N + 1))
+      set P := ∏ d ∈ Finset.Icc 1 N, q5 d (M d)
+      set F := q5 (N + 1) (M (N + 1))
+      have hF := q13 (N + 1) (by omega) (M (N + 1))
       calc
-        PowerSeries.X * (F * PowerSeries.derivative ℚ P) +
-            PowerSeries.X * (P * PowerSeries.derivative ℚ F)
-          = F * (PowerSeries.X * PowerSeries.derivative ℚ P) +
-              P * (PowerSeries.X * PowerSeries.derivative ℚ F) := by ring
+        Xq * (F * PowerSeries.derivative ℚ P) +
+            Xq * (P * PowerSeries.derivative ℚ F)
+          = F * (Xq * PowerSeries.derivative ℚ P) +
+              P * (Xq * PowerSeries.derivative ℚ F) := by ring
         _ = F * (P * ∑ d ∈ Finset.Icc 1 N,
                 PowerSeries.mk fun n => if n ≠ 0 ∧ d ∣ n then ((d : ℚ) * (M d : ℚ)) else 0) +
               P * (F * PowerSeries.mk fun n =>
@@ -297,16 +299,16 @@ private lemma prod_eulerFactor_ode (N : ℕ) (M : ℕ → ℤ) :
               ring
 
 /-- **Direction ⇐**: If `C(n) = ∑_{d ∣ n} d * M(d)` for some `M : ℕ → ℤ`,
-then `expLogSeries C` has integer coefficients! -/
-private lemma isIntegerSeries_of_euler_decomp (C M : ℕ → ℤ)
+then `q2 C` has integer coefficients! -/
+private lemma q15 (C M : ℕ → ℤ)
     (hCM : ∀ n : ℕ, 1 ≤ n → C n = ∑ d ∈ Nat.divisors n, (d : ℤ) * M d) :
-    isIntegerSeries (expLogSeries C) := by
+    q3 (q2 C) := by
   intro N
-  set P : PowerSeries ℚ := ∏ d ∈ Finset.Icc 1 N, eulerFactor d (M d)
-  have hP_int : isIntegerSeries P :=
-    isIntegerSeries_prod _ _ fun d _ => isIntegerSeries_eulerFactor d (M d)
-  -- Show `coeff n P = coeff n (expLogSeries C)` for all `n ≤ N`!
-  have hagree : ∀ n ≤ N, PowerSeries.coeff n P = PowerSeries.coeff n (expLogSeries C) := by
+  set P : PowerSeries ℚ := ∏ d ∈ Finset.Icc 1 N, q5 d (M d)
+  have hP_int : q3 P :=
+    q9 _ _ fun d _ => q10 d (M d)
+  -- Show `coeff n P = coeff n (q2 C)` for all `n ≤ N`!
+  have hagree : ∀ n ≤ N, PowerSeries.coeff n P = PowerSeries.coeff n (q2 C) := by
     intro n hn
     induction n using Nat.strong_induction_on with
     | h n ih =>
@@ -316,11 +318,11 @@ private lemma isIntegerSeries_of_euler_decomp (C M : ℕ → ℤ)
             rw [PowerSeries.coeff_zero_eq_constantCoeff, map_prod]
             refine Finset.prod_eq_one fun d hd => ?_
             rw [← PowerSeries.coeff_zero_eq_constantCoeff]
-            exact coeff_zero_eulerFactor d (Finset.mem_Icc.mp hd).1 (M d)
-          rw [hP0, expLogSeries, PowerSeries.coeff_mk, expLogCoeffs]
+            exact q12 d (Finset.mem_Icc.mp hd).1 (M d)
+          rw [hP0, q2, PowerSeries.coeff_mk, q1]
       | succ n =>
-          have hP_ode := congr_arg (PowerSeries.coeff (n + 1)) (prod_eulerFactor_ode N M)
-          have hE_ode := congr_arg (PowerSeries.coeff (n + 1)) (expLogSeries_ode C)
+          have hP_ode := congr_arg (PowerSeries.coeff (n + 1)) (q14 N M)
+          have hE_ode := congr_arg (PowerSeries.coeff (n + 1)) (q4 C)
           rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative, PowerSeries.coeff_mul,
               Finset.Nat.sum_antidiagonal_eq_sum_range_succ
                 (fun i j => PowerSeries.coeff i P *
@@ -328,7 +330,7 @@ private lemma isIntegerSeries_of_euler_decomp (C M : ℕ → ℤ)
                     PowerSeries.mk fun m => if m ≠ 0 ∧ d ∣ m then ((d : ℚ) * (M d : ℚ)) else 0))] at hP_ode
           rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative, PowerSeries.coeff_mul,
               Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-                (fun i j => PowerSeries.coeff i (expLogSeries C) *
+                (fun i j => PowerSeries.coeff i (q2 C) *
                   PowerSeries.coeff j (PowerSeries.mk fun m => if m = 0 then 0 else (C m : ℚ)))] at hE_ode
           have hsum_eq :
               ∑ k ∈ Finset.range (n + 2),
@@ -336,7 +338,7 @@ private lemma isIntegerSeries_of_euler_decomp (C M : ℕ → ℤ)
                   PowerSeries.coeff (n + 1 - k) (∑ d ∈ Finset.Icc 1 N,
                     PowerSeries.mk fun m => if m ≠ 0 ∧ d ∣ m then ((d : ℚ) * (M d : ℚ)) else 0) =
               ∑ k ∈ Finset.range (n + 2),
-                PowerSeries.coeff k (expLogSeries C) *
+                PowerSeries.coeff k (q2 C) *
                   PowerSeries.coeff (n + 1 - k) (PowerSeries.mk fun m => if m = 0 then 0 else (C m : ℚ)) := by
             refine Finset.sum_congr rfl fun k hk => ?_
             have hkl : k ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -366,7 +368,7 @@ private lemma isIntegerSeries_of_euler_decomp (C M : ℕ → ℤ)
   exact ⟨z, (hagree N (le_refl N)).symm.trans hz⟩
 
 /-- Binomial lifting: for any `b : ℤ`, prime `p`, `r ≥ 1`, `p^r ∣ (b^(p^r) - b^(p^(r-1)))`. -/
-private lemma pow_prime_pow_sub_dvd {p : ℕ} (hp : p.Prime) (b : ℤ) :
+private lemma q16 {p : ℕ} (hp : p.Prime) (b : ℤ) :
     ∀ r : ℕ, 1 ≤ r → ((p ^ r : ℕ) : ℤ) ∣ (b ^ (p ^ r) - b ^ (p ^ (r - 1)))
   | 0, h => by omega
   | 1, _ => by
@@ -375,7 +377,7 @@ private lemma pow_prime_pow_sub_dvd {p : ℕ} (hp : p.Prime) (b : ℤ) :
       rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
       simp [ZMod.pow_card]
   | r + 2, _ => by
-      have ih := pow_prime_pow_sub_dvd hp b (r + 1) (by omega)
+      have ih := q16 hp b (r + 1) (by omega)
       simp only [Nat.add_sub_cancel] at ih ⊢
       obtain ⟨t, ht⟩ := ih
       set u : ℤ := b ^ (p ^ r)
@@ -419,7 +421,7 @@ private lemma pow_prime_pow_sub_dvd {p : ℕ} (hp : p.Prime) (b : ℤ) :
 /-- Divisibility of the Möbius convolution by `d` from Gauss congruences:
 if `C` satisfies Gauss congruences at all prime powers, then
 `d ∣ ∑_{k ∣ d} μ(d / k) * C(k)` for every `d ≥ 1`! -/
-private lemma dvd_moebius_sum_of_gauss_cong (C : ℕ → ℤ)
+private lemma q17 (C : ℕ → ℤ)
     (hC : ∀ {p r m : ℕ}, p.Prime → 1 ≤ r → 1 ≤ m → ¬ p ∣ m →
       ((p ^ r : ℕ) : ℤ) ∣ (C (p ^ r * m) - C (p ^ (r - 1) * m)))
     (d : ℕ) (hd : 1 ≤ d) :
@@ -572,14 +574,14 @@ private lemma dvd_moebius_sum_of_gauss_cong (C : ℕ → ℤ)
     exact hprime_pow hp' hr hu_pos hpu
 
 /-- **Direction ⇐ (Gauss congruence version)**:
-if `C` satisfies Gauss congruences at all prime powers, then `expLogSeries C` has integer coefficients! -/
-private lemma isIntegerSeries_of_gauss_cong (C : ℕ → ℤ)
+if `C` satisfies Gauss congruences at all prime powers, then `q2 C` has integer coefficients! -/
+private lemma q18 (C : ℕ → ℤ)
     (hC : ∀ {p r m : ℕ}, p.Prime → 1 ≤ r → 1 ≤ m → ¬ p ∣ m →
       ((p ^ r : ℕ) : ℤ) ∣ (C (p ^ r * m) - C (p ^ (r - 1) * m))) :
-    isIntegerSeries (expLogSeries C) := by
+    q3 (q2 C) := by
   let M : ℕ → ℤ := fun d =>
     if d = 0 then 0 else (∑ k ∈ Nat.divisors d, (ArithmeticFunction.moebius (d / k) : ℤ) * C k) / (d : ℤ)
-  apply isIntegerSeries_of_euler_decomp C M
+  apply q15 C M
   intro n hn
   have hd_mul : ∀ d ∈ Nat.divisors n,
       (d : ℤ) * M d = ∑ k ∈ Nat.divisors d, (ArithmeticFunction.moebius (d / k) : ℤ) * C k := by
@@ -587,7 +589,7 @@ private lemma isIntegerSeries_of_gauss_cong (C : ℕ → ℤ)
     have hdn : d ∣ n := (Nat.mem_divisors.mp hd).1
     have hd1 : 1 ≤ d := Nat.pos_of_dvd_of_pos hdn (by omega)
     simp only [M, show d ≠ 0 by omega, ↓reduceIte]
-    exact Int.mul_ediv_cancel' (dvd_moebius_sum_of_gauss_cong C hC d hd1)
+    exact Int.mul_ediv_cancel' (q17 C hC d hd1)
   rw [Finset.sum_congr rfl hd_mul]
   -- Apply Möbius inversion: `∑_{d ∣ n} ∑_{k ∣ d} μ(d / k) * C(k) = C(n)`!
   -- Rewrite as `∑_{k ∣ n} C(k) * (∑_{t ∣ n / k} μ(t))` and use `∑_{t ∣ m} μ(t) = [m = 1]`!
@@ -669,23 +671,23 @@ private lemma isIntegerSeries_of_gauss_cong (C : ℕ → ℤ)
   · intro h; exfalso; exact h (Nat.mem_divisors.mpr ⟨dvd_refl n, by omega⟩)
 
 
-private lemma a181316Coeffs_eq_expLogCoeffs (q : ℤ) :
+private lemma q19 (q : ℤ) :
     ∀ n : ℕ, a181316Coeffs q n =
-      expLogCoeffs (fun m => (q - 1) * (repunit q m) ^ (m - 1)) n := by
+      q1 (fun m => (q - 1) * (repunit q m) ^ (m - 1)) n := by
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
     cases n with
-    | zero => rw [a181316Coeffs, expLogCoeffs]
+    | zero => rw [a181316Coeffs, q1]
     | succ n =>
-        rw [a181316Coeffs, expLogCoeffs]
+        rw [a181316Coeffs, q1]
         congr 1
         refine Finset.sum_congr rfl fun j _ => ?_
         have hlt : n - j.val < n + 1 := by omega
         rw [ih (n - j.val) hlt]
         simp
 
-private lemma repunit_mul_sub (q : ℤ) (n : ℕ) :
+private lemma q20 (q : ℤ) (n : ℕ) :
     (q - 1) * repunit q n = q ^ n - 1 := by
   induction n with
   | zero => simp [repunit]
@@ -695,15 +697,15 @@ private lemma repunit_mul_sub (q : ℤ) (n : ℕ) :
       rw [ih, pow_succ]
       ring
 
-private lemma repunit_pos {q : ℤ} (hq : 1 < q) {n : ℕ} (hn : 1 ≤ n) :
+private lemma q21 {q : ℤ} (hq : 1 < q) {n : ℕ} (hn : 1 ≤ n) :
     0 < repunit q n := by
   have h1 : 0 < (q - 1) * repunit q n := by
-    rw [repunit_mul_sub]
+    rw [q20]
     have : (1 : ℤ) < q ^ n := one_lt_pow₀ hq (by omega)
     omega
   nlinarith
 
-private lemma repunit_mod_of_dvd {p : ℕ} {q : ℤ} (hpq : (p : ℤ) ∣ (q - 1)) (n : ℕ) :
+private lemma q22 {p : ℕ} {q : ℤ} (hpq : (p : ℤ) ∣ (q - 1)) (n : ℕ) :
     (p : ℤ) ∣ (repunit q n - (n : ℤ)) := by
   induction n with
   | zero => simp [repunit]
@@ -718,7 +720,7 @@ private lemma repunit_mod_of_dvd {p : ℕ} {q : ℤ} (hpq : (p : ℤ) ∣ (q - 1
       rw [hrew]
       exact dvd_add ih hq
 
-private lemma two_pow_pred_ge_succ : ∀ r : ℕ, 3 ≤ r → r + 1 ≤ 2 ^ (r - 1) := by
+private lemma q23 : ∀ r : ℕ, 3 ≤ r → r + 1 ≤ 2 ^ (r - 1) := by
   intro r hr
   induction r with
   | zero => omega
@@ -733,8 +735,8 @@ private lemma two_pow_pred_ge_succ : ∀ r : ℕ, 3 ≤ r → r + 1 ≤ 2 ^ (r -
 theorem main_proof :
     ∀ q : ℤ, 1 < q → ∀ n : ℕ, ∃ z : ℤ, a181316Coeffs q n = (z : ℚ) := by
   intro q hq
-  have hint : isIntegerSeries (expLogSeries fun n => (q - 1) * (repunit q n) ^ (n - 1)) := by
-    apply isIntegerSeries_of_gauss_cong (fun n => (q - 1) * (repunit q n) ^ (n - 1))
+  have hint : q3 (q2 fun n => (q - 1) * (repunit q n) ^ (n - 1)) := by
+    apply q18 (fun n => (q - 1) * (repunit q n) ^ (n - 1))
     intro p r m hp hr hm hpm
     set a := p ^ r * m
     set b := p ^ (r - 1) * m
@@ -754,10 +756,10 @@ theorem main_proof :
           have : p ∣ p ^ r := dvd_pow_self p (by omega)
           exact Int.natCast_dvd_natCast.mpr (dvd_mul_of_dvd_left this m)
         have hp_Ra : (p : ℤ) ∣ repunit q a := by
-          have := dvd_add (repunit_mod_of_dvd hpq a) hp_dvd_a
+          have := dvd_add (q22 hpq a) hp_dvd_a
           simpa using this
         have hp_Rb : (p : ℤ) ∣ repunit q b := by
-          have := dvd_add (repunit_mod_of_dvd hpq b) hp_dvd_b
+          have := dvd_add (q22 hpq b) hp_dvd_b
           simpa using this
         by_cases hr2 : r = 2
         · subst hr2
@@ -775,7 +777,7 @@ theorem main_proof :
         · have hr3 : 3 ≤ r := by omega
           have hbr : r ≤ b - 1 := by
             have h2p : 2 ^ (r - 1) ≤ p ^ (r - 1) := Nat.pow_le_pow_left hp.two_le (r - 1)
-            have h2r : r + 1 ≤ 2 ^ (r - 1) := two_pow_pred_ge_succ r hr3
+            have h2r : r + 1 ≤ 2 ^ (r - 1) := q23 r hr3
             have hbm : p ^ (r - 1) ≤ b := Nat.le_mul_of_pos_right _ hm
             omega
           have h1 : ((p ^ r : ℕ) : ℤ) ∣ (q - 1) * repunit q a ^ (a - 1) := by
@@ -795,9 +797,9 @@ theorem main_proof :
       have hR_cong : ((p ^ r : ℕ) : ℤ) ∣ (repunit q a - repunit q b) := by
         have hq_cong : ((p ^ r : ℕ) : ℤ) ∣ (q ^ a - q ^ b) := by
           simp only [a, b, pow_mul]
-          exact dvd_trans (pow_prime_pow_sub_dvd hp q r hr) (sub_dvd_pow_sub_pow _ _ m)
+          exact dvd_trans (q16 hp q r hr) (sub_dvd_pow_sub_pow _ _ m)
         have hmul : (q - 1) * (repunit q a - repunit q b) = q ^ a - q ^ b := by
-          rw [mul_sub, repunit_mul_sub, repunit_mul_sub]; ring
+          rw [mul_sub, q20, q20]; ring
         rw [← hmul] at hq_cong
         set d := (q - 1).toNat
         have hd : (d : ℤ) = q - 1 := Int.toNat_of_nonneg (by omega)
@@ -848,7 +850,7 @@ theorem main_proof :
                   omega
               · have hr3 : 3 ≤ r := by omega
                 have h2p : 2 ^ (r - 1) ≤ p ^ (r - 1) := Nat.pow_le_pow_left hp.two_le (r - 1)
-                have h2r : r + 1 ≤ 2 ^ (r - 1) := two_pow_pred_ge_succ r hr3
+                have h2r : r + 1 ≤ 2 ^ (r - 1) := q23 r hr3
                 have hbm : p ^ (r - 1) ≤ b := Nat.le_mul_of_pos_right _ hm
                 omega
           have h1 : ((p ^ r : ℕ) : ℤ) ∣ repunit q b ^ (a - 1) := by
@@ -859,7 +861,7 @@ theorem main_proof :
             exact dvd_trans (pow_dvd_pow_of_dvd hpRb r) (pow_dvd_pow _ hbr)
           exact dvd_sub h1 h2
         · -- ¬ p ∣ repunit q b: use Euler's theorem!
-          have hRb_pos : 0 < repunit q b := repunit_pos hq hb_pos
+          have hRb_pos : 0 < repunit q b := q21 hq hb_pos
           set u := (repunit q b).toNat
           have hu : (u : ℤ) = repunit q b := Int.toNat_of_nonneg (by omega)
           have hnu : ¬ p ∣ u := fun h => hpRb (by rw [← hu]; exact Int.natCast_dvd_natCast.mpr h)
@@ -893,8 +895,8 @@ theorem main_proof :
       rw [hcomb]
       exact dvd_add hstep1 hstep2
   intro n
-  rw [a181316Coeffs_eq_expLogCoeffs q n]
-  simpa [expLogSeries] using hint n
+  rw [q19 q n]
+  simpa [q2] using hint n
 
 end OMA.S_oeis_a181316
 
