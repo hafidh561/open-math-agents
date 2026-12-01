@@ -579,13 +579,9 @@ lemma card_V3 (a b c n : ℕ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
   try ring
 
 lemma types : ∀ T ∈ (range 7).powerset, 0 ∉ T → ∑ s ∈ T, s = 6 →
-    T = {6} ∨ T = {5, 1} ∨ T = {4, 2} ∨ T = {3, 2, 1} := by
+    T = univ.image ![6] ∨ T = univ.image ![5, 1] ∨ T = univ.image ![4, 2] ∨ T = univ.image ![3, 2, 1] := by
   decide +kernel
 
-lemma img0 : (univ.image ![6] : Finset ℕ) = {6} := by decide
-lemma img1 : (univ.image ![5, 1] : Finset ℕ) = {5, 1} := by decide
-lemma img2 : (univ.image ![4, 2] : Finset ℕ) = {4, 2} := by decide
-lemma img3 : (univ.image ![3, 2, 1] : Finset ℕ) = {3, 2, 1} := by decide
 
 lemma B0 : ((univ : Finset (Fin 6 → Fin 1)).filter
     (fun β => ∀ j, (univ.filter (fun i => β i = j)).card = ![6] j)).card = 1 := by
@@ -605,8 +601,8 @@ def D (n : ℕ) (T : Finset ℕ) : Finset (Fin 6 → Fin (n + 1)) :=
   (univ : Finset (Fin 6 → Fin (n + 1))).filter (fun c => (∀ i, 0 < (c i).val) ∧
     ∑ i, (c i).val = n ∧ DM c ∧ univ.image (mult c) = T)
 
-lemma a_split (n : ℕ) : a n = (D n {6}).card + (D n {5, 1}).card + (D n {4, 2}).card + (D n {3, 2, 1}).card := by
-  have hsplit : (univ : Finset (Fin 6 → Fin (n + 1))).filter good = D n {6} ∪ D n {5, 1} ∪ D n {4, 2} ∪ D n {3, 2, 1} := by
+lemma a_split (n : ℕ) : a n = (D n (univ.image ![6])).card + (D n (univ.image ![5, 1])).card + (D n (univ.image ![4, 2])).card + (D n (univ.image ![3, 2, 1])).card := by
+  have hsplit : (univ : Finset (Fin 6 → Fin (n + 1))).filter good = D n (univ.image ![6]) ∪ D n (univ.image ![5, 1]) ∪ D n (univ.image ![4, 2]) ∪ D n (univ.image ![3, 2, 1]) := by
     ext c
     simp only [D, mem_union, mem_filter, mem_univ, true_and]
     constructor
@@ -623,11 +619,7 @@ lemma a_split (n : ℕ) : a n = (D n {6}).card + (D n {5, 1}).card + (D n {4, 2}
           obtain ⟨i, -, hi⟩ := Finset.mem_image.mp h0
           exact absurd hi (mult_pos c i).ne')
         (sum_mult_image c hdm)
-      rcases hT with hT | hT | hT | hT
-      · exact Or.inl (Or.inl (Or.inl (⟨h1, h2, hdm, hT⟩)))
-      · exact Or.inl (Or.inl (Or.inr ⟨h1, h2, hdm, hT⟩))
-      · exact Or.inl (Or.inr ⟨h1, h2, hdm, hT⟩)
-      · exact Or.inr ⟨h1, h2, hdm, hT⟩
+      rcases hT with hT | hT | hT | hT <;> tauto
     · rintro (((⟨h1, h2, h3, -⟩ | ⟨h1, h2, h3, -⟩) | ⟨h1, h2, h3, -⟩) | ⟨h1, h2, h3, -⟩) <;> exact ⟨h1, h2, h3⟩
   have hd : ∀ T T' : Finset ℕ, T ≠ T' → Disjoint (D n T) (D n T') := by
     intro T T' hTT
@@ -641,54 +633,39 @@ lemma a_split (n : ℕ) : a n = (D n {6}).card + (D n {5, 1}).card + (D n {4, 2}
   all_goals (try simp only [Finset.disjoint_union_left])
   all_goals repeat' (first | exact hd _ _ (by decide) | constructor)
 
-lemma cD0 (n : ℕ) : (D n {6}).card =
-    ((univ : Finset (Fin 6 → Fin 1)).filter
-      (fun β => ∀ j, (univ.filter (fun i => β i = j)).card = ![6] j)).card *
-    ((univ : Finset (Fin 1 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
+lemma cD0 (n : ℕ) : (D n (univ.image ![6])).card =
+    1 * ((univ : Finset (Fin 1 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
       (∀ j, 0 < (v j).val) ∧ ∑ j, ![6] j * (v j).val = n)).card := by
   unfold D
-  rw [← img0]
-  exact card_D ![6] (by decide) (by decide)
+  rw [card_D ![6] (by decide) (by decide), B0]
 
-lemma cD1 (n : ℕ) : (D n {5, 1}).card =
-    ((univ : Finset (Fin 6 → Fin 2)).filter
-      (fun β => ∀ j, (univ.filter (fun i => β i = j)).card = ![5, 1] j)).card *
-    ((univ : Finset (Fin 2 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
+lemma cD1 (n : ℕ) : (D n (univ.image ![5, 1])).card =
+    6 * ((univ : Finset (Fin 2 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
       (∀ j, 0 < (v j).val) ∧ ∑ j, ![5, 1] j * (v j).val = n)).card := by
   unfold D
-  rw [← img1]
-  exact card_D ![5, 1] (by decide) (by decide)
+  rw [card_D ![5, 1] (by decide) (by decide), B1]
 
-lemma cD2 (n : ℕ) : (D n {4, 2}).card =
-    ((univ : Finset (Fin 6 → Fin 2)).filter
-      (fun β => ∀ j, (univ.filter (fun i => β i = j)).card = ![4, 2] j)).card *
-    ((univ : Finset (Fin 2 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
+lemma cD2 (n : ℕ) : (D n (univ.image ![4, 2])).card =
+    15 * ((univ : Finset (Fin 2 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
       (∀ j, 0 < (v j).val) ∧ ∑ j, ![4, 2] j * (v j).val = n)).card := by
   unfold D
-  rw [← img2]
-  exact card_D ![4, 2] (by decide) (by decide)
+  rw [card_D ![4, 2] (by decide) (by decide), B2]
 
-lemma cD3 (n : ℕ) : (D n {3, 2, 1}).card =
-    ((univ : Finset (Fin 6 → Fin 3)).filter
-      (fun β => ∀ j, (univ.filter (fun i => β i = j)).card = ![3, 2, 1] j)).card *
-    ((univ : Finset (Fin 3 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
+lemma cD3 (n : ℕ) : (D n (univ.image ![3, 2, 1])).card =
+    60 * ((univ : Finset (Fin 3 → Fin (n + 1))).filter (fun v => Function.Injective v ∧
       (∀ j, 0 < (v j).val) ∧ ∑ j, ![3, 2, 1] j * (v j).val = n)).card := by
   unfold D
-  rw [← img3]
-  exact card_D ![3, 2, 1] (by decide) (by decide)
+  rw [card_D ![3, 2, 1] (by decide) (by decide), B3]
 
-/-- The g.f. of the counts as a combination of products of the P m. -/
 lemma gf_P : PowerSeries.mk (fun n => (a n : ℚ)) =
     C (100 : ℚ) * (P 6) + C (-54 : ℚ) * (P 5 * P 1) + C (-45 : ℚ) * (P 4 * P 2) + C (60 : ℚ) * (P 3 * P 2 * P 1) + C (-60 : ℚ) * (P 3 * P 3) := by
   ext n
-  rw [coeff_mk, a_split, cD0, cD1, cD2, cD3, B0, B1, B2, B3]
+  rw [coeff_mk, a_split, cD0, cD1, cD2, cD3]
   push_cast
   rw [card_V1 6 n (by norm_num), card_V2 5 1 n (by norm_num) (by norm_num), card_V2 4 2 n (by norm_num) (by norm_num), card_V3 3 2 1 n (by norm_num) (by norm_num) (by norm_num)]
   simp only [map_add, coeff_C_mul]
   norm_num
   ring
-
-lemma a_zero : a 0 = 0 := by decide
 
 /-- Barker's g.f. -/
 theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
@@ -698,11 +675,7 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
       PowerSeries.mk (fun n => (a n : ℚ)) := by
     ext n
     simp only [coeff_mk]
-    split_ifs with h
-    · subst h
-      rw [a_zero]
-      simp
-    · rfl
+    split_ifs with h <;> simp [show a 0 = 0 by decide, h]
   rw [hA, gf_P]
   simp only [map_neg, map_ofNat]
   have h1 := hP 1 (by norm_num)
@@ -729,60 +702,17 @@ theorem recur : ∀ n : ℕ, 17 < n → (a n : ℤ) = -a (n - 1) - a (n - 2) + a
   have h := congrArg (coeff n) gf
   set A := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
   have e1 : A * ((1 - X) ^ 3 * (1 + X) ^ 2 * (1 - X + X ^ 2) * (1 + X ^ 2) * (1 + X + X ^ 2) ^ 2 * (1 + X + X ^ 2 + X ^ 3 + X ^ 4)) = A + A * X ^ 1 + A * X ^ 2 - A * X ^ 4 - A * X ^ 5 * C 2 - A * X ^ 6 * C 3 - A * X ^ 7 * C 2 - A * X ^ 8 + A * X ^ 9 + A * X ^ 10 * C 2 + A * X ^ 11 * C 3 + A * X ^ 12 * C 2 + A * X ^ 13 - A * X ^ 15 - A * X ^ 16 - A * X ^ 17 := by
-    rw [show (C (2 : ℚ) : ℚ⟦X⟧) = 2 from map_ofNat C 2, show (C (3 : ℚ) : ℚ⟦X⟧) = 3 from map_ofNat C 3]
+    simp only [map_ofNat]
     ring
   have e2 : (X ^ 6 * (1 + 7 * X + 28 * X ^ 2 + 33 * X ^ 3 + 122 * X ^ 4 + 286 * X ^ 5 + 394 * X ^ 6 + 638 * X ^ 7 + 687 * X ^ 8 + 652 * X ^ 9 + 433 * X ^ 10 + 319 * X ^ 11) : ℚ⟦X⟧) = X ^ 6 + X ^ 7 * C 7 + X ^ 8 * C 28 + X ^ 9 * C 33 + X ^ 10 * C 122 + X ^ 11 * C 286 + X ^ 12 * C 394 + X ^ 13 * C 638 + X ^ 14 * C 687 + X ^ 15 * C 652 + X ^ 16 * C 433 + X ^ 17 * C 319 := by
-    rw [show (C (7 : ℚ) : ℚ⟦X⟧) = 7 from map_ofNat C 7, show (C (28 : ℚ) : ℚ⟦X⟧) = 28 from map_ofNat C 28, show (C (33 : ℚ) : ℚ⟦X⟧) = 33 from map_ofNat C 33, show (C (122 : ℚ) : ℚ⟦X⟧) = 122 from map_ofNat C 122, show (C (286 : ℚ) : ℚ⟦X⟧) = 286 from map_ofNat C 286, show (C (319 : ℚ) : ℚ⟦X⟧) = 319 from map_ofNat C 319, show (C (394 : ℚ) : ℚ⟦X⟧) = 394 from map_ofNat C 394, show (C (433 : ℚ) : ℚ⟦X⟧) = 433 from map_ofNat C 433, show (C (638 : ℚ) : ℚ⟦X⟧) = 638 from map_ofNat C 638, show (C (652 : ℚ) : ℚ⟦X⟧) = 652 from map_ofNat C 652, show (C (687 : ℚ) : ℚ⟦X⟧) = 687 from map_ofNat C 687]
+    simp only [map_ofNat]
     ring
   rw [e1, e2] at h
   simp only [map_sub, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, hA, coeff_mk] at h
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 18 := ⟨n - 18, by omega⟩
-  simp only [show ¬ (m + 18 = 0) by omega,
-    show 1 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 1 = 0) by omega,
-    show 2 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 2 = 0) by omega,
-    show 4 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 4 = 0) by omega,
-    show 5 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 5 = 0) by omega,
-    show 6 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 6 = 0) by omega,
-    show 7 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 7 = 0) by omega,
-    show 8 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 8 = 0) by omega,
-    show 9 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 9 = 0) by omega,
-    show 10 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 10 = 0) by omega,
-    show 11 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 11 = 0) by omega,
-    show 12 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 12 = 0) by omega,
-    show 13 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 13 = 0) by omega,
-    show 15 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 15 = 0) by omega,
-    show 16 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 16 = 0) by omega,
-    show 17 ≤ m + 18 by omega,
-    show ¬ (m + 18 - 17 = 0) by omega,
-    show ¬ (m + 18 = 6) by omega,
-    show ¬ (m + 18 = 7) by omega,
-    show ¬ (m + 18 = 8) by omega,
-    show ¬ (m + 18 = 9) by omega,
-    show ¬ (m + 18 = 10) by omega,
-    show ¬ (m + 18 = 11) by omega,
-    show ¬ (m + 18 = 12) by omega,
-    show ¬ (m + 18 = 13) by omega,
-    show ¬ (m + 18 = 14) by omega,
-    show ¬ (m + 18 = 15) by omega,
-    show ¬ (m + 18 = 16) by omega,
-    show ¬ (m + 18 = 17) by omega, if_true, if_false] at h
-  have hq : (a (m + 18) : ℚ) = -a (m + 18 - 1) - a (m + 18 - 2) + a (m + 18 - 4) + 2 * a (m + 18 - 5) + 3 * a (m + 18 - 6) + 2 * a (m + 18 - 7) + a (m + 18 - 8) - a (m + 18 - 9) - 2 * a (m + 18 - 10) - 3 * a (m + 18 - 11) - 2 * a (m + 18 - 12) - a (m + 18 - 13) + a (m + 18 - 15) + a (m + 18 - 16) + a (m + 18 - 17) := by
-    linear_combination h
-  exact_mod_cast hq
+  simp only [show ¬(n = 0) by omega, show 1 ≤ n by omega, show ¬(n - 1 = 0) by omega, show 2 ≤ n by omega, show ¬(n - 2 = 0) by omega, show 4 ≤ n by omega, show ¬(n - 4 = 0) by omega, show 5 ≤ n by omega, show ¬(n - 5 = 0) by omega, show 6 ≤ n by omega, show ¬(n - 6 = 0) by omega, show 7 ≤ n by omega, show ¬(n - 7 = 0) by omega, show 8 ≤ n by omega, show ¬(n - 8 = 0) by omega, show 9 ≤ n by omega, show ¬(n - 9 = 0) by omega, show 10 ≤ n by omega, show ¬(n - 10 = 0) by omega, show 11 ≤ n by omega, show ¬(n - 11 = 0) by omega, show 12 ≤ n by omega, show ¬(n - 12 = 0) by omega, show 13 ≤ n by omega, show ¬(n - 13 = 0) by omega, show 15 ≤ n by omega, show ¬(n - 15 = 0) by omega, show 16 ≤ n by omega, show ¬(n - 16 = 0) by omega, show 17 ≤ n by omega, show ¬(n - 17 = 0) by omega, show ¬(n = 6) by omega, show ¬(n = 7) by omega, show ¬(n = 8) by omega, show ¬(n = 9) by omega, show ¬(n = 10) by omega, show ¬(n = 11) by omega, show ¬(n = 12) by omega, show ¬(n = 13) by omega, show ¬(n = 14) by omega, show ¬(n = 15) by omega, show ¬(n = 16) by omega, show ¬(n = 17) by omega, if_true, if_false] at h
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  linear_combination h
 
 /-- Barker's conjectures: the g.f. and the recurrence. -/
 theorem conjecture :
