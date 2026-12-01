@@ -522,61 +522,6 @@ private lemma inv_sub_re_sum_ge {n : ℕ} (hn : 2 ≤ n) {a : ℝ} (ha : 1 < a)
 
 /-! ### Section 4: Integral representation for `x ^ s` (`0 < s < 1`) -/
 
-private lemma integrableOn_kernel {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
-    IntegrableOn (fun u : ℝ => (1 + u)⁻¹ * u ^ (s - 1)) (Set.Ioi 0) := by
-  have hsplit : Set.Ioi (0 : ℝ) = Set.Ioc 0 1 ∪ Set.Ioi 1 := (Set.Ioc_union_Ioi_eq_Ioi zero_le_one).symm
-  rw [hsplit]
-  refine IntegrableOn.union ?_ ?_
-  · have hdom : IntegrableOn (fun u : ℝ => u ^ (s - 1)) (Set.Ioc 0 1) := by
-      rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
-      exact intervalIntegral.intervalIntegrable_rpow' (by linarith)
-    refine hdom.mono' ?_ ?_
-    · exact ((continuousOn_const.add continuousOn_id).inv₀ (fun u hu => by
-          have hu0 : 0 < u := hu.1; dsimp; linarith)).aestronglyMeasurable
-        measurableSet_Ioc |>.mul
-        ((ContinuousOn.rpow_const continuousOn_id (fun u hu => Or.inl hu.1.ne')).aestronglyMeasurable
-          measurableSet_Ioc)
-    · filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-      have hu0 : 0 < u := hu.1
-      have h1 : 0 < 1 + u := by linarith
-      have hrp : 0 ≤ u ^ (s - 1) := Real.rpow_nonneg hu0.le _
-      rw [Real.norm_of_nonneg (mul_nonneg (inv_nonneg.mpr h1.le) hrp)]
-      have hinv : (1 + u)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
-      nlinarith
-  · have hdom : IntegrableOn (fun u : ℝ => u ^ (s - 2)) (Set.Ioi 1) :=
-      integrableOn_Ioi_rpow_of_lt (by linarith) zero_lt_one
-    refine hdom.mono' ?_ ?_
-    · exact ((continuousOn_const.add continuousOn_id).inv₀ (fun u hu => by
-          have hu1 : 1 < u := hu; dsimp; linarith)).aestronglyMeasurable
-        measurableSet_Ioi |>.mul
-        ((ContinuousOn.rpow_const continuousOn_id (fun u hu => Or.inl (lt_trans zero_lt_one hu).ne')).aestronglyMeasurable
-          measurableSet_Ioi)
-    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
-      have hu1 : 1 < u := hu
-      have hu0 : 0 < u := lt_trans zero_lt_one hu1
-      have h1 : 0 < 1 + u := by linarith
-      have hrp : 0 ≤ u ^ (s - 1) := Real.rpow_nonneg hu0.le _
-      rw [Real.norm_of_nonneg (mul_nonneg (inv_nonneg.mpr h1.le) hrp)]
-      have hinv : (1 + u)⁻¹ ≤ u⁻¹ := inv_anti₀ hu0 (by linarith)
-      have hpow : u⁻¹ * u ^ (s - 1) = u ^ (s - 2) := by
-        rw [← Real.rpow_neg_one, ← Real.rpow_add hu0]
-        congr 1; ring
-      calc (1 + u)⁻¹ * u ^ (s - 1) ≤ u⁻¹ * u ^ (s - 1) :=
-            mul_le_mul_of_nonneg_right hinv hrp
-        _ = u ^ (s - 2) := hpow
-
-private lemma integral_kernel_pos {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
-    0 < ∫ u in Set.Ioi (0 : ℝ), (1 + u)⁻¹ * u ^ (s - 1) := by
-  have hp (u : ℝ) (hu : u ∈ Set.Ioi (0:ℝ)) : 0 < (1+u)⁻¹ * u^(s-1) :=
-    mul_pos (inv_pos.mpr (by change 0<u at hu; linarith)) (Real.rpow_pos_of_pos hu _)
-  have hsup : Set.Ioi (0:ℝ) ⊆ Function.support (fun u : ℝ => (1+u)⁻¹ * u^(s-1)) :=
-    fun u hu => (hp u hu).ne'
-  rw [setIntegral_pos_iff_support_of_nonneg_ae
-    (ae_restrict_of_forall_mem measurableSet_Ioi fun u hu => (hp u hu).le)
-    (integrableOn_kernel hs0 hs1),
-    Set.inter_eq_self_of_subset_right hsup]
-  simp
-
 private lemma integrableOn_scaled {x s : ℝ} (hx : 0 ≤ x) (hs0 : 0 < s) (hs1 : s < 1) :
     IntegrableOn (fun lam : ℝ => (x / (x + lam)) * lam ^ (s - 1)) (Set.Ioi 0) := by
   rcases eq_or_lt_of_le hx with rfl | hxpos
@@ -626,6 +571,18 @@ private lemma integrableOn_scaled {x s : ℝ} (hx : 0 ≤ x) (hs0 : 0 < s) (hs1 
             ≤ (x * lam⁻¹) * lam ^ (s - 1) := mul_le_mul_of_nonneg_right hinv hrp
           _ = x * (lam⁻¹ * lam ^ (s - 1)) := by ring
           _ = x * lam ^ (s - 2) := by rw [hpow]
+
+private lemma integral_kernel_pos {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
+    0 < ∫ u in Set.Ioi (0 : ℝ), (1 + u)⁻¹ * u ^ (s - 1) := by
+  have hp (u : ℝ) (hu : u ∈ Set.Ioi (0:ℝ)) : 0 < (1+u)⁻¹ * u^(s-1) :=
+    mul_pos (inv_pos.mpr (by change 0<u at hu; linarith)) (Real.rpow_pos_of_pos hu _)
+  have hsup : Set.Ioi (0:ℝ) ⊆ Function.support (fun u : ℝ => (1+u)⁻¹ * u^(s-1)) :=
+    fun u hu => (hp u hu).ne'
+  rw [setIntegral_pos_iff_support_of_nonneg_ae
+    (ae_restrict_of_forall_mem measurableSet_Ioi fun u hu => (hp u hu).le)
+    (by simpa [one_div] using integrableOn_scaled (x := 1) zero_le_one hs0 hs1),
+    Set.inter_eq_self_of_subset_right hsup]
+  simp
 
 private lemma integral_scaled_eq {x s : ℝ} (hx : 0 ≤ x) (hs0 : 0 < s) (hs1 : s < 1) :
     ∫ lam in Set.Ioi (0 : ℝ), (x / (x + lam)) * lam ^ (s - 1) =
