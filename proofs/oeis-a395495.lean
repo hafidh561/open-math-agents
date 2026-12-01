@@ -353,28 +353,28 @@ end PolyominoSearch
 namespace PolyominoSearch
 
 /-- Explicit starting states keep each closed kernel computation small. -/
-private structure Branch where
+private structure q6 where
   remaining : ℕ
   queue : List Cell
   seen : ℕ
   possible : ℕ
 
-private def project (s : Branch) := check s.remaining s.queue s.seen s.possible
+private def q1 (s : q6) := check s.remaining s.queue s.seen s.possible
 
-private def choose (s : Branch) : Branch :=
+private def q2 (s : q6) : q6 :=
   match s with
   | ⟨n+1,v::tail,seen,possible⟩ =>
       let next := fresh v seen
       ⟨n,next++tail,remember next seen,possible &&& possibilities v⟩
   | x => x
 
-private def discardFront (s : Branch) : Branch :=
+private def q3 (s : q6) : q6 :=
   match s with
   | ⟨n+1,_::tail,seen,possible⟩ => ⟨n+1,tail,seen,possible⟩
   | x => x
 
-private theorem splitChecked (s : Branch) (a : project (choose s)=true)
-    (b : project (discardFront s)=true) : project s=true := by
+private lemma q5 (s : q6) (a : q1 (q2 s)=true)
+    (b : q1 (q3 s)=true) : q1 s=true := by
   obtain ⟨_ | n,queue,seen,possible⟩ := s
   · exact a
   · cases queue with
@@ -384,264 +384,264 @@ private theorem splitChecked (s : Branch) (a : project (choose s)=true)
       rw [Bool.and_eq_true]
       exact ⟨a,b⟩
 
-private def start : Branch :=
+private def q4 : q6 :=
   ⟨10,initial,remember initial (remember [origin] 0),possibilities origin⟩
 
-private theorem testYYYYYY : project (choose (choose (choose (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t1 : q1 (q2 (q2 (q2 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYYYN : project (discardFront (choose (choose (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t2 : q1 (q3 (q2 (q2 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYYY : project (choose (choose (choose (choose (choose start)))))=true := splitChecked _ testYYYYYY testYYYYYN
+private lemma t3 : q1 (q2 (q2 (q2 (q2 (q2 q4)))))=true := q5 _ t1 t2
 
-private theorem testYYYYNY : project (choose (discardFront (choose (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t4 : q1 (q2 (q3 (q2 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYYNN : project (discardFront (discardFront (choose (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t5 : q1 (q3 (q3 (q2 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYYN : project (discardFront (choose (choose (choose (choose start)))))=true := splitChecked _ testYYYYNY testYYYYNN
+private lemma t6 : q1 (q3 (q2 (q2 (q2 (q2 q4)))))=true := q5 _ t4 t5
 
-private theorem testYYYY : project (choose (choose (choose (choose start))))=true := splitChecked _ testYYYYY testYYYYN
+private lemma t7 : q1 (q2 (q2 (q2 (q2 q4))))=true := q5 _ t3 t6
 
-private theorem testYYYNYY : project (choose (choose (discardFront (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t8 : q1 (q2 (q2 (q3 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYNYN : project (discardFront (choose (discardFront (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t9 : q1 (q3 (q2 (q3 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYNY : project (choose (discardFront (choose (choose (choose start)))))=true := splitChecked _ testYYYNYY testYYYNYN
+private lemma t10 : q1 (q2 (q3 (q2 (q2 (q2 q4)))))=true := q5 _ t8 t9
 
-private theorem testYYYNNY : project (choose (discardFront (discardFront (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t11 : q1 (q2 (q3 (q3 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYNNN : project (discardFront (discardFront (discardFront (choose (choose (choose start))))))=true := by decide +kernel
+private lemma t12 : q1 (q3 (q3 (q3 (q2 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYYNN : project (discardFront (discardFront (choose (choose (choose start)))))=true := splitChecked _ testYYYNNY testYYYNNN
+private lemma t13 : q1 (q3 (q3 (q2 (q2 (q2 q4)))))=true := q5 _ t11 t12
 
-private theorem testYYYN : project (discardFront (choose (choose (choose start))))=true := splitChecked _ testYYYNY testYYYNN
+private lemma t14 : q1 (q3 (q2 (q2 (q2 q4))))=true := q5 _ t10 t13
 
-private theorem testYYY : project (choose (choose (choose start)))=true := splitChecked _ testYYYY testYYYN
+private lemma t15 : q1 (q2 (q2 (q2 q4)))=true := q5 _ t7 t14
 
-private theorem testYYNYYY : project (choose (choose (choose (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t16 : q1 (q2 (q2 (q2 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNYYN : project (discardFront (choose (choose (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t17 : q1 (q3 (q2 (q2 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNYY : project (choose (choose (discardFront (choose (choose start)))))=true := splitChecked _ testYYNYYY testYYNYYN
+private lemma t18 : q1 (q2 (q2 (q3 (q2 (q2 q4)))))=true := q5 _ t16 t17
 
-private theorem testYYNYNY : project (choose (discardFront (choose (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t19 : q1 (q2 (q3 (q2 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNYNN : project (discardFront (discardFront (choose (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t20 : q1 (q3 (q3 (q2 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNYN : project (discardFront (choose (discardFront (choose (choose start)))))=true := splitChecked _ testYYNYNY testYYNYNN
+private lemma t21 : q1 (q3 (q2 (q3 (q2 (q2 q4)))))=true := q5 _ t19 t20
 
-private theorem testYYNY : project (choose (discardFront (choose (choose start))))=true := splitChecked _ testYYNYY testYYNYN
+private lemma t22 : q1 (q2 (q3 (q2 (q2 q4))))=true := q5 _ t18 t21
 
-private theorem testYYNNYY : project (choose (choose (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t23 : q1 (q2 (q2 (q3 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNNYN : project (discardFront (choose (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t24 : q1 (q3 (q2 (q3 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNNY : project (choose (discardFront (discardFront (choose (choose start)))))=true := splitChecked _ testYYNNYY testYYNNYN
+private lemma t25 : q1 (q2 (q3 (q3 (q2 (q2 q4)))))=true := q5 _ t23 t24
 
-private theorem testYYNNNY : project (choose (discardFront (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t26 : q1 (q2 (q3 (q3 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNNNN : project (discardFront (discardFront (discardFront (discardFront (choose (choose start))))))=true := by decide +kernel
+private lemma t27 : q1 (q3 (q3 (q3 (q3 (q2 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYYNNN : project (discardFront (discardFront (discardFront (choose (choose start)))))=true := splitChecked _ testYYNNNY testYYNNNN
+private lemma t28 : q1 (q3 (q3 (q3 (q2 (q2 q4)))))=true := q5 _ t26 t27
 
-private theorem testYYNN : project (discardFront (discardFront (choose (choose start))))=true := splitChecked _ testYYNNY testYYNNN
+private lemma t29 : q1 (q3 (q3 (q2 (q2 q4))))=true := q5 _ t25 t28
 
-private theorem testYYN : project (discardFront (choose (choose start)))=true := splitChecked _ testYYNY testYYNN
+private lemma t30 : q1 (q3 (q2 (q2 q4)))=true := q5 _ t22 t29
 
-private theorem testYY : project (choose (choose start))=true := splitChecked _ testYYY testYYN
+private lemma t31 : q1 (q2 (q2 q4))=true := q5 _ t15 t30
 
-private theorem testYNYYYY : project (choose (choose (choose (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t32 : q1 (q2 (q2 (q2 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYYYN : project (discardFront (choose (choose (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t33 : q1 (q3 (q2 (q2 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYYY : project (choose (choose (choose (discardFront (choose start)))))=true := splitChecked _ testYNYYYY testYNYYYN
+private lemma t34 : q1 (q2 (q2 (q2 (q3 (q2 q4)))))=true := q5 _ t32 t33
 
-private theorem testYNYYNY : project (choose (discardFront (choose (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t35 : q1 (q2 (q3 (q2 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYYNN : project (discardFront (discardFront (choose (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t36 : q1 (q3 (q3 (q2 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYYN : project (discardFront (choose (choose (discardFront (choose start)))))=true := splitChecked _ testYNYYNY testYNYYNN
+private lemma t37 : q1 (q3 (q2 (q2 (q3 (q2 q4)))))=true := q5 _ t35 t36
 
-private theorem testYNYY : project (choose (choose (discardFront (choose start))))=true := splitChecked _ testYNYYY testYNYYN
+private lemma t38 : q1 (q2 (q2 (q3 (q2 q4))))=true := q5 _ t34 t37
 
-private theorem testYNYNYY : project (choose (choose (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t39 : q1 (q2 (q2 (q3 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYNYN : project (discardFront (choose (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t40 : q1 (q3 (q2 (q3 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYNY : project (choose (discardFront (choose (discardFront (choose start)))))=true := splitChecked _ testYNYNYY testYNYNYN
+private lemma t41 : q1 (q2 (q3 (q2 (q3 (q2 q4)))))=true := q5 _ t39 t40
 
-private theorem testYNYNNY : project (choose (discardFront (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t42 : q1 (q2 (q3 (q3 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYNNN : project (discardFront (discardFront (discardFront (choose (discardFront (choose start))))))=true := by decide +kernel
+private lemma t43 : q1 (q3 (q3 (q3 (q2 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNYNN : project (discardFront (discardFront (choose (discardFront (choose start)))))=true := splitChecked _ testYNYNNY testYNYNNN
+private lemma t44 : q1 (q3 (q3 (q2 (q3 (q2 q4)))))=true := q5 _ t42 t43
 
-private theorem testYNYN : project (discardFront (choose (discardFront (choose start))))=true := splitChecked _ testYNYNY testYNYNN
+private lemma t45 : q1 (q3 (q2 (q3 (q2 q4))))=true := q5 _ t41 t44
 
-private theorem testYNY : project (choose (discardFront (choose start)))=true := splitChecked _ testYNYY testYNYN
+private lemma t46 : q1 (q2 (q3 (q2 q4)))=true := q5 _ t38 t45
 
-private theorem testYNNYYY : project (choose (choose (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t47 : q1 (q2 (q2 (q2 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNYYN : project (discardFront (choose (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t48 : q1 (q3 (q2 (q2 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNYY : project (choose (choose (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNYYY testYNNYYN
+private lemma t49 : q1 (q2 (q2 (q3 (q3 (q2 q4)))))=true := q5 _ t47 t48
 
-private theorem testYNNYNY : project (choose (discardFront (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t50 : q1 (q2 (q3 (q2 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNYNN : project (discardFront (discardFront (choose (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t51 : q1 (q3 (q3 (q2 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNYN : project (discardFront (choose (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNYNY testYNNYNN
+private lemma t52 : q1 (q3 (q2 (q3 (q3 (q2 q4)))))=true := q5 _ t50 t51
 
-private theorem testYNNY : project (choose (discardFront (discardFront (choose start))))=true := splitChecked _ testYNNYY testYNNYN
+private lemma t53 : q1 (q2 (q3 (q3 (q2 q4))))=true := q5 _ t49 t52
 
-private theorem testYNNNYY : project (choose (choose (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t54 : q1 (q2 (q2 (q3 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNNYN : project (discardFront (choose (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t55 : q1 (q3 (q2 (q3 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNNY : project (choose (discardFront (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNNYY testYNNNYN
+private lemma t56 : q1 (q2 (q3 (q3 (q3 (q2 q4)))))=true := q5 _ t54 t55
 
-private theorem testYNNNNY : project (choose (discardFront (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t57 : q1 (q2 (q3 (q3 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNNNN : project (discardFront (discardFront (discardFront (discardFront (discardFront (choose start))))))=true := by decide +kernel
+private lemma t58 : q1 (q3 (q3 (q3 (q3 (q3 (q2 q4))))))=true := by decide +kernel
 
-private theorem testYNNNN : project (discardFront (discardFront (discardFront (discardFront (choose start)))))=true := splitChecked _ testYNNNNY testYNNNNN
+private lemma t59 : q1 (q3 (q3 (q3 (q3 (q2 q4)))))=true := q5 _ t57 t58
 
-private theorem testYNNN : project (discardFront (discardFront (discardFront (choose start))))=true := splitChecked _ testYNNNY testYNNNN
+private lemma t60 : q1 (q3 (q3 (q3 (q2 q4))))=true := q5 _ t56 t59
 
-private theorem testYNN : project (discardFront (discardFront (choose start)))=true := splitChecked _ testYNNY testYNNN
+private lemma t61 : q1 (q3 (q3 (q2 q4)))=true := q5 _ t53 t60
 
-private theorem testYN : project (discardFront (choose start))=true := splitChecked _ testYNY testYNN
+private lemma t62 : q1 (q3 (q2 q4))=true := q5 _ t46 t61
 
-private theorem testY : project (choose start)=true := splitChecked _ testYY testYN
+private lemma t63 : q1 (q2 q4)=true := q5 _ t31 t62
 
-private theorem testNYYYYY : project (choose (choose (choose (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t64 : q1 (q2 (q2 (q2 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYYYN : project (discardFront (choose (choose (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t65 : q1 (q3 (q2 (q2 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYYY : project (choose (choose (choose (choose (discardFront start)))))=true := splitChecked _ testNYYYYY testNYYYYN
+private lemma t66 : q1 (q2 (q2 (q2 (q2 (q3 q4)))))=true := q5 _ t64 t65
 
-private theorem testNYYYNY : project (choose (discardFront (choose (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t67 : q1 (q2 (q3 (q2 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYYNN : project (discardFront (discardFront (choose (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t68 : q1 (q3 (q3 (q2 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYYN : project (discardFront (choose (choose (choose (discardFront start)))))=true := splitChecked _ testNYYYNY testNYYYNN
+private lemma t69 : q1 (q3 (q2 (q2 (q2 (q3 q4)))))=true := q5 _ t67 t68
 
-private theorem testNYYY : project (choose (choose (choose (discardFront start))))=true := splitChecked _ testNYYYY testNYYYN
+private lemma t70 : q1 (q2 (q2 (q2 (q3 q4))))=true := q5 _ t66 t69
 
-private theorem testNYYNYY : project (choose (choose (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t71 : q1 (q2 (q2 (q3 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYNYN : project (discardFront (choose (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t72 : q1 (q3 (q2 (q3 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYNY : project (choose (discardFront (choose (choose (discardFront start)))))=true := splitChecked _ testNYYNYY testNYYNYN
+private lemma t73 : q1 (q2 (q3 (q2 (q2 (q3 q4)))))=true := q5 _ t71 t72
 
-private theorem testNYYNNY : project (choose (discardFront (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t74 : q1 (q2 (q3 (q3 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYNNN : project (discardFront (discardFront (discardFront (choose (choose (discardFront start))))))=true := by decide +kernel
+private lemma t75 : q1 (q3 (q3 (q3 (q2 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYYNN : project (discardFront (discardFront (choose (choose (discardFront start)))))=true := splitChecked _ testNYYNNY testNYYNNN
+private lemma t76 : q1 (q3 (q3 (q2 (q2 (q3 q4)))))=true := q5 _ t74 t75
 
-private theorem testNYYN : project (discardFront (choose (choose (discardFront start))))=true := splitChecked _ testNYYNY testNYYNN
+private lemma t77 : q1 (q3 (q2 (q2 (q3 q4))))=true := q5 _ t73 t76
 
-private theorem testNYY : project (choose (choose (discardFront start)))=true := splitChecked _ testNYYY testNYYN
+private lemma t78 : q1 (q2 (q2 (q3 q4)))=true := q5 _ t70 t77
 
-private theorem testNYNYYY : project (choose (choose (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t79 : q1 (q2 (q2 (q2 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNYYN : project (discardFront (choose (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t80 : q1 (q3 (q2 (q2 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNYY : project (choose (choose (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNYYY testNYNYYN
+private lemma t81 : q1 (q2 (q2 (q3 (q2 (q3 q4)))))=true := q5 _ t79 t80
 
-private theorem testNYNYNY : project (choose (discardFront (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t82 : q1 (q2 (q3 (q2 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNYNN : project (discardFront (discardFront (choose (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t83 : q1 (q3 (q3 (q2 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNYN : project (discardFront (choose (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNYNY testNYNYNN
+private lemma t84 : q1 (q3 (q2 (q3 (q2 (q3 q4)))))=true := q5 _ t82 t83
 
-private theorem testNYNY : project (choose (discardFront (choose (discardFront start))))=true := splitChecked _ testNYNYY testNYNYN
+private lemma t85 : q1 (q2 (q3 (q2 (q3 q4))))=true := q5 _ t81 t84
 
-private theorem testNYNNYY : project (choose (choose (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t86 : q1 (q2 (q2 (q3 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNNYN : project (discardFront (choose (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t87 : q1 (q3 (q2 (q3 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNNY : project (choose (discardFront (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNNYY testNYNNYN
+private lemma t88 : q1 (q2 (q3 (q3 (q2 (q3 q4)))))=true := q5 _ t86 t87
 
-private theorem testNYNNNY : project (choose (discardFront (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t89 : q1 (q2 (q3 (q3 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNNNN : project (discardFront (discardFront (discardFront (discardFront (choose (discardFront start))))))=true := by decide +kernel
+private lemma t90 : q1 (q3 (q3 (q3 (q3 (q2 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNYNNN : project (discardFront (discardFront (discardFront (choose (discardFront start)))))=true := splitChecked _ testNYNNNY testNYNNNN
+private lemma t91 : q1 (q3 (q3 (q3 (q2 (q3 q4)))))=true := q5 _ t89 t90
 
-private theorem testNYNN : project (discardFront (discardFront (choose (discardFront start))))=true := splitChecked _ testNYNNY testNYNNN
+private lemma t92 : q1 (q3 (q3 (q2 (q3 q4))))=true := q5 _ t88 t91
 
-private theorem testNYN : project (discardFront (choose (discardFront start)))=true := splitChecked _ testNYNY testNYNN
+private lemma t93 : q1 (q3 (q2 (q3 q4)))=true := q5 _ t85 t92
 
-private theorem testNY : project (choose (discardFront start))=true := splitChecked _ testNYY testNYN
+private lemma t94 : q1 (q2 (q3 q4))=true := q5 _ t78 t93
 
-private theorem testNNYYYY : project (choose (choose (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t95 : q1 (q2 (q2 (q2 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYYYN : project (discardFront (choose (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t96 : q1 (q3 (q2 (q2 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYYY : project (choose (choose (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYYYY testNNYYYN
+private lemma t97 : q1 (q2 (q2 (q2 (q3 (q3 q4)))))=true := q5 _ t95 t96
 
-private theorem testNNYYNY : project (choose (discardFront (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t98 : q1 (q2 (q3 (q2 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYYNN : project (discardFront (discardFront (choose (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t99 : q1 (q3 (q3 (q2 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYYN : project (discardFront (choose (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYYNY testNNYYNN
+private lemma t100 : q1 (q3 (q2 (q2 (q3 (q3 q4)))))=true := q5 _ t98 t99
 
-private theorem testNNYY : project (choose (choose (discardFront (discardFront start))))=true := splitChecked _ testNNYYY testNNYYN
+private lemma t101 : q1 (q2 (q2 (q3 (q3 q4))))=true := q5 _ t97 t100
 
-private theorem testNNYNYY : project (choose (choose (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t102 : q1 (q2 (q2 (q3 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYNYN : project (discardFront (choose (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t103 : q1 (q3 (q2 (q3 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYNY : project (choose (discardFront (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYNYY testNNYNYN
+private lemma t104 : q1 (q2 (q3 (q2 (q3 (q3 q4)))))=true := q5 _ t102 t103
 
-private theorem testNNYNNY : project (choose (discardFront (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t105 : q1 (q2 (q3 (q3 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYNNN : project (discardFront (discardFront (discardFront (choose (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t106 : q1 (q3 (q3 (q3 (q2 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNYNN : project (discardFront (discardFront (choose (discardFront (discardFront start)))))=true := splitChecked _ testNNYNNY testNNYNNN
+private lemma t107 : q1 (q3 (q3 (q2 (q3 (q3 q4)))))=true := q5 _ t105 t106
 
-private theorem testNNYN : project (discardFront (choose (discardFront (discardFront start))))=true := splitChecked _ testNNYNY testNNYNN
+private lemma t108 : q1 (q3 (q2 (q3 (q3 q4))))=true := q5 _ t104 t107
 
-private theorem testNNY : project (choose (discardFront (discardFront start)))=true := splitChecked _ testNNYY testNNYN
+private lemma t109 : q1 (q2 (q3 (q3 q4)))=true := q5 _ t101 t108
 
-private theorem testNNNYYY : project (choose (choose (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t110 : q1 (q2 (q2 (q2 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNYYN : project (discardFront (choose (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t111 : q1 (q3 (q2 (q2 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNYY : project (choose (choose (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNYYY testNNNYYN
+private lemma t112 : q1 (q2 (q2 (q3 (q3 (q3 q4)))))=true := q5 _ t110 t111
 
-private theorem testNNNYNY : project (choose (discardFront (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t113 : q1 (q2 (q3 (q2 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNYNN : project (discardFront (discardFront (choose (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t114 : q1 (q3 (q3 (q2 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNYN : project (discardFront (choose (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNYNY testNNNYNN
+private lemma t115 : q1 (q3 (q2 (q3 (q3 (q3 q4)))))=true := q5 _ t113 t114
 
-private theorem testNNNY : project (choose (discardFront (discardFront (discardFront start))))=true := splitChecked _ testNNNYY testNNNYN
+private lemma t116 : q1 (q2 (q3 (q3 (q3 q4))))=true := q5 _ t112 t115
 
-private theorem testNNNNYY : project (choose (choose (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t117 : q1 (q2 (q2 (q3 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNNYN : project (discardFront (choose (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t118 : q1 (q3 (q2 (q3 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNNY : project (choose (discardFront (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNNYY testNNNNYN
+private lemma t119 : q1 (q2 (q3 (q3 (q3 (q3 q4)))))=true := q5 _ t117 t118
 
-private theorem testNNNNNY : project (choose (discardFront (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t120 : q1 (q2 (q3 (q3 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNNNN : project (discardFront (discardFront (discardFront (discardFront (discardFront (discardFront start))))))=true := by decide +kernel
+private lemma t121 : q1 (q3 (q3 (q3 (q3 (q3 (q3 q4))))))=true := by decide +kernel
 
-private theorem testNNNNN : project (discardFront (discardFront (discardFront (discardFront (discardFront start)))))=true := splitChecked _ testNNNNNY testNNNNNN
+private lemma t122 : q1 (q3 (q3 (q3 (q3 (q3 q4)))))=true := q5 _ t120 t121
 
-private theorem testNNNN : project (discardFront (discardFront (discardFront (discardFront start))))=true := splitChecked _ testNNNNY testNNNNN
+private lemma t123 : q1 (q3 (q3 (q3 (q3 q4))))=true := q5 _ t119 t122
 
-private theorem testNNN : project (discardFront (discardFront (discardFront start)))=true := splitChecked _ testNNNY testNNNN
+private lemma t124 : q1 (q3 (q3 (q3 q4)))=true := q5 _ t116 t123
 
-private theorem testNN : project (discardFront (discardFront start))=true := splitChecked _ testNNY testNNN
+private lemma t125 : q1 (q3 (q3 q4))=true := q5 _ t109 t124
 
-private theorem testN : project (discardFront start)=true := splitChecked _ testNY testNN
+private lemma t126 : q1 (q3 q4)=true := q5 _ t94 t125
 
-private theorem test : project start=true := splitChecked _ testY testN
+private lemma t127 : q1 q4=true := q5 _ t63 t126
 
-theorem allElevenFit : allFit 10=true := test
+theorem allElevenFit : allFit 10=true := t127
 
 end PolyominoSearch
 
