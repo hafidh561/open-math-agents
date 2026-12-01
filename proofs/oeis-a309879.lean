@@ -457,46 +457,7 @@ theorem keyQ' : mk bseq - ((2:ℤ):ℤ⟦X⟧) * (X^1 * mk bseq) - ((-1:ℤ):ℤ
 theorem key (n : ℕ) (hn : 22 < n) : (a n : ℤ) = (2:ℤ) * (a (n - 1) : ℤ) + (-1:ℤ) * (a (n - 2) : ℤ) + (1:ℤ) * (a (n - 3) : ℤ) + (-2:ℤ) * (a (n - 4) : ℤ) + (1:ℤ) * (a (n - 5) : ℤ) + (1:ℤ) * (a (n - 8) : ℤ) + (-2:ℤ) * (a (n - 9) : ℤ) + (2:ℤ) * (a (n - 10) : ℤ) + (-3:ℤ) * (a (n - 11) : ℤ) + (3:ℤ) * (a (n - 12) : ℤ) + (-2:ℤ) * (a (n - 13) : ℤ) + (2:ℤ) * (a (n - 14) : ℤ) + (-1:ℤ) * (a (n - 15) : ℤ) + (-1:ℤ) * (a (n - 18) : ℤ) + (2:ℤ) * (a (n - 19) : ℤ) + (-1:ℤ) * (a (n - 20) : ℤ) + (1:ℤ) * (a (n - 21) : ℤ) + (-2:ℤ) * (a (n - 22) : ℤ) + (1:ℤ) * (a (n - 23) : ℤ) := by
   have h := congrArg (coeff (n)) keyQ'
   simp only [map_sub, map_add, coeff_zmul, coeff_X_pow_mul', coeff_mk, coeff_X_pow, if_pos (show 1 ≤ n by omega), if_pos (show 2 ≤ n by omega), if_pos (show 3 ≤ n by omega), if_pos (show 4 ≤ n by omega), if_pos (show 5 ≤ n by omega), if_pos (show 8 ≤ n by omega), if_pos (show 9 ≤ n by omega), if_pos (show 10 ≤ n by omega), if_pos (show 11 ≤ n by omega), if_pos (show 12 ≤ n by omega), if_pos (show 13 ≤ n by omega), if_pos (show 14 ≤ n by omega), if_pos (show 15 ≤ n by omega), if_pos (show 18 ≤ n by omega), if_pos (show 19 ≤ n by omega), if_pos (show 20 ≤ n by omega), if_pos (show 21 ≤ n by omega), if_pos (show 22 ≤ n by omega), if_pos (show 23 ≤ n by omega), if_neg (show n ≠ 5 from by omega), if_neg (show n ≠ 6 from by omega), if_neg (show n ≠ 7 from by omega), if_neg (show n ≠ 8 from by omega), if_neg (show n ≠ 9 from by omega), if_neg (show n ≠ 10 from by omega), if_neg (show n ≠ 11 from by omega), if_neg (show n ≠ 12 from by omega), if_neg (show n ≠ 13 from by omega), mul_zero, add_zero, sub_zero] at h
-  have e0 : bseq (n) = (a n : ℤ) := (aeq n).symm
-  have e1 : bseq (n - 1) = (a (n - 1) : ℤ) := by rw [aeq (n - 1)] <;> (try (congr 1; omega))
-  have e2 : bseq (n - 2) = (a (n - 2) : ℤ) := by rw [aeq (n - 2)] <;> (try (congr 1; omega))
-  have e3 : bseq (n - 3) = (a (n - 3) : ℤ) := by rw [aeq (n - 3)] <;> (try (congr 1; omega))
-  have e4 : bseq (n - 4) = (a (n - 4) : ℤ) := by rw [aeq (n - 4)] <;> (try (congr 1; omega))
-  have e5 : bseq (n - 5) = (a (n - 5) : ℤ) := by rw [aeq (n - 5)] <;> (try (congr 1; omega))
-  have e8 : bseq (n - 8) = (a (n - 8) : ℤ) := by rw [aeq (n - 8)] <;> (try (congr 1; omega))
-  have e9 : bseq (n - 9) = (a (n - 9) : ℤ) := by rw [aeq (n - 9)] <;> (try (congr 1; omega))
-  have e10 : bseq (n - 10) = (a (n - 10) : ℤ) := by rw [aeq (n - 10)] <;> (try (congr 1; omega))
-  have e11 : bseq (n - 11) = (a (n - 11) : ℤ) := by rw [aeq (n - 11)] <;> (try (congr 1; omega))
-  have e12 : bseq (n - 12) = (a (n - 12) : ℤ) := by rw [aeq (n - 12)] <;> (try (congr 1; omega))
-  have e13 : bseq (n - 13) = (a (n - 13) : ℤ) := by rw [aeq (n - 13)] <;> (try (congr 1; omega))
-  have e14 : bseq (n - 14) = (a (n - 14) : ℤ) := by rw [aeq (n - 14)] <;> (try (congr 1; omega))
-  have e15 : bseq (n - 15) = (a (n - 15) : ℤ) := by rw [aeq (n - 15)] <;> (try (congr 1; omega))
-  have e18 : bseq (n - 18) = (a (n - 18) : ℤ) := by rw [aeq (n - 18)] <;> (try (congr 1; omega))
-  have e19 : bseq (n - 19) = (a (n - 19) : ℤ) := by rw [aeq (n - 19)] <;> (try (congr 1; omega))
-  have e20 : bseq (n - 20) = (a (n - 20) : ℤ) := by rw [aeq (n - 20)] <;> (try (congr 1; omega))
-  have e21 : bseq (n - 21) = (a (n - 21) : ℤ) := by rw [aeq (n - 21)] <;> (try (congr 1; omega))
-  have e22 : bseq (n - 22) = (a (n - 22) : ℤ) := by rw [aeq (n - 22)] <;> (try (congr 1; omega))
-  have e23 : bseq (n - 23) = (a (n - 23) : ℤ) := by rw [aeq (n - 23)] <;> (try (congr 1; omega))
-  rw [e0] at h
-  rw [e1] at h
-  rw [e2] at h
-  rw [e3] at h
-  rw [e4] at h
-  rw [e5] at h
-  rw [e8] at h
-  rw [e9] at h
-  rw [e10] at h
-  rw [e11] at h
-  rw [e12] at h
-  rw [e13] at h
-  rw [e14] at h
-  rw [e15] at h
-  rw [e18] at h
-  rw [e19] at h
-  rw [e20] at h
-  rw [e21] at h
-  rw [e22] at h
-  rw [e23] at h
+  simp only [← aeq] at h
   linarith
 
 end OMA.S_oeis_a309879
