@@ -17,7 +17,7 @@ abbrev LList := List ((ℤ × ℤ) × ℤ)
 def ltPair (a b : ℤ × ℤ) : Bool :=
   decide (a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 < b.2))
 
-theorem eq_of_not_ltPair {a b : ℤ × ℤ} (h1 : ltPair a b = false) (h2 : ltPair b a = false) :
+theorem af {a b : ℤ × ℤ} (h1 : ltPair a b = false) (h2 : ltPair b a = false) :
     a = b := by
   simp only [ltPair, decide_eq_false_iff_not] at h1 h2
   ext <;> omega
@@ -69,62 +69,62 @@ def lDy (a : LList) : LList :=
 noncomputable def lEval (l : LList) : LPoly :=
   (l.map fun kv => single kv.1 kv.2).sum
 
-theorem lEval_nil : lEval [] = 0 := rfl
+theorem aj : lEval [] = 0 := rfl
 
-theorem lEval_cons (kv : (ℤ × ℤ) × ℤ) (l : LList) :
+theorem z7 (kv : (ℤ × ℤ) × ℤ) (l : LList) :
     lEval (kv :: l) = single kv.1 kv.2 + lEval l := by
   simp [lEval]
 
-theorem lEval_append (a b : LList) : lEval (a ++ b) = lEval a + lEval b := by
+theorem ac (a b : LList) : lEval (a ++ b) = lEval a + lEval b := by
   simp [lEval]
 
-theorem lEval_flatten (xss : List LList) :
+theorem ax (xss : List LList) :
     lEval xss.flatten = (xss.map lEval).sum := by
   induction xss with
   | nil => simp [lEval]
-  | cons x xs ih => simp [lEval_append, ih]
+  | cons x xs ih => simp [ac, ih]
 
-theorem lEval_lMergeAux (x : (ℤ × ℤ) × ℤ) (xs : LList) (go : LList → LList)
+theorem ap (x : (ℤ × ℤ) × ℤ) (xs : LList) (go : LList → LList)
     (hgo : ∀ l, lEval (go l) = lEval xs + lEval l) (ys : LList) :
     lEval (lMergeAux x xs go ys) = single x.1 x.2 + lEval xs + lEval ys := by
   induction ys with
-  | nil => simp [lMergeAux, lEval_cons, lEval_nil]
+  | nil => simp [lMergeAux, z7, aj]
   | cons y ys ih =>
     simp only [lMergeAux]
     split_ifs with h1 h2 hs
-    · rw [lEval_cons, hgo (y :: ys)]; abel
-    · rw [lEval_cons, lEval_cons, ih]; abel
-    · have heq : x.1 = y.1 := eq_of_not_ltPair (Bool.eq_false_iff.mpr h1) (Bool.eq_false_iff.mpr h2)
-      rw [hgo ys, lEval_cons]
+    · rw [z7, hgo (y :: ys)]; abel
+    · rw [z7, z7, ih]; abel
+    · have heq : x.1 = y.1 := af (Bool.eq_false_iff.mpr h1) (Bool.eq_false_iff.mpr h2)
+      rw [hgo ys, z7]
       have h0 : single x.1 x.2 + single y.1 y.2 = 0 := by
         rw [← heq, ← single_add, hs, single_zero]
       rw [show single x.1 x.2 + lEval xs + (single y.1 y.2 + lEval ys) =
         (single x.1 x.2 + single y.1 y.2) + (lEval xs + lEval ys) by abel, h0, zero_add]
-    · have heq : x.1 = y.1 := eq_of_not_ltPair (Bool.eq_false_iff.mpr h1) (Bool.eq_false_iff.mpr h2)
-      rw [lEval_cons, hgo ys, lEval_cons]
+    · have heq : x.1 = y.1 := af (Bool.eq_false_iff.mpr h1) (Bool.eq_false_iff.mpr h2)
+      rw [z7, hgo ys, z7]
       have hadd : single x.1 (x.2 + y.2) = single x.1 x.2 + single y.1 y.2 := by
         rw [← heq, ← single_add]
       rw [hadd]
       abel
 
-theorem lEval_lMerge (xs ys : LList) : lEval (lMerge xs ys) = lEval xs + lEval ys := by
+theorem a0 (xs ys : LList) : lEval (lMerge xs ys) = lEval xs + lEval ys := by
   induction xs generalizing ys with
-  | nil => simp [lMerge, lEval_nil]
+  | nil => simp [lMerge, aj]
   | cons x xs ih =>
-    rw [lMerge, lEval_lMergeAux x xs (lMerge xs) ih ys, lEval_cons]
+    rw [lMerge, ap x xs (lMerge xs) ih ys, z7]
 
-theorem lEval_mergePairs (xss : List LList) :
+theorem al (xss : List LList) :
     (mergePairs xss |>.map lEval).sum = (xss.map lEval).sum := by
   fun_induction mergePairs xss with
   | case1 => simp
   | case2 x => simp
   | case3 x y rest ih =>
-    simp only [List.map_cons, List.sum_cons, lEval_lMerge, ih, add_assoc]
+    simp only [List.map_cons, List.sum_cons, a0, ih, add_assoc]
 
-theorem lEval_mergeAll (n : ℕ) (xss : List LList) :
+theorem au (n : ℕ) (xss : List LList) :
     lEval (mergeAll n xss) = (xss.map lEval).sum := by
   induction n generalizing xss with
-  | zero => exact lEval_flatten xss
+  | zero => exact ax xss
   | succ n ih =>
     cases xss with
     | nil => simp [mergeAll, lEval]
@@ -133,37 +133,37 @@ theorem lEval_mergeAll (n : ℕ) (xss : List LList) :
       | nil => simp [mergeAll]
       | cons y rest =>
         simp only [mergeAll]
-        rw [ih, lEval_mergePairs]
+        rw [ih, al]
 
-theorem lEval_lCanon (l : LList) : lEval (lCanon l) = lEval l := by
+theorem z9 (l : LList) : lEval (lCanon l) = lEval l := by
   unfold lCanon
-  rw [lEval_mergeAll]
+  rw [au]
   induction l with
   | nil => simp [lEval]
   | cons kv t ih =>
-    simp only [List.map_cons, List.sum_cons, lEval_cons]
+    simp only [List.map_cons, List.sum_cons, z7]
     rw [ih]
     split_ifs with h0
-    · simp [h0, lEval_nil]
-    · simp [lEval_cons, lEval_nil]
+    · simp [h0, aj]
+    · simp [z7, aj]
 
 theorem lEval_lAdd (a b : LList) : lEval (lAdd a b) = lEval a + lEval b := by
   unfold lAdd
-  rw [lEval_lCanon, lEval_append]
+  rw [z9, ac]
 
 theorem lEval_lScale (c : ℤ) (a : LList) :
     lEval (lScale c a) = single (0, 0) c * lEval a := by
   unfold lScale
-  rw [lEval_lCanon]
+  rw [z9]
   induction a with
   | nil => simp [lEval]
   | cons kv t ih =>
-    simp only [List.map_cons, lEval_cons, mul_add]
+    simp only [List.map_cons, z7, mul_add]
     rw [ih, single_mul_single, show ((0 : ℤ), (0 : ℤ)) + kv.1 = kv.1 by ext <;> simp]
 
 theorem lEval_lMul (a b : LList) : lEval (lMul a b) = lEval a * lEval b := by
   unfold lMul
-  rw [lEval_lCanon]
+  rw [z9]
   have hrow : ∀ (kv1 : (ℤ × ℤ) × ℤ) (bs : LList),
       lEval (bs.map fun kv2 => ((kv1.1.1 + kv2.1.1, kv1.1.2 + kv2.1.2), kv1.2 * kv2.2)) =
       single kv1.1 kv1.2 * lEval bs := by
@@ -171,13 +171,13 @@ theorem lEval_lMul (a b : LList) : lEval (lMul a b) = lEval a * lEval b := by
     induction bs with
     | nil => simp [lEval]
     | cons kv2 t2 ih2 =>
-      simp only [List.map_cons, lEval_cons, mul_add]
+      simp only [List.map_cons, z7, mul_add]
       rw [ih2, single_mul_single]
       rfl
   induction a with
   | nil => simp [lEval]
   | cons kv1 t1 ih1 =>
-    simp only [List.flatMap_cons, lEval_append, lEval_cons, add_mul, hrow, ih1]
+    simp only [List.flatMap_cons, ac, z7, add_mul, hrow, ih1]
 
 noncomputable def dx (f : LPoly) : LPoly :=
   f.coeff.sum fun k v => single k (k.1 * v)
@@ -185,7 +185,7 @@ noncomputable def dx (f : LPoly) : LPoly :=
 noncomputable def dy (f : LPoly) : LPoly :=
   f.coeff.sum fun k v => single k (k.2 * v)
 
-theorem lpoly_ext {f g : LPoly} (h : ∀ p, f.coeff p = g.coeff p) : f = g :=
+theorem aa {f g : LPoly} (h : ∀ p, f.coeff p = g.coeff p) : f = g :=
   AddMonoidAlgebra.ext (Finsupp.ext h)
 
 theorem dx_apply (f : LPoly) (p : ℤ × ℤ) : (dx f).coeff p = p.1 * f.coeff p := by
@@ -221,31 +221,31 @@ theorem dy_apply (f : LPoly) (p : ℤ × ℤ) : (dy f).coeff p = p.2 * f.coeff p
   exact hg f.coeff
 
 theorem dx_add (f g : LPoly) : dx (f + g) = dx f + dx g := by
-  apply lpoly_ext; intro p; simp [dx_apply, coeff_add, mul_add]
+  apply aa; intro p; simp [dx_apply, coeff_add, mul_add]
 
 theorem dy_add (f g : LPoly) : dy (f + g) = dy f + dy g := by
-  apply lpoly_ext; intro p; simp [dy_apply, coeff_add, mul_add]
+  apply aa; intro p; simp [dy_apply, coeff_add, mul_add]
 
-theorem dx_smul (r : ℤ) (f : LPoly) : dx (r • f) = r • dx f := by
-  apply lpoly_ext; intro p
+theorem aq (r : ℤ) (f : LPoly) : dx (r • f) = r • dx f := by
+  apply aa; intro p
   simp only [dx_apply, coeff_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
   ring
 
-theorem dy_smul (r : ℤ) (f : LPoly) : dy (r • f) = r • dy f := by
-  apply lpoly_ext; intro p
+theorem ar (r : ℤ) (f : LPoly) : dy (r • f) = r • dy f := by
+  apply aa; intro p
   simp only [dy_apply, coeff_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
   ring
 
-theorem dx_single (a : ℤ × ℤ) (u : ℤ) : dx (single a u) = single a (a.1 * u) := by
-  apply lpoly_ext; intro p
+theorem ag (a : ℤ × ℤ) (u : ℤ) : dx (single a u) = single a (a.1 * u) := by
+  apply aa; intro p
   rw [dx_apply, coeff_single, coeff_single]
   simp only [Finsupp.single_apply]
   split_ifs with h
   · subst h; rfl
   · ring
 
-theorem dy_single (a : ℤ × ℤ) (u : ℤ) : dy (single a u) = single a (a.2 * u) := by
-  apply lpoly_ext; intro p
+theorem ah (a : ℤ × ℤ) (u : ℤ) : dy (single a u) = single a (a.2 * u) := by
+  apply aa; intro p
   rw [dy_apply, coeff_single, coeff_single]
   simp only [Finsupp.single_apply]
   split_ifs with h
@@ -263,17 +263,17 @@ theorem dx_mul (f g : LPoly) : dx (f * g) = dx f * g + f * dx g := by
       change dx (single m 1 * single (Multiplicative.toAdd b) 1) =
         dx (single m 1) * single (Multiplicative.toAdd b) 1 +
           single m 1 * dx (single (Multiplicative.toAdd b) 1)
-      rw [single_mul_single, dx_single, dx_single, dx_single, single_mul_single, single_mul_single,
+      rw [single_mul_single, ag, ag, ag, single_mul_single, single_mul_single,
         ← single_add]
       simp [Prod.fst_add]
     | add x y ihx ihy =>
       simp only [mul_add, dx_add, ihx, ihy]; abel
     | smul r x ih =>
-      rw [mul_smul_comm, dx_smul, ih, mul_smul_comm, dx_smul, mul_smul_comm, smul_add]
+      rw [mul_smul_comm, aq, ih, mul_smul_comm, aq, mul_smul_comm, smul_add]
   | add x y ihx ihy =>
     simp only [add_mul, dx_add, ihx, ihy]; abel
   | smul r x ih =>
-    rw [smul_mul_assoc, dx_smul, ih, dx_smul, smul_mul_assoc, smul_mul_assoc, smul_add]
+    rw [smul_mul_assoc, aq, ih, aq, smul_mul_assoc, smul_mul_assoc, smul_add]
 
 theorem dy_mul (f g : LPoly) : dy (f * g) = dy f * g + f * dy g := by
   induction f using AddMonoidAlgebra.induction_on with
@@ -286,17 +286,17 @@ theorem dy_mul (f g : LPoly) : dy (f * g) = dy f * g + f * dy g := by
       change dy (single m 1 * single (Multiplicative.toAdd b) 1) =
         dy (single m 1) * single (Multiplicative.toAdd b) 1 +
           single m 1 * dy (single (Multiplicative.toAdd b) 1)
-      rw [single_mul_single, dy_single, dy_single, dy_single, single_mul_single, single_mul_single,
+      rw [single_mul_single, ah, ah, ah, single_mul_single, single_mul_single,
         ← single_add]
       simp [Prod.snd_add]
     | add x y ihx ihy =>
       simp only [mul_add, dy_add, ihx, ihy]; abel
     | smul r x ih =>
-      rw [mul_smul_comm, dy_smul, ih, mul_smul_comm, dy_smul, mul_smul_comm, smul_add]
+      rw [mul_smul_comm, ar, ih, mul_smul_comm, ar, mul_smul_comm, smul_add]
   | add x y ihx ihy =>
     simp only [add_mul, dy_add, ihx, ihy]; abel
   | smul r x ih =>
-    rw [smul_mul_assoc, dy_smul, ih, dy_smul, smul_mul_assoc, smul_mul_assoc, smul_add]
+    rw [smul_mul_assoc, ar, ih, ar, smul_mul_assoc, smul_mul_assoc, smul_add]
 
 theorem dx_pow (f : LPoly) (m : ℕ) :
     dx (f ^ (m + 1)) = single (0, 0) ((m : ℤ) + 1) * f ^ m * dx f := by
@@ -337,29 +337,29 @@ theorem dy_pow (f : LPoly) (m : ℕ) :
     rw [h1, hadd, add_mul, add_mul, one_mul]
 
 theorem dx_C (c : ℤ) : dx (single (0, 0) c) = 0 := by
-  rw [dx_single]; simp
+  rw [ag]; simp
 
 theorem dy_C (c : ℤ) : dy (single (0, 0) c) = 0 := by
-  rw [dy_single]; simp
+  rw [ah]; simp
 
 theorem lEval_lDx (a : LList) : lEval (lDx a) = dx (lEval a) := by
   unfold lDx
-  rw [lEval_lCanon]
+  rw [z9]
   induction a with
-  | nil => apply lpoly_ext; intro p; simp [lEval, dx_apply, coeff_zero]
+  | nil => apply aa; intro p; simp [lEval, dx_apply, coeff_zero]
   | cons kv t ih =>
-    simp only [List.map_cons, lEval_cons, dx_add, ih, dx_single]
+    simp only [List.map_cons, z7, dx_add, ih, ag]
 
 theorem lEval_lDy (a : LList) : lEval (lDy a) = dy (lEval a) := by
   unfold lDy
-  rw [lEval_lCanon]
+  rw [z9]
   induction a with
-  | nil => apply lpoly_ext; intro p; simp [lEval, dy_apply, coeff_zero]
+  | nil => apply aa; intro p; simp [lEval, dy_apply, coeff_zero]
   | cons kv t ih =>
-    simp only [List.map_cons, lEval_cons, dy_add, ih, dy_single]
+    simp only [List.map_cons, z7, dy_add, ih, ah]
 
-theorem lEval_eq_of_canon {a b : LList} (h : lCanon a = lCanon b) : lEval a = lEval b := by
-  rw [← lEval_lCanon a, ← lEval_lCanon b, h]
+theorem z8 {a b : LList} (h : lCanon a = lCanon b) : lEval a = lEval b := by
+  rw [← z9 a, ← z9 b, h]
 
 def lS : LList := [((-1, 0), 1), ((-1, 1), 1), ((0, -1), 1), ((0, 1), 1), ((1, -1), 1), ((1, 0), 1)]
 def lB : LList := [((0, 0), 1), ((1, -2), -1), ((-2, 1), -1), ((-3, 0), 1), ((0, -3), 1), ((-2, -2), -1)]
@@ -387,11 +387,11 @@ def lLHS1 : LList := lAdd (lMul (lAdd (lDx lF1) (lDy lG1)) lS) (lAdd (lAdd (lMul
 def lLHS2 : LList := lAdd (lMul lF1 lDxS) (lMul lG1 lDyS)
 
 set_option maxRecDepth 65536 in
-theorem h_id0 : lEval lLHS0 = lEval lT0 := lEval_eq_of_canon (by decide)
+theorem h_id0 : lEval lLHS0 = lEval lT0 := z8 (by decide)
 set_option maxRecDepth 65536 in
-theorem h_id1 : lEval lLHS1 = lEval lT1 := lEval_eq_of_canon (by decide)
+theorem h_id1 : lEval lLHS1 = lEval lT1 := z8 (by decide)
 set_option maxRecDepth 65536 in
-theorem h_id2 : lEval lLHS2 = lEval lT2 := lEval_eq_of_canon (by decide)
+theorem h_id2 : lEval lLHS2 = lEval lT2 := z8 (by decide)
 
 /-! ## Walk counts and 6-element reflection principle -/
 
@@ -401,7 +401,7 @@ abbrev IsQuad {n : ℕ} (w : Fin n → Fin 6) : Prop :=
 noncomputable def q (n : ℕ) (p : ℤ × ℤ) : ℕ :=
   (Finset.univ.filter fun w : Fin n → Fin 6 => IsQuad w ∧ pos w n = p).card
 
-theorem q_zero_origin : q 0 (0, 0) = 1 := by
+theorem ay : q 0 (0, 0) = 1 := by
   unfold q
   have : (Finset.univ.filter fun w : Fin 0 → Fin 6 => IsQuad w ∧ pos w 0 = (0, 0)) = Finset.univ := by
     ext w
@@ -412,23 +412,23 @@ theorem q_zero_origin : q 0 (0, 0) = 1 := by
   rw [this, Finset.card_univ, Fintype.card_fun, Fintype.card_fin]
   norm_num
 
-theorem q_origin (n : ℕ) : q n (0, 0) = a n := by
+theorem a9 (n : ℕ) : q n (0, 0) = a n := by
   rfl
 
-theorem step_bounds (d : Fin 6) :
+theorem am (d : Fin 6) :
     -1 ≤ (step d).1 ∧ (step d).1 ≤ 1 ∧ -1 ≤ (step d).2 ∧ (step d).2 ≤ 1 := by
   fin_cases d <;> norm_num [step]
 
-theorem pos_le_n {n : ℕ} (w : Fin n → Fin 6) (m : ℕ) :
+theorem a_ {n : ℕ} (w : Fin n → Fin 6) (m : ℕ) :
     (pos w m).1 ≤ n ∧ (pos w m).2 ≤ n := by
   unfold pos
   set s := Finset.univ.filter (fun i : Fin n => i.val < m)
   have h1 : (∑ i ∈ s, step (w i)).1 = ∑ i ∈ s, (step (w i)).1 := Prod.fst_sum
   have h2 : (∑ i ∈ s, step (w i)).2 = ∑ i ∈ s, (step (w i)).2 := Prod.snd_sum
   have hb1 : ∑ i ∈ s, (step (w i)).1 ≤ ∑ _i ∈ s, (1 : ℤ) :=
-    Finset.sum_le_sum fun i _ => (step_bounds (w i)).2.1
+    Finset.sum_le_sum fun i _ => (am (w i)).2.1
   have hb2 : ∑ i ∈ s, (step (w i)).2 ≤ ∑ _i ∈ s, (1 : ℤ) :=
-    Finset.sum_le_sum fun i _ => (step_bounds (w i)).2.2.2
+    Finset.sum_le_sum fun i _ => (am (w i)).2.2.2
   have hc : (s.card : ℤ) ≤ n := by
     exact_mod_cast (Finset.card_filter_le _ _).trans (by simp)
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at hb1 hb2
@@ -436,16 +436,16 @@ theorem pos_le_n {n : ℕ} (w : Fin n → Fin 6) (m : ℕ) :
   rw [← h2] at hb2
   omega
 
-theorem q_eq_zero_of_out {n : ℕ} {p : ℤ × ℤ}
+theorem z6 {n : ℕ} {p : ℤ × ℤ}
     (h : ¬(0 ≤ p.1 ∧ p.1 ≤ n ∧ 0 ≤ p.2 ∧ p.2 ≤ n)) : q n p = 0 := by
   unfold q
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   rintro w _ ⟨hw, rfl⟩
   have h0 := hw n le_rfl
-  have hl := pos_le_n w n
+  have hl := a_ w n
   omega
 
-theorem pos_snoc_le {n : ℕ} (w : Fin n → Fin 6) (d : Fin 6) {m : ℕ} (hm : m ≤ n) :
+theorem ao {n : ℕ} (w : Fin n → Fin 6) (d : Fin 6) {m : ℕ} (hm : m ≤ n) :
     pos (Fin.snoc w d) m = pos w m := by
   unfold pos
   have hset : Finset.univ.filter (fun i : Fin (n + 1) => i.val < m) =
@@ -458,7 +458,7 @@ theorem pos_snoc_le {n : ℕ} (w : Fin n → Fin 6) (d : Fin 6) {m : ℕ} (hm : 
   refine Finset.sum_congr rfl fun j _ => ?_
   simp
 
-theorem pos_snoc_succ {n : ℕ} (w : Fin n → Fin 6) (d : Fin 6) :
+theorem ae {n : ℕ} (w : Fin n → Fin 6) (d : Fin 6) :
     pos (Fin.snoc w d) (n + 1) = pos w n + step d := by
   unfold pos
   have h1 : Finset.univ.filter (fun i : Fin (n + 1) => i.val < n + 1) = Finset.univ := by
@@ -468,7 +468,7 @@ theorem pos_snoc_succ {n : ℕ} (w : Fin n → Fin 6) (d : Fin 6) :
   rw [h1, h2, Fin.sum_univ_castSucc]
   simp
 
-theorem q_succ (n : ℕ) (p : ℤ × ℤ) (hp : 0 ≤ p.1 ∧ 0 ≤ p.2) :
+theorem bf (n : ℕ) (p : ℤ × ℤ) (hp : 0 ≤ p.1 ∧ 0 ≤ p.2) :
     q (n + 1) p = ∑ d : Fin 6, q n (p - step d) := by
   classical
   unfold q
@@ -490,22 +490,22 @@ theorem q_succ (n : ℕ) (p : ℤ × ℤ) (hp : 0 ≤ p.1 ∧ 0 ≤ p.2) :
   · intro m hm
     have hsnoc : Fin.snoc (fun i => w (Fin.castSucc i)) (w (Fin.last n)) = w := by
       ext i; induction i using Fin.lastCases <;> simp
-    have hpos := pos_snoc_le (fun i => w (Fin.castSucc i)) (w (Fin.last n)) hm
+    have hpos := ao (fun i => w (Fin.castSucc i)) (w (Fin.last n)) hm
     rw [hsnoc] at hpos
     rw [← hpos]
     exact hw1 m (by omega)
   · have hsnoc : Fin.snoc (fun i => w (Fin.castSucc i)) (w (Fin.last n)) = w := by
       ext i; induction i using Fin.lastCases <;> simp
-    have hpos := pos_snoc_succ (fun i => w (Fin.castSucc i)) (w (Fin.last n))
+    have hpos := ae (fun i => w (Fin.castSucc i)) (w (Fin.last n))
     rw [hsnoc, hw2] at hpos
     exact eq_sub_of_add_eq hpos.symm
   · intro m hm
     rcases Nat.lt_or_eq_of_le hm with hlt | rfl
-    · rw [pos_snoc_le w' d (by omega)]
+    · rw [ao w' d (by omega)]
       exact hw1 m (by omega)
-    · rw [pos_snoc_succ w' d, hw2, sub_add_cancel]
+    · rw [ae w' d, hw2, sub_add_cancel]
       exact hp
-  · rw [pos_snoc_succ w' d, hw2, sub_add_cancel]
+  · rw [ae w' d, hw2, sub_add_cancel]
   · intro ⟨w, _, _⟩
     ext i
     induction i using Fin.lastCases <;> simp
@@ -516,7 +516,7 @@ noncomputable def walkPoly (n : ℕ) : LPoly :=
   ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
     single ((i : ℤ), (j : ℤ)) (q n ((i : ℤ), (j : ℤ)) : ℤ)
 
-theorem walkPoly_apply (n : ℕ) (p : ℤ × ℤ) : (walkPoly n).coeff p = (q n p : ℤ) := by
+theorem ab (n : ℕ) (p : ℤ × ℤ) : (walkPoly n).coeff p = (q n p : ℤ) := by
   unfold walkPoly
   simp only [coeff_sum, coeff_single, Finsupp.finsetSum_apply, Finsupp.single_apply]
   by_cases hp : 0 ≤ p.1 ∧ p.1 ≤ n ∧ 0 ≤ p.2 ∧ p.2 ≤ n
@@ -536,7 +536,7 @@ theorem walkPoly_apply (n : ℕ) (p : ℤ × ℤ) : (walkPoly n).coeff p = (q n 
       have : ((i' : ℤ), (j' : ℤ)) ≠ p := by intro h; apply hi'; have := congrArg Prod.fst h; omega
       simp [this]
     · intro h; exact absurd hi h
-  · rw [q_eq_zero_of_out hp]
+  · rw [z6 hp]
     refine Finset.sum_eq_zero fun i hi => Finset.sum_eq_zero fun j hj => ?_
     have hi' : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     have hj' : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
@@ -565,24 +565,24 @@ theorem single_one_mul_apply (a : ℤ × ℤ) (f : LPoly) (p : ℤ × ℤ) :
 noncomputable def S : LPoly := lEval lS
 noncomputable def xy : LPoly := single ((1 : ℤ), (1 : ℤ)) (1 : ℤ)
 
-theorem S_eq_sum : S = ∑ d : Fin 6, single (step d) (1 : ℤ) := by
+theorem ba : S = ∑ d : Fin 6, single (step d) (1 : ℤ) := by
   rw [Fin.sum_univ_six]
   simp only [S, lEval, lS, step, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   simp [add_assoc]
 
-theorem S_mul_apply (f : LPoly) (p : ℤ × ℤ) :
+theorem a3 (f : LPoly) (p : ℤ × ℤ) :
     (S * f).coeff p = ∑ d : Fin 6, f.coeff (p - step d) := by
-  rw [S_eq_sum, Finset.sum_mul, coeff_sum, Finsupp.finsetSum_apply]
+  rw [ba, Finset.sum_mul, coeff_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun d _ => single_one_mul_apply (step d) f p
 
-theorem walkPoly_zero : walkPoly 0 = 1 := by
-  apply lpoly_ext
+theorem az : walkPoly 0 = 1 := by
+  apply aa
   intro p
-  rw [walkPoly_apply]
+  rw [ab]
   have hz : (0 : ℤ × ℤ) = (0, 0) := rfl
   by_cases h : p = (0, 0)
-  · subst h; rw [q_zero_origin, one_def, hz, coeff_single]; simp
-  · rw [q_eq_zero_of_out (by intro ⟨h1, h2, h3, h4⟩; apply h; ext <;> omega)]
+  · subst h; rw [ay, one_def, hz, coeff_single]; simp
+  · rw [z6 (by intro ⟨h1, h2, h3, h4⟩; apply h; ext <;> omega)]
     rw [one_def, hz, coeff_single]
     simp [Ne.symm h]
 
@@ -594,7 +594,7 @@ noncomputable def By (n : ℕ) : LPoly :=
   ∑ j ∈ Finset.Icc 1 (n + 2),
     single (0, (j : ℤ)) ((q n (0, (j : ℤ) - 1) + q n (0, (j : ℤ) - 2) : ℕ) : ℤ)
 
-theorem Bx_apply (n : ℕ) (p : ℤ × ℤ) :
+theorem bb (n : ℕ) (p : ℤ × ℤ) :
     (Bx n).coeff p = if 1 ≤ p.1 ∧ p.2 = 0 then (q n (p.1 - 1, 0) + q n (p.1 - 2, 0) : ℕ) else 0 := by
   unfold Bx
   simp only [coeff_sum, coeff_single, Finsupp.finsetSum_apply, Finsupp.single_apply]
@@ -609,7 +609,7 @@ theorem Bx_apply (n : ℕ) (p : ℤ × ℤ) :
         simp [this]
       · intro h; exact absurd hi h
     · have h0 : q n (p.1 - 1, 0) = 0 ∧ q n (p.1 - 2, 0) = 0 :=
-        ⟨q_eq_zero_of_out (by omega), q_eq_zero_of_out (by omega)⟩
+        ⟨z6 (by omega), z6 (by omega)⟩
       rw [h0.1, h0.2]
       refine Finset.sum_eq_zero fun i hi => ?_
       have hi' := Finset.mem_Icc.mp hi
@@ -620,7 +620,7 @@ theorem Bx_apply (n : ℕ) (p : ℤ × ℤ) :
     have : ((i : ℤ), (0 : ℤ)) ≠ p := by intro h; apply hp; rw [← h]; exact ⟨by omega, rfl⟩
     simp [this]
 
-theorem By_apply (n : ℕ) (p : ℤ × ℤ) :
+theorem bc (n : ℕ) (p : ℤ × ℤ) :
     (By n).coeff p = if p.1 = 0 ∧ 1 ≤ p.2 then (q n (0, p.2 - 1) + q n (0, p.2 - 2) : ℕ) else 0 := by
   unfold By
   simp only [coeff_sum, coeff_single, Finsupp.finsetSum_apply, Finsupp.single_apply]
@@ -635,7 +635,7 @@ theorem By_apply (n : ℕ) (p : ℤ × ℤ) :
         simp [this]
       · intro h; exact absurd hj h
     · have h0 : q n (0, p.2 - 1) = 0 ∧ q n (0, p.2 - 2) = 0 :=
-        ⟨q_eq_zero_of_out (by omega), q_eq_zero_of_out (by omega)⟩
+        ⟨z6 (by omega), z6 (by omega)⟩
       rw [h0.1, h0.2]
       refine Finset.sum_eq_zero fun j hj => ?_
       have hj' := Finset.mem_Icc.mp hj
@@ -646,51 +646,51 @@ theorem By_apply (n : ℕ) (p : ℤ × ℤ) :
     have : ((0 : ℤ), (j : ℤ)) ≠ p := by intro h; apply hp; rw [← h]; exact ⟨rfl, by omega⟩
     simp [this]
 
-theorem xy_mul_walkPoly_succ (n : ℕ) :
+theorem ai (n : ℕ) :
     xy * walkPoly (n + 1) = S * (xy * walkPoly n) - Bx n - By n := by
-  apply lpoly_ext
+  apply aa
   intro p
   simp only [coeff_sub, Finsupp.coe_sub, Pi.sub_apply]
-  rw [xy, single_one_mul_apply, walkPoly_apply, S_mul_apply, Bx_apply, By_apply]
-  simp_rw [single_one_mul_apply, walkPoly_apply]
+  rw [xy, single_one_mul_apply, ab, a3, bb, bc]
+  simp_rw [single_one_mul_apply, ab]
   by_cases h1 : 1 ≤ p.1 ∧ 1 ≤ p.2
   · split_ifs <;> try omega
     simp only [Nat.cast_zero, sub_zero]
-    rw [q_succ n (p - (1, 1)) (by simp [Prod.fst_sub, Prod.snd_sub]; omega), Nat.cast_sum]
+    rw [bf n (p - (1, 1)) (by simp [Prod.fst_sub, Prod.snd_sub]; omega), Nat.cast_sum]
     refine Finset.sum_congr rfl fun d _ => ?_
     have heq : p - (1, 1) - step d = p - step d - (1, 1) := by ext <;> simp <;> ring
     rw [heq]
-  · have hq0 : q (n + 1) (p - (1, 1)) = 0 := q_eq_zero_of_out (by simp [Prod.fst_sub, Prod.snd_sub]; omega)
+  · have hq0 : q (n + 1) (p - (1, 1)) = 0 := z6 (by simp [Prod.fst_sub, Prod.snd_sub]; omega)
     rw [hq0, Nat.cast_zero, Fin.sum_univ_six]
     simp only [step, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     by_cases hx : 1 ≤ p.1 ∧ p.2 = 0
     · split_ifs <;> try omega
-      have hz0 : q n (p - (-1, 0) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-      have hz1 : q n (p - (-1, 1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-      have hz3 : q n (p - (0, 1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-      have hz5 : q n (p - (1, 0) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
+      have hz0 : q n (p - (-1, 0) - (1, 1)) = 0 := z6 (by simp; omega)
+      have hz1 : q n (p - (-1, 1) - (1, 1)) = 0 := z6 (by simp; omega)
+      have hz3 : q n (p - (0, 1) - (1, 1)) = 0 := z6 (by simp; omega)
+      have hz5 : q n (p - (1, 0) - (1, 1)) = 0 := z6 (by simp; omega)
       have he2 : p - (0, -1) - (1, 1) = (p.1 - 1, 0) := by ext <;> (simp; try omega)
       have he4 : p - (1, -1) - (1, 1) = (p.1 - 2, 0) := by ext <;> (simp; try omega)
       rw [hz0, hz1, hz3, hz5, he2, he4]
       push_cast; ring
     · by_cases hy : p.1 = 0 ∧ 1 ≤ p.2
       · split_ifs <;> try omega
-        have hz2 : q n (p - (0, -1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz3 : q n (p - (0, 1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz4 : q n (p - (1, -1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz5 : q n (p - (1, 0) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
+        have hz2 : q n (p - (0, -1) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz3 : q n (p - (0, 1) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz4 : q n (p - (1, -1) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz5 : q n (p - (1, 0) - (1, 1)) = 0 := z6 (by simp; omega)
         have he0 : p - (-1, 0) - (1, 1) = (0, p.2 - 1) := by ext <;> (simp; try omega)
         have he1 : p - (-1, 1) - (1, 1) = (0, p.2 - 2) := by ext <;> (simp; try omega)
         rw [hz2, hz3, hz4, hz5, he0, he1]
         push_cast; ring
       · split_ifs <;> try omega
         have hneg : p.1 < 0 ∨ p.2 < 0 ∨ (p.1 = 0 ∧ p.2 = 0) := by omega
-        have hz0 : q n (p - (-1, 0) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz1 : q n (p - (-1, 1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz2 : q n (p - (0, -1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz3 : q n (p - (0, 1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz4 : q n (p - (1, -1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
-        have hz5 : q n (p - (1, 0) - (1, 1)) = 0 := q_eq_zero_of_out (by simp; omega)
+        have hz0 : q n (p - (-1, 0) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz1 : q n (p - (-1, 1) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz2 : q n (p - (0, -1) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz3 : q n (p - (0, 1) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz4 : q n (p - (1, -1) - (1, 1)) = 0 := z6 (by simp; omega)
+        have hz5 : q n (p - (1, 0) - (1, 1)) = 0 := z6 (by simp; omega)
         rw [hz0, hz1, hz2, hz3, hz4, hz5]
         simp
 
@@ -738,101 +738,101 @@ def rotE : (ℤ × ℤ) ≃+ (ℤ × ℤ) :=
 noncomputable def mapE (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) : LPoly →+* LPoly :=
   AddMonoidAlgebra.mapDomainRingHom ℤ e.toAddMonoidHom
 
-theorem mapE_single (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (p : ℤ × ℤ) (c : ℤ) :
+theorem ad (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (p : ℤ × ℤ) (c : ℤ) :
     mapE e (single p c) = single (e p) c := by
   simp [mapE, AddMonoidAlgebra.mapDomainRingHom_apply]
 
-theorem mapE_apply (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (f : LPoly) (p : ℤ × ℤ) :
+theorem av (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (f : LPoly) (p : ℤ × ℤ) :
     (mapE e f).coeff p = f.coeff (e.symm p) := by
   simp only [mapE, AddMonoidAlgebra.mapDomainRingHom_apply, coeff_mapDomain]
   exact Finsupp.mapDomain_equiv_apply (f := e.toEquiv) f.coeff p
 
-theorem mapE_lEval (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (l : LList) :
+theorem aw (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (l : LList) :
     mapE e (lEval l) = lEval (l.map fun kv => (e kv.1, kv.2)) := by
   induction l with
   | nil => simp [lEval]
-  | cons kv t ih => simp only [lEval_cons, map_add, mapE_single, ih, List.map_cons]
+  | cons kv t ih => simp only [z7, map_add, ad, ih, List.map_cons]
 
-theorem mapE_S (e : (ℤ × ℤ) ≃+ (ℤ × ℤ))
+theorem ak (e : (ℤ × ℤ) ≃+ (ℤ × ℤ))
     (h : lCanon (lS.map fun kv => (e kv.1, kv.2)) = lCanon lS) :
     mapE e S = S := by
-  rw [S, mapE_lEval]
-  exact lEval_eq_of_canon h
+  rw [S, aw]
+  exact z8 h
 
-theorem g0_S : mapE g0E S = S := mapE_S g0E (by decide)
-theorem g1_S : mapE g1E S = S := mapE_S g1E (by decide)
-theorem g2_S : mapE g2E S = S := mapE_S g2E (by decide)
-theorem g3_S : mapE g3E S = S := mapE_S g3E (by decide)
-theorem g4_S : mapE g4E S = S := mapE_S g4E (by decide)
-theorem g5_S : mapE g5E S = S := mapE_S g5E (by decide)
-theorem rotE_S : mapE rotE S = S := mapE_S rotE (by decide)
+theorem bh : mapE g0E S = S := ak g0E (by decide)
+theorem bi : mapE g1E S = S := ak g1E (by decide)
+theorem bj : mapE g2E S = S := ak g2E (by decide)
+theorem bk : mapE g3E S = S := ak g3E (by decide)
+theorem bl : mapE g4E S = S := ak g4E (by decide)
+theorem bm : mapE g5E S = S := ak g5E (by decide)
+theorem bg : mapE rotE S = S := ak rotE (by decide)
 
 noncomputable def alt6 (f : LPoly) : LPoly :=
   mapE g0E f - mapE g1E f - mapE g2E f + mapE g3E f + mapE g4E f - mapE g5E f
 
-theorem alt6_add (f g : LPoly) : alt6 (f + g) = alt6 f + alt6 g := by
+theorem a4 (f g : LPoly) : alt6 (f + g) = alt6 f + alt6 g := by
   simp only [alt6, map_add]; ring
 
-theorem alt6_sub (f g : LPoly) : alt6 (f - g) = alt6 f - alt6 g := by
+theorem a5 (f g : LPoly) : alt6 (f - g) = alt6 f - alt6 g := by
   simp only [alt6, map_sub]; ring
 
-theorem alt6_S_mul (f : LPoly) : alt6 (S * f) = S * alt6 f := by
-  simp only [alt6, map_mul, g0_S, g1_S, g2_S, g3_S, g4_S, g5_S]
+theorem a6 (f : LPoly) : alt6 (S * f) = S * alt6 f := by
+  simp only [alt6, map_mul, bh, bi, bj, bk, bl, bm]
   ring
 
-theorem alt6_Bx (n : ℕ) : alt6 (Bx n) = 0 := by
+theorem bd (n : ℕ) : alt6 (Bx n) = 0 := by
   unfold Bx
   have hlin : ∀ (s : Finset ℕ) (F : ℕ → LPoly), alt6 (∑ i ∈ s, F i) = ∑ i ∈ s, alt6 (F i) := by
     intro s F
     induction s using Finset.induction with
     | empty => simp [alt6]
-    | insert a s ha ih => rw [Finset.sum_insert ha, alt6_add, ih, Finset.sum_insert ha]
+    | insert a s ha ih => rw [Finset.sum_insert ha, a4, ih, Finset.sum_insert ha]
   rw [hlin]
   refine Finset.sum_eq_zero fun i _ => ?_
-  simp only [alt6, mapE_single, g0E, g1E, g2E, g3E, g4E, g5E, mkEquiv]
+  simp only [alt6, ad, g0E, g1E, g2E, g3E, g4E, g5E, mkEquiv]
   simp only [AddEquiv.coe_mk, Equiv.coe_fn_mk, neg_zero, add_zero, sub_zero]
   abel
 
-theorem alt6_By (n : ℕ) : alt6 (By n) = 0 := by
+theorem be (n : ℕ) : alt6 (By n) = 0 := by
   unfold By
   have hlin : ∀ (s : Finset ℕ) (F : ℕ → LPoly), alt6 (∑ j ∈ s, F j) = ∑ j ∈ s, alt6 (F j) := by
     intro s F
     induction s using Finset.induction with
     | empty => simp [alt6]
-    | insert a s ha ih => rw [Finset.sum_insert ha, alt6_add, ih, Finset.sum_insert ha]
+    | insert a s ha ih => rw [Finset.sum_insert ha, a4, ih, Finset.sum_insert ha]
   rw [hlin]
   refine Finset.sum_eq_zero fun j _ => ?_
-  simp only [alt6, mapE_single, g0E, g1E, g2E, g3E, g4E, g5E, mkEquiv]
+  simp only [alt6, ad, g0E, g1E, g2E, g3E, g4E, g5E, mkEquiv]
   simp only [AddEquiv.coe_mk, Equiv.coe_fn_mk, neg_zero, zero_add, zero_sub]
   abel
 
-theorem alt6_xy_eq_B : alt6 xy = xy * lEval lB := by
+theorem a1 : alt6 xy = xy * lEval lB := by
   have h1 : alt6 xy = lEval [(g0E (1, 1), 1), (g1E (1, 1), -1), (g2E (1, 1), -1),
       (g3E (1, 1), 1), (g4E (1, 1), 1), (g5E (1, 1), -1)] := by
-    simp [alt6, xy, mapE_single, lEval, single_neg]
+    simp [alt6, xy, ad, lEval, single_neg]
     ring
   rw [h1]
   have h2 : xy * lEval lB = lEval (lMul [((1, 1), 1)] lB) := by
     rw [lEval_lMul]; simp [xy, lEval]
   rw [h2]
-  exact lEval_eq_of_canon (by decide)
+  exact z8 (by decide)
 
-theorem alt6_walk (n : ℕ) : alt6 (xy * walkPoly n) = S ^ n * (xy * lEval lB) := by
+theorem a7 (n : ℕ) : alt6 (xy * walkPoly n) = S ^ n * (xy * lEval lB) := by
   induction n with
   | zero =>
-    rw [walkPoly_zero, mul_one, pow_zero, one_mul, alt6_xy_eq_B]
+    rw [az, mul_one, pow_zero, one_mul, a1]
   | succ n ih =>
-    rw [xy_mul_walkPoly_succ, alt6_sub, alt6_sub, alt6_Bx, alt6_By, sub_zero, sub_zero,
-      alt6_S_mul, ih, pow_succ']
+    rw [ai, a5, a5, bd, be, sub_zero, sub_zero,
+      a6, ih, pow_succ']
     ring
 
-theorem a_eq_B_coeff (n : ℕ) : (a n : ℤ) = (lEval lB * S ^ n).coeff (0, 0) := by
+theorem a2 (n : ℕ) : (a n : ℤ) = (lEval lB * S ^ n).coeff (0, 0) := by
   have h1 : (a n : ℤ) = (xy * walkPoly n).coeff (1, 1) := by
-    rw [← q_origin, xy, single_one_mul_apply, walkPoly_apply,
+    rw [← a9, xy, single_one_mul_apply, ab,
       show ((1 : ℤ), (1 : ℤ)) - (1, 1) = (0, 0) by ext <;> simp]
   have h2 : (alt6 (xy * walkPoly n)).coeff (1, 1) = (xy * walkPoly n).coeff (1, 1) := by
     simp only [alt6, coeff_add, coeff_sub, Finsupp.coe_add, Finsupp.coe_sub, Pi.add_apply,
-      Pi.sub_apply, mapE_apply, single_one_mul_apply, xy, walkPoly_apply]
+      Pi.sub_apply, av, single_one_mul_apply, xy, ab]
     have h0 : g0E.symm (1, 1) = (1, 1) := rfl
     have h1' : g1E.symm (1, 1) = (2, -1) := rfl
     have h2' : g2E.symm (1, 1) = (-1, 2) := rfl
@@ -840,31 +840,31 @@ theorem a_eq_B_coeff (n : ℕ) : (a n : ℤ) = (lEval lB * S ^ n).coeff (0, 0) :
     have h4' : g4E.symm (1, 1) = (1, -2) := rfl
     have h5' : g5E.symm (1, 1) = (-1, -1) := rfl
     rw [h0, h1', h2', h3', h4', h5']
-    have z1 : q n ((2, -1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp)
-    have z2 : q n ((-1, 2) - (1, 1)) = 0 := q_eq_zero_of_out (by simp)
-    have z3 : q n ((-2, 1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp)
-    have z4 : q n ((1, -2) - (1, 1)) = 0 := q_eq_zero_of_out (by simp)
-    have z5 : q n ((-1, -1) - (1, 1)) = 0 := q_eq_zero_of_out (by simp)
+    have z1 : q n ((2, -1) - (1, 1)) = 0 := z6 (by simp)
+    have z2 : q n ((-1, 2) - (1, 1)) = 0 := z6 (by simp)
+    have z3 : q n ((-2, 1) - (1, 1)) = 0 := z6 (by simp)
+    have z4 : q n ((1, -2) - (1, 1)) = 0 := z6 (by simp)
+    have z5 : q n ((-1, -1) - (1, 1)) = 0 := z6 (by simp)
     rw [z1, z2, z3, z4, z5]
     simp
   have h3 : (S ^ n * (xy * lEval lB)).coeff (1, 1) = (lEval lB * S ^ n).coeff (0, 0) := by
     have heq : S ^ n * (xy * lEval lB) = xy * (lEval lB * S ^ n) := by ring
     rw [heq, xy, single_one_mul_apply, show ((1 : ℤ), (1 : ℤ)) - (1, 1) = (0, 0) by ext <;> simp]
-  rw [h1, ← h2, alt6_walk, h3]
+  rw [h1, ← h2, a7, h3]
 
-theorem rot_sum_B :
+theorem a8 :
     lEval lB + mapE rotE (lEval lB) + mapE rotE (mapE rotE (lEval lB)) +
       mapE rotE (mapE rotE (mapE rotE (lEval lB))) +
       mapE rotE (mapE rotE (mapE rotE (mapE rotE (lEval lB)))) +
       mapE rotE (mapE rotE (mapE rotE (mapE rotE (mapE rotE (lEval lB))))) =
       lEval lB6 := by
-  simp only [mapE_lEval, ← lEval_append]
-  exact lEval_eq_of_canon (by decide)
+  simp only [aw, ← ac]
+  exact z8 (by decide)
 
 theorem six_a_eq_B6_coeff (n : ℕ) : 6 * (a n : ℤ) = (lEval lB6 * S ^ n).coeff (0, 0) := by
   have hrot : ∀ f : LPoly, (mapE rotE f).coeff (0, 0) = f.coeff (0, 0) := by
     intro f
-    rw [mapE_apply]
+    rw [av]
     rfl
   have hk : ∀ k : ℕ, (lEval lB * S ^ n).coeff (0, 0) =
       ((mapE rotE)^[k] (lEval lB) * S ^ n).coeff (0, 0) := by
@@ -873,7 +873,7 @@ theorem six_a_eq_B6_coeff (n : ℕ) : 6 * (a n : ℤ) = (lEval lB6 * S ^ n).coef
     | zero => rfl
     | succ k ih =>
       rw [Function.iterate_succ_apply', ih, ← hrot ((mapE rotE)^[k] (lEval lB) * S ^ n)]
-      simp only [map_mul, map_pow, rotE_S]
+      simp only [map_mul, map_pow, bg]
   have h0 := hk 0
   have h1 := hk 1
   have h2 := hk 2
@@ -881,7 +881,7 @@ theorem six_a_eq_B6_coeff (n : ℕ) : 6 * (a n : ℤ) = (lEval lB6 * S ^ n).coef
   have h4 := hk 4
   have h5 := hk 5
   simp only [Function.iterate_zero, id_eq, Function.iterate_succ_apply'] at h0 h1 h2 h3 h4 h5
-  rw [a_eq_B_coeff, ← rot_sum_B]
+  rw [a2, ← a8]
   simp only [add_mul, coeff_add, Finsupp.coe_add, Pi.add_apply]
   linarith
 
