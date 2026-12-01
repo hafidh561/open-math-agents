@@ -299,14 +299,6 @@ theorem orAll_bool (xs : List Bool) : orAll boolOps xs = xs.any id := by
     | cons x xs ih => intro acc; rw [List.foldl_cons, ih]; cases acc <;> cases x <;> simp [boolOps]
   rw [H]; simp [boolOps]
 
-theorem andAll_bool (xs : List Bool) : andAll boolOps xs = xs.all id := by
-  unfold andAll
-  have H : ∀ acc, xs.foldl boolOps.band acc = (acc && xs.all id) := by
-    induction xs with
-    | nil => intro acc; simp
-    | cons x xs ih => intro acc; rw [List.foldl_cons, ih]; cases acc <;> cases x <;> simp [boolOps]
-  rw [H]; simp [boolOps]
-
 theorem xorAll_bool (xs : List Bool) : xorAll boolOps xs = decide (xs.count true % 2 = 1) := by
   unfold xorAll
   have H : ∀ acc : Bool, xs.foldl boolOps.bxor acc = decide ((acc.toNat + xs.count true) % 2 = 1) := by
@@ -1011,59 +1003,10 @@ namespace EH
 
 /-! ## The kernel computation: one chunk of 2^18 colourings per representative -/
 
-theorem chunk_0 : checkChunk tests 0 = true := by decide +kernel
-theorem chunk_1 : checkChunk tests 1 = true := by decide +kernel
-theorem chunk_3 : checkChunk tests 3 = true := by decide +kernel
-theorem chunk_6 : checkChunk tests 6 = true := by decide +kernel
-theorem chunk_7 : checkChunk tests 7 = true := by decide +kernel
-theorem chunk_9 : checkChunk tests 9 = true := by decide +kernel
-theorem chunk_11 : checkChunk tests 11 = true := by decide +kernel
-theorem chunk_12 : checkChunk tests 12 = true := by decide +kernel
-theorem chunk_13 : checkChunk tests 13 = true := by decide +kernel
-theorem chunk_14 : checkChunk tests 14 = true := by decide +kernel
-theorem chunk_15 : checkChunk tests 15 = true := by decide +kernel
-theorem chunk_27 : checkChunk tests 27 = true := by decide +kernel
-theorem chunk_30 : checkChunk tests 30 = true := by decide +kernel
-theorem chunk_31 : checkChunk tests 31 = true := by decide +kernel
-theorem chunk_35 : checkChunk tests 35 = true := by decide +kernel
-theorem chunk_38 : checkChunk tests 38 = true := by decide +kernel
-theorem chunk_39 : checkChunk tests 39 = true := by decide +kernel
-theorem chunk_43 : checkChunk tests 43 = true := by decide +kernel
-theorem chunk_46 : checkChunk tests 46 = true := by decide +kernel
-theorem chunk_47 : checkChunk tests 47 = true := by decide +kernel
-theorem chunk_51 : checkChunk tests 51 = true := by decide +kernel
-theorem chunk_55 : checkChunk tests 55 = true := by decide +kernel
-theorem chunk_63 : checkChunk tests 63 = true := by decide +kernel
-theorem chunk_97 : checkChunk tests 97 = true := by decide +kernel
-theorem chunk_99 : checkChunk tests 99 = true := by decide +kernel
-theorem chunk_103 : checkChunk tests 103 = true := by decide +kernel
-theorem chunk_107 : checkChunk tests 107 = true := by decide +kernel
-theorem chunk_108 : checkChunk tests 108 = true := by decide +kernel
-theorem chunk_109 : checkChunk tests 109 = true := by decide +kernel
-theorem chunk_110 : checkChunk tests 110 = true := by decide +kernel
-theorem chunk_111 : checkChunk tests 111 = true := by decide +kernel
-theorem chunk_120 : checkChunk tests 120 = true := by decide +kernel
-theorem chunk_121 : checkChunk tests 121 = true := by decide +kernel
-theorem chunk_122 : checkChunk tests 122 = true := by decide +kernel
-theorem chunk_123 : checkChunk tests 123 = true := by decide +kernel
-theorem chunk_126 : checkChunk tests 126 = true := by decide +kernel
-theorem chunk_127 : checkChunk tests 127 = true := by decide +kernel
-theorem chunk_167 : checkChunk tests 167 = true := by decide +kernel
-theorem chunk_175 : checkChunk tests 175 = true := by decide +kernel
-theorem chunk_183 : checkChunk tests 183 = true := by decide +kernel
-theorem chunk_191 : checkChunk tests 191 = true := by decide +kernel
-theorem chunk_237 : checkChunk tests 237 = true := by decide +kernel
-theorem chunk_239 : checkChunk tests 239 = true := by decide +kernel
-theorem chunk_247 : checkChunk tests 247 = true := by decide +kernel
-theorem chunk_255 : checkChunk tests 255 = true := by decide +kernel
-theorem chunk_511 : checkChunk tests 511 = true := by decide +kernel
-
+set_option maxHeartbeats 2000000 in
 theorem allChunks : ∀ r ∈ repsD, checkChunk tests r = true := by
-  intro r hr
-  simp only [repsD, List.mem_cons, List.not_mem_nil, or_false] at hr
-  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  exacts [chunk_0, chunk_1, chunk_3, chunk_6, chunk_7, chunk_9, chunk_11, chunk_12, chunk_13, chunk_14, chunk_15, chunk_27, chunk_30, chunk_31, chunk_35, chunk_38, chunk_39, chunk_43, chunk_46, chunk_47, chunk_51, chunk_55, chunk_63, chunk_97, chunk_99, chunk_103, chunk_107, chunk_108, chunk_109, chunk_110, chunk_111, chunk_120, chunk_121, chunk_122, chunk_123, chunk_126, chunk_127, chunk_167, chunk_175, chunk_183, chunk_191, chunk_237, chunk_239, chunk_247, chunk_255, chunk_511]
-
+  have h : repsD.all (fun r => checkChunk tests r) = true := by decide +kernel
+  exact List.all_eq_true.mp h
 end EH
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_gillibert_equal_halves.main) := by
