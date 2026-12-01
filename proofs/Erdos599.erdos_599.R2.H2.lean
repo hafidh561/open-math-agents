@@ -8,7 +8,7 @@ We prove the finite vertex form of Menger's theorem via unit-capacity 0-1 max-fl
 on the vertex-splitting digraph `Node V = src | snk | vin v | vout v`:
 - Arcs: `src → vin a` (`a ∈ A`), `vin v → vout v`, `vout u → vin v` (`G.Adj u v`), `vout b → snk` (`b ∈ B`).
 - By irreflexivity of `G`, `arc` has no antiparallel edges (`arc x y → ¬ arc y x`).
-- Every 0-1 flow `E` automatically satisfies `indeg E x = outdeg E x ≤ 1` at all internal nodes.
+- Every 0-1 flow `E` automatically satisfies `q36 E x = outdeg E x ≤ 1` at all internal nodes.
 - Taking a maximum-value 0-1 flow `E`, the residual augmenting-path lemma shows `snk` is
   unreachable from `src`, yielding a cut `K` of size `outdeg E src` which projects to a
   vertex hitting set `C` of size `≤ outdeg E src`.
@@ -48,7 +48,7 @@ private def arc {V : Type} (G : SimpleGraph V) (A B : Set V) : Node V → Node V
   | .vout b, .snk => b ∈ B
   | _, _ => False
 
-private lemma arc_not_to_src {V : Type} (G : SimpleGraph V) (A B : Set V) (x : Node V) :
+private lemma q23 {V : Type} (G : SimpleGraph V) (A B : Set V) (x : Node V) :
     ¬ arc G A B x .src := by
   cases x <;> simp [arc]
 
@@ -56,56 +56,42 @@ private lemma arc_not_from_snk {V : Type} (G : SimpleGraph V) (A B : Set V) (y :
     ¬ arc G A B .snk y := by
   cases y <;> simp [arc]
 
-private lemma arc_asymm {V : Type} (G : SimpleGraph V) (A B : Set V) {x y : Node V}
+private lemma q34 {V : Type} (G : SimpleGraph V) (A B : Set V) {x y : Node V}
     (h : arc G A B x y) : ¬ arc G A B y x := by
   cases x <;> cases y <;> simp [arc] at h ⊢
   · subst h; exact G.loopless.irrefl _
   · rintro rfl; exact G.loopless.irrefl _ h
 
-private lemma arc_ne {V : Type} (G : SimpleGraph V) (A B : Set V) {x y : Node V}
-    (h : arc G A B x y) : x ≠ y := by
-  cases x <;> cases y <;> simp [arc] at h ⊢
-
-private def indeg {U : Type} [DecidableEq U] (E : Finset (U × U)) (x : U) : ℕ :=
+private def q36 {U : Type} [DecidableEq U] (E : Finset (U × U)) (x : U) : ℕ :=
   (E.filter (fun e => e.2 = x)).card
 
 private def outdeg {U : Type} [DecidableEq U] (E : Finset (U × U)) (x : U) : ℕ :=
   (E.filter (fun e => e.1 = x)).card
 
 private def net {U : Type} [DecidableEq U] (E : Finset (U × U)) (x : U) : ℤ :=
-  (outdeg E x : ℤ) - (indeg E x : ℤ)
+  (outdeg E x : ℤ) - (q36 E x : ℤ)
 
 private def IsFlow {V : Type} [DecidableEq V] (G : SimpleGraph V) (A B : Set V)
     (E : Finset (Node V × Node V)) : Prop :=
   (∀ e ∈ E, arc G A B e.1 e.2) ∧
-  (∀ x : Node V, x ≠ .src → x ≠ .snk → indeg E x = outdeg E x)
+  (∀ x : Node V, x ≠ .src → x ≠ .snk → q36 E x = outdeg E x)
 
 private lemma isFlow_empty {V : Type} [DecidableEq V] (G : SimpleGraph V) (A B : Set V) :
     IsFlow G A B ∅ := by
   refine ⟨fun _ h => (Finset.notMem_empty _ h).elim, fun x _ _ => ?_⟩
-  simp [indeg, outdeg]
+  simp [q36, outdeg]
 
-private lemma indeg_src_eq_zero {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
+private lemma q15 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} (hE : ∀ e ∈ E, arc G A B e.1 e.2) :
-    indeg E .src = 0 := by
-  unfold indeg
+    q36 E .src = 0 := by
+  unfold q36
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   intro e he h2
   have ha := hE e he
   rw [h2] at ha
-  exact arc_not_to_src G A B e.1 ha
+  exact q23 G A B e.1 ha
 
-private lemma outdeg_snk_eq_zero {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
-    {E : Finset (Node V × Node V)} (hE : ∀ e ∈ E, arc G A B e.1 e.2) :
-    outdeg E .snk = 0 := by
-  unfold outdeg
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro e he h1
-  have ha := hE e he
-  rw [h1] at ha
-  exact arc_not_from_snk G A B e.2 ha
-
-private lemma outdeg_vin_le_one {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
+private lemma q17 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} (hE : ∀ e ∈ E, arc G A B e.1 e.2) (v : V) :
     outdeg E (.vin v) ≤ 1 := by
   have hsub : E.filter (fun e => e.1 = .vin v) ⊆ {(.vin v, .vout v)} := by
@@ -125,7 +111,7 @@ private lemma outdeg_vin_le_one {V : Type} [DecidableEq V] {G : SimpleGraph V} {
 
 private lemma indeg_vout_le_one {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} (hE : ∀ e ∈ E, arc G A B e.1 e.2) (v : V) :
-    indeg E (.vout v) ≤ 1 := by
+    q36 E (.vout v) ≤ 1 := by
   have hsub : E.filter (fun e => e.2 = .vout v) ⊆ {(.vin v, .vout v)} := by
     intro e he
     rcases e with ⟨x, y⟩
@@ -141,45 +127,37 @@ private lemma indeg_vout_le_one {V : Type} [DecidableEq V] {G : SimpleGraph V} {
     | _ => simp [arc] at ha
   exact (Finset.card_le_card hsub).trans (by simp)
 
-private lemma indeg_vin_le_one {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
+private lemma q18 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} (hE : IsFlow G A B E) (v : V) :
-    indeg E (.vin v) ≤ 1 := by
+    q36 E (.vin v) ≤ 1 := by
   rw [hE.2 (.vin v) (by simp) (by simp)]
-  exact outdeg_vin_le_one hE.1 v
-
-private lemma outdeg_vout_le_one {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
-    {E : Finset (Node V × Node V)} (hE : IsFlow G A B E) (v : V) :
-    outdeg E (.vout v) ≤ 1 := by
-  rw [← hE.2 (.vout v) (by simp) (by simp)]
-  exact indeg_vout_le_one hE.1 v
-
-/- ### Part 1: Residual graph and augmenting-path toggle -/
+  exact q17 hE.1 v
 
 private def res {V : Type} [DecidableEq V] (G : SimpleGraph V) (A B : Set V)
     (E : Finset (Node V × Node V)) (x y : Node V) : Prop :=
   (arc G A B x y ∧ (x, y) ∉ E) ∨ (arc G A B y x ∧ (y, x) ∈ E)
 
-private def IsResPath {V : Type} [DecidableEq V] (G : SimpleGraph V) (A B : Set V)
+private def q33 {V : Type} [DecidableEq V] (G : SimpleGraph V) (A B : Set V)
     (E : Finset (Node V × Node V)) : List (Node V) → Prop
   | [] => False
   | [_] => True
-  | x :: y :: rest => res G A B E x y ∧ IsResPath G A B E (y :: rest)
+  | x :: y :: rest => res G A B E x y ∧ q33 G A B E (y :: rest)
 
-private lemma isResPath_suffix {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
+private lemma q19 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} :
-    ∀ {L₁ L₂ : List (Node V)}, L₂ ≠ [] → IsResPath G A B E (L₁ ++ L₂) → IsResPath G A B E L₂
+    ∀ {L₁ L₂ : List (Node V)}, L₂ ≠ [] → q33 G A B E (L₁ ++ L₂) → q33 G A B E L₂
   | [], _, _, h => h
   | [_], L₂, hne, h => by
     cases L₂ with
     | nil => exact (hne rfl).elim
     | cons y rest => exact h.2
   | _ :: y :: t, L₂, hne, h =>
-    isResPath_suffix (L₁ := y :: t) hne h.2
+    q19 (L₁ := y :: t) hne h.2
 
-private lemma exists_resPath_of_reflTransGen {V : Type} [DecidableEq V]
+private lemma q1 {V : Type} [DecidableEq V]
     {G : SimpleGraph V} {A B : Set V} {E : Finset (Node V × Node V)} {u w : Node V}
     (h : Relation.ReflTransGen (res G A B E) u w) :
-    ∃ L : List (Node V), IsResPath G A B E L ∧ L.head? = some u ∧ L.getLast? = some w := by
+    ∃ L : List (Node V), q33 G A B E L ∧ L.head? = some u ∧ L.getLast? = some w := by
   induction h using Relation.ReflTransGen.head_induction_on with
   | refl => exact ⟨[w], trivial, rfl, rfl⟩
   | @head a b hab _ ih =>
@@ -191,10 +169,10 @@ private lemma exists_resPath_of_reflTransGen {V : Type} [DecidableEq V]
       subst hhead
       exact ⟨a :: x :: rest, ⟨hab, hL⟩, rfl, by simpa using hlast⟩
 
-private lemma exists_nodup_resPath {V : Type} [DecidableEq V]
+private lemma q9 {V : Type} [DecidableEq V]
     {G : SimpleGraph V} {A B : Set V} {E : Finset (Node V × Node V)} :
-    ∀ (n : ℕ) (L : List (Node V)), L.length ≤ n → IsResPath G A B E L →
-      ∃ L' : List (Node V), L'.Nodup ∧ IsResPath G A B E L' ∧
+    ∀ (n : ℕ) (L : List (Node V)), L.length ≤ n → q33 G A B E L →
+      ∃ L' : List (Node V), L'.Nodup ∧ q33 G A B E L' ∧
         L'.head? = L.head? ∧ L'.getLast? = L.getLast? ∧ ∀ z ∈ L', z ∈ L
   | 0, L, hlen, hL => by
     cases L with
@@ -209,14 +187,14 @@ private lemma exists_nodup_resPath {V : Type} [DecidableEq V]
       | cons y tail =>
         by_cases hx : x ∈ y :: tail
         · obtain ⟨p₁, p₂, hp⟩ := List.append_of_mem hx
-          have hsub : IsResPath G A B E (x :: p₂) := by
-            have h1 : IsResPath G A B E (p₁ ++ x :: p₂) := hp ▸ hL.2
-            exact isResPath_suffix (List.cons_ne_nil x p₂) h1
+          have hsub : q33 G A B E (x :: p₂) := by
+            have h1 : q33 G A B E (p₁ ++ x :: p₂) := hp ▸ hL.2
+            exact q19 (List.cons_ne_nil x p₂) h1
           have hlen' : (x :: p₂).length ≤ n := by
             have := congrArg List.length hp
             simp only [List.length_cons, List.length_append] at this hlen ⊢
             omega
-          obtain ⟨L', hnd, hres, hhd, hlt, hmem⟩ := exists_nodup_resPath n (x :: p₂) hlen' hsub
+          obtain ⟨L', hnd, hres, hhd, hlt, hmem⟩ := q9 n (x :: p₂) hlen' hsub
           refine ⟨L', hnd, hres, by simpa using hhd, ?_, ?_⟩
           · rw [hlt]
             have hlast1 : (x :: y :: tail).getLast? = (y :: tail).getLast? := by simp
@@ -225,7 +203,7 @@ private lemma exists_nodup_resPath {V : Type} [DecidableEq V]
             have hz' := hmem z hz
             exact List.mem_cons_of_mem x (hp ▸ List.mem_append_right p₁ hz')
         · have hlen' : (y :: tail).length ≤ n := by simp at hlen ⊢; omega
-          obtain ⟨L', hnd, hres, hhd, hlt, hmem⟩ := exists_nodup_resPath n (y :: tail) hlen' hL.2
+          obtain ⟨L', hnd, hres, hhd, hlt, hmem⟩ := q9 n (y :: tail) hlen' hL.2
           cases L' with
           | nil => simp at hhd
           | cons y' rest' =>
@@ -239,19 +217,19 @@ private lemma exists_nodup_resPath {V : Type} [DecidableEq V]
               · exact List.mem_cons_self ..
               · exact List.mem_cons_of_mem x (hmem z hz')
 
-private noncomputable def toggleEdge {V : Type} [DecidableEq V]
+private noncomputable def q31 {V : Type} [DecidableEq V]
     (G : SimpleGraph V) (A B : Set V) (E : Finset (Node V × Node V))
     (x y : Node V) : Finset (Node V × Node V) :=
   by classical exact if arc G A B x y then insert (x, y) E else E.erase (y, x)
 
-private noncomputable def togglePath {V : Type} [DecidableEq V]
+private noncomputable def q32 {V : Type} [DecidableEq V]
     (G : SimpleGraph V) (A B : Set V) (E : Finset (Node V × Node V)) :
     List (Node V) → Finset (Node V × Node V)
   | [] => E
   | [_] => E
-  | x :: y :: rest => togglePath G A B (toggleEdge G A B E x y) (y :: rest)
+  | x :: y :: rest => q32 G A B (q31 G A B E x y) (y :: rest)
 
-private lemma outdeg_insert_of_notMem {U : Type} [DecidableEq U] (E : Finset (U × U))
+private lemma q4 {U : Type} [DecidableEq U] (E : Finset (U × U))
     {x y : U} (hnot : (x, y) ∉ E) (z : U) :
     outdeg (insert (x, y) E) z = outdeg E z + if z = x then 1 else 0 := by
   unfold outdeg
@@ -263,10 +241,10 @@ private lemma outdeg_insert_of_notMem {U : Type} [DecidableEq U] (E : Finset (U 
   · have hne : x ≠ z := Ne.symm hzx
     simp [hzx, hne]
 
-private lemma indeg_insert_of_notMem {U : Type} [DecidableEq U] (E : Finset (U × U))
+private lemma q5 {U : Type} [DecidableEq U] (E : Finset (U × U))
     {x y : U} (hnot : (x, y) ∉ E) (z : U) :
-    indeg (insert (x, y) E) z = indeg E z + if z = y then 1 else 0 := by
-  unfold indeg
+    q36 (insert (x, y) E) z = q36 E z + if z = y then 1 else 0 := by
+  unfold q36
   rw [Finset.filter_insert]
   by_cases hzy : z = y
   · subst hzy
@@ -275,7 +253,7 @@ private lemma indeg_insert_of_notMem {U : Type} [DecidableEq U] (E : Finset (U �
   · have hne : y ≠ z := Ne.symm hzy
     simp [hzy, hne]
 
-private lemma outdeg_erase_of_mem {U : Type} [DecidableEq U] (E : Finset (U × U))
+private lemma q13 {U : Type} [DecidableEq U] (E : Finset (U × U))
     {x y : U} (hmem : (x, y) ∈ E) (z : U) :
     (outdeg (E.erase (x, y)) z : ℤ) = (outdeg E z : ℤ) - if z = x then 1 else 0 := by
   unfold outdeg
@@ -290,10 +268,10 @@ private lemma outdeg_erase_of_mem {U : Type} [DecidableEq U] (E : Finset (U × U
     rw [Finset.erase_eq_of_notMem hnot]
     simp [hzx]
 
-private lemma indeg_erase_of_mem {U : Type} [DecidableEq U] (E : Finset (U × U))
+private lemma q14 {U : Type} [DecidableEq U] (E : Finset (U × U))
     {x y : U} (hmem : (x, y) ∈ E) (z : U) :
-    (indeg (E.erase (x, y)) z : ℤ) = (indeg E z : ℤ) - if z = y then 1 else 0 := by
-  unfold indeg
+    (q36 (E.erase (x, y)) z : ℤ) = (q36 E z : ℤ) - if z = y then 1 else 0 := by
+  unfold q36
   rw [Finset.filter_erase]
   by_cases hzy : z = y
   · subst hzy
@@ -305,16 +283,16 @@ private lemma indeg_erase_of_mem {U : Type} [DecidableEq U] (E : Finset (U × U)
     rw [Finset.erase_eq_of_notMem hnot]
     simp [hzy]
 
-private lemma toggleEdge_spec {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
+private lemma q21 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} (hE : ∀ e ∈ E, arc G A B e.1 e.2)
     {x y : Node V} (hres : res G A B E x y) :
-    (∀ e ∈ toggleEdge G A B E x y, arc G A B e.1 e.2) ∧
-    (∀ z : Node V, net (toggleEdge G A B E x y) z =
+    (∀ e ∈ q31 G A B E x y, arc G A B e.1 e.2) ∧
+    (∀ z : Node V, net (q31 G A B E x y) z =
       net E z + (if z = x then 1 else 0) - (if z = y then 1 else 0)) ∧
     (∀ u v : Node V, u ≠ x → v ≠ x →
-      (res G A B (toggleEdge G A B E x y) u v ↔ res G A B E u v)) := by
+      (res G A B (q31 G A B E x y) u v ↔ res G A B E u v)) := by
   classical
-  unfold toggleEdge
+  unfold q31
   rcases hres with ⟨hxy, hnot⟩ | ⟨hyx, hmem⟩
   · rw [if_pos hxy]
     refine ⟨?_, ?_, ?_⟩
@@ -324,66 +302,66 @@ private lemma toggleEdge_spec {V : Type} [DecidableEq V] {G : SimpleGraph V} {A 
       · exact hE e he'
     · intro z
       unfold net
-      rw [outdeg_insert_of_notMem E hnot z, indeg_insert_of_notMem E hnot z]
+      rw [q4 E hnot z, q5 E hnot z]
       push_cast; ring
     · intro u v hu hv
       have h1 : (u, v) ≠ (x, y) := fun h => hu (congrArg Prod.fst h)
       have h2 : (v, u) ≠ (x, y) := fun h => hv (congrArg Prod.fst h)
       simp [res, h1, h2]
-  · have hnot_xy : ¬ arc G A B x y := fun h => arc_asymm G A B hyx h
+  · have hnot_xy : ¬ arc G A B x y := fun h => q34 G A B hyx h
     rw [if_neg hnot_xy]
     refine ⟨?_, ?_, ?_⟩
     · intro e he
       exact hE e (Finset.mem_of_mem_erase he)
     · intro z
       unfold net
-      rw [outdeg_erase_of_mem E hmem z, indeg_erase_of_mem E hmem z]
+      rw [q13 E hmem z, q14 E hmem z]
       ring
     · intro u v hu hv
       have h1 : (u, v) ≠ (y, x) := fun h => hv (congrArg Prod.snd h)
       have h2 : (v, u) ≠ (y, x) := fun h => hu (congrArg Prod.snd h)
       simp [res, h1, h2]
 
-private lemma isResPath_congr_of_nodup {V : Type} [DecidableEq V]
+private lemma q3 {V : Type} [DecidableEq V]
     {G : SimpleGraph V} {A B : Set V} {E₁ E₂ : Finset (Node V × Node V)} :
     ∀ {L : List (Node V)},
       (∀ u ∈ L, ∀ v ∈ L, res G A B E₁ u v ↔ res G A B E₂ u v) →
-      IsResPath G A B E₁ L → IsResPath G A B E₂ L
+      q33 G A B E₁ L → q33 G A B E₂ L
   | [], _, h => h
   | [_], _, _ => trivial
   | a :: b :: _rest, hiff, ⟨hab, hrest⟩ =>
     ⟨(hiff a (List.mem_cons_self ..) b (List.mem_cons_of_mem _ (List.mem_cons_self ..))).mp hab,
-     isResPath_congr_of_nodup
+     q3
        (fun u hu v hv => hiff u (List.mem_cons_of_mem _ hu) v (List.mem_cons_of_mem _ hv)) hrest⟩
 
-private lemma togglePath_spec {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V} :
+private lemma q20 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V} :
     ∀ (L : List (Node V)) (E : Finset (Node V × Node V)) (u w : Node V),
       (∀ e ∈ E, arc G A B e.1 e.2) →
-      L.Nodup → IsResPath G A B E L → L.head? = some u → L.getLast? = some w →
-      (∀ e ∈ togglePath G A B E L, arc G A B e.1 e.2) ∧
-      (∀ z : Node V, net (togglePath G A B E L) z =
+      L.Nodup → q33 G A B E L → L.head? = some u → L.getLast? = some w →
+      (∀ e ∈ q32 G A B E L, arc G A B e.1 e.2) ∧
+      (∀ z : Node V, net (q32 G A B E L) z =
         net E z + (if z = u then 1 else 0) - (if z = w then 1 else 0))
   | [], _, _, _, _, _, hL, _, _ => hL.elim
   | [a], E, u, w, hE, _, _, hhd, hlt => by
     simp only [List.head?_cons, Option.some.injEq] at hhd
     simp only [List.getLast?_singleton, Option.some.injEq] at hlt
     subst hhd; subst hlt
-    refine ⟨hE, fun z => by simp [togglePath]⟩
+    refine ⟨hE, fun z => by simp [q32]⟩
   | x :: y :: rest, E, u, w, hE, hnd, hres, hhd, hlt => by
     simp only [List.head?_cons, Option.some.injEq] at hhd
     subst hhd
     have hlt' : (y :: rest).getLast? = some w := by simpa using hlt
     have ⟨hx_not, hnd'⟩ := List.nodup_cons.mp hnd
-    have ⟨hE₁_arc, hE₁_net, hE₁_res⟩ := toggleEdge_spec hE hres.1
-    have hres₁ : IsResPath G A B (toggleEdge G A B E x y) (y :: rest) :=
-      isResPath_congr_of_nodup
+    have ⟨hE₁_arc, hE₁_net, hE₁_res⟩ := q21 hE hres.1
+    have hres₁ : q33 G A B (q31 G A B E x y) (y :: rest) :=
+      q3
         (fun a ha b hb => (hE₁_res a b (fun h : a = x => hx_not (h ▸ ha))
           (fun h : b = x => hx_not (h ▸ hb))).symm)
         hres.2
     have ⟨hE'_arc, hE'_net⟩ :=
-      togglePath_spec (y :: rest) (toggleEdge G A B E x y) y w hE₁_arc hnd' hres₁ rfl hlt'
+      q20 (y :: rest) (q31 G A B E x y) y w hE₁_arc hnd' hres₁ rfl hlt'
     refine ⟨hE'_arc, fun z => ?_⟩
-    change net (togglePath G A B (toggleEdge G A B E x y) (y :: rest)) z = _
+    change net (q32 G A B (q31 G A B E x y) (y :: rest)) z = _
     rw [hE'_net z, hE₁_net z]
     ring
 
@@ -391,12 +369,12 @@ private lemma augment_flow {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B :
     {E : Finset (Node V × Node V)} (hE : IsFlow G A B E)
     (hreach : Relation.ReflTransGen (res G A B E) .src .snk) :
     ∃ E' : Finset (Node V × Node V), IsFlow G A B E' ∧ outdeg E' .src = outdeg E .src + 1 := by
-  obtain ⟨L, hL, hhd, hlt⟩ := exists_resPath_of_reflTransGen hreach
-  obtain ⟨L', hnd, hres, hhd', hlt', _⟩ := exists_nodup_resPath L.length L le_rfl hL
+  obtain ⟨L, hL, hhd, hlt⟩ := q1 hreach
+  obtain ⟨L', hnd, hres, hhd', hlt', _⟩ := q9 L.length L le_rfl hL
   rw [hhd] at hhd'
   rw [hlt] at hlt'
-  have ⟨harc', hnet'⟩ := togglePath_spec L' E .src .snk hE.1 hnd hres hhd' hlt'
-  refine ⟨togglePath G A B E L', ⟨harc', ?_⟩, ?_⟩
+  have ⟨harc', hnet'⟩ := q20 L' E .src .snk hE.1 hnd hres hhd' hlt'
+  refine ⟨q32 G A B E L', ⟨harc', ?_⟩, ?_⟩
   · intro x hx1 hx2
     have h1 := hnet' x
     simp only [hx1, hx2, ite_false, add_zero, sub_zero] at h1
@@ -408,12 +386,12 @@ private lemma augment_flow {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B :
     have hne : (Node.src : Node V) ≠ .snk := by simp
     simp only [ite_true, hne, ite_false, sub_zero] at h1
     unfold net at h1
-    rw [indeg_src_eq_zero hE.1, indeg_src_eq_zero harc'] at h1
+    rw [q15 hE.1, q15 harc'] at h1
     omega
 
 /- ### Part 2: Min-cut equality and vertex hitting set -/
 
-private lemma sum_outdeg_eq {U : Type} [DecidableEq U] (E : Finset (U × U)) (R : Finset U) :
+private lemma q25 {U : Type} [DecidableEq U] (E : Finset (U × U)) (R : Finset U) :
     ∑ x ∈ R, (outdeg E x : ℤ) = ∑ e ∈ E, if e.1 ∈ R then (1 : ℤ) else 0 := by
   have h1 : ∀ x ∈ R, (outdeg E x : ℤ) = ∑ e ∈ E, if e.1 = x then (1 : ℤ) else 0 := by
     intro x _
@@ -434,11 +412,11 @@ private lemma sum_outdeg_eq {U : Type} [DecidableEq U] (E : Finset (U × U)) (R 
     have hne : e.1 ≠ x := fun h => hm (h ▸ hx)
     simp [hne]
 
-private lemma sum_indeg_eq {U : Type} [DecidableEq U] (E : Finset (U × U)) (R : Finset U) :
-    ∑ x ∈ R, (indeg E x : ℤ) = ∑ e ∈ E, if e.2 ∈ R then (1 : ℤ) else 0 := by
-  have h1 : ∀ x ∈ R, (indeg E x : ℤ) = ∑ e ∈ E, if e.2 = x then (1 : ℤ) else 0 := by
+private lemma q27 {U : Type} [DecidableEq U] (E : Finset (U × U)) (R : Finset U) :
+    ∑ x ∈ R, (q36 E x : ℤ) = ∑ e ∈ E, if e.2 ∈ R then (1 : ℤ) else 0 := by
+  have h1 : ∀ x ∈ R, (q36 E x : ℤ) = ∑ e ∈ E, if e.2 = x then (1 : ℤ) else 0 := by
     intro x _
-    unfold indeg
+    unfold q36
     rw [Finset.card_filter]
     simp
   rw [Finset.sum_congr rfl h1, Finset.sum_comm]
@@ -455,17 +433,17 @@ private lemma sum_indeg_eq {U : Type} [DecidableEq U] (E : Finset (U × U)) (R :
     have hne : e.2 ≠ x := fun h => hm (h ▸ hx)
     simp [hne]
 
-private def edgeVert {V : Type} : Node V × Node V → Finset V
+private def q35 {V : Type} : Node V × Node V → Finset V
   | (.src, .vin a) => {a}
   | (.vin v, .vout _) => {v}
   | (.vout u, .vin _) => {u}
   | (.vout b, .snk) => {b}
   | _ => ∅
 
-private lemma edgeVert_card_le_one {V : Type} (e : Node V × Node V) :
-    (edgeVert e).card ≤ 1 := by
+private lemma q11 {V : Type} (e : Node V × Node V) :
+    (q35 e).card ≤ 1 := by
   rcases e with ⟨x, y⟩
-  cases x <;> cases y <;> simp [edgeVert]
+  cases x <;> cases y <;> simp [q35]
 
 private lemma cut_from_unreach {V : Type} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {A B : Set V}
@@ -497,18 +475,18 @@ private lemma cut_from_unreach {V : Type} [Fintype V] [DecidableEq V]
   have hK_card : K.card = outdeg E .src := by
     have hLHS : ∑ x ∈ R, net E x = (outdeg E .src : ℤ) := by
       rw [Finset.sum_eq_single .src]
-      · unfold net; rw [indeg_src_eq_zero hE.1]; simp
+      · unfold net; rw [q15 hE.1]; simp
       · intro x hxR hxsrc
         have hxsnk : x ≠ .snk := fun h => hsnkR (h ▸ hxR)
         unfold net; rw [hE.2 x hxsrc hxsnk]; ring
       · intro h; exact (h hsrcR).elim
     have hRHS : ∑ x ∈ R, net E x = (K.card : ℤ) := by
       calc ∑ x ∈ R, net E x
-          = ∑ x ∈ R, (outdeg E x : ℤ) - ∑ x ∈ R, (indeg E x : ℤ) := by
+          = ∑ x ∈ R, (outdeg E x : ℤ) - ∑ x ∈ R, (q36 E x : ℤ) := by
               simp only [net, Finset.sum_sub_distrib]
         _ = (∑ e ∈ E, if e.1 ∈ R then (1 : ℤ) else 0) -
               (∑ e ∈ E, if e.2 ∈ R then (1 : ℤ) else 0) := by
-              rw [sum_outdeg_eq, sum_indeg_eq]
+              rw [q25, q27]
         _ = ∑ e ∈ E, ((if e.1 ∈ R then (1 : ℤ) else 0) - (if e.2 ∈ R then (1 : ℤ) else 0)) := by
               rw [Finset.sum_sub_distrib]
         _ = ∑ e ∈ E, if e.1 ∈ R ∧ e.2 ∉ R then (1 : ℤ) else 0 := by
@@ -524,10 +502,10 @@ private lemma cut_from_unreach {V : Type} [Fintype V] [DecidableEq V]
               rw [Finset.card_filter]
               simp
     omega
-  let C : Finset V := K.biUnion edgeVert
+  let C : Finset V := K.biUnion q35
   have hC_card : C.card ≤ outdeg E .src := by
-    calc C.card ≤ ∑ e ∈ K, (edgeVert e).card := Finset.card_biUnion_le
-      _ ≤ ∑ _e ∈ K, 1 := Finset.sum_le_sum (fun e _ => edgeVert_card_le_one e)
+    calc C.card ≤ ∑ e ∈ K, (q35 e).card := Finset.card_biUnion_le
+      _ ≤ ∑ _e ∈ K, 1 := Finset.sum_le_sum (fun e _ => q11 e)
       _ = K.card := by simp
       _ = outdeg E .src := hK_card
   refine ⟨C, hC_card, ?_⟩
@@ -540,10 +518,10 @@ private lemma cut_from_unreach {V : Type} [Fintype V] [DecidableEq V]
       by_cases hu_out : Node.vout u ∈ R
       · have he : (Node.vout u, Node.snk) ∈ K :=
           Finset.mem_filter.mpr ⟨hclosed_arc _ _ hb hu_out hsnkR, hu_out, hsnkR⟩
-        exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [edgeVert]⟩, by simp⟩
+        exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [q35]⟩, by simp⟩
       · have he : (Node.vin u, Node.vout u) ∈ K :=
           Finset.mem_filter.mpr ⟨hclosed_arc _ _ rfl hu_in hu_out, hu_in, hu_out⟩
-        exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [edgeVert]⟩, by simp⟩
+        exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [q35]⟩, by simp⟩
     | @cons u c b hadj q ih =>
       intro hu_in
       by_cases hu_out : Node.vout u ∈ R
@@ -552,43 +530,43 @@ private lemma cut_from_unreach {V : Type} [Fintype V] [DecidableEq V]
           exact ⟨v, hvC, List.mem_cons_of_mem u hvq⟩
         · have he : (Node.vout u, Node.vin c) ∈ K :=
             Finset.mem_filter.mpr ⟨hclosed_arc _ _ hadj hu_out hc_in, hu_out, hc_in⟩
-          exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [edgeVert]⟩, by simp⟩
+          exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [q35]⟩, by simp⟩
       · have he : (Node.vin u, Node.vout u) ∈ K :=
           Finset.mem_filter.mpr ⟨hclosed_arc _ _ rfl hu_in hu_out, hu_in, hu_out⟩
-        exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [edgeVert]⟩, by simp⟩
+        exact ⟨u, Finset.mem_biUnion.mpr ⟨_, he, by simp [q35]⟩, by simp⟩
   intro a ha b hb p
   by_cases ha_in : Node.vin a ∈ R
   · exact hwalk p hb ha_in
   · have he : (Node.src, Node.vin a) ∈ K :=
       Finset.mem_filter.mpr ⟨hclosed_arc _ _ ha hsrcR ha_in, hsrcR, ha_in⟩
-    exact ⟨a, Finset.mem_biUnion.mpr ⟨_, he, by simp [edgeVert]⟩, p.start_mem_support⟩
+    exact ⟨a, Finset.mem_biUnion.mpr ⟨_, he, by simp [q35]⟩, p.start_mem_support⟩
 
 /- ### Part 3: Flow decomposition into vertex-disjoint A-B paths -/
 
-private def IsFlowChain {V : Type} [DecidableEq V] (G : SimpleGraph V) (A B : Set V)
+private def q28 {V : Type} [DecidableEq V] (G : SimpleGraph V) (A B : Set V)
     (E : Finset (Node V × Node V)) : List V → Prop
   | [] => False
   | [v] => (Node.vin v, Node.vout v) ∈ E
   | u :: v :: rest =>
       (Node.vin u, Node.vout u) ∈ E ∧ (Node.vout u, Node.vin v) ∈ E ∧
-      IsFlowChain G A B E (v :: rest)
+      q28 G A B E (v :: rest)
 
-private lemma isFlowChain_mem_vin_vout {V : Type} [DecidableEq V] {G : SimpleGraph V}
+private lemma q2 {V : Type} [DecidableEq V] {G : SimpleGraph V}
     {A B : Set V} {E : Finset (Node V × Node V)} :
-    ∀ {L : List V}, IsFlowChain G A B E L → ∀ v ∈ L, (Node.vin v, Node.vout v) ∈ E
+    ∀ {L : List V}, q28 G A B E L → ∀ v ∈ L, (Node.vin v, Node.vout v) ∈ E
   | [], h => h.elim
   | [a], h => fun v hv => by rw [List.mem_singleton.mp hv]; exact h
   | u :: v :: rest, ⟨h1, _, hrest⟩ => fun w hw => by
     rcases List.mem_cons.mp hw with rfl | hw'
     · exact h1
-    · exact isFlowChain_mem_vin_vout hrest w hw'
+    · exact q2 hrest w hw'
 
-private lemma isFlowChain_append_one {V : Type} [DecidableEq V] {G : SimpleGraph V}
+private lemma q6 {V : Type} [DecidableEq V] {G : SimpleGraph V}
     {A B : Set V} {E : Finset (Node V × Node V)} :
     ∀ {L : List V} {u w : V},
-      IsFlowChain G A B E L → L.getLast? = some u →
+      q28 G A B E L → L.getLast? = some u →
       (Node.vout u, Node.vin w) ∈ E → (Node.vin w, Node.vout w) ∈ E →
-      IsFlowChain G A B E (L ++ [w])
+      q28 G A B E (L ++ [w])
   | [], _, _, h, _, _, _ => h.elim
   | [a], u, w, h, hlt, huv, hww => by
     simp only [List.getLast?_singleton, Option.some.injEq] at hlt
@@ -596,12 +574,12 @@ private lemma isFlowChain_append_one {V : Type} [DecidableEq V] {G : SimpleGraph
     exact ⟨h, huv, hww⟩
   | a :: b :: rest, u, w, ⟨h1, h2, hrest⟩, hlt, huv, hww => by
     have hlt' : (b :: rest).getLast? = some u := by simpa using hlt
-    exact ⟨h1, h2, isFlowChain_append_one hrest hlt' huv hww⟩
+    exact ⟨h1, h2, q6 hrest hlt' huv hww⟩
 
-private lemma isFlowChain_prev_mem {V : Type} [DecidableEq V] {G : SimpleGraph V}
+private lemma q10 {V : Type} [DecidableEq V] {G : SimpleGraph V}
     {A B : Set V} {E : Finset (Node V × Node V)} :
     ∀ {L : List V} {x : V},
-      IsFlowChain G A B E L → x ∈ L → L.head? ≠ some x →
+      q28 G A B E L → x ∈ L → L.head? ≠ some x →
       ∃ u ∈ L, u ≠ x ∧ (Node.vout u, Node.vin x) ∈ E ∧
         (L.Nodup → L.getLast? = some u → False)
   | [], _, h, _, _ => h.elim
@@ -622,16 +600,16 @@ private lemma isFlowChain_prev_mem {V : Type} [DecidableEq V] {G : SimpleGraph V
           have ha_mem : a ∈ x :: rest := List.mem_of_getLast? hlast'
           exact (List.nodup_cons.mp hnd).1 ha_mem
       · have hhd' : (b :: rest).head? ≠ some x := by simp [Ne.symm hxb]
-        obtain ⟨u, huL, hux, huv, hnotlast⟩ := isFlowChain_prev_mem hrest hx' hhd'
+        obtain ⟨u, huL, hux, huv, hnotlast⟩ := q10 hrest hx' hhd'
         refine ⟨u, List.mem_cons_of_mem a huL, hux, huv, ?_⟩
         intro hnd hlast
         have hlast' : (b :: rest).getLast? = some u := by simpa using hlast
         exact hnotlast (List.nodup_cons.mp hnd).2 hlast'
 
-private lemma chain_to_walk {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
+private lemma q24 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} (hE : ∀ e ∈ E, arc G A B e.1 e.2) :
     ∀ {L : List V} {a b : V},
-      IsFlowChain G A B E L → L.head? = some a → L.getLast? = some b →
+      q28 G A B E L → L.head? = some a → L.getLast? = some b →
       ∃ p : G.Walk a b, p.support = L
   | [], _, _, h, _, _ => h.elim
   | [u], a, b, _, hhd, hlt => by
@@ -643,64 +621,64 @@ private lemma chain_to_walk {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B 
     simp only [List.head?_cons, Option.some.injEq] at hhd
     subst hhd
     have hlt' : (v :: rest).getLast? = some b := by simpa using hlt
-    obtain ⟨q, hq⟩ := chain_to_walk hE hrest rfl hlt'
+    obtain ⟨q, hq⟩ := q24 hE hrest rfl hlt'
     have hadj : G.Adj u v := hE _ huv
     exact ⟨SimpleGraph.Walk.cons hadj q, by simp [hq]⟩
 
-private def chainEdges {V : Type} [DecidableEq V] : List V → Finset (Node V × Node V)
+private def q30 {V : Type} [DecidableEq V] : List V → Finset (Node V × Node V)
   | [] => ∅
   | [v] => {(Node.vin v, Node.vout v)}
   | u :: v :: rest =>
-      insert (Node.vin u, Node.vout u) (insert (Node.vout u, Node.vin v) (chainEdges (v :: rest)))
+      insert (Node.vin u, Node.vout u) (insert (Node.vout u, Node.vin v) (q30 (v :: rest)))
 
-private lemma mem_chainEdges_of_mem {V : Type} [DecidableEq V] :
-    ∀ {L : List V} {v : V}, v ∈ L → (Node.vin v, Node.vout v) ∈ chainEdges L
+private lemma q8 {V : Type} [DecidableEq V] :
+    ∀ {L : List V} {v : V}, v ∈ L → (Node.vin v, Node.vout v) ∈ q30 L
   | [], _, hv => by simp at hv
   | [x], v, hv => by
     simp only [List.mem_singleton] at hv
-    subst hv; simp [chainEdges]
+    subst hv; simp [q30]
   | x :: y :: tail, v, hv => by
     rcases List.mem_cons.mp hv with rfl | hv'
-    · simp [chainEdges]
-    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (mem_chainEdges_of_mem hv'))
+    · simp [q30]
+    · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (q8 hv'))
 
-private lemma chainEdges_subset {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
+private lemma q16 {V : Type} [DecidableEq V] {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} :
-    ∀ {L : List V}, IsFlowChain G A B E L → chainEdges L ⊆ E
+    ∀ {L : List V}, q28 G A B E L → q30 L ⊆ E
   | [], h => h.elim
-  | [v], h => by simpa [chainEdges, IsFlowChain] using h
+  | [v], h => by simpa [q30, q28] using h
   | u :: v :: rest, ⟨h1, h2, hrest⟩ => by
     intro e he
-    simp only [chainEdges, Finset.mem_insert] at he
+    simp only [q30, Finset.mem_insert] at he
     rcases he with rfl | rfl | he'
     · exact h1
     · exact h2
-    · exact chainEdges_subset hrest he'
+    · exact q16 hrest he'
 
-private lemma chainEdges_node_mem {V : Type} [DecidableEq V] :
-    ∀ {L : List V} {e : Node V × Node V}, e ∈ chainEdges L →
+private lemma q12 {V : Type} [DecidableEq V] :
+    ∀ {L : List V} {e : Node V × Node V}, e ∈ q30 L →
       (∃ u ∈ L, e.1 = Node.vin u ∨ e.1 = Node.vout u) ∧
       (∃ v ∈ L, e.2 = Node.vin v ∨ e.2 = Node.vout v)
   | [], _, h => (Finset.notMem_empty _ h).elim
   | [a], e, h => by
-    simp only [chainEdges, Finset.mem_singleton] at h
+    simp only [q30, Finset.mem_singleton] at h
     subst h
     exact ⟨⟨a, List.mem_cons_self .., Or.inl rfl⟩, ⟨a, List.mem_cons_self .., Or.inr rfl⟩⟩
   | u :: v :: rest, e, h => by
-    simp only [chainEdges, Finset.mem_insert] at h
+    simp only [q30, Finset.mem_insert] at h
     rcases h with rfl | rfl | h'
     · exact ⟨⟨u, List.mem_cons_self .., Or.inl rfl⟩, ⟨u, List.mem_cons_self .., Or.inr rfl⟩⟩
     · exact ⟨⟨u, List.mem_cons_self .., Or.inr rfl⟩,
              ⟨v, List.mem_cons_of_mem u (List.mem_cons_self ..), Or.inl rfl⟩⟩
-    · obtain ⟨⟨a, ha, hae⟩, ⟨b, hb, hbe⟩⟩ := chainEdges_node_mem h'
+    · obtain ⟨⟨a, ha, hae⟩, ⟨b, hb, hbe⟩⟩ := q12 h'
       exact ⟨⟨a, List.mem_cons_of_mem u ha, hae⟩, ⟨b, List.mem_cons_of_mem u hb, hbe⟩⟩
 
-private lemma chainEdges_deg {V : Type} [DecidableEq V] :
+private lemma q22 {V : Type} [DecidableEq V] :
     ∀ {L : List V} {a b : V}, L.Nodup → L.head? = some a → L.getLast? = some b →
       ∀ x : Node V,
-        outdeg (chainEdges L) x = (if ∃ v ∈ L, x = Node.vin v then 1 else 0) +
+        outdeg (q30 L) x = (if ∃ v ∈ L, x = Node.vin v then 1 else 0) +
           (if ∃ v ∈ L, x = Node.vout v ∧ v ≠ b then 1 else 0) ∧
-        indeg (chainEdges L) x = (if ∃ v ∈ L, x = Node.vout v then 1 else 0) +
+        q36 (q30 L) x = (if ∃ v ∈ L, x = Node.vout v then 1 else 0) +
           (if ∃ v ∈ L, x = Node.vin v ∧ v ≠ a then 1 else 0)
   | [], _, _, _, hhd, _ => by simp at hhd
   | [u], a, b, _, hhd, hlt => by
@@ -711,13 +689,13 @@ private lemma chainEdges_deg {V : Type} [DecidableEq V] :
     cases x with
     | vin w =>
       by_cases hw : w = u
-      · subst hw; simp [chainEdges, outdeg, indeg, Finset.filter_singleton]
-      · simp [chainEdges, outdeg, indeg, Finset.filter_singleton, hw, Ne.symm hw]
+      · subst hw; simp [q30, outdeg, q36, Finset.filter_singleton]
+      · simp [q30, outdeg, q36, Finset.filter_singleton, hw, Ne.symm hw]
     | vout w =>
       by_cases hw : w = u
-      · subst hw; simp [chainEdges, outdeg, indeg, Finset.filter_singleton]
-      · simp [chainEdges, outdeg, indeg, Finset.filter_singleton, hw, Ne.symm hw]
-    | _ => simp [chainEdges, outdeg, indeg, Finset.filter_singleton]
+      · subst hw; simp [q30, outdeg, q36, Finset.filter_singleton]
+      · simp [q30, outdeg, q36, Finset.filter_singleton, hw, Ne.symm hw]
+    | _ => simp [q30, outdeg, q36, Finset.filter_singleton]
   | u :: v :: rest, a, b, hnd, hhd, hlt => by
     simp only [List.head?_cons, Option.some.injEq] at hhd
     subst hhd
@@ -726,32 +704,32 @@ private lemma chainEdges_deg {V : Type} [DecidableEq V] :
     have hub : u ≠ b := fun h => hu_not (h ▸ List.mem_of_getLast? hlt')
     have huv : u ≠ v := fun h => hu_not (h ▸ List.mem_cons_self ..)
     have hu_not_rest : u ∉ rest := fun h => hu_not (List.mem_cons_of_mem v h)
-    have hnot1 : (Node.vout u, Node.vin v) ∉ chainEdges (v :: rest) := by
+    have hnot1 : (Node.vout u, Node.vin v) ∉ q30 (v :: rest) := by
       intro hm
-      obtain ⟨⟨w, hw, hw1⟩, _⟩ := chainEdges_node_mem hm
+      obtain ⟨⟨w, hw, hw1⟩, _⟩ := q12 hm
       rcases hw1 with h | h
       · simp at h
       · simp only [Node.vout.injEq] at h; exact hu_not (h ▸ hw)
-    have hnot2 : (Node.vin u, Node.vout u) ∉ insert (Node.vout u, Node.vin v) (chainEdges (v :: rest)) := by
+    have hnot2 : (Node.vin u, Node.vout u) ∉ insert (Node.vout u, Node.vin v) (q30 (v :: rest)) := by
       intro hm
       rcases Finset.mem_insert.mp hm with h | h
       · simp at h
-      · obtain ⟨⟨w, hw, hw1⟩, _⟩ := chainEdges_node_mem h
+      · obtain ⟨⟨w, hw, hw1⟩, _⟩ := q12 h
         rcases hw1 with h' | h'
         · simp only [Node.vin.injEq] at h'; exact hu_not (h' ▸ hw)
         · simp at h'
-    have hih := chainEdges_deg hnd' rfl hlt'
+    have hih := q22 hnd' rfl hlt'
     intro x
-    have hce : chainEdges (u :: v :: rest) =
-        insert (Node.vin u, Node.vout u) (insert (Node.vout u, Node.vin v) (chainEdges (v :: rest))) := rfl
-    have hout : outdeg (chainEdges (u :: v :: rest)) x =
-        outdeg (chainEdges (v :: rest)) x +
+    have hce : q30 (u :: v :: rest) =
+        insert (Node.vin u, Node.vout u) (insert (Node.vout u, Node.vin v) (q30 (v :: rest))) := rfl
+    have hout : outdeg (q30 (u :: v :: rest)) x =
+        outdeg (q30 (v :: rest)) x +
         (if x = Node.vout u then 1 else 0) + (if x = Node.vin u then 1 else 0) := by
-      rw [hce, outdeg_insert_of_notMem _ hnot2, outdeg_insert_of_notMem _ hnot1]
-    have hin : indeg (chainEdges (u :: v :: rest)) x =
-        indeg (chainEdges (v :: rest)) x +
+      rw [hce, q4 _ hnot2, q4 _ hnot1]
+    have hin : q36 (q30 (u :: v :: rest)) x =
+        q36 (q30 (v :: rest)) x +
         (if x = Node.vin v then 1 else 0) + (if x = Node.vout u then 1 else 0) := by
-      rw [hce, indeg_insert_of_notMem _ hnot2, indeg_insert_of_notMem _ hnot1]
+      rw [hce, q5 _ hnot2, q5 _ hnot1]
     rw [hout, hin, (hih x).1, (hih x).2]
     cases x with
     | vin w =>
@@ -771,7 +749,7 @@ private lemma chainEdges_deg {V : Type} [DecidableEq V] :
         · simp [hwu, hwv]
     | _ => simp
 
-private lemma outdeg_sdiff {U : Type} [DecidableEq U] {E P : Finset (U × U)}
+private lemma q26 {U : Type} [DecidableEq U] {E P : Finset (U × U)}
     (hsub : P ⊆ E) (x : U) :
     outdeg (E \ P) x + outdeg P x = outdeg E x := by
   unfold outdeg
@@ -781,17 +759,17 @@ private lemma outdeg_sdiff {U : Type} [DecidableEq U] {E P : Finset (U × U)}
   rw [hEq]
   exact Finset.card_sdiff_add_card_eq_card (Finset.filter_subset_filter _ hsub)
 
-private lemma indeg_sdiff {U : Type} [DecidableEq U] {E P : Finset (U × U)}
+private lemma q29 {U : Type} [DecidableEq U] {E P : Finset (U × U)}
     (hsub : P ⊆ E) (x : U) :
-    indeg (E \ P) x + indeg P x = indeg E x := by
-  unfold indeg
+    q36 (E \ P) x + q36 P x = q36 E x := by
+  unfold q36
   have hEq : (E \ P).filter (fun e => e.2 = x) =
       E.filter (fun e => e.2 = x) \ P.filter (fun e => e.2 = x) := by
     ext e; simp only [Finset.mem_filter, Finset.mem_sdiff]; tauto
   rw [hEq]
   exact Finset.card_sdiff_add_card_eq_card (Finset.filter_subset_filter _ hsub)
 
-private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
+private lemma q7 {V : Type} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {A B : Set V}
     {E : Finset (Node V × Node V)} (hE : IsFlow G A B E) (hpos : 0 < outdeg E .src) :
     ∃ (a b : V) (p : G.Walk a b) (E' : Finset (Node V × Node V)),
@@ -827,7 +805,7 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
       | _ => simp [arc] at ha
     -- Pick a maximum-length Nodup flow chain starting at a₀
     let Good (k : ℕ) : Prop :=
-      ∃ L : List V, L.length = k ∧ L.Nodup ∧ IsFlowChain G A B E L ∧ L.head? = some a₀
+      ∃ L : List V, L.length = k ∧ L.Nodup ∧ q28 G A B E L ∧ L.head? = some a₀
     have hgood1 : Good 1 := ⟨[a₀], rfl, List.nodup_singleton a₀, ha₀_edge, rfl⟩
     have hbound : ∀ k, Good k → k ≤ Fintype.card V := by
       rintro k ⟨L, rfl, hnd, _, _⟩
@@ -852,7 +830,7 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
             exact ⟨b, by simpa using hb⟩
       exact aux L hLne
     have hb_mem : b ∈ L := List.mem_of_getLast? hb_last
-    have hb_vv : (Node.vin b, Node.vout b) ∈ E := isFlowChain_mem_vin_vout hLchain b hb_mem
+    have hb_vv : (Node.vin b, Node.vout b) ∈ E := q2 hLchain b hb_mem
     have hb_out_pos : 0 < outdeg E (.vout b) := by
       rw [← hE.2 (.vout b) (by simp) (by simp)]
       exact Finset.card_pos.mpr ⟨(Node.vin b, Node.vout b), Finset.mem_filter.mpr ⟨hb_vv, rfl⟩⟩
@@ -861,49 +839,49 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
     dsimp only at heb2
     subst heb2
     have heb_arc := hE.1 _ heb1
-    -- yb must be .snk (cannot be .vin w since either w ∈ L contradicts indeg ≤ 1 or w ∉ L contradicts maximality)
+    -- yb must be .snk (cannot be .vin w since either w ∈ L contradicts q36 ≤ 1 or w ∉ L contradicts maximality)
     cases yb with
     | snk =>
       have hbB : b ∈ B := heb_arc
       have hb_snk : (Node.vout b, Node.snk) ∈ E := heb1
-      obtain ⟨p, hp_supp⟩ := chain_to_walk hE.1 hLchain hLhd hb_last
+      obtain ⟨p, hp_supp⟩ := q24 hE.1 hLchain hLhd hb_last
       have hp_path : p.IsPath := (SimpleGraph.Walk.isPath_def p).mpr (hp_supp ▸ hLnd)
       let P : Finset (Node V × Node V) :=
-        insert (Node.src, Node.vin a₀) (insert (Node.vout b, Node.snk) (chainEdges L))
+        insert (Node.src, Node.vin a₀) (insert (Node.vout b, Node.snk) (q30 L))
       have hP_sub : P ⊆ E := by
         intro e he
         simp only [P, Finset.mem_insert] at he
         rcases he with rfl | rfl | he'
         · exact hsrc_a₀
         · exact hb_snk
-        · exact chainEdges_subset hLchain he'
-      have hnot_snk : (Node.vout b, Node.snk) ∉ chainEdges L := by
+        · exact q16 hLchain he'
+      have hnot_snk : (Node.vout b, Node.snk) ∉ q30 L := by
         intro hm
-        obtain ⟨_, ⟨_, _, h2⟩⟩ := chainEdges_node_mem hm
+        obtain ⟨_, ⟨_, _, h2⟩⟩ := q12 hm
         rcases h2 with h | h <;> simp at h
-      have hnot_src : (Node.src, Node.vin a₀) ∉ insert (Node.vout b, Node.snk) (chainEdges L) := by
+      have hnot_src : (Node.src, Node.vin a₀) ∉ insert (Node.vout b, Node.snk) (q30 L) := by
         intro hm
         rcases Finset.mem_insert.mp hm with h | h
         · simp at h
-        · obtain ⟨⟨_, _, h1⟩, _⟩ := chainEdges_node_mem h
+        · obtain ⟨⟨_, _, h1⟩, _⟩ := q12 h
           rcases h1 with h' | h' <;> simp at h'
       have hP_deg : ∀ x : Node V,
           outdeg P x = (if x = Node.src then 1 else 0) +
             (if ∃ v ∈ L, x = Node.vin v then 1 else 0) +
             (if ∃ v ∈ L, x = Node.vout v then 1 else 0) ∧
-          indeg P x = (if x = Node.snk then 1 else 0) +
+          q36 P x = (if x = Node.snk then 1 else 0) +
             (if ∃ v ∈ L, x = Node.vin v then 1 else 0) +
             (if ∃ v ∈ L, x = Node.vout v then 1 else 0) := by
         intro x
-        have hch := chainEdges_deg hLnd hLhd hb_last x
-        have hout : outdeg P x = outdeg (chainEdges L) x +
+        have hch := q22 hLnd hLhd hb_last x
+        have hout : outdeg P x = outdeg (q30 L) x +
             (if x = Node.vout b then 1 else 0) + (if x = Node.src then 1 else 0) := by
           unfold P
-          rw [outdeg_insert_of_notMem _ hnot_src, outdeg_insert_of_notMem _ hnot_snk]
-        have hin : indeg P x = indeg (chainEdges L) x +
+          rw [q4 _ hnot_src, q4 _ hnot_snk]
+        have hin : q36 P x = q36 (q30 L) x +
             (if x = Node.snk then 1 else 0) + (if x = Node.vin a₀ then 1 else 0) := by
           unfold P
-          rw [indeg_insert_of_notMem _ hnot_src, indeg_insert_of_notMem _ hnot_snk]
+          rw [q5 _ hnot_src, q5 _ hnot_snk]
         rw [hout, hin, hch.1, hch.2]
         have ha₀_mem : a₀ ∈ L := List.mem_of_head? hLhd
         cases x with
@@ -921,15 +899,15 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
       refine ⟨a₀, b, p, E', ha₀A, hbB, hp_path, ⟨?_, ?_⟩, Finset.sdiff_subset, ?_, ?_⟩
       · intro e he; exact hE.1 e (Finset.sdiff_subset he)
       · intro x hx1 hx2
-        change indeg (E \ P) x = outdeg (E \ P) x
-        have ho := outdeg_sdiff hP_sub x
-        have hi := indeg_sdiff hP_sub x
+        change q36 (E \ P) x = outdeg (E \ P) x
+        have ho := q26 hP_sub x
+        have hi := q29 hP_sub x
         have hcons := hE.2 x hx1 hx2
         have hpd := hP_deg x
         simp only [hx1, hx2, ite_false, zero_add] at hpd
         omega
       · change outdeg (E \ P) .src + 1 = outdeg E .src
-        have ho := outdeg_sdiff hP_sub .src
+        have ho := q26 hP_sub .src
         have hps := (hP_deg .src).1
         simp only [ite_true] at hps
         have h0 : ¬ ∃ v ∈ L, (Node.src : Node V) = Node.vin v := by simp
@@ -938,18 +916,18 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
         omega
       · intro v hv
         rw [hp_supp] at hv
-        refine ⟨isFlowChain_mem_vin_vout hLchain v hv, ?_⟩
+        refine ⟨q2 hLchain v hv, ?_⟩
         intro hm
         have hmem_P : (Node.vin v, Node.vout v) ∈ P :=
-          Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (mem_chainEdges_of_mem hv))
+          Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (q8 hv))
         exact (Finset.mem_sdiff.mp hm).2 hmem_P
     | vin w =>
-      -- Contradiction: either w ∈ L (violates indeg ≤ 1) or w ∉ L (violates maximality of kmax)
+      -- Contradiction: either w ∈ L (violates q36 ≤ 1) or w ∉ L (violates maximality of kmax)
       by_cases hwL : w ∈ L
       · by_cases hwa : w = a₀
         · subst hwa
-          have h2 : 2 ≤ indeg E (.vin w) := by
-            unfold indeg
+          have h2 : 2 ≤ q36 E (.vin w) := by
+            unfold q36
             have hsub : {(Node.src, Node.vin w), (Node.vout b, Node.vin w)} ⊆
                 E.filter (fun e => e.2 = Node.vin w) := by
               intro e he
@@ -961,13 +939,13 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
                 Finset (Node V × Node V)).card = 2 := by
               rw [Finset.card_pair]; simp
             exact hcard2 ▸ Finset.card_le_card hsub
-          have h1 := indeg_vin_le_one hE w
+          have h1 := q18 hE w
           omega
         · have hhd_ne : L.head? ≠ some w := by rw [hLhd]; simp [Ne.symm hwa]
-          obtain ⟨u, _, _, huv, hnotlast⟩ := isFlowChain_prev_mem hLchain hwL hhd_ne
+          obtain ⟨u, _, _, huv, hnotlast⟩ := q10 hLchain hwL hhd_ne
           have hub : u ≠ b := fun h => hnotlast hLnd (h ▸ hb_last)
-          have h2 : 2 ≤ indeg E (.vin w) := by
-            unfold indeg
+          have h2 : 2 ≤ q36 E (.vin w) := by
+            unfold q36
             have hsub : {(Node.vout u, Node.vin w), (Node.vout b, Node.vin w)} ⊆
                 E.filter (fun e => e.2 = Node.vin w) := by
               intro e he
@@ -979,7 +957,7 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
                 Finset (Node V × Node V)).card = 2 := by
               rw [Finset.card_pair]; simp [hub]
             exact hcard2 ▸ Finset.card_le_card hsub
-          have h1 := indeg_vin_le_one hE w
+          have h1 := q18 hE w
           omega
       · have hw_out_pos : 0 < outdeg E (.vin w) := by
           rw [← hE.2 (.vin w) (by simp) (by simp)]
@@ -995,7 +973,7 @@ private lemma extract_path_from_flow {V : Type} [Fintype V] [DecidableEq V]
           | _ => simp [arc] at ha
         have hgood_next : Good (kmax + 1) := by
           refine ⟨L ++ [w], by simp [hLlen], ?_,
-            isFlowChain_append_one hLchain hb_last heb1 hw_edge, ?_⟩
+            q6 hLchain hb_last heb1 hw_edge, ?_⟩
           · rw [List.nodup_append]
             refine ⟨hLnd, List.nodup_singleton w, fun x hx y hy => ?_⟩
             rw [List.mem_singleton.mp hy]
@@ -1025,7 +1003,7 @@ private lemma flow_decomp {V : Type} [Fintype V] [DecidableEq V]
   | 0, E, _, _ => ⟨∅, by simp, by simp, rfl, by simp⟩
   | k + 1, E, hE, hval => by
     obtain ⟨a, b, p, E', ha, hb, hp, hE', hsub, hval', hvv⟩ :=
-      extract_path_from_flow hE (by omega)
+      q7 hE (by omega)
     have hvalE' : outdeg E' .src = k := by omega
     obtain ⟨F', hF'_sub, hF'_disj, hF'_card, hF'_vv⟩ := flow_decomp k E' hE' hvalE'
     let s : Finset V := p.support.toFinset
