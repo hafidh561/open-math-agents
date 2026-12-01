@@ -3,6 +3,10 @@ import Mathlib
 
 /-! Each `n ≤ 1000` is settled by an explicit witness; primality is checked by `norm_num`. -/
 
+private lemma sqmul (a b : ℕ) (ha : Nat.Prime a) (hb : Nat.Prime b) (h : Nat.Coprime a b) :
+    Squarefree (a * b) :=
+  Nat.squarefree_mul_iff.mpr ⟨h, (Nat.prime_iff.mp ha).squarefree, (Nat.prime_iff.mp hb).squarefree⟩
+
 theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 := by
   intro n h0 hN
   interval_cases n
@@ -28,11 +32,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨6, 4, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 3)).squarefree⟩), by norm_num⟩
+  · exact ⟨6, 4, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact sqmul 2 3 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨10, 4, (by rw [show (10 : ℕ) = 2 * (5) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 5)).squarefree⟩), by norm_num⟩
+  · exact ⟨10, 4, (by rw [show (10 : ℕ) = 2 * (5) by norm_num]; exact sqmul 2 5 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -52,11 +56,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨14, 5, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).squarefree⟩), by norm_num⟩
+  · exact ⟨14, 5, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact sqmul 2 7 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨34, 4, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 17)).squarefree⟩), by norm_num⟩
+  · exact ⟨34, 4, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact sqmul 2 17 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -64,7 +68,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨26, 5, (by rw [show (26 : ℕ) = 2 * (13) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 13)).squarefree⟩), by norm_num⟩
+  · exact ⟨26, 5, (by rw [show (26 : ℕ) = 2 * (13) by norm_num]; exact sqmul 2 13 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -76,7 +80,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨6, 6, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 3)).squarefree⟩), by norm_num⟩
+  · exact ⟨6, 6, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact sqmul 2 3 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -84,15 +88,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨14, 6, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).squarefree⟩), by norm_num⟩
+  · exact ⟨14, 6, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact sqmul 2 7 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨74, 3, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).squarefree⟩), by norm_num⟩
+  · exact ⟨74, 3, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact sqmul 2 37 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨22, 6, (by rw [show (22 : ℕ) = 2 * (11) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 11)).squarefree⟩), by norm_num⟩
+  · exact ⟨22, 6, (by rw [show (22 : ℕ) = 2 * (11) by norm_num]; exact sqmul 2 11 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -100,7 +104,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨62, 5, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 31)).squarefree⟩), by norm_num⟩
+  · exact ⟨62, 5, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact sqmul 2 31 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -112,7 +116,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨74, 5, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).squarefree⟩), by norm_num⟩
+  · exact ⟨74, 5, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact sqmul 2 37 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -124,15 +128,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨86, 5, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 43)).squarefree⟩), by norm_num⟩
+  · exact ⟨86, 5, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact sqmul 2 43 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨58, 6, (by rw [show (58 : ℕ) = 2 * (29) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 29)).squarefree⟩), by norm_num⟩
+  · exact ⟨58, 6, (by rw [show (58 : ℕ) = 2 * (29) by norm_num]; exact sqmul 2 29 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨62, 6, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 31)).squarefree⟩), by norm_num⟩
+  · exact ⟨62, 6, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact sqmul 2 31 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -140,7 +144,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨6, 7, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 3)).squarefree⟩), by norm_num⟩
+  · exact ⟨6, 7, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact sqmul 2 3 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -148,11 +152,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨14, 7, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).squarefree⟩), by norm_num⟩
+  · exact ⟨14, 7, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact sqmul 2 7 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨82, 6, (by rw [show (82 : ℕ) = 2 * (41) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 41)).squarefree⟩), by norm_num⟩
+  · exact ⟨82, 6, (by rw [show (82 : ℕ) = 2 * (41) by norm_num]; exact sqmul 2 41 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -160,7 +164,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨26, 7, (by rw [show (26 : ℕ) = 2 * (13) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 13)).squarefree⟩), by norm_num⟩
+  · exact ⟨26, 7, (by rw [show (26 : ℕ) = 2 * (13) by norm_num]; exact sqmul 2 13 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -168,15 +172,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨34, 7, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 17)).squarefree⟩), by norm_num⟩
+  · exact ⟨34, 7, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact sqmul 2 17 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨38, 7, (by rw [show (38 : ℕ) = 2 * (19) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 19)).squarefree⟩), by norm_num⟩
+  · exact ⟨38, 7, (by rw [show (38 : ℕ) = 2 * (19) by norm_num]; exact sqmul 2 19 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨106, 6, (by rw [show (106 : ℕ) = 2 * (53) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 53)).squarefree⟩), by norm_num⟩
+  · exact ⟨106, 6, (by rw [show (106 : ℕ) = 2 * (53) by norm_num]; exact sqmul 2 53 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -184,7 +188,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨146, 5, (by rw [show (146 : ℕ) = 2 * (73) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 73)).squarefree⟩), by norm_num⟩
+  · exact ⟨146, 5, (by rw [show (146 : ℕ) = 2 * (73) by norm_num]; exact sqmul 2 73 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -192,11 +196,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨58, 7, (by rw [show (58 : ℕ) = 2 * (29) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 29)).squarefree⟩), by norm_num⟩
+  · exact ⟨58, 7, (by rw [show (58 : ℕ) = 2 * (29) by norm_num]; exact sqmul 2 29 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨62, 7, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 31)).squarefree⟩), by norm_num⟩
+  · exact ⟨62, 7, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact sqmul 2 31 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -208,31 +212,31 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨74, 7, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).squarefree⟩), by norm_num⟩
+  · exact ⟨74, 7, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact sqmul 2 37 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨142, 6, (by rw [show (142 : ℕ) = 2 * (71) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 71)).squarefree⟩), by norm_num⟩
+  · exact ⟨142, 6, (by rw [show (142 : ℕ) = 2 * (71) by norm_num]; exact sqmul 2 71 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨82, 7, (by rw [show (82 : ℕ) = 2 * (41) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 41)).squarefree⟩), by norm_num⟩
+  · exact ⟨82, 7, (by rw [show (82 : ℕ) = 2 * (41) by norm_num]; exact sqmul 2 41 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨86, 7, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 43)).squarefree⟩), by norm_num⟩
+  · exact ⟨86, 7, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact sqmul 2 43 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨202, 4, (by rw [show (202 : ℕ) = 2 * (101) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 101)).squarefree⟩), by norm_num⟩
+  · exact ⟨202, 4, (by rw [show (202 : ℕ) = 2 * (101) by norm_num]; exact sqmul 2 101 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨94, 7, (by rw [show (94 : ℕ) = 2 * (47) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 47)).squarefree⟩), by norm_num⟩
+  · exact ⟨94, 7, (by rw [show (94 : ℕ) = 2 * (47) by norm_num]; exact sqmul 2 47 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨194, 5, (by rw [show (194 : ℕ) = 2 * (97) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 97)).squarefree⟩), by norm_num⟩
+  · exact ⟨194, 5, (by rw [show (194 : ℕ) = 2 * (97) by norm_num]; exact sqmul 2 97 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -244,7 +248,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨206, 5, (by rw [show (206 : ℕ) = 2 * (103) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 103)).squarefree⟩), by norm_num⟩
+  · exact ⟨206, 5, (by rw [show (206 : ℕ) = 2 * (103) by norm_num]; exact sqmul 2 103 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -252,15 +256,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨118, 7, (by rw [show (118 : ℕ) = 2 * (59) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 59)).squarefree⟩), by norm_num⟩
+  · exact ⟨118, 7, (by rw [show (118 : ℕ) = 2 * (59) by norm_num]; exact sqmul 2 59 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨122, 7, (by rw [show (122 : ℕ) = 2 * (61) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 61)).squarefree⟩), by norm_num⟩
+  · exact ⟨122, 7, (by rw [show (122 : ℕ) = 2 * (61) by norm_num]; exact sqmul 2 61 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨253, 0, (by rw [show (253 : ℕ) = 11 * (23) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 11)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 23)).squarefree⟩), by norm_num⟩
+  · exact ⟨253, 0, (by rw [show (253 : ℕ) = 11 * (23) by norm_num]; exact sqmul 11 23 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -268,11 +272,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨6, 8, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 3)).squarefree⟩), by norm_num⟩
+  · exact ⟨6, 8, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact sqmul 2 3 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨10, 8, (by rw [show (10 : ℕ) = 2 * (5) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 5)).squarefree⟩), by norm_num⟩
+  · exact ⟨10, 8, (by rw [show (10 : ℕ) = 2 * (5) by norm_num]; exact sqmul 2 5 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -280,7 +284,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨146, 7, (by rw [show (146 : ℕ) = 2 * (73) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 73)).squarefree⟩), by norm_num⟩
+  · exact ⟨146, 7, (by rw [show (146 : ℕ) = 2 * (73) by norm_num]; exact sqmul 2 73 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -292,11 +296,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨158, 7, (by rw [show (158 : ℕ) = 2 * (79) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 79)).squarefree⟩), by norm_num⟩
+  · exact ⟨158, 7, (by rw [show (158 : ℕ) = 2 * (79) by norm_num]; exact sqmul 2 79 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨34, 8, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 17)).squarefree⟩), by norm_num⟩
+  · exact ⟨34, 8, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact sqmul 2 17 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -308,15 +312,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨46, 8, (by rw [show (46 : ℕ) = 2 * (23) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 23)).squarefree⟩), by norm_num⟩
+  · exact ⟨46, 8, (by rw [show (46 : ℕ) = 2 * (23) by norm_num]; exact sqmul 2 23 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨178, 7, (by rw [show (178 : ℕ) = 2 * (89) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 89)).squarefree⟩), by norm_num⟩
+  · exact ⟨178, 7, (by rw [show (178 : ℕ) = 2 * (89) by norm_num]; exact sqmul 2 89 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨278, 5, (by rw [show (278 : ℕ) = 2 * (139) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 139)).squarefree⟩), by norm_num⟩
+  · exact ⟨278, 5, (by rw [show (278 : ℕ) = 2 * (139) by norm_num]; exact sqmul 2 139 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -328,19 +332,19 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨194, 7, (by rw [show (194 : ℕ) = 2 * (97) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 97)).squarefree⟩), by norm_num⟩
+  · exact ⟨194, 7, (by rw [show (194 : ℕ) = 2 * (97) by norm_num]; exact sqmul 2 97 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨262, 6, (by rw [show (262 : ℕ) = 2 * (131) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 131)).squarefree⟩), by norm_num⟩
+  · exact ⟨262, 6, (by rw [show (262 : ℕ) = 2 * (131) by norm_num]; exact sqmul 2 131 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨74, 8, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).squarefree⟩), by norm_num⟩
+  · exact ⟨74, 8, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact sqmul 2 37 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨206, 7, (by rw [show (206 : ℕ) = 2 * (103) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 103)).squarefree⟩), by norm_num⟩
+  · exact ⟨206, 7, (by rw [show (206 : ℕ) = 2 * (103) by norm_num]; exact sqmul 2 103 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -348,11 +352,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨86, 8, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 43)).squarefree⟩), by norm_num⟩
+  · exact ⟨86, 8, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact sqmul 2 43 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨218, 7, (by rw [show (218 : ℕ) = 2 * (109) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 109)).squarefree⟩), by norm_num⟩
+  · exact ⟨218, 7, (by rw [show (218 : ℕ) = 2 * (109) by norm_num]; exact sqmul 2 109 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -364,19 +368,19 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨326, 5, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 163)).squarefree⟩), by norm_num⟩
+  · exact ⟨326, 5, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact sqmul 2 163 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨106, 8, (by rw [show (106 : ℕ) = 2 * (53) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 53)).squarefree⟩), by norm_num⟩
+  · exact ⟨106, 8, (by rw [show (106 : ℕ) = 2 * (53) by norm_num]; exact sqmul 2 53 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨302, 6, (by rw [show (302 : ℕ) = 2 * (151) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 151)).squarefree⟩), by norm_num⟩
+  · exact ⟨302, 6, (by rw [show (302 : ℕ) = 2 * (151) by norm_num]; exact sqmul 2 151 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨362, 3, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 181)).squarefree⟩), by norm_num⟩
+  · exact ⟨362, 3, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact sqmul 2 181 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -384,15 +388,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨122, 8, (by rw [show (122 : ℕ) = 2 * (61) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 61)).squarefree⟩), by norm_num⟩
+  · exact ⟨122, 8, (by rw [show (122 : ℕ) = 2 * (61) by norm_num]; exact sqmul 2 61 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨254, 7, (by rw [show (254 : ℕ) = 2 * (127) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 127)).squarefree⟩), by norm_num⟩
+  · exact ⟨254, 7, (by rw [show (254 : ℕ) = 2 * (127) by norm_num]; exact sqmul 2 127 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨382, 2, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 191)).squarefree⟩), by norm_num⟩
+  · exact ⟨382, 2, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact sqmul 2 191 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -400,7 +404,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨362, 5, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 181)).squarefree⟩), by norm_num⟩
+  · exact ⟨362, 5, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact sqmul 2 181 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -412,7 +416,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨278, 7, (by rw [show (278 : ℕ) = 2 * (139) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 139)).squarefree⟩), by norm_num⟩
+  · exact ⟨278, 7, (by rw [show (278 : ℕ) = 2 * (139) by norm_num]; exact sqmul 2 139 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -420,11 +424,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨158, 8, (by rw [show (158 : ℕ) = 2 * (79) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 79)).squarefree⟩), by norm_num⟩
+  · exact ⟨158, 8, (by rw [show (158 : ℕ) = 2 * (79) by norm_num]; exact sqmul 2 79 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨386, 5, (by rw [show (386 : ℕ) = 2 * (193) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 193)).squarefree⟩), by norm_num⟩
+  · exact ⟨386, 5, (by rw [show (386 : ℕ) = 2 * (193) by norm_num]; exact sqmul 2 193 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -432,11 +436,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨298, 7, (by rw [show (298 : ℕ) = 2 * (149) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 149)).squarefree⟩), by norm_num⟩
+  · exact ⟨298, 7, (by rw [show (298 : ℕ) = 2 * (149) by norm_num]; exact sqmul 2 149 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨302, 7, (by rw [show (302 : ℕ) = 2 * (151) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 151)).squarefree⟩), by norm_num⟩
+  · exact ⟨302, 7, (by rw [show (302 : ℕ) = 2 * (151) by norm_num]; exact sqmul 2 151 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -444,15 +448,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨422, 4, (by rw [show (422 : ℕ) = 2 * (211) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 211)).squarefree⟩), by norm_num⟩
+  · exact ⟨422, 4, (by rw [show (422 : ℕ) = 2 * (211) by norm_num]; exact sqmul 2 211 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨314, 7, (by rw [show (314 : ℕ) = 2 * (157) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 157)).squarefree⟩), by norm_num⟩
+  · exact ⟨314, 7, (by rw [show (314 : ℕ) = 2 * (157) by norm_num]; exact sqmul 2 157 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨382, 6, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 191)).squarefree⟩), by norm_num⟩
+  · exact ⟨382, 6, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact sqmul 2 191 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -460,7 +464,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨326, 7, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 163)).squarefree⟩), by norm_num⟩
+  · exact ⟨326, 7, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact sqmul 2 163 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -472,47 +476,47 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨458, 3, (by rw [show (458 : ℕ) = 2 * (229) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 229)).squarefree⟩), by norm_num⟩
+  · exact ⟨458, 3, (by rw [show (458 : ℕ) = 2 * (229) by norm_num]; exact sqmul 2 229 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨214, 8, (by rw [show (214 : ℕ) = 2 * (107) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 107)).squarefree⟩), by norm_num⟩
+  · exact ⟨214, 8, (by rw [show (214 : ℕ) = 2 * (107) by norm_num]; exact sqmul 2 107 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨218, 8, (by rw [show (218 : ℕ) = 2 * (109) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 109)).squarefree⟩), by norm_num⟩
+  · exact ⟨218, 8, (by rw [show (218 : ℕ) = 2 * (109) by norm_num]; exact sqmul 2 109 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨446, 5, (by rw [show (446 : ℕ) = 2 * (223) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 223)).squarefree⟩), by norm_num⟩
+  · exact ⟨446, 5, (by rw [show (446 : ℕ) = 2 * (223) by norm_num]; exact sqmul 2 223 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨226, 8, (by rw [show (226 : ℕ) = 2 * (113) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 113)).squarefree⟩), by norm_num⟩
+  · exact ⟨226, 8, (by rw [show (226 : ℕ) = 2 * (113) by norm_num]; exact sqmul 2 113 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨358, 7, (by rw [show (358 : ℕ) = 2 * (179) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 179)).squarefree⟩), by norm_num⟩
+  · exact ⟨358, 7, (by rw [show (358 : ℕ) = 2 * (179) by norm_num]; exact sqmul 2 179 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨362, 7, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 181)).squarefree⟩), by norm_num⟩
+  · exact ⟨362, 7, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact sqmul 2 181 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨478, 4, (by rw [show (478 : ℕ) = 2 * (239) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 239)).squarefree⟩), by norm_num⟩
+  · exact ⟨478, 4, (by rw [show (478 : ℕ) = 2 * (239) by norm_num]; exact sqmul 2 239 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨466, 5, (by rw [show (466 : ℕ) = 2 * (233) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 233)).squarefree⟩), by norm_num⟩
+  · exact ⟨466, 5, (by rw [show (466 : ℕ) = 2 * (233) by norm_num]; exact sqmul 2 233 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨501, 0, (by rw [show (501 : ℕ) = 3 * (167) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 3)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 167)).squarefree⟩), by norm_num⟩
+  · exact ⟨501, 0, (by rw [show (501 : ℕ) = 3 * (167) by norm_num]; exact sqmul 3 167 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨502, 2, (by rw [show (502 : ℕ) = 2 * (251) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 251)).squarefree⟩), by norm_num⟩
+  · exact ⟨502, 2, (by rw [show (502 : ℕ) = 2 * (251) by norm_num]; exact sqmul 2 251 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -524,7 +528,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨6, 9, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 3)).squarefree⟩), by norm_num⟩
+  · exact ⟨6, 9, (by rw [show (6 : ℕ) = 2 * (3) by norm_num]; exact sqmul 2 3 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -532,19 +536,19 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨14, 9, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).squarefree⟩), by norm_num⟩
+  · exact ⟨14, 9, (by rw [show (14 : ℕ) = 2 * (7) by norm_num]; exact sqmul 2 7 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨274, 8, (by rw [show (274 : ℕ) = 2 * (137) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 137)).squarefree⟩), by norm_num⟩
+  · exact ⟨274, 8, (by rw [show (274 : ℕ) = 2 * (137) by norm_num]; exact sqmul 2 137 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨22, 9, (by rw [show (22 : ℕ) = 2 * (11) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 11)).squarefree⟩), by norm_num⟩
+  · exact ⟨22, 9, (by rw [show (22 : ℕ) = 2 * (11) by norm_num]; exact sqmul 2 11 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨26, 9, (by rw [show (26 : ℕ) = 2 * (13) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 13)).squarefree⟩), by norm_num⟩
+  · exact ⟨26, 9, (by rw [show (26 : ℕ) = 2 * (13) by norm_num]; exact sqmul 2 13 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -552,15 +556,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨34, 9, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 17)).squarefree⟩), by norm_num⟩
+  · exact ⟨34, 9, (by rw [show (34 : ℕ) = 2 * (17) by norm_num]; exact sqmul 2 17 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨38, 9, (by rw [show (38 : ℕ) = 2 * (19) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 19)).squarefree⟩), by norm_num⟩
+  · exact ⟨38, 9, (by rw [show (38 : ℕ) = 2 * (19) by norm_num]; exact sqmul 2 19 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨298, 8, (by rw [show (298 : ℕ) = 2 * (149) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 149)).squarefree⟩), by norm_num⟩
+  · exact ⟨298, 8, (by rw [show (298 : ℕ) = 2 * (149) by norm_num]; exact sqmul 2 149 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -568,11 +572,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨554, 3, (by rw [show (554 : ℕ) = 2 * (277) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 277)).squarefree⟩), by norm_num⟩
+  · exact ⟨554, 3, (by rw [show (554 : ℕ) = 2 * (277) by norm_num]; exact sqmul 2 277 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨502, 6, (by rw [show (502 : ℕ) = 2 * (251) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 251)).squarefree⟩), by norm_num⟩
+  · exact ⟨502, 6, (by rw [show (502 : ℕ) = 2 * (251) by norm_num]; exact sqmul 2 251 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -580,7 +584,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨62, 9, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 31)).squarefree⟩), by norm_num⟩
+  · exact ⟨62, 9, (by rw [show (62 : ℕ) = 2 * (31) by norm_num]; exact sqmul 2 31 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -588,15 +592,15 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨326, 8, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 163)).squarefree⟩), by norm_num⟩
+  · exact ⟨326, 8, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact sqmul 2 163 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨74, 9, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).squarefree⟩), by norm_num⟩
+  · exact ⟨74, 9, (by rw [show (74 : ℕ) = 2 * (37) by norm_num]; exact sqmul 2 37 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨334, 8, (by rw [show (334 : ℕ) = 2 * (167) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 167)).squarefree⟩), by norm_num⟩
+  · exact ⟨334, 8, (by rw [show (334 : ℕ) = 2 * (167) by norm_num]; exact sqmul 2 167 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -604,7 +608,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨86, 9, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 43)).squarefree⟩), by norm_num⟩
+  · exact ⟨86, 9, (by rw [show (86 : ℕ) = 2 * (43) by norm_num]; exact sqmul 2 43 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -612,11 +616,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨94, 9, (by rw [show (94 : ℕ) = 2 * (47) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 47)).squarefree⟩), by norm_num⟩
+  · exact ⟨94, 9, (by rw [show (94 : ℕ) = 2 * (47) by norm_num]; exact sqmul 2 47 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨482, 7, (by rw [show (482 : ℕ) = 2 * (241) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 241)).squarefree⟩), by norm_num⟩
+  · exact ⟨482, 7, (by rw [show (482 : ℕ) = 2 * (241) by norm_num]; exact sqmul 2 241 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -628,23 +632,23 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨614, 3, (by rw [show (614 : ℕ) = 2 * (307) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 307)).squarefree⟩), by norm_num⟩
+  · exact ⟨614, 3, (by rw [show (614 : ℕ) = 2 * (307) by norm_num]; exact sqmul 2 307 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨562, 6, (by rw [show (562 : ℕ) = 2 * (281) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 281)).squarefree⟩), by norm_num⟩
+  · exact ⟨562, 6, (by rw [show (562 : ℕ) = 2 * (281) by norm_num]; exact sqmul 2 281 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨118, 9, (by rw [show (118 : ℕ) = 2 * (59) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 59)).squarefree⟩), by norm_num⟩
+  · exact ⟨118, 9, (by rw [show (118 : ℕ) = 2 * (59) by norm_num]; exact sqmul 2 59 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨122, 9, (by rw [show (122 : ℕ) = 2 * (61) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 61)).squarefree⟩), by norm_num⟩
+  · exact ⟨122, 9, (by rw [show (122 : ℕ) = 2 * (61) by norm_num]; exact sqmul 2 61 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨382, 8, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 191)).squarefree⟩), by norm_num⟩
+  · exact ⟨382, 8, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact sqmul 2 191 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -652,11 +656,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨134, 9, (by rw [show (134 : ℕ) = 2 * (67) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 67)).squarefree⟩), by norm_num⟩
+  · exact ⟨134, 9, (by rw [show (134 : ℕ) = 2 * (67) by norm_num]; exact sqmul 2 67 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨394, 8, (by rw [show (394 : ℕ) = 2 * (197) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 197)).squarefree⟩), by norm_num⟩
+  · exact ⟨394, 8, (by rw [show (394 : ℕ) = 2 * (197) by norm_num]; exact sqmul 2 197 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -664,7 +668,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨146, 9, (by rw [show (146 : ℕ) = 2 * (73) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 73)).squarefree⟩), by norm_num⟩
+  · exact ⟨146, 9, (by rw [show (146 : ℕ) = 2 * (73) by norm_num]; exact sqmul 2 73 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -672,11 +676,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨538, 7, (by rw [show (538 : ℕ) = 2 * (269) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 269)).squarefree⟩), by norm_num⟩
+  · exact ⟨538, 7, (by rw [show (538 : ℕ) = 2 * (269) by norm_num]; exact sqmul 2 269 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨158, 9, (by rw [show (158 : ℕ) = 2 * (79) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 79)).squarefree⟩), by norm_num⟩
+  · exact ⟨158, 9, (by rw [show (158 : ℕ) = 2 * (79) by norm_num]; exact sqmul 2 79 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -688,23 +692,23 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨554, 7, (by rw [show (554 : ℕ) = 2 * (277) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 277)).squarefree⟩), by norm_num⟩
+  · exact ⟨554, 7, (by rw [show (554 : ℕ) = 2 * (277) by norm_num]; exact sqmul 2 277 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨622, 6, (by rw [show (622 : ℕ) = 2 * (311) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 311)).squarefree⟩), by norm_num⟩
+  · exact ⟨622, 6, (by rw [show (622 : ℕ) = 2 * (311) by norm_num]; exact sqmul 2 311 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨178, 9, (by rw [show (178 : ℕ) = 2 * (89) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 89)).squarefree⟩), by norm_num⟩
+  · exact ⟨178, 9, (by rw [show (178 : ℕ) = 2 * (89) by norm_num]; exact sqmul 2 89 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨566, 7, (by rw [show (566 : ℕ) = 2 * (283) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 283)).squarefree⟩), by norm_num⟩
+  · exact ⟨566, 7, (by rw [show (566 : ℕ) = 2 * (283) by norm_num]; exact sqmul 2 283 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨634, 6, (by rw [show (634 : ℕ) = 2 * (317) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 317)).squarefree⟩), by norm_num⟩
+  · exact ⟨634, 6, (by rw [show (634 : ℕ) = 2 * (317) by norm_num]; exact sqmul 2 317 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -712,7 +716,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨194, 9, (by rw [show (194 : ℕ) = 2 * (97) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 97)).squarefree⟩), by norm_num⟩
+  · exact ⟨194, 9, (by rw [show (194 : ℕ) = 2 * (97) by norm_num]; exact sqmul 2 97 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -720,23 +724,23 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨202, 9, (by rw [show (202 : ℕ) = 2 * (101) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 101)).squarefree⟩), by norm_num⟩
+  · exact ⟨202, 9, (by rw [show (202 : ℕ) = 2 * (101) by norm_num]; exact sqmul 2 101 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨206, 9, (by rw [show (206 : ℕ) = 2 * (103) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 103)).squarefree⟩), by norm_num⟩
+  · exact ⟨206, 9, (by rw [show (206 : ℕ) = 2 * (103) by norm_num]; exact sqmul 2 103 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨466, 8, (by rw [show (466 : ℕ) = 2 * (233) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 233)).squarefree⟩), by norm_num⟩
+  · exact ⟨466, 8, (by rw [show (466 : ℕ) = 2 * (233) by norm_num]; exact sqmul 2 233 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨214, 9, (by rw [show (214 : ℕ) = 2 * (107) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 107)).squarefree⟩), by norm_num⟩
+  · exact ⟨214, 9, (by rw [show (214 : ℕ) = 2 * (107) by norm_num]; exact sqmul 2 107 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨218, 9, (by rw [show (218 : ℕ) = 2 * (109) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 109)).squarefree⟩), by norm_num⟩
+  · exact ⟨218, 9, (by rw [show (218 : ℕ) = 2 * (109) by norm_num]; exact sqmul 2 109 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -744,23 +748,23 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨226, 9, (by rw [show (226 : ℕ) = 2 * (113) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 113)).squarefree⟩), by norm_num⟩
+  · exact ⟨226, 9, (by rw [show (226 : ℕ) = 2 * (113) by norm_num]; exact sqmul 2 113 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨614, 7, (by rw [show (614 : ℕ) = 2 * (307) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 307)).squarefree⟩), by norm_num⟩
+  · exact ⟨614, 7, (by rw [show (614 : ℕ) = 2 * (307) by norm_num]; exact sqmul 2 307 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨745, 0, (by rw [show (745 : ℕ) = 5 * (149) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 5)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 149)).squarefree⟩), by norm_num⟩
+  · exact ⟨745, 0, (by rw [show (745 : ℕ) = 5 * (149) by norm_num]; exact sqmul 5 149 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨622, 7, (by rw [show (622 : ℕ) = 2 * (311) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 311)).squarefree⟩), by norm_num⟩
+  · exact ⟨622, 7, (by rw [show (622 : ℕ) = 2 * (311) by norm_num]; exact sqmul 2 311 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨626, 7, (by rw [show (626 : ℕ) = 2 * (313) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 313)).squarefree⟩), by norm_num⟩
+  · exact ⟨626, 7, (by rw [show (626 : ℕ) = 2 * (313) by norm_num]; exact sqmul 2 313 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -772,7 +776,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨254, 9, (by rw [show (254 : ℕ) = 2 * (127) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 127)).squarefree⟩), by norm_num⟩
+  · exact ⟨254, 9, (by rw [show (254 : ℕ) = 2 * (127) by norm_num]; exact sqmul 2 127 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -784,23 +788,23 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨746, 5, (by rw [show (746 : ℕ) = 2 * (373) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 373)).squarefree⟩), by norm_num⟩
+  · exact ⟨746, 5, (by rw [show (746 : ℕ) = 2 * (373) by norm_num]; exact sqmul 2 373 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨526, 8, (by rw [show (526 : ℕ) = 2 * (263) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 263)).squarefree⟩), by norm_num⟩
+  · exact ⟨526, 8, (by rw [show (526 : ℕ) = 2 * (263) by norm_num]; exact sqmul 2 263 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨274, 9, (by rw [show (274 : ℕ) = 2 * (137) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 137)).squarefree⟩), by norm_num⟩
+  · exact ⟨274, 9, (by rw [show (274 : ℕ) = 2 * (137) by norm_num]; exact sqmul 2 137 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨278, 9, (by rw [show (278 : ℕ) = 2 * (139) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 139)).squarefree⟩), by norm_num⟩
+  · exact ⟨278, 9, (by rw [show (278 : ℕ) = 2 * (139) by norm_num]; exact sqmul 2 139 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨538, 8, (by rw [show (538 : ℕ) = 2 * (269) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 269)).squarefree⟩), by norm_num⟩
+  · exact ⟨538, 8, (by rw [show (538 : ℕ) = 2 * (269) by norm_num]; exact sqmul 2 269 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -808,11 +812,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨674, 7, (by rw [show (674 : ℕ) = 2 * (337) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 337)).squarefree⟩), by norm_num⟩
+  · exact ⟨674, 7, (by rw [show (674 : ℕ) = 2 * (337) by norm_num]; exact sqmul 2 337 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨802, 2, (by rw [show (802 : ℕ) = 2 * (401) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 401)).squarefree⟩), by norm_num⟩
+  · exact ⟨802, 2, (by rw [show (802 : ℕ) = 2 * (401) by norm_num]; exact sqmul 2 401 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -820,11 +824,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨302, 9, (by rw [show (302 : ℕ) = 2 * (151) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 151)).squarefree⟩), by norm_num⟩
+  · exact ⟨302, 9, (by rw [show (302 : ℕ) = 2 * (151) by norm_num]; exact sqmul 2 151 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨562, 8, (by rw [show (562 : ℕ) = 2 * (281) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 281)).squarefree⟩), by norm_num⟩
+  · exact ⟨562, 8, (by rw [show (562 : ℕ) = 2 * (281) by norm_num]; exact sqmul 2 281 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -832,7 +836,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨314, 9, (by rw [show (314 : ℕ) = 2 * (157) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 157)).squarefree⟩), by norm_num⟩
+  · exact ⟨314, 9, (by rw [show (314 : ℕ) = 2 * (157) by norm_num]; exact sqmul 2 157 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -840,23 +844,23 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨706, 7, (by rw [show (706 : ℕ) = 2 * (353) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 353)).squarefree⟩), by norm_num⟩
+  · exact ⟨706, 7, (by rw [show (706 : ℕ) = 2 * (353) by norm_num]; exact sqmul 2 353 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨326, 9, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 163)).squarefree⟩), by norm_num⟩
+  · exact ⟨326, 9, (by rw [show (326 : ℕ) = 2 * (163) by norm_num]; exact sqmul 2 163 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨586, 8, (by rw [show (586 : ℕ) = 2 * (293) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 293)).squarefree⟩), by norm_num⟩
+  · exact ⟨586, 8, (by rw [show (586 : ℕ) = 2 * (293) by norm_num]; exact sqmul 2 293 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨334, 9, (by rw [show (334 : ℕ) = 2 * (167) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 167)).squarefree⟩), by norm_num⟩
+  · exact ⟨334, 9, (by rw [show (334 : ℕ) = 2 * (167) by norm_num]; exact sqmul 2 167 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨818, 5, (by rw [show (818 : ℕ) = 2 * (409) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 409)).squarefree⟩), by norm_num⟩
+  · exact ⟨818, 5, (by rw [show (818 : ℕ) = 2 * (409) by norm_num]; exact sqmul 2 409 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -868,19 +872,19 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨734, 7, (by rw [show (734 : ℕ) = 2 * (367) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 367)).squarefree⟩), by norm_num⟩
+  · exact ⟨734, 7, (by rw [show (734 : ℕ) = 2 * (367) by norm_num]; exact sqmul 2 367 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨802, 6, (by rw [show (802 : ℕ) = 2 * (401) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 401)).squarefree⟩), by norm_num⟩
+  · exact ⟨802, 6, (by rw [show (802 : ℕ) = 2 * (401) by norm_num]; exact sqmul 2 401 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨358, 9, (by rw [show (358 : ℕ) = 2 * (179) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 179)).squarefree⟩), by norm_num⟩
+  · exact ⟨358, 9, (by rw [show (358 : ℕ) = 2 * (179) by norm_num]; exact sqmul 2 179 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨362, 9, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 181)).squarefree⟩), by norm_num⟩
+  · exact ⟨362, 9, (by rw [show (362 : ℕ) = 2 * (181) by norm_num]; exact sqmul 2 181 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -892,47 +896,47 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨758, 7, (by rw [show (758 : ℕ) = 2 * (379) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 379)).squarefree⟩), by norm_num⟩
+  · exact ⟨758, 7, (by rw [show (758 : ℕ) = 2 * (379) by norm_num]; exact sqmul 2 379 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨634, 8, (by rw [show (634 : ℕ) = 2 * (317) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 317)).squarefree⟩), by norm_num⟩
+  · exact ⟨634, 8, (by rw [show (634 : ℕ) = 2 * (317) by norm_num]; exact sqmul 2 317 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨382, 9, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 191)).squarefree⟩), by norm_num⟩
+  · exact ⟨382, 9, (by rw [show (382 : ℕ) = 2 * (191) by norm_num]; exact sqmul 2 191 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨386, 9, (by rw [show (386 : ℕ) = 2 * (193) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 193)).squarefree⟩), by norm_num⟩
+  · exact ⟨386, 9, (by rw [show (386 : ℕ) = 2 * (193) by norm_num]; exact sqmul 2 193 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨838, 6, (by rw [show (838 : ℕ) = 2 * (419) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 419)).squarefree⟩), by norm_num⟩
+  · exact ⟨838, 6, (by rw [show (838 : ℕ) = 2 * (419) by norm_num]; exact sqmul 2 419 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨394, 9, (by rw [show (394 : ℕ) = 2 * (197) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 197)).squarefree⟩), by norm_num⟩
+  · exact ⟨394, 9, (by rw [show (394 : ℕ) = 2 * (197) by norm_num]; exact sqmul 2 197 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨398, 9, (by rw [show (398 : ℕ) = 2 * (199) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 199)).squarefree⟩), by norm_num⟩
+  · exact ⟨398, 9, (by rw [show (398 : ℕ) = 2 * (199) by norm_num]; exact sqmul 2 199 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨898, 4, (by rw [show (898 : ℕ) = 2 * (449) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 449)).squarefree⟩), by norm_num⟩
+  · exact ⟨898, 4, (by rw [show (898 : ℕ) = 2 * (449) by norm_num]; exact sqmul 2 449 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨662, 8, (by rw [show (662 : ℕ) = 2 * (331) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 331)).squarefree⟩), by norm_num⟩
+  · exact ⟨662, 8, (by rw [show (662 : ℕ) = 2 * (331) by norm_num]; exact sqmul 2 331 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨794, 7, (by rw [show (794 : ℕ) = 2 * (397) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 397)).squarefree⟩), by norm_num⟩
+  · exact ⟨794, 7, (by rw [show (794 : ℕ) = 2 * (397) by norm_num]; exact sqmul 2 397 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨862, 6, (by rw [show (862 : ℕ) = 2 * (431) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 431)).squarefree⟩), by norm_num⟩
+  · exact ⟨862, 6, (by rw [show (862 : ℕ) = 2 * (431) by norm_num]; exact sqmul 2 431 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -940,7 +944,7 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨422, 9, (by rw [show (422 : ℕ) = 2 * (211) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 211)).squarefree⟩), by norm_num⟩
+  · exact ⟨422, 9, (by rw [show (422 : ℕ) = 2 * (211) by norm_num]; exact sqmul 2 211 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -952,11 +956,11 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨818, 7, (by rw [show (818 : ℕ) = 2 * (409) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 409)).squarefree⟩), by norm_num⟩
+  · exact ⟨818, 7, (by rw [show (818 : ℕ) = 2 * (409) by norm_num]; exact sqmul 2 409 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨694, 8, (by rw [show (694 : ℕ) = 2 * (347) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 347)).squarefree⟩), by norm_num⟩
+  · exact ⟨694, 8, (by rw [show (694 : ℕ) = 2 * (347) by norm_num]; exact sqmul 2 347 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -964,23 +968,23 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨446, 9, (by rw [show (446 : ℕ) = 2 * (223) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 223)).squarefree⟩), by norm_num⟩
+  · exact ⟨446, 9, (by rw [show (446 : ℕ) = 2 * (223) by norm_num]; exact sqmul 2 223 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨706, 8, (by rw [show (706 : ℕ) = 2 * (353) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 353)).squarefree⟩), by norm_num⟩
+  · exact ⟨706, 8, (by rw [show (706 : ℕ) = 2 * (353) by norm_num]; exact sqmul 2 353 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨454, 9, (by rw [show (454 : ℕ) = 2 * (227) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 227)).squarefree⟩), by norm_num⟩
+  · exact ⟨454, 9, (by rw [show (454 : ℕ) = 2 * (227) by norm_num]; exact sqmul 2 227 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨458, 9, (by rw [show (458 : ℕ) = 2 * (229) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 229)).squarefree⟩), by norm_num⟩
+  · exact ⟨458, 9, (by rw [show (458 : ℕ) = 2 * (229) by norm_num]; exact sqmul 2 229 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨718, 8, (by rw [show (718 : ℕ) = 2 * (359) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 359)).squarefree⟩), by norm_num⟩
+  · exact ⟨718, 8, (by rw [show (718 : ℕ) = 2 * (359) by norm_num]; exact sqmul 2 359 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
@@ -988,19 +992,19 @@ theorem OMA.solution : OMA.R_Erdos11_erdos_11_variants_not_four_dvd_R1_H2_R1.H1 
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨974, 3, (by rw [show (974 : ℕ) = 2 * (487) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 487)).squarefree⟩), by norm_num⟩
+  · exact ⟨974, 3, (by rw [show (974 : ℕ) = 2 * (487) by norm_num]; exact sqmul 2 487 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨922, 6, (by rw [show (922 : ℕ) = 2 * (461) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 461)).squarefree⟩), by norm_num⟩
+  · exact ⟨922, 6, (by rw [show (922 : ℕ) = 2 * (461) by norm_num]; exact sqmul 2 461 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨478, 9, (by rw [show (478 : ℕ) = 2 * (239) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 239)).squarefree⟩), by norm_num⟩
+  · exact ⟨478, 9, (by rw [show (478 : ℕ) = 2 * (239) by norm_num]; exact sqmul 2 239 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
-  · exact ⟨482, 9, (by rw [show (482 : ℕ) = 2 * (241) by norm_num]; exact Nat.squarefree_mul_iff.mpr ⟨by norm_num, (Nat.prime_iff.mp (by norm_num : Nat.Prime 2)).squarefree, (Nat.prime_iff.mp (by norm_num : Nat.Prime 241)).squarefree⟩), by norm_num⟩
+  · exact ⟨482, 9, (by rw [show (482 : ℕ) = 2 * (241) by norm_num]; exact sqmul 2 241 (by norm_num) (by norm_num) (by norm_num)), by norm_num⟩
   · exfalso; omega
   · exfalso; omega
   · exfalso; omega
