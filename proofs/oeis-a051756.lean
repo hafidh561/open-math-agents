@@ -764,133 +764,332 @@ theorem large (lo hi : ℕ) (S : List Shape) (proper : ∀ s ∈ S, s.proper lo 
   · rintro ⟨z,w⟩
     exact ⟨(unpack z).1,(idx z).1,(unpack z).2,(idx z).2,w⟩
 
+abbrev a : Location := .low 0
+abbrev b : Location := .low 4
+abbrev c : Location := .low 7
+abbrev d : Location := .high 0
+abbrev e : Location := .high 1
+abbrev f : Location := .high 2
+abbrev g : Location := .middle 3
+abbrev h : Location := .low 1
+abbrev i : Location := .low 2
+abbrev j : Location := .high 4
+abbrev k : Location := .low 3
+abbrev l : Location := .low 5
+abbrev m : Location := .low 6
+abbrev n : Location := .low 8
+abbrev o : Location := .high 3
+abbrev p : Location := .middle 0
+abbrev q : Location := .middle 2
+abbrev r : Location := .middle 4
+abbrev s : Location := .middle 1
+abbrev t : Location := .high 5
+abbrev u : Location := .low 9
+abbrev v : Location := .low 10
+abbrev w : Location := .high 6
+def P (x y : Location) : Shape := (x, y)
+
 end OMA.ThreePeriodic
 
 namespace OMA.ThreePeriodic.Case0
 open OMA.ThreePeriodic
 def pattern : List Shape := [
-  (.low 0,.low 0), (.low 0,.low 4), (.low 0,.low 7), (.low 0,.high 0), (.low 0,.high 1),
-  (.low 0,.high 2), (.low 0,.middle 3), (.low 1,.low 0), (.low 1,.low 2), (.low 2,.low 0),
-  (.low 2,.high 4), (.low 3,.low 7), (.low 3,.middle 3), (.low 4,.high 0), (.low 4,.high 1),
-  (.low 5,.low 0), (.low 5,.low 1), (.low 6,.low 2), (.low 7,.high 1), (.low 8,.low 1),
-  (.low 8,.high 3), (.high 0,.low 0), (.high 0,.low 1), (.high 0,.low 2), (.high 0,.low 5),
-  (.high 0,.low 6), (.high 0,.low 8), (.high 0,.high 0), (.high 0,.high 3), (.high 0,.middle 0),
-  (.high 0,.middle 2), (.high 0,.middle 4), (.high 1,.high 0), (.high 2,.high 0), (.high 3,.low 0),
-  (.high 3,.high 1), (.high 3,.middle 1), (.high 4,.low 0), (.high 5,.low 3), (.high 5,.high 0),
-  (.middle 0,.high 0), (.middle 1,.low 1), (.middle 2,.low 2), (.middle 3,.high 1), (.middle 4,.low 1),
-  (.middle 4,.high 3)]
+  P a a,
+  P a b,
+  P a c,
+  P a d,
+  P a e,
+  P a f,
+  P a g,
+  P h a,
+  P h i,
+  P i a,
+  P i j,
+  P k c,
+  P k g,
+  P b d,
+  P b e,
+  P l a,
+  P l h,
+  P m i,
+  P c e,
+  P n h,
+  P n o,
+  P d a,
+  P d h,
+  P d i,
+  P d l,
+  P d m,
+  P d n,
+  P d d,
+  P d o,
+  P d p,
+  P d q,
+  P d r,
+  P e d,
+  P f d,
+  P o a,
+  P o e,
+  P o s,
+  P j a,
+  P t k,
+  P t d,
+  P p d,
+  P s h,
+  P q i,
+  P g e,
+  P r h,
+  P r o,
+]
 theorem proper : ∀ t ∈ pattern, t.proper 9 6=true :=
   List.all_eq_true.mp (by decide +kernel : pattern.all (fun t => t.proper 9 6)=true)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def patternChecked : pattern.all (shapeOK 9 6 pattern) = true := by
-  decide +kernel
-
 theorem checked : ∀ t ∈ pattern, shapeOK 9 6 pattern t = true :=
-  List.all_eq_true.mp patternChecked
+  List.all_eq_true.mp (by decide +kernel)
 
 end OMA.ThreePeriodic.Case0
 
 namespace OMA.ThreePeriodic.Case1
 open OMA.ThreePeriodic
 def pattern : List Shape := [
-  (.low 0,.low 0), (.low 0,.low 4), (.low 0,.high 0), (.low 0,.high 1), (.low 0,.high 5),
-  (.low 0,.middle 0), (.low 1,.low 0), (.low 1,.high 4), (.low 2,.low 4), (.low 2,.low 5),
-  (.low 2,.low 7), (.low 2,.high 0), (.low 2,.middle 2), (.low 3,.low 0), (.low 4,.low 1),
-  (.low 5,.low 2), (.low 6,.low 2), (.low 6,.high 0), (.low 7,.high 0), (.low 8,.high 0),
-  (.low 9,.low 2), (.low 9,.high 0), (.high 0,.low 0), (.high 0,.low 1), (.high 0,.low 4),
-  (.high 0,.high 0), (.high 0,.high 2), (.high 1,.low 4), (.high 1,.low 6), (.high 1,.low 8),
-  (.high 1,.low 9), (.high 1,.high 0), (.high 1,.high 3), (.high 1,.middle 1), (.high 1,.middle 3),
-  (.high 1,.middle 4), (.high 2,.low 0), (.high 3,.low 0), (.high 4,.low 2), (.high 4,.low 3),
-  (.high 5,.high 0), (.middle 0,.low 2), (.middle 1,.low 2), (.middle 1,.high 0), (.middle 2,.high 0),
-  (.middle 3,.high 0), (.middle 4,.low 2), (.middle 4,.high 0)]
+  P a a,
+  P a b,
+  P a d,
+  P a e,
+  P a t,
+  P a p,
+  P h a,
+  P h j,
+  P i b,
+  P i l,
+  P i c,
+  P i d,
+  P i q,
+  P k a,
+  P b h,
+  P l i,
+  P m i,
+  P m d,
+  P c d,
+  P n d,
+  P u i,
+  P u d,
+  P d a,
+  P d h,
+  P d b,
+  P d d,
+  P d f,
+  P e b,
+  P e m,
+  P e n,
+  P e u,
+  P e d,
+  P e o,
+  P e s,
+  P e g,
+  P e r,
+  P f a,
+  P o a,
+  P j i,
+  P j k,
+  P t d,
+  P p i,
+  P s i,
+  P s d,
+  P q d,
+  P g d,
+  P r i,
+  P r d,
+]
 theorem proper : ∀ t ∈ pattern, t.proper 10 6=true :=
   List.all_eq_true.mp (by decide +kernel : pattern.all (fun t => t.proper 10 6)=true)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def patternChecked : pattern.all (shapeOK 10 6 pattern) = true := by
-  decide +kernel
-
 theorem checked : ∀ t ∈ pattern, shapeOK 10 6 pattern t = true :=
-  List.all_eq_true.mp patternChecked
+  List.all_eq_true.mp (by decide +kernel)
 
 end OMA.ThreePeriodic.Case1
 
 namespace OMA.ThreePeriodic.Case2
 open OMA.ThreePeriodic
 def pattern : List Shape := [
-  (.low 0,.low 0), (.low 0,.low 3), (.low 0,.high 0), (.low 0,.high 2), (.low 0,.high 4),
-  (.low 0,.high 5), (.low 0,.middle 1), (.low 0,.middle 2), (.low 0,.middle 3), (.low 0,.middle 4),
-  (.low 1,.low 0), (.low 1,.high 0), (.low 2,.low 0), (.low 3,.high 0), (.low 4,.low 0),
-  (.low 4,.low 2), (.low 5,.low 0), (.high 0,.low 0), (.high 0,.low 2), (.high 0,.high 0),
-  (.high 0,.high 3), (.high 1,.low 0), (.high 1,.low 4), (.high 1,.low 5), (.high 1,.high 0),
-  (.high 1,.middle 0), (.high 1,.middle 2), (.high 1,.middle 3), (.high 2,.high 0), (.high 3,.low 0),
-  (.high 3,.high 1), (.high 4,.low 0), (.high 5,.high 0), (.high 5,.high 1), (.high 5,.high 2),
-  (.middle 0,.low 1), (.middle 1,.high 3), (.middle 2,.high 2), (.middle 3,.low 1), (.middle 4,.low 1)]
+  P a a,
+  P a k,
+  P a d,
+  P a f,
+  P a j,
+  P a t,
+  P a s,
+  P a q,
+  P a g,
+  P a r,
+  P h a,
+  P h d,
+  P i a,
+  P k d,
+  P b a,
+  P b i,
+  P l a,
+  P d a,
+  P d i,
+  P d d,
+  P d o,
+  P e a,
+  P e b,
+  P e l,
+  P e d,
+  P e p,
+  P e q,
+  P e g,
+  P f d,
+  P o a,
+  P o e,
+  P j a,
+  P t d,
+  P t e,
+  P t f,
+  P p h,
+  P s o,
+  P q f,
+  P g h,
+  P r h,
+]
 theorem proper : ∀ t ∈ pattern, t.proper 6 6=true :=
   List.all_eq_true.mp (by decide +kernel : pattern.all (fun t => t.proper 6 6)=true)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def patternChecked : pattern.all (shapeOK 6 6 pattern) = true := by
-  decide +kernel
-
 theorem checked : ∀ t ∈ pattern, shapeOK 6 6 pattern t = true :=
-  List.all_eq_true.mp patternChecked
+  List.all_eq_true.mp (by decide +kernel)
 
 end OMA.ThreePeriodic.Case2
 
 namespace OMA.ThreePeriodic.Case3
 open OMA.ThreePeriodic
 def pattern : List Shape := [
-  (.low 0,.low 0), (.low 0,.low 1), (.low 0,.low 3), (.low 0,.low 6), (.low 0,.high 0),
-  (.low 0,.high 1), (.low 0,.high 2), (.low 1,.low 4), (.low 1,.low 8), (.low 1,.high 2),
-  (.low 1,.high 4), (.low 1,.middle 2), (.low 2,.low 0), (.low 2,.low 9), (.low 2,.middle 3),
-  (.low 3,.low 2), (.low 4,.low 0), (.low 4,.high 0), (.low 5,.low 0), (.low 6,.high 0),
-  (.low 7,.low 0), (.low 7,.high 0), (.low 8,.low 0), (.low 8,.high 0), (.low 9,.high 0),
-  (.low 10,.low 0), (.high 0,.low 0), (.high 0,.low 1), (.high 0,.low 2), (.high 0,.high 0),
-  (.high 0,.high 3), (.high 0,.high 6), (.high 1,.low 6), (.high 1,.low 7), (.high 1,.low 10),
-  (.high 1,.middle 0), (.high 1,.middle 1), (.high 1,.middle 4), (.high 2,.low 5), (.high 2,.high 0),
-  (.high 2,.high 5), (.high 3,.low 0), (.high 4,.low 0), (.high 4,.high 0), (.high 5,.low 0),
-  (.high 5,.high 0), (.high 6,.low 0), (.middle 0,.high 0), (.middle 1,.low 0), (.middle 1,.high 0),
-  (.middle 2,.low 0), (.middle 2,.high 0), (.middle 3,.high 0), (.middle 4,.low 0)]
+  P a a,
+  P a h,
+  P a k,
+  P a m,
+  P a d,
+  P a e,
+  P a f,
+  P h b,
+  P h n,
+  P h f,
+  P h j,
+  P h q,
+  P i a,
+  P i u,
+  P i g,
+  P k i,
+  P b a,
+  P b d,
+  P l a,
+  P m d,
+  P c a,
+  P c d,
+  P n a,
+  P n d,
+  P u d,
+  P v a,
+  P d a,
+  P d h,
+  P d i,
+  P d d,
+  P d o,
+  P d w,
+  P e m,
+  P e c,
+  P e v,
+  P e p,
+  P e s,
+  P e r,
+  P f l,
+  P f d,
+  P f t,
+  P o a,
+  P j a,
+  P j d,
+  P t a,
+  P t d,
+  P w a,
+  P p d,
+  P s a,
+  P s d,
+  P q a,
+  P q d,
+  P g d,
+  P r a,
+]
 theorem proper : ∀ t ∈ pattern, t.proper 11 7=true :=
   List.all_eq_true.mp (by decide +kernel : pattern.all (fun t => t.proper 11 7)=true)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def patternChecked : pattern.all (shapeOK 11 7 pattern) = true := by
-  decide +kernel
-
 theorem checked : ∀ t ∈ pattern, shapeOK 11 7 pattern t = true :=
-  List.all_eq_true.mp patternChecked
+  List.all_eq_true.mp (by decide +kernel)
 
 end OMA.ThreePeriodic.Case3
 
 namespace OMA.ThreePeriodic.Case4
 open OMA.ThreePeriodic
 def pattern : List Shape := [
-  (.low 0,.low 0), (.low 0,.low 1), (.low 0,.low 4), (.low 0,.low 5), (.low 0,.high 0),
-  (.low 0,.high 3), (.low 1,.high 0), (.low 1,.high 3), (.low 2,.low 4), (.low 2,.low 7),
-  (.low 2,.high 0), (.low 2,.middle 1), (.low 2,.middle 2), (.low 2,.middle 4), (.low 3,.low 0),
-  (.low 4,.low 3), (.low 5,.high 0), (.low 6,.low 1), (.low 7,.low 1), (.low 7,.high 0),
-  (.high 0,.low 0), (.high 0,.low 3), (.high 0,.low 4), (.high 0,.low 6), (.high 0,.high 0),
-  (.high 0,.high 1), (.high 0,.high 2), (.high 0,.high 4), (.high 0,.middle 3), (.high 1,.low 0),
-  (.high 1,.high 4), (.high 2,.low 0), (.high 3,.high 0), (.high 3,.high 5), (.high 3,.middle 0),
-  (.high 4,.low 2), (.high 5,.low 0), (.middle 0,.high 0), (.middle 1,.low 1), (.middle 1,.high 0),
-  (.middle 2,.low 1), (.middle 3,.low 1), (.middle 4,.low 1), (.middle 4,.high 0)]
+  P a a,
+  P a h,
+  P a b,
+  P a l,
+  P a d,
+  P a o,
+  P h d,
+  P h o,
+  P i b,
+  P i c,
+  P i d,
+  P i s,
+  P i q,
+  P i r,
+  P k a,
+  P b k,
+  P l d,
+  P m h,
+  P c h,
+  P c d,
+  P d a,
+  P d k,
+  P d b,
+  P d m,
+  P d d,
+  P d e,
+  P d f,
+  P d j,
+  P d g,
+  P e a,
+  P e j,
+  P f a,
+  P o d,
+  P o t,
+  P o p,
+  P j i,
+  P t a,
+  P p d,
+  P s h,
+  P s d,
+  P q h,
+  P g h,
+  P r h,
+  P r d,
+]
 theorem proper : ∀ t ∈ pattern, t.proper 8 6=true :=
   List.all_eq_true.mp (by decide +kernel : pattern.all (fun t => t.proper 8 6)=true)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
-private def patternChecked : pattern.all (shapeOK 8 6 pattern) = true := by
-  decide +kernel
-
 theorem checked : ∀ t ∈ pattern, shapeOK 8 6 pattern t = true :=
-  List.all_eq_true.mp patternChecked
+  List.all_eq_true.mp (by decide +kernel)
 
 end OMA.ThreePeriodic.Case4
 
