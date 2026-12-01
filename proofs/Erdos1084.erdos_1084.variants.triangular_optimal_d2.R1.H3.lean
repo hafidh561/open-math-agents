@@ -3,7 +3,7 @@ import OMAReductions.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2_R1
 open Finset Metric
 open scoped EuclideanGeometry Classical
 
-namespace Erdos1084H3
+namespace Z
 
 /-! ### Part 1: Box-peeling antichain inequality -/
 
@@ -428,7 +428,7 @@ private lemma rk_lt_sub {V : Type*} [DecidableEq V]
   rw [Finset.card_insert_of_notMem hpC, hCcard] at hbd
   omega
 
-end Erdos1084H3
+end Z
 
 theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2_R1.H3 := by
   classical
@@ -440,13 +440,13 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
     have h1 : (1 : ENNReal) = ENNReal.ofReal 1 := by simp
     rw [h1] at he
     exact (ENNReal.ofReal_le_ofReal_iff dist_nonneg).mp he
-  obtain ⟨t, ht_gen⟩ := Erdos1084H3.exists_generic_t S
+  obtain ⟨t, ht_gen⟩ := Z.exists_generic_t S
   let Q : Fin 3 → ℝ² → ℝ² → Prop := fun i p q =>
-    Erdos1084H3.lam t (i + 1) p < Erdos1084H3.lam t (i + 1) q ∧
-    Erdos1084H3.lam t (i + 2) p < Erdos1084H3.lam t (i + 2) q
+    Z.lam t (i + 1) p < Z.lam t (i + 1) q ∧
+    Z.lam t (i + 2) p < Z.lam t (i + 2) q
   let R : Fin 3 → ℝ² → ℝ² → Prop := fun i p q =>
-    Erdos1084H3.lam t (i + 1) p < Erdos1084H3.lam t (i + 1) q ∧
-    Erdos1084H3.lam t (i + 2) q < Erdos1084H3.lam t (i + 2) p
+    Z.lam t (i + 1) p < Z.lam t (i + 1) q ∧
+    Z.lam t (i + 2) q < Z.lam t (i + 2) p
   let E : Fin 3 → Finset (ℝ² × ℝ²) := fun i =>
     (S ×ˢ S).filter (fun e => dist e.1 e.2 = 1 ∧ Q i e.1 e.2)
   have hQ_trans : ∀ i {x y z}, Q i x y → Q i y z → Q i x z :=
@@ -473,34 +473,34 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
     by_contra hne
     have hqne : q₁ ≠ q₂ := fun h => hne (by rw [h])
     have hge : (1 : ℝ) ≤ dist q₁ q₂ := hdist_ge q₁ hp1.2 q₂ hp2.2 hqne
-    have hu : 0 < Erdos1084H3.lam t (i + 1) (q₁ - p) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h1.2.2.1]
-    have hv : 0 < Erdos1084H3.lam t (i + 2) (q₁ - p) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h1.2.2.2]
-    have hs : 0 < Erdos1084H3.lam t (i + 1) (q₂ - p) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h2.2.2.1]
-    have hw : 0 < Erdos1084H3.lam t (i + 2) (q₂ - p) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h2.2.2.2]
-    have hF1 : (Erdos1084H3.lam t (i + 1) (q₁ - p)) ^ 2 +
-        (Erdos1084H3.lam t (i + 1) (q₁ - p)) * (Erdos1084H3.lam t (i + 2) (q₁ - p)) +
-        (Erdos1084H3.lam t (i + 2) (q₁ - p)) ^ 2 = 3 * (1 + t ^ 2) := by
-      have := Erdos1084H3.F_lam_eq t i (q₁ - p)
+    have hu : 0 < Z.lam t (i + 1) (q₁ - p) := by
+      rw [Z.lam_sub]; linarith [h1.2.2.1]
+    have hv : 0 < Z.lam t (i + 2) (q₁ - p) := by
+      rw [Z.lam_sub]; linarith [h1.2.2.2]
+    have hs : 0 < Z.lam t (i + 1) (q₂ - p) := by
+      rw [Z.lam_sub]; linarith [h2.2.2.1]
+    have hw : 0 < Z.lam t (i + 2) (q₂ - p) := by
+      rw [Z.lam_sub]; linarith [h2.2.2.2]
+    have hF1 : (Z.lam t (i + 1) (q₁ - p)) ^ 2 +
+        (Z.lam t (i + 1) (q₁ - p)) * (Z.lam t (i + 2) (q₁ - p)) +
+        (Z.lam t (i + 2) (q₁ - p)) ^ 2 = 3 * (1 + t ^ 2) := by
+      have := Z.F_lam_eq t i (q₁ - p)
       have hn : ‖q₁ - p‖ = 1 := by rw [← dist_eq_norm, dist_comm]; exact h1.2.1
       rw [hn] at this; linarith
-    have hF2 : (Erdos1084H3.lam t (i + 1) (q₂ - p)) ^ 2 +
-        (Erdos1084H3.lam t (i + 1) (q₂ - p)) * (Erdos1084H3.lam t (i + 2) (q₂ - p)) +
-        (Erdos1084H3.lam t (i + 2) (q₂ - p)) ^ 2 = 3 * (1 + t ^ 2) := by
-      have := Erdos1084H3.F_lam_eq t i (q₂ - p)
+    have hF2 : (Z.lam t (i + 1) (q₂ - p)) ^ 2 +
+        (Z.lam t (i + 1) (q₂ - p)) * (Z.lam t (i + 2) (q₂ - p)) +
+        (Z.lam t (i + 2) (q₂ - p)) ^ 2 = 3 * (1 + t ^ 2) := by
+      have := Z.F_lam_eq t i (q₂ - p)
       have hn : ‖q₂ - p‖ = 1 := by rw [← dist_eq_norm, dist_comm]; exact h2.2.1
       rw [hn] at this; linarith
-    have hlt := Erdos1084H3.sector_F_lt hu hv hs hw hF1 hF2
-    have hdiff1 : Erdos1084H3.lam t (i + 1) (q₁ - p) - Erdos1084H3.lam t (i + 1) (q₂ - p) =
-        Erdos1084H3.lam t (i + 1) (q₁ - q₂) := by
-      rw [Erdos1084H3.lam_sub, Erdos1084H3.lam_sub, Erdos1084H3.lam_sub]; ring
-    have hdiff2 : Erdos1084H3.lam t (i + 2) (q₁ - p) - Erdos1084H3.lam t (i + 2) (q₂ - p) =
-        Erdos1084H3.lam t (i + 2) (q₁ - q₂) := by
-      rw [Erdos1084H3.lam_sub, Erdos1084H3.lam_sub, Erdos1084H3.lam_sub]; ring
-    rw [hdiff1, hdiff2, Erdos1084H3.F_lam_eq t i (q₁ - q₂)] at hlt
+    have hlt := Z.sector_F_lt hu hv hs hw hF1 hF2
+    have hdiff1 : Z.lam t (i + 1) (q₁ - p) - Z.lam t (i + 1) (q₂ - p) =
+        Z.lam t (i + 1) (q₁ - q₂) := by
+      rw [Z.lam_sub, Z.lam_sub, Z.lam_sub]; ring
+    have hdiff2 : Z.lam t (i + 2) (q₁ - p) - Z.lam t (i + 2) (q₂ - p) =
+        Z.lam t (i + 2) (q₁ - q₂) := by
+      rw [Z.lam_sub, Z.lam_sub, Z.lam_sub]; ring
+    rw [hdiff1, hdiff2, Z.F_lam_eq t i (q₁ - q₂)] at hlt
     have hn1 : (1 : ℝ) ≤ ‖q₁ - q₂‖ ^ 2 := by
       rw [← dist_eq_norm]; nlinarith
     nlinarith [sq_nonneg t]
@@ -515,34 +515,34 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
     by_contra hne
     have hpne : p₁ ≠ p₂ := fun h => hne (by rw [h])
     have hge : (1 : ℝ) ≤ dist p₁ p₂ := hdist_ge p₁ hp1.1 p₂ hp2.1 hpne
-    have hu : 0 < Erdos1084H3.lam t (i + 1) (q - p₁) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h1.2.2.1]
-    have hv : 0 < Erdos1084H3.lam t (i + 2) (q - p₁) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h1.2.2.2]
-    have hs : 0 < Erdos1084H3.lam t (i + 1) (q - p₂) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h2.2.2.1]
-    have hw : 0 < Erdos1084H3.lam t (i + 2) (q - p₂) := by
-      rw [Erdos1084H3.lam_sub]; linarith [h2.2.2.2]
-    have hF1 : (Erdos1084H3.lam t (i + 1) (q - p₁)) ^ 2 +
-        (Erdos1084H3.lam t (i + 1) (q - p₁)) * (Erdos1084H3.lam t (i + 2) (q - p₁)) +
-        (Erdos1084H3.lam t (i + 2) (q - p₁)) ^ 2 = 3 * (1 + t ^ 2) := by
-      have := Erdos1084H3.F_lam_eq t i (q - p₁)
+    have hu : 0 < Z.lam t (i + 1) (q - p₁) := by
+      rw [Z.lam_sub]; linarith [h1.2.2.1]
+    have hv : 0 < Z.lam t (i + 2) (q - p₁) := by
+      rw [Z.lam_sub]; linarith [h1.2.2.2]
+    have hs : 0 < Z.lam t (i + 1) (q - p₂) := by
+      rw [Z.lam_sub]; linarith [h2.2.2.1]
+    have hw : 0 < Z.lam t (i + 2) (q - p₂) := by
+      rw [Z.lam_sub]; linarith [h2.2.2.2]
+    have hF1 : (Z.lam t (i + 1) (q - p₁)) ^ 2 +
+        (Z.lam t (i + 1) (q - p₁)) * (Z.lam t (i + 2) (q - p₁)) +
+        (Z.lam t (i + 2) (q - p₁)) ^ 2 = 3 * (1 + t ^ 2) := by
+      have := Z.F_lam_eq t i (q - p₁)
       have hn : ‖q - p₁‖ = 1 := by rw [← dist_eq_norm, dist_comm]; exact h1.2.1
       rw [hn] at this; linarith
-    have hF2 : (Erdos1084H3.lam t (i + 1) (q - p₂)) ^ 2 +
-        (Erdos1084H3.lam t (i + 1) (q - p₂)) * (Erdos1084H3.lam t (i + 2) (q - p₂)) +
-        (Erdos1084H3.lam t (i + 2) (q - p₂)) ^ 2 = 3 * (1 + t ^ 2) := by
-      have := Erdos1084H3.F_lam_eq t i (q - p₂)
+    have hF2 : (Z.lam t (i + 1) (q - p₂)) ^ 2 +
+        (Z.lam t (i + 1) (q - p₂)) * (Z.lam t (i + 2) (q - p₂)) +
+        (Z.lam t (i + 2) (q - p₂)) ^ 2 = 3 * (1 + t ^ 2) := by
+      have := Z.F_lam_eq t i (q - p₂)
       have hn : ‖q - p₂‖ = 1 := by rw [← dist_eq_norm, dist_comm]; exact h2.2.1
       rw [hn] at this; linarith
-    have hlt := Erdos1084H3.sector_F_lt hu hv hs hw hF1 hF2
-    have hdiff1 : Erdos1084H3.lam t (i + 1) (q - p₁) - Erdos1084H3.lam t (i + 1) (q - p₂) =
-        Erdos1084H3.lam t (i + 1) (p₂ - p₁) := by
-      rw [Erdos1084H3.lam_sub, Erdos1084H3.lam_sub, Erdos1084H3.lam_sub]; ring
-    have hdiff2 : Erdos1084H3.lam t (i + 2) (q - p₁) - Erdos1084H3.lam t (i + 2) (q - p₂) =
-        Erdos1084H3.lam t (i + 2) (p₂ - p₁) := by
-      rw [Erdos1084H3.lam_sub, Erdos1084H3.lam_sub, Erdos1084H3.lam_sub]; ring
-    rw [hdiff1, hdiff2, Erdos1084H3.F_lam_eq t i (p₂ - p₁)] at hlt
+    have hlt := Z.sector_F_lt hu hv hs hw hF1 hF2
+    have hdiff1 : Z.lam t (i + 1) (q - p₁) - Z.lam t (i + 1) (q - p₂) =
+        Z.lam t (i + 1) (p₂ - p₁) := by
+      rw [Z.lam_sub, Z.lam_sub, Z.lam_sub]; ring
+    have hdiff2 : Z.lam t (i + 2) (q - p₁) - Z.lam t (i + 2) (q - p₂) =
+        Z.lam t (i + 2) (p₂ - p₁) := by
+      rw [Z.lam_sub, Z.lam_sub, Z.lam_sub]; ring
+    rw [hdiff1, hdiff2, Z.F_lam_eq t i (p₂ - p₁)] at hlt
     have hn1 : (1 : ℝ) ≤ ‖p₂ - p₁‖ ^ 2 := by
       rw [← dist_eq_norm, dist_comm]; nlinarith
     nlinarith [sq_nonneg t]
@@ -571,14 +571,14 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
       rcases Finset.mem_sigma.mp hy with ⟨_, hye⟩
       have hxe' := Finset.mem_filter.mp hxe
       have hye' := Finset.mem_filter.mp hye
-      have hQneg : ∀ i p q, Q i p q → Erdos1084H3.lam t i q < Erdos1084H3.lam t i p := by
+      have hQneg : ∀ i p q, Q i p q → Z.lam t i q < Z.lam t i p := by
         intro i p q hQ
-        have hs1 := Erdos1084H3.lam_sum_zero t p
-        have hs2 := Erdos1084H3.lam_sum_zero t q
+        have hs1 := Z.lam_sum_zero t p
+        have hs2 := Z.lam_sum_zero t q
         match i with
-        | 0 => change Erdos1084H3.lam t 1 p < Erdos1084H3.lam t 1 q ∧ Erdos1084H3.lam t 2 p < Erdos1084H3.lam t 2 q at hQ; linarith
-        | 1 => change Erdos1084H3.lam t 2 p < Erdos1084H3.lam t 2 q ∧ Erdos1084H3.lam t 0 p < Erdos1084H3.lam t 0 q at hQ; linarith
-        | 2 => change Erdos1084H3.lam t 0 p < Erdos1084H3.lam t 0 q ∧ Erdos1084H3.lam t 1 p < Erdos1084H3.lam t 1 q at hQ; linarith
+        | 0 => change Z.lam t 1 p < Z.lam t 1 q ∧ Z.lam t 2 p < Z.lam t 2 q at hQ; linarith
+        | 1 => change Z.lam t 2 p < Z.lam t 2 q ∧ Z.lam t 0 p < Z.lam t 0 q at hQ; linarith
+        | 2 => change Z.lam t 0 p < Z.lam t 0 q ∧ Z.lam t 1 p < Z.lam t 1 q at hQ; linarith
       rcases Sym2.eq_iff.mp hxy with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · dsimp only at h1 h2
         subst h1; subst h2
@@ -589,12 +589,12 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
           have hnx := hQneg xi _ _ hQx
           match xi, yi with
           | 0, 0 | 1, 1 | 2, 2 => exact absurd rfl hne
-          | 0, 1 => exact absurd hnx (not_lt.mpr (show Erdos1084H3.lam t 0 x1 < Erdos1084H3.lam t 0 x2 from hQy.2).le)
-          | 0, 2 => exact absurd hnx (not_lt.mpr (show Erdos1084H3.lam t 0 x1 < Erdos1084H3.lam t 0 x2 from hQy.1).le)
-          | 1, 0 => exact absurd hnx (not_lt.mpr (show Erdos1084H3.lam t 1 x1 < Erdos1084H3.lam t 1 x2 from hQy.1).le)
-          | 1, 2 => exact absurd hnx (not_lt.mpr (show Erdos1084H3.lam t 1 x1 < Erdos1084H3.lam t 1 x2 from hQy.2).le)
-          | 2, 0 => exact absurd hnx (not_lt.mpr (show Erdos1084H3.lam t 2 x1 < Erdos1084H3.lam t 2 x2 from hQy.2).le)
-          | 2, 1 => exact absurd hnx (not_lt.mpr (show Erdos1084H3.lam t 2 x1 < Erdos1084H3.lam t 2 x2 from hQy.1).le)
+          | 0, 1 => exact absurd hnx (not_lt.mpr (show Z.lam t 0 x1 < Z.lam t 0 x2 from hQy.2).le)
+          | 0, 2 => exact absurd hnx (not_lt.mpr (show Z.lam t 0 x1 < Z.lam t 0 x2 from hQy.1).le)
+          | 1, 0 => exact absurd hnx (not_lt.mpr (show Z.lam t 1 x1 < Z.lam t 1 x2 from hQy.1).le)
+          | 1, 2 => exact absurd hnx (not_lt.mpr (show Z.lam t 1 x1 < Z.lam t 1 x2 from hQy.2).le)
+          | 2, 0 => exact absurd hnx (not_lt.mpr (show Z.lam t 2 x1 < Z.lam t 2 x2 from hQy.2).le)
+          | 2, 1 => exact absurd hnx (not_lt.mpr (show Z.lam t 2 x1 < Z.lam t 2 x2 from hQy.1).le)
         subst h1eq; rfl
       · exfalso
         dsimp only at h1 h2
@@ -606,12 +606,12 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
         | 0, 0 => exact lt_asymm hQx.1 hQy.1
         | 1, 1 => exact lt_asymm hQx.1 hQy.1
         | 2, 2 => exact lt_asymm hQx.1 hQy.1
-        | 0, 1 => exact lt_asymm (show Erdos1084H3.lam t 2 x1 < Erdos1084H3.lam t 2 x2 from hQx.2) (show Erdos1084H3.lam t 2 x2 < Erdos1084H3.lam t 2 x1 from hQy.1)
-        | 0, 2 => exact lt_asymm (show Erdos1084H3.lam t 1 x1 < Erdos1084H3.lam t 1 x2 from hQx.1) (show Erdos1084H3.lam t 1 x2 < Erdos1084H3.lam t 1 x1 from hQy.2)
-        | 1, 0 => exact lt_asymm (show Erdos1084H3.lam t 2 x1 < Erdos1084H3.lam t 2 x2 from hQx.1) (show Erdos1084H3.lam t 2 x2 < Erdos1084H3.lam t 2 x1 from hQy.2)
-        | 1, 2 => exact lt_asymm (show Erdos1084H3.lam t 0 x1 < Erdos1084H3.lam t 0 x2 from hQx.2) (show Erdos1084H3.lam t 0 x2 < Erdos1084H3.lam t 0 x1 from hQy.1)
-        | 2, 0 => exact lt_asymm (show Erdos1084H3.lam t 1 x1 < Erdos1084H3.lam t 1 x2 from hQx.2) (show Erdos1084H3.lam t 1 x2 < Erdos1084H3.lam t 1 x1 from hQy.1)
-        | 2, 1 => exact lt_asymm (show Erdos1084H3.lam t 0 x1 < Erdos1084H3.lam t 0 x2 from hQx.1) (show Erdos1084H3.lam t 0 x2 < Erdos1084H3.lam t 0 x1 from hQy.2)
+        | 0, 1 => exact lt_asymm (show Z.lam t 2 x1 < Z.lam t 2 x2 from hQx.2) (show Z.lam t 2 x2 < Z.lam t 2 x1 from hQy.1)
+        | 0, 2 => exact lt_asymm (show Z.lam t 1 x1 < Z.lam t 1 x2 from hQx.1) (show Z.lam t 1 x2 < Z.lam t 1 x1 from hQy.2)
+        | 1, 0 => exact lt_asymm (show Z.lam t 2 x1 < Z.lam t 2 x2 from hQx.1) (show Z.lam t 2 x2 < Z.lam t 2 x1 from hQy.2)
+        | 1, 2 => exact lt_asymm (show Z.lam t 0 x1 < Z.lam t 0 x2 from hQx.2) (show Z.lam t 0 x2 < Z.lam t 0 x1 from hQy.1)
+        | 2, 0 => exact lt_asymm (show Z.lam t 1 x1 < Z.lam t 1 x2 from hQx.2) (show Z.lam t 1 x2 < Z.lam t 1 x1 from hQy.1)
+        | 2, 1 => exact lt_asymm (show Z.lam t 0 x1 < Z.lam t 0 x2 from hQx.1) (show Z.lam t 0 x2 < Z.lam t 0 x1 from hQy.2)
     · intro u hu
       have hu' := Finset.mem_filter.mp hu
       let p := u.out.1
@@ -620,11 +620,11 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
       have hpq_mem : p ∈ S ∧ q ∈ S := Finset.mk_mem_sym2_iff.mp (hu_eq ▸ hu'.1)
       have hdist : dist p q = 1 := hu'.2
       have hpq_ne : p ≠ q := fun h => by rw [h, dist_self] at hdist; norm_num at hdist
-      have hd0 : Erdos1084H3.lam t 0 p ≠ Erdos1084H3.lam t 0 q := ht_gen p hpq_mem.1 q hpq_mem.2 hpq_ne 0
-      have hd1 : Erdos1084H3.lam t 1 p ≠ Erdos1084H3.lam t 1 q := ht_gen p hpq_mem.1 q hpq_mem.2 hpq_ne 1
-      have hd2 : Erdos1084H3.lam t 2 p ≠ Erdos1084H3.lam t 2 q := ht_gen p hpq_mem.1 q hpq_mem.2 hpq_ne 2
-      have hsp := Erdos1084H3.lam_sum_zero t p
-      have hsq := Erdos1084H3.lam_sum_zero t q
+      have hd0 : Z.lam t 0 p ≠ Z.lam t 0 q := ht_gen p hpq_mem.1 q hpq_mem.2 hpq_ne 0
+      have hd1 : Z.lam t 1 p ≠ Z.lam t 1 q := ht_gen p hpq_mem.1 q hpq_mem.2 hpq_ne 1
+      have hd2 : Z.lam t 2 p ≠ Z.lam t 2 q := ht_gen p hpq_mem.1 q hpq_mem.2 hpq_ne 2
+      have hsp := Z.lam_sum_zero t p
+      have hsq := Z.lam_sum_zero t q
       have hcases : (∃ i : Fin 3, Q i p q) ∨ (∃ i : Fin 3, Q i q p) := by
         rcases lt_or_gt_of_ne hd0 with h0 | h0 <;>
           rcases lt_or_gt_of_ne hd1 with h1 | h1 <;>
@@ -645,23 +645,23 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
             dist_comm p q ▸ hdist, hQ⟩⟩, by rw [Sym2.eq_swap]; exact hu_eq⟩
   -- Each `e_i ≤ n`.
   have he_le : ∀ i : Fin 3, (E i).card ≤ S.card := fun i => by
-    have := Erdos1084H3.chain_add_edges_le S (Q i) (R i) (E i)
+    have := Z.chain_add_edges_le S (Q i) (R i) (E i)
       (hQ_trans i) (hQR_disj i) (hQ_irrefl i) (hE_mem i) (hE_fst i) (hE_snd i)
       ∅ (Finset.empty_subset S) (by simp)
     simpa using this
   -- Map `S` into `[0, n - e₀) × [0, n - e₁) × [0, n - e₂)` via rank triples.
   let f : ℝ² → ℕ × ℕ × ℕ := fun p =>
-    (Erdos1084H3.rk S (R 0) p, Erdos1084H3.rk S (R 1) p, Erdos1084H3.rk S (R 2) p)
+    (Z.rk S (R 0) p, Z.rk S (R 1) p, Z.rk S (R 2) p)
   have hf_box : ∀ p ∈ S,
       (f p).1 < S.card - (E 0).card ∧
       (f p).2.1 < S.card - (E 1).card ∧
       (f p).2.2 < S.card - (E 2).card := by
     intro p hp
-    exact ⟨Erdos1084H3.rk_lt_sub S (Q 0) (R 0) (E 0) (hQ_trans 0) (hQR_disj 0) (hQ_irrefl 0)
+    exact ⟨Z.rk_lt_sub S (Q 0) (R 0) (E 0) (hQ_trans 0) (hQR_disj 0) (hQ_irrefl 0)
         (hR_irrefl 0) (hE_mem 0) (hE_fst 0) (hE_snd 0) hp,
-      Erdos1084H3.rk_lt_sub S (Q 1) (R 1) (E 1) (hQ_trans 1) (hQR_disj 1) (hQ_irrefl 1)
+      Z.rk_lt_sub S (Q 1) (R 1) (E 1) (hQ_trans 1) (hQR_disj 1) (hQ_irrefl 1)
         (hR_irrefl 1) (hE_mem 1) (hE_fst 1) (hE_snd 1) hp,
-      Erdos1084H3.rk_lt_sub S (Q 2) (R 2) (E 2) (hQ_trans 2) (hQR_disj 2) (hQ_irrefl 2)
+      Z.rk_lt_sub S (Q 2) (R 2) (E 2) (hQ_trans 2) (hQR_disj 2) (hQ_irrefl 2)
         (hR_irrefl 2) (hE_mem 2) (hE_fst 2) (hE_snd 2) hp⟩
   have hf_incomp : ∀ p ∈ S, ∀ q ∈ S, p ≠ q →
       (∃ i : Fin 3, R i p q) ∧ (∃ j : Fin 3, R j q p) := by
@@ -669,8 +669,8 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
     have hd0 := ht_gen p hp q hq hpq 0
     have hd1 := ht_gen p hp q hq hpq 1
     have hd2 := ht_gen p hp q hq hpq 2
-    have hsp := Erdos1084H3.lam_sum_zero t p
-    have hsq := Erdos1084H3.lam_sum_zero t q
+    have hsp := Z.lam_sum_zero t p
+    have hsq := Z.lam_sum_zero t q
     rcases lt_or_gt_of_ne hd0 with h0 | h0 <;>
       rcases lt_or_gt_of_ne hd1 with h1 | h1 <;>
       rcases lt_or_gt_of_ne hd2 with h2 | h2
@@ -686,30 +686,30 @@ theorem OMA.solution : OMA.R_Erdos1084_erdos_1084_variants_triangular_optimal_d2
     intro p hp q hq heq
     by_contra hpq
     obtain ⟨⟨i, hR⟩, _⟩ := hf_incomp p (Finset.mem_coe.mp hp) q (Finset.mem_coe.mp hq) hpq
-    have hlt := Erdos1084H3.rk_lt S (R i) (hR_irrefl i) (hR_trans i) (Finset.mem_coe.mp hp) hR
+    have hlt := Z.rk_lt S (R i) (hR_irrefl i) (hR_trans i) (Finset.mem_coe.mp hp) hR
     fin_cases i
-    · have h0 : Erdos1084H3.rk S (R 0) p < Erdos1084H3.rk S (R 0) q := hlt
+    · have h0 : Z.rk S (R 0) p < Z.rk S (R 0) q := hlt
       have := congrArg Prod.fst heq; dsimp only [f] at this; omega
-    · have h1 : Erdos1084H3.rk S (R 1) p < Erdos1084H3.rk S (R 1) q := hlt
+    · have h1 : Z.rk S (R 1) p < Z.rk S (R 1) q := hlt
       have := congrArg (fun x => x.2.1) heq; dsimp only [f] at this; omega
-    · have h2 : Erdos1084H3.rk S (R 2) p < Erdos1084H3.rk S (R 2) q := hlt
+    · have h2 : Z.rk S (R 2) p < Z.rk S (R 2) q := hlt
       have := congrArg (fun x => x.2.2) heq; dsimp only [f] at this; omega
-  have hf_anti : Erdos1084H3.IsAntichain3 (S.image f) := by
+  have hf_anti : Z.IsAntichain3 (S.image f) := by
     intro x hx y hy h1 h2 h3
     rcases Finset.mem_image.mp hx with ⟨p, hp, rfl⟩
     rcases Finset.mem_image.mp hy with ⟨q, hq, rfl⟩
     by_contra hne
     have hpq : p ≠ q := fun h => hne (by rw [h])
     obtain ⟨_, ⟨j, hR⟩⟩ := hf_incomp p hp q hq hpq
-    have hlt := Erdos1084H3.rk_lt S (R j) (hR_irrefl j) (hR_trans j) hq hR
+    have hlt := Z.rk_lt S (R j) (hR_irrefl j) (hR_trans j) hq hR
     fin_cases j
-    · have h0 : Erdos1084H3.rk S (R 0) q < Erdos1084H3.rk S (R 0) p := hlt
+    · have h0 : Z.rk S (R 0) q < Z.rk S (R 0) p := hlt
       dsimp only [f] at h1; omega
-    · have h1' : Erdos1084H3.rk S (R 1) q < Erdos1084H3.rk S (R 1) p := hlt
+    · have h1' : Z.rk S (R 1) q < Z.rk S (R 1) p := hlt
       dsimp only [f] at h2; omega
-    · have h2' : Erdos1084H3.rk S (R 2) q < Erdos1084H3.rk S (R 2) p := hlt
+    · have h2' : Z.rk S (R 2) q < Z.rk S (R 2) p := hlt
       dsimp only [f] at h3; omega
-  have hbound := Erdos1084H3.antichain_box_bound
+  have hbound := Z.antichain_box_bound
     (3 * S.card - unitDistNum S)
     (S.card - (E 0).card) (S.card - (E 1).card) (S.card - (E 2).card)
     (by
