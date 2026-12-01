@@ -3,6 +3,8 @@ import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Constructions
 import Mathlib.Data.Int.Interval
 
+open Finset
+
 /-!
 We give a numerical instance of the grid and local lemma construction contributed by Minimisthupper
 in https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/1108. The lower bound uses the two-circle argument of Erdős, Graham, Montgomery,
@@ -38,7 +40,7 @@ private noncomputable def a : ℂ := ⟨-3 / 2, Real.sqrt 3 / 2⟩
 private noncomputable def r : ℂ := ⟨-1 / 2, -Real.sqrt 3 / 2⟩
 private noncomputable def s : ℂ := ⟨5 / 6, Real.sqrt 11 / 6⟩
 
-private lemma unit_of_sq {x : ℂ} (h : Complex.normSq x = 1) : ‖x‖ = 1 := by
+private lemma q9 {x : ℂ} (h : Complex.normSq x = 1) : ‖x‖ = 1 := by
   rw [← Complex.sq_norm] at h
   nlinarith [norm_nonneg x]
 
@@ -57,8 +59,8 @@ private lemma triangle_data :
   have hs : Complex.normSq (s - 1) = 1 / 3 := by
     norm_num [Complex.normSq_apply, s]
     nlinarith
-  refine ⟨?_, ?_, unit_of_sq ?_, unit_of_sq ?_, unit_of_sq ?_, unit_of_sq ?_,
-    unit_of_sq ?_, unit_of_sq ?_⟩
+  refine ⟨?_, ?_, q9 ?_, q9 ?_, q9 ?_, q9 ?_,
+    q9 ?_, q9 ?_⟩
   · apply Complex.ext <;> norm_num [r, a, Complex.mul_re, Complex.mul_im] <;> nlinarith
   · apply Complex.ext <;> norm_num [pow_succ, r, Complex.mul_re, Complex.mul_im] <;>
       nlinarith [congrArg (fun x : ℝ => x * Real.sqrt 3) h3]
@@ -146,30 +148,30 @@ noncomputable def prob (V : Finset α) (p₀ : ℝ) (P : (V → Bool) → Prop) 
   letI := Classical.decPred P
   ∑ f : V → Bool, if P f then weight V p₀ f else 0
 
-def DependsOn (V S : Finset α) (P : (V → Bool) → Prop) : Prop :=
+def q12 (V S : Finset α) (P : (V → Bool) → Prop) : Prop :=
   ∀ f g : V → Bool, (∀ x : V, x.1 ∈ S → f x = g x) → (P f ↔ P g)
 
 omit [DecidableEq α] in
 lemma weight_nonneg (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ : p₀ ≤ 1) (f : V → Bool) :
     0 ≤ weight V p₀ f := by
   unfold weight
-  apply Finset.prod_nonneg
+  apply prod_nonneg
   intro x _
   split_ifs <;> linarith
 
 lemma prob_nonneg (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ : p₀ ≤ 1)
     (P : (V → Bool) → Prop) : 0 ≤ prob V p₀ P := by
   unfold prob
-  apply Finset.sum_nonneg
+  apply sum_nonneg
   intro f _
   split_ifs
   · exact weight_nonneg V hp₀ hp₁ f
   · exact le_rfl
 
-lemma prob_congr (V : Finset α) (p₀ : ℝ) {P Q : (V → Bool) → Prop} (h : ∀ f, P f ↔ Q f) :
+lemma q5 (V : Finset α) (p₀ : ℝ) {P Q : (V → Bool) → Prop} (h : ∀ f, P f ↔ Q f) :
     prob V p₀ P = prob V p₀ Q := by
   unfold prob
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro f _
   by_cases hP : P f
   · have hQ : Q f := (h f).1 hP
@@ -181,7 +183,7 @@ lemma prob_mono (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ : p₀ 
     {P Q : (V → Bool) → Prop} (h : ∀ f, P f → Q f) :
     prob V p₀ P ≤ prob V p₀ Q := by
   unfold prob
-  apply Finset.sum_le_sum
+  apply sum_le_sum
   intro f _
   split_ifs with hP hQ
   · exact le_rfl
@@ -189,7 +191,7 @@ lemma prob_mono (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ : p₀ 
   · exact weight_nonneg V hp₀ hp₁ f
   · exact le_rfl
 
-lemma prob_true (V : Finset α) (p₀ : ℝ) : prob V p₀ (fun _ => True) = 1 := by
+lemma q10 (V : Finset α) (p₀ : ℝ) : prob V p₀ (fun _ => True) = 1 := by
   unfold prob weight
   simp only [if_true]
   rw [← Fintype.prod_sum (fun (_ : V) (b : Bool) => if b then p₀ else 1 - p₀)]
@@ -198,15 +200,15 @@ lemma prob_true (V : Finset α) (p₀ : ℝ) : prob V p₀ (fun _ => True) = 1 :
 lemma prob_and_not (V : Finset α) (p₀ : ℝ) (P Q : (V → Bool) → Prop) :
     prob V p₀ (fun f => P f ∧ ¬ Q f) = prob V p₀ P - prob V p₀ (fun f => P f ∧ Q f) := by
   unfold prob
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
+  rw [← sum_sub_distrib]
+  apply sum_congr rfl
   intro f _
   by_cases hP : P f <;> by_cases hQ : Q f <;> simp [hP, hQ]
 
 lemma prob_not (V : Finset α) (p₀ : ℝ) (Q : (V → Bool) → Prop) :
     prob V p₀ (fun f => ¬ Q f) = 1 - prob V p₀ Q := by
   have h := prob_and_not V p₀ (fun _ => True) Q
-  simpa [prob_true] using h
+  simpa [q10] using h
 
 lemma exists_of_prob_pos (V : Finset α) (p₀ : ℝ) {P : (V → Bool) → Prop}
     (h : 0 < prob V p₀ P) : ∃ f : V → Bool, P f := by
@@ -214,90 +216,85 @@ lemma exists_of_prob_pos (V : Finset α) (p₀ : ℝ) {P : (V → Bool) → Prop
   push Not at hne
   have hzero : prob V p₀ P = 0 := by
     unfold prob
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro f _
     simp [hne f]
   linarith
 
 omit [DecidableEq α] in
-lemma dependsOn_mono {V S₁ S₂ : Finset α} {P : (V → Bool) → Prop}
-    (h : DependsOn V S₁ P) (hsub : S₁ ⊆ S₂) : DependsOn V S₂ P :=
-  fun f g hfg => h f g (fun x hx => hfg x (hsub hx))
-
-omit [DecidableEq α] in
 lemma dependsOn_not {V S : Finset α} {P : (V → Bool) → Prop}
-    (h : DependsOn V S P) : DependsOn V S (fun f => ¬ P f) :=
+    (h : q12 V S P) : q12 V S (fun f => ¬ P f) :=
   fun f g hfg => not_congr (h f g hfg)
 
 lemma dependsOn_biAll {ι : Type*} {V : Finset α} {I : Finset ι}
     {S : ι → Finset α} {P : ι → (V → Bool) → Prop}
-    (h : ∀ i ∈ I, DependsOn V (S i) (P i)) :
-    DependsOn V (I.biUnion S) (fun f => ∀ i ∈ I, P i f) := by
+    (h : ∀ i ∈ I, q12 V (S i) (P i)) :
+    q12 V (I.biUnion S) (fun f => ∀ i ∈ I, P i f) := by
   intro f g hfg
   constructor <;> intro hf i hi
-  · exact (h i hi f g (fun x hx => hfg x (Finset.mem_biUnion.2 ⟨i, hi, hx⟩))).1 (hf i hi)
-  · exact (h i hi f g (fun x hx => hfg x (Finset.mem_biUnion.2 ⟨i, hi, hx⟩))).2 (hf i hi)
+  · exact (h i hi f g (fun x hx => hfg x (mem_biUnion.2 ⟨i, hi, hx⟩))).1 (hf i hi)
+  · exact (h i hi f g (fun x hx => hfg x (mem_biUnion.2 ⟨i, hi, hx⟩))).2 (hf i hi)
 
 /-- Equivalence splitting `V → Bool` along `A ⊆ V` into `(A → Bool) × ((V \ A) → Bool)`. -/
-def piSplitEquiv (V A : Finset α) (hA : A ⊆ V) :
+def q1 (V A : Finset α) (hA : A ⊆ V) :
     (V → Bool) ≃ (A → Bool) × ((V \ A : Finset α) → Bool) where
-  toFun f := (fun x => f ⟨x.1, hA x.2⟩, fun y => f ⟨y.1, (Finset.mem_sdiff.1 y.2).1⟩)
+  toFun f := (fun x => f ⟨x.1, hA x.2⟩, fun y => f ⟨y.1, (mem_sdiff.1 y.2).1⟩)
   invFun fg x :=
     if hx : x.1 ∈ A then fg.1 ⟨x.1, hx⟩
-    else fg.2 ⟨x.1, Finset.mem_sdiff.2 ⟨x.2, hx⟩⟩
+    else fg.2 ⟨x.1, mem_sdiff.2 ⟨x.2, hx⟩⟩
   left_inv f := by
     funext x
     by_cases hx : x.1 ∈ A <;> simp [hx]
   right_inv fg := by
     ext x
     · simp [x.2]
-    · have hx : x.1 ∉ A := (Finset.mem_sdiff.1 x.2).2
+    · have hx : x.1 ∉ A := (mem_sdiff.1 x.2).2
       simp [hx]
 
 lemma weight_split (V A : Finset α) (hA : A ⊆ V) (p₀ : ℝ) (f : V → Bool) :
     weight V p₀ f =
-      weight A p₀ (piSplitEquiv V A hA f).1 *
-      weight (V \ A) p₀ (piSplitEquiv V A hA f).2 := by
+      weight A p₀ (q1 V A hA f).1 *
+      weight (V \ A) p₀ (q1 V A hA f).2 := by
   unfold weight
-  have hV : V = A ∪ (V \ A) := (Finset.union_sdiff_of_subset hA).symm
-  have hdisj : Disjoint A (V \ A) := Finset.disjoint_sdiff
+  have hV : V = A ∪ (V \ A) := (union_sdiff_of_subset hA).symm
+  have hdisj : Disjoint A (V \ A) := disjoint_sdiff
   let g : α → ℝ := fun x =>
     if hx : x ∈ V then (if f ⟨x, hx⟩ then p₀ else 1 - p₀) else 1
   have h1 : (∏ x : V, if f x then p₀ else 1 - p₀) = ∏ x ∈ V, g x := by
-    rw [← Finset.prod_attach V g]
-    apply Finset.prod_congr rfl
+    rw [← prod_attach V g]
+    apply prod_congr rfl
     intro x _
     simp [g, x.2]
-  have h2 : (∏ x : A, if (piSplitEquiv V A hA f).1 x then p₀ else 1 - p₀) = ∏ x ∈ A, g x := by
-    rw [← Finset.prod_attach A g]
-    apply Finset.prod_congr rfl
+  have h2 : (∏ x : A, if (q1 V A hA f).1 x then p₀ else 1 - p₀) = ∏ x ∈ A, g x := by
+    rw [← prod_attach A g]
+    apply prod_congr rfl
     intro x _
-    simp only [g, piSplitEquiv, Equiv.coe_fn_mk, dif_pos (hA x.2)]
+    simp only [g, q1, Equiv.coe_fn_mk, dif_pos (hA x.2)]
     rfl
-  have h3 : (∏ x : (V \ A : Finset α), if (piSplitEquiv V A hA f).2 x then p₀ else 1 - p₀) =
+  have h3 : (∏ x : (V \ A : Finset α), if (q1 V A hA f).2 x then p₀ else 1 - p₀) =
       ∏ x ∈ V \ A, g x := by
-    rw [← Finset.prod_attach (V \ A) g]
-    apply Finset.prod_congr rfl
+    rw [← prod_attach (V \ A) g]
+    apply prod_congr rfl
     intro x _
-    simp only [g, piSplitEquiv, Equiv.coe_fn_mk, dif_pos (Finset.mem_sdiff.1 x.2).1]
+    simp only [g, q1, Equiv.coe_fn_mk, dif_pos (mem_sdiff.1 x.2).1]
     rfl
   rw [h1, h2, h3]
   conv_lhs => rw [hV]
-  rw [Finset.prod_union hdisj]
+  rw [prod_union hdisj]
 
 lemma prob_split (V A : Finset α) (hA : A ⊆ V) (p₀ : ℝ)
     (P₁ : (A → Bool) → Prop) (P₂ : ((V \ A : Finset α) → Bool) → Prop) :
-    prob V p₀ (fun f => P₁ (piSplitEquiv V A hA f).1 ∧ P₂ (piSplitEquiv V A hA f).2) =
+    prob V p₀ (fun f => P₁ (q1 V A hA f).1 ∧ P₂ (q1 V A hA f).2) =
       prob A p₀ P₁ * prob (V \ A) p₀ P₂ := by
   classical
   unfold prob
-  rw [Fintype.sum_equiv (piSplitEquiv V A hA) _
+  rw [Fintype.sum_equiv (q1 V A hA) _
     (fun fg => if P₁ fg.1 ∧ P₂ fg.2 then weight A p₀ fg.1 * weight (V \ A) p₀ fg.2 else 0)]
-  · rw [Fintype.sum_prod_type, Finset.sum_mul]
-    apply Finset.sum_congr rfl
+  · rw [Fintype.sum_prod_type, sum_mul]
+    apply sum_congr rfl
     intro f₁ _
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
+    rw [mul_sum]
+    apply sum_congr rfl
     intro f₂ _
     by_cases h1 : P₁ f₁ <;> by_cases h2 : P₂ f₂ <;> simp [h1, h2]
   · intro f
@@ -306,7 +303,7 @@ lemma prob_split (V A : Finset α) (hA : A ⊆ V) (p₀ : ℝ)
 lemma prob_and_of_disjoint (V S₁ S₂ : Finset α) (hS₁ : S₁ ⊆ V) (_hS₂ : S₂ ⊆ V)
     (hdisj : Disjoint S₁ S₂) (p₀ : ℝ)
     {P₁ P₂ : (V → Bool) → Prop}
-    (hP₁ : DependsOn V S₁ P₁) (hP₂ : DependsOn V S₂ P₂) :
+    (hP₁ : q12 V S₁ P₁) (hP₂ : q12 V S₂ P₂) :
     prob V p₀ (fun f => P₁ f ∧ P₂ f) = prob V p₀ P₁ * prob V p₀ P₂ := by
   let ext₁ : (S₁ → Bool) → (V → Bool) := fun f₁ x =>
     if hx : x.1 ∈ S₁ then f₁ ⟨x.1, hx⟩ else false
@@ -314,76 +311,76 @@ lemma prob_and_of_disjoint (V S₁ S₂ : Finset α) (hS₁ : S₁ ⊆ V) (_hS�
     if hx : x.1 ∈ V \ S₁ then f₂ ⟨x.1, hx⟩ else false
   let Q₁ : (S₁ → Bool) → Prop := fun f₁ => P₁ (ext₁ f₁)
   let Q₂ : ((V \ S₁ : Finset α) → Bool) → Prop := fun f₂ => P₂ (ext₂ f₂)
-  have hQ₁ : ∀ f : V → Bool, P₁ f ↔ Q₁ (piSplitEquiv V S₁ hS₁ f).1 := by
+  have hQ₁ : ∀ f : V → Bool, P₁ f ↔ Q₁ (q1 V S₁ hS₁ f).1 := by
     intro f
     apply hP₁
     intro x hx
-    simp [ext₁, piSplitEquiv, hx]
-  have hQ₂ : ∀ f : V → Bool, P₂ f ↔ Q₂ (piSplitEquiv V S₁ hS₁ f).2 := by
+    simp [ext₁, q1, hx]
+  have hQ₂ : ∀ f : V → Bool, P₂ f ↔ Q₂ (q1 V S₁ hS₁ f).2 := by
     intro f
     apply hP₂
     intro x hx
-    have hx' : x.1 ∈ V \ S₁ := Finset.mem_sdiff.2 ⟨x.2, Finset.disjoint_right.1 hdisj hx⟩
-    simp only [ext₂, piSplitEquiv, Equiv.coe_fn_mk, dif_pos hx']
+    have hx' : x.1 ∈ V \ S₁ := mem_sdiff.2 ⟨x.2, disjoint_right.1 hdisj hx⟩
+    simp only [ext₂, q1, Equiv.coe_fn_mk, dif_pos hx']
   have h12 : prob V p₀ (fun f => P₁ f ∧ P₂ f) = prob S₁ p₀ Q₁ * prob (V \ S₁) p₀ Q₂ := by
-    rw [prob_congr V p₀ (fun f => and_congr (hQ₁ f) (hQ₂ f))]
+    rw [q5 V p₀ (fun f => and_congr (hQ₁ f) (hQ₂ f))]
     exact prob_split V S₁ hS₁ p₀ Q₁ Q₂
   have h1 : prob V p₀ P₁ = prob S₁ p₀ Q₁ := by
     have := prob_split V S₁ hS₁ p₀ Q₁ (fun _ => True)
-    rw [prob_true, mul_one] at this
+    rw [q10, mul_one] at this
     rw [← this]
-    exact prob_congr V p₀ (fun f => by simpa using hQ₁ f)
+    exact q5 V p₀ (fun f => by simpa using hQ₁ f)
   have h2 : prob V p₀ P₂ = prob (V \ S₁) p₀ Q₂ := by
     have := prob_split V S₁ hS₁ p₀ (fun _ => True) Q₂
-    rw [prob_true, one_mul] at this
+    rw [q10, one_mul] at this
     rw [← this]
-    exact prob_congr V p₀ (fun f => by simpa using hQ₂ f)
+    exact q5 V p₀ (fun f => by simpa using hQ₂ f)
   rw [h12, h1, h2]
 
-lemma prob_biAll_of_pairwiseDisjoint {ι : Type*} [DecidableEq ι]
+lemma q11 {ι : Type*} [DecidableEq ι]
     (V : Finset α) (p₀ : ℝ) (I : Finset ι)
     (S : ι → Finset α) (P : ι → (V → Bool) → Prop)
     (hsub : ∀ i ∈ I, S i ⊆ V)
-    (hdep : ∀ i ∈ I, DependsOn V (S i) (P i))
+    (hdep : ∀ i ∈ I, q12 V (S i) (P i))
     (hdisj : (I : Set ι).PairwiseDisjoint S) :
     prob V p₀ (fun f => ∀ i ∈ I, P i f) = ∏ i ∈ I, prob V p₀ (P i) := by
   induction I using Finset.induction_on with
   | empty =>
-    simp [prob_true]
+    simp [q10]
   | @insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    have ha_sub : S a ⊆ V := hsub a (Finset.mem_insert_self a s)
-    have hs_sub : ∀ i ∈ s, S i ⊆ V := fun i hi => hsub i (Finset.mem_insert_of_mem hi)
-    have ha_dep : DependsOn V (S a) (P a) := hdep a (Finset.mem_insert_self a s)
-    have hs_dep : ∀ i ∈ s, DependsOn V (S i) (P i) := fun i hi => hdep i (Finset.mem_insert_of_mem hi)
+    rw [prod_insert ha]
+    have ha_sub : S a ⊆ V := hsub a (mem_insert_self a s)
+    have hs_sub : ∀ i ∈ s, S i ⊆ V := fun i hi => hsub i (mem_insert_of_mem hi)
+    have ha_dep : q12 V (S a) (P a) := hdep a (mem_insert_self a s)
+    have hs_dep : ∀ i ∈ s, q12 V (S i) (P i) := fun i hi => hdep i (mem_insert_of_mem hi)
     have hdisj_as : Disjoint (S a) (s.biUnion S) := by
-      rw [Finset.disjoint_biUnion_right]
+      rw [disjoint_biUnion_right]
       intro i hi
-      exact hdisj (Finset.mem_insert_self a s) (Finset.mem_insert_of_mem hi)
+      exact hdisj (mem_insert_self a s) (mem_insert_of_mem hi)
         (fun h => ha (h ▸ hi))
-    have hs_union_sub : s.biUnion S ⊆ V := Finset.biUnion_subset.2 hs_sub
+    have hs_union_sub : s.biUnion S ⊆ V := biUnion_subset.2 hs_sub
     have heq : prob V p₀ (fun f => ∀ i ∈ insert a s, P i f) =
         prob V p₀ (fun f => P a f ∧ ∀ i ∈ s, P i f) :=
-      prob_congr V p₀ (fun f => by simp)
+      q5 V p₀ (fun f => by simp)
     rw [heq, prob_and_of_disjoint V (S a) (s.biUnion S) ha_sub hs_union_sub hdisj_as p₀
       ha_dep (dependsOn_biAll hs_dep)]
-    rw [ih hs_sub hs_dep (hdisj.subset (Finset.subset_insert a s))]
+    rw [ih hs_sub hs_dep (hdisj.subset (subset_insert a s))]
 
 lemma prob_single_pattern (V S : Finset α) (hS : S ⊆ V) (p₀ : ℝ) (g : S → Bool) :
     prob V p₀ (fun f => ∀ x : S, f ⟨x.1, hS x.2⟩ = g x) = weight S p₀ g := by
   have h1 : prob V p₀ (fun f => ∀ x : S, f ⟨x.1, hS x.2⟩ = g x) =
-      prob V p₀ (fun f => (piSplitEquiv V S hS f).1 = g ∧ True) := by
-    apply prob_congr
+      prob V p₀ (fun f => (q1 V S hS f).1 = g ∧ True) := by
+    apply q5
     intro f
-    simp [piSplitEquiv, funext_iff]
-  rw [h1, prob_split V S hS p₀ (fun f₁ => f₁ = g) (fun _ => True), prob_true, mul_one]
+    simp [q1, funext_iff]
+  rw [h1, prob_split V S hS p₀ (fun f₁ => f₁ = g) (fun _ => True), q10, mul_one]
   unfold prob
-  rw [Finset.sum_eq_single g]
+  rw [sum_eq_single g]
   · simp
   · intro b _ hbg
     simp [hbg]
   · intro hg
-    exact absurd (Finset.mem_univ g) hg
+    exact absurd (mem_univ g) hg
 
 end BernoulliProb
 
@@ -397,7 +394,7 @@ variable {α ι : Type*} [DecidableEq α] [DecidableEq ι]
 theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ : p₀ ≤ 1)
     (F : Finset ι) (W : ι → Finset α) (E : ι → (V → Bool) → Prop)
     (hWsub : ∀ i ∈ F, W i ⊆ V)
-    (hEdep : ∀ i ∈ F, DependsOn V (W i) (E i))
+    (hEdep : ∀ i ∈ F, q12 V (W i) (E i))
     {p : ℝ} (hp_nonneg : 0 ≤ p)
     {D : ℕ} (hD : 1 ≤ D)
     (hcond : 4 * p * (D : ℝ) ≤ 1)
@@ -418,14 +415,14 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
     induction n with
     | zero =>
       intro S _ hScard
-      have hS : S = ∅ := Finset.card_eq_zero.1 (Nat.eq_zero_of_le_zero hScard)
+      have hS : S = ∅ := card_eq_zero.1 (Nat.eq_zero_of_le_zero hScard)
       subst hS
-      refine ⟨by simp [prob_true], ?_⟩
+      refine ⟨by simp [q10], ?_⟩
       intro i hi _
       have h1 : prob V p₀ (fun f => E i f ∧ ∀ j ∈ (∅ : Finset ι), ¬ E j f) = prob V p₀ (E i) :=
-        prob_congr V p₀ (fun f => by simp)
+        q5 V p₀ (fun f => by simp)
       have h2 : prob V p₀ (fun f => ∀ j ∈ (∅ : Finset ι), ¬ E j f) = 1 := by
-        simp [prob_true]
+        simp [q10]
       rw [h1, h2, mul_one]
       linarith [hprob i hi]
     | succ n ih =>
@@ -435,29 +432,29 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
       have hS_eq : S.card = n + 1 := by omega
       -- Part (a): prob (∀ j ∈ S, ¬ E j) > 0
       have hpos : 0 < prob V p₀ (fun f => ∀ j ∈ S, ¬ E j f) := by
-        have hSne : S.Nonempty := Finset.card_pos.1 (by omega)
+        have hSne : S.Nonempty := card_pos.1 (by omega)
         rcases hSne with ⟨a, ha⟩
         let S' := S.erase a
-        have hS'sub : S' ⊆ F := (Finset.erase_subset a S).trans hSF
+        have hS'sub : S' ⊆ F := (erase_subset a S).trans hSF
         have hS'card : S'.card ≤ n := by
-          rw [Finset.card_erase_of_mem ha]
+          rw [card_erase_of_mem ha]
           omega
         have hih := ih S' hS'sub hS'card
-        have haS' : a ∉ S' := Finset.notMem_erase a S
+        have haS' : a ∉ S' := notMem_erase a S
         have hstep := hih.2 a (hSF ha) haS'
         have hsplit : prob V p₀ (fun f => ∀ j ∈ S, ¬ E j f) =
             prob V p₀ (fun f => ∀ j ∈ S', ¬ E j f) -
             prob V p₀ (fun f => E a f ∧ ∀ j ∈ S', ¬ E j f) := by
           have h1 : prob V p₀ (fun f => ∀ j ∈ S, ¬ E j f) =
               prob V p₀ (fun f => (∀ j ∈ S', ¬ E j f) ∧ ¬ E a f) := by
-            apply prob_congr
+            apply q5
             intro f
-            rw [← Finset.insert_erase ha]
-            simp only [Finset.mem_insert, forall_eq_or_imp, S']
+            rw [← insert_erase ha]
+            simp only [mem_insert, forall_eq_or_imp, S']
             tauto
           rw [h1, prob_and_not]
           congr 1
-          exact prob_congr V p₀ (fun f => by tauto)
+          exact q5 V p₀ (fun f => by tauto)
         rw [hsplit]
         nlinarith [hih.1]
       refine ⟨hpos, ?_⟩
@@ -467,22 +464,22 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
       let S₂ := S.filter (fun j => Disjoint (W i) (W j))
       have hS₁₂ : S₁ ∪ S₂ = S := by
         ext x
-        simp only [S₁, S₂, Finset.mem_union, Finset.mem_filter]
+        simp only [S₁, S₂, mem_union, mem_filter]
         tauto
-      have hSdisj : Disjoint S₁ S₂ := Finset.disjoint_filter.2 (fun _ _ h1 h2 => h1 h2)
+      have hSdisj : Disjoint S₁ S₂ := disjoint_filter.2 (fun _ _ h1 h2 => h1 h2)
       have hS₁_card : S₁.card ≤ D := by
         have hsub : S₁ ⊆ F.filter (fun j => ¬ Disjoint (W i) (W j)) :=
-          Finset.filter_subset_filter _ hSF
-        exact (Finset.card_le_card hsub).trans (hdeg i hi)
+          filter_subset_filter _ hSF
+        exact (card_le_card hsub).trans (hdeg i hi)
       -- Independence of E i from S₂
       have hS₂_sub_V : S₂.biUnion W ⊆ V :=
-        Finset.biUnion_subset.2 (fun j hj => hWsub j (hSF (Finset.mem_filter.1 hj).1))
+        biUnion_subset.2 (fun j hj => hWsub j (hSF (mem_filter.1 hj).1))
       have hdisj_i_S₂ : Disjoint (W i) (S₂.biUnion W) := by
-        rw [Finset.disjoint_biUnion_right]
+        rw [disjoint_biUnion_right]
         intro j hj
-        exact (Finset.mem_filter.1 hj).2
-      have hdep_S₂ : DependsOn V (S₂.biUnion W) (fun f => ∀ j ∈ S₂, ¬ E j f) :=
-        dependsOn_biAll (fun j hj => dependsOn_not (hEdep j (hSF (Finset.mem_filter.1 hj).1)))
+        exact (mem_filter.1 hj).2
+      have hdep_S₂ : q12 V (S₂.biUnion W) (fun f => ∀ j ∈ S₂, ¬ E j f) :=
+        dependsOn_biAll (fun j hj => dependsOn_not (hEdep j (hSF (mem_filter.1 hj).1)))
       have hindep : prob V p₀ (fun f => E i f ∧ ∀ j ∈ S₂, ¬ E j f) =
           prob V p₀ (E i) * prob V p₀ (fun f => ∀ j ∈ S₂, ¬ E j f) :=
         prob_and_of_disjoint V (W i) (S₂.biUnion W) (hWsub i hi) hS₂_sub_V hdisj_i_S₂ p₀
@@ -491,7 +488,7 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
           p * prob V p₀ (fun f => ∀ j ∈ S₂, ¬ E j f) := by
         have hle : prob V p₀ (fun f => E i f ∧ ∀ j ∈ S, ¬ E j f) ≤
             prob V p₀ (fun f => E i f ∧ ∀ j ∈ S₂, ¬ E j f) :=
-          prob_mono V hp₀ hp₁ (fun f ⟨h1, h2⟩ => ⟨h1, fun j hj => h2 j (Finset.mem_filter.1 hj).1⟩)
+          prob_mono V hp₀ hp₁ (fun f ⟨h1, h2⟩ => ⟨h1, fun j hj => h2 j (mem_filter.1 hj).1⟩)
         rw [hindep] at hle
         have hnn : 0 ≤ prob V p₀ (fun f => ∀ j ∈ S₂, ¬ E j f) := prob_nonneg V hp₀ hp₁ _
         exact hle.trans (mul_le_mul_of_nonneg_right (hprob i hi) hnn)
@@ -501,8 +498,8 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
         suffices hT : ∀ T : Finset ι, T ⊆ S₁ →
             (1 - 2 * p) ^ T.card * prob V p₀ (fun f => ∀ j ∈ S₂, ¬ E j f) ≤
               prob V p₀ (fun f => ∀ j ∈ S₂ ∪ T, ¬ E j f) by
-          have := hT S₁ Finset.Subset.rfl
-          have heq : S₂ ∪ S₁ = S := by rw [Finset.union_comm, hS₁₂]
+          have := hT S₁ Subset.rfl
+          have heq : S₂ ∪ S₁ = S := by rw [union_comm, hS₁₂]
           rwa [heq] at this
         intro T
         induction T using Finset.induction_on with
@@ -511,21 +508,21 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
           simp
         | @insert u T' hu ihT =>
           intro hTsub
-          have hT'sub : T' ⊆ S₁ := (Finset.subset_insert u T').trans hTsub
-          have huS₁ : u ∈ S₁ := hTsub (Finset.mem_insert_self u T')
-          have huS : u ∈ S := (Finset.mem_filter.1 huS₁).1
-          have huS₂ : u ∉ S₂ := Finset.disjoint_left.1 hSdisj huS₁
+          have hT'sub : T' ⊆ S₁ := (subset_insert u T').trans hTsub
+          have huS₁ : u ∈ S₁ := hTsub (mem_insert_self u T')
+          have huS : u ∈ S := (mem_filter.1 huS₁).1
+          have huS₂ : u ∉ S₂ := disjoint_left.1 hSdisj huS₁
           have hu_not_mem : u ∉ S₂ ∪ T' := by
             simp [huS₂, hu]
           have hsub_S : S₂ ∪ T' ⊆ S := by
             intro x hx
-            rcases Finset.mem_union.1 hx with h | h
-            · exact (Finset.mem_filter.1 h).1
-            · exact (Finset.mem_filter.1 (hT'sub h)).1
+            rcases mem_union.1 hx with h | h
+            · exact (mem_filter.1 h).1
+            · exact (mem_filter.1 (hT'sub h)).1
           have hssub : S₂ ∪ T' ⊂ S :=
             Finset.ssubset_iff_subset_ne.2 ⟨hsub_S, fun h => hu_not_mem (h.symm ▸ huS)⟩
           have hcard_lt : (S₂ ∪ T').card ≤ n := by
-            have := Finset.card_lt_card hssub
+            have := card_lt_card hssub
             omega
           have hstep := (ih (S₂ ∪ T') (hsub_S.trans hSF) hcard_lt).2 u (hSF huS) hu_not_mem
           have hsplit : prob V p₀ (fun f => ∀ j ∈ S₂ ∪ insert u T', ¬ E j f) =
@@ -533,15 +530,15 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
               prob V p₀ (fun f => E u f ∧ ∀ j ∈ S₂ ∪ T', ¬ E j f) := by
             have h1 : prob V p₀ (fun f => ∀ j ∈ S₂ ∪ insert u T', ¬ E j f) =
                 prob V p₀ (fun f => (∀ j ∈ S₂ ∪ T', ¬ E j f) ∧ ¬ E u f) := by
-              apply prob_congr
+              apply q5
               intro f
-              rw [Finset.union_insert]
-              simp only [Finset.mem_insert, forall_eq_or_imp]
+              rw [union_insert]
+              simp only [mem_insert, forall_eq_or_imp]
               tauto
             rw [h1, prob_and_not]
             congr 1
-            exact prob_congr V p₀ (fun f => by tauto)
-          rw [Finset.card_insert_of_notMem hu, pow_succ', hsplit]
+            exact q5 V p₀ (fun f => by tauto)
+          rw [card_insert_of_notMem hu, pow_succ', hsplit]
           have hihT := ihT hT'sub
           nlinarith
       -- Bernoulli's inequality: (1 - 2p)^|S₁| ≥ 1 - 2p * |S₁| ≥ 1/2
@@ -557,7 +554,7 @@ theorem symmetric_lll (V : Finset α) {p₀ : ℝ} (hp₀ : 0 ≤ p₀) (hp₁ :
           prob V p₀ (fun f => ∀ j ∈ S, ¬ E j f) :=
         (mul_le_mul_of_nonneg_right hbern hnn).trans hdenom
       nlinarith
-  exact (main F.card F Finset.Subset.rfl le_rfl).1
+  exact (main F.card F Subset.rfl le_rfl).1
 
 end LLL
 
@@ -572,18 +569,18 @@ def inBox (x : Grid) (z : ℂ) : Prop :=
   |z.re - (center x).re| ≤ 1 / 3 ∧ |z.im - (center x).im| ≤ 1 / 3
 
 def nbr (x : Grid) : Finset Grid :=
-  Finset.Icc (x.1 - 6) (x.1 + 6) ×ˢ Finset.Icc (x.2 - 6) (x.2 + 6)
+  Icc (x.1 - 6) (x.1 + 6) ×ˢ Icc (x.2 - 6) (x.2 + 6)
 
 lemma mem_nbr {x y : Grid} :
     y ∈ nbr x ↔ (x.1 - 6 ≤ y.1 ∧ y.1 ≤ x.1 + 6) ∧ (x.2 - 6 ≤ y.2 ∧ y.2 ≤ x.2 + 6) := by
-  simp [nbr, Finset.mem_product, Finset.mem_Icc]
+  simp [nbr, mem_product, mem_Icc]
 
-lemma self_mem_nbr (x : Grid) : x ∈ nbr x := by
+lemma q4 (x : Grid) : x ∈ nbr x := by
   rw [mem_nbr]
   omega
 
 lemma card_nbr (x : Grid) : (nbr x).card = 169 := by
-  simp only [nbr, Finset.card_product, Int.card_Icc]
+  simp only [nbr, card_product, Int.card_Icc]
   have h1 : x.1 + 6 + 1 - (x.1 - 6) = 13 := by omega
   have h2 : x.2 + 6 + 1 - (x.2 - 6) = 13 := by omega
   rw [h1, h2]
@@ -591,7 +588,7 @@ lemma card_nbr (x : Grid) : (nbr x).card = 169 := by
 
 lemma disjoint_nbr_of_far {x y : Grid}
     (h : 13 ≤ |x.1 - y.1| ∨ 13 ≤ |x.2 - y.2|) : Disjoint (nbr x) (nbr y) := by
-  rw [Finset.disjoint_left]
+  rw [disjoint_left]
   intro z hzx hzy
   rw [mem_nbr] at hzx hzy
   rcases h with h1 | h2
@@ -709,14 +706,14 @@ noncomputable def apPtRe (m : ℕ) (γ : APParam m) (j : Fin m) : ℝ :=
 noncomputable def apPtIm (m : ℕ) (γ : APParam m) (j : Fin m) : ℝ :=
   (γ.a₂ : ℝ) / 10 + (j.1 : ℝ) * (γ.b₂ : ℝ) / (10 * (m : ℝ))
 
-noncomputable def apGridPt (m : ℕ) (γ : APParam m) (j : Fin m) : Grid :=
+noncomputable def q2 (m : ℕ) (γ : APParam m) (j : Fin m) : Grid :=
   (⌊4 * apPtRe m γ j⌋, ⌊4 * apPtIm m γ j⌋)
 
-noncomputable def apSupport (m : ℕ) (γ : APParam m) : Finset Grid :=
-  Finset.univ.biUnion (fun j : Fin m => nbr (apGridPt m γ j))
+noncomputable def q3 (m : ℕ) (γ : APParam m) : Finset Grid :=
+  univ.biUnion (fun j : Fin m => nbr (q2 m γ j))
 
 lemma apGridPt_pairwiseDisjoint_nbr {m : ℕ} (hm : 1 ≤ m) (γ : APParam m) :
-    (Set.univ : Set (Fin m)).PairwiseDisjoint (fun j => nbr (apGridPt m γ j)) := by
+    (Set.univ : Set (Fin m)).PairwiseDisjoint (fun j => nbr (q2 m γ j)) := by
   intro j₁ _ j₂ _ hne
   have hmpos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
   have hjdiff : (1 : ℝ) ≤ |(j₁.1 : ℝ) - (j₂.1 : ℝ)| := by
@@ -789,12 +786,12 @@ lemma apGridPt_pairwiseDisjoint_nbr {m : ℕ} (hm : 1 ≤ m) (γ : APParam m) :
       simpa [Int.cast_abs, Int.cast_sub] using hR
     exact_mod_cast hcast
 
-lemma apSupport_coord_bound {m : ℕ} (hm : 1 ≤ m) (γ : APParam m) {w : Grid}
-    (hw : w ∈ apSupport m γ) :
+lemma q8 {m : ℕ} (hm : 1 ≤ m) (γ : APParam m) {w : Grid}
+    (hw : w ∈ q3 m γ) :
     |(w.1 : ℝ) - 4 * (γ.a₁ : ℝ) / 10| ≤ 40 * (m : ℝ) + 7 ∧
     |(w.2 : ℝ) - 4 * (γ.a₂ : ℝ) / 10| ≤ 40 * (m : ℝ) + 7 := by
   have hmpos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
-  rcases Finset.mem_biUnion.1 hw with ⟨j, _, hwj⟩
+  rcases mem_biUnion.1 hw with ⟨j, _, hwj⟩
   rw [mem_nbr] at hwj
   have hjle : (j.1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast le_of_lt j.2
   have hjnn : (0 : ℝ) ≤ (j.1 : ℝ) := by positivity
@@ -846,28 +843,28 @@ lemma apSupport_coord_bound {m : ℕ} (hm : 1 ≤ m) (γ : APParam m) {w : Grid}
 
 /-- Dependency degree bound: at most `10^12 * m^4` discretized APs share a grid support vertex. -/
 lemma apSupport_deg_bound {m : ℕ} (hm : 1 ≤ m) (F : Finset (APParam m)) (γ : APParam m) :
-    (F.filter (fun γ' => ¬ Disjoint (apSupport m γ) (apSupport m γ'))).card ≤ 10 ^ 12 * m ^ 4 := by
+    (F.filter (fun γ' => ¬ Disjoint (q3 m γ) (q3 m γ'))).card ≤ 10 ^ 12 * m ^ 4 := by
   let R : ℤ := 235 * (m : ℤ)
   let B : ℤ := 100 * (m : ℤ)
   let box : Finset (ℤ × ℤ × ℤ × ℤ) :=
-    Finset.Icc (γ.a₁ - R) (γ.a₁ + R) ×ˢ
-    Finset.Icc (γ.a₂ - R) (γ.a₂ + R) ×ˢ
-    Finset.Icc (-B) B ×ˢ
-    Finset.Icc (-B) B
+    Icc (γ.a₁ - R) (γ.a₁ + R) ×ˢ
+    Icc (γ.a₂ - R) (γ.a₂ + R) ×ˢ
+    Icc (-B) B ×ˢ
+    Icc (-B) B
   let embed : APParam m → ℤ × ℤ × ℤ × ℤ := fun γ' => (γ'.a₁, γ'.a₂, γ'.b₁, γ'.b₂)
   have hinj : Function.Injective embed := by
     intro x y h
     simp only [embed, Prod.mk.injEq] at h
     cases x; cases y
     simp_all
-  have hsub : (F.filter (fun γ' => ¬ Disjoint (apSupport m γ) (apSupport m γ'))).image embed ⊆ box := by
+  have hsub : (F.filter (fun γ' => ¬ Disjoint (q3 m γ) (q3 m γ'))).image embed ⊆ box := by
     intro t ht
-    rcases Finset.mem_image.1 ht with ⟨γ', hγ', rfl⟩
-    have hnd : ¬ Disjoint (apSupport m γ) (apSupport m γ') := (Finset.mem_filter.1 hγ').2
-    rw [Finset.not_disjoint_iff] at hnd
+    rcases mem_image.1 ht with ⟨γ', hγ', rfl⟩
+    have hnd : ¬ Disjoint (q3 m γ) (q3 m γ') := (mem_filter.1 hγ').2
+    rw [not_disjoint_iff] at hnd
     rcases hnd with ⟨w, hw1, hw2⟩
-    have hb1 := apSupport_coord_bound hm γ hw1
-    have hb2 := apSupport_coord_bound hm γ' hw2
+    have hb1 := q8 hm γ hw1
+    have hb2 := q8 hm γ' hw2
     have ha₁ : |(γ'.a₁ : ℝ) - (γ.a₁ : ℝ)| ≤ (R : ℝ) := by
       have h1 := hb1.1; have h2 := hb2.1
       rw [abs_le] at h1 h2 ⊢
@@ -893,13 +890,13 @@ lemma apSupport_deg_bound {m : ℕ} (hm : 1 ≤ m) (F : Finset (APParam m)) (γ 
     have hb₁Z : |γ'.b₁| ≤ B := γ'.hb₁
     have hb₂Z : |γ'.b₂| ≤ B := γ'.hb₂
     rw [abs_le] at ha₁Z ha₂Z hb₁Z hb₂Z
-    simp only [box, embed, Finset.mem_product, Finset.mem_Icc]
+    simp only [box, embed, mem_product, mem_Icc]
     omega
-  have hcard1 : (F.filter (fun γ' => ¬ Disjoint (apSupport m γ) (apSupport m γ'))).card ≤ box.card := by
-    rw [← Finset.card_image_of_injective _ hinj]
-    exact Finset.card_le_card hsub
+  have hcard1 : (F.filter (fun γ' => ¬ Disjoint (q3 m γ) (q3 m γ'))).card ≤ box.card := by
+    rw [← card_image_of_injective _ hinj]
+    exact card_le_card hsub
   have hbox : box.card ≤ 10 ^ 12 * m ^ 4 := by
-    simp only [box, Finset.card_product, Int.card_Icc]
+    simp only [box, card_product, Int.card_Icc]
     have h1 : (γ.a₁ + R + 1 - (γ.a₁ - R)).toNat = 470 * m + 1 := by
       have : γ.a₁ + R + 1 - (γ.a₁ - R) = (470 * m + 1 : ℕ) := by push_cast [R]; ring
       rw [this, Int.toNat_natCast]
@@ -929,15 +926,15 @@ lemma qVal_le_one : qVal ≤ 1 := by
     pow_le_one₀ (by norm_num) (by norm_num)
   linarith
 
-def isSelectedOn (V : Finset Grid) (f : V → Bool) (x : Grid) : Prop :=
+def q6 (V : Finset Grid) (f : V → Bool) (x : Grid) : Prop :=
   ∃ hx : x ∈ V, f ⟨x, hx⟩ = true ∧
     ∀ y ∈ nbr x, y ≠ x → ∃ hy : y ∈ V, f ⟨y, hy⟩ = false
 
-lemma isSelectedOn_dependsOn (V : Finset Grid) (x : Grid) (hsub : nbr x ⊆ V) :
-    DependsOn V (nbr x) (fun f => isSelectedOn V f x) := by
+lemma q7 (V : Finset Grid) (x : Grid) (hsub : nbr x ⊆ V) :
+    q12 V (nbr x) (fun f => q6 V f x) := by
   intro f g hfg
-  have hfx : f ⟨x, hsub (self_mem_nbr x)⟩ = g ⟨x, hsub (self_mem_nbr x)⟩ :=
-    hfg ⟨x, hsub (self_mem_nbr x)⟩ (self_mem_nbr x)
+  have hfx : f ⟨x, hsub (q4 x)⟩ = g ⟨x, hsub (q4 x)⟩ :=
+    hfg ⟨x, hsub (q4 x)⟩ (q4 x)
   constructor
   · rintro ⟨hx, hft, hrest⟩
     refine ⟨hx, hfx ▸ hft, fun y hy hne => ?_⟩
@@ -949,11 +946,11 @@ lemma isSelectedOn_dependsOn (V : Finset Grid) (x : Grid) (hsub : nbr x ⊆ V) :
     exact ⟨hyV, (hfg ⟨y, hyV⟩ hy).symm ▸ hgy⟩
 
 lemma prob_isSelectedOn (V : Finset Grid) (x : Grid) (hsub : nbr x ⊆ V) :
-    prob V p0Val (fun f => isSelectedOn V f x) = qVal := by
+    prob V p0Val (fun f => q6 V f x) = qVal := by
   let g : nbr x → Bool := fun y => decide (y.1 = x)
-  have heq : prob V p0Val (fun f => isSelectedOn V f x) =
+  have heq : prob V p0Val (fun f => q6 V f x) =
       prob V p0Val (fun f => ∀ y : nbr x, f ⟨y.1, hsub y.2⟩ = g y) := by
-    apply prob_congr
+    apply q5
     intro f
     constructor
     · rintro ⟨hx, hft, hrest⟩ y
@@ -964,28 +961,28 @@ lemma prob_isSelectedOn (V : Finset Grid) (x : Grid) (hsub : nbr x ⊆ V) :
       · rcases hrest y.1 y.2 hyx with ⟨hyV, hfy⟩
         simpa [g, hyx] using hfy
     · intro hall
-      refine ⟨hsub (self_mem_nbr x), ?_, fun y hy hne => ⟨hsub hy, ?_⟩⟩
-      · simpa [g] using hall ⟨x, self_mem_nbr x⟩
+      refine ⟨hsub (q4 x), ?_, fun y hy hne => ⟨hsub hy, ?_⟩⟩
+      · simpa [g] using hall ⟨x, q4 x⟩
       · simpa [g, hne] using hall ⟨y, hy⟩
   rw [heq, prob_single_pattern V (nbr x) hsub p0Val g]
   unfold weight qVal
-  have hxmem : (⟨x, self_mem_nbr x⟩ : nbr x) ∈ (Finset.univ : Finset (nbr x)) := Finset.mem_univ _
-  rw [← Finset.mul_prod_erase _ _ hxmem]
-  have h1 : (if g ⟨x, self_mem_nbr x⟩ then p0Val else 1 - p0Val) = p0Val := by
+  have hxmem : (⟨x, q4 x⟩ : nbr x) ∈ (univ : Finset (nbr x)) := mem_univ _
+  rw [← mul_prod_erase _ _ hxmem]
+  have h1 : (if g ⟨x, q4 x⟩ then p0Val else 1 - p0Val) = p0Val := by
     simp [g]
   rw [h1]
   congr 1
-  have h2 : ∀ y ∈ Finset.univ.erase (⟨x, self_mem_nbr x⟩ : nbr x),
+  have h2 : ∀ y ∈ univ.erase (⟨x, q4 x⟩ : nbr x),
       (if g y then p0Val else 1 - p0Val) = 1 - p0Val := by
     intro y hy
     have hne : y.1 ≠ x := by
       intro heq
-      apply (Finset.mem_erase.1 hy).1
+      apply (mem_erase.1 hy).1
       exact Subtype.ext heq
     simp [g, hne]
-  rw [Finset.prod_congr rfl h2, Finset.prod_const]
+  rw [prod_congr rfl h2, prod_const]
   congr 1
-  rw [Finset.card_erase_of_mem hxmem, Finset.card_univ, Fintype.card_coe, card_nbr]
+  rw [card_erase_of_mem hxmem, card_univ, Fintype.card_coe, card_nbr]
 
 -- A block of 512 trials cuts the failure probability by at least half.
 private lemma grid_failure_bound :
@@ -1007,18 +1004,18 @@ private lemma grid_failure_bound :
 
 lemma global_coloring (m : ℕ) (hm : 1 ≤ m)
     (hcond : 4 * (1 - qVal) ^ m * ((10 ^ 12 * m ^ 4 : ℕ) : ℝ) ≤ 1) :
-    ∃ a : Grid → Bool, ∀ γ : APParam m, ∃ j : Fin m, isSelected a (apGridPt m γ j) := by
+    ∃ a : Grid → Bool, ∀ γ : APParam m, ∃ j : Fin m, isSelected a (q2 m γ j) := by
   let G : APParam m → Set (Grid → Bool) :=
-    fun γ => {a | ∃ j : Fin m, isSelected a (apGridPt m γ j)}
+    fun γ => {a | ∃ j : Fin m, isSelected a (q2 m γ j)}
   have hclosed : ∀ γ : APParam m, IsClosed (G γ) := by
     intro γ
     have heq : G γ = ⋃ j : Fin m,
-        ({a : Grid → Bool | a (apGridPt m γ j) = true} ∩
-          ⋂ y ∈ (nbr (apGridPt m γ j)).erase (apGridPt m γ j),
+        ({a : Grid → Bool | a (q2 m γ j) = true} ∩
+          ⋂ y ∈ (nbr (q2 m γ j)).erase (q2 m γ j),
             {a : Grid → Bool | a y = false}) := by
       ext a
       simp only [G, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_iInter,
-        Finset.mem_erase, isSelected]
+        mem_erase, isSelected]
       constructor
       · rintro ⟨j, h1, h2⟩
         exact ⟨j, h1, fun y ⟨hne, hmem⟩ => h2 y hmem hne⟩
@@ -1034,48 +1031,48 @@ lemma global_coloring (m : ℕ) (hm : 1 ≤ m)
       exact isClosed_eq (continuous_apply _) continuous_const
   have hfin : ∀ F : Finset (APParam m), (Set.univ ∩ ⋂ γ ∈ F, G γ).Nonempty := by
     intro F
-    let V : Finset Grid := F.biUnion (apSupport m)
+    let V : Finset Grid := F.biUnion (q3 m)
     let E : APParam m → (V → Bool) → Prop :=
-      fun γ f => ∀ j ∈ (Finset.univ : Finset (Fin m)), ¬ isSelectedOn V f (apGridPt m γ j)
-    have hWsub : ∀ γ ∈ F, apSupport m γ ⊆ V := fun γ hγ =>
-      Finset.subset_biUnion_of_mem (apSupport m) hγ
-    have hEdep : ∀ γ ∈ F, DependsOn V (apSupport m γ) (E γ) := by
+      fun γ f => ∀ j ∈ (univ : Finset (Fin m)), ¬ q6 V f (q2 m γ j)
+    have hWsub : ∀ γ ∈ F, q3 m γ ⊆ V := fun γ hγ =>
+      subset_biUnion_of_mem (q3 m) hγ
+    have hEdep : ∀ γ ∈ F, q12 V (q3 m γ) (E γ) := by
       intro γ hγ
-      unfold E apSupport
+      unfold E q3
       apply dependsOn_biAll
       intro j _
       apply dependsOn_not
-      apply isSelectedOn_dependsOn
-      exact (Finset.subset_biUnion_of_mem (fun j => nbr (apGridPt m γ j)) (Finset.mem_univ j)).trans
+      apply q7
+      exact (subset_biUnion_of_mem (fun j => nbr (q2 m γ j)) (mem_univ j)).trans
         (hWsub γ hγ)
     have hprob : ∀ γ ∈ F, prob V p0Val (E γ) ≤ (1 - qVal) ^ m := by
       intro γ hγ
-      have hsub_j : ∀ j ∈ (Finset.univ : Finset (Fin m)), nbr (apGridPt m γ j) ⊆ V := by
+      have hsub_j : ∀ j ∈ (univ : Finset (Fin m)), nbr (q2 m γ j) ⊆ V := by
         intro j _
-        exact (Finset.subset_biUnion_of_mem (fun j => nbr (apGridPt m γ j)) (Finset.mem_univ j)).trans
+        exact (subset_biUnion_of_mem (fun j => nbr (q2 m γ j)) (mem_univ j)).trans
           (hWsub γ hγ)
-      have hdep_j : ∀ j ∈ (Finset.univ : Finset (Fin m)),
-          DependsOn V (nbr (apGridPt m γ j)) (fun f => ¬ isSelectedOn V f (apGridPt m γ j)) :=
-        fun j hj => dependsOn_not (isSelectedOn_dependsOn V _ (hsub_j j hj))
-      have hdisj_j : ((Finset.univ : Finset (Fin m)) : Set (Fin m)).PairwiseDisjoint
-          (fun j => nbr (apGridPt m γ j)) := by
+      have hdep_j : ∀ j ∈ (univ : Finset (Fin m)),
+          q12 V (nbr (q2 m γ j)) (fun f => ¬ q6 V f (q2 m γ j)) :=
+        fun j hj => dependsOn_not (q7 V _ (hsub_j j hj))
+      have hdisj_j : ((univ : Finset (Fin m)) : Set (Fin m)).PairwiseDisjoint
+          (fun j => nbr (q2 m γ j)) := by
         simpa using apGridPt_pairwiseDisjoint_nbr hm γ
-      rw [prob_biAll_of_pairwiseDisjoint V p0Val Finset.univ
-        (fun j => nbr (apGridPt m γ j))
-        (fun j f => ¬ isSelectedOn V f (apGridPt m γ j)) hsub_j hdep_j hdisj_j]
-      have hprod : ∏ j : Fin m, prob V p0Val (fun f => ¬ isSelectedOn V f (apGridPt m γ j)) =
+      rw [q11 V p0Val univ
+        (fun j => nbr (q2 m γ j))
+        (fun j f => ¬ q6 V f (q2 m γ j)) hsub_j hdep_j hdisj_j]
+      have hprod : ∏ j : Fin m, prob V p0Val (fun f => ¬ q6 V f (q2 m γ j)) =
           (1 - qVal) ^ m := by
-        have hterm : ∀ j ∈ (Finset.univ : Finset (Fin m)),
-            prob V p0Val (fun f => ¬ isSelectedOn V f (apGridPt m γ j)) = 1 - qVal := by
+        have hterm : ∀ j ∈ (univ : Finset (Fin m)),
+            prob V p0Val (fun f => ¬ q6 V f (q2 m γ j)) = 1 - qVal := by
           intro j hj
-          rw [prob_not, prob_isSelectedOn V (apGridPt m γ j) (hsub_j j hj)]
-        rw [Finset.prod_congr rfl hterm, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+          rw [prob_not, prob_isSelectedOn V (q2 m γ j) (hsub_j j hj)]
+        rw [prod_congr rfl hterm, prod_const, card_univ, Fintype.card_fin]
       rw [hprod]
     have hD1 : 1 ≤ 10 ^ 12 * m ^ 4 := by
       have : 1 ≤ m ^ 4 := one_le_pow₀ hm
       omega
     have hpos := symmetric_lll V (by unfold p0Val; norm_num) (by unfold p0Val; norm_num)
-      F (apSupport m) E hWsub hEdep
+      F (q3 m) E hWsub hEdep
       (pow_nonneg (by linarith [qVal_le_one]) m) hD1 hcond hprob
       (fun γ _ => apSupport_deg_bound hm F γ)
     rcases exists_of_prob_pos V p0Val hpos with ⟨f, hf⟩
@@ -1084,7 +1081,7 @@ lemma global_coloring (m : ℕ) (hm : 1 ≤ m)
     simp only [Set.mem_iInter, G, Set.mem_ofPred_eq]
     intro γ hγ
     have hnotE := hf γ hγ
-    simp only [E, Finset.mem_univ, forall_true_left, not_forall, not_not] at hnotE
+    simp only [E, mem_univ, forall_true_left, not_forall, not_not] at hnotE
     rcases hnotE with ⟨j, hxV, hft, hrest⟩
     refine ⟨j, ?_, ?_⟩
     · simp [a, hxV, hft]
@@ -1114,7 +1111,7 @@ lemma norm_eq_one_imp_coord_ge {d : ℂ} (hd : ‖d‖ = 1) :
   linarith
 
 lemma ap_hits_redSet {m : ℕ} (hm : 1 ≤ m) {a : Grid → Bool}
-    (ha : ∀ γ : APParam m, ∃ j : Fin m, isSelected a (apGridPt m γ j))
+    (ha : ∀ γ : APParam m, ∃ j : Fin m, isSelected a (q2 m γ j))
     (z d : ℂ) (hd : ‖d‖ = 1) :
     ∃ n : ℕ, n < 10 * m ∧ z + n • d ∈ redSet a := by
   have hmpos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
@@ -1176,7 +1173,7 @@ lemma ap_hits_redSet {m : ℕ} (hm : 1 ≤ m) {a : Grid → Bool}
         exact this.trans (neg_le_abs b₂)
   let γ : APParam m := ⟨a₁, a₂, b₁, b₂, hb₁, hb₂, hdir⟩
   rcases ha γ with ⟨j, hsel⟩
-  refine ⟨10 * j.1, by omega, apGridPt m γ j, hsel, ?_⟩
+  refine ⟨10 * j.1, by omega, q2 m γ j, hsel, ?_⟩
   have hjle : (j.1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast le_of_lt j.2
   have hjnn : (0 : ℝ) ≤ (j.1 : ℝ) := by positivity
   have hre_pt : (z + (10 * j.1) • d).re = z.re + (10 * (j.1 : ℝ)) * d.re := by
@@ -1215,7 +1212,7 @@ lemma ap_hits_redSet {m : ℕ} (hm : 1 ≤ m) {a : Grid → Bool}
       simp only [apPtRe, γ]
       field_simp
       ring
-    simp only [center, apGridPt]
+    simp only [center, q2]
     rw [abs_le]
     constructor <;> linarith
   · rw [him_pt]
@@ -1247,7 +1244,7 @@ lemma ap_hits_redSet {m : ℕ} (hm : 1 ≤ m) {a : Grid → Bool}
       simp only [apPtIm, γ]
       field_simp
       ring
-    simp only [center, apGridPt]
+    simp only [center, q2]
     rw [abs_le]
     constructor <;> linarith
 
