@@ -336,9 +336,10 @@ theorem q1 (m : ℕ) :
   try simp only [ch1] at e
   linear_combination e
 
-theorem q2 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) :
+theorem q2 (m : ℕ) :
     ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2 := by
   have e0 := core m 2 (by norm_num)
+  have p1 := q1 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -346,9 +347,11 @@ theorem q2 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) :
   try simp only [ch1, ch2] at e
   linear_combination e + ((((m:ℚ) - 0)) / 1) * p1
 
-theorem q3 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 : ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2) :
+theorem q3 (m : ℕ) :
     ((GS m 3).card : ℚ) = (-1/3 : ℚ) * (m:ℚ)^1 + (1/2 : ℚ) * (m:ℚ)^2 + (5/6 : ℚ) * (m:ℚ)^3 := by
   have e0 := core m 3 (by norm_num)
+  have p1 := q1 m
+  have p2 := q2 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -356,9 +359,12 @@ theorem q3 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 
   try simp only [ch1, ch2, ch3] at e
   linear_combination e + ((((m:ℚ) - 0)) / 1) * p2
 
-theorem q4 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 : ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2) (p3 : ((GS m 3).card : ℚ) = (-1/3 : ℚ) * (m:ℚ)^1 + (1/2 : ℚ) * (m:ℚ)^2 + (5/6 : ℚ) * (m:ℚ)^3) :
+theorem q4 (m : ℕ) :
     ((GS m 4).card : ℚ) = (-1/4 : ℚ) * (m:ℚ)^1 + (-5/24 : ℚ) * (m:ℚ)^2 + (3/4 : ℚ) * (m:ℚ)^3 + (17/24 : ℚ) * (m:ℚ)^4 := by
   have e0 := core m 4 (by norm_num)
+  have p1 := q1 m
+  have p2 := q2 m
+  have p3 := q3 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -366,9 +372,13 @@ theorem q4 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 
   try simp only [ch1, ch2, ch3, ch4] at e
   linear_combination e + ((((m:ℚ) - 0)) / 1) * p3 - ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2)) / 6) * p1
 
-theorem q5 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 : ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2) (p3 : ((GS m 3).card : ℚ) = (-1/3 : ℚ) * (m:ℚ)^1 + (1/2 : ℚ) * (m:ℚ)^2 + (5/6 : ℚ) * (m:ℚ)^3) (p4 : ((GS m 4).card : ℚ) = (-1/4 : ℚ) * (m:ℚ)^1 + (-5/24 : ℚ) * (m:ℚ)^2 + (3/4 : ℚ) * (m:ℚ)^3 + (17/24 : ℚ) * (m:ℚ)^4) :
+theorem q5 (m : ℕ) :
     ((GS m 5).card : ℚ) = (-1/2 : ℚ) * (m:ℚ)^2 + (-1/12 : ℚ) * (m:ℚ)^3 + (1/1 : ℚ) * (m:ℚ)^4 + (7/12 : ℚ) * (m:ℚ)^5 := by
   have e0 := core m 5 (by norm_num)
+  have p1 := q1 m
+  have p2 := q2 m
+  have p3 := q3 m
+  have p4 := q4 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -376,9 +386,14 @@ theorem q5 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 
   try simp only [ch1, ch2, ch3, ch4, ch5] at e
   linear_combination e + ((((m:ℚ) - 0)) / 1) * p4 - ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2)) / 6) * p2 + ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2) * ((m:ℚ) - 3)) / 24) * p1
 
-theorem q6 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 : ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2) (p3 : ((GS m 3).card : ℚ) = (-1/3 : ℚ) * (m:ℚ)^1 + (1/2 : ℚ) * (m:ℚ)^2 + (5/6 : ℚ) * (m:ℚ)^3) (p4 : ((GS m 4).card : ℚ) = (-1/4 : ℚ) * (m:ℚ)^1 + (-5/24 : ℚ) * (m:ℚ)^2 + (3/4 : ℚ) * (m:ℚ)^3 + (17/24 : ℚ) * (m:ℚ)^4) (p5 : ((GS m 5).card : ℚ) = (-1/2 : ℚ) * (m:ℚ)^2 + (-1/12 : ℚ) * (m:ℚ)^3 + (1/1 : ℚ) * (m:ℚ)^4 + (7/12 : ℚ) * (m:ℚ)^5) :
+theorem q6 (m : ℕ) :
     ((GS m 6).card : ℚ) = (1/6 : ℚ) * (m:ℚ)^1 + (-97/360 : ℚ) * (m:ℚ)^2 + (-37/48 : ℚ) * (m:ℚ)^3 + (41/144 : ℚ) * (m:ℚ)^4 + (53/48 : ℚ) * (m:ℚ)^5 + (349/720 : ℚ) * (m:ℚ)^6 := by
   have e0 := core m 6 (by norm_num)
+  have p1 := q1 m
+  have p2 := q2 m
+  have p3 := q3 m
+  have p4 := q4 m
+  have p5 := q5 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -386,9 +401,15 @@ theorem q6 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 
   try simp only [ch1, ch2, ch3, ch4, ch5, ch6] at e
   linear_combination e + ((((m:ℚ) - 0)) / 1) * p5 - ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2)) / 6) * p3 + ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2) * ((m:ℚ) - 3)) / 24) * p2
 
-theorem q7 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 : ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2) (p3 : ((GS m 3).card : ℚ) = (-1/3 : ℚ) * (m:ℚ)^1 + (1/2 : ℚ) * (m:ℚ)^2 + (5/6 : ℚ) * (m:ℚ)^3) (p4 : ((GS m 4).card : ℚ) = (-1/4 : ℚ) * (m:ℚ)^1 + (-5/24 : ℚ) * (m:ℚ)^2 + (3/4 : ℚ) * (m:ℚ)^3 + (17/24 : ℚ) * (m:ℚ)^4) (p5 : ((GS m 5).card : ℚ) = (-1/2 : ℚ) * (m:ℚ)^2 + (-1/12 : ℚ) * (m:ℚ)^3 + (1/1 : ℚ) * (m:ℚ)^4 + (7/12 : ℚ) * (m:ℚ)^5) (p6 : ((GS m 6).card : ℚ) = (1/6 : ℚ) * (m:ℚ)^1 + (-97/360 : ℚ) * (m:ℚ)^2 + (-37/48 : ℚ) * (m:ℚ)^3 + (41/144 : ℚ) * (m:ℚ)^4 + (53/48 : ℚ) * (m:ℚ)^5 + (349/720 : ℚ) * (m:ℚ)^6) :
+theorem q7 (m : ℕ) :
     ((GS m 7).card : ℚ) = (1/7 : ℚ) * (m:ℚ)^1 + (3/20 : ℚ) * (m:ℚ)^2 + (-119/180 : ℚ) * (m:ℚ)^3 + (-13/16 : ℚ) * (m:ℚ)^4 + (89/144 : ℚ) * (m:ℚ)^5 + (93/80 : ℚ) * (m:ℚ)^6 + (2017/5040 : ℚ) * (m:ℚ)^7 := by
   have e0 := core m 7 (by norm_num)
+  have p1 := q1 m
+  have p2 := q2 m
+  have p3 := q3 m
+  have p4 := q4 m
+  have p5 := q5 m
+  have p6 := q6 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -396,9 +417,16 @@ theorem q7 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 
   try simp only [ch1, ch2, ch3, ch4, ch5, ch6, ch7] at e
   linear_combination e + ((((m:ℚ) - 0)) / 1) * p6 - ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2)) / 6) * p4 + ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2) * ((m:ℚ) - 3)) / 24) * p3 - ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2) * ((m:ℚ) - 3) * ((m:ℚ) - 4) * ((m:ℚ) - 5)) / 720) * p1
 
-theorem q8 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 : ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2) (p3 : ((GS m 3).card : ℚ) = (-1/3 : ℚ) * (m:ℚ)^1 + (1/2 : ℚ) * (m:ℚ)^2 + (5/6 : ℚ) * (m:ℚ)^3) (p4 : ((GS m 4).card : ℚ) = (-1/4 : ℚ) * (m:ℚ)^1 + (-5/24 : ℚ) * (m:ℚ)^2 + (3/4 : ℚ) * (m:ℚ)^3 + (17/24 : ℚ) * (m:ℚ)^4) (p5 : ((GS m 5).card : ℚ) = (-1/2 : ℚ) * (m:ℚ)^2 + (-1/12 : ℚ) * (m:ℚ)^3 + (1/1 : ℚ) * (m:ℚ)^4 + (7/12 : ℚ) * (m:ℚ)^5) (p6 : ((GS m 6).card : ℚ) = (1/6 : ℚ) * (m:ℚ)^1 + (-97/360 : ℚ) * (m:ℚ)^2 + (-37/48 : ℚ) * (m:ℚ)^3 + (41/144 : ℚ) * (m:ℚ)^4 + (53/48 : ℚ) * (m:ℚ)^5 + (349/720 : ℚ) * (m:ℚ)^6) (p7 : ((GS m 7).card : ℚ) = (1/7 : ℚ) * (m:ℚ)^1 + (3/20 : ℚ) * (m:ℚ)^2 + (-119/180 : ℚ) * (m:ℚ)^3 + (-13/16 : ℚ) * (m:ℚ)^4 + (89/144 : ℚ) * (m:ℚ)^5 + (93/80 : ℚ) * (m:ℚ)^6 + (2017/5040 : ℚ) * (m:ℚ)^7) :
+theorem q8 (m : ℕ) :
     ((GS m 8).card : ℚ) = (39/112 : ℚ) * (m:ℚ)^2 + (17/240 : ℚ) * (m:ℚ)^3 + (-3347/2880 : ℚ) * (m:ℚ)^4 + (-35/48 : ℚ) * (m:ℚ)^5 + (283/288 : ℚ) * (m:ℚ)^6 + (139/120 : ℚ) * (m:ℚ)^7 + (6679/20160 : ℚ) * (m:ℚ)^8 := by
   have e0 := core m 8 (by norm_num)
+  have p1 := q1 m
+  have p2 := q2 m
+  have p3 := q3 m
+  have p4 := q4 m
+  have p5 := q5 m
+  have p6 := q6 m
+  have p7 := q7 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -406,9 +434,17 @@ theorem q8 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 
   try simp only [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8] at e
   linear_combination e + ((((m:ℚ) - 0)) / 1) * p7 - ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2)) / 6) * p5 + ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2) * ((m:ℚ) - 3)) / 24) * p4 - ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2) * ((m:ℚ) - 3) * ((m:ℚ) - 4) * ((m:ℚ) - 5)) / 720) * p2 + ((((m:ℚ) - 0) * ((m:ℚ) - 1) * ((m:ℚ) - 2) * ((m:ℚ) - 3) * ((m:ℚ) - 4) * ((m:ℚ) - 5) * ((m:ℚ) - 6)) / 5040) * p1
 
-theorem q9 (m : ℕ) (p1 : ((GS m 1).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^1) (p2 : ((GS m 2).card : ℚ) = (1/1 : ℚ) * (m:ℚ)^2) (p3 : ((GS m 3).card : ℚ) = (-1/3 : ℚ) * (m:ℚ)^1 + (1/2 : ℚ) * (m:ℚ)^2 + (5/6 : ℚ) * (m:ℚ)^3) (p4 : ((GS m 4).card : ℚ) = (-1/4 : ℚ) * (m:ℚ)^1 + (-5/24 : ℚ) * (m:ℚ)^2 + (3/4 : ℚ) * (m:ℚ)^3 + (17/24 : ℚ) * (m:ℚ)^4) (p5 : ((GS m 5).card : ℚ) = (-1/2 : ℚ) * (m:ℚ)^2 + (-1/12 : ℚ) * (m:ℚ)^3 + (1/1 : ℚ) * (m:ℚ)^4 + (7/12 : ℚ) * (m:ℚ)^5) (p6 : ((GS m 6).card : ℚ) = (1/6 : ℚ) * (m:ℚ)^1 + (-97/360 : ℚ) * (m:ℚ)^2 + (-37/48 : ℚ) * (m:ℚ)^3 + (41/144 : ℚ) * (m:ℚ)^4 + (53/48 : ℚ) * (m:ℚ)^5 + (349/720 : ℚ) * (m:ℚ)^6) (p7 : ((GS m 7).card : ℚ) = (1/7 : ℚ) * (m:ℚ)^1 + (3/20 : ℚ) * (m:ℚ)^2 + (-119/180 : ℚ) * (m:ℚ)^3 + (-13/16 : ℚ) * (m:ℚ)^4 + (89/144 : ℚ) * (m:ℚ)^5 + (93/80 : ℚ) * (m:ℚ)^6 + (2017/5040 : ℚ) * (m:ℚ)^7) (p8 : ((GS m 8).card : ℚ) = (39/112 : ℚ) * (m:ℚ)^2 + (17/240 : ℚ) * (m:ℚ)^3 + (-3347/2880 : ℚ) * (m:ℚ)^4 + (-35/48 : ℚ) * (m:ℚ)^5 + (283/288 : ℚ) * (m:ℚ)^6 + (139/120 : ℚ) * (m:ℚ)^7 + (6679/20160 : ℚ) * (m:ℚ)^8) :
+theorem q9 (m : ℕ) :
     ((GS m 9).card : ℚ) = (-1/9 : ℚ) * (m:ℚ)^1 + (481/2520 : ℚ) * (m:ℚ)^2 + (12227/18144 : ℚ) * (m:ℚ)^3 + (-523/1440 : ℚ) * (m:ℚ)^4 + (-28027/17280 : ℚ) * (m:ℚ)^5 + (-163/360 : ℚ) * (m:ℚ)^6 + (2221/1728 : ℚ) * (m:ℚ)^7 + (11341/10080 : ℚ) * (m:ℚ)^8 + (99377/362880 : ℚ) * (m:ℚ)^9 := by
   have e0 := core m 9 (by norm_num)
+  have p1 := q1 m
+  have p2 := q2 m
+  have p3 := q3 m
+  have p4 := q4 m
+  have p5 := q5 m
+  have p6 := q6 m
+  have p7 := q7 m
+  have p8 := q8 m
   simp only [Finset.sum_filter, Finset.sum_range_succ, Finset.sum_range_zero] at e0
   norm_num [card_GS0] at e0
   have e := congrArg (Nat.cast : ℕ → ℚ) e0
@@ -510,84 +546,49 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a200785.main := by
     linarith
   · intro k _
     rw [bridge]
-    have r1 := q1 (k + 1)
-    have r2 := q2 (k + 1) r1
-    have r3 := q3 (k + 1) r1 r2
+    have r3 := q3 (k + 1)
     show ((GS (k + 1) 3).card : ℚ) = _
     rw [r3]
     push_cast
     ring
   · intro k _
     rw [bridge]
-    have r1 := q1 (k + 1)
-    have r2 := q2 (k + 1) r1
-    have r3 := q3 (k + 1) r1 r2
-    have r4 := q4 (k + 1) r1 r2 r3
+    have r4 := q4 (k + 1)
     show ((GS (k + 1) 4).card : ℚ) = _
     rw [r4]
     push_cast
     ring
   · intro k _
     rw [bridge]
-    have r1 := q1 (k + 1)
-    have r2 := q2 (k + 1) r1
-    have r3 := q3 (k + 1) r1 r2
-    have r4 := q4 (k + 1) r1 r2 r3
-    have r5 := q5 (k + 1) r1 r2 r3 r4
+    have r5 := q5 (k + 1)
     show ((GS (k + 1) 5).card : ℚ) = _
     rw [r5]
     push_cast
     ring
   · intro k _
     rw [bridge]
-    have r1 := q1 (k + 1)
-    have r2 := q2 (k + 1) r1
-    have r3 := q3 (k + 1) r1 r2
-    have r4 := q4 (k + 1) r1 r2 r3
-    have r5 := q5 (k + 1) r1 r2 r3 r4
-    have r6 := q6 (k + 1) r1 r2 r3 r4 r5
+    have r6 := q6 (k + 1)
     show ((GS (k + 1) 6).card : ℚ) = _
     rw [r6]
     push_cast
     ring
   · intro k _
     rw [bridge]
-    have r1 := q1 (k + 1)
-    have r2 := q2 (k + 1) r1
-    have r3 := q3 (k + 1) r1 r2
-    have r4 := q4 (k + 1) r1 r2 r3
-    have r5 := q5 (k + 1) r1 r2 r3 r4
-    have r6 := q6 (k + 1) r1 r2 r3 r4 r5
-    have r7 := q7 (k + 1) r1 r2 r3 r4 r5 r6
+    have r7 := q7 (k + 1)
     show ((GS (k + 1) 7).card : ℚ) = _
     rw [r7]
     push_cast
     ring
   · intro k _
     rw [bridge]
-    have r1 := q1 (k + 1)
-    have r2 := q2 (k + 1) r1
-    have r3 := q3 (k + 1) r1 r2
-    have r4 := q4 (k + 1) r1 r2 r3
-    have r5 := q5 (k + 1) r1 r2 r3 r4
-    have r6 := q6 (k + 1) r1 r2 r3 r4 r5
-    have r7 := q7 (k + 1) r1 r2 r3 r4 r5 r6
-    have r8 := q8 (k + 1) r1 r2 r3 r4 r5 r6 r7
+    have r8 := q8 (k + 1)
     show ((GS (k + 1) 8).card : ℚ) = _
     rw [r8]
     push_cast
     ring
   · intro k _
     rw [bridge]
-    have r1 := q1 (k + 1)
-    have r2 := q2 (k + 1) r1
-    have r3 := q3 (k + 1) r1 r2
-    have r4 := q4 (k + 1) r1 r2 r3
-    have r5 := q5 (k + 1) r1 r2 r3 r4
-    have r6 := q6 (k + 1) r1 r2 r3 r4 r5
-    have r7 := q7 (k + 1) r1 r2 r3 r4 r5 r6
-    have r8 := q8 (k + 1) r1 r2 r3 r4 r5 r6 r7
-    have r9 := q9 (k + 1) r1 r2 r3 r4 r5 r6 r7 r8
+    have r9 := q9 (k + 1)
     show ((GS (k + 1) 9).card : ℚ) = _
     rw [r9]
     push_cast
