@@ -272,6 +272,9 @@ theorem tele (g g1 : ℕ → ℕ → ℚ) (h : ∀ e k, g1 (e + 1) k = g e (k + 
 
 namespace R1
 
+abbrev E (m k : ℕ) (t : PE) : ℚ := PE.ev (m : ℚ) (k : ℚ) t
+
+
 
 
 /-- The summand, as a rational number. -/
@@ -411,7 +414,7 @@ lemma ne2 (m : ℕ) : ((2 : ℚ) + (m : ℚ)) ≠ 0 := by
 lemma ne3 (m : ℕ) : ((3 : ℚ) + (m : ℚ)) ≠ 0 := by
   positivity
 
-lemma ne4 (m k : ℕ) : PE.ev (m : ℚ) (k : ℚ) tDen ≠ 0 := by
+lemma ne4 (m k : ℕ) : E m k tDen ≠ 0 := by
   simp only [tDen, PE.ev]
   refine mul_ne_zero ?_ (mul_ne_zero ?_ (?_))
   all_goals push_cast
@@ -424,12 +427,12 @@ lemma ne5 (m k : ℕ) : PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tDen) ≠ 0 := by
   all_goals push_cast
   all_goals positivity
 
-lemma ne6 (m k : ℕ) : PE.ev (m : ℚ) (k : ℚ) tK41 ≠ 0 := by
+lemma ne6 (m k : ℕ) : E m k tK41 ≠ 0 := by
   simp only [tK41, PE.ev]
   push_cast
   positivity
 
-lemma ne7 (m k : ℕ) : PE.ev (m : ℚ) (k : ℚ) tK44 ≠ 0 := by
+lemma ne7 (m k : ℕ) : E m k tK44 ≠ 0 := by
   simp only [tK44, PE.ev]
   refine mul_ne_zero ?_ (mul_ne_zero ?_ (mul_ne_zero ?_ (mul_ne_zero ?_ (mul_ne_zero ?_ (?_)))))
   all_goals push_cast
@@ -439,135 +442,135 @@ set_option maxHeartbeats 4000000 in
 lemma pt (m k : ℕ) :
     ((-2 : ℚ) * ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * ((9 : ℚ) + ((2 : ℚ) * (k : ℚ)) + ((2 : ℚ) * (m : ℚ))) * ((13 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * T (m) k + ((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((360 : ℚ) + ((21 : ℚ) * (k : ℚ) ^ 2) + ((21 : ℚ) * (m : ℚ) ^ 2) + ((175 : ℚ) * (k : ℚ)) + ((175 : ℚ) * (m : ℚ)) + ((42 : ℚ) * (k : ℚ) * (m : ℚ)))) * T (m + 1) k + ((2 : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) * ((6 : ℚ) + (k : ℚ) + (m : ℚ)) * ((10 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * T (m + 2) k
       = G1 m k - G m k := by
-  have fb0 : (Nat.choose (k + 2) (k) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne = PE.ev (m : ℚ) (k : ℚ) tOne * (Nat.choose (k + 2) (k) : ℚ) := mul_comm _ _
+  have fb0 : (Nat.choose (k + 2) (k) : ℚ) * E m k tOne = E m k tOne * (Nat.choose (k + 2) (k) : ℚ) := mul_comm _ _
   have hf1 := L3 (k + 2) (k) (k + 3) (k + 1) (by ring) (by ring)
   push_cast at hf1
-  have qf1 : (Nat.choose (k + 3) (k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK1 = PE.ev (m : ℚ) (k : ℚ) tK2 * (Nat.choose (k + 2) (k) : ℚ) := by
+  have qf1 : (Nat.choose (k + 3) (k + 1) : ℚ) * E m k tK1 = E m k tK2 * (Nat.choose (k + 2) (k) : ℚ) := by
     simp only [tK1, tK2, PE.ev]
     push_cast
     linear_combination ((1 : ℚ)) * hf1
-  have f1 : (Nat.choose (k + 3) (k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK3 = PE.ev (m : ℚ) (k : ℚ) tK4 * (Nat.choose (k + 2) (k) : ℚ) := by
+  have f1 : (Nat.choose (k + 3) (k + 1) : ℚ) * E m k tK3 = E m k tK4 * (Nat.choose (k + 2) (k) : ℚ) := by
     simp only [tK3, tK4, PE.ev]
-    linear_combination (PE.ev (m : ℚ) (k : ℚ) tOne) * qf1 + (PE.ev (m : ℚ) (k : ℚ) tK2) * fb0
-  have fb1 : (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne = PE.ev (m : ℚ) (k : ℚ) tOne * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := mul_comm _ _
-  have f2 : (Nat.choose (2 * (m + 2) + 2) ((m + 2) + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne = PE.ev (m : ℚ) (k : ℚ) tOne * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
+    linear_combination (E m k tOne) * qf1 + (E m k tK2) * fb0
+  have fb1 : (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) * E m k tOne = E m k tOne * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := mul_comm _ _
+  have f2 : (Nat.choose (2 * (m + 2) + 2) ((m + 2) + k + 1) : ℚ) * E m k tOne = E m k tOne * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
     rw [show 2 * (m + 2) + 2 = 2 * m + 6 from by ring]
     rw [show (m + 2) + k + 1 = m + k + 3 from by ring]
     exact fb1
   have hf3 := L1 (2 * m + 5) (m + k + 3) (2 * m + 6) (m + k + 3) (by ring) (by ring)
   push_cast at hf3
-  have qf3 : (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK5 = PE.ev (m : ℚ) (k : ℚ) tK6 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
+  have qf3 : (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) * E m k tK5 = E m k tK6 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
     simp only [tK5, tK6, PE.ev]
     push_cast
     linear_combination ((-1 : ℚ)) * hf3
-  have f3 : (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK7 = PE.ev (m : ℚ) (k : ℚ) tK8 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
+  have f3 : (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) * E m k tK7 = E m k tK8 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
     simp only [tK7, tK8, PE.ev]
-    linear_combination (PE.ev (m : ℚ) (k : ℚ) tOne) * qf3 + (PE.ev (m : ℚ) (k : ℚ) tK6) * fb1
+    linear_combination (E m k tOne) * qf3 + (E m k tK6) * fb1
   have hf4 := L1 (2 * m + 4) (m + k + 3) (2 * m + 5) (m + k + 3) (by ring) (by ring)
   push_cast at hf4
-  have qf4 : (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK9 = PE.ev (m : ℚ) (k : ℚ) tK10 * (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) := by
+  have qf4 : (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * E m k tK9 = E m k tK10 * (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) := by
     simp only [tK9, tK10, PE.ev]
     push_cast
     linear_combination ((-1 : ℚ)) * hf4
-  have f4 : (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK11 = PE.ev (m : ℚ) (k : ℚ) tK12 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
+  have f4 : (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * E m k tK11 = E m k tK12 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
     simp only [tK11, tK12, PE.ev]
-    linear_combination (PE.ev (m : ℚ) (k : ℚ) tK7) * qf4 + (PE.ev (m : ℚ) (k : ℚ) tK10) * f3
+    linear_combination (E m k tK7) * qf4 + (E m k tK10) * f3
   have hf5 := L3 (2 * m + 3) (m + k + 2) (2 * m + 4) (m + k + 3) (by ring) (by ring)
   push_cast at hf5
-  have qf5 : (Nat.choose (2 * m + 3) (m + k + 2) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK13 = PE.ev (m : ℚ) (k : ℚ) tK14 * (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) := by
+  have qf5 : (Nat.choose (2 * m + 3) (m + k + 2) : ℚ) * E m k tK13 = E m k tK14 * (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) := by
     simp only [tK13, tK14, PE.ev]
     push_cast
     linear_combination ((-1 : ℚ)) * hf5
-  have f5 : (Nat.choose (2 * m + 3) (m + k + 2) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK15 = PE.ev (m : ℚ) (k : ℚ) tK16 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
+  have f5 : (Nat.choose (2 * m + 3) (m + k + 2) : ℚ) * E m k tK15 = E m k tK16 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
     simp only [tK15, tK16, PE.ev]
-    linear_combination (PE.ev (m : ℚ) (k : ℚ) tK11) * qf5 + (PE.ev (m : ℚ) (k : ℚ) tK14) * f4
+    linear_combination (E m k tK11) * qf5 + (E m k tK14) * f4
   have hf6 := L3 (2 * m + 2) (m + k + 1) (2 * m + 3) (m + k + 2) (by ring) (by ring)
   push_cast at hf6
-  have qf6 : (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK17 = PE.ev (m : ℚ) (k : ℚ) tK18 * (Nat.choose (2 * m + 3) (m + k + 2) : ℚ) := by
+  have qf6 : (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * E m k tK17 = E m k tK18 * (Nat.choose (2 * m + 3) (m + k + 2) : ℚ) := by
     simp only [tK17, tK18, PE.ev]
     push_cast
     linear_combination ((-1 : ℚ)) * hf6
-  have f6 : (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK19 = PE.ev (m : ℚ) (k : ℚ) tK20 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
+  have f6 : (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * E m k tK19 = E m k tK20 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
     simp only [tK19, tK20, PE.ev]
-    linear_combination (PE.ev (m : ℚ) (k : ℚ) tK15) * qf6 + (PE.ev (m : ℚ) (k : ℚ) tK18) * f5
+    linear_combination (E m k tK15) * qf6 + (E m k tK18) * f5
   have hf7 := L3 (2 * (m + 1) + 2) ((m + 1) + k + 1) (2 * m + 5) (m + k + 3) (by ring) (by ring)
   push_cast at hf7
-  have qf7 : (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK21 = PE.ev (m : ℚ) (k : ℚ) tK22 * (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) := by
+  have qf7 : (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * E m k tK21 = E m k tK22 * (Nat.choose (2 * m + 5) (m + k + 3) : ℚ) := by
     simp only [tK21, tK22, PE.ev]
     push_cast
     linear_combination ((-1 : ℚ)) * hf7
-  have f7 : (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK23 = PE.ev (m : ℚ) (k : ℚ) tK24 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
+  have f7 : (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * E m k tK23 = E m k tK24 * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) := by
     simp only [tK23, tK24, PE.ev]
-    linear_combination (PE.ev (m : ℚ) (k : ℚ) tK7) * qf7 + (PE.ev (m : ℚ) (k : ℚ) tK22) * f3
+    linear_combination (E m k tK7) * qf7 + (E m k tK22) * f3
   have hdhF0 : ((1 : ℚ) + (m : ℚ)) ≠ 0 := ne1 m
   have hrhF0 : (1 : ℚ) / ((1 : ℚ) + (m : ℚ)) * ((1 : ℚ) + (m : ℚ)) = 1 := (eq_div_iff hdhF0).mp rfl
-  have hphF0 : (1 : ℚ) * ((k : ℚ) * (1 / ((1 : ℚ) + (m : ℚ)))) * PE.ev (m : ℚ) (k : ℚ) tK25 = PE.ev (m : ℚ) (k : ℚ) tK26 := by
+  have hphF0 : (1 : ℚ) * ((k : ℚ) * (1 / ((1 : ℚ) + (m : ℚ)))) * E m k tK25 = E m k tK26 := by
     simp only [tK25, tK26, PE.ev]
     push_cast
     linear_combination ((k : ℚ)) * hrhF0
   have hdhF1 : ((2 : ℚ) + (m : ℚ)) ≠ 0 := ne2 m
   have hrhF1 : (1 : ℚ) / ((2 : ℚ) + (m : ℚ)) * ((2 : ℚ) + (m : ℚ)) = 1 := (eq_div_iff hdhF1).mp rfl
-  have hphF1 : (1 : ℚ) * ((k : ℚ) * (1 / ((2 : ℚ) + (m : ℚ)))) * PE.ev (m : ℚ) (k : ℚ) tK27 = PE.ev (m : ℚ) (k : ℚ) tK28 := by
+  have hphF1 : (1 : ℚ) * ((k : ℚ) * (1 / ((2 : ℚ) + (m : ℚ)))) * E m k tK27 = E m k tK28 := by
     simp only [tK27, tK28, PE.ev]
     push_cast
     linear_combination ((k : ℚ)) * hrhF1
   have hdhF2 : ((3 : ℚ) + (m : ℚ)) ≠ 0 := ne3 m
   have hrhF2 : (1 : ℚ) / ((3 : ℚ) + (m : ℚ)) * ((3 : ℚ) + (m : ℚ)) = 1 := (eq_div_iff hdhF2).mp rfl
-  have hphF2 : (1 : ℚ) * ((k : ℚ) * (1 / ((3 : ℚ) + (m : ℚ)))) * PE.ev (m : ℚ) (k : ℚ) tK29 = PE.ev (m : ℚ) (k : ℚ) tK30 := by
+  have hphF2 : (1 : ℚ) * ((k : ℚ) * (1 / ((3 : ℚ) + (m : ℚ)))) * E m k tK29 = E m k tK30 := by
     simp only [tK29, tK30, PE.ev]
     push_cast
     linear_combination ((k : ℚ)) * hrhF2
-  have hdhG0 : PE.ev (m : ℚ) (k : ℚ) tDen ≠ 0 := ne4 m k
-  have hphG0 : PE.ev (m : ℚ) (k : ℚ) tKn / PE.ev (m : ℚ) (k : ℚ) tDen * PE.ev (m : ℚ) (k : ℚ) tDen = PE.ev (m : ℚ) (k : ℚ) tKn := (eq_div_iff hdhG0).mp rfl
-  have hdhG1 : PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tDen) ≠ 0 := ne5 m k
-  have hphG1 : PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tKn) / PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tDen) * PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tDen) = PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tKn) := (eq_div_iff hdhG1).mp rfl
-  have hF0u : T (m) k * PE.ev (m : ℚ) (k : ℚ) tK31 = PE.ev (m : ℚ) (k : ℚ) tK32 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
+  have hdhG0 : E m k tDen ≠ 0 := ne4 m k
+  have hphG0 : E m k tKn / E m k tDen * E m k tDen = E m k tKn := (eq_div_iff hdhG0).mp rfl
+  have hdhG1 : E m k (PE.shift2 tDen) ≠ 0 := ne5 m k
+  have hphG1 : E m k (PE.shift2 tKn) / E m k (PE.shift2 tDen) * E m k (PE.shift2 tDen) = E m k (PE.shift2 tKn) := (eq_div_iff hdhG1).mp rfl
+  have hF0u : T (m) k * E m k tK31 = E m k tK32 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
     simp only [T, tK31, tK32, PE.ev]
-    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne * PE.ev (m : ℚ) (k : ℚ) tK19) * hphF0 + (PE.ev (m : ℚ) (k : ℚ) tK26 * (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK19) * fb0 + (PE.ev (m : ℚ) (k : ℚ) tK26 * PE.ev (m : ℚ) (k : ℚ) tOne * (Nat.choose (k + 2) (k) : ℚ)) * f6
+    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * E m k tOne * E m k tK19) * hphF0 + (E m k tK26 * (Nat.choose (2 * m + 2) (m + k + 1) : ℚ) * E m k tK19) * fb0 + (E m k tK26 * E m k tOne * (Nat.choose (k + 2) (k) : ℚ)) * f6
   have hF0 := hF0u
-  have hF1u : T (m + 1) k * PE.ev (m : ℚ) (k : ℚ) tK33 = PE.ev (m : ℚ) (k : ℚ) tK34 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
+  have hF1u : T (m + 1) k * E m k tK33 = E m k tK34 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
     simp only [T, tK33, tK34, PE.ev]
     push_cast
-    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne * PE.ev (m : ℚ) (k : ℚ) tK23) * hphF1 + (PE.ev (m : ℚ) (k : ℚ) tK28 * (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK23) * fb0 + (PE.ev (m : ℚ) (k : ℚ) tK28 * PE.ev (m : ℚ) (k : ℚ) tOne * (Nat.choose (k + 2) (k) : ℚ)) * f7
+    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * E m k tOne * E m k tK23) * hphF1 + (E m k tK28 * (Nat.choose (2 * (m + 1) + 2) ((m + 1) + k + 1) : ℚ) * E m k tK23) * fb0 + (E m k tK28 * E m k tOne * (Nat.choose (k + 2) (k) : ℚ)) * f7
   have hF1 := hF1u
-  have hF2u : T (m + 2) k * PE.ev (m : ℚ) (k : ℚ) tK35 = PE.ev (m : ℚ) (k : ℚ) tK36 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
+  have hF2u : T (m + 2) k * E m k tK35 = E m k tK36 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
     simp only [T, tK35, tK36, PE.ev]
     push_cast
-    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * (m + 2) + 2) ((m + 2) + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne * PE.ev (m : ℚ) (k : ℚ) tOne) * hphF2 + (PE.ev (m : ℚ) (k : ℚ) tK30 * (Nat.choose (2 * (m + 2) + 2) ((m + 2) + k + 1) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne) * fb0 + (PE.ev (m : ℚ) (k : ℚ) tK30 * PE.ev (m : ℚ) (k : ℚ) tOne * (Nat.choose (k + 2) (k) : ℚ)) * f2
+    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * (m + 2) + 2) ((m + 2) + k + 1) : ℚ) * E m k tOne * E m k tOne) * hphF2 + (E m k tK30 * (Nat.choose (2 * (m + 2) + 2) ((m + 2) + k + 1) : ℚ) * E m k tOne) * fb0 + (E m k tK30 * E m k tOne * (Nat.choose (k + 2) (k) : ℚ)) * f2
   have hF2 := hF2u
-  have hG0u : G m k * PE.ev (m : ℚ) (k : ℚ) tK37 = PE.ev (m : ℚ) (k : ℚ) tK38 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
+  have hG0u : G m k * E m k tK37 = E m k tK38 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
     simp only [G, tK37, tK38, PE.ev]
-    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne * PE.ev (m : ℚ) (k : ℚ) tOne) * hphG0 + (PE.ev (m : ℚ) (k : ℚ) tKn * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tOne) * fb0 + (PE.ev (m : ℚ) (k : ℚ) tKn * PE.ev (m : ℚ) (k : ℚ) tOne * (Nat.choose (k + 2) (k) : ℚ)) * fb1
+    linear_combination ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) * E m k tOne * E m k tOne) * hphG0 + (E m k tKn * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ) * E m k tOne) * fb0 + (E m k tKn * E m k tOne * (Nat.choose (k + 2) (k) : ℚ)) * fb1
   have hG0 := hG0u
-  have hG1u : G1 m k * PE.ev (m : ℚ) (k : ℚ) tK39 = PE.ev (m : ℚ) (k : ℚ) tK40 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
+  have hG1u : G1 m k * E m k tK39 = E m k tK40 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
     simp only [G1, tK39, tK40, PE.ev]
     push_cast
     simp only [PE.ev_shift2]
-    linear_combination ((Nat.choose (k + 3) (k + 1) : ℚ) * (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK3 * PE.ev (m : ℚ) (k : ℚ) tK11) * hphG1 + (PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tKn) * (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * PE.ev (m : ℚ) (k : ℚ) tK11) * f1 + (PE.ev (m : ℚ) (k : ℚ) (PE.shift2 tKn) * PE.ev (m : ℚ) (k : ℚ) tK4 * (Nat.choose (k + 2) (k) : ℚ)) * f4
+    linear_combination ((Nat.choose (k + 3) (k + 1) : ℚ) * (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * E m k tK3 * E m k tK11) * hphG1 + (E m k (PE.shift2 tKn) * (Nat.choose (2 * m + 4) (m + k + 3) : ℚ) * E m k tK11) * f1 + (E m k (PE.shift2 tKn) * E m k tK4 * (Nat.choose (k + 2) (k) : ℚ)) * f4
   have e1hG1 := PE.eq_of tK39 (PE.mul tK42 tK41) (by decide +kernel) (m : ℚ) (k : ℚ)
   simp only [PE.ev] at e1hG1
   have e2hG1 := PE.eq_of tK40 (PE.mul tK43 tK41) (by decide +kernel) (m : ℚ) (k : ℚ)
   simp only [PE.ev] at e2hG1
-  have hghG1 : PE.ev (m : ℚ) (k : ℚ) tK41 ≠ 0 := ne6 m k
-  have hG1 : G1 m k * PE.ev (m : ℚ) (k : ℚ) tK42 = PE.ev (m : ℚ) (k : ℚ) tK43 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
+  have hghG1 : E m k tK41 ≠ 0 := ne6 m k
+  have hG1 : G1 m k * E m k tK42 = E m k tK43 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) := by
     apply mul_right_cancel₀ hghG1
     linear_combination hG1u - (G1 m k) * e1hG1 + ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) * e2hG1
-  have hD : PE.ev (m : ℚ) (k : ℚ) tK44 ≠ 0 := ne7 m k
+  have hD : E m k tK44 ≠ 0 := ne7 m k
   have EhF0 := PE.eq_of (PE.mul tK31 tK45) tK44 (by decide +kernel) (m : ℚ) (k : ℚ)
   simp only [PE.ev] at EhF0
-  have hchF0 : PE.ev (m : ℚ) (k : ℚ) tK46 = ((-2 : ℚ) * ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * ((9 : ℚ) + ((2 : ℚ) * (k : ℚ)) + ((2 : ℚ) * (m : ℚ))) * ((13 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) := by
+  have hchF0 : E m k tK46 = ((-2 : ℚ) * ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * ((9 : ℚ) + ((2 : ℚ) * (k : ℚ)) + ((2 : ℚ) * (m : ℚ))) * ((13 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) := by
     simp only [tK46, PE.ev]
     push_cast
     ring
   have EhF1 := PE.eq_of (PE.mul tK33 tK47) tK44 (by decide +kernel) (m : ℚ) (k : ℚ)
   simp only [PE.ev] at EhF1
-  have hchF1 : PE.ev (m : ℚ) (k : ℚ) tK48 = ((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((360 : ℚ) + ((21 : ℚ) * (k : ℚ) ^ 2) + ((21 : ℚ) * (m : ℚ) ^ 2) + ((175 : ℚ) * (k : ℚ)) + ((175 : ℚ) * (m : ℚ)) + ((42 : ℚ) * (k : ℚ) * (m : ℚ)))) := by
+  have hchF1 : E m k tK48 = ((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((360 : ℚ) + ((21 : ℚ) * (k : ℚ) ^ 2) + ((21 : ℚ) * (m : ℚ) ^ 2) + ((175 : ℚ) * (k : ℚ)) + ((175 : ℚ) * (m : ℚ)) + ((42 : ℚ) * (k : ℚ) * (m : ℚ)))) := by
     simp only [tK48, PE.ev]
     push_cast
     ring
   have EhF2 := PE.eq_of (PE.mul tK35 tK49) tK44 (by decide +kernel) (m : ℚ) (k : ℚ)
   simp only [PE.ev] at EhF2
-  have hchF2 : PE.ev (m : ℚ) (k : ℚ) tK50 = ((2 : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) * ((6 : ℚ) + (k : ℚ) + (m : ℚ)) * ((10 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) := by
+  have hchF2 : E m k tK50 = ((2 : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) * ((6 : ℚ) + (k : ℚ) + (m : ℚ)) * ((10 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) := by
     simp only [tK50, PE.ev]
     push_cast
     ring
@@ -579,7 +582,7 @@ lemma pt (m k : ℕ) :
   simp only [PE.ev] at hI
   push_cast at hI
   apply mul_right_cancel₀ hD
-  linear_combination (((-2 : ℚ) * ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * ((9 : ℚ) + ((2 : ℚ) * (k : ℚ)) + ((2 : ℚ) * (m : ℚ))) * ((13 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * PE.ev (m : ℚ) (k : ℚ) tK45) * hF0 - (((-2 : ℚ) * ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * ((9 : ℚ) + ((2 : ℚ) * (k : ℚ)) + ((2 : ℚ) * (m : ℚ))) * ((13 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * T (m) k) * EhF0 - (PE.ev (m : ℚ) (k : ℚ) tK45 * PE.ev (m : ℚ) (k : ℚ) tK32 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ))) * hchF0 + (((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((360 : ℚ) + ((21 : ℚ) * (k : ℚ) ^ 2) + ((21 : ℚ) * (m : ℚ) ^ 2) + ((175 : ℚ) * (k : ℚ)) + ((175 : ℚ) * (m : ℚ)) + ((42 : ℚ) * (k : ℚ) * (m : ℚ)))) * PE.ev (m : ℚ) (k : ℚ) tK47) * hF1 - (((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((360 : ℚ) + ((21 : ℚ) * (k : ℚ) ^ 2) + ((21 : ℚ) * (m : ℚ) ^ 2) + ((175 : ℚ) * (k : ℚ)) + ((175 : ℚ) * (m : ℚ)) + ((42 : ℚ) * (k : ℚ) * (m : ℚ)))) * T (m + 1) k) * EhF1 - (PE.ev (m : ℚ) (k : ℚ) tK47 * PE.ev (m : ℚ) (k : ℚ) tK34 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ))) * hchF1 + (((2 : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) * ((6 : ℚ) + (k : ℚ) + (m : ℚ)) * ((10 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * PE.ev (m : ℚ) (k : ℚ) tK49) * hF2 - (((2 : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) * ((6 : ℚ) + (k : ℚ) + (m : ℚ)) * ((10 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * T (m + 2) k) * EhF2 - (PE.ev (m : ℚ) (k : ℚ) tK49 * PE.ev (m : ℚ) (k : ℚ) tK36 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ))) * hchF2 + (PE.ev (m : ℚ) (k : ℚ) tK51) * hG0 - (G m k) * EhG0 - (PE.ev (m : ℚ) (k : ℚ) tK52) * hG1 + (G1 m k) * EhG1 + ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) * hI
+  linear_combination (((-2 : ℚ) * ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * ((9 : ℚ) + ((2 : ℚ) * (k : ℚ)) + ((2 : ℚ) * (m : ℚ))) * ((13 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * E m k tK45) * hF0 - (((-2 : ℚ) * ((4 : ℚ) + (k : ℚ) + (m : ℚ)) * ((9 : ℚ) + ((2 : ℚ) * (k : ℚ)) + ((2 : ℚ) * (m : ℚ))) * ((13 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * T (m) k) * EhF0 - (E m k tK45 * E m k tK32 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ))) * hchF0 + (((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((360 : ℚ) + ((21 : ℚ) * (k : ℚ) ^ 2) + ((21 : ℚ) * (m : ℚ) ^ 2) + ((175 : ℚ) * (k : ℚ)) + ((175 : ℚ) * (m : ℚ)) + ((42 : ℚ) * (k : ℚ) * (m : ℚ)))) * E m k tK47) * hF1 - (((-1 : ℚ) * ((2 : ℚ) + (k : ℚ) + (m : ℚ)) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((360 : ℚ) + ((21 : ℚ) * (k : ℚ) ^ 2) + ((21 : ℚ) * (m : ℚ) ^ 2) + ((175 : ℚ) * (k : ℚ)) + ((175 : ℚ) * (m : ℚ)) + ((42 : ℚ) * (k : ℚ) * (m : ℚ)))) * T (m + 1) k) * EhF1 - (E m k tK47 * E m k tK34 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ))) * hchF1 + (((2 : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) * ((6 : ℚ) + (k : ℚ) + (m : ℚ)) * ((10 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * E m k tK49) * hF2 - (((2 : ℚ) * ((3 : ℚ) + (k : ℚ) + (m : ℚ)) * ((6 : ℚ) + (k : ℚ) + (m : ℚ)) * ((10 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ))) * ((26 : ℚ) + ((3 : ℚ) * (k : ℚ)) + ((3 : ℚ) * (m : ℚ)))) * T (m + 2) k) * EhF2 - (E m k tK49 * E m k tK36 * ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ))) * hchF2 + (E m k tK51) * hG0 - (G m k) * EhG0 - (E m k tK52) * hG1 + (G1 m k) * EhG1 + ((Nat.choose (k + 2) (k) : ℚ) * (Nat.choose (2 * m + 6) (m + k + 3) : ℚ)) * hI
 
 /-- The summand in the original coordinates. -/
 def U (N k : ℕ) : ℚ :=
