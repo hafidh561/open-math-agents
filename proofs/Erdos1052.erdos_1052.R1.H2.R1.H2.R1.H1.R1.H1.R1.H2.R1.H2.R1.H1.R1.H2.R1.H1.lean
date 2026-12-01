@@ -560,12 +560,6 @@ set_option maxHeartbeats 5000000 in
 theorem pr131071 : Nat.Prime 131071 := pairPrime131071
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 5000000 in
-theorem pr155383 : Nat.Prime 155383 := pairPrime155383
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
-theorem pr274177 : Nat.Prime 274177 := trial (k:=523) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr524287 : Nat.Prime 524287 := pairPrime524287
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 5000000 in
@@ -621,20 +615,20 @@ theorem weight137089 {X : Finset ℕ}
   ·
     by_cases m131071 : 131071∈X
     ·
-      exact yes [63463,131071,274177] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
+      exact yes [63463,131071,274177] (by intro p h; simp at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
     ·
       by_cases m155383 : 155383∈X
       ·
-        exact yes [63463,155383,274177] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
+        exact yes [63463,155383,274177] (by intro p h; simp at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
       ·
         by_cases m524287 : 524287∈X
         ·
-          exact yes [63463,274177,524287] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
+          exact yes [63463,274177,524287] (by intro p h; simp at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
         ·
-          have m1015423 : 1015423∉X := clash (r:=7933) m63463 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+          have m1015423 : 1015423∉X := clash (r:=7933) m63463 (by simp) (by decide) (by decide) (by decide)
           have m1048573 : 1048573∉X := fun h => m524287 (need h pr524287 (by decide) (by decide) (by decide) (by decide))
           have m4194271 : 4194271∉X := fun h => m131071 (need h pr131071 (by decide) (by decide) (by decide) (by decide))
-          exact absent [131071,155383,524287,1015423,1048573,4194271] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+          exact absent [131071,155383,524287,1015423,1048573,4194271] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
   ·
     by_cases m131071 : 131071∈X
     ·
@@ -644,18 +638,18 @@ theorem weight137089 {X : Finset ℕ}
         ·
           by_cases m1015423 : 1015423∈X
           ·
-            exact yes [131071,155383,274177,524287,1015423] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
+            exact yes [131071,155383,274177,524287,1015423] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
           ·
             by_cases m1048573 : 1048573∈X
             ·
-              exact yes [131071,155383,274177,524287,1048573] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
+              exact yes [131071,155383,274177,524287,1048573] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
             ·
               by_cases m4194271 : 4194271∈X
               ·
                 by_cases m4386847 : 4386847∈X
                 ·
                   have m8123383 : 8123383∉X := fun h => m1015423 (need h pr1015423 (by decide) (by decide) (by decide) (by decide))
-                  have m8662657 : 8662657∉X := clash (r:=19423) m155383 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+                  have m8662657 : 8662657∉X := clash (r:=19423) m155383 (by simp) (by decide) (by decide) (by decide)
                   by_cases m16777183 : 16777183∈X
                   ·
                     have m17325313 : 17325313∉X := fun h => m8662657 (need h pr8662657 (by decide) (by decide) (by decide) (by decide))
@@ -663,45 +657,45 @@ theorem weight137089 {X : Finset ℕ}
                     ·
                       by_cases m61141693 : 61141693∈X
                       ·
-                        have m67108351 : 67108351∉X := clash (r:=131071) m4194271 (Finset.mem_union_right _ m131071) (by decide) (by decide) (by decide)
-                        have m116916223 : 116916223∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+                        have m67108351 : 67108351∉X := clash (r:=131071) m4194271 (by simp [m131071]) (by decide) (by decide) (by decide)
+                        have m116916223 : 116916223∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
                         by_cases m140379103 : 140379103∈X
                         ·
                           have m277205023 : 277205023∉X := fun h => m8662657 (need h pr8662657 (by decide) (by decide) (by decide) (by decide))
                           by_cases m280758271 : 280758271∈X
                           ·
-                            have m489131767 : 489131767∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+                            have m489131767 : 489131767∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
                             have m536866807 : 536866807∉X := fun h => m67108351 (need h pr67108351 (by decide) (by decide) (by decide) (by decide))
-                            have m554410111 : 554410111∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+                            have m554410111 : 554410111∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
                             by_cases m561516541 : 561516541∈X
                             ·
-                              have m636452863 : 636452863∉X := clash (r:=19423) m155383 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+                              have m636452863 : 636452863∉X := clash (r:=19423) m155383 (by simp) (by decide) (by decide) (by decide)
                               by_cases m1073733343 : 1073733343∈X
                               ·
-                                have m1108813087 : 1108813087∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+                                have m1108813087 : 1108813087∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
                                 have m2147477503 : 2147477503∉X := fun h => m1048573 (need h pr1048573 (by decide) (by decide) (by decide) (by decide))
-                                exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,489131767,536866807,554410111,636452863,1108813087,2147477503] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                                exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,489131767,536866807,554410111,636452863,1108813087,2147477503] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                               ·
-                                have m1108813087 : 1108813087∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
-                                exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,489131767,536866807,554410111,636452863,1073733343,1108813087] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                                have m1108813087 : 1108813087∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
+                                exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,489131767,536866807,554410111,636452863,1073733343,1108813087] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                             ·
-                              have m636452863 : 636452863∉X := clash (r:=19423) m155383 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
-                              exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,489131767,536866807,554410111,561516541,636452863] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                              have m636452863 : 636452863∉X := clash (r:=19423) m155383 (by simp) (by decide) (by decide) (by decide)
+                              exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,489131767,536866807,554410111,561516541,636452863] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                           ·
-                            have m489131767 : 489131767∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+                            have m489131767 : 489131767∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
                             have m536866807 : 536866807∉X := fun h => m67108351 (need h pr67108351 (by decide) (by decide) (by decide) (by decide))
-                            have m554410111 : 554410111∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
-                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,280758271,489131767,536866807,554410111] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                            have m554410111 : 554410111∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
+                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,280758271,489131767,536866807,554410111] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                         ·
                           have m277205023 : 277205023∉X := fun h => m8662657 (need h pr8662657 (by decide) (by decide) (by decide) (by decide))
                           by_cases m280758271 : 280758271∈X
                           ·
-                            have m489131767 : 489131767∉X := clash (r:=223) m61141693 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
-                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,140379103,277205023,489131767] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                            have m489131767 : 489131767∉X := clash (r:=223) m61141693 (by simp) (by decide) (by decide) (by decide)
+                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,140379103,277205023,489131767] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                           ·
-                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,140379103,277205023,280758271] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,140379103,277205023,280758271] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                       ·
-                        have m67108351 : 67108351∉X := clash (r:=131071) m4194271 (Finset.mem_union_right _ m131071) (by decide) (by decide) (by decide)
+                        have m67108351 : 67108351∉X := clash (r:=131071) m4194271 (by simp [m131071]) (by decide) (by decide) (by decide)
                         by_cases m116916223 : 116916223∈X
                         ·
                           by_cases m140379103 : 140379103∈X
@@ -709,45 +703,45 @@ theorem weight137089 {X : Finset ℕ}
                             have m277205023 : 277205023∉X := fun h => m8662657 (need h pr8662657 (by decide) (by decide) (by decide) (by decide))
                             by_cases m280758271 : 280758271∈X
                             ·
-                              have m489131767 : 489131767∉X := clash (r:=223) m116916223 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
-                              exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,277205023,489131767] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                              have m489131767 : 489131767∉X := clash (r:=223) m116916223 (by simp) (by decide) (by decide) (by decide)
+                              exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,277205023,489131767] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                             ·
-                              exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,277205023,280758271] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                              exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,277205023,280758271] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                           ·
-                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,140379103] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                            exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,140379103] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                         ·
-                          exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,116916223] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                          exact absent [63463,1015423,1048573,8123383,8662657,17325313,61141693,67108351,116916223] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                     ·
                       by_cases m61141693 : 61141693∈X
                       ·
-                        have m67108351 : 67108351∉X := clash (r:=131071) m4194271 (Finset.mem_union_right _ m131071) (by decide) (by decide) (by decide)
-                        exact absent [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                        have m67108351 : 67108351∉X := clash (r:=131071) m4194271 (by simp [m131071]) (by decide) (by decide) (by decide)
+                        exact absent [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                       ·
-                        exact absent [63463,1015423,1048573,8123383,8662657,17325313,33554167,61141693] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                        exact absent [63463,1015423,1048573,8123383,8662657,17325313,33554167,61141693] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                   ·
                     have m17325313 : 17325313∉X := fun h => m8662657 (need h pr8662657 (by decide) (by decide) (by decide) (by decide))
-                    exact absent [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                    exact absent [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                 ·
                   have m8123383 : 8123383∉X := fun h => m1015423 (need h pr1015423 (by decide) (by decide) (by decide) (by decide))
-                  exact absent [63463,1015423,1048573,4386847,8123383] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                  exact absent [63463,1015423,1048573,4386847,8123383] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
               ·
                 by_cases m4386847 : 4386847∈X
                 ·
                   have m8123383 : 8123383∉X := fun h => m1015423 (need h pr1015423 (by decide) (by decide) (by decide) (by decide))
-                  exact absent [63463,1015423,1048573,4194271,8123383] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                  exact absent [63463,1015423,1048573,4194271,8123383] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
                 ·
-                  exact absent [63463,1015423,1048573,4194271,4386847] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                  exact absent [63463,1015423,1048573,4194271,4386847] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
         ·
           by_cases m1015423 : 1015423∈X
           ·
             have m1048573 : 1048573∉X := fun h => m524287 (need h pr524287 (by decide) (by decide) (by decide) (by decide))
-            exact absent [63463,524287,1048573] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide)
+            exact absent [63463,524287,1048573] (by intro p h; simp at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide)
           ·
-            exact absent [63463,524287,1015423] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide)
+            exact absent [63463,524287,1015423] (by intro p h; simp at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide)
       ·
-        exact absent [63463,155383] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl <;> assumption) (by decide)
+        exact absent [63463,155383] (by intro p h; simp at h; rcases h with rfl|rfl <;> assumption) (by decide)
     ·
-      exact absent [63463,131071] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl <;> assumption) (by decide)
+      exact absent [63463,131071] (by intro p h; simp at h; rcases h with rfl|rfl <;> assumption) (by decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 5000000 in
@@ -778,37 +772,37 @@ theorem weight274177 {X : Finset ℕ}
   ·
     by_cases m131071 : 131071∈X
     ·
-      exact yes [63463,131071] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
+      exact yes [63463,131071] (by intro p h; simp at h; rcases h with rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
     ·
       by_cases m155383 : 155383∈X
       ·
-        exact yes [63463,155383] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
+        exact yes [63463,155383] (by intro p h; simp at h; rcases h with rfl|rfl <;> assumption) (by decide) (by decide) (by decide)
       ·
         by_cases m524287 : 524287∈X
         ·
-          have m1015423 : 1015423∉X := clash (r:=7933) m63463 (Finset.mem_union_left _ (by decide)) (by decide) (by decide) (by decide)
+          have m1015423 : 1015423∉X := clash (r:=7933) m63463 (by simp) (by decide) (by decide) (by decide)
           by_cases m1048573 : 1048573∈X
           ·
             have m4194271 : 4194271∉X := fun h => m131071 (need h pr131071 (by decide) (by decide) (by decide) (by decide))
             have m8123383 : 8123383∉X := fun h => m1015423 (need h pr1015423 (by decide) (by decide) (by decide) (by decide))
             by_cases m8662657 : 8662657∈X
             ·
-              have m16777183 : 16777183∉X := clash (r:=524287) m1048573 (Finset.mem_union_right _ m524287) (by decide) (by decide) (by decide)
+              have m16777183 : 16777183∉X := clash (r:=524287) m1048573 (by simp [m524287]) (by decide) (by decide) (by decide)
               by_cases m17325313 : 17325313∈X
               ·
                 have m33554167 : 33554167∉X := fun h => m4194271 (need h pr4194271 (by decide) (by decide) (by decide) (by decide))
                 have m67108351 : 67108351∉X := fun h => m131071 (need h pr131071 (by decide) (by decide) (by decide) (by decide))
-                exact absent [131071,155383,1015423,4194271,8123383,16777183,33554167,67108351] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                exact absent [131071,155383,1015423,4194271,8123383,16777183,33554167,67108351] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
               ·
-                exact absent [131071,155383,1015423,4194271,8123383,16777183,17325313] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+                exact absent [131071,155383,1015423,4194271,8123383,16777183,17325313] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
             ·
-              exact absent [131071,155383,1015423,4194271,8123383,8662657] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
+              exact absent [131071,155383,1015423,4194271,8123383,8662657] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl|rfl|rfl <;> assumption) (by decide)
           ·
-            exact absent [131071,155383,1015423,1048573] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl|rfl <;> assumption) (by decide)
+            exact absent [131071,155383,1015423,1048573] (by intro p h; simp at h; rcases h with rfl|rfl|rfl|rfl <;> assumption) (by decide)
         ·
-          exact absent [131071,155383,524287] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide)
+          exact absent [131071,155383,524287] (by intro p h; simp at h; rcases h with rfl|rfl|rfl <;> assumption) (by decide)
   ·
-    exact absent [63463] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; subst p; assumption) (by decide)
+    exact absent [63463] (by intro p h; simp at h; subst p; assumption) (by decide)
 
 
 set_option maxRecDepth 100000 in
@@ -835,7 +829,7 @@ theorem roots137089 {X : Finset ℕ} (sub : ∀q∈X,q∈cat137089)
     (X.filter (fun p => ∀r∈live∪X, ¬r∣p+1)).card ≤ 6 := by
   apply root_count (roots:=[131071,274177,524287,4386847,280758271,2147483647]) (deps:=[223,7933,19423,131071,524287,1015423,1048573,4194271,4386847,8662657,33554167,67108351,280758271]) sub src (by decide) _ (by decide) (by decide)
   intro r hr
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hr
+  simp at hr
   rcases hr with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> first | exact pr223 | exact pr7933 | exact pr19423 | exact pr131071 | exact pr524287 | exact pr1015423 | exact pr1048573 | exact pr4194271 | exact pr4386847 | exact pr8662657 | exact pr33554167 | exact pr67108351 | exact pr280758271
 
 set_option maxRecDepth 100000 in
@@ -845,7 +839,7 @@ theorem roots274177 {X : Finset ℕ} (sub : ∀q∈X,q∈cat274177)
     (X.filter (fun p => ∀r∈live∪X, ¬r∣p+1)).card ≤ 3 := by
   apply root_count (roots:=[131071,524287,2147483647]) (deps:=[223,7933,19423,131071,524287,1015423,1048573,4194271,8662657,33554167,67108351]) sub src (by decide) _ (by decide) (by decide)
   intro r hr
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hr
+  simp at hr
   rcases hr with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> first | exact pr223 | exact pr7933 | exact pr19423 | exact pr131071 | exact pr524287 | exact pr1015423 | exact pr1048573 | exact pr4194271 | exact pr8662657 | exact pr33554167 | exact pr67108351
 
 end SparsePairFinite
