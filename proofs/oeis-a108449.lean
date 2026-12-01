@@ -14,9 +14,6 @@ namespace A108449Aux
 
 open PowerSeries
 
-theorem cnum (n : ℕ) [n.AtLeastTwo] :
-    constantCoeff (OfNat.ofNat n : ℚ⟦X⟧) = (OfNat.ofNat n : ℚ) := map_ofNat constantCoeff n
-
 theorem dnum (n : ℕ) [n.AtLeastTwo] : derivative ℚ (OfNat.ofNat n : ℚ⟦X⟧) = 0 := by
   rw [← Nat.cast_ofNat (R := ℚ⟦X⟧)]
   exact Derivation.map_natCast _ n
@@ -113,24 +110,24 @@ set_option maxHeartbeats 4000000 in
 theorem rel (G : ℚ⟦X⟧)
     (hP : (-1 + 3 * X - 3 * X ^ 2 + X ^ 3 : ℚ⟦X⟧) + (1 + 3 * X - 9 * X ^ 2 + 5 * X ^ 3 : ℚ⟦X⟧) * G + (-5 * X - X ^ 2 + 5 * X ^ 3 + X ^ 4 : ℚ⟦X⟧) * G ^ 2 + (-X + 9 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (1 : ℚ)) (m : ℕ) :
-    862 * ((m : ℚ) + 11) * ((m : ℚ) + 10) * ((m : ℚ) + 9) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-18790) * ((m : ℚ) + 10) * ((m : ℚ) + 9) * ((m : ℚ) + 8) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      118576 * ((m : ℚ) + 9) * ((m : ℚ) + 8) * ((m : ℚ) + 7) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-189930) * ((m : ℚ) + 8) * ((m : ℚ) + 7) * ((m : ℚ) + 6) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      116144 * ((m : ℚ) + 7) * ((m : ℚ) + 6) * ((m : ℚ) + 5) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-40218) * ((m : ℚ) + 6) * ((m : ℚ) + 5) * ((m : ℚ) + 4) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1) G +
-      6072 * ((m : ℚ) + 5) * ((m : ℚ) + 4) * ((m : ℚ) + 3) * coeff (m + 1 + 1 + 1 + 1 + 1) G + 6762 * ((m : ℚ) + 4) * ((m : ℚ) + 3) * ((m : ℚ) + 2) * coeff (m + 1 + 1 + 1 + 1) G +
-      522 * ((m : ℚ) + 3) * ((m : ℚ) + 2) * ((m : ℚ) + 1) * coeff (m + 1 + 1 + 1) G + (-2773) * ((m : ℚ) + 11) * ((m : ℚ) + 10) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      24504 * ((m : ℚ) + 10) * ((m : ℚ) + 9) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 50792 * ((m : ℚ) + 9) * ((m : ℚ) + 8) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-137950) * ((m : ℚ) + 8) * ((m : ℚ) + 7) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 336264 * ((m : ℚ) + 7) * ((m : ℚ) + 6) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-345612) * ((m : ℚ) + 6) * ((m : ℚ) + 5) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1) G + 38028 * ((m : ℚ) + 5) * ((m : ℚ) + 4) * coeff (m + 1 + 1 + 1 + 1 + 1) G +
-      33714 * ((m : ℚ) + 4) * ((m : ℚ) + 3) * coeff (m + 1 + 1 + 1 + 1) G + 3033 * ((m : ℚ) + 3) * ((m : ℚ) + 2) * coeff (m + 1 + 1 + 1) G +
-      (-7392) * ((m : ℚ) + 11) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 152034 * ((m : ℚ) + 10) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-739372) * ((m : ℚ) + 9) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 746190 * ((m : ℚ) + 8) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      41064 * ((m : ℚ) + 7) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-93474) * ((m : ℚ) + 6) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1) G +
-      55332 * ((m : ℚ) + 5) * coeff (m + 1 + 1 + 1 + 1 + 1) G + 25362 * ((m : ℚ) + 4) * coeff (m + 1 + 1 + 1 + 1) G +
-      2592 * ((m : ℚ) + 3) * coeff (m + 1 + 1 + 1) G + 42504 * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-86846) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-530862) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-505764) * coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 32148 * coeff (m + 1 + 1 + 1 + 1 + 1 + 1) G +
-      10962 * coeff (m + 1 + 1 + 1 + 1 + 1) G + 1026 * coeff (m + 1 + 1 + 1 + 1) G = 0 := by
-  have h := congrArg (coeff (m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) (keyC G hP h0)
+    862 * ((m : ℚ) + 11) * ((m : ℚ) + 10) * ((m : ℚ) + 9) * coeff (m + 11) G + (-18790) * ((m : ℚ) + 10) * ((m : ℚ) + 9) * ((m : ℚ) + 8) * coeff (m + 10) G +
+      118576 * ((m : ℚ) + 9) * ((m : ℚ) + 8) * ((m : ℚ) + 7) * coeff (m + 9) G + (-189930) * ((m : ℚ) + 8) * ((m : ℚ) + 7) * ((m : ℚ) + 6) * coeff (m + 8) G +
+      116144 * ((m : ℚ) + 7) * ((m : ℚ) + 6) * ((m : ℚ) + 5) * coeff (m + 7) G + (-40218) * ((m : ℚ) + 6) * ((m : ℚ) + 5) * ((m : ℚ) + 4) * coeff (m + 6) G +
+      6072 * ((m : ℚ) + 5) * ((m : ℚ) + 4) * ((m : ℚ) + 3) * coeff (m + 5) G + 6762 * ((m : ℚ) + 4) * ((m : ℚ) + 3) * ((m : ℚ) + 2) * coeff (m + 4) G +
+      522 * ((m : ℚ) + 3) * ((m : ℚ) + 2) * ((m : ℚ) + 1) * coeff (m + 3) G + (-2773) * ((m : ℚ) + 11) * ((m : ℚ) + 10) * coeff (m + 11) G +
+      24504 * ((m : ℚ) + 10) * ((m : ℚ) + 9) * coeff (m + 10) G + 50792 * ((m : ℚ) + 9) * ((m : ℚ) + 8) * coeff (m + 9) G +
+      (-137950) * ((m : ℚ) + 8) * ((m : ℚ) + 7) * coeff (m + 8) G + 336264 * ((m : ℚ) + 7) * ((m : ℚ) + 6) * coeff (m + 7) G +
+      (-345612) * ((m : ℚ) + 6) * ((m : ℚ) + 5) * coeff (m + 6) G + 38028 * ((m : ℚ) + 5) * ((m : ℚ) + 4) * coeff (m + 5) G +
+      33714 * ((m : ℚ) + 4) * ((m : ℚ) + 3) * coeff (m + 4) G + 3033 * ((m : ℚ) + 3) * ((m : ℚ) + 2) * coeff (m + 3) G +
+      (-7392) * ((m : ℚ) + 11) * coeff (m + 11) G + 152034 * ((m : ℚ) + 10) * coeff (m + 10) G +
+      (-739372) * ((m : ℚ) + 9) * coeff (m + 9) G + 746190 * ((m : ℚ) + 8) * coeff (m + 8) G +
+      41064 * ((m : ℚ) + 7) * coeff (m + 7) G + (-93474) * ((m : ℚ) + 6) * coeff (m + 6) G +
+      55332 * ((m : ℚ) + 5) * coeff (m + 5) G + 25362 * ((m : ℚ) + 4) * coeff (m + 4) G +
+      2592 * ((m : ℚ) + 3) * coeff (m + 3) G + 42504 * coeff (m + 10) G +
+      (-86846) * coeff (m + 9) G + (-530862) * coeff (m + 8) G +
+      (-505764) * coeff (m + 7) G + 32148 * coeff (m + 6) G +
+      10962 * coeff (m + 5) G + 1026 * coeff (m + 4) G = 0 := by
+  have h := congrArg (coeff (m + 11)) (keyC G hP h0)
   simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
     PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte] at h
   push_cast at h
@@ -141,21 +138,21 @@ set_option maxHeartbeats 4000000 in
 theorem relE0 (G : ℚ⟦X⟧)
     (hP : (-1 + 3 * X - 3 * X ^ 2 + X ^ 3 : ℚ⟦X⟧) + (1 + 3 * X - 9 * X ^ 2 + 5 * X ^ 3 : ℚ⟦X⟧) * G + (-5 * X - X ^ 2 + 5 * X ^ 3 + X ^ 4 : ℚ⟦X⟧) * G ^ 2 + (-X + 9 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (1 : ℚ)) :
-    289632 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-3945900) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      14229120 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-11395800) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      2787456 * coeff (0 + 1 + 1 + 1 + 1) G + (-241308) * coeff (0 + 1 + 1 + 1) G +
-      (-155288) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 1029168 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      1523760 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-2759000) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      4035168 * coeff (0 + 1 + 1 + 1 + 1) G + (-2073672) * coeff (0 + 1 + 1 + 1) G +
-      76056 * coeff (0 + 1 + 1) G + (-59136) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      1064238 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-4436232) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      3730950 * coeff (0 + 1 + 1 + 1 + 1 + 1) G + 164256 * coeff (0 + 1 + 1 + 1 + 1) G +
-      (-280422) * coeff (0 + 1 + 1 + 1) G + 110664 * coeff (0 + 1 + 1) G +
-      25362 * coeff (0 + 1) G + 42504 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-86846) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-530862) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      (-505764) * coeff (0 + 1 + 1 + 1 + 1) G + 32148 * coeff (0 + 1 + 1 + 1) G +
-      10962 * coeff (0 + 1 + 1) G + 1026 * coeff (0 + 1) G = 0 := by
-  have h := congrArg (coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) (keyC G hP h0)
+    289632 * coeff (8) G + (-3945900) * coeff (7) G +
+      14229120 * coeff (6) G + (-11395800) * coeff (5) G +
+      2787456 * coeff (4) G + (-241308) * coeff (3) G +
+      (-155288) * coeff (8) G + 1029168 * coeff (7) G +
+      1523760 * coeff (6) G + (-2759000) * coeff (5) G +
+      4035168 * coeff (4) G + (-2073672) * coeff (3) G +
+      76056 * coeff (2) G + (-59136) * coeff (8) G +
+      1064238 * coeff (7) G + (-4436232) * coeff (6) G +
+      3730950 * coeff (5) G + 164256 * coeff (4) G +
+      (-280422) * coeff (3) G + 110664 * coeff (2) G +
+      25362 * coeff (0 + 1) G + 42504 * coeff (7) G +
+      (-86846) * coeff (6) G + (-530862) * coeff (5) G +
+      (-505764) * coeff (4) G + 32148 * coeff (3) G +
+      10962 * coeff (2) G + 1026 * coeff (0 + 1) G = 0 := by
+  have h := congrArg (coeff (8)) (keyC G hP h0)
   simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
     PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte, PowerSeries.coeff_zero_mul_X] at h
   push_cast at h
@@ -166,23 +163,23 @@ set_option maxHeartbeats 4000000 in
 theorem relE1 (G : ℚ⟦X⟧)
     (hP : (-1 + 3 * X - 3 * X ^ 2 + X ^ 3 : ℚ⟦X⟧) + (1 + 3 * X - 9 * X ^ 2 + 5 * X ^ 3 : ℚ⟦X⟧) * G + (-5 * X - X ^ 2 + 5 * X ^ 3 + X ^ 4 : ℚ⟦X⟧) * G ^ 2 + (-X + 9 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (1 : ℚ)) :
-    434448 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-6313440) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      24900960 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-22791600) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      6968640 * coeff (0 + 1 + 1 + 1 + 1 + 1) G + (-965232) * coeff (0 + 1 + 1 + 1 + 1) G +
-      36432 * coeff (0 + 1 + 1 + 1) G + (-199656) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      1372224 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 2133264 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-4138500) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + 6725280 * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      (-4147344) * coeff (0 + 1 + 1 + 1 + 1) G + 228168 * coeff (0 + 1 + 1 + 1) G +
-      67428 * coeff (0 + 1 + 1) G + (-66528) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      1216272 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-5175604) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      4477140 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + 205320 * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      (-373896) * coeff (0 + 1 + 1 + 1 + 1) G + 165996 * coeff (0 + 1 + 1 + 1) G +
-      50724 * coeff (0 + 1 + 1) G + 2592 * coeff (0 + 1) G +
-      42504 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-86846) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-530862) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-505764) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      32148 * coeff (0 + 1 + 1 + 1 + 1) G + 10962 * coeff (0 + 1 + 1 + 1) G +
-      1026 * coeff (0 + 1 + 1) G = 0 := by
-  have h := congrArg (coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) (keyC G hP h0)
+    434448 * coeff (9) G + (-6313440) * coeff (8) G +
+      24900960 * coeff (7) G + (-22791600) * coeff (6) G +
+      6968640 * coeff (5) G + (-965232) * coeff (4) G +
+      36432 * coeff (3) G + (-199656) * coeff (9) G +
+      1372224 * coeff (8) G + 2133264 * coeff (7) G +
+      (-4138500) * coeff (6) G + 6725280 * coeff (5) G +
+      (-4147344) * coeff (4) G + 228168 * coeff (3) G +
+      67428 * coeff (2) G + (-66528) * coeff (9) G +
+      1216272 * coeff (8) G + (-5175604) * coeff (7) G +
+      4477140 * coeff (6) G + 205320 * coeff (5) G +
+      (-373896) * coeff (4) G + 165996 * coeff (3) G +
+      50724 * coeff (2) G + 2592 * coeff (0 + 1) G +
+      42504 * coeff (8) G + (-86846) * coeff (7) G +
+      (-530862) * coeff (6) G + (-505764) * coeff (5) G +
+      32148 * coeff (4) G + 10962 * coeff (3) G +
+      1026 * coeff (2) G = 0 := by
+  have h := congrArg (coeff (9)) (keyC G hP h0)
   simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
     PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte, PowerSeries.coeff_zero_mul_X] at h
   push_cast at h
@@ -193,24 +190,24 @@ set_option maxHeartbeats 4000000 in
 theorem relE2 (G : ℚ⟦X⟧)
     (hP : (-1 + 3 * X - 3 * X ^ 2 + X ^ 3 : ℚ⟦X⟧) + (1 + 3 * X - 9 * X ^ 2 + 5 * X ^ 3 : ℚ⟦X⟧) * G + (-5 * X - X ^ 2 + 5 * X ^ 3 + X ^ 4 : ℚ⟦X⟧) * G ^ 2 + (-X + 9 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4 : ℚ⟦X⟧) * G ^ 3 = 0)
     (h0 : constantCoeff G = (1 : ℚ)) :
-    620640 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-9470160) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      39841536 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-39885300) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      13937280 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-2413080) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      145728 * coeff (0 + 1 + 1 + 1 + 1) G + 40572 * coeff (0 + 1 + 1 + 1) G +
-      (-249570) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 1764288 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      2844352 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-5793900) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      10087920 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G + (-6912240) * coeff (0 + 1 + 1 + 1 + 1 + 1) G +
-      456336 * coeff (0 + 1 + 1 + 1 + 1) G + 202284 * coeff (0 + 1 + 1 + 1) G +
-      6066 * coeff (0 + 1 + 1) G + (-73920) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      1368306 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-5914976) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      5223330 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + 246384 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-467370) * coeff (0 + 1 + 1 + 1 + 1 + 1) G + 221328 * coeff (0 + 1 + 1 + 1 + 1) G +
-      76086 * coeff (0 + 1 + 1 + 1) G + 5184 * coeff (0 + 1 + 1) G +
-      42504 * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-86846) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      (-530862) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1) G + (-505764) * coeff (0 + 1 + 1 + 1 + 1 + 1 + 1) G +
-      32148 * coeff (0 + 1 + 1 + 1 + 1 + 1) G + 10962 * coeff (0 + 1 + 1 + 1 + 1) G +
-      1026 * coeff (0 + 1 + 1 + 1) G = 0 := by
-  have h := congrArg (coeff (0 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) (keyC G hP h0)
+    620640 * coeff (10) G + (-9470160) * coeff (9) G +
+      39841536 * coeff (8) G + (-39885300) * coeff (7) G +
+      13937280 * coeff (6) G + (-2413080) * coeff (5) G +
+      145728 * coeff (4) G + 40572 * coeff (3) G +
+      (-249570) * coeff (10) G + 1764288 * coeff (9) G +
+      2844352 * coeff (8) G + (-5793900) * coeff (7) G +
+      10087920 * coeff (6) G + (-6912240) * coeff (5) G +
+      456336 * coeff (4) G + 202284 * coeff (3) G +
+      6066 * coeff (2) G + (-73920) * coeff (10) G +
+      1368306 * coeff (9) G + (-5914976) * coeff (8) G +
+      5223330 * coeff (7) G + 246384 * coeff (6) G +
+      (-467370) * coeff (5) G + 221328 * coeff (4) G +
+      76086 * coeff (3) G + 5184 * coeff (2) G +
+      42504 * coeff (9) G + (-86846) * coeff (8) G +
+      (-530862) * coeff (7) G + (-505764) * coeff (6) G +
+      32148 * coeff (5) G + 10962 * coeff (4) G +
+      1026 * coeff (3) G = 0 := by
+  have h := congrArg (coeff (10)) (keyC G hP h0)
   simp only [map_add, PowerSeries.coeff_mul_C, PowerSeries.coeff_succ_mul_X, coeff_derivative,
     PowerSeries.coeff_C, Nat.add_one_ne_zero, ↓reduceIte, PowerSeries.coeff_zero_mul_X] at h
   push_cast at h
@@ -218,29 +215,31 @@ theorem relE2 (G : ℚ⟦X⟧)
 
 end A108449Aux
 
+open PowerSeries
+
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a108449.main := by
   intro T G hT hG n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := ⟨n - 8, by omega⟩
-  have e1 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 1 = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 := rfl
-  have e2 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 2 = m + 1 + 1 + 1 + 1 + 1 + 1 := rfl
-  have e3 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 3 = m + 1 + 1 + 1 + 1 + 1 := rfl
-  have e4 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 4 = m + 1 + 1 + 1 + 1 := rfl
-  have e5 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 5 = m + 1 + 1 + 1 := rfl
-  have e6 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 6 = m + 1 + 1 := rfl
-  have e7 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 7 = m + 1 := rfl
-  have e8 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 8 = m := rfl
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
+  have e1 : m + 8 - 1 = m + 7 := rfl
+  have e2 : m + 8 - 2 = m + 6 := rfl
+  have e3 : m + 8 - 3 = m + 5 := rfl
+  have e4 : m + 8 - 4 = m + 4 := rfl
+  have e5 : m + 8 - 5 = m + 3 := rfl
+  have e6 : m + 8 - 6 = m + 2 := rfl
+  have e7 : m + 8 - 7 = m + 1 := rfl
+  have e8 : m + 8 - 8 = m := rfl
   rw [e1, e2, e3, e4, e5, e6, e7, e8]
-  have hN1 : ((1) + (1) * PowerSeries.X + (-1) * PowerSeries.X * T + (-1) * PowerSeries.X * T ^ 2 + (1) * PowerSeries.X ^ 2 * T + (1) * PowerSeries.X ^ 2 * T ^ 2 : PowerSeries ℚ) ≠ 0 := by
+  have hN1 : ((1) + 1 * X + -X * T + -X * T ^ 2 + 1 * X ^ 2 * T + 1 * X ^ 2 * T ^ 2 : PowerSeries ℚ) ≠ 0 := by
     intro h
     have h' := congrArg PowerSeries.constantCoeff h
     simp [] at h'
-  have hM : ((1 : PowerSeries ℚ) * PowerSeries.X ^ 4) * (((1) + (1) * PowerSeries.X + (-1) * PowerSeries.X * T + (-1) * PowerSeries.X * T ^ 2 + (1) * PowerSeries.X ^ 2 * T + (1) * PowerSeries.X ^ 2 * T ^ 2) ^ 3 * ((-1 + 3 * PowerSeries.X - 3 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3 : PowerSeries ℚ) + (1 + 3 * PowerSeries.X - 9 * PowerSeries.X ^ 2 + 5 * PowerSeries.X ^ 3 : PowerSeries ℚ) * G + (-5 * PowerSeries.X - PowerSeries.X ^ 2 + 5 * PowerSeries.X ^ 3 + PowerSeries.X ^ 4 : PowerSeries ℚ) * G ^ 2 + (-PowerSeries.X + 9 * PowerSeries.X ^ 2 - 3 * PowerSeries.X ^ 3 + 3 * PowerSeries.X ^ 4 : PowerSeries ℚ) * G ^ 3)) = 0 := by
-    linear_combination ((2) * PowerSeries.X ^ 5 + (1) * PowerSeries.X ^ 5 * T + (-12) * PowerSeries.X ^ 6 + (-7) * PowerSeries.X ^ 6 * T + (-2) * PowerSeries.X ^ 6 * T ^ 2 + (-1) * PowerSeries.X ^ 6 * T ^ 3 + (30) * PowerSeries.X ^ 7 + (21) * PowerSeries.X ^ 7 * T + (12) * PowerSeries.X ^ 7 * T ^ 2 + (6) * PowerSeries.X ^ 7 * T ^ 3 + (-40) * PowerSeries.X ^ 8 + (-35) * PowerSeries.X ^ 8 * T + (-30) * PowerSeries.X ^ 8 * T ^ 2 + (-15) * PowerSeries.X ^ 8 * T ^ 3 + (30) * PowerSeries.X ^ 9 + (35) * PowerSeries.X ^ 9 * T + (40) * PowerSeries.X ^ 9 * T ^ 2 + (20) * PowerSeries.X ^ 9 * T ^ 3 + (-12) * PowerSeries.X ^ 10 + (-21) * PowerSeries.X ^ 10 * T + (-30) * PowerSeries.X ^ 10 * T ^ 2 + (-15) * PowerSeries.X ^ 10 * T ^ 3 + (2) * PowerSeries.X ^ 11 + (7) * PowerSeries.X ^ 11 * T + (12) * PowerSeries.X ^ 11 * T ^ 2 + (6) * PowerSeries.X ^ 11 * T ^ 3 + (-1) * PowerSeries.X ^ 12 * T + (-2) * PowerSeries.X ^ 12 * T ^ 2 + (-1) * PowerSeries.X ^ 12 * T ^ 3) * hT +
-      ((1) * PowerSeries.X ^ 4 + (-1) * PowerSeries.X ^ 5 + (-2) * PowerSeries.X ^ 5 * T + (-2) * PowerSeries.X ^ 5 * T ^ 2 + (-6) * PowerSeries.X ^ 5 * G + (-1) * PowerSeries.X ^ 5 * G ^ 2 + (8) * PowerSeries.X ^ 6 + (-1) * PowerSeries.X ^ 6 * T + (2) * PowerSeries.X ^ 6 * T ^ 3 + (1) * PowerSeries.X ^ 6 * T ^ 4 + (-2) * PowerSeries.X ^ 6 * G + (11) * PowerSeries.X ^ 6 * G * T + (11) * PowerSeries.X ^ 6 * G * T ^ 2 + (7) * PowerSeries.X ^ 6 * G ^ 2 + (2) * PowerSeries.X ^ 6 * G ^ 2 * T + (2) * PowerSeries.X ^ 6 * G ^ 2 * T ^ 2 + (-22) * PowerSeries.X ^ 7 + (11) * PowerSeries.X ^ 7 * T + (12) * PowerSeries.X ^ 7 * T ^ 2 + (2) * PowerSeries.X ^ 7 * T ^ 3 + (1) * PowerSeries.X ^ 7 * T ^ 4 + (-4) * PowerSeries.X ^ 7 * G + (-9) * PowerSeries.X ^ 7 * G * T + (-14) * PowerSeries.X ^ 7 * G * T ^ 2 + (-10) * PowerSeries.X ^ 7 * G * T ^ 3 + (-5) * PowerSeries.X ^ 7 * G * T ^ 4 + (14) * PowerSeries.X ^ 7 * G ^ 2 + (-18) * PowerSeries.X ^ 7 * G ^ 2 * T + (-19) * PowerSeries.X ^ 7 * G ^ 2 * T ^ 2 + (-2) * PowerSeries.X ^ 7 * G ^ 2 * T ^ 3 + (-1) * PowerSeries.X ^ 7 * G ^ 2 * T ^ 4 + (21) * PowerSeries.X ^ 8 + (-6) * PowerSeries.X ^ 8 * T + (-20) * PowerSeries.X ^ 8 * T ^ 2 + (-28) * PowerSeries.X ^ 8 * T ^ 3 + (-14) * PowerSeries.X ^ 8 * T ^ 4 + (4) * PowerSeries.X ^ 8 * G + (2) * PowerSeries.X ^ 8 * G * T + (11) * PowerSeries.X ^ 8 * G * T ^ 2 + (18) * PowerSeries.X ^ 8 * G * T ^ 3 + (9) * PowerSeries.X ^ 8 * G * T ^ 4 + (6) * PowerSeries.X ^ 8 * G ^ 2 + (4) * PowerSeries.X ^ 8 * G ^ 2 * T + (15) * PowerSeries.X ^ 8 * G ^ 2 * T ^ 2 + (22) * PowerSeries.X ^ 8 * G ^ 2 * T ^ 3 + (11) * PowerSeries.X ^ 8 * G ^ 2 * T ^ 4 + (-9) * PowerSeries.X ^ 9 + (-8) * PowerSeries.X ^ 9 * T + (18) * PowerSeries.X ^ 9 * T ^ 2 + (52) * PowerSeries.X ^ 9 * T ^ 3 + (26) * PowerSeries.X ^ 9 * T ^ 4 + (10) * PowerSeries.X ^ 9 * G + (-22) * PowerSeries.X ^ 9 * G * T + (-20) * PowerSeries.X ^ 9 * G * T ^ 2 + (4) * PowerSeries.X ^ 9 * G * T ^ 3 + (2) * PowerSeries.X ^ 9 * G * T ^ 4 + (3) * PowerSeries.X ^ 9 * G ^ 2 + (12) * PowerSeries.X ^ 9 * G ^ 2 * T + (-10) * PowerSeries.X ^ 9 * G ^ 2 * T ^ 2 + (-44) * PowerSeries.X ^ 9 * G ^ 2 * T ^ 3 + (-22) * PowerSeries.X ^ 9 * G ^ 2 * T ^ 4 + (2) * PowerSeries.X ^ 10 + (7) * PowerSeries.X ^ 10 * T + (-12) * PowerSeries.X ^ 10 * T ^ 2 + (-38) * PowerSeries.X ^ 10 * T ^ 3 + (-19) * PowerSeries.X ^ 10 * T ^ 4 + (-2) * PowerSeries.X ^ 10 * G + (19) * PowerSeries.X ^ 10 * G * T + (9) * PowerSeries.X ^ 10 * G * T ^ 2 + (-20) * PowerSeries.X ^ 10 * G * T ^ 3 + (-10) * PowerSeries.X ^ 10 * G * T ^ 4 + (3) * PowerSeries.X ^ 10 * G ^ 2 + (-6) * PowerSeries.X ^ 10 * G ^ 2 * T + (12) * PowerSeries.X ^ 10 * G ^ 2 * T ^ 2 + (36) * PowerSeries.X ^ 10 * G ^ 2 * T ^ 3 + (18) * PowerSeries.X ^ 10 * G ^ 2 * T ^ 4 + (-1) * PowerSeries.X ^ 11 * T + (4) * PowerSeries.X ^ 11 * T ^ 2 + (10) * PowerSeries.X ^ 11 * T ^ 3 + (5) * PowerSeries.X ^ 11 * T ^ 4 + (-1) * PowerSeries.X ^ 11 * G * T + (2) * PowerSeries.X ^ 11 * G * T ^ 2 + (6) * PowerSeries.X ^ 11 * G * T ^ 3 + (3) * PowerSeries.X ^ 11 * G * T ^ 4 + (6) * PowerSeries.X ^ 11 * G ^ 2 * T + (-3) * PowerSeries.X ^ 11 * G ^ 2 * T ^ 2 + (-18) * PowerSeries.X ^ 11 * G ^ 2 * T ^ 3 + (-9) * PowerSeries.X ^ 11 * G ^ 2 * T ^ 4 + (1) * PowerSeries.X ^ 12 * G * T ^ 2 + (2) * PowerSeries.X ^ 12 * G * T ^ 3 + (1) * PowerSeries.X ^ 12 * G * T ^ 4 + (3) * PowerSeries.X ^ 12 * G ^ 2 * T ^ 2 + (6) * PowerSeries.X ^ 12 * G ^ 2 * T ^ 3 + (3) * PowerSeries.X ^ 12 * G ^ 2 * T ^ 4) * hG
-  have hLne : ((1 : PowerSeries ℚ) * PowerSeries.X ^ 4) ≠ 0 := mul_ne_zero one_ne_zero (pow_ne_zero 4 PowerSeries.X_ne_zero)
-  have hP : (-1 + 3 * PowerSeries.X - 3 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3 : PowerSeries ℚ) + (1 + 3 * PowerSeries.X - 9 * PowerSeries.X ^ 2 + 5 * PowerSeries.X ^ 3 : PowerSeries ℚ) * G + (-5 * PowerSeries.X - PowerSeries.X ^ 2 + 5 * PowerSeries.X ^ 3 + PowerSeries.X ^ 4 : PowerSeries ℚ) * G ^ 2 + (-PowerSeries.X + 9 * PowerSeries.X ^ 2 - 3 * PowerSeries.X ^ 3 + 3 * PowerSeries.X ^ 4 : PowerSeries ℚ) * G ^ 3 = 0 :=
+  have hM : ((1 : PowerSeries ℚ) * X ^ 4) * (((1) + 1 * X + -X * T + -X * T ^ 2 + 1 * X ^ 2 * T + 1 * X ^ 2 * T ^ 2) ^ 3 * ((-1 + 3 * X - 3 * X ^ 2 + X ^ 3 : PowerSeries ℚ) + (1 + 3 * X - 9 * X ^ 2 + 5 * X ^ 3 : PowerSeries ℚ) * G + (-5 * X - X ^ 2 + 5 * X ^ 3 + X ^ 4 : PowerSeries ℚ) * G ^ 2 + (-X + 9 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4 : PowerSeries ℚ) * G ^ 3)) = 0 := by
+    linear_combination (2 * X ^ 5 + 1 * X ^ 5 * T + (-12) * X ^ 6 + (-7) * X ^ 6 * T + (-2) * X ^ 6 * T ^ 2 + -X ^ 6 * T ^ 3 + 30 * X ^ 7 + 21 * X ^ 7 * T + 12 * X ^ 7 * T ^ 2 + 6 * X ^ 7 * T ^ 3 + (-40) * X ^ 8 + (-35) * X ^ 8 * T + (-30) * X ^ 8 * T ^ 2 + (-15) * X ^ 8 * T ^ 3 + 30 * X ^ 9 + 35 * X ^ 9 * T + 40 * X ^ 9 * T ^ 2 + 20 * X ^ 9 * T ^ 3 + (-12) * X ^ 10 + (-21) * X ^ 10 * T + (-30) * X ^ 10 * T ^ 2 + (-15) * X ^ 10 * T ^ 3 + 2 * X ^ 11 + 7 * X ^ 11 * T + 12 * X ^ 11 * T ^ 2 + 6 * X ^ 11 * T ^ 3 + -X ^ 12 * T + (-2) * X ^ 12 * T ^ 2 + -X ^ 12 * T ^ 3) * hT +
+      (1 * X ^ 4 + -X ^ 5 + (-2) * X ^ 5 * T + (-2) * X ^ 5 * T ^ 2 + (-6) * X ^ 5 * G + -X ^ 5 * G ^ 2 + 8 * X ^ 6 + -X ^ 6 * T + 2 * X ^ 6 * T ^ 3 + 1 * X ^ 6 * T ^ 4 + (-2) * X ^ 6 * G + 11 * X ^ 6 * G * T + 11 * X ^ 6 * G * T ^ 2 + 7 * X ^ 6 * G ^ 2 + 2 * X ^ 6 * G ^ 2 * T + 2 * X ^ 6 * G ^ 2 * T ^ 2 + (-22) * X ^ 7 + 11 * X ^ 7 * T + 12 * X ^ 7 * T ^ 2 + 2 * X ^ 7 * T ^ 3 + 1 * X ^ 7 * T ^ 4 + (-4) * X ^ 7 * G + (-9) * X ^ 7 * G * T + (-14) * X ^ 7 * G * T ^ 2 + (-10) * X ^ 7 * G * T ^ 3 + (-5) * X ^ 7 * G * T ^ 4 + 14 * X ^ 7 * G ^ 2 + (-18) * X ^ 7 * G ^ 2 * T + (-19) * X ^ 7 * G ^ 2 * T ^ 2 + (-2) * X ^ 7 * G ^ 2 * T ^ 3 + -X ^ 7 * G ^ 2 * T ^ 4 + 21 * X ^ 8 + (-6) * X ^ 8 * T + (-20) * X ^ 8 * T ^ 2 + (-28) * X ^ 8 * T ^ 3 + (-14) * X ^ 8 * T ^ 4 + 4 * X ^ 8 * G + 2 * X ^ 8 * G * T + 11 * X ^ 8 * G * T ^ 2 + 18 * X ^ 8 * G * T ^ 3 + 9 * X ^ 8 * G * T ^ 4 + 6 * X ^ 8 * G ^ 2 + 4 * X ^ 8 * G ^ 2 * T + 15 * X ^ 8 * G ^ 2 * T ^ 2 + 22 * X ^ 8 * G ^ 2 * T ^ 3 + 11 * X ^ 8 * G ^ 2 * T ^ 4 + (-9) * X ^ 9 + (-8) * X ^ 9 * T + 18 * X ^ 9 * T ^ 2 + 52 * X ^ 9 * T ^ 3 + 26 * X ^ 9 * T ^ 4 + 10 * X ^ 9 * G + (-22) * X ^ 9 * G * T + (-20) * X ^ 9 * G * T ^ 2 + 4 * X ^ 9 * G * T ^ 3 + 2 * X ^ 9 * G * T ^ 4 + 3 * X ^ 9 * G ^ 2 + 12 * X ^ 9 * G ^ 2 * T + (-10) * X ^ 9 * G ^ 2 * T ^ 2 + (-44) * X ^ 9 * G ^ 2 * T ^ 3 + (-22) * X ^ 9 * G ^ 2 * T ^ 4 + 2 * X ^ 10 + 7 * X ^ 10 * T + (-12) * X ^ 10 * T ^ 2 + (-38) * X ^ 10 * T ^ 3 + (-19) * X ^ 10 * T ^ 4 + (-2) * X ^ 10 * G + 19 * X ^ 10 * G * T + 9 * X ^ 10 * G * T ^ 2 + (-20) * X ^ 10 * G * T ^ 3 + (-10) * X ^ 10 * G * T ^ 4 + 3 * X ^ 10 * G ^ 2 + (-6) * X ^ 10 * G ^ 2 * T + 12 * X ^ 10 * G ^ 2 * T ^ 2 + 36 * X ^ 10 * G ^ 2 * T ^ 3 + 18 * X ^ 10 * G ^ 2 * T ^ 4 + -X ^ 11 * T + 4 * X ^ 11 * T ^ 2 + 10 * X ^ 11 * T ^ 3 + 5 * X ^ 11 * T ^ 4 + -X ^ 11 * G * T + 2 * X ^ 11 * G * T ^ 2 + 6 * X ^ 11 * G * T ^ 3 + 3 * X ^ 11 * G * T ^ 4 + 6 * X ^ 11 * G ^ 2 * T + (-3) * X ^ 11 * G ^ 2 * T ^ 2 + (-18) * X ^ 11 * G ^ 2 * T ^ 3 + (-9) * X ^ 11 * G ^ 2 * T ^ 4 + 1 * X ^ 12 * G * T ^ 2 + 2 * X ^ 12 * G * T ^ 3 + 1 * X ^ 12 * G * T ^ 4 + 3 * X ^ 12 * G ^ 2 * T ^ 2 + 6 * X ^ 12 * G ^ 2 * T ^ 3 + 3 * X ^ 12 * G ^ 2 * T ^ 4) * hG
+  have hLne : ((1 : PowerSeries ℚ) * X ^ 4) ≠ 0 := mul_ne_zero one_ne_zero (pow_ne_zero 4 X_ne_zero)
+  have hP : (-1 + 3 * X - 3 * X ^ 2 + X ^ 3 : PowerSeries ℚ) + (1 + 3 * X - 9 * X ^ 2 + 5 * X ^ 3 : PowerSeries ℚ) * G + (-5 * X - X ^ 2 + 5 * X ^ 3 + X ^ 4 : PowerSeries ℚ) * G ^ 2 + (-X + 9 * X ^ 2 - 3 * X ^ 3 + 3 * X ^ 4 : PowerSeries ℚ) * G ^ 3 = 0 :=
     (mul_eq_zero.mp ((mul_eq_zero.mp hM).resolve_left hLne)).resolve_left (pow_ne_zero 3 hN1)
   have h0c : PowerSeries.constantCoeff G = (1 : ℚ) := by
     have h := congrArg PowerSeries.constantCoeff hG
