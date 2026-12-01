@@ -15,7 +15,7 @@ raises that height by d. For each integer k the map x ↦ x−k H(x) remains
 injective. Applying this with k=d forces flatness at each sampled point.
 The Fourier covering lemma then advances the lower height bound to the next
 row. Conservation at each row gives the same tiling at either width, with
-the initial position changed from qm+r to qw+r. The exceptional family at
+the initial q9 changed from qm+r to qw+r. The exceptional family at
 width n contributes the remaining (n−1)! labelings.
 -/
 
@@ -24,7 +24,7 @@ open Finset
 open OMA.S_oeis_a332784
 
 /-- The geometric sum over the progression and its next omitted point is zero. -/
-theorem progression_sum {n s d : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z (n+1))
+theorem q47 {n s d : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z (n+1))
     (hd : 0 < d) (hdn : d ≤ n) :
     (∑ j ∈ range n, z^(s+j*d)) = -z^(s+n*d) := by
   have hne : z^d ≠ 1 := by
@@ -42,7 +42,7 @@ theorem progression_sum {n s d : ℕ} {z : ℂ} (hz : IsPrimitiveRoot z (n+1))
   rw [sum_range_succ] at he
   linear_combination he
 
-theorem whole_sum {n : ℕ} (hn : 2 ≤ n) {z : ℂ} (hz : IsPrimitiveRoot z (n+1)) :
+theorem q70 {n : ℕ} (hn : 2 ≤ n) {z : ℂ} (hz : IsPrimitiveRoot z (n+1)) :
     (∑ j ∈ range (n*n), z^j) = 1 := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le hn
   have he : (2+k)*(2+k) = ((2+k+1)*(k+1))+1 := by ring
@@ -51,7 +51,7 @@ theorem whole_sum {n : ℕ} (hn : 2 ≤ n) {z : ℂ} (hz : IsPrimitiveRoot z (n+
   rw [pow_mul, hz.pow_eq_one, one_pow, sub_self] at hg
   exact (mul_eq_zero.mp hg).resolve_right (sub_ne_zero.mpr (hz.ne_one (by omega)))
 
-theorem each_unit_eq_one {α : Type*} (I : Finset α) (u : α → ℂ)
+theorem q41 {α : Type*} (I : Finset α) (u : α → ℂ)
     (hu : ∀ i ∈ I, ‖u i‖ = 1) (hs : (∑ i ∈ I, u i) = (I.card : ℂ)) :
     ∀ i ∈ I, u i = 1 := by
   have hr := congrArg Complex.re hs
@@ -71,15 +71,15 @@ theorem each_unit_eq_one {α : Type*} (I : Finset α) (u : α → ℂ)
   nlinarith [sq_nonneg (u i).im]
 
 /-- A witnessing family in the desk definition gives a bijective enumeration of positions. -/
-def position {c n : ℕ} {b s : Fin n → ℕ}
+def q9 {c n : ℕ} {b s : Fin n → ℕ}
     (h : ∀ v, ∀ j < c, s v + j * (b v+1) < c*n) (x : Fin n × Fin c) : Fin (c*n) :=
   ⟨s x.1 + x.2.val * (b x.1+1), h x.1 _ x.2.isLt⟩
 
-theorem position_bijective {c n : ℕ} {w : Fin (c*n) → Fin n} {b s : Fin n → ℕ}
+theorem q10 {c n : ℕ} {w : Fin (c*n) → Fin n} {b s : Fin n → ℕ}
     (h : ∀ v, ∀ j < c, s v + j*(b v+1) < c*n)
     (hw : ∀ v i, w i = v ↔ ∃ j < c, i.val = s v + j*(b v+1)) :
-    Function.Bijective (position h) := by
-  have hlabel (v : Fin n) (j : Fin c) : w (position h (v,j)) = v :=
+    Function.Bijective (q9 h) := by
+  have hlabel (v : Fin n) (j : Fin c) : w (q9 h (v,j)) = v :=
     (hw _ _).mpr ⟨j.val,j.isLt,rfl⟩
   constructor
   · rintro ⟨v,j⟩ ⟨v',j'⟩ he
@@ -93,11 +93,11 @@ theorem position_bijective {c n : ℕ} {w : Fin (c*n) → Fin n} {b s : Fin n �
     obtain ⟨j,hj,he⟩ := (hw (w i) i).mp rfl
     exact ⟨(w i,⟨j,hj⟩),Fin.ext he.symm⟩
 
-theorem sum_positions {c n : ℕ} {w : Fin (c*n) → Fin n} {b s : Fin n → ℕ}
+theorem q55 {c n : ℕ} {w : Fin (c*n) → Fin n} {b s : Fin n → ℕ}
     (h : ∀ v, ∀ j < c, s v + j*(b v+1) < c*n)
     (hw : ∀ v i, w i = v ↔ ∃ j < c, i.val = s v + j*(b v+1)) (z : ℂ) :
     (∑ v, ∑ j ∈ range c, z^(s v+j*(b v+1))) = ∑ i ∈ range (c*n), z^i := by
-  have he := Fintype.sum_bijective (position h) (position_bijective h hw)
+  have he := Fintype.sum_bijective (q9 h) (q10 h hw)
     (fun x : Fin n × Fin c => z^(s x.1+x.2.val*(b x.1+1)))
     (fun i : Fin (c*n) => z^i.val) (fun _ => rfl)
   rw [Fintype.sum_prod_type] at he
@@ -105,7 +105,7 @@ theorem sum_positions {c n : ℕ} {w : Fin (c*n) → Fin n} {b s : Fin n → ℕ
   simpa only [conv, Fin.sum_univ_eq_sum_range] using he
 
 /-- All starts of non-diagonal progressions represent their spacing modulo n+1. -/
-theorem start_congruence {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
+theorem q42 {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
     {b s : Fin n → ℕ} (h : ∀ v, ∀ j < n, s v + j*(b v+1) < n*n)
     (hw : ∀ v i, w i = v ↔ ∃ j < n, i.val = s v + j*(b v+1))
     (diag : Fin n) (hstart : s diag = 0) (hstep : b diag = n)
@@ -116,8 +116,8 @@ theorem start_congruence {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
   have hz : IsPrimitiveRoot z (n+1) := Complex.isPrimitiveRoot_exp _ (by omega)
   let u (v : Fin n) := z^(s v + n * (b v+1))
   let I := univ.erase diag
-  have hsum := sum_positions h hw z
-  rw [whole_sum hn hz, ← sum_erase_add _ _ (mem_univ diag)] at hsum
+  have hsum := q55 h hw z
+  rw [q70 hn hz, ← sum_erase_add _ _ (mem_univ diag)] at hsum
   have hdiag : (∑ j ∈ range n, z^(s diag+j*(b diag+1))) = (n : ℂ) := by
     simp [hstart,hstep,Nat.mul_comm _ (n+1),pow_mul,hz.pow_eq_one]
   rw [hdiag] at hsum
@@ -126,7 +126,7 @@ theorem start_congruence {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
     apply sum_congr rfl
     intro v hv
     have hb := hsmall v (mem_erase.mp hv).1
-    exact progression_sum hz (by omega) (by omega)
+    exact q47 hz (by omega) (by omega)
   change (∑ v ∈ I, ∑ j ∈ range n, z^(s v+j*(b v+1))) + n = 1 at hsum
   rw [hothers] at hsum
   have hcard : I.card + 1 = n := by simp [I]; omega
@@ -134,46 +134,46 @@ theorem start_congruence {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
   have husum : (∑ v ∈ I, u v) = I.card := by linear_combination -hsum - hc
   have hnorm := Complex.norm_eq_one_of_pow_eq_one hz.pow_eq_one (by omega)
   intro v hne
-  have hu := each_unit_eq_one I u (fun i _ => by simp [u,norm_pow,hnorm]) husum v (mem_erase.mpr ⟨hne,mem_univ _⟩)
+  have hu := q41 I u (fun i _ => by simp [u,norm_pow,hnorm]) husum v (mem_erase.mpr ⟨hne,mem_univ _⟩)
   have hd := (hz.pow_eq_one_iff_dvd _).mp hu
   apply Nat.ModEq.add_right_cancel' (n*(b v+1))
   rw [show b v+1+n*(b v+1)=(b v+1)*(n+1) by ring]
   exact (Nat.modEq_zero_iff_dvd.mpr hd).trans (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left _ _)).symm
 
 /-- Word determined by a permutation of the off-diagonal blocks; n=m+1. -/
-def blockWord {m : ℕ} (e : Equiv.Perm (Fin m)) (i : Fin ((m+1)*(m+1))) : Fin (m+1) :=
+def q4 {m : ℕ} (e : Equiv.Perm (Fin m)) (i : Fin ((m+1)*(m+1))) : Fin (m+1) :=
   if i.val % (m+2) = 0 then 0 else
     if h : i.val / (m+2) < m then (e ⟨_,h⟩).succ else 0
 
-theorem block_position_lt {m : ℕ} (r : Fin m) {j : ℕ} (hj : j < m+1) :
+theorem q2 {m : ℕ} (r : Fin m) {j : ℕ} (hj : j < m+1) :
     r.val*(m+2)+1+j < (m+1)*(m+1) := by
   have h := Nat.mul_le_mul_right (m+2) (show r.val+1 ≤ m from r.isLt)
   nlinarith
 
-theorem blockWord_on {m : ℕ} (e : Equiv.Perm (Fin m)) (r : Fin m)
+theorem q12 {m : ℕ} (e : Equiv.Perm (Fin m)) (r : Fin m)
     {j : ℕ} (hj : j < m+1) :
-    blockWord e ⟨r.val*(m+2)+1+j, block_position_lt r hj⟩ = (e r).succ := by
+    q4 e ⟨r.val*(m+2)+1+j, q2 r hj⟩ = (e r).succ := by
   have hre : (r.val*(m+2)+1+j) % (m+2) = 1+j := by
     rw [Nat.add_assoc, Nat.mul_comm r.val, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
   have hquo : (r.val*(m+2)+1+j) / (m+2) = r.val := by
     rw [Nat.add_assoc, Nat.mul_comm r.val, Nat.mul_add_div (by omega), Nat.div_eq_of_lt (by omega), Nat.add_zero]
-  simp [blockWord,hre,hquo,r.isLt]
+  simp [q4,hre,hquo,r.isLt]
 
-theorem blockWord_injective (m : ℕ) :
-    Function.Injective (@blockWord m) := by
+theorem q30 (m : ℕ) :
+    Function.Injective (@q4 m) := by
   intro e f h
   ext r
-  have hh := congrFun h ⟨r.val*(m+2)+1+0,block_position_lt r (j:=0) (by omega)⟩
-  rw [blockWord_on e r (Nat.zero_lt_succ m),blockWord_on f r (Nat.zero_lt_succ m)] at hh
+  have hh := congrFun h ⟨r.val*(m+2)+1+0,q2 r (j:=0) (by omega)⟩
+  rw [q12 e r (Nat.zero_lt_succ m),q12 f r (Nat.zero_lt_succ m)] at hh
   exact congrArg Fin.val (Fin.succ_injective _ hh)
 
-theorem blockWord_count (m : ℕ) :
-    (Set.range (@blockWord m)).ncard = m.factorial := by
-  rw [Set.ncard_range_of_injective (blockWord_injective m)]
+theorem q48 (m : ℕ) :
+    (Set.range (@q4 m)).ncard = m.factorial := by
+  rw [Set.ncard_range_of_injective (q30 m)]
   simp [Nat.card_eq_fintype_card,Fintype.card_perm]
 
 
-theorem step_bound {n : ℕ} (hn : 2 ≤ n) {s d : ℕ}
+theorem q52 {n : ℕ} (hn : 2 ≤ n) {s d : ℕ}
     (h : ∀ j < n, s + j*d < n*n) : d ≤ n+1 := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le hn
   have hh := h (k+1) (by omega)
@@ -181,7 +181,7 @@ theorem step_bound {n : ℕ} (hn : 2 ≤ n) {s d : ℕ}
   have hmul := Nat.mul_le_mul_left (k+1) (show 2+k+2 ≤ d by omega)
   nlinarith
 
-theorem maximal_start {n : ℕ} (hn : 2 ≤ n) {s : ℕ}
+theorem q17 {n : ℕ} (hn : 2 ≤ n) {s : ℕ}
     (h : ∀ j < n, s + j*(n+1) < n*n) : s = 0 := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le hn
   have he := h (k+1) (by omega)
@@ -194,22 +194,22 @@ theorem label_at {n : ℕ} {w : Fin (n*n) → Fin n} {b s : Fin n → ℕ}
     w ⟨s v+j*(b v+1),h v j hj⟩ = v :=
   (hw _ _).mpr ⟨j,hj,rfl⟩
 
-theorem classify_exceptional {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
+theorem q24 {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
     {b s : Fin n → ℕ} (h : ∀ v, ∀ j < n, s v + j*(b v+1) < n*n)
     (hw : ∀ v i, w i = v ↔ ∃ j < n, i.val = s v + j*(b v+1))
     (diag : Fin n) (hmax : b diag = n) : ∀ v, v ≠ diag →
       b v = 0 ∧ s v ≡ 1 [MOD n+1] := by
-  have hs0 : s diag = 0 := maximal_start hn (by simpa [hmax] using h diag)
+  have hs0 : s diag = 0 := q17 hn (by simpa [hmax] using h diag)
   have hsLt (v : Fin n) : s v < n*n := by simpa using h v 0 (by omega)
   have atstart (v : Fin n) : w ⟨s v,hsLt v⟩ = v :=
     (hw _ _).mpr ⟨0,by omega,by simp⟩
   have hsmall (v : Fin n) (hne : v ≠ diag) : b v < n := by
-    have hb := step_bound hn (h v)
+    have hb := q52 hn (h v)
     by_contra! hn'
     have he : b v = n := by omega
-    have hs := maximal_start hn (by simpa [he] using h v)
+    have hs := q17 hn (by simpa [he] using h v)
     exact hne ((atstart v).symm.trans ((congrArg w (Fin.ext (hs.trans hs0.symm))).trans (atstart diag)))
-  have hm := start_congruence hn h hw diag hs0 hmax hsmall
+  have hm := q42 hn h hw diag hs0 hmax hsmall
   have all : ∀ k, ∀ v : Fin n, s v = k → v ≠ diag → b v = 0 := by
     intro k
     induction k using Nat.strong_induction_on with
@@ -256,12 +256,12 @@ theorem classify_exceptional {n : ℕ} (hn : 2 ≤ n) {w : Fin (n*n) → Fin n}
   exact ⟨hv,by simpa [hv] using hm v hne⟩
 
 
-theorem diagonal_position_lt {m j : ℕ} (hj : j < m+1) :
+theorem q7 {m j : ℕ} (hj : j < m+1) :
     j*(m+2) < (m+1)*(m+1) := by
   have h := Nat.mul_le_mul_right (m+2) (show j ≤ m by omega)
   nlinarith
 
-theorem coordinates {m : ℕ} (i : Fin ((m+1)*(m+1))) :
+theorem q25 {m : ℕ} (i : Fin ((m+1)*(m+1))) :
     (∃ j < m+1, i.val = j*(m+2)) ∨
       ∃ r : Fin m, ∃ j < m+1, i.val = r.val*(m+2)+1+j := by
   have he := Nat.mod_add_div i.val (m+2)
@@ -281,45 +281,45 @@ theorem coordinates {m : ℕ} (i : Fin ((m+1)*(m+1))) :
       simp [heq] at hzero
     exact ⟨⟨_,hq⟩,i.val%(m+2)-1,by omega,by dsimp; omega⟩
 
-theorem blockWord_diagonal {m : ℕ} (e : Equiv.Perm (Fin m)) {j : ℕ} (hj : j < m+1) :
-    blockWord e ⟨j*(m+2),diagonal_position_lt hj⟩ = 0 := by simp [blockWord]
+theorem q15 {m : ℕ} (e : Equiv.Perm (Fin m)) {j : ℕ} (hj : j < m+1) :
+    q4 e ⟨j*(m+2),q7 hj⟩ = 0 := by simp [q4]
 
-theorem blockWord_zero_iff {m : ℕ} (e : Equiv.Perm (Fin m)) (i : Fin ((m+1)*(m+1))) :
-    blockWord e i = 0 ↔ ∃ j < m+1, i.val = j*(m+2) := by
+theorem q11 {m : ℕ} (e : Equiv.Perm (Fin m)) (i : Fin ((m+1)*(m+1))) :
+    q4 e i = 0 ↔ ∃ j < m+1, i.val = j*(m+2) := by
   constructor
   · intro hw
-    rcases coordinates i with hd | ⟨r,j,hj,he⟩
+    rcases q25 i with hd | ⟨r,j,hj,he⟩
     · exact hd
-    · have hi : i = ⟨_,block_position_lt r hj⟩ := Fin.ext he
-      rw [hi,blockWord_on e r hj] at hw
+    · have hi : i = ⟨_,q2 r hj⟩ := Fin.ext he
+      rw [hi,q12 e r hj] at hw
       exact False.elim (Fin.succ_ne_zero _ hw)
   · rintro ⟨j,hj,he⟩
-    exact (congrArg (blockWord e) (Fin.ext he : i = ⟨_,diagonal_position_lt hj⟩)).trans
-      (blockWord_diagonal e hj)
+    exact (congrArg (q4 e) (Fin.ext he : i = ⟨_,q7 hj⟩)).trans
+      (q15 e hj)
 
-theorem blockWord_succ_iff {m : ℕ} (e : Equiv.Perm (Fin m)) (r : Fin m)
+theorem q16 {m : ℕ} (e : Equiv.Perm (Fin m)) (r : Fin m)
     (i : Fin ((m+1)*(m+1))) :
-    blockWord e i = (e r).succ ↔ ∃ j < m+1, i.val = r.val*(m+2)+1+j := by
+    q4 e i = (e r).succ ↔ ∃ j < m+1, i.val = r.val*(m+2)+1+j := by
   constructor
   · intro hw
-    rcases coordinates i with hd | ⟨r',j,hj,he⟩
-    · exact False.elim (Fin.succ_ne_zero _ (hw.symm.trans ((blockWord_zero_iff e i).mpr hd)))
-    · have hi : i = ⟨_,block_position_lt r' hj⟩ := Fin.ext he
-      rw [hi,blockWord_on e r' hj] at hw
+    rcases q25 i with hd | ⟨r',j,hj,he⟩
+    · exact False.elim (Fin.succ_ne_zero _ (hw.symm.trans ((q11 e i).mpr hd)))
+    · have hi : i = ⟨_,q2 r' hj⟩ := Fin.ext he
+      rw [hi,q12 e r' hj] at hw
       have heq := e.injective (Fin.succ_injective _ hw)
       subst r'; exact ⟨j,hj,he⟩
   · rintro ⟨j,hj,he⟩
-    exact (congrArg (blockWord e) (Fin.ext he : i = ⟨_,block_position_lt r hj⟩)).trans
-      (blockWord_on e r hj)
+    exact (congrArg (q4 e) (Fin.ext he : i = ⟨_,q2 r hj⟩)).trans
+      (q12 e r hj)
 
 /-- Desk-good words with a witness attaining the maximal gap at label zero. -/
-def Exceptional (m : ℕ) (w : Fin ((m+1)*(m+1)) → Fin (m+1)) : Prop :=
+def q8 (m : ℕ) (w : Fin ((m+1)*(m+1)) → Fin (m+1)) : Prop :=
   ∃ b : Fin (m+1) → ℕ, Antitone b ∧ b 0 = m+1 ∧ ∀ v, ∃ s : ℕ,
     (∀ j < m+1, s+j*(b v+1) < (m+1)*(m+1)) ∧
     ∀ i, w i = v ↔ ∃ j < m+1, i.val = s+j*(b v+1)
 
-theorem blockWord_exceptional {m : ℕ} (e : Equiv.Perm (Fin m)) :
-    Exceptional m (blockWord e) := by
+theorem q23 {m : ℕ} (e : Equiv.Perm (Fin m)) :
+    q8 m (q4 e) := by
   let b (i : Fin (m+1)) := if i = 0 then m+1 else 0
   refine ⟨b,?_,by simp [b],?_⟩
   · intro i j hij
@@ -331,33 +331,33 @@ theorem blockWord_exceptional {m : ℕ} (e : Equiv.Perm (Fin m)) :
     refine Fin.cases ?_ (fun a => ?_) v
     · refine ⟨0, ?_, ?_⟩
       · intro j hj
-        simpa [b] using diagonal_position_lt hj
+        simpa [b] using q7 hj
       · intro i
-        simpa [b] using blockWord_zero_iff e i
+        simpa [b] using q11 e i
     · let r := e.symm a
       refine ⟨r.val*(m+2)+1, ?_, ?_⟩
       · intro j hj
-        simpa [b] using block_position_lt r hj
+        simpa [b] using q2 r hj
       · intro i
-        simpa [r,b] using blockWord_succ_iff e r i
+        simpa [r,b] using q16 e r i
 
-theorem exceptional_good {m : ℕ} {w : Fin ((m+1)*(m+1)) → Fin (m+1)}
-    (he : Exceptional m w) : Good (m+1) (m+1) w := by
+theorem q43 {m : ℕ} {w : Fin ((m+1)*(m+1)) → Fin (m+1)}
+    (he : q8 m w) : Good (m+1) (m+1) w := by
   obtain ⟨b,ha,_,hw⟩ := he
   exact ⟨b,ha,hw⟩
 
-theorem exceptional_eq_range {m : ℕ} (hm : 1 ≤ m) :
-    {w | Exceptional m w} = Set.range (@blockWord m) := by
+theorem q13 {m : ℕ} (hm : 1 ≤ m) :
+    {w | q8 m w} = Set.range (@q4 m) := by
   classical
   ext w
   constructor
   · rintro ⟨b,_,hb,hdata⟩
     choose s h hw using hdata
     have hn : 2 ≤ m+1 := by omega
-    have hs0 : s 0 = 0 := maximal_start hn (by simpa [hb] using h 0)
-    have hc := classify_exceptional hn h hw 0 hb
+    have hs0 : s 0 = 0 := q17 hn (by simpa [hb] using h 0)
+    have hc := q24 hn h hw 0 hb
     let root (r : Fin m) : Fin ((m+1)*(m+1)) :=
-      ⟨r.val*(m+2)+1+0,block_position_lt r (by omega : 0 < m+1)⟩
+      ⟨r.val*(m+2)+1+0,q2 r (by omega : 0 < m+1)⟩
     let letter (r : Fin m) := w (root r)
     have firstmod (r : Fin m) : (root r).val % (m+2) = 1 := by
       dsimp [root]; rw [Nat.mul_comm r.val,Nat.mul_add_mod]; apply Nat.mod_eq_of_lt; omega
@@ -391,34 +391,34 @@ theorem exceptional_eq_range {m : ℕ} (hm : 1 ≤ m) :
     let e : Equiv.Perm (Fin m) := Equiv.ofBijective label (Finite.injective_iff_bijective.mp hinj)
     refine ⟨e,?_⟩
     ext i
-    rcases coordinates i with ⟨j,hj,he⟩ | ⟨r,j,hj,he⟩
-    · have h1 := (blockWord_zero_iff e i).mpr ⟨j,hj,he⟩
+    rcases q25 i with ⟨j,hj,he⟩ | ⟨r,j,hj,he⟩
+    · have h1 := (q11 e i).mpr ⟨j,hj,he⟩
       have h2 := (hw 0 i).mpr ⟨j,hj,by simpa [hs0,hb] using he⟩
       simp [h1,h2]
-    · have h1 := (blockWord_succ_iff e r i).mpr ⟨j,hj,he⟩
+    · have h1 := (q16 e r i).mpr ⟨j,hj,he⟩
       have h2 : w i = letter r := (hw _ _).mpr
         ⟨j,hj,by simpa [rowStart r,root,(hc _ (hnon r)).1] using he⟩
       rw [h1,h2]
       exact congrArg Fin.val (hlabel r)
   · rintro ⟨e,rfl⟩
-    exact blockWord_exceptional e
+    exact q23 e
 
-theorem exceptional_count {m : ℕ} (hm : 1 ≤ m) :
-    Set.ncard {w | Exceptional m w} = m.factorial := by
-  rw [exceptional_eq_range hm,blockWord_count]
+theorem q35 {m : ℕ} (hm : 1 ≤ m) :
+    Set.ncard {w | q8 m w} = m.factorial := by
+  rw [q13 hm,q48]
 
 
 /-- The same witnesses as Good, with every spacing at most n. -/
-def Ordinary (c n : ℕ) (w : Fin (c*n) → Fin n) : Prop :=
+def q6 (c n : ℕ) (w : Fin (c*n) → Fin n) : Prop :=
   ∃ b : Fin n → ℕ, Antitone b ∧ (∀ v, b v < n) ∧ ∀ v, ∃ s : ℕ,
     (∀ j < c, s+j*(b v+1) < c*n) ∧
     ∀ i, w i = v ↔ ∃ j < c, i.val = s+j*(b v+1)
 
-theorem ordinary_good {c n : ℕ} {w : Fin (c*n) → Fin n} :
-    Ordinary c n w → Good c n w := fun ⟨b,ha,_,hw⟩ => ⟨b,ha,hw⟩
+theorem q31 {c n : ℕ} {w : Fin (c*n) → Fin n} :
+    q6 c n w → Good c n w := fun ⟨b,ha,_,hw⟩ => ⟨b,ha,hw⟩
 
-theorem good_split {m : ℕ} (hm : 1 ≤ m) (w : Fin ((m+1)*(m+1)) → Fin (m+1)) :
-    Good (m+1) (m+1) w ↔ Ordinary (m+1) (m+1) w ∨ Exceptional m w := by
+theorem q68 {m : ℕ} (hm : 1 ≤ m) (w : Fin ((m+1)*(m+1)) → Fin (m+1)) :
+    Good (m+1) (m+1) w ↔ q6 (m+1) (m+1) w ∨ q8 m w := by
   constructor
   · rintro ⟨b,ha,hw⟩
     by_cases hsmall : ∀ v, b v < m+1
@@ -426,14 +426,14 @@ theorem good_split {m : ℕ} (hm : 1 ≤ m) (w : Fin ((m+1)*(m+1)) → Fin (m+1)
     · push Not at hsmall
       obtain ⟨v,hv⟩ := hsmall
       obtain ⟨s,hp,_⟩ := hw 0
-      have hb := step_bound (by omega : 2 ≤ m+1) hp
+      have hb := q52 (by omega : 2 ≤ m+1) hp
       have hmax := ha (Fin.zero_le v)
       exact Or.inr ⟨b,ha,by omega,hw⟩
-  · exact fun h => h.elim ordinary_good exceptional_good
+  · exact fun h => h.elim q31 q43
 
-theorem long_ordinary {n : ℕ} (_hn : 2 ≤ n) (w : Fin ((n+1)*n) → Fin n) :
-    Good (n+1) n w ↔ Ordinary (n+1) n w := by
-  refine ⟨?_,ordinary_good⟩
+theorem q56 {n : ℕ} (_hn : 2 ≤ n) (w : Fin ((n+1)*n) → Fin n) :
+    Good (n+1) n w ↔ q6 (n+1) n w := by
+  refine ⟨?_,q31⟩
   rintro ⟨b,ha,hw⟩
   refine ⟨b,ha,?_,hw⟩
   intro v
@@ -443,35 +443,35 @@ theorem long_ordinary {n : ℕ} (_hn : 2 ≤ n) (w : Fin ((n+1)*n) → Fin n) :
   have hm := Nat.mul_le_mul_left n (show n+1 ≤ b v+1 by omega)
   nlinarith
 
-theorem ordinary_disjoint_exceptional {m : ℕ} (hm : 1 ≤ m) :
-    Disjoint {w | Ordinary (m+1) (m+1) w} {w | Exceptional m w} := by
-  rw [exceptional_eq_range hm, Set.disjoint_left]
+theorem q14 {m : ℕ} (hm : 1 ≤ m) :
+    Disjoint {w | q6 (m+1) (m+1) w} {w | q8 m w} := by
+  rw [q13 hm, Set.disjoint_left]
   rintro w ⟨b,_,hb,hw⟩ ⟨e,rfl⟩
   obtain ⟨s,_,hs⟩ := hw 0
-  obtain ⟨j,_,hj⟩ := (hs ⟨0,by positivity⟩).mp (by simp [blockWord])
+  obtain ⟨j,_,hj⟩ := (hs ⟨0,by positivity⟩).mp (by simp [q4])
   change 0 = s+j*(b 0+1) at hj
   have hs0 : s = 0 := by omega
-  obtain ⟨j,hjm,he⟩ := (hs _).mp (blockWord_diagonal e (j:=m) (by omega))
+  obtain ⟨j,hjm,he⟩ := (hs _).mp (q15 e (j:=m) (by omega))
   change m*(m+2) = s + j*(b 0+1) at he
   have hx := Nat.mul_le_mul (show j ≤ m by omega) (show b 0+1 ≤ m+1 by have := hb 0; omega)
   nlinarith
 
-theorem cnt_short_split {m : ℕ} (hm : 1 ≤ m) :
-    cnt (m+1) (m+1) = Set.ncard {w | Ordinary (m+1) (m+1) w} + m.factorial := by
+theorem q49 {m : ℕ} (hm : 1 ≤ m) :
+    cnt (m+1) (m+1) = Set.ncard {w | q6 (m+1) (m+1) w} + m.factorial := by
   have hs : {w | Good (m+1) (m+1) w} =
-      {w | Ordinary (m+1) (m+1) w} ∪ {w | Exceptional m w} :=
-    Set.ext (good_split hm)
-  rw [cnt,hs,Set.ncard_union_eq (ordinary_disjoint_exceptional hm),exceptional_count hm]
+      {w | q6 (m+1) (m+1) w} ∪ {w | q8 m w} :=
+    Set.ext (q68 hm)
+  rw [cnt,hs,Set.ncard_union_eq (q14 hm),q35 hm]
 
-theorem full_of_ordinary_counts (h : ∀ n : ℕ, 2 ≤ n →
-    Set.ncard {w | Ordinary n n w} = Set.ncard {w | Ordinary (n+1) n w}) :
+theorem q18 (h : ∀ n : ℕ, 2 ≤ n →
+    Set.ncard {w | q6 n n w} = Set.ncard {w | q6 (n+1) n w}) :
     ∀ n : ℕ, 2 ≤ n → a n = a332783 n + Nat.factorial (n-1) := by
   rintro (_|m) hn
   · omega
   · change cnt (m+1) (m+1) = cnt (m+1+1) (m+1) + _
-    rw [cnt_short_split (by omega : 1 ≤ m), h (m+1) hn]
-    have he : {w | Good (m+1+1) (m+1) w} = {w | Ordinary (m+1+1) (m+1) w} :=
-      Set.ext (long_ordinary hn)
+    rw [q49 (by omega : 1 ≤ m), h (m+1) hn]
+    have he : {w | Good (m+1+1) (m+1) w} = {w | q6 (m+1+1) (m+1) w} :=
+      Set.ext (q56 hn)
     simp [cnt,he]
 
 
@@ -480,14 +480,14 @@ end A332784Exceptional
 namespace A332784Exceptional
 open OMA.S_oeis_a332784
 
-/-- A labeled ordinary tiling.  Each position is reached by exactly one occurrence. -/
+/-- A labeled ordinary tiling.  Each q9 is reached by exactly one occurrence. -/
 structure OrdinaryTiling (c n : ℕ) where
   gap : Fin n → ℕ
   start : Fin n → ℕ
   sorted : Antitone gap
   small : ∀ v, gap v < n
   bounds : ∀ v, ∀ j < c, start v + j * (gap v + 1) < c*n
-  covers : Function.Bijective (position bounds)
+  covers : Function.Bijective (q9 bounds)
 
 namespace OrdinaryTiling
 
@@ -517,11 +517,11 @@ theorem fiber {c n : ℕ} (t : OrdinaryTiling c n) (v : Fin n) (i : Fin (c*n)) :
     have hi : i = t.cells (v,⟨j,hj⟩) := Fin.ext he
     simp [word,hi]
 
-theorem ordinary {c n : ℕ} (t : OrdinaryTiling c n) : Ordinary c n t.word :=
+theorem ordinary {c n : ℕ} (t : OrdinaryTiling c n) : q6 c n t.word :=
   ⟨t.gap,t.sorted,t.small,fun v => ⟨t.start v,t.bounds v,t.fiber v⟩⟩
 
-/-- An actual labeled word determines its first position and its second position for each label. -/
-theorem data_unique {c n : ℕ} (hc : 2 ≤ c) {w : Fin (c*n) → Fin n}
+/-- An actual labeled word determines its first q9 and its second q9 for each label. -/
+theorem q64 {c n : ℕ} (hc : 2 ≤ c) {w : Fin (c*n) → Fin n}
     {s b s' b' : Fin n → ℕ}
     (h : ∀ v, ∀ j < c, s v+j*(b v+1)<c*n)
     (h' : ∀ v, ∀ j < c, s' v+j*(b' v+1)<c*n)
@@ -554,24 +554,24 @@ theorem data_unique {c n : ℕ} (hc : 2 ≤ c) {w : Fin (c*n) → Fin n}
   obtain ⟨j',_,hj'⟩ := matchPos (h' v) (f' v) (f v) 1 (by omega)
   exact le_antisymm (leStep (by simpa using hj')) (leStep (by simpa using hj))
 
-theorem word_injective {c n : ℕ} (hc : 2 ≤ c) : Function.Injective (@word c n) := by
+theorem q53 {c n : ℕ} (hc : 2 ≤ c) : Function.Injective (@word c n) := by
   intro t u he
   have hu : ∀ v i, t.word i = v ↔ ∃ j < c, i.val = u.start v+j*(u.gap v+1) := by
     intro v i; rw [he]; exact u.fiber v i
-  obtain ⟨ss,gg⟩ := data_unique hc t.bounds u.bounds t.fiber hu
+  obtain ⟨ss,gg⟩ := q64 hc t.bounds u.bounds t.fiber hu
   exact OrdinaryTiling.ext gg ss
 
 noncomputable def equivalence {c n : ℕ} (hc : 2 ≤ c) :
-    OrdinaryTiling c n ≃ {w // Ordinary c n w} := by
-  let F (t : OrdinaryTiling c n) : {w // Ordinary c n w} := ⟨t.word,t.ordinary⟩
+    OrdinaryTiling c n ≃ {w // q6 c n w} := by
+  let F (t : OrdinaryTiling c n) : {w // q6 c n w} := ⟨t.word,t.ordinary⟩
   apply Equiv.ofBijective F
   constructor
   · intro t u he
-    exact word_injective hc (congrArg Subtype.val he)
+    exact q53 hc (congrArg Subtype.val he)
   · rintro ⟨w,b,ha,hsmall,hdata⟩
     have data := hdata
     choose s h hw using data
-    let t : OrdinaryTiling c n := ⟨b,s,ha,hsmall,h,position_bijective h hw⟩
+    let t : OrdinaryTiling c n := ⟨b,s,ha,hsmall,h,q10 h hw⟩
     refine ⟨t,Subtype.ext (funext fun i => ?_)⟩
     obtain ⟨j,hj,he⟩ := (hw (w i) i).mp rfl
     exact (t.fiber (w i) i).mpr ⟨j,hj,he⟩
@@ -579,10 +579,10 @@ noncomputable def equivalence {c n : ℕ} (hc : 2 ≤ c) :
 end OrdinaryTiling
 
 /-- A bijection of labeled tilings suffices for the whole desk target. -/
-theorem full_of_tiling_equiv
+theorem q26
     (e : ∀ n : ℕ, 2 ≤ n → Nonempty (OrdinaryTiling n n ≃ OrdinaryTiling (n+1) n)) :
     ∀ n : ℕ, 2 ≤ n → a n = a332783 n + Nat.factorial (n-1) := by
-  apply full_of_ordinary_counts
+  apply q18
   intro n hn
   obtain ⟨E⟩ := e n hn
   rw [← Nat.card_coe_set_eq,← Nat.card_coe_set_eq]
@@ -641,7 +641,7 @@ theorem Tile.advance (t : Tile) (hd : 0 < t.step) (w b x : ℤ) :
   · simp [h₁,h₂,h.mpr hx,hx]
   · simp [h₁,h₂,mt h.mp hx,hx]
 
-theorem cover_all_widths {ι : Type} [Fintype ι] (T : ι → Tile)
+theorem q44 {ι : Type} [Fintype ι] (T : ι → Tile)
     (hd : ∀ i, 0 < (T i).step) (hstart : ∀ i, 0 ≤ (T i).startBand)
     (n : ℕ)
     (balance : ∀ (b : ℕ), b < n → ∀ x : ℤ,
@@ -714,7 +714,7 @@ namespace BandTransfer
 
 open OMA.S_oeis_a332784
 
-theorem good_of_balanced {n w : ℕ} (hw : 0 < w) (T : Fin n → Tile)
+theorem q45 {n w : ℕ} (hw : 0 < w) (T : Fin n → Tile)
     (hd : ∀ i, 0 < (T i).step) (hr : ∀ i, 0 ≤ (T i).residue)
     (hr' : ∀ i, (T i).residue < (T i).step) (hq : ∀ i, 0 ≤ (T i).startBand)
     (hend : ∀ i, (T i).startBand + (T i).step ≤ n)
@@ -735,7 +735,7 @@ theorem good_of_balanced {n w : ℕ} (hw : 0 < w) (T : Fin n → Tile)
     have hx : x < w := Nat.mod_lt _ hw
     have heq : (b : ℤ)*w+x = i.val := by
       exact_mod_cast Nat.div_add_mod' i.val w
-    have hs := cover_all_widths T hd hq n balance (w:ℤ) b hb (x:ℤ)
+    have hs := q44 T hd hq n balance (w:ℤ) b hb (x:ℤ)
     have hi (v : Fin n) : (T v).cover w b x = 1 ↔ P i v := by
       rw [Tile.occurs_iff _ hwi (by positivity) (by exact_mod_cast hx) (hr v) (hr' v), heq]
       constructor
@@ -800,14 +800,14 @@ open OMA.S_oeis_a332784
 def encode {c n : ℕ} (t : OrdinaryTiling c n) (i : Fin n) : Tile :=
   ⟨(t.start i / c : ℕ), (t.start i % c : ℕ), (t.gap i + 1 : ℕ)⟩
 
-def Canonical {c n : ℕ} (t : OrdinaryTiling c n) : Prop :=
+def q19 {c n : ℕ} (t : OrdinaryTiling c n) : Prop :=
   ∀ i, t.start i % c < t.gap i + 1
 
-def Balanced {c n : ℕ} (t : OrdinaryTiling c n) : Prop :=
+def q27 {c n : ℕ} (t : OrdinaryTiling c n) : Prop :=
   ∀ (b : ℕ), b < n → ∀ x : ℤ,
     (∑ i, (encode t i).enter b x) - (∑ i, (encode t i).leave b x) = if b = 0 then 1 else 0
 
-def shifted {c n : ℕ} (t : OrdinaryTiling c n) (w : ℕ) (i : Fin n) : ℕ :=
+def q36 {c n : ℕ} (t : OrdinaryTiling c n) (w : ℕ) (i : Fin n) : ℕ :=
   t.start i / c*w + t.start i%c
 
 theorem end_le {c n : ℕ} (t : OrdinaryTiling c n) (hc : 0<c) (hnc : n≤c) (i : Fin n) :
@@ -823,7 +823,7 @@ theorem end_le {c n : ℕ} (t : OrdinaryTiling c n) (hc : 0<c) (hnc : n≤c) (i 
   nlinarith
 
 noncomputable def transfer {c n : ℕ} (t : OrdinaryTiling c n) (hc : 0<c) (hnc : n≤c)
-    (can : Canonical t) (bal : Balanced t) (w : ℕ) (hw : 0<w) : OrdinaryTiling w n := by
+    (can : q19 t) (bal : q27 t) (w : ℕ) (hw : 0<w) : OrdinaryTiling w n := by
   have hd (i) : 0 < (encode t i).step := by simp [encode]
   have hr (i) : 0 ≤ (encode t i).residue := by exact Int.natCast_nonneg _
   have hr' (i) : (encode t i).residue < (encode t i).step := by dsimp only [encode]; exact_mod_cast can i
@@ -834,32 +834,32 @@ noncomputable def transfer {c n : ℕ} (t : OrdinaryTiling c n) (hc : 0<c) (hnc 
     have h := t.sorted hij
     simp only [encode,Nat.cast_add,Nat.cast_one]
     omega
-  let bounds : ∀ i, ∀ j < w, shifted t w i + j*(t.gap i+1) < w*n := by
+  let bounds : ∀ i, ∀ j < w, q36 t w i + j*(t.gap i+1) < w*n := by
     intro i j hj
     have hh := end_le t hc hnc i
     have h1 := Nat.mul_le_mul_left w hh
     have h2 := Nat.mul_le_mul_right (t.gap i+1) (show j+1 ≤ w by omega)
-    dsimp [shifted]
+    dsimp [q36]
     have h3 := can i
     nlinarith
-  have wit := good_of_balanced hw (encode t) hd hr hr' hq he mono bal
+  have wit := q45 hw (encode t) hd hr hr' hq he mono bal
   let f := Classical.choose wit
   have hf := (Classical.choose_spec wit).2
-  refine ⟨t.gap, shifted t w, t.sorted, t.small, bounds, position_bijective (w:=f) bounds ?_⟩
+  refine ⟨t.gap, q36 t w, t.sorted, t.small, bounds, q10 (w:=f) bounds ?_⟩
   intro v i
   rw [show f i = v ↔ _ from hf i v]
   constructor <;> rintro ⟨j,hj,eqn⟩ <;> refine ⟨j,hj,?_⟩
   · dsimp [encode] at eqn
-    dsimp [shifted]
+    dsimp [q36]
     exact_mod_cast eqn
   · dsimp [encode]
-    dsimp [shifted] at eqn
+    dsimp [q36] at eqn
     exact_mod_cast eqn
 
-theorem roundtrip {c n w : ℕ} (t : OrdinaryTiling c n) (hc : 0<c) (hnc : n≤c)
-    (can : Canonical t) (bal : Balanced t) (hw : 0<w) (hnw : n≤w)
-    (can' : Canonical (transfer t hc hnc can bal w hw))
-    (bal' : Balanced (transfer t hc hnc can bal w hw)) :
+theorem q58 {c n w : ℕ} (t : OrdinaryTiling c n) (hc : 0<c) (hnc : n≤c)
+    (can : q19 t) (bal : q27 t) (hw : 0<w) (hnw : n≤w)
+    (can' : q19 (transfer t hc hnc can bal w hw))
+    (bal' : q27 (transfer t hc hnc can bal w hw)) :
     transfer (transfer t hc hnc can bal w hw) hw hnw can' bal' c hc = t := by
   apply OrdinaryTiling.ext
   · rfl
@@ -872,17 +872,17 @@ theorem roundtrip {c n w : ℕ} (t : OrdinaryTiling c n) (hc : 0<c) (hnc : n≤c
 
 theorem full_of_band_laws
     (laws : ∀ n : ℕ, 2 ≤ n → ∀ c : ℕ, (c=n ∨ c=n+1) →
-      ∀ t : OrdinaryTiling c n, Canonical t ∧ Balanced t) :
+      ∀ t : OrdinaryTiling c n, q19 t ∧ q27 t) :
     ∀ n : ℕ, 2 ≤ n → a n = a332783 n + Nat.factorial (n-1) := by
-  apply full_of_tiling_equiv
+  apply q26
   intro n hn
   have A := laws n hn n (Or.inl rfl)
   have B := laws n hn (n+1) (Or.inr rfl)
   exact ⟨{
     toFun := fun t => transfer t (by omega) le_rfl (A t).1 (A t).2 _ (by omega)
     invFun := fun t => transfer t (by omega) (by omega) (B t).1 (B t).2 _ (by omega)
-    left_inv := fun t => roundtrip t _ _ _ _ _ _ _ _
-    right_inv := fun t => roundtrip t _ _ _ _ _ _ _ _ }⟩
+    left_inv := fun t => q58 t _ _ _ _ _ _ _ _
+    right_inv := fun t => q58 t _ _ _ _ _ _ _ _ }⟩
 
 end A332784Transfer
 
@@ -896,7 +896,7 @@ def Quiet {ι : Type*} (S : Finset ι) (z : ι → ℂ) (M : ℕ) : Prop :=
 
 def pol (m : ℕ) (a : ℕ → ℂ) (z : ℂ) : ℂ := ∑ j ∈ range (m+1), a j*z^j
 
-theorem pol_sum {ι : Type*} (S : Finset ι) (z : ι → ℂ) {m : ℕ} (a : ℕ → ℂ)
+theorem q74 {ι : Type*} (S : Finset ι) (z : ι → ℂ) {m : ℕ} (a : ℕ → ℂ)
     (h : Quiet S z (m+2)) (ha : a 0 = 1) :
     (∑ i ∈ S, pol m a (z i)) = (S.card : ℂ) := by
   unfold pol
@@ -908,12 +908,12 @@ theorem pol_sum {ι : Type*} (S : Finset ι) (z : ι → ℂ) {m : ℕ} (a : ℕ
     simp [h j (by omega) (by have := mem_range.mp hj; omega)]
   · simp
 
-private theorem high_conj {z : ℂ} (hz : z*conj z=1) {p j : ℕ} (hj : j ≤ p) :
+private theorem q71 {z : ℂ} (hz : z*conj z=1) {p j : ℕ} (hj : j ≤ p) :
     z^p * conj (z^j) = z^(p-j) := by
   conv_lhs => lhs; rw [← Nat.sub_add_cancel hj, pow_add]
   rw [mul_assoc, map_pow, ← mul_pow, hz, one_pow, mul_one]
 
-private theorem endpoint (m : ℕ) (a : ℕ → ℂ) (z : ℂ) (hz : z*conj z=1) :
+private theorem q73 (m : ℕ) (a : ℕ → ℂ) (z : ℂ) (hz : z*conj z=1) :
     (1+z^(m+2))*conj (z*pol m a z) =
       ∑ j ∈ range (m+1), conj (a j)*(conj (z^(j+1))+z^(m+2-(j+1))) := by
   have hP : z*pol m a z = ∑ j ∈ range (m+1), a j * z^(j+1) := by
@@ -924,14 +924,14 @@ private theorem endpoint (m : ℕ) (a : ℕ → ℂ) (z : ℂ) (hz : z*conj z=1)
   rw [hP,map_sum,mul_sum]
   apply sum_congr rfl
   intro j hj
-  have he := high_conj hz (show j+1 ≤ m+2 by have := mem_range.mp hj; omega)
+  have he := q71 hz (show j+1 ≤ m+2 by have := mem_range.mp hj; omega)
   rw [map_mul]
   linear_combination conj (a j)*he
 
-theorem endpoint_sum {ι : Type*} (S : Finset ι) (z : ι → ℂ) {m : ℕ} (a : ℕ → ℂ)
+theorem q60 {ι : Type*} (S : Finset ι) (z : ι → ℂ) {m : ℕ} (a : ℕ → ℂ)
     (h : Quiet S z (m+2)) (hu : ∀ i ∈ S, z i * conj (z i) = 1) :
     (∑ i ∈ S, (1+z i^(m+2))*conj (z i*pol m a (z i))) = 0 := by
-  rw [sum_congr rfl (fun i hi => endpoint m a (z i) (hu i hi)),sum_comm]
+  rw [sum_congr rfl (fun i hi => q73 m a (z i) (hu i hi)),sum_comm]
   apply sum_eq_zero
   intro j hj; have hh := mem_range.mp hj
   rw [← mul_sum,sum_add_distrib,← map_sum,h (j+1) (by omega) (by omega),
@@ -939,7 +939,7 @@ theorem endpoint_sum {ι : Type*} (S : Finset ι) (z : ι → ℂ) {m : ℕ} (a 
   simp
 
 /-- A polynomial certificate forces at least one point into the prescribed arc. -/
-theorem arc_of_certificate {ι : Type*} (S : Finset ι) (hS : S.Nonempty) (z : ι → ℂ)
+theorem q32 {ι : Type*} (S : Finset ι) (hS : S.Nonempty) (z : ι → ℂ)
     {m : ℕ} (a : ℕ → ℂ) (ha : a 0=1) (γ : ℝ)
     (hc : ∀ w : ℂ, (w^2-2*(γ:ℂ)*w+1)*pol m a w=1+w^(m+2))
     (hu : ∀ i∈S, z i*conj (z i)=1) (h : Quiet S z (m+2)) :
@@ -947,7 +947,7 @@ theorem arc_of_certificate {ι : Type*} (S : Finset ι) (hS : S.Nonempty) (z : �
   by_contra! hbad
   have nonzero : ∃ i ∈ S, pol m a (z i) ≠ 0 := by
     by_contra! hall
-    have hh := pol_sum S z a h ha
+    have hh := q74 S z a h ha
     rw [sum_eq_zero hall] at hh
     exact (Nat.cast_ne_zero.mpr (card_pos.mpr hS).ne' : (S.card : ℂ) ≠ 0) hh.symm
   have hevery (i) (hi : i∈S) :
@@ -961,7 +961,7 @@ theorem arc_of_certificate {ι : Type*} (S : Finset ι) (hS : S.Nonempty) (z : �
       linear_combination -z i*hre - (hu i hi)
     rw [hquad, ← Complex.mul_conj]
     linear_combination 2*((z i).re-γ : ℂ)*pol m a (z i)*conj (pol m a (z i))*(hu i hi)
-  have he := endpoint_sum S z a h hu
+  have he := q60 S z a h hu
   rw [sum_congr rfl hevery,← Complex.ofReal_sum] at he
   have hreal := Complex.ofReal_eq_zero.mp he
   have hh : 0 < ∑ i ∈ S, -(2*((z i).re-γ)*normSq (pol m a (z i))) := by
@@ -977,7 +977,7 @@ theorem arc_of_certificate {ι : Type*} (S : Finset ι) (hS : S.Nonempty) (z : �
 
 
 open Polynomial in
-theorem polynomial_certificate (m : ℕ) :
+theorem q21 (m : ℕ) :
     ∃ a : ℕ → ℂ, a 0 = 1 ∧ ∀ z : ℂ,
       (z^2-2*(Real.cos (Real.pi/(m+2)):ℂ)*z+1)*pol m a z = 1+z^(m+2) := by
   let θ : ℝ := Real.pi/(m+2)
@@ -1038,11 +1038,11 @@ theorem polynomial_certificate (m : ℕ) :
     linear_combination -z*hre+hau
   rw [hev,← he,← seq,add_comm]
 
-theorem support_meets_arc {ι : Type*} (S : Finset ι) (hS : S.Nonempty)
+theorem q37 {ι : Type*} (S : Finset ι) (hS : S.Nonempty)
     (z : ι → ℂ) (m : ℕ) (hu : ∀ i∈S, z i*conj (z i)=1)
     (hm : Quiet S z (m+2)) : ∃ i ∈ S, Real.cos (Real.pi/(m+2)) ≤ (z i).re := by
-  obtain ⟨a,ha,hc⟩ := polynomial_certificate m
-  exact arc_of_certificate S hS z a ha _ hc hu hm
+  obtain ⟨a,ha,hc⟩ := q21 m
+  exact q32 S hS z a ha _ hc hu hm
 
 
 /-- Residues in a complete common period. -/
@@ -1062,7 +1062,7 @@ theorem cls_eq {L d r : ℕ} (hd : 0<d) (hdL : d∣L) (hr : r<d) :
     have h := Nat.mul_le_mul_right d (show j+1≤q from hj)
     nlinarith
 
-theorem class_moment {L d r k : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ L)
+theorem q38 {L d r k : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ L)
     (hd : 0 < d) (hdL : d ∣ L) (hr : r < d) (hk : 0 < k) (hdk : d*k < L) :
     ∑ x ∈ cls L d r, (ζ^x)^k = 0 := by
   rw [cls_eq hd hdL hr,sum_image]
@@ -1082,7 +1082,7 @@ theorem class_moment {L d r k : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ L)
     exact Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel he)
 
 /-- Fourier moments of the uncovered set when full classes are disjoint. -/
-theorem uncovered_quiet {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M : ℕ}
+theorem q50 {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M : ℕ}
     (hL : L = D*M) (hD : 0 < D)
     (hp : ∀ i∈A, 0<d i ∧ d i≤D ∧ d i∣L ∧ r i<d i)
     (hdis : (A : Set ι).PairwiseDisjoint (fun i => cls L (d i) (r i)))
@@ -1095,7 +1095,7 @@ theorem uncovered_quiet {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M :
     intro x hx
     obtain ⟨i,_,hi⟩ := mem_biUnion.mp hx
     exact (mem_filter.mp hi).1
-  have all := class_moment hζ (d:=1) (r:=0) (by omega) (one_dvd L) (by omega) hk
+  have all := q38 hζ (d:=1) (r:=0) (by omega) (one_dvd L) (by omega) hk
     (by simpa [hL] using hkm.trans_le (by simpa using Nat.mul_le_mul_right M hD : M ≤ D*M))
   have all' : (∑ x ∈ range L, (ζ^x)^k)=0 := by simpa [cls,Nat.mod_one] using all
   have other : (∑ x ∈ A.biUnion (fun i => cls L (d i) (r i)), (ζ^x)^k)=0 := by
@@ -1103,7 +1103,7 @@ theorem uncovered_quiet {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M :
     apply sum_eq_zero
     intro i hi
     obtain ⟨hd,hb,hdiv,hr⟩ := hp i hi
-    apply class_moment hζ hd hdiv hr hk
+    apply q38 hζ hd hdiv hr hk
     rw [hL]
     exact lt_of_le_of_lt (Nat.mul_le_mul_right k hb) (Nat.mul_lt_mul_of_pos_left hkm hD)
   have hh := sum_sdiff hsub (f:=fun x => (ζ^x)^k)
@@ -1112,7 +1112,7 @@ theorem uncovered_quiet {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M :
 
 noncomputable def angle (L D x : ℕ) : ℝ := Real.pi*(2*(x:ℝ) - D + 1)/L
 
-theorem outside_arc {L D M x : ℕ} (hL : L=D*M) (hd : 0<D) (hm : 0<M)
+theorem q65 {L D M x : ℕ} (hL : L=D*M) (hd : 0<D) (hm : 0<M)
     (hx : D≤x) (hxl : x < L) : Real.cos (angle L D x) < Real.cos (Real.pi/M) := by
   have hlpos : (0:ℝ) < L := by exact_mod_cast (hL ▸ Nat.mul_pos hd hm)
   have hdpos : (0:ℝ) < D := by exact_mod_cast hd
@@ -1134,7 +1134,7 @@ theorem outside_arc {L D M x : ℕ} (hL : L=D*M) (hd : 0<D) (hm : 0<M)
   · rw [← Real.cos_two_pi_sub (angle L D x)]
     exact Real.cos_lt_cos_of_nonneg_of_le_pi αpos (by linarith) (by linarith)
 
-theorem quiet_angle {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M : ℕ}
+theorem q66 {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M : ℕ}
     (hL : L=D*M) (hD : 0<D) (hM : 0<M)
     (hp : ∀ i∈A, 0<d i ∧ d i≤D ∧ d i∣L ∧ r i<d i)
     (hdis : (A : Set ι).PairwiseDisjoint (fun i => cls L (d i) (r i))) :
@@ -1147,7 +1147,7 @@ theorem quiet_angle {ι : Type*} (A : Finset ι) (d r : ι → ℕ) {L D M : ℕ
     unfold ρ ζ angle
     rw [← Complex.exp_nat_mul,← Complex.exp_add]
     congr 1; push_cast; ring
-  simpa only [hfun] using uncovered_quiet A d r hL hD hp hdis (ζ:=ζ) he ρ
+  simpa only [hfun] using q50 A d r hL hD hp hdis (ζ:=ζ) he ρ
 
 /-- Disjoint residue classes of moduli at most D covering D consecutive integers cover all naturals. -/
 theorem complete_of_cover_band {ι : Type*} (A : Finset ι) (d r : ι → ℕ) (D : ℕ) (hd : 0<D)
@@ -1194,10 +1194,10 @@ theorem complete_of_cover_band {ι : Type*} (A : Finset ι) (d r : ι → ℕ) (
     apply Finset.disjoint_left.mpr
     intro w hw hw'
     exact hdis i hi j hj hij w (mem_filter.mp hw).2 (mem_filter.mp hw').2
-  have hq : Quiet S z M := quiet_angle A d r rfl hd hm hp' hdis'
-  obtain ⟨y,hy,hcos⟩ := support_meets_arc S hS z m hu (hem ▸ hq)
+  have hq : Quiet S z M := q66 A d r rfl hd hm hp' hdis'
+  obtain ⟨y,hy,hcos⟩ := q37 S hS z m hu (hem ▸ hq)
   obtain ⟨hlow,hhigh⟩ := beyond y hy
-  have hlt := outside_arc (show L=D*M from rfl) hd hm hlow hhigh
+  have hlt := q65 (show L=D*M from rfl) hd hm hlow hhigh
   change Real.cos (Real.pi/(m+2)) ≤ (Complex.exp ((angle L D y : ℂ)*Complex.I)).re at hcos
   rw [Complex.exp_ofReal_mul_I_re] at hcos
   rw [hem,Nat.cast_add,Nat.cast_ofNat] at hlt
@@ -1207,49 +1207,49 @@ end A332784Fourier
 
 namespace A332784Height
 
-def InClass (s d x : ℤ) : Prop := d ∣ x-s
+def q1 (s d x : ℤ) : Prop := d ∣ x-s
 
-instance (s d x : ℤ) : Decidable (InClass s d x) := inferInstanceAs (Decidable (d ∣ x-s))
+instance (s d x : ℤ) : Decidable (q1 s d x) := inferInstanceAs (Decidable (d ∣ x-s))
 
-def addClass (H : ℤ → ℤ) (s d x : ℤ) : ℤ :=
-  if InClass s d x then H x+d else H x
+def q5 (H : ℤ → ℤ) (s d x : ℤ) : ℤ :=
+  if q1 s d x then H x+d else H x
 
-def Separates (H : ℤ → ℤ) : Prop := ∀ k : ℤ, Function.Injective (fun x => x-k*H x)
+def q20 (H : ℤ → ℤ) : Prop := ∀ k : ℤ, Function.Injective (fun x => x-k*H x)
 
-theorem separates_zero : Separates (fun _ => 0) := by
+theorem q54 : q20 (fun _ => 0) := by
   intro k x y eqn
   simpa using eqn
 
-theorem class_shift (s d x k : ℤ) : InClass s d (x-k*d) ↔ InClass s d x := by
-  unfold InClass
+theorem q28 (s d x k : ℤ) : q1 s d (x-k*d) ↔ q1 s d x := by
+  unfold q1
   rw [show x-k*d-s = (x-s)-d*k by ring]
   exact dvd_sub_left (dvd_mul_right d k)
 
-theorem separates_addClass (H : ℤ → ℤ) (s d q : ℤ) (inj : Separates H)
-    (flat : ∀ x, InClass s d x → H x=q) : Separates (addClass H s d) := by
+theorem q33 (H : ℤ → ℤ) (s d q : ℤ) (inj : q20 H)
+    (flat : ∀ x, q1 s d x → H x=q) : q20 (q5 H s d) := by
   intro k x y eqn
-  change x-k*addClass H s d x = y-k*addClass H s d y at eqn
-  have move (v : ℤ) (hv : InClass s d v) :
-      v-k*addClass H s d v = (v-k*d)-k*H (v-k*d) := by
-    have hb := (class_shift s d v k).mpr hv
-    simp only [addClass, if_pos hv, flat _ hv, flat _ hb]
+  change x-k*q5 H s d x = y-k*q5 H s d y at eqn
+  have move (v : ℤ) (hv : q1 s d v) :
+      v-k*q5 H s d v = (v-k*d)-k*H (v-k*d) := by
+    have hb := (q28 s d v k).mpr hv
+    simp only [q5, if_pos hv, flat _ hv, flat _ hb]
     ring
-  by_cases hx : InClass s d x <;> by_cases hy : InClass s d y
+  by_cases hx : q1 s d x <;> by_cases hy : q1 s d y
   · rw [move _ hx, move _ hy] at eqn
     have eq' : x-k*d=y-k*d := inj k eqn
     omega
-  · rw [move _ hx, addClass, if_neg hy] at eqn
+  · rw [move _ hx, q5, if_neg hy] at eqn
     have eq' : x-k*d=y := inj k eqn
-    exact False.elim (hy (eq' ▸ (class_shift s d x k).mpr hx))
-  · rw [move _ hy, addClass, if_neg hx] at eqn
+    exact False.elim (hy (eq' ▸ (q28 s d x k).mpr hx))
+  · rw [move _ hy, q5, if_neg hx] at eqn
     have eq' : x=y-k*d := inj k eqn
-    exact False.elim (hx (eq' ▸ (class_shift s d y k).mpr hy))
-  · simp only [addClass, if_neg hx, if_neg hy] at eqn
+    exact False.elim (hx (eq' ▸ (q28 s d y k).mpr hy))
+  · simp only [q5, if_neg hx, if_neg hy] at eqn
     exact inj k eqn
 
 /-- A fitting tile can only see minimum-height cells at each of its sampled positions. -/
-theorem sampled_flat (H : ℤ → ℤ) (m : ℕ) (s d q r : ℤ) (hm : 0 < (m:ℤ)) (hd : d ≤ m)
-    (hr : r < m) (lower : ∀ x, q ≤ H x) (inj : Separates H)
+theorem q61 (H : ℤ → ℤ) (m : ℕ) (s d q r : ℤ) (hm : 0 < (m:ℤ)) (hd : d ≤ m)
+    (hr : r < m) (lower : ∀ x, q ≤ H x) (inj : q20 H)
     (fits : ∀ j : ℕ, j < m → (m:ℤ)*(H (s+j*d)-q) ≤ r+j*d) :
     ∀ j : ℕ, j < m → H (s+j*d)=q := by
   intro j
@@ -1284,15 +1284,15 @@ theorem sampled_flat (H : ℤ → ℤ) (m : ℕ) (s d q r : ℤ) (hm : 0 < (m:�
       omega
 
 /-- Two compatible integer residue classes already meet among the first e indices in one class. -/
-theorem sampled_meet {s d a e x : ℤ} (he : 0 < e) (hC : InClass s d x)
-    (hE : InClass a e x) : ∃ j : ℕ, (j:ℤ) < e ∧ InClass a e (s+j*d) := by
+theorem q62 {s d a e x : ℤ} (he : 0 < e) (hC : q1 s d x)
+    (hE : q1 a e x) : ∃ j : ℕ, (j:ℤ) < e ∧ q1 a e (s+j*d) := by
   obtain ⟨k,hk⟩ := hC
   obtain ⟨z,hz⟩ := hE
   have hj0 := Int.emod_nonneg k he.ne'
   refine ⟨(k%e).toNat, ?_, ?_⟩
   · rw [Int.toNat_of_nonneg hj0]
     exact Int.emod_lt_of_pos k he
-  · unfold InClass
+  · unfold q1
     refine ⟨z-d*(k/e), ?_⟩
     rw [Int.toNat_of_nonneg hj0]
     have hdiv := Int.emod_add_mul_ediv k e
@@ -1304,11 +1304,11 @@ end A332784Height
 namespace A332784Height
 open Finset
 
-theorem complete_int_band {ι : Type*} (A : Finset ι) (d : ι → ℕ) (s : ι → ℤ)
+theorem q39 {ι : Type*} (A : Finset ι) (d : ι → ℕ) (s : ι → ℤ)
     (m : ℕ) (base : ℤ) (hm : 0 < m) (hd : ∀ i∈A, 0 < d i ∧ d i ≤ m)
-    (sep : ∀ i∈A, ∀ j∈A, i ≠ j → ∀ z, InClass (s i) (d i) z → ¬ InClass (s j) (d j) z)
-    (cover : ∀ k : ℕ, k < m → ∃ i∈A, InClass (s i) (d i) (base+k)) :
-    ∀ z : ℤ, ∃ i∈A, InClass (s i) (d i) z := by
+    (sep : ∀ i∈A, ∀ j∈A, i ≠ j → ∀ z, q1 (s i) (d i) z → ¬ q1 (s j) (d j) z)
+    (cover : ∀ k : ℕ, k < m → ∃ i∈A, q1 (s i) (d i) (base+k)) :
+    ∀ z : ℤ, ∃ i∈A, q1 (s i) (d i) z := by
   classical
   let r (i : ι) := ((s i-base)%(d i:ℤ)).toNat
   have cast_r (i) (hi : i∈A) : (r i : ℤ) = (s i-base)%(d i:ℤ) := by
@@ -1318,11 +1318,11 @@ theorem complete_int_band {ι : Type*} (A : Finset ι) (d : ι → ℕ) (s : ι 
     have h := Int.emod_lt_of_pos (s i-base) (show (0:ℤ) < d i by exact_mod_cast (hd i hi).1)
     rw [← cast_r i hi] at h
     exact_mod_cast h
-  have iff_ (i) (hi : i∈A) (x : ℕ) : x%(d i)=r i ↔ InClass (s i) (d i) (base+x) := by
+  have iff_ (i) (hi : i∈A) (x : ℕ) : x%(d i)=r i ↔ q1 (s i) (d i) (base+x) := by
     have cast_ : x%(d i)=r i ↔ (x:ℤ)%(d i:ℤ)=(r i:ℤ) := by exact_mod_cast Iff.rfl
     rw [cast_,cast_r i hi]
     change (x:ℤ) ≡ (s i-base) [ZMOD (d i:ℤ)] ↔ _
-    rw [Int.modEq_iff_dvd, InClass]
+    rw [Int.modEq_iff_dvd, q1]
     rw [show s i-base-x = -(base+x-s i) by ring]
     exact dvd_neg
   have complete := A332784Fourier.complete_of_cover_band A d r m hm hp
@@ -1344,7 +1344,7 @@ theorem complete_int_band {ι : Type*} (A : Finset ι) (d : ι → ℕ) (s : ι 
     have := Int.emod_add_mul_ediv (z-base) (L:ℤ)
     omega
   refine ⟨i,hi,?_⟩
-  unfold InClass at *
+  unfold q1 at *
   rw [show z-s i = (z-base-k)+(base+k-s i) by ring]
   exact dvd_add (hiL.trans hdiff) ha
 
@@ -1354,14 +1354,14 @@ namespace A332784Height
 open A332784Exceptional A332784Transfer Finset
 
 def stride {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) := t.gap i + 1
-def firstRow {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) := t.start i/m
+def q3 {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) := t.start i/m
 def offset {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) := t.start i%m
 
 def Active {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) (b : ℕ) : Prop :=
-  firstRow t i ≤ b ∧ b < firstRow t i+stride t i
+  q3 t i ≤ b ∧ b < q3 t i+stride t i
 
 def At {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) (b : ℕ) (z : ℤ) : Prop :=
-  Active t i b ∧ InClass (t.start i) (stride t i) z
+  Active t i b ∧ q1 (t.start i) (stride t i) z
 
 instance {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) (b : ℕ) (z : ℤ) : Decidable (At t i b z) := by
   unfold At Active
@@ -1370,30 +1370,30 @@ instance {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) (b : ℕ) (z : ℤ) : 
 def Cell {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) (x : ℕ) : Prop :=
   ∃ j < m, x=t.start i+j*stride t i
 
-theorem start_eq {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) :
-    t.start i=firstRow t i*m+offset t i := (Nat.div_add_mod' _ _).symm
+theorem q40 {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) :
+    t.start i=q3 t i*m+offset t i := (Nat.div_add_mod' _ _).symm
 
-theorem class_iff_cover {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) (b : ℕ) (z : ℤ) :
+theorem q22 {m n : ℕ} (t : OrdinaryTiling m n) (i : Fin n) (b : ℕ) (z : ℤ) :
     (encode t i).cover m b (z-b*m) = if At t i b z then 1 else 0 := by
   classical
-  have hstart : (t.start i:ℤ) = (firstRow t i:ℤ)*m + offset t i := by exact_mod_cast start_eq t i
+  have hstart : (t.start i:ℤ) = (q3 t i:ℤ)*m + offset t i := by exact_mod_cast q40 t i
   have hdv : (stride t i:ℤ) ∣ z-(t.start i:ℤ) ↔
-      (stride t i:ℤ) ∣ z-b*m+((b:ℤ)-firstRow t i)*m-offset t i := by
+      (stride t i:ℤ) ∣ z-b*m+((b:ℤ)-q3 t i)*m-offset t i := by
     rw [hstart]
     ring_nf
   have active : (encode t i).active b ↔ Active t i b := by
-    unfold BandTransfer.Tile.active encode Active firstRow stride
+    unfold BandTransfer.Tile.active encode Active q3 stride
     push_cast
     omega
   unfold BandTransfer.Tile.cover
   by_cases ha : Active t i b
   · rw [if_pos (active.mpr ha)]
     unfold BandTransfer.Tile.hits
-    change (if (stride t i:ℤ) ∣ z-b*m+((b:ℤ)-firstRow t i)*m-offset t i then 1 else 0) = _
-    simp only [← hdv, At, ha, true_and, InClass]
+    change (if (stride t i:ℤ) ∣ z-b*m+((b:ℤ)-q3 t i)*m-offset t i then 1 else 0) = _
+    simp only [← hdv, At, ha, true_and, q1]
   · simp [mt active.mp ha, At, ha]
 
-theorem cell_iff_at {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (i : Fin n)
+theorem q29 {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (i : Fin n)
     (can : offset t i < stride t i) (x : ℕ) : Cell t i x ↔ At t i (x/m) x := by
   classical
   let b := x/m
@@ -1405,13 +1405,13 @@ theorem cell_iff_at {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (i : Fin n
     exact_mod_cast can
   have he := (encode t i).occurs_iff (w:=(m:ℤ)) (b:=(b:ℤ)) (x:=(r:ℤ))
     (by exact_mod_cast hm) (Int.natCast_nonneg r) hr (Int.natCast_nonneg _) off
-  have hstart : (t.start i:ℤ) = (firstRow t i:ℤ)*m + offset t i := by exact_mod_cast start_eq t i
-  rw [show (r:ℤ)=(x:ℤ)-(b:ℤ)*m by omega, class_iff_cover] at he
+  have hstart : (t.start i:ℤ) = (q3 t i:ℤ)*m + offset t i := by exact_mod_cast q40 t i
+  rw [show (r:ℤ)=(x:ℤ)-(b:ℤ)*m by omega, q22] at he
   simp only [ite_eq_left_iff, zero_ne_one, imp_false, not_not] at he
   have sum : (b:ℤ)*m+((x:ℤ)-(b:ℤ)*m)=x := by ring
   rw [sum] at he
   change At t i b x ↔ ∃ j : ℤ, 0 ≤ j ∧ j < m ∧
-      (x:ℤ)=(firstRow t i:ℤ)*m+offset t i+j*(stride t i:ℤ) at he
+      (x:ℤ)=(q3 t i:ℤ)*m+offset t i+j*(stride t i:ℤ) at he
   rw [← hstart] at he
   constructor
   · rintro ⟨j,hj,eq'⟩
@@ -1424,55 +1424,55 @@ theorem cell_iff_at {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (i : Fin n
     · have hj' : (j.toNat:ℤ)=j := Int.toNat_of_nonneg hj
       exact_mod_cast (show (x:ℤ)=(t.start i:ℤ)+(j.toNat:ℤ)*(stride t i:ℤ) by simpa [hj'] using hx)
 
-theorem cell_unique {m n : ℕ} (t : OrdinaryTiling m n) {u v : Fin n} {x : ℕ}
+theorem q46 {m n : ℕ} (t : OrdinaryTiling m n) {u v : Fin n} {x : ℕ}
     (h : Cell t u x) (h' : Cell t v x) : u=v := by
   obtain ⟨j,hj,he⟩ := h
   obtain ⟨k,hk,hf⟩ := h'
-  have same : position t.bounds (u,⟨j,hj⟩) = position t.bounds (v,⟨k,hk⟩) := Fin.ext (he.symm.trans hf)
+  have same : q9 t.bounds (u,⟨j,hj⟩) = q9 t.bounds (v,⟨k,hk⟩) := Fin.ext (he.symm.trans hf)
   exact congrArg Prod.fst (t.covers.1 same)
 
-theorem some_cell {m n : ℕ} (t : OrdinaryTiling m n) (x : ℕ) (hx : x < m*n) :
+theorem q59 {m n : ℕ} (t : OrdinaryTiling m n) (x : ℕ) (hx : x < m*n) :
     ∃ i, Cell t i x := by
   obtain ⟨⟨v,j⟩,he⟩ := t.covers.2 ⟨x,hx⟩
   exact ⟨v,j.val,j.isLt,(congrArg Fin.val he).symm⟩
 
 structure State {m n : ℕ} (t : OrdinaryTiling m n) (p : ℕ) (H : ℤ → ℤ) : Prop where
   can : ∀ i, t.start i < p → offset t i < stride t i
-  inj : Separates H
+  inj : q20 H
   levels : ∀ b : ℕ, ∀ z : ℤ, (b:ℤ) < H z ↔ ∃ i, t.start i < p ∧ At t i b z
   unique : ∀ b z i j, t.start i < p → t.start j < p → At t i b z → At t j b z → i=j
 
-theorem state_zero {m n : ℕ} (t : OrdinaryTiling m n) : State t 0 (fun _ => 0) := by
-  exact ⟨by simp, separates_zero, by simp, by simp⟩
+theorem q69 {m n : ℕ} (t : OrdinaryTiling m n) : State t 0 (fun _ => 0) := by
+  exact ⟨by simp, q54, by simp, by simp⟩
 
 end A332784Height
 
 namespace A332784Height
 open A332784Exceptional Finset
 
-theorem start_injective {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) :
+theorem q51 {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) :
     Function.Injective t.start := by
   intro i j eqn
-  apply cell_unique t (x:=t.start i)
+  apply q46 t (x:=t.start i)
   · exact ⟨0,hm,by simp⟩
   · exact ⟨0,hm,by simpa using eqn⟩
 
-theorem frontier_flat {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n ≤ m)
+theorem q57 {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n ≤ m)
     (H : ℤ → ℤ) (st : State t p H) (v : Fin n) (hv : t.start v=p)
-    (lower : ∀ z, (firstRow t v:ℤ) ≤ H z) :
-    ∀ z, InClass p (stride t v) z → H z=firstRow t v := by
+    (lower : ∀ z, (q3 t v:ℤ) ≤ H z) :
+    ∀ z, q1 p (stride t v) z → H z=q3 t v := by
   let d := stride t v
-  let q := firstRow t v
+  let q := q3 t v
   let r := offset t v
   have hd : d ≤ m := (t.small v).trans_le hnm
-  have sr := start_eq t v
+  have sr := q40 t v
   have fits (j : ℕ) (hj : j < m) : (m:ℤ)*(H ((p:ℤ)+j*d)-q) ≤ r+j*d := by
     let x := p+j*d
     have cell : Cell t v x := ⟨j,hj,by dsimp [x,d]; rw [hv]⟩
     have bound : H x ≤ (x/m:ℕ) := by
       by_contra! h
       obtain ⟨u,hu,hat⟩ := (st.levels (x/m) x).mp h
-      have ev := cell_unique t ((cell_iff_at t hm u (st.can u hu) x).mpr hat) cell
+      have ev := q46 t ((q29 t hm u (st.can u hu) x).mpr hat) cell
       subst u
       omega
     have u := mul_le_mul_of_nonneg_right bound (Int.natCast_nonneg m)
@@ -1482,60 +1482,60 @@ theorem frontier_flat {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm :
     have xc : (x:ℤ) = (p:ℤ)+j*d := by simp [x]
     rw [← xc]
     nlinarith
-  have sample := sampled_flat H m p d q r (by exact_mod_cast hm) (by exact_mod_cast hd)
+  have sample := q61 H m p d q r (by exact_mod_cast hm) (by exact_mod_cast hd)
     (by exact_mod_cast Nat.mod_lt (t.start v) hm) lower st.inj fits
   intro z hC
   by_contra! hne
   have high : (q:ℤ) < H z := lt_of_le_of_ne (lower z) (Ne.symm hne)
   obtain ⟨u,hu,act,hE⟩ := (st.levels q z).mp high
-  obtain ⟨j,hj,meet⟩ := sampled_meet (show (0:ℤ) < stride t u by dsimp [stride]; omega) hC hE
+  obtain ⟨j,hj,meet⟩ := q62 (show (0:ℤ) < stride t u by dsimp [stride]; omega) hC hE
   have jm : j < m := by
     have h : j < stride t u := by exact_mod_cast hj
     exact h.trans_le ((t.small u).trans_le hnm)
   have above := (st.levels q ((p:ℤ)+j*d)).mpr ⟨u,hu,act,meet⟩
   exact (ne_of_lt above) (sample j jm).symm
 
-theorem canonical_frontier {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
+theorem q34 {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
     (H : ℤ → ℤ) (st : State t p H) (v : Fin n) (hv : t.start v=p)
-    (flat : ∀ z, InClass p (stride t v) z → H z=firstRow t v) :
+    (flat : ∀ z, q1 p (stride t v) z → H z=q3 t v) :
     offset t v < stride t v := by
   by_contra! h
   let d := stride t v
-  let q := firstRow t v
+  let q := q3 t v
   let r := offset t v
   let x := q*m+(r-d)
   have hr : r < m := Nat.mod_lt _ hm
   have hd : 0 < d := Nat.zero_lt_succ _
-  have sr : p=q*m+r := hv ▸ start_eq t v
+  have sr : p=q*m+r := hv ▸ q40 t v
   have he : x+d=p := by dsimp [x]; omega
   have xp : x < p := by omega
   have hpb := t.bounds v 0 hm
   simp only [zero_mul,add_zero,hv] at hpb
-  obtain ⟨u,j,hj,eqn⟩ := some_cell t x (xp.trans hpb)
+  obtain ⟨u,j,hj,eqn⟩ := q59 t x (xp.trans hpb)
   have hu : t.start u < p := by omega
-  have ha := (cell_iff_at t hm u (st.can u hu) x).mp ⟨j,hj,eqn⟩
+  have ha := (q29 t hm u (st.can u hu) x).mp ⟨j,hj,eqn⟩
   have xrow : x/m=q := by
     dsimp [x]
     rw [Nat.mul_comm q m, Nat.mul_add_div hm, Nat.div_eq_of_lt (show r-d < m by omega),add_zero]
   have high := (st.levels (x/m) x).mpr ⟨u,hu,ha⟩
   rw [xrow] at high
-  have ic : InClass p d x := by
+  have ic : q1 p d x := by
     refine ⟨-1,?_⟩
     have e' : (x:ℤ)+d=p := by exact_mod_cast he
     linarith
   exact high.ne (flat x ic).symm
 
-theorem state_insert {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
+theorem q63 {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
     (H : ℤ → ℤ) (st : State t p H) (v : Fin n) (hv : t.start v=p)
     (can : offset t v < stride t v)
-    (flat : ∀ z, InClass p (stride t v) z → H z=firstRow t v) :
-    State t (p+1) (addClass H p (stride t v)) := by
+    (flat : ∀ z, q1 p (stride t v) z → H z=q3 t v) :
+    State t (p+1) (q5 H p (stride t v)) := by
   have mem (i : Fin n) : t.start i < p+1 ↔ t.start i < p ∨ i=v := by
     constructor
     · intro hi
       by_cases h : t.start i < p
       · exact Or.inl h
-      · exact Or.inr (start_injective t hm (by omega))
+      · exact Or.inr (q51 t hm (by omega))
     · rintro (h|rfl) <;> omega
   have cross (b : ℕ) (z : ℤ) (i : Fin n) (hi : t.start i < p) (a : At t i b z)
       (av : At t v b z) : False := by
@@ -1550,7 +1550,7 @@ theorem state_insert {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
     rcases (mem i).mp hi with h|rfl
     · exact st.can _ h
     · exact can
-  · exact separates_addClass H p (stride t v) (firstRow t v) st.inj flat
+  · exact q33 H p (stride t v) (q3 t v) st.inj flat
   · intro b z
     have assoc : (∃ i, t.start i < p+1 ∧ At t i b z) ↔
         (∃ i, t.start i < p ∧ At t i b z) ∨ At t v b z := by
@@ -1564,12 +1564,12 @@ theorem state_insert {m n p : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
         · exact ⟨i,Or.inl hi,ha⟩
         · exact ⟨v,Or.inr rfl,ha⟩
     rw [assoc, ← st.levels b z]
-    by_cases hc : InClass p (stride t v) z
-    · simp only [addClass,flat z hc,At,Active,hv,hc,and_true]
+    by_cases hc : q1 p (stride t v) z
+    · simp only [q5,flat z hc,At,Active,hv,hc,and_true]
       have := Nat.zero_lt_succ (t.gap v)
       dsimp [stride]
       omega
-    · simp [addClass,hc,At,hv]
+    · simp [q5,hc,At,hv]
   · intro b z i j hi hj a a'
     rcases (mem i).mp hi with h|rfl <;> rcases (mem j).mp hj with h'|rfl
     · exact st.unique _ _ _ _ h h' a a'
@@ -1594,7 +1594,7 @@ theorem skip {m n p : ℕ} (t : OrdinaryTiling m n) (H : ℤ → ℤ) (st : Stat
   · intro b z i j hi hj
     exact st.unique b z i j ((iff_ _).mp hi) ((iff_ _).mp hj)
 
-theorem sweep_row {m n q : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n ≤ m)
+theorem q72 {m n q : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n ≤ m)
     (H : ℤ → ℤ) (st : State t (q*m) H) (lower : ∀ z, (q:ℤ) ≤ H z) :
     ∀ r ≤ m, ∃ H' : ℤ → ℤ, State t (q*m+r) H' ∧ ∀ z, (q:ℤ) ≤ H' z := by
   intro r
@@ -1606,21 +1606,21 @@ theorem sweep_row {m n q : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n �
     let p := q*m+r
     by_cases present : ∃ v, t.start v=p
     · obtain ⟨v,hv⟩ := present
-      have row : firstRow t v=q := by
-        unfold firstRow
+      have row : q3 t v=q := by
+        unfold q3
         rw [hv]
         dsimp [p]
         rw [Nat.mul_comm q m,Nat.mul_add_div hm,Nat.div_eq_of_lt (show r < m by omega),add_zero]
-      have lb : ∀ z, (firstRow t v:ℤ) ≤ F z := by simpa only [row] using lo
-      have flat := frontier_flat t hm hnm F hs v hv lb
-      have can := canonical_frontier t hm F hs v hv flat
-      refine ⟨addClass F p (stride t v),state_insert t hm F hs v hv can flat,?_⟩
+      have lb : ∀ z, (q3 t v:ℤ) ≤ F z := by simpa only [row] using lo
+      have flat := q57 t hm hnm F hs v hv lb
+      have can := q34 t hm F hs v hv flat
+      refine ⟨q5 F p (stride t v),q63 t hm F hs v hv can flat,?_⟩
       intro z
-      unfold addClass
+      unfold q5
       split <;> have := lo z <;> omega
     · exact ⟨F,skip t F hs present,lo⟩
 
-theorem raise_lower {m n q : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n ≤ m)
+theorem q67 {m n q : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n ≤ m)
     (hq : q < n) (H : ℤ → ℤ) (st : State t ((q+1)*m) H) :
     ∀ z, ((q+1:ℕ):ℤ) ≤ H z := by
   classical
@@ -1629,24 +1629,24 @@ theorem raise_lower {m n q : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n
   have hp (i : Fin n) (_ : i∈A) : 0 < stride t i ∧ stride t i ≤ m :=
     ⟨Nat.zero_lt_succ _,(t.small i).trans_le hnm⟩
   have dis (i) (hi : i∈A) (j) (hj : j∈A) (ne : i ≠ j) (z : ℤ)
-      (c1 : InClass (t.start i) (stride t i) z) (c2 : InClass (t.start j) (stride t j) z) : False := by
+      (c1 : q1 (t.start i) (stride t i) z) (c2 : q1 (t.start j) (stride t j) z) : False := by
     obtain ⟨hi,ai⟩ := (mem i).mp hi
     obtain ⟨hj,aj⟩ := (mem j).mp hj
     exact ne (st.unique q z i j hi hj ⟨ai,c1⟩ ⟨aj,c2⟩)
-  have inrow (r : ℕ) (hr : r < m) : ∃ i∈A, InClass (t.start i) (stride t i) ((q:ℤ)*m+r) := by
+  have inrow (r : ℕ) (hr : r < m) : ∃ i∈A, q1 (t.start i) (stride t i) ((q:ℤ)*m+r) := by
     let x := q*m+r
     have hx : x < (q+1)*m := by dsimp [x]; rw [Nat.succ_mul]; omega
     have leB : (q+1)*m ≤ m*n := by rw [Nat.mul_comm m n]; exact Nat.mul_le_mul_right m hq
-    obtain ⟨i,cell⟩ := some_cell t x (hx.trans_le leB)
+    obtain ⟨i,cell⟩ := q59 t x (hx.trans_le leB)
     have hi : t.start i < (q+1)*m := by obtain ⟨j,hj,eqn⟩ := cell; omega
-    have ar := (cell_iff_at t hm i (st.can i hi) x).mp cell
+    have ar := (q29 t hm i (st.can i hi) x).mp cell
     have row : x/m=q := by
       dsimp [x]
       rw [Nat.mul_comm q m,Nat.mul_add_div hm,Nat.div_eq_of_lt hr,add_zero]
     rw [row] at ar
     exact ⟨i,(mem i).mpr ⟨hi,ar.1⟩,by simpa [x] using ar.2⟩
   intro z
-  obtain ⟨i,hi,hc⟩ := complete_int_band A (stride t) (fun i => t.start i) m ((q:ℤ)*m) hm hp dis inrow z
+  obtain ⟨i,hi,hc⟩ := q39 A (stride t) (fun i => t.start i) m ((q:ℤ)*m) hm hp dis inrow z
   obtain ⟨hi,act⟩ := (mem i).mp hi
   have high := (st.levels q z).mpr ⟨i,hi,act,hc⟩
   omega
@@ -1655,13 +1655,13 @@ theorem sweep {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m) (hnm : n ≤ m) 
     ∀ q ≤ n, ∃ H : ℤ → ℤ, State t (q*m) H ∧ ∀ z, (q:ℤ) ≤ H z := by
   intro q
   induction q with
-  | zero => intro _; exact ⟨fun _ => 0,by simpa using state_zero t,by simp⟩
+  | zero => intro _; exact ⟨fun _ => 0,by simpa using q69 t,by simp⟩
   | succ q ih =>
     intro hq
     obtain ⟨H,st,lo⟩ := ih (by omega)
-    obtain ⟨F,st',_⟩ := sweep_row t hm hnm H st lo m (by rfl)
+    obtain ⟨F,st',_⟩ := q72 t hm hnm H st lo m (by rfl)
     rw [← Nat.succ_mul] at st'
-    exact ⟨F,st',raise_lower t hm hnm (by omega) F st'⟩
+    exact ⟨F,st',q67 t hm hnm (by omega) F st'⟩
 
 end A332784Height
 
@@ -1673,7 +1673,7 @@ open A332784Exceptional A332784Transfer BandTransfer
 of the checked transfer, including conservation at every integer column. -/
 theorem laws_of_full_stack {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
     (H : ℤ → ℤ) (st : State t (n*m) H) (top : ∀ z, (n:ℤ) ≤ H z) :
-    Canonical t ∧ Balanced t := by
+    q19 t ∧ q27 t := by
   classical
   have started (i : Fin n) : t.start i < n*m := by
     simpa [Nat.mul_comm] using t.bounds i 0 hm
@@ -1683,7 +1683,7 @@ theorem laws_of_full_stack {m n : ℕ} (t : OrdinaryTiling m n) (hm : 0 < m)
     have high : (b:ℤ) < H z := lt_of_lt_of_le (by exact_mod_cast hb) (top z)
     obtain ⟨i,_,hi⟩ := (st.levels b z).mp high
     have align : z-b*m=x := by dsimp [z]; ring
-    have formula (j : Fin n) := class_iff_cover t j b z
+    have formula (j : Fin n) := q22 t j b z
     simp only [align] at formula
     rw [Finset.sum_eq_single i]
     · rw [formula,if_pos hi]
