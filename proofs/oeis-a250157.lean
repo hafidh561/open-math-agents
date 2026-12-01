@@ -30,15 +30,15 @@ open OMA.S_oeis_a250157 PowerSeries
 /-! ### Section 1: Window condition characterization -/
 
 /-- The window condition on a 7-tuple of natural numbers. -/
-private def winCond (w : Fin 7 → ℕ) : Prop :=
+private def q12 (w : Fin 7 → ℕ) : Prop :=
   ∃ S ∈ (Finset.univ : Finset (Fin 7)).powersetCard 2,
     ∃ v : ℕ, (∀ t ∈ S, w t ≤ v) ∧ (∃ t ∈ S, w t = v) ∧
       (∀ t ∉ S, v ≤ w t) ∧ (∃ t ∉ S, w t = v)
 
-private lemma good_eq_true_iff {n : ℕ} (x : Fin 9 → Fin (n + 1)) :
+private lemma q20 {n : ℕ} (x : Fin 9 → Fin (n + 1)) :
     good x = true ↔
-      ∀ i (hi : i < (3 : ℕ)), winCond (fun t : Fin 7 => (x ⟨i + t.val, by omega⟩ : ℕ)) := by
-  unfold good winCond
+      ∀ i (hi : i < (3 : ℕ)), q12 (fun t : Fin 7 => (x ⟨i + t.val, by omega⟩ : ℕ)) := by
+  unfold good q12
   rw [decide_eq_true_iff]
   constructor
   · intro h i hi
@@ -66,20 +66,20 @@ private lemma good_eq_true_iff {n : ℕ} (x : Fin 9 → Fin (n + 1)) :
     · rcases h4 with ⟨t₂, ht₂, htv₂⟩
       exact ⟨t₂, ht₂, by simpa [OMA.S_oeis_a250157.get, show i + t₂.val < 9 by omega] using htv₂⟩
 
-/-- Count-based characterization of `winCond` on a list of 7 natural numbers. -/
-private def listWinCond (L : List ℕ) : Prop :=
+/-- Count-based characterization of `q12` on a list of 7 natural numbers. -/
+private def q6 (L : List ℕ) : Prop :=
   ∃ v : ℕ, L.countP (fun x => decide (x < v)) ≤ 1 ∧ 3 ≤ L.countP (fun x => decide (x ≤ v))
 
-private lemma listWinCond_of_perm {L₁ L₂ : List ℕ} (h : L₁.Perm L₂) :
-    listWinCond L₁ ↔ listWinCond L₂ := by
-  unfold listWinCond
+private lemma q8 {L₁ L₂ : List ℕ} (h : L₁.Perm L₂) :
+    q6 L₁ ↔ q6 L₂ := by
+  unfold q6
   constructor <;> rintro ⟨v, h1, h2⟩ <;> refine ⟨v, ?_, ?_⟩
   · rwa [← h.countP_eq]
   · rwa [← h.countP_eq]
   · rwa [h.countP_eq]
   · rwa [h.countP_eq]
 
-private lemma countP_map_finRange {k : ℕ} (w : Fin k → ℕ) (p : ℕ → Bool) :
+private lemma q25 {k : ℕ} (w : Fin k → ℕ) (p : ℕ → Bool) :
     ((List.finRange k).map w).countP p =
       ((Finset.univ : Finset (Fin k)).filter (fun t => p (w t) = true)).card := by
   rw [List.countP_map]
@@ -91,10 +91,10 @@ private lemma countP_map_finRange {k : ℕ} (w : Fin k → ℕ) (p : ℕ → Boo
   ext t
   simp
 
-private lemma winCond_iff_listWinCond (w : Fin 7 → ℕ) :
-    winCond w ↔ listWinCond ((List.finRange 7).map w) := by
-  unfold winCond listWinCond
-  simp only [countP_map_finRange, decide_eq_true_eq]
+private lemma q19 (w : Fin 7 → ℕ) :
+    q12 w ↔ q6 ((List.finRange 7).map w) := by
+  unfold q12 q6
+  simp only [q25, decide_eq_true_eq]
   constructor
   · rintro ⟨S, hS, v, h1, ⟨t₁, ht₁, htv₁⟩, h3, ⟨t₂, ht₂, htv₂⟩⟩
     rw [Finset.mem_powersetCard] at hS
@@ -169,11 +169,11 @@ private lemma winCond_iff_listWinCond (w : Fin 7 → ℕ) :
       · simp only [A, Finset.mem_filter, Finset.mem_univ, true_and] at ht₂A; omega
       · exact ht₂.2 ht₂E₁
 
-/-- `winCond` is preserved by strictly monotone maps. -/
-private lemma winCond_comp_strictMono {k m : ℕ} {f : Fin k → Fin m} (hf : StrictMono f)
+/-- `q12` is preserved by strictly monotone maps. -/
+private lemma q9 {k m : ℕ} {f : Fin k → Fin m} (hf : StrictMono f)
     (w : Fin 7 → Fin k) :
-    winCond (fun t => (f (w t) : ℕ)) ↔ winCond (fun t => (w t : ℕ)) := by
-  unfold winCond
+    q12 (fun t => (f (w t) : ℕ)) ↔ q12 (fun t => (w t : ℕ)) := by
+  unfold q12
   constructor
   · rintro ⟨S, hS, v, h1, ⟨t₁, ht₁, htv₁⟩, h3, ⟨t₂, ht₂, htv₂⟩⟩
     dsimp only at h1 htv₁ h3 htv₂
@@ -213,14 +213,14 @@ section OrderType
 
 open Classical
 
-private def goodProp {m : ℕ} (x : Fin 9 → Fin m) : Prop :=
-  ∀ i (hi : i < (3 : ℕ)), winCond (fun t : Fin 7 => (x ⟨i + t.val, by omega⟩ : ℕ))
+private def q7 {m : ℕ} (x : Fin 9 → Fin m) : Prop :=
+  ∀ i (hi : i < (3 : ℕ)), q12 (fun t : Fin 7 => (x ⟨i + t.val, by omega⟩ : ℕ))
 
-private noncomputable def surjGoodCount (k : ℕ) : ℕ :=
-  ((Finset.univ : Finset (Fin 9 → Fin k)).filter (fun r => Function.Surjective r ∧ goodProp r)).card
+private noncomputable def q1 (k : ℕ) : ℕ :=
+  ((Finset.univ : Finset (Fin 9 → Fin k)).filter (fun r => Function.Surjective r ∧ q7 r)).card
 
-private lemma surjGoodCount_nine : surjGoodCount 9 = 0 := by
-  unfold surjGoodCount
+private lemma q34 : q1 9 = 0 := by
+  unfold q1
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   intro r _ ⟨hsurj, hgood⟩
   have hinj : Function.Injective r := Finite.injective_iff_surjective.mpr hsurj
@@ -231,10 +231,10 @@ private lemma surjGoodCount_nine : surjGoodCount 9 = 0 := by
   have ht : t₁ = t₂ := Fin.ext (by simpa using congrArg Fin.val hidx)
   exact ht₂ (ht ▸ ht₁)
 
-private lemma card_fiber_eq_surjGoodCount {n k : ℕ} (V : Finset (Fin (n + 1))) (hV : V.card = k) :
+private lemma q15 {n k : ℕ} (V : Finset (Fin (n + 1))) (hV : V.card = k) :
     ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter
-      (fun x => Finset.univ.image x = V ∧ goodProp x)).card = surjGoodCount k := by
-  unfold surjGoodCount
+      (fun x => Finset.univ.image x = V ∧ q7 x)).card = q1 k := by
+  unfold q1
   let e : Fin k ≃o V := V.orderIsoOfFin hV
   let f : Fin k → Fin (n + 1) := fun j => (e j).val
   have hf : StrictMono f := fun a b hab => e.strictMono hab
@@ -254,7 +254,7 @@ private lemma card_fiber_eq_surjGoodCount {n k : ℕ} (V : Finset (Fin (n + 1)))
         refine ⟨i, ?_⟩
         simp [f, hi]
     · intro i hi
-      exact (winCond_comp_strictMono hf _).mpr (hgood i hi)
+      exact (q9 hf _).mpr (hgood i hi)
   · intro r₁ _ r₂ _ heq
     funext i
     have hval := congrFun heq i
@@ -283,23 +283,23 @@ private lemma card_fiber_eq_surjGoodCount {n k : ℕ} (V : Finset (Fin (n + 1)))
     · intro i hi
       have := hgood i hi
       rw [← hfr] at this
-      exact (winCond_comp_strictMono hf _).mp this
+      exact (q9 hf _).mp this
 
-private lemma a_eq_sum_choose (n : ℕ) :
-    a n = ∑ k ∈ Finset.Icc 1 8, (surjGoodCount k : ℤ) * ((n + 1).choose k : ℤ) := by
+private lemma q4 (n : ℕ) :
+    a n = ∑ k ∈ Finset.Icc 1 8, (q1 k : ℤ) * ((n + 1).choose k : ℤ) := by
   have ha_nat :
       ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => good x)).card =
-      ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => goodProp x)).card := by
+      ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => q7 x)).card := by
     congr 1
     ext x
     rw [Finset.mem_filter, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and, good_eq_true_iff, goodProp]
+    simp only [Finset.mem_univ, true_and, q20, q7]
   have hpart :
-      ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => goodProp x)).card =
-      ∑ k ∈ Finset.Icc 1 9, surjGoodCount k * (n + 1).choose k := by
+      ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => q7 x)).card =
+      ∑ k ∈ Finset.Icc 1 9, q1 k * (n + 1).choose k := by
     have h1 := Finset.card_eq_sum_card_fiberwise
       (f := fun x : Fin 9 → Fin (n + 1) => (Finset.univ.image x).card)
-      (s := (Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => goodProp x))
+      (s := (Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => q7 x))
       (t := Finset.Icc 1 9)
       (fun x _ => by
         simp only [Finset.mem_coe, Finset.mem_Icc]
@@ -310,7 +310,7 @@ private lemma a_eq_sum_choose (n : ℕ) :
     refine Finset.sum_congr rfl fun k _ => ?_
     have h2 := Finset.card_eq_sum_card_fiberwise
       (f := fun x : Fin 9 → Fin (n + 1) => Finset.univ.image x)
-      (s := ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => goodProp x)).filter
+      (s := ((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => q7 x)).filter
         (fun x => (Finset.univ.image x).card = k))
       (t := (Finset.univ : Finset (Fin (n + 1))).powersetCard k)
       (fun x hx => by
@@ -319,10 +319,10 @@ private lemma a_eq_sum_choose (n : ℕ) :
         exact ⟨Finset.subset_univ _, hx.2⟩)
     rw [h2]
     have hterm : ∀ V ∈ (Finset.univ : Finset (Fin (n + 1))).powersetCard k,
-        (((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => goodProp x)).filter
+        (((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => q7 x)).filter
           (fun x => (Finset.univ.image x).card = k)).filter (fun x => Finset.univ.image x = V) =
         (Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter
-          (fun x => Finset.univ.image x = V ∧ goodProp x) := by
+          (fun x => Finset.univ.image x = V ∧ q7 x) := by
       intro V hV
       rw [Finset.mem_powersetCard] at hV
       ext x
@@ -332,18 +332,18 @@ private lemma a_eq_sum_choose (n : ℕ) :
       · rintro ⟨himg, hg⟩; exact ⟨⟨hg, by rw [himg, hV.2]⟩, himg⟩
     have hsum :
         ∑ V ∈ (Finset.univ : Finset (Fin (n + 1))).powersetCard k,
-          ((((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => goodProp x)).filter
+          ((((Finset.univ : Finset (Fin 9 → Fin (n + 1))).filter (fun x => q7 x)).filter
             (fun x => (Finset.univ.image x).card = k)).filter (fun x => Finset.univ.image x = V)).card =
-        ∑ _V ∈ (Finset.univ : Finset (Fin (n + 1))).powersetCard k, surjGoodCount k := by
+        ∑ _V ∈ (Finset.univ : Finset (Fin (n + 1))).powersetCard k, q1 k := by
       refine Finset.sum_congr rfl fun V hV => ?_
       rw [hterm V hV]
-      exact card_fiber_eq_surjGoodCount V (Finset.mem_powersetCard.mp hV).2
+      exact q15 V (Finset.mem_powersetCard.mp hV).2
     rw [hsum, Finset.sum_const, Finset.card_powersetCard, Finset.card_fin, smul_eq_mul, mul_comm]
   have hsplit :
-      (∑ k ∈ Finset.Icc 1 9, surjGoodCount k * (n + 1).choose k) =
-      ∑ k ∈ Finset.Icc 1 8, surjGoodCount k * (n + 1).choose k := by
+      (∑ k ∈ Finset.Icc 1 9, q1 k * (n + 1).choose k) =
+      ∑ k ∈ Finset.Icc 1 8, q1 k * (n + 1).choose k := by
     have h9 : Finset.Icc 1 9 = insert 9 (Finset.Icc 1 8) := by decide
-    rw [h9, Finset.sum_insert (by decide), surjGoodCount_nine, zero_mul, zero_add]
+    rw [h9, Finset.sum_insert (by decide), q34, zero_mul, zero_add]
   unfold a
   rw [ha_nat, hpart, hsplit]
   push_cast
@@ -354,7 +354,7 @@ end OrderType
 /-! ### Section 3: Fast DP evaluation of `a 0` through `a 7` -/
 
 /-- Constant-time window check for `[b0, b1, b2, b3, b4, u, v]` with `b0 ≤ b1 ≤ b2 ≤ b3 ≤ b4`. -/
-private def pairOKFast (b0 b1 b2 u v : ℕ) : Bool :=
+private def q3 (b0 b1 b2 u v : ℕ) : Bool :=
   let c := min u v
   let d := max u v
   if d ≤ b0 then decide (d = b0)
@@ -363,7 +363,7 @@ private def pairOKFast (b0 b1 b2 u v : ℕ) : Bool :=
   else if c ≤ b1 then decide (c = min b1 d)
   else decide (b1 = min b2 c)
 
-private lemma countP_lt_seven (a0 a1 a2 a3 a4 a5 a6 z : ℕ) :
+private lemma q38 (a0 a1 a2 a3 a4 a5 a6 z : ℕ) :
     [a0, a1, a2, a3, a4, a5, a6].countP (fun x => decide (x < z)) =
       (if a0 < z then 1 else 0) + (if a1 < z then 1 else 0) +
       (if a2 < z then 1 else 0) + (if a3 < z then 1 else 0) +
@@ -372,7 +372,7 @@ private lemma countP_lt_seven (a0 a1 a2 a3 a4 a5 a6 z : ℕ) :
   simp only [List.countP_cons, List.countP_nil, decide_eq_true_eq]
   omega
 
-private lemma countP_le_seven (a0 a1 a2 a3 a4 a5 a6 z : ℕ) :
+private lemma q39 (a0 a1 a2 a3 a4 a5 a6 z : ℕ) :
     [a0, a1, a2, a3, a4, a5, a6].countP (fun x => decide (x ≤ z)) =
       (if a0 ≤ z then 1 else 0) + (if a1 ≤ z then 1 else 0) +
       (if a2 ≤ z then 1 else 0) + (if a3 ≤ z then 1 else 0) +
@@ -381,29 +381,29 @@ private lemma countP_le_seven (a0 a1 a2 a3 a4 a5 a6 z : ℕ) :
   simp only [List.countP_cons, List.countP_nil, decide_eq_true_eq]
   omega
 
-private lemma pairOKFast_comm (b0 b1 b2 u v : ℕ) :
-    pairOKFast b0 b1 b2 u v = pairOKFast b0 b1 b2 v u := by
-  unfold pairOKFast
+private lemma q22 (b0 b1 b2 u v : ℕ) :
+    q3 b0 b1 b2 u v = q3 b0 b1 b2 v u := by
+  unfold q3
   rw [min_comm u v, max_comm u v]
 
-private lemma ite01_le (p : Prop) [Decidable p] : (if p then (1 : ℕ) else 0) ≤ 1 := by
+private lemma q13 (p : Prop) [Decidable p] : (if p then (1 : ℕ) else 0) ≤ 1 := by
   split_ifs <;> omega
 
-private lemma pairOKFast_iff (b0 b1 b2 b3 b4 u v : ℕ)
+private lemma q16 (b0 b1 b2 b3 b4 u v : ℕ)
     (h01 : b0 ≤ b1) (h12 : b1 ≤ b2) (h23 : b2 ≤ b3) (h34 : b3 ≤ b4) :
-    pairOKFast b0 b1 b2 u v = true ↔ listWinCond [b0, b1, b2, b3, b4, u, v] := by
-  have hperm : ∀ c d : ℕ, listWinCond [b0, b1, b2, b3, b4, c, d] ↔
-      listWinCond [b0, b1, b2, b3, b4, d, c] := fun c d =>
-    listWinCond_of_perm (by
+    q3 b0 b1 b2 u v = true ↔ q6 [b0, b1, b2, b3, b4, u, v] := by
+  have hperm : ∀ c d : ℕ, q6 [b0, b1, b2, b3, b4, c, d] ↔
+      q6 [b0, b1, b2, b3, b4, d, c] := fun c d =>
+    q8 (by
       apply List.Perm.cons; apply List.Perm.cons; apply List.Perm.cons
       apply List.Perm.cons; apply List.Perm.cons; exact List.Perm.swap d c [])
   wlog huv : u ≤ v generalizing u v
-  · rw [pairOKFast_comm, hperm u v]
+  · rw [q22, hperm u v]
     exact this v u (by omega)
   have hmin : min u v = u := min_eq_left huv
   have hmax : max u v = v := max_eq_right huv
-  unfold pairOKFast listWinCond
-  simp only [hmin, hmax, countP_lt_seven, countP_le_seven]
+  unfold q3 q6
+  simp only [hmin, hmax, q38, q39]
   constructor
   · intro h
     by_cases h1 : v ≤ b0
@@ -411,7 +411,7 @@ private lemma pairOKFast_iff (b0 b1 b2 b3 b4 u v : ℕ)
       refine ⟨b0, ?_, ?_⟩
       · simp only [show ¬ b0 < b0 by omega, show ¬ b1 < b0 by omega, show ¬ b2 < b0 by omega,
           show ¬ b3 < b0 by omega, show ¬ b4 < b0 by omega, show ¬ v < b0 by omega, ↓reduceIte]
-        have := ite01_le (u < b0); omega
+        have := q13 (u < b0); omega
       · simp only [show b0 ≤ b0 by omega, show u ≤ b0 by omega, show v ≤ b0 by omega, ↓reduceIte]
         omega
     · simp only [h1, ↓reduceIte] at h
@@ -423,7 +423,7 @@ private lemma pairOKFast_iff (b0 b1 b2 b3 b4 u v : ℕ)
           refine ⟨b0, ?_, ?_⟩
           · simp only [show ¬ b0 < b0 by omega, show ¬ b1 < b0 by omega, show ¬ b2 < b0 by omega,
               show ¬ b3 < b0 by omega, show ¬ b4 < b0 by omega, show ¬ v < b0 by omega, ↓reduceIte]
-            have := ite01_le (u < b0); omega
+            have := q13 (u < b0); omega
           · simp only [show b0 ≤ b0 by omega, show b1 ≤ b0 by omega, show u ≤ b0 by omega, ↓reduceIte]
             omega
       · simp only [h2, ↓reduceIte] at h
@@ -432,7 +432,7 @@ private lemma pairOKFast_iff (b0 b1 b2 b3 b4 u v : ℕ)
           refine ⟨u, ?_, ?_⟩
           · simp only [show ¬ b1 < u by omega, show ¬ b2 < u by omega, show ¬ b3 < u by omega,
               show ¬ b4 < u by omega, show ¬ u < u by omega, show ¬ v < u by omega, ↓reduceIte]
-            have := ite01_le (b0 < u); omega
+            have := q13 (b0 < u); omega
           · by_cases hbv : b1 ≤ v
             · have hub : u = b1 := by omega
               simp only [show b0 ≤ u by omega, show b1 ≤ u by omega, show u ≤ u by omega, ↓reduceIte]
@@ -444,15 +444,15 @@ private lemma pairOKFast_iff (b0 b1 b2 b3 b4 u v : ℕ)
           refine ⟨b1, ?_, ?_⟩
           · simp only [show ¬ b1 < b1 by omega, show ¬ b2 < b1 by omega, show ¬ b3 < b1 by omega,
               show ¬ b4 < b1 by omega, show ¬ u < b1 by omega, show ¬ v < b1 by omega, ↓reduceIte]
-            have := ite01_le (b0 < b1); omega
+            have := q13 (b0 < b1); omega
           · by_cases hbu : b2 ≤ u
             · have hb12 : b1 = b2 := by omega
               simp only [show b0 ≤ b1 by omega, show b1 ≤ b1 by omega, show b2 ≤ b1 by omega, ↓reduceIte]
               omega
             · omega
   · rintro ⟨z, hlt, hle⟩
-    have hlt_b0 := ite01_le (b0 ≤ z); have hlt_b1 := ite01_le (b1 ≤ z)
-    have hlt_u := ite01_le (u ≤ z); have hlt_v := ite01_le (v ≤ z)
+    have hlt_b0 := q13 (b0 ≤ z); have hlt_b1 := q13 (b1 ≤ z)
+    have hlt_u := q13 (u ≤ z); have hlt_v := q13 (v ≤ z)
     by_cases h1 : v ≤ b0
     · simp only [h1, ↓reduceIte, decide_eq_true_eq]
       have hz1 : z ≤ v := by
@@ -497,7 +497,7 @@ private lemma pairOKFast_iff (b0 b1 b2 b3 b4 u v : ℕ)
               show ¬ u ≤ z by omega, show ¬ v ≤ z by omega, ↓reduceIte] at hle; omega
           omega
 
-private lemma sum_fin_eq_list_range {m : ℕ} (f : ℕ → ℕ) :
+private lemma q2 {m : ℕ} (f : ℕ → ℕ) :
     (∑ x : Fin m, f x.val) = ((List.range m).map f).sum := by
   induction m with
   | zero => simp
@@ -505,44 +505,44 @@ private lemma sum_fin_eq_list_range {m : ℕ} (f : ℕ → ℕ) :
     rw [Fin.sum_univ_castSucc, List.range_succ, List.map_append, List.sum_append]
     simp [ih]
 
-private def degFast (m b0 b1 b2 u : ℕ) : ℕ :=
-  ((List.range m).map (fun v => if pairOKFast b0 b1 b2 u v then 1 else 0)).sum
+private def q21 (m b0 b1 b2 u : ℕ) : ℕ :=
+  ((List.range m).map (fun v => if q3 b0 b1 b2 u v then 1 else 0)).sum
 
-private def waysFast (m b0 b1 b2 : ℕ) : ℕ :=
-  let degs := (List.range m).map (degFast m b0 b1 b2)
+private def q23 (m b0 b1 b2 : ℕ) : ℕ :=
+  let degs := (List.range m).map (q21 m b0 b1 b2)
   ((List.range m).map fun x1 =>
     let d1 := degs.getD x1 0
     ((List.range m).map fun x7 =>
-      if pairOKFast b0 b1 b2 x1 x7 then d1 * degs.getD x7 0 else 0).sum).sum
+      if q3 b0 b1 b2 x1 x7 then d1 * degs.getD x7 0 else 0).sum).sum
 
-private lemma getD_map_range (m : ℕ) (f : ℕ → ℕ) {i : ℕ} (hi : i < m) :
+private lemma q24 (m : ℕ) (f : ℕ → ℕ) {i : ℕ} (hi : i < m) :
     ((List.range m).map f).getD i 0 = f i := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hi]
   rfl
 
-private lemma waysFast_eq_sum (m b0 b1 b2 : ℕ) :
-    waysFast m b0 b1 b2 =
+private lemma q37 (m b0 b1 b2 : ℕ) :
+    q23 m b0 b1 b2 =
       ∑ x0 : Fin m, ∑ x1 : Fin m, ∑ x7 : Fin m, ∑ x8 : Fin m,
-        if pairOKFast b0 b1 b2 x0.val x1.val ∧
-           pairOKFast b0 b1 b2 x1.val x7.val ∧
-           pairOKFast b0 b1 b2 x7.val x8.val then 1 else 0 := by
-  have h1 : waysFast m b0 b1 b2 =
+        if q3 b0 b1 b2 x0.val x1.val ∧
+           q3 b0 b1 b2 x1.val x7.val ∧
+           q3 b0 b1 b2 x7.val x8.val then 1 else 0 := by
+  have h1 : q23 m b0 b1 b2 =
       ∑ x1 : Fin m, ∑ x7 : Fin m,
-        if pairOKFast b0 b1 b2 x1.val x7.val then
-          degFast m b0 b1 b2 x1.val * degFast m b0 b1 b2 x7.val else 0 := by
-    unfold waysFast
+        if q3 b0 b1 b2 x1.val x7.val then
+          q21 m b0 b1 b2 x1.val * q21 m b0 b1 b2 x7.val else 0 := by
+    unfold q23
     dsimp only
-    rw [← sum_fin_eq_list_range]
+    rw [← q2]
     refine Finset.sum_congr rfl fun x1 _ => ?_
-    rw [← sum_fin_eq_list_range]
+    rw [← q2]
     refine Finset.sum_congr rfl fun x7 _ => ?_
-    rw [getD_map_range m (degFast m b0 b1 b2) x1.isLt,
-        getD_map_range m (degFast m b0 b1 b2) x7.isLt]
+    rw [q24 m (q21 m b0 b1 b2) x1.isLt,
+        q24 m (q21 m b0 b1 b2) x7.isLt]
   rw [h1]
-  have hdeg : ∀ u : Fin m, degFast m b0 b1 b2 u.val =
-      ∑ v : Fin m, if pairOKFast b0 b1 b2 u.val v.val then 1 else 0 := fun u => by
-    unfold degFast
-    rw [← sum_fin_eq_list_range]
+  have hdeg : ∀ u : Fin m, q21 m b0 b1 b2 u.val =
+      ∑ v : Fin m, if q3 b0 b1 b2 u.val v.val then 1 else 0 := fun u => by
+    unfold q21
+    rw [← q2]
   conv_rhs =>
     rw [Finset.sum_comm]
     arg 2; ext x1
@@ -550,51 +550,51 @@ private lemma waysFast_eq_sum (m b0 b1 b2 : ℕ) :
   refine Finset.sum_congr rfl fun x1 _ => ?_
   refine Finset.sum_congr rfl fun x7 _ => ?_
   rw [hdeg x1, hdeg x7]
-  by_cases h17 : pairOKFast b0 b1 b2 x1.val x7.val = true
+  by_cases h17 : q3 b0 b1 b2 x1.val x7.val = true
   · simp only [h17, ↓reduceIte, true_and]
     rw [Finset.sum_mul_sum]
     refine Finset.sum_congr rfl fun x0 _ => ?_
     refine Finset.sum_congr rfl fun x8 _ => ?_
-    rw [pairOKFast_comm b0 b1 b2 x1.val x0.val]
-    by_cases h01 : pairOKFast b0 b1 b2 x0.val x1.val = true <;>
-    by_cases h78 : pairOKFast b0 b1 b2 x7.val x8.val = true <;>
+    rw [q22 b0 b1 b2 x1.val x0.val]
+    by_cases h01 : q3 b0 b1 b2 x0.val x1.val = true <;>
+    by_cases h78 : q3 b0 b1 b2 x7.val x8.val = true <;>
     simp [h01, h78]
   · simp only [h17, Bool.false_eq_true, ↓reduceIte, false_and, and_false, Finset.sum_const_zero]
 
-private def ins1 (x a : ℕ) : ℕ × ℕ :=
+private def q10 (x a : ℕ) : ℕ × ℕ :=
   if x ≤ a then (x, a) else (a, x)
 
-private def ins2 (x a b : ℕ) : ℕ × ℕ × ℕ :=
+private def q18 (x a b : ℕ) : ℕ × ℕ × ℕ :=
   if x ≤ a then (x, a, b) else if x ≤ b then (a, x, b) else (a, b, x)
 
-private def ins3 (x a b c : ℕ) : ℕ × ℕ × ℕ :=
+private def q11 (x a b c : ℕ) : ℕ × ℕ × ℕ :=
   if x ≤ a then (x, a, b)
   else if x ≤ b then (a, x, b)
   else if x ≤ c then (a, b, x)
   else (a, b, c)
 
-private lemma ins1_spec (x a : ℕ) :
-    (ins1 x a).1 ≤ (ins1 x a).2 ∧ [(ins1 x a).1, (ins1 x a).2].Perm [x, a] := by
-  unfold ins1
+private lemma q45 (x a : ℕ) :
+    (q10 x a).1 ≤ (q10 x a).2 ∧ [(q10 x a).1, (q10 x a).2].Perm [x, a] := by
+  unfold q10
   split_ifs <;> dsimp only
   · exact ⟨by omega, List.Perm.refl _⟩
   · exact ⟨by omega, List.Perm.swap x a []⟩
 
-private lemma ins2_spec (x a b : ℕ) (hab : a ≤ b) :
-    (ins2 x a b).1 ≤ (ins2 x a b).2.1 ∧ (ins2 x a b).2.1 ≤ (ins2 x a b).2.2 ∧
-      [(ins2 x a b).1, (ins2 x a b).2.1, (ins2 x a b).2.2].Perm [x, a, b] := by
-  unfold ins2
+private lemma q44 (x a b : ℕ) (hab : a ≤ b) :
+    (q18 x a b).1 ≤ (q18 x a b).2.1 ∧ (q18 x a b).2.1 ≤ (q18 x a b).2.2 ∧
+      [(q18 x a b).1, (q18 x a b).2.1, (q18 x a b).2.2].Perm [x, a, b] := by
+  unfold q18
   split_ifs <;> dsimp only
   · exact ⟨by omega, by omega, List.Perm.refl _⟩
   · exact ⟨by omega, by omega, List.Perm.swap x a [b]⟩
   · refine ⟨by omega, by omega, ?_⟩
     exact (List.Perm.cons a (List.Perm.swap x b [])).trans (List.Perm.swap x a [b])
 
-private lemma ins3_spec1 (x a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
-    (ins3 x a b c).1 ≤ (ins3 x a b c).2.1 ∧ (ins3 x a b c).2.1 ≤ (ins3 x a b c).2.2 ∧
-      ∃ d, (ins3 x a b c).2.2 ≤ d ∧
-        [(ins3 x a b c).1, (ins3 x a b c).2.1, (ins3 x a b c).2.2, d].Perm [x, a, b, c] := by
-  unfold ins3
+private lemma q35 (x a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
+    (q11 x a b c).1 ≤ (q11 x a b c).2.1 ∧ (q11 x a b c).2.1 ≤ (q11 x a b c).2.2 ∧
+      ∃ d, (q11 x a b c).2.2 ≤ d ∧
+        [(q11 x a b c).1, (q11 x a b c).2.1, (q11 x a b c).2.2, d].Perm [x, a, b, c] := by
+  unfold q11
   split_ifs <;> dsimp only
   · exact ⟨by omega, by omega, c, by omega, List.Perm.refl _⟩
   · exact ⟨by omega, by omega, c, by omega, List.Perm.swap x a [b, c]⟩
@@ -604,11 +604,11 @@ private lemma ins3_spec1 (x a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
     exact (List.Perm.cons a (List.Perm.cons b (List.Perm.swap x c []))).trans
       ((List.Perm.cons a (List.Perm.swap x b [c])).trans (List.Perm.swap x a [b, c]))
 
-private lemma ins3_spec2 (x a b c d : ℕ) (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d) :
-    (ins3 x a b c).1 ≤ (ins3 x a b c).2.1 ∧ (ins3 x a b c).2.1 ≤ (ins3 x a b c).2.2 ∧
-      ∃ d' e', (ins3 x a b c).2.2 ≤ d' ∧ d' ≤ e' ∧
-        [(ins3 x a b c).1, (ins3 x a b c).2.1, (ins3 x a b c).2.2, d', e'].Perm [x, a, b, c, d] := by
-  unfold ins3
+private lemma q48 (x a b c d : ℕ) (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d) :
+    (q11 x a b c).1 ≤ (q11 x a b c).2.1 ∧ (q11 x a b c).2.1 ≤ (q11 x a b c).2.2 ∧
+      ∃ d' e', (q11 x a b c).2.2 ≤ d' ∧ d' ≤ e' ∧
+        [(q11 x a b c).1, (q11 x a b c).2.1, (q11 x a b c).2.2, d', e'].Perm [x, a, b, c, d] := by
+  unfold q11
   split_ifs <;> dsimp only
   · exact ⟨by omega, by omega, c, d, by omega, by omega, List.Perm.refl _⟩
   · exact ⟨by omega, by omega, c, d, by omega, by omega, List.Perm.swap x a [b, c, d]⟩
@@ -623,30 +623,30 @@ private lemma ins3_spec2 (x a b c d : ℕ) (hab : a ≤ b) (hbc : b ≤ c) (hcd 
         ((List.Perm.cons a (List.Perm.cons b (List.Perm.swap x c [d]))).trans
           ((List.Perm.cons a (List.Perm.swap x b [c, d])).trans (List.Perm.swap x a [b, c, d])))
 
-private lemma ins1_lt {m x a : ℕ} (hx : x < m) (ha : a < m) :
-    (ins1 x a).1 < m ∧ (ins1 x a).2 < m := by
-  unfold ins1; split_ifs <;> dsimp only <;> omega
+private lemma q54 {m x a : ℕ} (hx : x < m) (ha : a < m) :
+    (q10 x a).1 < m ∧ (q10 x a).2 < m := by
+  unfold q10; split_ifs <;> dsimp only <;> omega
 
-private lemma ins2_lt {m x a b : ℕ} (hx : x < m) (ha : a < m) (hb : b < m) :
-    (ins2 x a b).1 < m ∧ (ins2 x a b).2.1 < m ∧ (ins2 x a b).2.2 < m := by
-  unfold ins2; split_ifs <;> dsimp only <;> omega
+private lemma q53 {m x a b : ℕ} (hx : x < m) (ha : a < m) (hb : b < m) :
+    (q18 x a b).1 < m ∧ (q18 x a b).2.1 < m ∧ (q18 x a b).2.2 < m := by
+  unfold q18; split_ifs <;> dsimp only <;> omega
 
-private lemma ins3_lt {m x a b c : ℕ} (hx : x < m) (ha : a < m) (hb : b < m) (hc : c < m) :
-    (ins3 x a b c).1 < m ∧ (ins3 x a b c).2.1 < m ∧ (ins3 x a b c).2.2 < m := by
-  unfold ins3; split_ifs <;> dsimp only <;> omega
+private lemma q51 {m x a b c : ℕ} (hx : x < m) (ha : a < m) (hb : b < m) (hc : c < m) :
+    (q11 x a b c).1 < m ∧ (q11 x a b c).2.1 < m ∧ (q11 x a b c).2.2 < m := by
+  unfold q11; split_ifs <;> dsimp only <;> omega
 
-private def lookup2 (t : List (List ℕ)) (a b : ℕ) : ℕ :=
+private def q47 (t : List (List ℕ)) (a b : ℕ) : ℕ :=
   (t.getD a []).getD b 0
 
-private def build2 (m : ℕ) (f : ℕ → ℕ → ℕ) : List (List ℕ) :=
+private def q50 (m : ℕ) (f : ℕ → ℕ → ℕ) : List (List ℕ) :=
   (List.range m).map fun a =>
     (List.range m).map fun b =>
       if a ≤ b then f a b else 0
 
-private lemma lookup2_build2 (m : ℕ) (f : ℕ → ℕ → ℕ) {a b : ℕ}
+private lemma q41 (m : ℕ) (f : ℕ → ℕ → ℕ) {a b : ℕ}
     (ha : a < m) (hb : b < m) (hab : a ≤ b) :
-    lookup2 (build2 m f) a b = f a b := by
-  unfold lookup2 build2
+    q47 (q50 m f) a b = f a b := by
+  unfold q47 q50
   have h1 : ((List.range m).map (fun a => (List.range m).map fun b => if a ≤ b then f a b else 0)).getD a [] =
       (List.range m).map (fun b => if a ≤ b then f a b else 0) := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range ha]
@@ -654,19 +654,19 @@ private lemma lookup2_build2 (m : ℕ) (f : ℕ → ℕ → ℕ) {a b : ℕ}
   rw [h1, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hb]
   simp [hab]
 
-private def lookup3 (t : List (List (List ℕ))) (a b c : ℕ) : ℕ :=
+private def q36 (t : List (List (List ℕ))) (a b c : ℕ) : ℕ :=
   ((t.getD a []).getD b []).getD c 0
 
-private def build3 (m : ℕ) (f : ℕ → ℕ → ℕ → ℕ) : List (List (List ℕ)) :=
+private def q42 (m : ℕ) (f : ℕ → ℕ → ℕ → ℕ) : List (List (List ℕ)) :=
   (List.range m).map fun a =>
     (List.range m).map fun b =>
       (List.range m).map fun c =>
         if a ≤ b ∧ b ≤ c then f a b c else 0
 
-private lemma lookup3_build3 (m : ℕ) (f : ℕ → ℕ → ℕ → ℕ) {a b c : ℕ}
+private lemma q17 (m : ℕ) (f : ℕ → ℕ → ℕ → ℕ) {a b c : ℕ}
     (ha : a < m) (hb : b < m) (hc : c < m) (hab : a ≤ b) (hbc : b ≤ c) :
-    lookup3 (build3 m f) a b c = f a b c := by
-  unfold lookup3 build3
+    q36 (q42 m f) a b c = f a b c := by
+  unfold q36 q42
   have h1 : ((List.range m).map (fun a => (List.range m).map fun b =>
       (List.range m).map fun c => if a ≤ b ∧ b ≤ c then f a b c else 0)).getD a [] =
       (List.range m).map (fun b => (List.range m).map fun c => if a ≤ b ∧ b ≤ c then f a b c else 0) := by
@@ -681,32 +681,32 @@ private lemma lookup3_build3 (m : ℕ) (f : ℕ → ℕ → ℕ → ℕ) {a b c 
   rw [h2, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hc]
   simp [hab, hbc]
 
-private def top3Of5 (y0 y1 y2 y3 y4 : ℕ) : ℕ × ℕ × ℕ :=
-  let p1 := ins1 y1 y0
-  let p2 := ins2 y2 p1.1 p1.2
-  let p3 := ins3 y3 p2.1 p2.2.1 p2.2.2
-  ins3 y4 p3.1 p3.2.1 p3.2.2
+private def q40 (y0 y1 y2 y3 y4 : ℕ) : ℕ × ℕ × ℕ :=
+  let p1 := q10 y1 y0
+  let p2 := q18 y2 p1.1 p1.2
+  let p3 := q11 y3 p2.1 p2.2.1 p2.2.2
+  q11 y4 p3.1 p3.2.1 p3.2.2
 
-private lemma top3Of5_spec (y0 y1 y2 y3 y4 : ℕ) :
-    let t := top3Of5 y0 y1 y2 y3 y4
+private lemma q46 (y0 y1 y2 y3 y4 : ℕ) :
+    let t := q40 y0 y1 y2 y3 y4
     t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2 ∧
       ∃ d e, t.2.2 ≤ d ∧ d ≤ e ∧
         [t.1, t.2.1, t.2.2, d, e].Perm [y0, y1, y2, y3, y4] := by
-  unfold top3Of5
-  obtain ⟨h1, hp1⟩ := ins1_spec y1 y0
-  obtain ⟨h2a, h2b, hp2⟩ := ins2_spec y2 (ins1 y1 y0).1 (ins1 y1 y0).2 h1
-  obtain ⟨h3a, h3b, d3, h3c, hp3⟩ := ins3_spec1 y3 _ _ _ h2a h2b
-  obtain ⟨h4a, h4b, d4, e4, h4c, h4d, hp4⟩ := ins3_spec2 y4 _ _ _ d3 h3a h3b h3c
+  unfold q40
+  obtain ⟨h1, hp1⟩ := q45 y1 y0
+  obtain ⟨h2a, h2b, hp2⟩ := q44 y2 (q10 y1 y0).1 (q10 y1 y0).2 h1
+  obtain ⟨h3a, h3b, d3, h3c, hp3⟩ := q35 y3 _ _ _ h2a h2b
+  obtain ⟨h4a, h4b, d4, e4, h4c, h4d, hp4⟩ := q48 y4 _ _ _ d3 h3a h3b h3c
   refine ⟨h4a, h4b, d4, e4, h4c, h4d, ?_⟩
-  have hperm1 : [y4, (ins3 y3 (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).1
-      (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).2.1
-      (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).2.2).1,
-      (ins3 y3 (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).1
-      (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).2.1
-      (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).2.2).2.1,
-      (ins3 y3 (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).1
-      (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).2.1
-      (ins2 y2 (ins1 y1 y0).1 (ins1 y1 y0).2).2.2).2.2, d3].Perm
+  have hperm1 : [y4, (q11 y3 (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).1
+      (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).2.1
+      (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).2.2).1,
+      (q11 y3 (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).1
+      (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).2.1
+      (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).2.2).2.1,
+      (q11 y3 (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).1
+      (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).2.1
+      (q18 y2 (q10 y1 y0).1 (q10 y1 y0).2).2.2).2.2, d3].Perm
       [y4, y3, y2, y1, y0] := by
     refine List.Perm.cons y4 ?_
     refine hp3.trans ?_
@@ -718,68 +718,68 @@ private lemma top3Of5_spec (y0 y1 y2 y3 y4 : ℕ) :
   exact hp4.trans (hperm1.trans hrev)
 
 private def dp0 (m : ℕ) : ℕ :=
-  let t5 := build3 m (waysFast m)
-  let t4 := build3 m fun a b c =>
+  let t5 := q42 m (q23 m)
+  let t4 := q42 m fun a b c =>
     ((List.range m).map fun x =>
-      let p := ins3 x a b c
-      lookup3 t5 p.1 p.2.1 p.2.2).sum
-  let t3 := build3 m fun a b c =>
+      let p := q11 x a b c
+      q36 t5 p.1 p.2.1 p.2.2).sum
+  let t3 := q42 m fun a b c =>
     ((List.range m).map fun x =>
-      let p := ins3 x a b c
-      lookup3 t4 p.1 p.2.1 p.2.2).sum
-  let t2 := build2 m fun a b =>
+      let p := q11 x a b c
+      q36 t4 p.1 p.2.1 p.2.2).sum
+  let t2 := q50 m fun a b =>
     ((List.range m).map fun x =>
-      let p := ins2 x a b
-      lookup3 t3 p.1 p.2.1 p.2.2).sum
+      let p := q18 x a b
+      q36 t3 p.1 p.2.1 p.2.2).sum
   ((List.range m).map fun y0 =>
     ((List.range m).map fun y1 =>
-      let p := ins1 y1 y0
-      lookup2 t2 p.1 p.2).sum).sum
+      let p := q10 y1 y0
+      q47 t2 p.1 p.2).sum).sum
 
-private lemma dp0_eq_sum (m : ℕ) :
+private lemma q49 (m : ℕ) :
     dp0 m = ∑ y0 : Fin m, ∑ y1 : Fin m, ∑ y2 : Fin m, ∑ y3 : Fin m, ∑ y4 : Fin m,
-      let t := top3Of5 y0.val y1.val y2.val y3.val y4.val
-      waysFast m t.1 t.2.1 t.2.2 := by
+      let t := q40 y0.val y1.val y2.val y3.val y4.val
+      q23 m t.1 t.2.1 t.2.2 := by
   unfold dp0
   dsimp only
-  rw [← sum_fin_eq_list_range]
+  rw [← q2]
   refine Finset.sum_congr rfl fun y0 _ => ?_
-  rw [← sum_fin_eq_list_range]
+  rw [← q2]
   refine Finset.sum_congr rfl fun y1 _ => ?_
-  have hp1lt := ins1_lt y1.isLt y0.isLt
-  have hp1le := (ins1_spec y1.val y0.val).1
-  rw [lookup2_build2 m _ hp1lt.1 hp1lt.2 hp1le]
-  rw [← sum_fin_eq_list_range]
+  have hp1lt := q54 y1.isLt y0.isLt
+  have hp1le := (q45 y1.val y0.val).1
+  rw [q41 m _ hp1lt.1 hp1lt.2 hp1le]
+  rw [← q2]
   refine Finset.sum_congr rfl fun y2 _ => ?_
-  have hp2lt := ins2_lt y2.isLt hp1lt.1 hp1lt.2
-  have hp2le := ins2_spec y2.val _ _ hp1le
-  rw [lookup3_build3 m _ hp2lt.1 hp2lt.2.1 hp2lt.2.2 hp2le.1 hp2le.2.1]
-  rw [← sum_fin_eq_list_range]
+  have hp2lt := q53 y2.isLt hp1lt.1 hp1lt.2
+  have hp2le := q44 y2.val _ _ hp1le
+  rw [q17 m _ hp2lt.1 hp2lt.2.1 hp2lt.2.2 hp2le.1 hp2le.2.1]
+  rw [← q2]
   refine Finset.sum_congr rfl fun y3 _ => ?_
-  have hp3lt := ins3_lt y3.isLt hp2lt.1 hp2lt.2.1 hp2lt.2.2
-  have hp3le := ins3_spec1 y3.val _ _ _ hp2le.1 hp2le.2.1
-  rw [lookup3_build3 m _ hp3lt.1 hp3lt.2.1 hp3lt.2.2 hp3le.1 hp3le.2.1]
-  rw [← sum_fin_eq_list_range]
+  have hp3lt := q51 y3.isLt hp2lt.1 hp2lt.2.1 hp2lt.2.2
+  have hp3le := q35 y3.val _ _ _ hp2le.1 hp2le.2.1
+  rw [q17 m _ hp3lt.1 hp3lt.2.1 hp3lt.2.2 hp3le.1 hp3le.2.1]
+  rw [← q2]
   refine Finset.sum_congr rfl fun y4 _ => ?_
-  have hp4lt := ins3_lt y4.isLt hp3lt.1 hp3lt.2.1 hp3lt.2.2
-  have hp4le := ins3_spec1 y4.val _ _ _ hp3le.1 hp3le.2.1
-  rw [lookup3_build3 m _ hp4lt.1 hp4lt.2.1 hp4lt.2.2 hp4le.1 hp4le.2.1]
+  have hp4lt := q51 y4.isLt hp3lt.1 hp3lt.2.1 hp3lt.2.2
+  have hp4le := q35 y4.val _ _ _ hp3le.1 hp3le.2.1
+  rw [q17 m _ hp4lt.1 hp4lt.2.1 hp4lt.2.2 hp4le.1 hp4le.2.1]
   rfl
 
-private lemma a_eq_dp0 (n : ℕ) : a n = (dp0 (n + 1) : ℤ) := by
+private lemma q14 (n : ℕ) : a n = (dp0 (n + 1) : ℤ) := by
   classical
   unfold a
   norm_cast
   let m := n + 1
   have hcard :
       ((Finset.univ : Finset (Fin 9 → Fin m)).filter (fun x => good x)).card =
-      ∑ x : Fin 9 → Fin m, if goodProp x then 1 else 0 := by
+      ∑ x : Fin 9 → Fin m, if q7 x then 1 else 0 := by
     rw [Finset.sum_boole]
     congr 1
     ext x
     rw [Finset.mem_filter, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and, good_eq_true_iff, goodProp]
-  rw [hcard, dp0_eq_sum m]
+    simp only [Finset.mem_univ, true_and, q20, q7]
+  rw [hcard, q49 m]
   let e : (Fin 9 → Fin m) ≃
       (Fin m × Fin m × Fin m × Fin m × Fin m) × (Fin m × Fin m × Fin m × Fin m) :=
     { toFun := fun x => ((x 2, x 3, x 4, x 5, x 6), (x 0, x 1, x 7, x 8))
@@ -798,26 +798,26 @@ private lemma a_eq_dp0 (n : ℕ) : a n = (dp0 (n + 1) : ℤ) := by
   refine Finset.sum_congr rfl fun y2 _ => ?_
   refine Finset.sum_congr rfl fun y3 _ => ?_
   refine Finset.sum_congr rfl fun y4 _ => ?_
-  rw [waysFast_eq_sum]
+  rw [q37]
   obtain ⟨hb01, hb12, d, e', hb23, hb34, hperm5⟩ :=
-    top3Of5_spec y0.val y1.val y2.val y3.val y4.val
-  set t := top3Of5 y0.val y1.val y2.val y3.val y4.val
+    q46 y0.val y1.val y2.val y3.val y4.val
+  set t := q40 y0.val y1.val y2.val y3.val y4.val
   refine Finset.sum_congr rfl fun x0 _ => ?_
   refine Finset.sum_congr rfl fun x1 _ => ?_
   refine Finset.sum_congr rfl fun x7 _ => ?_
   refine Finset.sum_congr rfl fun x8 _ => ?_
-  have hiff : goodProp (e.symm ((y0, y1, y2, y3, y4), (x0, x1, x7, x8))) ↔
-      (pairOKFast t.1 t.2.1 t.2.2 x0.val x1.val = true ∧
-       pairOKFast t.1 t.2.1 t.2.2 x1.val x7.val = true ∧
-       pairOKFast t.1 t.2.1 t.2.2 x7.val x8.val = true) := by
+  have hiff : q7 (e.symm ((y0, y1, y2, y3, y4), (x0, x1, x7, x8))) ↔
+      (q3 t.1 t.2.1 t.2.2 x0.val x1.val = true ∧
+       q3 t.1 t.2.1 t.2.2 x1.val x7.val = true ∧
+       q3 t.1 t.2.1 t.2.2 x7.val x8.val = true) := by
     have h3 : ∀ P : (i : ℕ) → i < 3 → Prop,
         (∀ i (hi : i < 3), P i hi) ↔ P 0 (by omega) ∧ P 1 (by omega) ∧ P 2 (by omega) := fun P => by
       constructor
       · intro h; exact ⟨h 0 (by omega), h 1 (by omega), h 2 (by omega)⟩
       · rintro ⟨h0, h1, h2⟩ i hi; interval_cases i <;> assumption
-    unfold goodProp
+    unfold q7
     rw [h3]
-    simp only [winCond_iff_listWinCond]
+    simp only [q19]
     have hl0 : (List.finRange 7).map
         (fun j : Fin 7 => (e.symm ((y0, y1, y2, y3, y4), (x0, x1, x7, x8)) ⟨0 + j.val, by omega⟩ : ℕ)) =
         [x0.val, x1.val, y0.val, y1.val, y2.val, y3.val, y4.val] := rfl
@@ -843,100 +843,100 @@ private lemma a_eq_dp0 (n : ℕ) : a n = (dp0 (n + 1) : ℤ) := by
     have hp2 : [y0.val, y1.val, y2.val, y3.val, y4.val, x7.val, x8.val].Perm
         [t.1, t.2.1, t.2.2, d, e', x7.val, x8.val] :=
       hperm5.symm.append_right [x7.val, x8.val]
-    rw [listWinCond_of_perm hp0, listWinCond_of_perm hp1, listWinCond_of_perm hp2]
-    rw [← pairOKFast_iff t.1 t.2.1 t.2.2 d e' x0.val x1.val hb01 hb12 hb23 hb34,
-        ← pairOKFast_iff t.1 t.2.1 t.2.2 d e' x1.val x7.val hb01 hb12 hb23 hb34,
-        ← pairOKFast_iff t.1 t.2.1 t.2.2 d e' x7.val x8.val hb01 hb12 hb23 hb34]
+    rw [q8 hp0, q8 hp1, q8 hp2]
+    rw [← q16 t.1 t.2.1 t.2.2 d e' x0.val x1.val hb01 hb12 hb23 hb34,
+        ← q16 t.1 t.2.1 t.2.2 d e' x1.val x7.val hb01 hb12 hb23 hb34,
+        ← q16 t.1 t.2.1 t.2.2 d e' x7.val x8.val hb01 hb12 hb23 hb34]
   simp only [hiff]
 
-private lemma dp0_1 : dp0 1 = 1 := by decide
-private lemma dp0_2 : dp0 2 = 354 := by decide
-private lemma dp0_3 : dp0 3 = 8377 := by decide
-private lemma dp0_4 : dp0 4 = 79740 := by decide
-private lemma dp0_5 : dp0 5 = 455055 := by decide
-private lemma dp0_6 : dp0 6 = 1879526 := by decide
-private lemma dp0_7 : dp0 7 = 6219899 := by decide
-private lemma dp0_8 : dp0 8 = 17519352 := by decide
+private lemma q62 : dp0 1 = 1 := by decide
+private lemma q61 : dp0 2 = 354 := by decide
+private lemma q60 : dp0 3 = 8377 := by decide
+private lemma q59 : dp0 4 = 79740 := by decide
+private lemma q58 : dp0 5 = 455055 := by decide
+private lemma q57 : dp0 6 = 1879526 := by decide
+private lemma q56 : dp0 7 = 6219899 := by decide
+private lemma q55 : dp0 8 = 17519352 := by decide
 
-private lemma sum_Icc_1_8 {α : Type*} [AddCommMonoid α] (f : ℕ → α) :
+private lemma q5 {α : Type*} [AddCommMonoid α] (f : ℕ → α) :
     ∑ k ∈ Finset.Icc 1 8, f k = f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 := by
   rw [Finset.sum_Icc_succ_top (by omega), Finset.sum_Icc_succ_top (by omega),
       Finset.sum_Icc_succ_top (by omega), Finset.sum_Icc_succ_top (by omega),
       Finset.sum_Icc_succ_top (by omega), Finset.sum_Icc_succ_top (by omega),
       Finset.sum_Icc_succ_top (by omega), Finset.Icc_self, Finset.sum_singleton]
 
-private lemma surjGoodCount_vals :
-    surjGoodCount 1 = 1 ∧ surjGoodCount 2 = 352 ∧ surjGoodCount 3 = 7318 ∧
-    surjGoodCount 4 = 48352 ∧ surjGoodCount 5 = 136590 ∧ surjGoodCount 6 = 183060 ∧
-    surjGoodCount 7 = 114240 ∧ surjGoodCount 8 = 26400 := by
-  have h0 := a_eq_sum_choose 0; rw [a_eq_dp0, dp0_1, sum_Icc_1_8] at h0
-  have h1 := a_eq_sum_choose 1; rw [a_eq_dp0, dp0_2, sum_Icc_1_8] at h1
-  have h2 := a_eq_sum_choose 2; rw [a_eq_dp0, dp0_3, sum_Icc_1_8] at h2
-  have h3 := a_eq_sum_choose 3; rw [a_eq_dp0, dp0_4, sum_Icc_1_8] at h3
-  have h4 := a_eq_sum_choose 4; rw [a_eq_dp0, dp0_5, sum_Icc_1_8] at h4
-  have h5 := a_eq_sum_choose 5; rw [a_eq_dp0, dp0_6, sum_Icc_1_8] at h5
-  have h6 := a_eq_sum_choose 6; rw [a_eq_dp0, dp0_7, sum_Icc_1_8] at h6
-  have h7 := a_eq_sum_choose 7; rw [a_eq_dp0, dp0_8, sum_Icc_1_8] at h7
-  change (1 : ℤ) = (surjGoodCount 1 : ℤ) * (1 : ℕ) + (surjGoodCount 2 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (0 : ℕ) + (surjGoodCount 4 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (0 : ℕ) + (surjGoodCount 6 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (0 : ℕ) + (surjGoodCount 8 : ℤ) * (0 : ℕ) at h0
-  change (354 : ℤ) = (surjGoodCount 1 : ℤ) * (2 : ℕ) + (surjGoodCount 2 : ℤ) * (1 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (0 : ℕ) + (surjGoodCount 4 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (0 : ℕ) + (surjGoodCount 6 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (0 : ℕ) + (surjGoodCount 8 : ℤ) * (0 : ℕ) at h1
-  change (8377 : ℤ) = (surjGoodCount 1 : ℤ) * (3 : ℕ) + (surjGoodCount 2 : ℤ) * (3 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (1 : ℕ) + (surjGoodCount 4 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (0 : ℕ) + (surjGoodCount 6 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (0 : ℕ) + (surjGoodCount 8 : ℤ) * (0 : ℕ) at h2
-  change (79740 : ℤ) = (surjGoodCount 1 : ℤ) * (4 : ℕ) + (surjGoodCount 2 : ℤ) * (6 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (4 : ℕ) + (surjGoodCount 4 : ℤ) * (1 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (0 : ℕ) + (surjGoodCount 6 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (0 : ℕ) + (surjGoodCount 8 : ℤ) * (0 : ℕ) at h3
-  change (455055 : ℤ) = (surjGoodCount 1 : ℤ) * (5 : ℕ) + (surjGoodCount 2 : ℤ) * (10 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (10 : ℕ) + (surjGoodCount 4 : ℤ) * (5 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (1 : ℕ) + (surjGoodCount 6 : ℤ) * (0 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (0 : ℕ) + (surjGoodCount 8 : ℤ) * (0 : ℕ) at h4
-  change (1879526 : ℤ) = (surjGoodCount 1 : ℤ) * (6 : ℕ) + (surjGoodCount 2 : ℤ) * (15 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (20 : ℕ) + (surjGoodCount 4 : ℤ) * (15 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (6 : ℕ) + (surjGoodCount 6 : ℤ) * (1 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (0 : ℕ) + (surjGoodCount 8 : ℤ) * (0 : ℕ) at h5
-  change (6219899 : ℤ) = (surjGoodCount 1 : ℤ) * (7 : ℕ) + (surjGoodCount 2 : ℤ) * (21 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (35 : ℕ) + (surjGoodCount 4 : ℤ) * (35 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (21 : ℕ) + (surjGoodCount 6 : ℤ) * (7 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (1 : ℕ) + (surjGoodCount 8 : ℤ) * (0 : ℕ) at h6
-  change (17519352 : ℤ) = (surjGoodCount 1 : ℤ) * (8 : ℕ) + (surjGoodCount 2 : ℤ) * (28 : ℕ) +
-    (surjGoodCount 3 : ℤ) * (56 : ℕ) + (surjGoodCount 4 : ℤ) * (70 : ℕ) +
-    (surjGoodCount 5 : ℤ) * (56 : ℕ) + (surjGoodCount 6 : ℤ) * (28 : ℕ) +
-    (surjGoodCount 7 : ℤ) * (8 : ℕ) + (surjGoodCount 8 : ℤ) * (1 : ℕ) at h7
+private lemma q33 :
+    q1 1 = 1 ∧ q1 2 = 352 ∧ q1 3 = 7318 ∧
+    q1 4 = 48352 ∧ q1 5 = 136590 ∧ q1 6 = 183060 ∧
+    q1 7 = 114240 ∧ q1 8 = 26400 := by
+  have h0 := q4 0; rw [q14, q62, q5] at h0
+  have h1 := q4 1; rw [q14, q61, q5] at h1
+  have h2 := q4 2; rw [q14, q60, q5] at h2
+  have h3 := q4 3; rw [q14, q59, q5] at h3
+  have h4 := q4 4; rw [q14, q58, q5] at h4
+  have h5 := q4 5; rw [q14, q57, q5] at h5
+  have h6 := q4 6; rw [q14, q56, q5] at h6
+  have h7 := q4 7; rw [q14, q55, q5] at h7
+  change (1 : ℤ) = (q1 1 : ℤ) * (1 : ℕ) + (q1 2 : ℤ) * (0 : ℕ) +
+    (q1 3 : ℤ) * (0 : ℕ) + (q1 4 : ℤ) * (0 : ℕ) +
+    (q1 5 : ℤ) * (0 : ℕ) + (q1 6 : ℤ) * (0 : ℕ) +
+    (q1 7 : ℤ) * (0 : ℕ) + (q1 8 : ℤ) * (0 : ℕ) at h0
+  change (354 : ℤ) = (q1 1 : ℤ) * (2 : ℕ) + (q1 2 : ℤ) * (1 : ℕ) +
+    (q1 3 : ℤ) * (0 : ℕ) + (q1 4 : ℤ) * (0 : ℕ) +
+    (q1 5 : ℤ) * (0 : ℕ) + (q1 6 : ℤ) * (0 : ℕ) +
+    (q1 7 : ℤ) * (0 : ℕ) + (q1 8 : ℤ) * (0 : ℕ) at h1
+  change (8377 : ℤ) = (q1 1 : ℤ) * (3 : ℕ) + (q1 2 : ℤ) * (3 : ℕ) +
+    (q1 3 : ℤ) * (1 : ℕ) + (q1 4 : ℤ) * (0 : ℕ) +
+    (q1 5 : ℤ) * (0 : ℕ) + (q1 6 : ℤ) * (0 : ℕ) +
+    (q1 7 : ℤ) * (0 : ℕ) + (q1 8 : ℤ) * (0 : ℕ) at h2
+  change (79740 : ℤ) = (q1 1 : ℤ) * (4 : ℕ) + (q1 2 : ℤ) * (6 : ℕ) +
+    (q1 3 : ℤ) * (4 : ℕ) + (q1 4 : ℤ) * (1 : ℕ) +
+    (q1 5 : ℤ) * (0 : ℕ) + (q1 6 : ℤ) * (0 : ℕ) +
+    (q1 7 : ℤ) * (0 : ℕ) + (q1 8 : ℤ) * (0 : ℕ) at h3
+  change (455055 : ℤ) = (q1 1 : ℤ) * (5 : ℕ) + (q1 2 : ℤ) * (10 : ℕ) +
+    (q1 3 : ℤ) * (10 : ℕ) + (q1 4 : ℤ) * (5 : ℕ) +
+    (q1 5 : ℤ) * (1 : ℕ) + (q1 6 : ℤ) * (0 : ℕ) +
+    (q1 7 : ℤ) * (0 : ℕ) + (q1 8 : ℤ) * (0 : ℕ) at h4
+  change (1879526 : ℤ) = (q1 1 : ℤ) * (6 : ℕ) + (q1 2 : ℤ) * (15 : ℕ) +
+    (q1 3 : ℤ) * (20 : ℕ) + (q1 4 : ℤ) * (15 : ℕ) +
+    (q1 5 : ℤ) * (6 : ℕ) + (q1 6 : ℤ) * (1 : ℕ) +
+    (q1 7 : ℤ) * (0 : ℕ) + (q1 8 : ℤ) * (0 : ℕ) at h5
+  change (6219899 : ℤ) = (q1 1 : ℤ) * (7 : ℕ) + (q1 2 : ℤ) * (21 : ℕ) +
+    (q1 3 : ℤ) * (35 : ℕ) + (q1 4 : ℤ) * (35 : ℕ) +
+    (q1 5 : ℤ) * (21 : ℕ) + (q1 6 : ℤ) * (7 : ℕ) +
+    (q1 7 : ℤ) * (1 : ℕ) + (q1 8 : ℤ) * (0 : ℕ) at h6
+  change (17519352 : ℤ) = (q1 1 : ℤ) * (8 : ℕ) + (q1 2 : ℤ) * (28 : ℕ) +
+    (q1 3 : ℤ) * (56 : ℕ) + (q1 4 : ℤ) * (70 : ℕ) +
+    (q1 5 : ℤ) * (56 : ℕ) + (q1 6 : ℤ) * (28 : ℕ) +
+    (q1 7 : ℤ) * (8 : ℕ) + (q1 8 : ℤ) * (1 : ℕ) at h7
   omega
 
 /-! ### Section 4: Explicit polynomial, recurrence, and generating function -/
 
-private lemma choose_poly_1 (n : ℕ) : ((n + 1).choose 1 : ℚ) = (n : ℚ) + 1 := by
+private lemma q32 (n : ℕ) : ((n + 1).choose 1 : ℚ) = (n : ℚ) + 1 := by
   simp
 
-private lemma choose_poly_2 (n : ℕ) :
+private lemma q31 (n : ℕ) :
     ((n + 1).choose 2 : ℚ) = ((n : ℚ) + 1) * (n : ℚ) / 2 := by
   induction n with
   | zero => norm_num [Nat.choose]
   | succ k ih =>
     rw [Nat.choose_succ_succ]
     push_cast
-    rw [ih, choose_poly_1]
+    rw [ih, q32]
     ring
 
-private lemma choose_poly_3 (n : ℕ) :
+private lemma q30 (n : ℕ) :
     ((n + 1).choose 3 : ℚ) = ((n : ℚ) + 1) * (n : ℚ) * ((n : ℚ) - 1) / 6 := by
   induction n with
   | zero => norm_num [Nat.choose]
   | succ k ih =>
     rw [Nat.choose_succ_succ]
     push_cast
-    rw [ih, choose_poly_2]
+    rw [ih, q31]
     ring
 
-private lemma choose_poly_4 (n : ℕ) :
+private lemma q29 (n : ℕ) :
     ((n + 1).choose 4 : ℚ) =
       ((n : ℚ) + 1) * (n : ℚ) * ((n : ℚ) - 1) * ((n : ℚ) - 2) / 24 := by
   induction n with
@@ -944,10 +944,10 @@ private lemma choose_poly_4 (n : ℕ) :
   | succ k ih =>
     rw [Nat.choose_succ_succ]
     push_cast
-    rw [ih, choose_poly_3]
+    rw [ih, q30]
     ring
 
-private lemma choose_poly_5 (n : ℕ) :
+private lemma q28 (n : ℕ) :
     ((n + 1).choose 5 : ℚ) =
       ((n : ℚ) + 1) * (n : ℚ) * ((n : ℚ) - 1) * ((n : ℚ) - 2) * ((n : ℚ) - 3) / 120 := by
   induction n with
@@ -955,10 +955,10 @@ private lemma choose_poly_5 (n : ℕ) :
   | succ k ih =>
     rw [Nat.choose_succ_succ]
     push_cast
-    rw [ih, choose_poly_4]
+    rw [ih, q29]
     ring
 
-private lemma choose_poly_6 (n : ℕ) :
+private lemma q27 (n : ℕ) :
     ((n + 1).choose 6 : ℚ) =
       ((n : ℚ) + 1) * (n : ℚ) * ((n : ℚ) - 1) * ((n : ℚ) - 2) *
       ((n : ℚ) - 3) * ((n : ℚ) - 4) / 720 := by
@@ -967,10 +967,10 @@ private lemma choose_poly_6 (n : ℕ) :
   | succ k ih =>
     rw [Nat.choose_succ_succ]
     push_cast
-    rw [ih, choose_poly_5]
+    rw [ih, q28]
     ring
 
-private lemma choose_poly_7 (n : ℕ) :
+private lemma q26 (n : ℕ) :
     ((n + 1).choose 7 : ℚ) =
       ((n : ℚ) + 1) * (n : ℚ) * ((n : ℚ) - 1) * ((n : ℚ) - 2) *
       ((n : ℚ) - 3) * ((n : ℚ) - 4) * ((n : ℚ) - 5) / 5040 := by
@@ -979,10 +979,10 @@ private lemma choose_poly_7 (n : ℕ) :
   | succ k ih =>
     rw [Nat.choose_succ_succ]
     push_cast
-    rw [ih, choose_poly_6]
+    rw [ih, q27]
     ring
 
-private lemma choose_poly_8 (n : ℕ) :
+private lemma q43 (n : ℕ) :
     ((n + 1).choose 8 : ℚ) =
       ((n : ℚ) + 1) * (n : ℚ) * ((n : ℚ) - 1) * ((n : ℚ) - 2) *
       ((n : ℚ) - 3) * ((n : ℚ) - 4) * ((n : ℚ) - 5) * ((n : ℚ) - 6) / 40320 := by
@@ -991,10 +991,10 @@ private lemma choose_poly_8 (n : ℕ) :
   | succ k ih =>
     rw [Nat.choose_succ_succ]
     push_cast
-    rw [ih, choose_poly_7]
+    rw [ih, q26]
     ring
 
-private lemma a_poly (n : ℕ) :
+private lemma q52 (n : ℕ) :
     (a n : ℚ) =
       1 * ((n : ℚ) + 1) +
       352 * (((n : ℚ) + 1) * (n : ℚ) / 2) +
@@ -1007,13 +1007,13 @@ private lemma a_poly (n : ℕ) :
         ((n : ℚ) - 3) * ((n : ℚ) - 4) * ((n : ℚ) - 5) / 5040) +
       26400 * (((n : ℚ) + 1) * (n : ℚ) * ((n : ℚ) - 1) * ((n : ℚ) - 2) *
         ((n : ℚ) - 3) * ((n : ℚ) - 4) * ((n : ℚ) - 5) * ((n : ℚ) - 6) / 40320) := by
-  have h := congrArg (Int.cast (R := ℚ)) (a_eq_sum_choose n)
-  rw [sum_Icc_1_8] at h
+  have h := congrArg (Int.cast (R := ℚ)) (q4 n)
+  rw [q5] at h
   push_cast at h
-  obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩ := surjGoodCount_vals
+  obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩ := q33
   rw [c1, c2, c3, c4, c5, c6, c7, c8] at h
-  rw [h, choose_poly_1, choose_poly_2, choose_poly_3, choose_poly_4,
-      choose_poly_5, choose_poly_6, choose_poly_7, choose_poly_8]
+  rw [h, q32, q31, q30, q29,
+      q28, q27, q26, q43]
   norm_num
 
 private lemma a_rec (n : ℕ) (hn : 10 ≤ n) :
@@ -1025,7 +1025,7 @@ private lemma a_rec (n : ℕ) (hn : 10 ≤ n) :
       show k + 9 - 5 = k + 4 by omega, show k + 9 - 6 = k + 3 by omega,
       show k + 9 - 7 = k + 2 by omega, show k + 9 - 8 = k + 1 by omega,
       show k + 9 - 9 = k by omega]
-  simp only [a_poly]
+  simp only [q52]
   push_cast
   ring
 
@@ -1051,7 +1051,7 @@ private lemma a_gf :
   simp only [F, map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   by_cases hm : m < 10
-  · interval_cases m <;> simp [a_poly] <;> norm_num
+  · interval_cases m <;> simp [q52] <;> norm_num
   · have h1 : 1 ≤ m := by omega
     have h2 : 2 ≤ m := by omega
     have h3 : 3 ≤ m := by omega
