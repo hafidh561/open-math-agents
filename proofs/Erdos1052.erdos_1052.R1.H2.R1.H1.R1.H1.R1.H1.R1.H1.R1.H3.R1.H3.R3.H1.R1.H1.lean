@@ -181,7 +181,6 @@ theorem gen_nil (N w pw : ℕ) (acc : List ℕ) : gen N [] w pw acc =
 theorem gen_cons (N : ℕ) (e : ℕ × ℕ) (t : List (ℕ × ℕ)) (w pw : ℕ) (acc : List ℕ) : gen N (e :: t) w pw acc =
     cond (Nat.ble (e.1 * w) N) (gen N t (e.1 * w) (stepP N (e.1 * w) e.2 pw) (gen N t w pw acc))
       (gen N t w pw acc) := rfl
-theorem genZ_zero (N : ℕ) (OQ : List (ℕ × ℕ)) (S w pw : ℕ) (acc : List ℕ) : genZ N OQ S 0 w pw acc = acc := rfl
 theorem genZ_succ (N : ℕ) (OQ : List (ℕ × ℕ)) (S k w pw : ℕ) (acc : List ℕ) : genZ N OQ S (k + 1) w pw acc =
     cond (Nat.ble w N && !(Nat.beq (w * S % 3 ^ 5) 0))
       (genZ N OQ S k (3 * w) (stepP N (3 * w) 2 pw) (gen N OQ w pw acc)) acc := rfl
@@ -1408,25 +1407,14 @@ def x43 : List ℕ := [5, 7, 11, 13, 17, 19, 31, 43, 61]
 set_option maxHeartbeats 0 in
 theorem root_false_37 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
     ∀ X, Inv P X 3 (2 ^ Nat.log2 3) 1 (keepGe 3 x37) (mkOQ x37) (succProd x37) x37.prod → False := by
-  have d0 : ∀ X, Inv P X 3 2 1 [5, 7, 11, 13, 17, 19, 31, 37, 61]
-      [(11, 8), (13, 8), (17, 16), (37, 32)] 218865991680 113109701705 → False := by
-    refine chunk_sound C [] ?_ 100 _ _ _ _ _ _ _ (by decide) (by decide +kernel)
-    exact fun _ _ _ _ _ _ _ h => absurd h List.not_mem_nil
-  exact d0
+  refine chunk_sound C [] ?_ 100 _ _ _ _ _ _ _ (by decide) (by decide +kernel)
+  exact fun _ _ _ _ _ _ _ h => absurd h List.not_mem_nil
 
 set_option maxHeartbeats 0 in
 theorem root_false_43 {m : ℕ} {P : Finset ℕ} (C : Ctx P m) :
     ∀ X, Inv P X 3 (2 ^ Nat.log2 3) 1 (keepGe 3 x43) (mkOQ x43) (succProd x43) x43.prod → False := by
-  have d0 : ∀ X, Inv P X 3 2 1 [5, 7, 11, 13, 17, 19, 31, 43, 61]
-      [(13, 8), (17, 16), (19, 16), (43, 32)] 253423779840 131451815495 → False := by
-    refine chunk_sound C [] ?_ 100 _ _ _ _ _ _ _ (by decide) (by decide +kernel)
-    exact fun _ _ _ _ _ _ _ h => absurd h List.not_mem_nil
-  exact d0
-
-private theorem not_prime_mul_witness {q a b : ℕ} (ha : a ≠ 1) (hb : b ≠ 1) (heq : q = a * b) :
-    ¬ q.Prime := by
-  rw [heq]
-  exact Nat.not_prime_mul ha hb
+  refine chunk_sound C [] ?_ 100 _ _ _ _ _ _ _ (by decide) (by decide +kernel)
+  exact fun _ _ _ _ _ _ _ h => absurd h List.not_mem_nil
 
 private theorem fermat_34_dvd {m q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (hd33 : 2 ^ 33 ∣ m) (hd : q ∣ 2 ^ m + 1) : 2 ^ 34 ∣ q - 1 := by
@@ -1477,29 +1465,7 @@ private theorem q_ge_67_mul_two_pow_34 {m q : ℕ} (hq : q.Prime) (hqb : 2 ^ 34 
   set j := (k - 1) / 3
   have hj22 : j < 22 := by omega
   have hq_eq : q = (3 * j + 1) * 17179869184 + 1 := by omega
-  interval_cases j
-  · exact not_prime_mul_witness (a := 5) (b := 3435973837) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 17) (b := 4042322161) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 379) (b := 317306291) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 7) (b := 24542670263) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 11) (b := 20303481763) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 5) (b := 54975581389) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 9587) (b := 34047931) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 13) (b := 29073624773) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 2129) (b := 201736369) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 166609) (b := 2887217) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 5) (b := 106515188941) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 19) (b := 30742923803) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 21067) (b := 30173027) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 47) (b := 14621165263) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 271) (b := 2725957103) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 5) (b := 158054796493) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 51517) (b := 16340501) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 7) (b := 127621885367) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 17) (b := 55581929713) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 25247) (b := 39467359) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 5) (b := 209594404045) (by decide) (by decide) (by omega) hq
-  · exact not_prime_mul_witness (a := 257) (b := 4278255361) (by decide) (by decide) (by omega) hq
+  interval_cases j <;> (rw [hq_eq] at hq; exact absurd hq (by norm_num))
 
 private theorem seed_full_mass {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * 244 * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 243 * ∏ p ∈ P, p) :
@@ -1645,30 +1611,17 @@ theorem step_proof : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1
     intro x hx
     simp only [x37, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 5 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 7 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 11 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 13 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 17 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 19 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 31 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) h37⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 61 (by decide))⟩
+    all_goals try exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide)
+      (hreq _ (by decide))⟩
+    exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) h37⟩
   · apply root_false_43 C x43
     refine inv_root C ?_ (by decide +kernel) (fun p hp hp3 => (hcl3 p hp hp3).elim) (by norm_num) (by norm_num)
     intro x hx
     simp only [x43, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 5 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 7 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 11 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 13 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 17 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 19 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 31 (by decide))⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) h43⟩
-    · exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) (hreq 61 (by decide))⟩
-
+    all_goals try exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide)
+      (hreq _ (by decide))⟩
+    exact Finset.mem_erase.mpr ⟨by omega, hmem (by decide) (by decide) (by decide) h43⟩
 end OMA.E5ReservedSeedSearchH1
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H3_R1_H3_R3_H1_R1.H1 :=
