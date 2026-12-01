@@ -35,9 +35,9 @@ abbrev E := EuclideanSpace ℝ (Fin 3)
 private noncomputable abbrev coord (i : Fin 3) : E →L[ℝ] ℝ :=
   EuclideanSpace.proj i
 
-private theorem coord_apply (i : Fin 3) (p : E) : coord i p = p.ofLp i := rfl
+private theorem q43 (i : Fin 3) (p : E) : coord i p = p.ofLp i := rfl
 
-private theorem fderiv_phi (p v : E) :
+private theorem q49 (p v : E) :
     let x := p.ofLp 0
     let y := p.ofLp 1
     let z := p.ofLp 2
@@ -55,10 +55,10 @@ private theorem fderiv_phi (p v : E) :
   simp (disch := fun_prop) only [fderiv_fun_add, fderiv_fun_sub, fderiv_fun_mul, fderiv_const_apply, ContinuousLinearMap.zero_apply,
     fderiv_fun_pow, ContinuousLinearMap.fderiv, _root_.add_apply,
     _root_.sub_apply, _root_.smul_apply, smul_eq_mul]
-  simp only [coord_apply]
+  simp only [q43]
   ring
 
-theorem critical_iff (p : E) :
+theorem q59 (p : E) :
     ∇ phiZero p = 0 ↔
       let x := p.ofLp 0
       let y := p.ofLp 1
@@ -73,7 +73,7 @@ theorem critical_iff (p : E) :
   rw [hgrad]
   constructor
   · intro h
-    have atVec (v : E) := fderiv_phi p v
+    have atVec (v : E) := q49 p v
     simp only [h, ContinuousLinearMap.zero_apply, mul_zero] at atVec
     exact ⟨by simpa using (atVec (WithLp.toLp 2 ![1, 0, 0])).symm,
       by simpa using (atVec (WithLp.toLp 2 ![0, 1, 0])).symm,
@@ -81,12 +81,12 @@ theorem critical_iff (p : E) :
   · dsimp only
     rintro ⟨hx, hy, hz⟩
     ext v
-    have heq := fderiv_phi p v
+    have heq := q49 p v
     dsimp only at heq
     rw [hx, hy, hz] at heq
     simpa using heq
 
-noncomputable def hessianMatrix (p : E) : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def q6 (p : E) : Matrix (Fin 3) (Fin 3) ℝ :=
   let x := p.ofLp 0
   let y := p.ofLp 1
   let z := p.ofLp 2
@@ -99,15 +99,15 @@ noncomputable def hessianMatrix (p : E) : Matrix (Fin 3) (Fin 3) ℝ :=
   let f := -10 - 144 * (x ^ 2 + y ^ 2) + 288 * z ^ 2
   !![a, b, c; b, d, e; c, e, f]
 
-private theorem fderiv_smul_coord (f : E → ℝ) (p v w : E) (i : Fin 3)
+private theorem q50 (f : E → ℝ) (p v w : E) (i : Fin 3)
     (hf : DifferentiableAt ℝ f p) :
     fderiv ℝ (fun q => f q • coord i) p v w = fderiv ℝ f p v * coord i w := by
   rw [fderiv_fun_smul hf (differentiableAt_const (coord i)), fderiv_const_apply, smul_zero, zero_add,
     ContinuousLinearMap.smulRight_apply, _root_.smul_apply, smul_eq_mul]
 
-private theorem second_derivative (p v w : E) :
+private theorem q51 (p v w : E) :
     16 * iteratedFDeriv ℝ 2 phiZero p ![v, w] =
-      w.ofLp ⬝ᵥ (hessianMatrix p *ᵥ v.ofLp) := by
+      w.ofLp ⬝ᵥ (q6 p *ᵥ v.ofLp) := by
   have heq : fderiv ℝ phiZero = fun q : E =>
       let x := coord 0 q
       let y := coord 1 q
@@ -119,20 +119,20 @@ private theorem second_derivative (p v w : E) :
     funext q
     ext u
     simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    have h := fderiv_phi q u
+    have h := q49 q u
     dsimp only at h ⊢
-    simp only [coord_apply]
+    simp only [q43]
     linear_combination h / 16
   rw [iteratedFDeriv_two_apply, heq]
   simp only [div_eq_mul_inv]
   simp (disch := fun_prop) only [Matrix.cons_val_zero, Matrix.cons_val_one,
-    fderiv_fun_add, fderiv_fun_sub, fderiv_fun_mul, fderiv_fun_pow, fderiv_smul_coord,
+    fderiv_fun_add, fderiv_fun_sub, fderiv_fun_mul, fderiv_fun_pow, q50,
     fderiv_const_apply, ContinuousLinearMap.fderiv,
     ContinuousLinearMap.zero_apply, ContinuousLinearMap.smulRight_apply,
     _root_.add_apply, _root_.sub_apply, _root_.smul_apply, smul_eq_mul, zero_add, add_zero, smul_zero,
-    hessianMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.cons_val_zero,
+    q6, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.of_apply, Matrix.head_cons, Matrix.tail_cons]
-  simp only [coord_apply]
+  simp only [q43]
   ring
 
 
@@ -143,18 +143,18 @@ def stationary (x y z : ℝ) : Prop :=
   y * (radial x y z - 180 * x) = 0 ∧
   z * (-10 - 144 * (x ^ 2 + y ^ 2) + 96 * z ^ 2) = 0
 
-def direction (s x y : ℝ) : Prop :=
+def q34 (s x y : ℝ) : Prop :=
   (x = s ∧ y = 0) ∨ (x = -s / 2 ∧ y ^ 2 = 3 * s ^ 2 / 4)
 
-theorem radial_classification {x y z : ℝ} (h : stationary x y z) :
+theorem q15 {x y z : ℝ} (h : stationary x y z) :
     (x = 0 ∧ y = 0 ∧ (z = 0 ∨ z ^ 2 = 5 / 48)) ∨
-    ∃ s ≠ 0, direction s x y ∧
+    ∃ s ≠ 0, q34 s x y ∧
       ((z = 0 ∧ 36 * s ^ 2 + 90 * s + 5 = 0) ∨
         (z ^ 2 = 5 / 48 + 3 / 2 * s ^ 2 ∧ (s = 1 / 6 ∨ s = 1 / 3))) := by
   rcases h with ⟨hx, hy, hz⟩
-  have hreduce (s : ℝ) (hs : s ≠ 0) (hdir : direction s x y)
+  have hreduce (s : ℝ) (hs : s ≠ 0) (hdir : q34 s x y)
       (hr : x ^ 2 + y ^ 2 = s ^ 2) (hlin : radial x y z + 90 * s = 0) :
-      ∃ s ≠ 0, direction s x y ∧
+      ∃ s ≠ 0, q34 s x y ∧
         ((z = 0 ∧ 36 * s ^ 2 + 90 * s + 5 = 0) ∨
           (z ^ 2 = 5 / 48 + 3 / 2 * s ^ 2 ∧ (s = 1 / 6 ∨ s = 1 / 3))) := by
     refine ⟨s, hs, hdir, ?_⟩
@@ -191,7 +191,7 @@ theorem radial_classification {x y z : ℝ} (h : stationary x y z) :
     · linear_combination hyx
     · linear_combination hrad
 
-theorem stationary_of_direction {s x y z : ℝ} (hdir : direction s x y)
+theorem q10 {s x y z : ℝ} (hdir : q34 s x y)
     (hz : (z = 0 ∧ 36 * s ^ 2 + 90 * s + 5 = 0) ∨
       (z ^ 2 = 5 / 48 + 3 / 2 * s ^ 2 ∧ (s = 1 / 6 ∨ s = 1 / 3))) :
     stationary x y z := by
@@ -233,8 +233,8 @@ def hessianDet (x y z : ℝ) : ℝ :=
   let f := -10 - 144 * (x ^ 2 + y ^ 2) + 288 * z ^ 2
   a * d * f + 2 * b * c * e - a * e ^ 2 - d * c ^ 2 - f * b ^ 2
 
-theorem hessianDet_radial {s x y z : ℝ}
-    (hdir : direction s x y) (hlin : radial x y z = -90 * s) :
+theorem q52 {s x y z : ℝ}
+    (hdir : q34 s x y) (hlin : radial x y z = -90 * s) :
     hessianDet x y z = (-270 * s) *
       ((72 * s ^ 2 + 90 * s) * (-10 - 144 * s ^ 2 + 288 * z ^ 2) -
         (-288 * s * z) ^ 2) := by
@@ -256,9 +256,9 @@ theorem hessianDet_radial {s x y z : ℝ}
           (54 * s ^ 2) * (144 * s * z) ^ 2 := by ring
       _ = _ := by rw [hy]; ring
 
-theorem hessianDet_ne_zero {x y z : ℝ} (h : stationary x y z) :
+theorem q45 {x y z : ℝ} (h : stationary x y z) :
     hessianDet x y z ≠ 0 := by
-  rcases radial_classification h with ⟨rfl, rfl, hz | hz⟩ | ⟨s, hs, hdir, hz⟩
+  rcases q15 h with ⟨rfl, rfl, hz | hz⟩ | ⟨s, hs, hdir, hz⟩
   · norm_num [hz, hessianDet, radial]
   · simp [hessianDet, radial, hz]
     norm_num
@@ -275,7 +275,7 @@ theorem hessianDet_ne_zero {x y z : ℝ} (h : stationary x y z) :
           exact hs (by nlinarith [hs'])
         have hfactor := (mul_eq_zero.mp h.2.1).resolve_left hy'
         linarith
-    rw [hessianDet_radial hdir hlin]
+    rw [q52 hdir hlin]
     apply mul_ne_zero (mul_ne_zero (by norm_num) hs)
     rcases hz with ⟨rfl, hp⟩ | ⟨hz, hs' | hs'⟩
     · have hpos : 0 < 10 + 144 * s ^ 2 := by positivity
@@ -305,7 +305,7 @@ private noncomputable def planarRadii : Bool → ℝ
   | false => (-90 - Real.sqrt 7380) / 72
   | true => (-90 + Real.sqrt 7380) / 72
 
-private theorem planarRadii_spec (s : ℝ) :
+private theorem q29 (s : ℝ) :
     36 * s ^ 2 + 90 * s + 5 = 0 ↔ ∃ b, s = planarRadii b := by
   have hsqrt := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 7380)
   have hf : 36 * s ^ 2 + 90 * s + 5 =
@@ -315,14 +315,14 @@ private theorem planarRadii_spec (s : ℝ) :
   rw [hf, mul_eq_zero, mul_eq_zero]
   simp only [OfNat.ofNat_ne_zero, false_or, sub_eq_zero, Bool.exists_bool]
 
-private theorem planarRadii_neg (b : Bool) : planarRadii b < 0 := by
+private theorem q11 (b : Bool) : planarRadii b < 0 := by
   have hpos := Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 7380)
   have hlt : Real.sqrt 7380 < 90 := by
     have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 7380)
     nlinarith
   cases b <;> simp only [planarRadii] <;> linarith
 
-private theorem planarRadii_inj : Function.Injective planarRadii := by
+private theorem q66 : Function.Injective planarRadii := by
   have hpos := Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 7380)
   intro a b h
   cases a <;> cases b <;> simp [planarRadii] at h ⊢ <;> linarith only [h, hpos]
@@ -330,7 +330,7 @@ private theorem planarRadii_inj : Function.Injective planarRadii := by
 private noncomputable def angular (s : ℝ) : Fin 3 → ℝ × ℝ :=
   ![(s, 0), (-s / 2, Real.sqrt 3 * s / 2), (-s / 2, -(Real.sqrt 3 * s / 2))]
 
-private theorem square_eq_sq_iff (a b : ℝ) : a ^ 2 = b ^ 2 ↔ a = b ∨ a = -b := by
+private theorem q30 (a b : ℝ) : a ^ 2 = b ^ 2 ↔ a = b ∨ a = -b := by
   have h : (a - b) * (a + b) = a ^ 2 - b ^ 2 := by ring
   rw [← sub_eq_zero, ← h, mul_eq_zero]
   constructor
@@ -341,13 +341,13 @@ private theorem square_eq_sq_iff (a b : ℝ) : a ^ 2 = b ^ 2 ↔ a = b ∨ a = -
     · exact Or.inl (by linarith only [h'])
     · exact Or.inr (by linarith only [h'])
 
-private theorem angular_spec (s x y : ℝ) :
+private theorem q35 (s x y : ℝ) :
     ((x = s ∧ y = 0) ∨ (x = -s / 2 ∧ y ^ 2 = 3 * s ^ 2 / 4)) ↔
       ∃ i, (x, y) = angular s i := by
   have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
   have h : 3 * s ^ 2 / 4 = (Real.sqrt 3 * s / 2) ^ 2 := by
     linear_combination -s ^ 2 / 4 * hsq
-  rw [h, square_eq_sq_iff]
+  rw [h, q30]
   constructor
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩)
     · exact ⟨0, rfl⟩
@@ -356,7 +356,7 @@ private theorem angular_spec (s x y : ℝ) :
   · rintro ⟨i, hi⟩
     fin_cases i <;> simp [angular] at hi <;> simp [hi.1, hi.2]
 
-private theorem angular_inj {s t : ℝ} (hs : s ≠ 0) (ht : t ≠ 0)
+private theorem q67 {s t : ℝ} (hs : s ≠ 0) (ht : t ≠ 0)
     {i j : Fin 3} (h : angular s i = angular t j) : s = t ∧ i = j := by
   have hpos := Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 3)
   have helim (u : ℝ) (hu : u ≠ 0) : Real.sqrt 3 * u / 2 ≠ 0 :=
@@ -379,17 +379,17 @@ private theorem angular_inj {s t : ℝ} (hs : s ≠ 0) (ht : t ≠ 0)
 private noncomputable def signedRoot (r : ℝ) (b : Bool) : ℝ :=
   if b then Real.sqrt r else -Real.sqrt r
 
-private theorem signedRoot_spec (r z : ℝ) (hr : 0 ≤ r) :
+private theorem q12 (r z : ℝ) (hr : 0 ≤ r) :
     z ^ 2 = r ↔ ∃ b, z = signedRoot r b := by
-  rw [← Real.sq_sqrt hr, square_eq_sq_iff]
+  rw [← Real.sq_sqrt hr, q30]
   simp [signedRoot, Bool.exists_bool, or_comm]
 
-private theorem signedRoot_inj {r : ℝ} (hr : 0 < r) : Function.Injective (signedRoot r) := by
+private theorem q80 {r : ℝ} (hr : 0 < r) : Function.Injective (signedRoot r) := by
   have hpos := Real.sqrt_pos.2 hr
   intro a b h
   cases a <;> cases b <;> simp [signedRoot] at h ⊢ <;> linarith only [h, hpos]
 
-private theorem signedRoot_ne_zero {r : ℝ} (hr : 0 < r) (b : Bool) :
+private theorem q20 {r : ℝ} (hr : 0 < r) (b : Bool) :
     signedRoot r b ≠ 0 := by
   have hpos := Real.sqrt_pos.2 hr
   cases b <;> simp [signedRoot, hpos.ne']
@@ -397,9 +397,9 @@ private theorem signedRoot_ne_zero {r : ℝ} (hr : 0 < r) (b : Bool) :
 private noncomputable def axialHeight : Fin 3 → ℝ :=
   ![0, signedRoot (5 / 48) false, signedRoot (5 / 48) true]
 
-private theorem axialHeight_spec (z : ℝ) :
+private theorem q31 (z : ℝ) :
     z = 0 ∨ z ^ 2 = 5 / 48 ↔ ∃ i, z = axialHeight i := by
-  rw [signedRoot_spec _ _ (by norm_num)]
+  rw [q12 _ _ (by norm_num)]
   constructor
   · rintro (rfl | ⟨b, rfl⟩)
     · exact ⟨0, rfl⟩
@@ -412,7 +412,7 @@ private theorem axialHeight_spec (z : ℝ) :
     · exact Or.inr ⟨false, rfl⟩
     · exact Or.inr ⟨true, rfl⟩
 
-private theorem axialHeight_inj : Function.Injective axialHeight := by
+private theorem q68 : Function.Injective axialHeight := by
   intro i j h
   have hp : 0 < Real.sqrt (5 / 48 : ℝ) := Real.sqrt_pos.2 (by norm_num)
   fin_cases i <;> fin_cases j <;> simp [axialHeight, signedRoot] at h ⊢ <;>
@@ -420,103 +420,103 @@ private theorem axialHeight_inj : Function.Injective axialHeight := by
 
 private noncomputable def offRadius (b : Bool) : ℝ := if b then 1 / 3 else 1 / 6
 
-private theorem offRadius_pos (b : Bool) : 0 < offRadius b := by
+private theorem q17 (b : Bool) : 0 < offRadius b := by
   cases b <;> norm_num [offRadius]
 
-private theorem offRadius_inj : Function.Injective offRadius := by
+private theorem q86 : Function.Injective offRadius := by
   intro a b h
   cases a <;> cases b <;> norm_num [offRadius] at *
 
 private noncomputable def offHeightSq (s : ℝ) : ℝ := 5 / 48 + 3 / 2 * s ^ 2
 
-private theorem offHeightSq_pos (s : ℝ) : 0 < offHeightSq s := by
+private theorem q5 (s : ℝ) : 0 < offHeightSq s := by
   unfold offHeightSq
   positivity
 
-private theorem angular_ne_origin {s : ℝ} (hs : s ≠ 0) (i : Fin 3) : angular s i ≠ (0, 0) := by
+private theorem q7 {s : ℝ} (hs : s ≠ 0) (i : Fin 3) : angular s i ≠ (0, 0) := by
   intro h
   have hx := congrArg Prod.fst h
   fin_cases i <;> simp [angular] at hx <;> exact hs hx
 
-private abbrev CriticalIndex := Fin 3 ⊕ ((Bool × Fin 3) ⊕ (Bool × Bool × Fin 3))
+private abbrev q25 := Fin 3 ⊕ ((Bool × Fin 3) ⊕ (Bool × Bool × Fin 3))
 
-private noncomputable def criticalCoordinates : CriticalIndex → (ℝ × ℝ) × ℝ
+private noncomputable def criticalCoordinates : q25 → (ℝ × ℝ) × ℝ
   | .inl i => ((0, 0), axialHeight i)
   | .inr (.inl (b, i)) => (angular (planarRadii b) i, 0)
   | .inr (.inr (b, e, i)) =>
       (angular (offRadius b) i, signedRoot (offHeightSq (offRadius b)) e)
 
-private theorem criticalCoordinates_inj : Function.Injective criticalCoordinates := by
+private theorem q26 : Function.Injective criticalCoordinates := by
   intro a b h
   rcases a with a | (⟨a, i⟩ | ⟨a, e, i⟩) <;>
     rcases b with b | (⟨b, j⟩ | ⟨b, f, j⟩) <;>
     simp only [criticalCoordinates, Prod.mk.injEq] at h
-  · exact congrArg Sum.inl (axialHeight_inj h.2)
-  · exact False.elim (angular_ne_origin (planarRadii_neg b).ne j h.1.symm)
-  · exact False.elim (angular_ne_origin (offRadius_pos b).ne' j h.1.symm)
-  · exact False.elim (angular_ne_origin (planarRadii_neg a).ne i h.1)
-  · obtain ⟨hab, hij⟩ := angular_inj (planarRadii_neg a).ne (planarRadii_neg b).ne h.1
-    rw [planarRadii_inj hab, hij]
-  · exact False.elim (signedRoot_ne_zero (offHeightSq_pos _) f h.2.symm)
-  · exact False.elim (angular_ne_origin (offRadius_pos a).ne' i h.1)
-  · exact False.elim (signedRoot_ne_zero (offHeightSq_pos _) e h.2)
-  · obtain ⟨hab, hij⟩ := angular_inj (offRadius_pos a).ne' (offRadius_pos b).ne' h.1
-    obtain rfl := offRadius_inj hab
-    obtain rfl := signedRoot_inj (offHeightSq_pos _) h.2
+  · exact congrArg Sum.inl (q68 h.2)
+  · exact False.elim (q7 (q11 b).ne j h.1.symm)
+  · exact False.elim (q7 (q17 b).ne' j h.1.symm)
+  · exact False.elim (q7 (q11 a).ne i h.1)
+  · obtain ⟨hab, hij⟩ := q67 (q11 a).ne (q11 b).ne h.1
+    rw [q66 hab, hij]
+  · exact False.elim (q20 (q5 _) f h.2.symm)
+  · exact False.elim (q7 (q17 a).ne' i h.1)
+  · exact False.elim (q20 (q5 _) e h.2)
+  · obtain ⟨hab, hij⟩ := q67 (q17 a).ne' (q17 b).ne' h.1
+    obtain rfl := q86 hab
+    obtain rfl := q80 (q5 _) h.2
     rw [hij]
 
 
-private theorem stationary_iff_coordinates (x y z : ℝ) :
+private theorem q19 (x y z : ℝ) :
     stationary x y z ↔ ∃ i, ((x, y), z) = criticalCoordinates i := by
   constructor
   · intro h
-    rcases radial_classification h with ⟨rfl, rfl, hz⟩ | ⟨s, _, hdir, hz⟩
-    · obtain ⟨i, hi⟩ := (axialHeight_spec z).mp hz
+    rcases q15 h with ⟨rfl, rfl, hz⟩ | ⟨s, _, hdir, hz⟩
+    · obtain ⟨i, hi⟩ := (q31 z).mp hz
       exact ⟨Sum.inl i, by simp [criticalCoordinates, hi]⟩
-    · obtain ⟨i, hi⟩ := (angular_spec s x y).mp hdir
+    · obtain ⟨i, hi⟩ := (q35 s x y).mp hdir
       rcases hz with ⟨rfl, hp⟩ | ⟨hz, hs | hs⟩
-      · obtain ⟨b, rfl⟩ := (planarRadii_spec s).mp hp
+      · obtain ⟨b, rfl⟩ := (q29 s).mp hp
         exact ⟨Sum.inr (Sum.inl (b, i)), by simp [criticalCoordinates, hi]⟩
       · have he : s = offRadius false := hs
-        obtain ⟨b, hb⟩ := (signedRoot_spec (offHeightSq s) z (offHeightSq_pos s).le).mp hz
+        obtain ⟨b, hb⟩ := (q12 (offHeightSq s) z (q5 s).le).mp hz
         exact ⟨Sum.inr (Sum.inr (false, b, i)), by rw [criticalCoordinates, ← he, ← hi, ← hb]⟩
       · have he : s = offRadius true := hs
-        obtain ⟨b, hb⟩ := (signedRoot_spec (offHeightSq s) z (offHeightSq_pos s).le).mp hz
+        obtain ⟨b, hb⟩ := (q12 (offHeightSq s) z (q5 s).le).mp hz
         exact ⟨Sum.inr (Sum.inr (true, b, i)), by rw [criticalCoordinates, ← he, ← hi, ← hb]⟩
   · rintro ⟨i, hi⟩
     rcases i with i | (⟨b, i⟩ | ⟨b, e, i⟩) <;>
       simp only [criticalCoordinates, Prod.mk.injEq] at hi
     · rcases hi with ⟨⟨rfl, rfl⟩, hz⟩
-      rcases (axialHeight_spec z).mpr ⟨i, hz⟩ with rfl | hz
+      rcases (q31 z).mpr ⟨i, hz⟩ with rfl | hz
       · norm_num [stationary, radial]
       · unfold stationary radial
         rw [hz]
         norm_num
-    · apply stationary_of_direction ((angular_spec _ _ _).mpr ⟨i, hi.1⟩)
-      exact Or.inl ⟨hi.2, (planarRadii_spec _).mpr ⟨b, rfl⟩⟩
-    · apply stationary_of_direction ((angular_spec _ _ _).mpr ⟨i, hi.1⟩)
-      refine Or.inr ⟨(signedRoot_spec _ _ (offHeightSq_pos _).le).mpr ⟨e, hi.2⟩, ?_⟩
+    · apply q10 ((q35 _ _ _).mpr ⟨i, hi.1⟩)
+      exact Or.inl ⟨hi.2, (q29 _).mpr ⟨b, rfl⟩⟩
+    · apply q10 ((q35 _ _ _).mpr ⟨i, hi.1⟩)
+      refine Or.inr ⟨(q12 _ _ (q5 _).le).mpr ⟨e, hi.2⟩, ?_⟩
       cases b <;> norm_num [offRadius]
 
-private noncomputable def criticalPoint (i : CriticalIndex) : E :=
+private noncomputable def criticalPoint (i : q25) : E :=
   let p := criticalCoordinates i
   WithLp.toLp 2 ![p.1.1, p.1.2, p.2]
 
 private theorem criticalPoint_inj : Function.Injective criticalPoint := by
   intro i j h
-  apply criticalCoordinates_inj
+  apply q26
   apply Prod.ext
   · apply Prod.ext
     · exact congrArg (fun p : E => p.ofLp 0) h
     · exact congrArg (fun p : E => p.ofLp 1) h
   · exact congrArg (fun p : E => p.ofLp 2) h
 
-private theorem criticalPoint_range :
+private theorem q44 :
     {p : E | ∇ phiZero p = 0} = Set.range criticalPoint := by
   ext p
-  simp only [Set.mem_setOf_eq, Set.mem_range, critical_iff]
+  simp only [Set.mem_setOf_eq, Set.mem_range, q59]
   change stationary (p.ofLp 0) (p.ofLp 1) (p.ofLp 2) ↔ _
-  rw [stationary_iff_coordinates]
+  rw [q19]
   constructor
   · rintro ⟨i, hi⟩
     refine ⟨i, ?_⟩
@@ -531,19 +531,19 @@ private theorem criticalPoint_range :
   · rintro ⟨i, rfl⟩
     exact ⟨i, by cases h : criticalCoordinates i with | mk xy z => cases xy; simp [criticalPoint, h]⟩
 
-private theorem nondegenerate_at_critical (p : E) (hp : ∇ phiZero p = 0) :
+private theorem q21 (p : E) (hp : ∇ phiZero p = 0) :
     HasNondegenerateHessianAt phiZero p := by
-  have hstat : stationary (p.ofLp 0) (p.ofLp 1) (p.ofLp 2) := (critical_iff p).mp hp
-  have hdet : (hessianMatrix p).det ≠ 0 := by
-    have hval : (hessianMatrix p).det = hessianDet (p.ofLp 0) (p.ofLp 1) (p.ofLp 2) := by
-      simp only [hessianMatrix, Matrix.det_fin_three, Matrix.cons_val_zero,
+  have hstat : stationary (p.ofLp 0) (p.ofLp 1) (p.ofLp 2) := (q59 p).mp hp
+  have hdet : (q6 p).det ≠ 0 := by
+    have hval : (q6 p).det = hessianDet (p.ofLp 0) (p.ofLp 1) (p.ofLp 2) := by
+      simp only [q6, Matrix.det_fin_three, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.of_apply, Matrix.head_cons, Matrix.tail_cons, hessianDet, radial]
       ring
-    exact hval.symm ▸ hessianDet_ne_zero hstat
+    exact hval.symm ▸ q45 hstat
   have hmul := Matrix.mulVec_injective_iff_isUnit.mpr
-    ((hessianMatrix p).isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hdet))
+    ((q6 p).isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hdet))
   intro v hv
-  let u := hessianMatrix p *ᵥ v.ofLp
+  let u := q6 p *ᵥ v.ofLp
   have hu : u ≠ 0 := by
     intro h
     apply hv
@@ -552,7 +552,7 @@ private theorem nondegenerate_at_critical (p : E) (hp : ∇ phiZero p = 0) :
     simpa [u] using h
   refine ⟨WithLp.toLp 2 u, ?_⟩
   intro h
-  have hh := second_derivative p v (WithLp.toLp 2 u)
+  have hh := q51 p v (WithLp.toLp 2 u)
   rw [h, mul_zero] at hh
   apply hu
   exact dotProduct_self_eq_zero.mp hh.symm
@@ -560,13 +560,13 @@ private theorem nondegenerate_at_critical (p : E) (hp : ∇ phiZero p = 0) :
 end OMA.Quartic
 
 open OMA.Quartic in
-private theorem quarticCriticalPoints :
+private theorem q36 :
     {p : EuclideanSpace ℝ (Fin 3) | ∇ phiZero p = 0}.encard = 21 ∧
       ∀ p, ∇ phiZero p = 0 → HasNondegenerateHessianAt phiZero p := by
   constructor
-  · rw [criticalPoint_range, ← Set.image_univ, criticalPoint_inj.encard_image, Set.encard_univ]
-    norm_num [ENat.card_eq_coe_natCard, Nat.card_eq_fintype_card, CriticalIndex]
-  · exact nondegenerate_at_critical
+  · rw [q44, ← Set.image_univ, criticalPoint_inj.encard_image, Set.encard_univ]
+    norm_num [ENat.card_eq_coe_natCard, Nat.card_eq_fintype_card, q25]
+  · exact q21
 
 end
 
@@ -588,73 +588,73 @@ open scoped Topology Gradient
 
 abbrev E := EuclideanSpace ℝ (Fin 3)
 
-def radicand (t a b : ℝ) := 1 + t * (-2*a + t*b)
+def q2 (t a b : ℝ) := 1 + t * (-2*a + t*b)
 noncomputable def c2 (a b : ℝ) := (3*a^2 - b)/2
 noncomputable def c3 (a b : ℝ) := (5*a^3 - 3*a*b)/2
 noncomputable def c4 (a b : ℝ) := (35*a^4 - 30*a^2*b + 3*b^2)/8
 
 /-- Remainder after degree four in the expansion of the reciprocal square root at one. -/
-noncomputable def sqrtRem (s : ℝ) :=
+noncomputable def q69 (s : ℝ) :=
   -(35*s^4 + 175*s^3 + 345*s^2 + 325*s + 128) / (128*s*(s+1)^5)
 
-lemma sqrt_identity {u : ℝ} (hu : 0 < 1+u) :
+lemma q87 {u : ℝ} (hu : 0 < 1+u) :
     1 / Real.sqrt (1+u) =
-    1-u/2+3*u^2/8-5*u^3/16+35*u^4/128+u^5*sqrtRem (Real.sqrt (1+u)) := by
+    1-u/2+3*u^2/8-5*u^3/16+35*u^4/128+u^5*q69 (Real.sqrt (1+u)) := by
   let s := Real.sqrt (1+u)
   have hs : 0 < s := Real.sqrt_pos.2 hu
   have he : u = s^2 - 1 := by linarith [Real.sq_sqrt hu.le]
-  change 1/s = 1-u/2+3*u^2/8-5*u^3/16+35*u^4/128+u^5*sqrtRem s
+  change 1/s = 1-u/2+3*u^2/8-5*u^3/16+35*u^4/128+u^5*q69 s
   rw [he]
-  unfold sqrtRem
+  unfold q69
   field_simp [hs.ne', show s+1 ≠ 0 by positivity]
   ring
 
 noncomputable def rem5 (t a b : ℝ) :=
   -5*a*b*(14*a^2-3*b)/8 + t*(5*b^2*(21*a^2-b)/16 +
     t*(-35*a*b^3/16+t*(35*b^4/128))) +
-    (-2*a+t*b)^5*sqrtRem (Real.sqrt (radicand t a b))
+    (-2*a+t*b)^5*q69 (Real.sqrt (q2 t a b))
 
-lemma expand_inv {t a b : ℝ} (h : 0 < radicand t a b) :
-    1 / Real.sqrt (radicand t a b) = 1+t*a+t^2*c2 a b+t^3*c3 a b+
+lemma q22 {t a b : ℝ} (h : 0 < q2 t a b) :
+    1 / Real.sqrt (q2 t a b) = 1+t*a+t^2*c2 a b+t^3*c3 a b+
       t^4*c4 a b+t^5*rem5 t a b := by
-  unfold radicand
-  rw [sqrt_identity (u := t*(-2*a+t*b)) h]
-  unfold c2 c3 c4 rem5 radicand
+  unfold q2
+  rw [q87 (u := t*(-2*a+t*b)) h]
+  unfold c2 c3 c4 rem5 q2
   ring
 
 def normSq (x : E) := x.ofLp 0^2 + x.ofLp 1^2 + x.ofLp 2^2
 noncomputable def dPlus (x : E) := -x.ofLp 0/2 + Real.sqrt 3*x.ofLp 1/2
 noncomputable def dMinus (x : E) := -x.ofLp 0/2 - Real.sqrt 3*x.ofLp 1/2
 noncomputable def amp (e : ℝ) := 3/4 - 5/32*e^2
-noncomputable def farTail (e a b : ℝ) := c4 a b + e^2*rem5 (e^2) a b
+noncomputable def q70 (e a b : ℝ) := c4 a b + e^2*rem5 (e^2) a b
 
-/-- The extension after scaling space by ε² and potential by ε⁶. -/
+/-- The extension after q97 space by ε² and potential by ε⁶. -/
 noncomputable def family (e : ℝ) (x : E) :=
-  phiZero x + e^2*(farTail e (x.ofLp 0) (normSq x) +
-    farTail e (dPlus x) (normSq x) + farTail e (dMinus x) (normSq x) -
+  phiZero x + e^2*(q70 e (x.ofLp 0) (normSq x) +
+    q70 e (dPlus x) (normSq x) + q70 e (dMinus x) (normSq x) -
     5/16*c4 (x.ofLp 2) (normSq x)) +
     e*amp e*(rem5 e (x.ofLp 2) (normSq x) + rem5 e (-x.ofLp 2) (normSq x))
 
-lemma family_zero : family 0 = phiZero := by
+lemma q71 : family 0 = phiZero := by
   funext x
   simp [family]
 
 noncomputable abbrev proj (i : Fin 3) : E →L[ℝ] ℝ :=
   (EuclideanSpace.proj i)
 
-lemma rem5_smooth {t a b : ℝ × E → ℝ} {p : ℝ × E}
+lemma q18 {t a b : ℝ × E → ℝ} {p : ℝ × E}
     (ht : ContDiffAt ℝ ⊤ t p) (ha : ContDiffAt ℝ ⊤ a p) (hb : ContDiffAt ℝ ⊤ b p)
     (hz : t p = 0) : ContDiffAt ℝ ⊤ (fun q => rem5 (t q) (a q) (b q)) p := by
-  have hh : radicand (t p) (a p) (b p) = 1 := by simp [radicand, hz]
-  have hs : ContDiffAt ℝ ⊤ (fun q => Real.sqrt (radicand (t q) (a q) (b q))) p := by
+  have hh : q2 (t p) (a p) (b p) = 1 := by simp [q2, hz]
+  have hs : ContDiffAt ℝ ⊤ (fun q => Real.sqrt (q2 (t q) (a q) (b q))) p := by
     apply ContDiffAt.sqrt
-    · unfold radicand
+    · unfold q2
       fun_prop
     · rw [hh]; norm_num
-  unfold rem5 sqrtRem
+  unfold rem5 q69
   fun_prop (disch := simp [hh])
 
-lemma family_smooth (x : E) :
+lemma q88 (x : E) :
     ContDiffAt ℝ ⊤ (fun p : ℝ × E => family p.1 p.2) (0,x) := by
   have h (i : Fin 3) : ContDiffAt ℝ ⊤ (fun p : ℝ × E => p.2.ofLp i) (0,x) :=
     (proj i).contDiff.contDiffAt.comp _ contDiffAt_snd
@@ -664,85 +664,85 @@ lemma family_smooth (x : E) :
   have hp : ContDiffAt ℝ ⊤ (fun p : ℝ × E => dPlus p.2) (0,x) := by unfold dPlus; fun_prop
   have hm : ContDiffAt ℝ ⊤ (fun p : ℝ × E => dMinus p.2) (0,x) := by unfold dMinus; fun_prop
   have hr0 : ContDiffAt ℝ ⊤ (fun p : ℝ × E => rem5 (p.1^2) (p.2.ofLp 0) (normSq p.2)) (0,x) := by
-    apply rem5_smooth <;> first | fun_prop | norm_num
+    apply q18 <;> first | fun_prop | norm_num
   have hr1 : ContDiffAt ℝ ⊤ (fun p : ℝ × E => rem5 (p.1^2) (dPlus p.2) (normSq p.2)) (0,x) := by
-    apply rem5_smooth <;> first | fun_prop | norm_num
+    apply q18 <;> first | fun_prop | norm_num
   have hr2 : ContDiffAt ℝ ⊤ (fun p : ℝ × E => rem5 (p.1^2) (dMinus p.2) (normSq p.2)) (0,x) := by
-    apply rem5_smooth <;> first | fun_prop | norm_num
+    apply q18 <;> first | fun_prop | norm_num
   have hr3 : ContDiffAt ℝ ⊤ (fun p : ℝ × E => rem5 (p.1) (p.2.ofLp 2) (normSq p.2)) (0,x) := by
-    apply rem5_smooth <;> first | fun_prop | norm_num
+    apply q18 <;> first | fun_prop | norm_num
   have hr4 : ContDiffAt ℝ ⊤ (fun p : ℝ × E => rem5 (p.1) (-p.2.ofLp 2) (normSq p.2)) (0,x) := by
-    apply rem5_smooth <;> first | fun_prop | norm_num
-  unfold family phiZero farTail amp c4
+    apply q18 <;> first | fun_prop | norm_num
+  unfold family phiZero q70 amp c4
   dsimp only
   fun_prop
 
 def regular (e : ℝ) (x : E) : Prop :=
-  0 < radicand (e^2) (x.ofLp 0) (normSq x) ∧
-  0 < radicand (e^2) (dPlus x) (normSq x) ∧
-  0 < radicand (e^2) (dMinus x) (normSq x) ∧
-  0 < radicand e (x.ofLp 2) (normSq x) ∧
-  0 < radicand e (-x.ofLp 2) (normSq x)
+  0 < q2 (e^2) (x.ofLp 0) (normSq x) ∧
+  0 < q2 (e^2) (dPlus x) (normSq x) ∧
+  0 < q2 (e^2) (dMinus x) (normSq x) ∧
+  0 < q2 e (x.ofLp 2) (normSq x) ∧
+  0 < q2 e (-x.ofLp 2) (normSq x)
 
 lemma regular_open : IsOpen {p : ℝ × E | regular p.1 p.2} := by
   have h (i : Fin 3) : Continuous (fun p : ℝ × E => p.2.ofLp i) :=
     (proj i).continuous.comp continuous_snd
   have posOpen (t a : ℝ × E → ℝ) (ht : Continuous t) (ha : Continuous a) :
-      IsOpen {p : ℝ × E | 0 < radicand (t p) (a p) (normSq p.2)} := by
+      IsOpen {p : ℝ × E | 0 < q2 (t p) (a p) (normSq p.2)} := by
     apply isOpen_lt (f := fun _ => (0 : ℝ)) continuous_const
-    unfold radicand normSq
+    unfold q2 normSq
     fun_prop
   unfold regular
   refine IsOpen.inter (posOpen _ _ ?_ ?_) (IsOpen.inter (posOpen _ _ ?_ ?_)
     (IsOpen.inter (posOpen _ _ ?_ ?_) (IsOpen.inter (posOpen _ _ ?_ ?_) (posOpen _ _ ?_ ?_))))
   all_goals first | fun_prop | unfold dPlus; fun_prop | unfold dMinus; fun_prop
 
-lemma regular_zero (x : E) : regular 0 x := by simp [regular, radicand]
+lemma q92 (x : E) : regular 0 x := by simp [regular, q2]
 
-noncomputable def distList (e : ℝ) (x : E) : Fin 5 → ℝ :=
-  ![Real.sqrt (radicand (e^2) (x.ofLp 0) (normSq x)),
-    Real.sqrt (radicand (e^2) (dPlus x) (normSq x)),
-    Real.sqrt (radicand (e^2) (dMinus x) (normSq x)),
-    e * Real.sqrt (radicand e (x.ofLp 2) (normSq x)),
-    e * Real.sqrt (radicand e (-x.ofLp 2) (normSq x))]
+noncomputable def q46 (e : ℝ) (x : E) : Fin 5 → ℝ :=
+  ![Real.sqrt (q2 (e^2) (x.ofLp 0) (normSq x)),
+    Real.sqrt (q2 (e^2) (dPlus x) (normSq x)),
+    Real.sqrt (q2 (e^2) (dMinus x) (normSq x)),
+    e * Real.sqrt (q2 e (x.ofLp 2) (normSq x)),
+    e * Real.sqrt (q2 e (-x.ofLp 2) (normSq x))]
 
-lemma distance_formula {e : ℝ} (he : 0 < e) (x : E) (j : Fin 5) :
-    dist (e^2 • x) (counterexamplePositions e j) = distList e x j := by
+lemma q32 {e : ℝ} (he : 0 < e) (x : E) (j : Fin 5) :
+    dist (e^2 • x) (counterexamplePositions e j) = q46 e x j := by
   have hs : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
   have pull (u : ℝ) : e * Real.sqrt u = Real.sqrt (e^2 * u) := by
     rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq he.le]
   fin_cases j <;>
-    simp [distList, counterexamplePositions, EuclideanSpace.dist_eq, Fin.sum_univ_three,
+    simp [q46, counterexamplePositions, EuclideanSpace.dist_eq, Fin.sum_univ_three,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons,
-      Matrix.tail_cons, Real.dist_eq, radicand, normSq, dPlus, dMinus, pull] <;>
+      Matrix.tail_cons, Real.dist_eq, q2, normSq, dPlus, dMinus, pull] <;>
     congr 1 <;> ring_nf <;> norm_num [hs] <;> ring
 
 lemma away {e : ℝ} {x : E} (he : 0 < e) (h : regular e x) :
     e^2 • x ∉ Set.range (counterexamplePositions e) := by
   rintro ⟨j, hj⟩
-  have hpos : 0 < distList e x j := by
+  have hpos : 0 < q46 e x j := by
     obtain ⟨h0,h1,h2,h3,h4⟩ := h
-    fin_cases j <;> simp [distList, Matrix.cons_val_two, Matrix.cons_val_three,
+    fin_cases j <;> simp [q46, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] <;> positivity
-  rw [← distance_formula he, hj, dist_self] at hpos
+  rw [← q32 he, hj, dist_self] at hpos
   exact lt_irrefl _ hpos
 
 noncomputable def base (e : ℝ) := 3 + 2*e^2*amp e
 
 set_option maxHeartbeats 1500000 in
-lemma scaling {e : ℝ} {x : E} (he : 0 < e) (h : regular e x) :
+lemma q97 {e : ℝ} {x : E} (he : 0 < e) (h : regular e x) :
     potential (counterexampleCharges e) (counterexamplePositions e) (e^2 • x) =
       base e + e^6 * family e x := by
   obtain ⟨h0,h1,h2,h3,h4⟩ := h
   unfold potential
-  simp only [distance_formula he]
-  simp [counterexampleCharges, distList, Fin.sum_univ_succ, -one_div]
+  simp only [q32 he]
+  simp [counterexampleCharges, q46, Fin.sum_univ_succ, -one_div]
   have axial (u : ℝ) : (3/4*e^3-5/32*e^5)/(e*u) = (e^2*amp e)*(1/u) := by
     unfold amp
     rw [mul_comm e u, ← div_div, div_eq_mul_inv _ e]
     field_simp [he.ne']
-  rw [axial, axial, expand_inv h0, expand_inv h1, expand_inv h2, expand_inv h3, expand_inv h4]
-  unfold base family farTail phiZero amp c2 c3 c4
+  rw [axial, axial, q22 h0, q22 h1, q22 h2, q22 h3, q22 h4]
+  unfold base family q70 phiZero amp c2 c3 c4
   dsimp only
   unfold dPlus dMinus normSq
   ring_nf
@@ -786,12 +786,12 @@ lemma hessian_iff (V : E → ℝ) (x : E) :
     ext w
     exact h w
 
-noncomputable def spatialField (V : ℝ → E → ℝ) (p : ℝ × E) :=
+noncomputable def q9 (V : ℝ → E → ℝ) (p : ℝ × E) :=
   fderiv ℝ (V p.1) p.2
 
-lemma field_smooth {V : ℝ → E → ℝ} {p : ℝ × E}
+lemma q93 {V : ℝ → E → ℝ} {p : ℝ × E}
     (h : ContDiffAt ℝ ⊤ (Function.uncurry V) p) :
-    ContDiffAt ℝ ⊤ (spatialField V) p := by
+    ContDiffAt ℝ ⊤ (q9 V) p := by
   rcases p with ⟨e,x⟩
   apply ContDiffAt.fderiv (n := ⊤) (f := fun q : ℝ × E => V q.1) (g := Prod.snd)
   · have hh : ContDiffAt ℝ ⊤ (fun q : (ℝ × E) × E => (q.1.1,q.2)) ((e,x),x) := by fun_prop
@@ -799,10 +799,10 @@ lemma field_smooth {V : ℝ → E → ℝ} {p : ℝ × E}
   · exact contDiffAt_snd
   · simp
 
-lemma partial_hessian {V : ℝ → E → ℝ} {p : ℝ × E}
-    (h : DifferentiableAt ℝ (spatialField V) p) :
+lemma q37 {V : ℝ → E → ℝ} {p : ℝ × E}
+    (h : DifferentiableAt ℝ (q9 V) p) :
     fderiv ℝ (fderiv ℝ (V p.1)) p.2 =
-    (fderiv ℝ (spatialField V) p).comp (.inr ℝ ℝ E) := by
+    (fderiv ℝ (q9 V) p).comp (.inr ℝ ℝ E) := by
   rcases p with ⟨e,x⟩
   have h' := (h.hasFDerivAt.comp x (hasFDerivAt_prodMk_right (𝕜 := ℝ) e x)).fderiv
   exact h'
@@ -814,32 +814,32 @@ lemma branch {V : ℝ → E → ℝ} {x : E}
     ∃ g : ℝ → E, Tendsto g (𝓝 0) (𝓝 x) ∧
       ∀ᶠ e in 𝓝 0, fderiv ℝ (V e) (g e) = 0 ∧ HasNondegenerateHessianAt (V e) (g e) := by
   let p : ℝ × E := (0,x)
-  have h := field_smooth hs
-  have h1 : ContDiffAt ℝ 1 (spatialField V) p := h.of_le (by simp)
+  have h := q93 hs
+  have h1 : ContDiffAt ℝ 1 (q9 V) p := h.of_le (by simp)
   have hi := (hessian_iff _ _).mp hn
   change (fderiv ℝ (fderiv ℝ (V p.1)) p.2).IsInvertible at hi
-  rw [partial_hessian (h1.differentiableAt (by simp))] at hi
+  rw [q37 (h1.differentiableAt (by simp))] at hi
   let g := h1.implicitFunction one_ne_zero hi
   have hg : Tendsto g (𝓝 0) (𝓝 x) :=
     (h1.hasStrictFDerivAt one_ne_zero).tendsto_implicitFunctionOfProdDomain hi
   refine ⟨g, hg, ?_⟩
   have hh : ContinuousAt (fun q : ℝ × E =>
-      (fderiv ℝ (spatialField V) q).comp (.inr ℝ ℝ E)) p := by
+      (fderiv ℝ (q9 V) q).comp (.inr ℝ ℝ E)) p := by
     have hf := (h.fderiv_right (m := 1) (by simp)).continuousAt
     fun_prop
   have hopen : IsOpen {L : E →L[ℝ] Dual | L.IsInvertible} :=
     ContinuousLinearEquiv.isOpen
   have hinv := hh.tendsto (hopen.mem_nhds hi)
-  have hd : ∀ᶠ q in 𝓝 p, DifferentiableAt ℝ (spatialField V) q :=
+  have hd : ∀ᶠ q in 𝓝 p, DifferentiableAt ℝ (q9 V) q :=
     (h1.eventually (by norm_num)).mono fun q hq => hq.differentiableAt one_ne_zero
   have hp : Tendsto (fun e => (e,g e)) (𝓝 0) (𝓝 p) :=
     tendsto_id.prodMk_nhds hg
   filter_upwards [h1.eventually_apply_implicitFunction one_ne_zero hi, hp hinv, hp hd] with e he hei hed
   refine ⟨he.trans hc, (hessian_iff _ _).mpr ?_⟩
-  rw [partial_hessian hed]
+  rw [q37 hed]
   exact hei
 
-lemma transport {V W : E → ℝ} {x : E} (A : E ≃L[ℝ] E) {b c : ℝ} (hc : c ≠ 0)
+lemma q98 {V W : E → ℝ} {x : E} (A : E ≃L[ℝ] E) {b c : ℝ} (hc : c ≠ 0)
     (he : V ∘ A =ᶠ[𝓝 x] fun y => b + c*W y)
     (hs : ContDiffAt ℝ 2 W x) (hg : fderiv ℝ W x = 0) (hn : HasNondegenerateHessianAt W x) :
     fderiv ℝ V (A x) = 0 ∧ HasNondegenerateHessianAt V (A x) := by
@@ -880,7 +880,7 @@ lemma transport {V W : E → ℝ} {x : E} (A : E ≃L[ℝ] E) {b c : ℝ} (hc : 
     rw [hvec] at hh
     exact hh.trans_ne (mul_ne_zero hc hw)
 
-lemma original_critical {e : ℝ} {x : E} (he : 0 < e) (hr : regular e x)
+lemma q53 {e : ℝ} {x : E} (he : 0 < e) (hr : regular e x)
     (hs : ContDiffAt ℝ 2 (family e) x) (hg : fderiv ℝ (family e) x = 0)
     (hn : HasNondegenerateHessianAt (family e) x) :
     e^2 • x ∈ nondegenerateEquilibria (counterexampleCharges e) (counterexamplePositions e) := by
@@ -889,12 +889,12 @@ lemma original_critical {e : ℝ} {x : E} (he : 0 < e) (hr : regular e x)
   have heq : V ∘ A =ᶠ[𝓝 x] fun y => base e + e^6 * family e y := by
     have ht : ContinuousAt (fun y : E => (e,y)) x := continuousAt_const.prodMk continuousAt_id
     filter_upwards [ht.tendsto (regular_open.mem_nhds hr)] with y hy
-    exact scaling he hy
-  obtain ⟨hg',hn'⟩ := transport A (pow_ne_zero 6 he.ne') heq hs hg hn
+    exact q97 he hy
+  obtain ⟨hg',hn'⟩ := q98 A (pow_ne_zero 6 he.ne') heq hs hg hn
   exact ⟨⟨away he hr, grad_zero.mpr hg'⟩,hn'⟩
 
 /-- Finitely many branches with distinct limits remain pairwise distinct. -/
-lemma eventually_injective {ι : Type*} [Finite ι] {a : ι → E} (ha : Function.Injective a)
+lemma q41 {ι : Type*} [Finite ι] {a : ι → E} (ha : Function.Injective a)
     {g : ι → ℝ → E} (hg : ∀ i, Tendsto (g i) (𝓝 0) (𝓝 (a i))) :
     ∀ᶠ e in 𝓝 0, Function.Injective (fun i => g i e) := by
   apply eventually_all.mpr
@@ -908,16 +908,16 @@ lemma eventually_injective {ι : Type*} [Finite ι] {a : ι → E} (ha : Functio
     filter_upwards [hu (isClosed_diagonal.isOpen_compl.mem_nhds hn)] with e he
     exact fun hij => (he hij).elim
 
-lemma center_branch {x : E} (hc : ∇ phiZero x = 0) (hn : HasNondegenerateHessianAt phiZero x)
+lemma q89 {x : E} (hc : ∇ phiZero x = 0) (hn : HasNondegenerateHessianAt phiZero x)
     {r : ℝ} (hr : 0 < r) :
     ∃ g : ℝ → E, Tendsto g (𝓝 0) (𝓝 x) ∧ ∀ᶠ e in 𝓝 0, 0 < e →
       e^2 • g e ∈ nondegenerateEquilibria (counterexampleCharges e) (counterexamplePositions e) ∩
         Metric.ball 0 r := by
-  have hs : ContDiffAt ℝ ⊤ (Function.uncurry family) (0,x) := family_smooth x
-  obtain ⟨g,hg,hc'⟩ := branch hs (by rw [family_zero]; exact grad_zero.mp hc) (by rwa [family_zero])
+  have hs : ContDiffAt ℝ ⊤ (Function.uncurry family) (0,x) := q88 x
+  obtain ⟨g,hg,hc'⟩ := branch hs (by rw [q71]; exact grad_zero.mp hc) (by rwa [q71])
   refine ⟨g,hg,?_⟩
   have hp : Tendsto (fun e => (e,g e)) (𝓝 0) (𝓝 (0,x)) := tendsto_id.prodMk_nhds hg
-  have hreg := hp (regular_open.mem_nhds (regular_zero x))
+  have hreg := hp (regular_open.mem_nhds (q92 x))
   have h2 : ContDiffAt ℝ 2 (Function.uncurry family) (0,x) := hs.of_le (by simp)
   have hs' := hp (h2.eventually (by norm_num))
   have hball : Tendsto (fun e => e^2 • g e) (𝓝 0) (𝓝 0) := by
@@ -926,7 +926,7 @@ lemma center_branch {x : E} (hc : ∇ phiZero x = 0) (hn : HasNondegenerateHessi
   intro hepos
   change ContDiffAt ℝ 2 (Function.uncurry family) (e,g e) at hdiff
   have slice : ContDiffAt ℝ 2 (fun y : E => (e,y)) (g e) := by fun_prop
-  exact ⟨original_critical hepos he (hdiff.comp (g e) slice)
+  exact ⟨q53 hepos he (hdiff.comp (g e) slice)
     h.1 h.2, hb⟩
 
 end OMA.Center
@@ -934,15 +934,15 @@ end OMA.Center
 open Arxiv.«2607.27197» Filter OMA.Center
 open scoped Topology Gradient
 
-private theorem centralEquilibria :
+private theorem q54 :
     ∀ (s : Finset E), (∀ x ∈ s, ∇ phiZero x = 0 ∧ HasNondegenerateHessianAt phiZero x) →
     ∀ r > (0 : ℝ), ∃ δ > 0, ∀ ε ∈ Set.Ioo 0 δ,
       (s.card : ℕ∞) ≤ ((nondegenerateEquilibria (counterexampleCharges ε)
         (counterexamplePositions ε)) ∩ Metric.ball 0 r).encard := by
   classical
   intro s hs r hr
-  choose g hg hmem using (fun i : s => center_branch (hs i i.property).1 (hs i i.property).2 hr)
-  have hi := eventually_injective (a := fun i : s => (i : E)) Subtype.val_injective hg
+  choose g hg hmem using (fun i : s => q89 (hs i i.property).1 (hs i i.property).2 hr)
+  have hi := q41 (a := fun i : s => (i : E)) Subtype.val_injective hg
   have h := hi.and (eventually_all.mpr hmem)
   obtain ⟨δ,hδ,hbound⟩ := Metric.eventually_nhds_iff.mp h
   refine ⟨δ,hδ,?_⟩
@@ -979,7 +979,7 @@ open scoped RealInnerProductSpace Gradient Topology
 
 abbrev E := EuclideanSpace ℝ (Fin 3)
 
-lemma dist_derivative (a x : E) (h : x ≠ a) :
+lemma q38 (a x : E) (h : x ≠ a) :
     HasFDerivAt (fun y => dist y a) ((dist x a)⁻¹ • innerSL ℝ (x-a)) x := by
   have hn := norm_ne_zero_iff.mpr (sub_ne_zero.mpr h)
   have hs : HasFDerivAt (fun y : E => ‖y-a‖^2) (2 • innerSL ℝ (x-a)) x := by
@@ -995,21 +995,21 @@ lemma dist_derivative (a x : E) (h : x ≠ a) :
 noncomputable def dCharge (q : ℝ) (a x : E) : E →L[ℝ] ℝ :=
   (-q / dist x a ^ 3) • innerSL ℝ (x-a)
 
-lemma charge_derivative (q : ℝ) (a x : E) (h : x ≠ a) :
+lemma q55 (q : ℝ) (a x : E) (h : x ≠ a) :
     HasFDerivAt (fun y => q / dist y a) (dCharge q a x) x := by
   have hn : dist x a ≠ 0 := dist_ne_zero.mpr h
-  have hd := dist_derivative a x h
+  have hd := q38 a x h
   convert! ((hasDerivAt_inv hn).comp_hasFDerivAt x hd).const_mul q using 1
   dsimp [dCharge]
   rw [smul_smul, smul_smul]
   congr 1
   field_simp
 
-lemma coef_derivative (q : ℝ) (a x : E) (h : x ≠ a) :
+lemma q72 (q : ℝ) (a x : E) (h : x ≠ a) :
     HasFDerivAt (fun y => -q / dist y a ^ 3)
       ((3*q / dist x a ^ 5) • innerSL ℝ (x-a)) x := by
   have hn : dist x a ≠ 0 := dist_ne_zero.mpr h
-  have hd := dist_derivative a x h
+  have hd := q38 a x h
   have hc := (hasDerivAt_const (dist x a) (-q)).div ((hasDerivAt_id (dist x a)).pow 3) (pow_ne_zero 3 hn)
   convert! hc.comp_hasFDerivAt x hd using 1
   dsimp
@@ -1022,27 +1022,27 @@ lemma potential_derivative {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) (x : 
     (hx : ∀ j, x ≠ a j) :
     fderiv ℝ (potential q a) x = ∑ j, dCharge (q j) (a j) x := by
   exact (HasFDerivAt.fun_sum (u := Finset.univ)
-    (fun j _ => charge_derivative (q j) (a j) x (hx j))).fderiv
+    (fun j _ => q55 (q j) (a j) x (hx j))).fderiv
 
-noncomputable def ddCharge (q : ℝ) (a x v w : E) : ℝ :=
+noncomputable def q90 (q : ℝ) (a x v w : E) : ℝ :=
   (3*q / dist x a ^ 5) * ⟪x-a,v⟫_ℝ * ⟪x-a,w⟫_ℝ - (q / dist x a ^ 3) * ⟪v,w⟫_ℝ
 
-lemma potential_hessian {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) (x v w : E)
+lemma q56 {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) (x v w : E)
     (hx : ∀ j, x ≠ a j) :
-    iteratedFDeriv ℝ 2 (potential q a) x ![v,w] = ∑ j, ddCharge (q j) (a j) x v w := by
+    iteratedFDeriv ℝ 2 (potential q a) x ![v,w] = ∑ j, q90 (q j) (a j) x v w := by
   have hnear : ∀ᶠ y in 𝓝 x, ∀ j, y ≠ a j :=
     eventually_all.mpr fun j => isOpen_compl_singleton.mem_nhds (hx j)
   have heq : fderiv ℝ (potential q a) =ᶠ[𝓝 x] (fun y => ∑ j, dCharge (q j) (a j) y) :=
     hnear.mono fun y hy => potential_derivative q a y hy
   have hi (j : Fin n) := ((innerSL ℝ (E := E)).hasFDerivAt.comp x
     ((hasFDerivAt_id x).sub_const (a j)))
-  have hd (j : Fin n) := (coef_derivative (q j) (a j) x (hx j)).smul (hi j)
+  have hd (j : Fin n) := (q72 (q j) (a j) x (hx j)).smul (hi j)
   rw [iteratedFDeriv_two_apply, heq.fderiv_eq]
   dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   have hsum := (HasFDerivAt.fun_sum (u := Finset.univ) (fun j _ => hd j)).fderiv
   change fderiv ℝ (fun y => ∑ j, dCharge (q j) (a j) y) x = _ at hsum
   rw [hsum]
-  simp [ddCharge, smul_eq_mul, innerSL_apply_apply, inner_sub_left, -Finset.sum_sub_distrib]
+  simp [q90, smul_eq_mul, innerSL_apply_apply, inner_sub_left, -Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro j _
   change -q j / _ * ⟪v,w⟫_ℝ + _ * (⟪x,w⟫_ℝ - ⟪a j,w⟫_ℝ) = _
@@ -1051,10 +1051,10 @@ lemma potential_hessian {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) (x v w :
 /-! ### Radial force and uniform bounds on the three diagonal entries -/
 
 noncomputable def weight (e : ℝ) := 3 / 4 * e ^ 3 - 5 / 32 * e ^ 5
-noncomputable def baseDist (t : ℝ) := Real.sqrt ((t + 1/2)^2 + 3/4)
-noncomputable def poleDist (e t : ℝ) := Real.sqrt (t^2 + e^2)
+noncomputable def q1 (t : ℝ) := Real.sqrt ((t + 1/2)^2 + 3/4)
+noncomputable def q3 (e t : ℝ) := Real.sqrt (t^2 + e^2)
 noncomputable def force (e t : ℝ) :=
-  1 / (1-t)^2 - 2 * (t+1/2) / (baseDist t)^3 - 2 * weight e * t / (poleDist e t)^3
+  1 / (1-t)^2 - 2 * (t+1/2) / (q1 t)^3 - 2 * weight e * t / (q3 e t)^3
 
 lemma weight_bounds {e : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ)) :
     0 < weight e ∧ weight e < 1/1000000 := by
@@ -1068,19 +1068,19 @@ lemma weight_bounds {e : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ)) :
     nlinarith only [mul_pos (pow_pos h 3) hh]
   · nlinarith only [he3, pow_pos h 5]
 
-lemma base_bounds {t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) :
-    7/8 < baseDist t ∧ baseDist t < 91/100 := by
+lemma q13 {t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) :
+    7/8 < q1 t ∧ q1 t < 91/100 := by
   have hl : (1/6 : ℝ) ≤ t+1/2 := by linarith [ht.1]
   have hu : t+1/2 ≤ 1/4 := by linarith [ht.2]
   have hl2 : (1/6 : ℝ)^2 ≤ (t+1/2)^2 := by gcongr
   have hu2 : (t+1/2)^2 ≤ (1/4 : ℝ)^2 := by gcongr
   have h := Real.sq_sqrt (show 0 ≤ (t+1/2)^2+3/4 by positivity)
-  dsimp [baseDist]
+  dsimp [q1]
   constructor <;> nlinarith only [h, hl2, hu2, Real.sqrt_nonneg ((t+1/2)^2+3/4),
     sq_nonneg (Real.sqrt ((t+1/2)^2+3/4) - 7/8),
     sq_nonneg (Real.sqrt ((t+1/2)^2+3/4) - 91/100)]
 
-lemma pole_lower {t e : ℝ} (ht : t ≤ -1/4) : 1/4 ≤ poleDist e t := by
+lemma q23 {t e : ℝ} (ht : t ≤ -1/4) : 1/4 ≤ q3 e t := by
   apply Real.le_sqrt_of_sq_le
   have h : (1/4 : ℝ)^2 ≤ (-t)^2 := by gcongr; linarith
   nlinarith only [h, sq_nonneg e]
@@ -1088,68 +1088,68 @@ lemma pole_lower {t e : ℝ} (ht : t ≤ -1/4) : 1/4 ≤ poleDist e t := by
 lemma force_root {e : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ)) :
     ∃ t ∈ Set.Icc (-1/3 : ℝ) (-1/4), force e t = 0 := by
   have hw := weight_bounds he
-  have hd (t : ℝ) (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) : 0 < baseDist t :=
-    lt_trans (by norm_num) (base_bounds ht).1
-  have hp (t : ℝ) (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) : 0 < poleDist e t :=
-    lt_of_lt_of_le (by norm_num) (pole_lower ht.2)
+  have hd (t : ℝ) (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) : 0 < q1 t :=
+    lt_trans (by norm_num) (q13 ht).1
+  have hp (t : ℝ) (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) : 0 < q3 e t :=
+    lt_of_lt_of_le (by norm_num) (q23 ht.2)
   have hc : ContinuousOn (force e) (Set.Icc (-1/3 : ℝ) (-1/4)) := by
     intro t ht
     have ha : 1-t ≠ 0 := by linarith [ht.2]
     have hb := (hd t ht).ne'
     have hz := (hp t ht).ne'
     apply ContinuousAt.continuousWithinAt
-    unfold force baseDist poleDist at *
-    fun_prop (disch := first | positivity | assumption | apply pow_ne_zero; assumption | unfold baseDist poleDist at *; positivity)
+    unfold force q1 q3 at *
+    fun_prop (disch := first | positivity | assumption | apply pow_ne_zero; assumption | unfold q1 q3 at *; positivity)
   have hI : (-1/3 : ℝ) ≤ -1/4 := by norm_num
-  have hL := (base_bounds (Set.left_mem_Icc.mpr hI)).1
-  have hR := (base_bounds (Set.right_mem_Icc.mpr hI)).2
-  have hbL : (7/8 : ℝ)^3 < (baseDist (-1/3))^3 := by gcongr
-  have hbR : (baseDist (-1/4))^3 < (91/100 : ℝ)^3 := by gcongr; exact (hd _ (Set.right_mem_Icc.mpr hI)).le
-  have hcR : (1/4 : ℝ)^3 ≤ (poleDist e (-1/4))^3 := by gcongr; exact pole_lower le_rfl
+  have hL := (q13 (Set.left_mem_Icc.mpr hI)).1
+  have hR := (q13 (Set.right_mem_Icc.mpr hI)).2
+  have hbL : (7/8 : ℝ)^3 < (q1 (-1/3))^3 := by gcongr
+  have hbR : (q1 (-1/4))^3 < (91/100 : ℝ)^3 := by gcongr; exact (hd _ (Set.right_mem_Icc.mpr hI)).le
+  have hcR : (1/4 : ℝ)^3 ≤ (q3 e (-1/4))^3 := by gcongr; exact q23 le_rfl
   apply intermediate_value_Icc' hI hc
   constructor
-  · have h1 : (66/100 : ℝ) < (1/2) / (baseDist (-1/4))^3 := by
+  · have h1 : (66/100 : ℝ) < (1/2) / (q1 (-1/4))^3 := by
       apply (lt_div_iff₀ (pow_pos (hd _ (Set.right_mem_Icc.mpr hI)) 3)).2
       linarith
-    have h2 : weight e / 2 / (poleDist e (-1/4))^3 < 1/100 := by
+    have h2 : weight e / 2 / (q3 e (-1/4))^3 < 1/100 := by
       apply (div_lt_iff₀ (pow_pos (hp _ (Set.right_mem_Icc.mpr hI)) 3)).2
       linarith [hw.2]
     unfold force
     norm_num at h1 h2 ⊢
     ring_nf at h1 h2 ⊢
     linarith
-  · have h1 : (1/3 : ℝ) / (baseDist (-1/3))^3 < 9/16 := by
+  · have h1 : (1/3 : ℝ) / (q1 (-1/3))^3 < 9/16 := by
       apply (div_lt_iff₀ (pow_pos (hd _ (Set.left_mem_Icc.mpr hI)) 3)).2
       linarith
-    have h2 : 0 ≤ weight e / (poleDist e (-1/3))^3 := div_nonneg hw.1.le (pow_pos (hp _ (Set.left_mem_Icc.mpr hI)) 3).le
+    have h2 : 0 ≤ weight e / (q3 e (-1/3))^3 := div_nonneg hw.1.le (pow_pos (hp _ (Set.left_mem_Icc.mpr hI)) 3).le
     unfold force
     norm_num at h1 h2 ⊢
     ring_nf at h1 h2 ⊢
     linarith
 noncomputable def diagX (e t : ℝ) :=
-  2 / (1-t)^3 + (4*(t+1/2)^2-3/2) / (baseDist t)^5 +
-    (4*t^2-2*e^2)*weight e / (poleDist e t)^5
+  2 / (1-t)^3 + (4*(t+1/2)^2-3/2) / (q1 t)^5 +
+    (4*t^2-2*e^2)*weight e / (q3 e t)^5
 
 noncomputable def diagY (e t : ℝ) :=
-  -1 / (1-t)^3 + (3-2*(t+1/2)^2) / (baseDist t)^5 - 2*weight e / (poleDist e t)^3
+  -1 / (1-t)^3 + (3-2*(t+1/2)^2) / (q1 t)^5 - 2*weight e / (q3 e t)^3
 
 noncomputable def diagZ (e t : ℝ) :=
-  -1 / (1-t)^3 - 2 / (baseDist t)^3 + (4*e^2-2*t^2)*weight e / (poleDist e t)^5
+  -1 / (1-t)^3 - 2 / (q1 t)^3 + (4*e^2-2*t^2)*weight e / (q3 e t)^5
 
-lemma diagonal_signs {e t : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ))
+lemma q81 {e t : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ))
     (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) :
     diagX e t < 0 ∧ 0 < diagY e t ∧ diagZ e t < 0 := by
   obtain ⟨hw, hw'⟩ := weight_bounds he
-  obtain ⟨hb, hb'⟩ := base_bounds ht
-  have hz := pole_lower (e := e) ht.2
+  obtain ⟨hb, hb'⟩ := q13 ht
+  have hz := q23 (e := e) ht.2
   have A : (5/4 : ℝ) ≤ 1-t := by linarith [ht.2]
   have A3 : (5/4 : ℝ)^3 ≤ (1-t)^3 := by gcongr
   have ha3 : 0 < (1-t)^3 := by linarith
-  have B : 0 < baseDist t := by linarith
-  have B5 : baseDist t ^5 < 1 := by simpa using (pow_lt_pow_left₀ (by linarith : baseDist t < 1) B.le (by decide : 5 ≠ 0))
-  have Z : 0 < poleDist e t := by linarith
-  have Z3 : (1/4 : ℝ)^3 ≤ (poleDist e t)^3 := by gcongr
-  have Z5 : (1/4 : ℝ)^5 ≤ (poleDist e t)^5 := by gcongr
+  have B : 0 < q1 t := by linarith
+  have B5 : q1 t ^5 < 1 := by simpa using (pow_lt_pow_left₀ (by linarith : q1 t < 1) B.le (by decide : 5 ≠ 0))
+  have Z : 0 < q3 e t := by linarith
+  have Z3 : (1/4 : ℝ)^3 ≤ (q3 e t)^3 := by gcongr
+  have Z5 : (1/4 : ℝ)^5 ≤ (q3 e t)^5 := by gcongr
   have t2 : t^2 ≤ (1/3 : ℝ)^2 := by
     have : (-t)^2 ≤ (1/3 : ℝ)^2 := by gcongr <;> linarith [ht.1, ht.2]
     simpa using this
@@ -1160,55 +1160,55 @@ lemma diagonal_signs {e t : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ))
   have u2 : (t+1/2)^2 ≤ (1/4 : ℝ)^2 := by gcongr <;> linarith [ht.2]
   have e2 : e^2 ≤ (1/100 : ℝ)^2 := by gcongr <;> first | exact he.1.le | exact he.2.le
   have hA : 2 / (1-t)^3 < 6/5 := (div_lt_iff₀ ha3).2 (by linarith)
-  have hXb : (4*(t+1/2)^2-3/2) / (baseDist t)^5 < -5/4 :=
+  have hXb : (4*(t+1/2)^2-3/2) / (q1 t)^5 < -5/4 :=
     (div_lt_iff₀ (pow_pos B _)).2 (by linarith)
-  have hXc : (4*t^2-2*e^2)*weight e / (poleDist e t)^5 < 1/100 :=
+  have hXc : (4*t^2-2*e^2)*weight e / (q3 e t)^5 < 1/100 :=
     (div_lt_iff₀ (pow_pos Z _)).2 (by
       have : (4*t^2-2*e^2)*weight e ≤ 1*weight e :=
         mul_le_mul_of_nonneg_right (by nlinarith only [t2, sq_nonneg e]) hw.le
       linarith)
   have hYa : -1 / (1-t)^3 > -1 := (lt_div_iff₀ ha3).2 (by linarith)
-  have hYb : 2 < (3-2*(t+1/2)^2) / (baseDist t)^5 :=
+  have hYb : 2 < (3-2*(t+1/2)^2) / (q1 t)^5 :=
     (lt_div_iff₀ (pow_pos B _)).2 (by linarith)
-  have hYc : 2*weight e / (poleDist e t)^3 < 1/100 :=
+  have hYc : 2*weight e / (q3 e t)^3 < 1/100 :=
     (div_lt_iff₀ (pow_pos Z _)).2 (by linarith)
-  have hZc : (4*e^2-2*t^2)*weight e / (poleDist e t)^5 < 0 :=
+  have hZc : (4*e^2-2*t^2)*weight e / (q3 e t)^5 < 0 :=
     div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith) hw) (pow_pos Z _)
   exact ⟨by unfold diagX; linarith, by unfold diagY; linarith, by
     unfold diagZ
     have h1 : -1 / (1-t)^3 < 0 := div_neg_of_neg_of_pos (by norm_num) ha3
-    have h2 : 0 < 2 / baseDist t ^ 3 := by positivity
+    have h2 : 0 < 2 / q1 t ^ 3 := by positivity
     linarith only [h1, h2, hZc]⟩
 
 /-! ### Evaluation of both derivatives on the negative x-axis -/
 
 noncomputable def axis (t : ℝ) : E := !₂[t,0,0]
 
-lemma distances {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (j : Fin 5) :
+lemma q73 {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (j : Fin 5) :
     dist (axis t) (counterexamplePositions e j) =
-    ![1-t, baseDist t, baseDist t, poleDist e t, poleDist e t] j := by
+    ![1-t, q1 t, q1 t, q3 e t, q3 e t] j := by
   have h : t - 1 < 0 := by linarith [ht.2]
   fin_cases j <;> norm_num [axis, counterexamplePositions, EuclideanSpace.dist_eq, Fin.sum_univ_three,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons,
-    Real.dist_eq, baseDist, poleDist, div_pow, Real.sq_sqrt, abs_of_neg h] <;>
+    Real.dist_eq, q1, q3, div_pow, Real.sq_sqrt, abs_of_neg h] <;>
     first | congr 1 <;> ring | linarith
   rw [show 1 - t * 2 + t ^ 2 = (1-t)^2 by ring, Real.sqrt_sq (by linarith)]
 
-lemma axis_away {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (j : Fin 5) :
+lemma q74 {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (j : Fin 5) :
     axis t ≠ counterexamplePositions e j := by
   apply dist_pos.mp
-  rw [distances ht]
+  rw [q73 ht]
   have ha : 0 < 1-t := by linarith [ht.2]
-  have hb : 0 < baseDist t := lt_trans (by norm_num) (base_bounds ht).1
-  have hc : 0 < poleDist e t := lt_of_lt_of_le (by norm_num) (pole_lower ht.2)
+  have hb : 0 < q1 t := lt_trans (by norm_num) (q13 ht).1
+  have hc : 0 < q3 e t := lt_of_lt_of_le (by norm_num) (q23 ht.2)
   fin_cases j <;> assumption
 
-lemma scalar_gradient {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (v : E) :
+lemma q75 {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (v : E) :
     fderiv ℝ (potential (counterexampleCharges e) (counterexamplePositions e)) (axis t) v =
       force e t * v.ofLp 0 := by
-  rw [potential_derivative _ _ _ (axis_away ht)]
+  rw [potential_derivative _ _ _ (q74 ht)]
   simp only [_root_.sum_apply, dCharge, _root_.smul_apply, smul_eq_mul, innerSL_apply_apply,
-    distances ht]
+    q73 ht]
   have ha : 1-t ≠ 0 := by linarith [ht.2]
   have h : 1 / (1-t)^2 = (1-t)/(1-t)^3 := by field_simp
   unfold force
@@ -1217,27 +1217,27 @@ lemma scalar_gradient {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (v : 
     Matrix.head_cons, Matrix.tail_cons, dotProduct, Fin.sum_univ_succ, weight]
   <;> ring
 
-lemma div_cube (c d : ℝ) (hd : d ≠ 0) : c/d^3 = (c*d^2)/d^5 := by
+lemma q91 (c d : ℝ) (hd : d ≠ 0) : c/d^3 = (c*d^2)/d^5 := by
   field_simp
 
-lemma scalar_hessian {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (v w : E) :
+lemma q82 {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4)) (v w : E) :
     iteratedFDeriv ℝ 2 (potential (counterexampleCharges e) (counterexamplePositions e))
       (axis t) ![v,w] =
         diagX e t * v.ofLp 0 * w.ofLp 0 + diagY e t * v.ofLp 1 * w.ofLp 1 +
         diagZ e t * v.ofLp 2 * w.ofLp 2 := by
-  rw [potential_hessian _ _ _ _ _ (axis_away ht)]
-  simp only [ddCharge, distances ht]
+  rw [q56 _ _ _ _ _ (q74 ht)]
+  simp only [q90, q73 ht]
   have ha : 1-t ≠ 0 := by linarith [ht.2]
-  have hb : baseDist t ≠ 0 := ne_of_gt (lt_trans (by norm_num) (base_bounds ht).1)
-  have hc : poleDist e t ≠ 0 := ne_of_gt (lt_of_lt_of_le (by norm_num) (pole_lower ht.2))
-  have hb2 : baseDist t ^ 2 = (t+1/2)^2 + 3/4 := Real.sq_sqrt (by positivity)
-  have hc2 : poleDist e t ^ 2 = t^2 + e^2 := Real.sq_sqrt (by positivity)
+  have hb : q1 t ≠ 0 := ne_of_gt (lt_trans (by norm_num) (q13 ht).1)
+  have hc : q3 e t ≠ 0 := ne_of_gt (lt_of_lt_of_le (by norm_num) (q23 ht.2))
+  have hb2 : q1 t ^ 2 = (t+1/2)^2 + 3/4 := Real.sq_sqrt (by positivity)
+  have hc2 : q3 e t ^ 2 = t^2 + e^2 := Real.sq_sqrt (by positivity)
   simp only [Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty,
     Fin.succ_zero_eq_one, add_zero]
   simp [axis, counterexampleCharges, counterexamplePositions, EuclideanSpace.inner_eq_star_dotProduct,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons,
-    dotProduct, Fin.sum_univ_three, diagX, diagY, diagZ, weight, div_cube _ _ ha, div_cube _ _ hb,
-    div_cube _ _ hc, hb2, hc2, -one_div]
+    dotProduct, Fin.sum_univ_three, diagX, diagY, diagZ, weight, q91 _ _ ha, q91 _ _ hb,
+    q91 _ _ hc, hb2, hc2, -one_div]
   ring_nf
   norm_num [Real.sq_sqrt]
   <;> ring
@@ -1249,7 +1249,7 @@ lemma grad_zero_iff {V : EuclideanSpace ℝ (Fin 3) → ℝ} {x} :
   rw [← toDual_gradient]
   exact (toDual ℝ _).map_eq_zero_iff.symm
 
-lemma map_equilibrium {n : ℕ} {q : Fin n → ℝ} {a : Fin n → EuclideanSpace ℝ (Fin 3)}
+lemma q76 {n : ℕ} {q : Fin n → ℝ} {a : Fin n → EuclideanSpace ℝ (Fin 3)}
     (g : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3))
     (σ : Equiv.Perm (Fin n)) (ha : ∀ j, a (σ j) = g (a j)) (hq : ∀ j, q (σ j) = q j)
     {x} (hx : x ∈ nondegenerateEquilibria q a) : g x ∈ nondegenerateEquilibria q a := by
@@ -1286,18 +1286,18 @@ lemma map_equilibrium {n : ℕ} {q : Fin n → ℝ} {a : Fin n → EuclideanSpac
 noncomputable def edgeMirror (e : ℝ) (k : Fin 5) :=
   (Submodule.span ℝ {counterexamplePositions e k}).reflection
 
-def edgeSwaps (k : Fin 5) := (Equiv.swap (0 : Fin 5) k).trans (Equiv.swap 3 4)
+def q24 (k : Fin 5) := (Equiv.swap (0 : Fin 5) k).trans (Equiv.swap 3 4)
 
-lemma edgeMirror_charges (e : ℝ) (k : Fin 5) (hk : k = 1 ∨ k = 2) (j : Fin 5) :
-    counterexampleCharges e (edgeSwaps k j) = counterexampleCharges e j := by
+lemma q47 (e : ℝ) (k : Fin 5) (hk : k = 1 ∨ k = 2) (j : Fin 5) :
+    counterexampleCharges e (q24 k j) = counterexampleCharges e j := by
   rcases hk with rfl | rfl <;> fin_cases j <;> rfl
 
-lemma edgeMirror_positions (e : ℝ) {k l : Fin 5}
+lemma q42 (e : ℝ) {k l : Fin 5}
     (hkl : (k = 1 ∧ l = 2) ∨ (k = 2 ∧ l = 1)) (j : Fin 5) :
-    counterexamplePositions e (edgeSwaps k j) = edgeMirror e l (counterexamplePositions e j) := by
+    counterexamplePositions e (q24 k j) = edgeMirror e l (counterexamplePositions e j) := by
   have h3 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
-  have swap1 (i : Fin 5) : edgeSwaps 1 i = ![1,0,2,4,3] i := by fin_cases i <;> rfl
-  have swap2 (i : Fin 5) : edgeSwaps 2 i = ![2,1,0,4,3] i := by fin_cases i <;> rfl
+  have swap1 (i : Fin 5) : q24 1 i = ![1,0,2,4,3] i := by fin_cases i <;> rfl
+  have swap2 (i : Fin 5) : q24 2 i = ![2,1,0,4,3] i := by fin_cases i <;> rfl
   rw [edgeMirror, Submodule.reflection_singleton_apply]
   rcases hkl with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> fin_cases j <;>
     ext i <;> fin_cases i <;>
@@ -1313,15 +1313,15 @@ lemma axis_equilibrium {e t : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ))
     axis t ∈ nondegenerateEquilibria (counterexampleCharges e) (counterexamplePositions e) := by
   refine ⟨⟨?_, grad_zero_iff.mpr ?_⟩, ?_⟩
   · rintro ⟨j,h⟩
-    exact axis_away ht j h.symm
+    exact q74 ht j h.symm
   · ext v
-    rw [scalar_gradient ht, hf]
+    rw [q75 ht, hf]
     simp
-  · obtain ⟨hx, hy, hz⟩ := diagonal_signs he ht
+  · obtain ⟨hx, hy, hz⟩ := q81 he ht
     intro v hv
     by_contra! h
     apply hv
-    have hh (w : E) := (scalar_hessian (e := e) ht v w).symm.trans (h w)
+    have hh (w : E) := (q82 (e := e) ht v w).symm.trans (h w)
     have h0 : v.ofLp 0 = 0 := by
       simpa [Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, hx.ne, hy.ne', hz.ne] using hh (!₂[1,0,0])
     have h1 : v.ofLp 1 = 0 := by
@@ -1331,7 +1331,7 @@ lemma axis_equilibrium {e t : ℝ} (he : e ∈ Set.Ioo 0 (1/100 : ℝ))
     ext i
     fin_cases i <;> assumption
 
-lemma axis_eq_vertex (e t : ℝ) : axis t = t • counterexamplePositions e 0 := by
+lemma q83 (e t : ℝ) : axis t = t • counterexamplePositions e 0 := by
   ext i
   fin_cases i <;> simp [axis, counterexamplePositions]
 
@@ -1342,7 +1342,7 @@ lemma three_points {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4))
   let p (i : Fin 5) := t • counterexamplePositions e i
   let S := nondegenerateEquilibria (counterexampleCharges e) (counterexamplePositions e) \
     Metric.ball 0 (1/4 : ℝ)
-  have p0 : axis t = p 0 := axis_eq_vertex e t
+  have p0 : axis t = p 0 := q83 e t
   have far : axis t ∉ Metric.ball 0 (1/4 : ℝ) := by
     simp [Metric.mem_ball, dist_zero_right, axis, EuclideanSpace.norm_eq, Fin.sum_univ_three,
       Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Real.sqrt_sq_eq_abs, abs_of_nonpos (by linarith [ht.2] : t ≤ 0)]
@@ -1352,14 +1352,14 @@ lemma three_points {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4))
       p k ∈ S := by
     let g := edgeMirror e l
     have hk : k = 1 ∨ k = 2 := hkl.imp And.left And.left
-    have hpos := edgeMirror_positions e hkl
-    have h0 : edgeSwaps k 0 = k := by rcases hk with rfl | rfl <;> rfl
+    have hpos := q42 e hkl
+    have h0 : q24 k 0 = k := by rcases hk with rfl | rfl <;> rfl
     have hmap : g (axis t) = p k := by
       rw [p0]
       dsimp [p]
       rw [map_smul, ← hpos, h0]
     rw [← hmap]
-    exact ⟨map_equilibrium g (edgeSwaps k) hpos (edgeMirror_charges e k hk) hx, by
+    exact ⟨q76 g (q24 k) hpos (q47 e k hk) hx, by
       simpa only [Metric.mem_ball, dist_zero_right, g.norm_map] using far⟩
   have m1 : p 1 ∈ S := mir (Or.inl ⟨rfl,rfl⟩ : (1 = (1:Fin 5) ∧ 2 = (2:Fin 5)) ∨ _)
   have m2 : p 2 ∈ S := mir (Or.inr ⟨rfl,rfl⟩ : _ ∨ (2 = (2:Fin 5) ∧ 1 = (1:Fin 5)))
@@ -1375,7 +1375,7 @@ lemma three_points {e t : ℝ} (ht : t ∈ Set.Icc (-1/3 : ℝ) (-1/4))
 end OMA.Edge
 
 open Arxiv.«2607.27197» in
-private theorem edgeEquilibria :
+private theorem q84 :
     ∀ ε ∈ Set.Ioo (0 : ℝ) (1 / 100),
       3 ≤ ((nondegenerateEquilibria (counterexampleCharges ε) (counterexamplePositions ε)) \
         Metric.ball 0 (1 / 4)).encard := by
@@ -1388,18 +1388,18 @@ end
 open Arxiv.«2607.27197»
 open scoped Gradient
 
-private theorem existingCounterexample : type_of% @Arxiv.«2607.27197».maxwell_conjecture.counterexample := by
-  obtain ⟨hcard, hn⟩ := quarticCriticalPoints
+private theorem q33 : type_of% @Arxiv.«2607.27197».maxwell_conjecture.counterexample := by
+  obtain ⟨hcard, hn⟩ := q36
   have hfin := Set.finite_of_encard_eq_coe (k := 21) hcard
   have hs : ∀ x ∈ hfin.toFinset, ∇ phiZero x = 0 ∧ HasNondegenerateHessianAt phiZero x := by
     intro x hx
     have hc : ∇ phiZero x = 0 := hfin.mem_toFinset.mp hx
     exact ⟨hc, hn x hc⟩
-  obtain ⟨δ, hδ, hcenter⟩ := centralEquilibria hfin.toFinset hs (1 / 4) (by norm_num)
+  obtain ⟨δ, hδ, hcenter⟩ := q54 hfin.toFinset hs (1 / 4) (by norm_num)
   refine ⟨min δ (1 / 100), lt_min hδ (by norm_num), ?_⟩
   intro ε hε
   have inside := hcenter ε ⟨hε.1, lt_of_lt_of_le hε.2 (min_le_left _ _)⟩
-  have outside := edgeEquilibria ε ⟨hε.1, lt_of_lt_of_le hε.2 (min_le_right _ _)⟩
+  have outside := q84 ε ⟨hε.1, lt_of_lt_of_le hε.2 (min_le_right _ _)⟩
   rw [← hfin.encard_eq_coe_toFinset_card, hcard] at inside
   rw [← Set.encard_sdiff_add_encard_inter _ (Metric.ball 0 (1 / 4))]
   exact add_le_add outside inside
@@ -1414,19 +1414,19 @@ abbrev E := EuclideanSpace ℝ (Fin 3)
 noncomputable def coulomb (v : E) : E := (‖v‖ ^ 3)⁻¹ • v
 noncomputable def undo (w : E) : E := (Real.sqrt ‖w‖ ^ 3)⁻¹ • w
 
-lemma norm_coulomb (v : E) : ‖coulomb v‖ = (‖v‖⁻¹)^2 := by
+lemma q60 (v : E) : ‖coulomb v‖ = (‖v‖⁻¹)^2 := by
   by_cases h : v = 0
   · simp [h, coulomb]
   rw [coulomb, norm_smul, Real.norm_of_nonneg (by positivity)]
   field_simp [norm_ne_zero_iff.mpr h]
 
-lemma undo_coulomb (v : E) : undo (coulomb v) = v := by
+lemma q39 (v : E) : undo (coulomb v) = v := by
   by_cases h : v = 0
   · simp [h, coulomb, undo]
-  rw [undo, norm_coulomb, Real.sqrt_sq (by positivity), coulomb, smul_smul]
+  rw [undo, q60, Real.sqrt_sq (by positivity), coulomb, smul_smul]
   simp [norm_ne_zero_iff.mpr h]
 
-lemma coulomb_undo (v : E) : coulomb (undo v) = v := by
+lemma q61 (v : E) : coulomb (undo v) = v := by
   by_cases h : v = 0
   · simp [h, coulomb, undo]
   have hs := Real.sqrt_pos.mpr (norm_pos_iff.mpr h)
@@ -1437,11 +1437,11 @@ lemma coulomb_undo (v : E) : coulomb (undo v) = v := by
   rw [coulomb, hn, undo, smul_smul]
   simp [hs.ne']
 
-lemma coulomb_smooth {v : E} (h : v ≠ 0) : ContDiffAt ℝ 1 coulomb v := by
+lemma q14 {v : E} (h : v ≠ 0) : ContDiffAt ℝ 1 coulomb v := by
   have hn : ContDiffAt ℝ 1 (fun z : E => ‖z‖) v := contDiffAt_id.norm ℝ h
   exact ((hn.pow 3).inv (pow_ne_zero 3 (norm_ne_zero_iff.mpr h))).smul contDiffAt_id
 
-lemma undo_smooth {v : E} (h : v ≠ 0) : ContDiffAt ℝ 1 undo v := by
+lemma q77 {v : E} (h : v ≠ 0) : ContDiffAt ℝ 1 undo v := by
   have hn : ContDiffAt ℝ 1 (fun z : E => ‖z‖) v := contDiffAt_id.norm ℝ h
   have hp := norm_pos_iff.mpr h
   exact (((hn.sqrt hp.ne').pow 3).inv (pow_ne_zero 3 (Real.sqrt_pos.mpr hp).ne')).smul contDiffAt_id
@@ -1449,16 +1449,16 @@ lemma undo_smooth {v : E} (h : v ≠ 0) : ContDiffAt ℝ 1 undo v := by
 noncomputable def force {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) (x : E) :=
   ∑ j, q j • coulomb (x - a j)
 
-lemma force_smooth {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) {x : E}
+lemma q16 {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) {x : E}
     (hx : ∀ j, x ≠ a j) : ContDiffAt ℝ 1 (force q a) x := by
   unfold force
   apply ContDiffAt.sum
   intro j _
   have hs : ContDiffAt ℝ 1 (fun y : E => y - a j) x := contDiffAt_id.sub contDiffAt_const
-  have hk := (coulomb_smooth (sub_ne_zero.mpr (hx j))).comp x hs
+  have hk := (q14 (sub_ne_zero.mpr (hx j))).comp x hs
   exact (contDiffAt_const (c := q j)).smul hk
 
-lemma deriv_force {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) {x : E}
+lemma q78 {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) {x : E}
     (hx : ∀ j, x ≠ a j) :
     fderiv ℝ (potential q a) x = (innerSL ℝ) (-force q a x) := by
   rw [OMA.Edge.potential_derivative _ _ _ hx, force, map_neg, map_sum, ← Finset.sum_neg_distrib]
@@ -1473,18 +1473,18 @@ lemma mem_eq {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) (x : E) :
   rw [haway]
   apply and_congr_right
   intro hx
-  rw [OMA.Center.grad_zero, deriv_force q a hx]
+  rw [OMA.Center.grad_zero, q78 q a hx]
   change (toDual ℝ E) (-force q a x) = 0 ↔ _
   simp
 
-lemma hessian_iff_inj {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) {x : E}
+lemma q40 {n : ℕ} (q : Fin n → ℝ) (a : Fin n → E) {x : E}
     (hx : ∀ j, x ≠ a j) :
     HasNondegenerateHessianAt (potential q a) x ↔ Function.Injective (fderiv ℝ (force q a) x) := by
   have hh : fderiv ℝ (potential q a) =ᶠ[𝓝 x] fun y => innerSL ℝ (-force q a y) := by
     filter_upwards [eventually_all.mpr (fun j => isOpen_compl_singleton.mem_nhds (hx j))] with y hy
-    exact deriv_force q a hy
+    exact q78 q a hy
   have hd := (innerSL ℝ (E := E)).hasFDerivAt.comp x
-    ((force_smooth q a hx).differentiableAt one_ne_zero).hasFDerivAt.neg
+    ((q16 q a hx).differentiableAt one_ne_zero).hasFDerivAt.neg
   rw [OMA.Center.hessian_iff, hh.fderiv_eq]
   change (fderiv ℝ (innerSL ℝ (E := E) ∘ (-force q a)) x).IsInvertible ↔ _
   rw [hd.fderiv]
@@ -1511,57 +1511,57 @@ open scoped Topology
 
 variable (q : Fin 4 → ℝ) (a : Fin 4 → E)
 
-noncomputable def sourceMap (x : E) := x + undo (force q a x)
+noncomputable def q4 (x : E) := x + undo (force q a x)
 
 def domain : Set E := {x | (∀ i, x ≠ a i) ∧ force q a x ≠ 0}
 
-lemma domain_nhds {x : E} (h : x ∈ domain q a) : domain q a ∈ 𝓝 x := by
+lemma q95 {x : E} (h : x ∈ domain q a) : domain q a ∈ 𝓝 x := by
   exact Filter.inter_mem (eventually_all.mpr fun i => isOpen_compl_singleton.mem_nhds (h.1 i))
-    ((force_smooth q a h.1).continuousAt.tendsto (isOpen_compl_singleton.mem_nhds h.2))
+    ((q16 q a h.1).continuousAt.tendsto (isOpen_compl_singleton.mem_nhds h.2))
 
-lemma source_smooth {x : E} (hx : x ∈ domain q a) : ContDiffAt ℝ 1 (sourceMap q a) x :=
-  contDiffAt_id.add ((undo_smooth hx.2).comp x (force_smooth q a hx.1))
+lemma q27 {x : E} (hx : x ∈ domain q a) : ContDiffAt ℝ 1 (q4 q a) x :=
+  contDiffAt_id.add ((q77 hx.2).comp x (q16 q a hx.1))
 
-lemma coulomb_neg (v : E) : coulomb (-v) = -coulomb v := by simp [coulomb]
+lemma q96 (v : E) : coulomb (-v) = -coulomb v := by simp [coulomb]
 
-lemma source_force (b x : E) :
+lemma q62 (b x : E) :
     force (Fin.cons 1 q) (Fin.cons b a) x =
-      coulomb (sourceMap q a x - x) - coulomb (b-x) := by
-  have ho : coulomb (x - b) = -coulomb (b - x) := by rw [← neg_sub b x, coulomb_neg]
-  simp only [force, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, one_smul, sourceMap,
-    add_sub_cancel_left, coulomb_undo, ho]
+      coulomb (q4 q a x - x) - coulomb (b-x) := by
+  have ho : coulomb (x - b) = -coulomb (b - x) := by rw [← neg_sub b x, q96]
+  simp only [force, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, one_smul, q4,
+    add_sub_cancel_left, q61, ho]
   abel
 
-lemma equilibrium_param (b x : E) :
-    x ∈ equilibria (Fin.cons 1 q) (Fin.cons b a) ↔ x ∈ domain q a ∧ sourceMap q a x = b := by
-  rw [mem_eq, source_force, sub_eq_zero, (Function.LeftInverse.injective undo_coulomb).eq_iff]
+lemma q8 (b x : E) :
+    x ∈ equilibria (Fin.cons 1 q) (Fin.cons b a) ↔ x ∈ domain q a ∧ q4 q a x = b := by
+  rw [mem_eq, q62, sub_eq_zero, (Function.LeftInverse.injective q39).eq_iff]
   rw [Fin.forall_fin_succ]
   simp only [Fin.cons_zero, Fin.cons_succ]
   have h0 : undo (0 : E) = 0 := by simp [undo]
   constructor
   · rintro ⟨⟨hb, ha⟩, he⟩
-    have hmap : sourceMap q a x = b := sub_left_injective he
+    have hmap : q4 q a x = b := sub_left_injective he
     refine ⟨⟨ha, ?_⟩, hmap⟩
     intro hz
-    simpa [sourceMap, hz, h0, hb] using hmap
+    simpa [q4, hz, h0, hb] using hmap
   · rintro ⟨h, rfl⟩
     refine ⟨⟨?_, h.1⟩, rfl⟩
     intro he
     have hu : undo (force q a x) = 0 := by
       have := congrArg (fun y => y - x) he
-      simpa [sourceMap] using this.symm
+      simpa [q4] using this.symm
     apply h.2
-    rw [← coulomb_undo (force q a x), hu]
+    rw [← q61 (force q a x), hu]
     simp [coulomb]
 
-lemma kernel_injective {v : E} (hv : v ≠ 0) : Function.Injective (fderiv ℝ coulomb v) := by
+lemma q63 {v : E} (hv : v ≠ 0) : Function.Injective (fderiv ℝ coulomb v) := by
   have hw : coulomb v ≠ 0 := by
     intro h
-    have := undo_coulomb v
+    have := q39 v
     exact hv (by simpa [h, undo] using this.symm)
-  have hd := ((undo_smooth hw).differentiableAt one_ne_zero).hasFDerivAt.comp v
-    ((coulomb_smooth hv).differentiableAt one_ne_zero).hasFDerivAt
-  have he : undo ∘ coulomb = id := funext undo_coulomb
+  have hd := ((q77 hw).differentiableAt one_ne_zero).hasFDerivAt.comp v
+    ((q14 hv).differentiableAt one_ne_zero).hasFDerivAt
+  have he : undo ∘ coulomb = id := funext q39
   rw [he] at hd
   have hid := hd.unique (hasFDerivAt_id v)
   intro x y h
@@ -1571,27 +1571,27 @@ lemma kernel_injective {v : E} (hv : v ≠ 0) : Function.Injective (fderiv ℝ c
     (show ((fderiv ℝ undo (coulomb v)).comp (fderiv ℝ coulomb v)) x = y by
       simpa only [ContinuousLinearMap.comp_apply, h, ContinuousLinearMap.id_apply] using hww)
 
-lemma regular_iff {b x : E} (he : x ∈ equilibria (Fin.cons 1 q) (Fin.cons b a)) :
+lemma q79 {b x : E} (he : x ∈ equilibria (Fin.cons 1 q) (Fin.cons b a)) :
     HasNondegenerateHessianAt (potential (Fin.cons 1 q) (Fin.cons b a)) x ↔
-      Function.Injective (fderiv ℝ (sourceMap q a) x) := by
-  obtain ⟨hdom, hm⟩ := (equilibrium_param q a b x).mp he
+      Function.Injective (fderiv ℝ (q4 q a) x) := by
+  obtain ⟨hdom, hm⟩ := (q8 q a b x).mp he
   obtain ⟨ha, _⟩ := (mem_eq _ _ _).mp he
   have hbx : b-x ≠ 0 := sub_ne_zero.mpr (ha 0).symm
   let K := fderiv ℝ coulomb (b-x)
-  let T := fderiv ℝ (sourceMap q a) x
-  have hC : HasFDerivAt coulomb K (b-x) := ((coulomb_smooth hbx).differentiableAt one_ne_zero).hasFDerivAt
-  have hT : HasFDerivAt (sourceMap q a) T x := ((source_smooth q a hdom).differentiableAt one_ne_zero).hasFDerivAt
-  have hC' : HasFDerivAt coulomb K (sourceMap q a x - x) := hm ▸ hC
-  have h1 := hC'.comp (f := sourceMap q a - id) x (hT.sub (hasFDerivAt_id x))
+  let T := fderiv ℝ (q4 q a) x
+  have hC : HasFDerivAt coulomb K (b-x) := ((q14 hbx).differentiableAt one_ne_zero).hasFDerivAt
+  have hT : HasFDerivAt (q4 q a) T x := ((q27 q a hdom).differentiableAt one_ne_zero).hasFDerivAt
+  have hC' : HasFDerivAt coulomb K (q4 q a x - x) := hm ▸ hC
+  have h1 := hC'.comp (f := q4 q a - id) x (hT.sub (hasFDerivAt_id x))
   have h2 := hC.comp (f := (fun _ : E => b) - id) x ((hasFDerivAt_const b x).sub (hasFDerivAt_id x))
   have hh : HasFDerivAt (force (Fin.cons 1 q) (Fin.cons b a)) (K.comp T) x := by
     convert! h1.sub h2 using 1
     · funext y
-      exact source_force q a b y
+      exact q62 q a b y
     · ext v : 1
       simp
-  rw [hessian_iff_inj _ _ ha, hh.fderiv]
-  exact ⟨fun h u v huv => h (congrArg K huv), (kernel_injective hbx).comp⟩
+  rw [q40 _ _ ha, hh.fderiv]
+  exact ⟨fun h u v huv => h (congrArg K huv), (q63 hbx).comp⟩
 
 end OMA.Morse
 
@@ -1599,7 +1599,7 @@ namespace OMA.Morse
 open Arxiv.«2607.27197» Filter InnerProductSpace Metric
 open scoped Topology RealInnerProductSpace
 
-lemma equilibria_bounded (q : Fin 5 → ℝ) (a : Fin 5 → E) (hq : ∀ i, 0 < q i) :
+lemma q48 (q : Fin 5 → ℝ) (a : Fin 5 → E) (hq : ∀ i, 0 < q i) :
     Bornology.IsBounded (equilibria q a) := by
   apply isBounded_iff_forall_norm_le.mpr
   refine ⟨∑ i, ‖a i‖, fun x hx => ?_⟩
@@ -1619,7 +1619,7 @@ lemma equilibria_bounded (q : Fin 5 → ℝ) (a : Fin 5 → E) (hq : ∀ i, 0 < 
   change 0 < ⟪force q a x,x⟫_ℝ at hs
   simp [hf] at hs
 
-lemma no_equilibria_near_pole (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Function.Injective a)
+lemma q28 (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Function.Injective a)
     (hq : ∀ i, 0 < q i) (i : Fin 5) : ∀ᶠ x in 𝓝 (a i), x ∉ equilibria q a := by
   classical
   let rest (x : E) := ∑ j ∈ Finset.univ.erase i, q j • coulomb (x - a j)
@@ -1629,7 +1629,7 @@ lemma no_equilibria_near_pole (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Functi
     apply ContDiffAt.sum
     intro j hj
     have hu : ContDiffAt ℝ 1 (fun x : E => x - a j) (a i) := contDiffAt_id.sub contDiffAt_const
-    have hk := (coulomb_smooth (sub_ne_zero.mpr (ha.ne (Finset.ne_of_mem_erase hj).symm))).comp
+    have hk := (q14 (sub_ne_zero.mpr (ha.ne (Finset.ne_of_mem_erase hj).symm))).comp
       (f := fun x : E => x - a j) (a i) hu
     exact (contDiffAt_const (c := q j)).smul hk
   have hh : ContinuousAt (fun x : E => ‖rest x‖ * ‖x-a i‖^2) (a i) :=
@@ -1642,39 +1642,39 @@ lemma no_equilibria_near_pole (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Functi
     rw [← hf]
     exact Finset.add_sum_erase _ (fun j => q j • coulomb (x - a j)) (Finset.mem_univ i)
   have hn := congrArg norm (eq_neg_of_add_eq_zero_left hz)
-  rw [norm_smul, Real.norm_of_nonneg (hq i).le, norm_coulomb, norm_neg] at hn
+  rw [norm_smul, Real.norm_of_nonneg (hq i).le, q60, norm_neg] at hn
   have hdist : ‖x-a i‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr (haw i))
   field_simp [hdist] at hn
   linarith
 
-lemma equilibria_closed (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Function.Injective a)
+lemma q57 (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Function.Injective a)
     (hq : ∀ i, 0 < q i) : IsClosed (equilibria q a) := by
   apply isOpen_compl_iff.mp
   apply isOpen_iff_mem_nhds.mpr
   intro x hx
   by_cases hp : x ∈ Set.range a
   · obtain ⟨i,rfl⟩ := hp
-    exact no_equilibria_near_pole q a ha hq i
+    exact q28 q a ha hq i
   · have haw : ∀ i, x ≠ a i := fun i he => hp ⟨i,he.symm⟩
     have hn : force q a x ≠ 0 := fun he => hx ((mem_eq q a _).mpr ⟨haw,he⟩)
-    filter_upwards [(force_smooth q a haw).continuousAt.tendsto
+    filter_upwards [(q16 q a haw).continuousAt.tendsto
       (isOpen_compl_singleton.mem_nhds hn)] with y hy
     exact fun he => hy ((mem_eq q a _).mp he).2
 
-noncomputable def equivOfInj (L : E →L[ℝ] E) (h : Function.Injective L) : E ≃L[ℝ] E :=
+noncomputable def q85 (L : E →L[ℝ] E) (h : Function.Injective L) : E ≃L[ℝ] E :=
   ContinuousLinearEquiv.ofBijective L (LinearMap.ker_eq_bot.mpr h)
     (LinearMap.range_eq_top.mpr ((LinearMap.injective_iff_surjective (f := L.toLinearMap)).mp h))
 
-lemma finite_equilibria (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Function.Injective a)
+lemma q58 (q : Fin 5 → ℝ) (a : Fin 5 → E) (ha : Function.Injective a)
     (hq : ∀ i, 0 < q i) (hn : ∀ x ∈ equilibria q a, HasNondegenerateHessianAt (potential q a) x) :
     (equilibria q a).Finite := by
-  apply (isCompact_iff_isClosed_bounded.mpr ⟨equilibria_closed q a ha hq, equilibria_bounded q a hq⟩).finite
+  apply (isCompact_iff_isClosed_bounded.mpr ⟨q57 q a ha hq, q48 q a hq⟩).finite
   apply isDiscrete_iff_forall_mem_exists_isOpen.mpr
   intro x hx
   obtain ⟨ha',h0⟩ := (mem_eq q a x).mp hx
-  let L := equivOfInj _ ((hessian_iff_inj q a ha').mp (hn x hx))
+  let L := q85 _ ((q40 q a ha').mp (hn x hx))
   have hd : HasStrictFDerivAt (force q a) (L : E →L[ℝ] E) x :=
-    (force_smooth q a ha').hasStrictFDerivAt one_ne_zero
+    (q16 q a ha').hasStrictFDerivAt one_ne_zero
   let e := hd.toOpenPartialHomeomorph (force q a)
   have hs : x ∈ e.source := hd.mem_toOpenPartialHomeomorph_source
   refine ⟨e.source, e.open_source, Set.eq_singleton_iff_unique_mem.mpr ⟨⟨hs,hx⟩, ?_⟩⟩
@@ -1689,27 +1689,27 @@ open scoped Topology
 
 variable (q : Fin 4 → ℝ) (a : Fin 4 → E)
 
-lemma persistent_point {b x : E} (hx : x ∈ nondegenerateEquilibria (Fin.cons 1 q) (Fin.cons b a)) :
+lemma q64 {b x : E} (hx : x ∈ nondegenerateEquilibria (Fin.cons 1 q) (Fin.cons b a)) :
     ∃ g : E → E, Tendsto g (𝓝 b) (𝓝 x) ∧
       ∀ᶠ c in 𝓝 b, g c ∈ equilibria (Fin.cons 1 q) (Fin.cons c a) := by
-  obtain ⟨hd, hm⟩ := (equilibrium_param q a b x).mp hx.1
-  let L := equivOfInj _ ((regular_iff q a hx.1).mp hx.2)
-  have h : HasStrictFDerivAt (sourceMap q a) (L : E →L[ℝ] E) x :=
-    (source_smooth q a hd).hasStrictFDerivAt one_ne_zero
-  let g := h.localInverse (sourceMap q a) L x
+  obtain ⟨hd, hm⟩ := (q8 q a b x).mp hx.1
+  let L := q85 _ ((q79 q a hx.1).mp hx.2)
+  have h : HasStrictFDerivAt (q4 q a) (L : E →L[ℝ] E) x :=
+    (q27 q a hd).hasStrictFDerivAt one_ne_zero
+  let g := h.localInverse (q4 q a) L x
   have hg : Tendsto g (𝓝 b) (𝓝 x) := hm ▸ h.localInverse_tendsto
-  have hr : ∀ᶠ c in 𝓝 b, sourceMap q a (g c) = c := hm ▸ h.eventually_right_inverse
+  have hr : ∀ᶠ c in 𝓝 b, q4 q a (g c) = c := hm ▸ h.eventually_right_inverse
   refine ⟨g,hg,?_⟩
-  filter_upwards [hg (domain_nhds q a hd), hr] with c hc he
-  exact (equilibrium_param q a c _).mpr ⟨hc,he⟩
+  filter_upwards [hg (q95 q a hd), hr] with c hc he
+  exact (q8 q a c _).mpr ⟨hc,he⟩
 
-lemma persistent_count {b : E} (h : 24 ≤ (nondegenerateEquilibria (Fin.cons 1 q) (Fin.cons b a)).encard) :
+lemma q65 {b : E} (h : 24 ≤ (nondegenerateEquilibria (Fin.cons 1 q) (Fin.cons b a)).encard) :
     ∀ᶠ c in 𝓝 b, 24 ≤ (equilibria (Fin.cons 1 q) (Fin.cons c a)).encard := by
   classical
   obtain ⟨s, hs, hcard⟩ := Set.exists_subset_encard_eq h
   have hf := Set.finite_of_encard_eq_coe (k := 24) hcard
   letI := hf.fintype
-  choose g hg hm using fun i : s => persistent_point q a (hs i.2)
+  choose g hg hm using fun i : s => q64 q a (hs i.2)
   have hinj : ∀ᶠ c in 𝓝 b, Function.Injective (fun i : s => g i c) := by
     apply eventually_all.mpr
     intro i
@@ -1729,24 +1729,24 @@ lemma persistent_count {b : E} (h : 24 ≤ (nondegenerateEquilibria (Fin.cons 1 
     _ ≤ _ := Set.encard_mono hsub
 
 /-- Critical values of the source-position map have volume zero. -/
-lemma regular_near {b : E} {U : Set E} (hU : U ∈ 𝓝 b) :
+lemma q94 {b : E} {U : Set E} (hU : U ∈ 𝓝 b) :
     ∃ c ∈ U, ∀ x ∈ equilibria (Fin.cons 1 q) (Fin.cons c a),
       HasNondegenerateHessianAt (potential (Fin.cons 1 q) (Fin.cons c a)) x := by
-  let T := sourceMap q a
+  let T := q4 q a
   let bad := {x ∈ domain q a | ¬ Function.Injective (fderiv ℝ T x)}
   have null : volume (T '' bad) = 0 := by
     apply MeasureTheory.addHaar_image_eq_zero_of_det_fderivWithin_eq_zero volume
       (f' := fun x => fderiv ℝ T x)
-    · exact fun x hx => ((source_smooth q a hx.1).differentiableAt one_ne_zero).hasFDerivAt.hasFDerivWithinAt
+    · exact fun x hx => ((q27 q a hx.1).differentiableAt one_ne_zero).hasFDerivAt.hasFDerivWithinAt
     · intro x hx
       exact LinearMap.det_eq_zero_iff_ker_ne_bot.mpr (fun hk => hx.2 (LinearMap.ker_eq_bot.mp hk))
   have hsub : ¬ U ⊆ T '' bad := by
     intro h
     exact (Measure.measure_pos_of_mem_nhds volume hU).not_ge (null ▸ measure_mono h)
   obtain ⟨c,hc,hreg⟩ := Set.not_subset.mp hsub
-  refine ⟨c,hc,fun x hx => (regular_iff q a hx).mpr ?_⟩
+  refine ⟨c,hc,fun x hx => (q79 q a hx).mpr ?_⟩
   by_contra hn
-  obtain ⟨hd,he⟩ := (equilibrium_param q a c x).mp hx
+  obtain ⟨hd,he⟩ := (q8 q a c x).mp hx
   exact hreg ⟨x,⟨hd,hn⟩,he⟩
 
 lemma perturb {b : E} (ha : Function.Injective (Fin.cons b a)) (hq : ∀ i, 0 < q i)
@@ -1756,20 +1756,20 @@ lemma perturb {b : E} (ha : Function.Injective (Fin.cons b a)) (hq : ∀ i, 0 < 
       (equilibria (Fin.cons 1 q) (Fin.cons c a)).Finite ∧ 24 ≤ (equilibria (Fin.cons 1 q) (Fin.cons c a)).encard := by
   obtain ⟨hb, htail⟩ := Fin.cons_injective_iff.mp ha
   have hn : ∀ᶠ c in 𝓝 b, c ∉ Set.range a := (Set.finite_range a).isClosed.isOpen_compl.mem_nhds hb
-  have hu := hn.and (persistent_count q a h24)
-  obtain ⟨c, ⟨hc, hcount⟩, hreg⟩ := regular_near q a hu
+  have hu := hn.and (q65 q a h24)
+  obtain ⟨c, ⟨hc, hcount⟩, hreg⟩ := q94 q a hu
   have hinj := Fin.cons_injective_of_injective hc htail
   have hp : ∀ i : Fin 5, 0 < (Fin.cons (1 : ℝ) q : Fin 5 → ℝ) i := by
     rw [Fin.forall_fin_succ]
     exact ⟨by norm_num, hq⟩
-  exact ⟨c,hinj,hreg,finite_equilibria _ _ hinj hp hreg,hcount⟩
+  exact ⟨c,hinj,hreg,q58 _ _ hinj hp hreg,hcount⟩
 
 end OMA.Morse
 
 open Arxiv.«2607.27197»
 
 theorem OMA.solution : type_of% @Arxiv.«2607.27197».maxwell_conjecture.counterexample_morse := by
-  obtain ⟨δ, hδ, hcount⟩ := existingCounterexample
+  obtain ⟨δ, hδ, hcount⟩ := q33
   let e := min δ (1 / 100) / 2
   have hm : 0 < min δ (1 / 100) := lt_min hδ (by norm_num)
   have he : 0 < e := half_pos hm
