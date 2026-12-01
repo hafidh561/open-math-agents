@@ -242,15 +242,8 @@ theorem rec0 (m : ℕ) :
   have h0 := ite3 R0 m 0
   have h1 := ite3 R0 m 1
   have h2 := ite3 R0 m 2
-  rw [if_pos (by decide : R0 0 0 = true), if_neg (by decide : ¬ (R0 0 1 = true)),
-    if_pos (by decide : R0 0 2 = true)] at h0
-  rw [if_neg (by decide : ¬ (R0 1 0 = true)), if_neg (by decide : ¬ (R0 1 1 = true)),
-    if_neg (by decide : ¬ (R0 1 2 = true))] at h1
-  rw [if_pos (by decide : R0 2 0 = true), if_neg (by decide : ¬ (R0 2 1 = true)),
-    if_pos (by decide : R0 2 2 = true)] at h2
-  constructor
-  · omega
-  · omega
+  simp [R0] at h0 h1 h2
+  constructor <;> omega
 
 theorem rec1 (m : ℕ) :
     N R1 (m + 1) 0 + N R1 (m + 1) 1 + N R1 (m + 1) 2 =
@@ -259,15 +252,8 @@ theorem rec1 (m : ℕ) :
   have h0 := ite3 R1 m 0
   have h1 := ite3 R1 m 1
   have h2 := ite3 R1 m 2
-  rw [if_neg (by decide : ¬ (R1 0 0 = true)), if_neg (by decide : ¬ (R1 0 1 = true)),
-    if_pos (by decide : R1 0 2 = true)] at h0
-  rw [if_neg (by decide : ¬ (R1 1 0 = true)), if_neg (by decide : ¬ (R1 1 1 = true)),
-    if_pos (by decide : R1 1 2 = true)] at h1
-  rw [if_pos (by decide : R1 2 0 = true), if_pos (by decide : R1 2 1 = true),
-    if_neg (by decide : ¬ (R1 2 2 = true))] at h2
-  constructor
-  · omega
-  · omega
+  simp [R1] at h0 h1 h2
+  constructor <;> omega
 
 theorem rec2 (m : ℕ) :
     N R2 (m + 1) 0 + N R2 (m + 1) 1 + N R2 (m + 1) 2 =
@@ -276,15 +262,8 @@ theorem rec2 (m : ℕ) :
   have h0 := ite3 R2 m 0
   have h1 := ite3 R2 m 1
   have h2 := ite3 R2 m 2
-  rw [if_neg (by decide : ¬ (R2 0 0 = true)), if_pos (by decide : R2 0 1 = true),
-    if_pos (by decide : R2 0 2 = true)] at h0
-  rw [if_pos (by decide : R2 1 0 = true), if_neg (by decide : ¬ (R2 1 1 = true)),
-    if_neg (by decide : ¬ (R2 1 2 = true))] at h1
-  rw [if_pos (by decide : R2 2 0 = true), if_neg (by decide : ¬ (R2 2 1 = true)),
-    if_neg (by decide : ¬ (R2 2 2 = true))] at h2
-  constructor
-  · omega
-  · omega
+  simp [R2] at h0 h1 h2
+  constructor <;> omega
 
 theorem rec3 (m : ℕ) :
     N R3 (m + 1) 0 + N R3 (m + 1) 1 + N R3 (m + 1) 2 =
@@ -293,15 +272,8 @@ theorem rec3 (m : ℕ) :
   have h0 := ite3 R3 m 0
   have h1 := ite3 R3 m 1
   have h2 := ite3 R3 m 2
-  rw [if_neg (by decide : ¬ (R3 0 0 = true)), if_pos (by decide : R3 0 1 = true),
-    if_neg (by decide : ¬ (R3 0 2 = true))] at h0
-  rw [if_pos (by decide : R3 1 0 = true), if_neg (by decide : ¬ (R3 1 1 = true)),
-    if_pos (by decide : R3 1 2 = true)] at h1
-  rw [if_neg (by decide : ¬ (R3 2 0 = true)), if_pos (by decide : R3 2 1 = true),
-    if_neg (by decide : ¬ (R3 2 2 = true))] at h2
-  constructor
-  · omega
-  · omega
+  simp [R3] at h0 h1 h2
+  constructor <;> omega
 
 theorem rec12 (m : ℕ) :
     N R12 (m + 1) 0 + N R12 (m + 1) 1 + N R12 (m + 1) 2 = N R12 m 0 + N R12 m 2 ∧
@@ -309,15 +281,8 @@ theorem rec12 (m : ℕ) :
   have h0 := ite3 R12 m 0
   have h1 := ite3 R12 m 1
   have h2 := ite3 R12 m 2
-  rw [if_neg (by decide : ¬ (R12 0 0 = true)), if_neg (by decide : ¬ (R12 0 1 = true)),
-    if_pos (by decide : R12 0 2 = true)] at h0
-  rw [if_neg (by decide : ¬ (R12 1 0 = true)), if_neg (by decide : ¬ (R12 1 1 = true)),
-    if_neg (by decide : ¬ (R12 1 2 = true))] at h1
-  rw [if_pos (by decide : R12 2 0 = true), if_neg (by decide : ¬ (R12 2 1 = true)),
-    if_neg (by decide : ¬ (R12 2 2 = true))] at h2
-  constructor
-  · omega
-  · omega
+  simp [R12] at h0 h1 h2
+  constructor <;> omega
 
 theorem rec13 (m : ℕ) :
     N R13 (m + 1) 0 + N R13 (m + 1) 1 + N R13 (m + 1) 2 = N R13 m 1 + N R13 m 2 ∧
@@ -325,15 +290,8 @@ theorem rec13 (m : ℕ) :
   have h0 := ite3 R13 m 0
   have h1 := ite3 R13 m 1
   have h2 := ite3 R13 m 2
-  rw [if_neg (by decide : ¬ (R13 0 0 = true)), if_neg (by decide : ¬ (R13 0 1 = true)),
-    if_neg (by decide : ¬ (R13 0 2 = true))] at h0
-  rw [if_neg (by decide : ¬ (R13 1 0 = true)), if_neg (by decide : ¬ (R13 1 1 = true)),
-    if_pos (by decide : R13 1 2 = true)] at h1
-  rw [if_neg (by decide : ¬ (R13 2 0 = true)), if_pos (by decide : R13 2 1 = true),
-    if_neg (by decide : ¬ (R13 2 2 = true))] at h2
-  constructor
-  · omega
-  · omega
+  simp [R13] at h0 h1 h2
+  constructor <;> omega
 
 theorem rec23 (m : ℕ) :
     N R23 (m + 1) 0 + N R23 (m + 1) 1 + N R23 (m + 1) 2 = N R23 m 0 + N R23 m 1 ∧
@@ -341,27 +299,15 @@ theorem rec23 (m : ℕ) :
   have h0 := ite3 R23 m 0
   have h1 := ite3 R23 m 1
   have h2 := ite3 R23 m 2
-  rw [if_neg (by decide : ¬ (R23 0 0 = true)), if_pos (by decide : R23 0 1 = true),
-    if_neg (by decide : ¬ (R23 0 2 = true))] at h0
-  rw [if_pos (by decide : R23 1 0 = true), if_neg (by decide : ¬ (R23 1 1 = true)),
-    if_neg (by decide : ¬ (R23 1 2 = true))] at h1
-  rw [if_neg (by decide : ¬ (R23 2 0 = true)), if_neg (by decide : ¬ (R23 2 1 = true)),
-    if_neg (by decide : ¬ (R23 2 2 = true))] at h2
-  constructor
-  · omega
-  · omega
+  simp [R23] at h0 h1 h2
+  constructor <;> omega
 
 theorem rec123 (m : ℕ) :
     N R123 (m + 1) 0 + N R123 (m + 1) 1 + N R123 (m + 1) 2 = 0 := by
   have h0 := ite3 R123 m 0
   have h1 := ite3 R123 m 1
   have h2 := ite3 R123 m 2
-  rw [if_neg (by decide : ¬ (R123 0 0 = true)), if_neg (by decide : ¬ (R123 0 1 = true)),
-    if_neg (by decide : ¬ (R123 0 2 = true))] at h0
-  rw [if_neg (by decide : ¬ (R123 1 0 = true)), if_neg (by decide : ¬ (R123 1 1 = true)),
-    if_neg (by decide : ¬ (R123 1 2 = true))] at h1
-  rw [if_neg (by decide : ¬ (R123 2 0 = true)), if_neg (by decide : ¬ (R123 2 1 = true)),
-    if_neg (by decide : ¬ (R123 2 2 = true))] at h2
+  simp [R123, R13, R23] at h0 h1 h2
   omega
 
 theorem ie (n : ℕ) : ∃ U V W : ℕ,
