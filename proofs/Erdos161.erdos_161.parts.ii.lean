@@ -1,7 +1,4 @@
 import FormalConjectures.ErdosProblems.«161»
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Positivity
@@ -36,24 +33,24 @@ import Mathlib.Data.Finset.Preimage
 import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-! Erdős problem 161(ii) is Corollary 3 of Dhruv Mubayi, *Large blow-ups of
-uniform hypergraphs*, arXiv:2611.33108v1 (24 November 2026), CC BY 4.0. This
-formalization uses his Theorem 1 and its coordinate-copying proof of the
+uniform zz88*, arXiv:2611.33108v1 (24 November 2026), CC BY 4.0. This
+formalization uses his Theorem 1 and its zz89-copying proof of the
 blow-up estimate. Conlon, Fox and Sudakov, *Large almost monochromatic subsets
-in hypergraphs*, Israel Journal of Mathematics (2011), proved the triples case.
+in zz88*, Israel Journal of Mathematics (2011), proved the triples case.
 Prior formal reductions for this project include preternatural-tocsin (PR 2541),
 skhakim (PR 3566), and Salofe (PR 5377). The direct proof below combines the
-blow-up estimate with Ramsey supersaturation and the fair random coloring bound. -/
+blow-up estimate with Q10 supersaturation and the fair random coloring bound. -/
 
 /- MubayiBlowup -/
 section
 
 /-!
 This is a Lean formalization of the uniform complete-hypergraph blow-up bound of
-Dhruv Mubayi, *Large blow-ups of uniform hypergraphs*, Theorem 1 and Lemma 4,
+Dhruv Mubayi, *Large blow-ups of uniform zz88*, Theorem 1 and Lemma 4,
 arXiv:2611.33108v1, posted 24 November 2026. The paper is available at
 https://arxiv.org/abs/2611.33108v1 under CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/. This Lean adaptation specializes
-Mubayi’s patterned-list argument and coordinate-copy inequality to cliques.
+Mubayi’s patterned-list argument and zz89-p5 inequality to p6.
 It uses a single vertex alphabet for all rows and recovers disjoint classes
 from the joint injectivity of the transversal tuples. The formal dense-clique
 predicate comes from open-math-agents PR 3566,
@@ -63,32 +60,32 @@ https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/3566.
 /- Partite -/
 section
 
-/-! From dense unordered hypergraph cliques to ordered transversal tuples on
+/-! From dense unordered hypergraph p6 to ordered transversal tuples on
 full copies of the original ground set, and from a product of such tuples
 back to disjoint vertex classes on that ground set. -/
-namespace Erdos161Partite
+namespace Q5
 open Finset
 open scoped Classical
 noncomputable section
 
-def Trans {n d : ℕ} (t : ℕ) (G : Finset (Fin n) → Bool) (x : Fin d → Fin n) : Prop :=
+def z326 {n d : ℕ} (t : ℕ) (G : Finset (Fin n) → Bool) (x : Fin d → Fin n) : Prop :=
   ∀ I : (univ : Finset (Fin d)).powersetCard t, (I.val.image x).card=t ∧ G (I.val.image x)=true
 
-def cliques {n : ℕ} (d t : ℕ) (G : Finset (Fin n) → Bool) : Finset (Finset (Fin n)) :=
+def p6 {n : ℕ} (d t : ℕ) (G : Finset (Fin n) → Bool) : Finset (Finset (Fin n)) :=
   ((univ : Finset (Fin n)).powersetCard d).filter (fun S => ∀ e⊆S, e.card=t → G e=true)
 
-def transTuples {n d : ℕ} (t : ℕ) (G : Finset (Fin n) → Bool) : Finset (Fin d → Fin n) :=
-  univ.filter (Trans t G)
+def p1 {n d : ℕ} (t : ℕ) (G : Finset (Fin n) → Bool) : Finset (Fin d → Fin n) :=
+  univ.filter (z326 t G)
 
 /-- Sorting each clique canonically gives a distinct admissible ordered tuple. -/
-theorem clique_to_trans {n : ℕ} (d t : ℕ) (G : Finset (Fin n) → Bool) :
-    (cliques d t G).card ≤ (transTuples (d:=d) t G).card := by
-  let K := cliques d t G
-  let Q := transTuples (d:=d) t G
+theorem z352 {n : ℕ} (d t : ℕ) (G : Finset (Fin n) → Bool) :
+    (p6 d t G).card ≤ (p1 (d:=d) t G).card := by
+  let K := p6 d t G
+  let Q := p1 (d:=d) t G
   have sz (S : K) : S.val.card=d := (mem_powersetCard.mp (mem_filter.mp S.property).1).2
   let x (S : K) := S.val.orderEmbOfFin (sz S)
   have orig (S : K) : univ.image (x S)=S.val := S.val.image_orderEmbOfFin_univ (sz S)
-  have valid (S : K) : Trans t G (x S) := by
+  have valid (S : K) : z326 t G (x S) := by
     intro I
     have hT : (I.val.image (x S)).card=t := by
       rw [card_image_of_injective _ (x S).injective]
@@ -106,9 +103,9 @@ theorem clique_to_trans {n : ℕ} (d t : ℕ) (G : Finset (Fin n) → Bool) :
   simpa [K,Q] using Fintype.card_le_of_injective enc hinj
 
 /-- The finite multiplicative loss depends only on the clique size. -/
-theorem clique_to_trans_density {n d t : ℕ} (G : Finset (Fin n) → Bool) (hn : 2*d≤n)
-    {δ : ℝ} (hδ : 0≤δ) (hG : δ*(n.choose d : ℝ)≤(cliques d t G).card) :
-    (δ/((2:ℝ)^d*d.factorial))*(n:ℝ)^d ≤ (transTuples (d:=d) t G).card := by
+theorem z334 {n d t : ℕ} (G : Finset (Fin n) → Bool) (hn : 2*d≤n)
+    {δ : ℝ} (hδ : 0≤δ) (hG : δ*(n.choose d : ℝ)≤(p6 d t G).card) :
+    (δ/((2:ℝ)^d*d.factorial))*(n:ℝ)^d ≤ (p1 (d:=d) t G).card := by
   have hb : (n:ℝ)/2≤((n+1-d : ℕ):ℝ) := by
     have h : n≤2*(n+1-d) := by omega
     exact (div_le_iff₀ (by norm_num)).2 (by exact_mod_cast (by simpa [Nat.mul_comm] using h))
@@ -121,13 +118,13 @@ theorem clique_to_trans_density {n d t : ℕ} (G : Finset (Fin n) → Bool) (hn 
   calc
     _ = δ*((n:ℝ)^d/(2^d*d.factorial)) := by ring
     _ ≤ δ*(n.choose d:ℝ) := mul_le_mul_of_nonneg_left hq hδ
-    _ ≤ (cliques d t G).card := hG
-    _ ≤ _ := by exact_mod_cast clique_to_trans d t G
+    _ ≤ (p6 d t G).card := hG
+    _ ≤ _ := by exact_mod_cast z352 d t G
 
 /-- Each pair of indices occurs in some t-set. The cardinality part of the
 transversal predicate therefore rules out every cross-class collision. -/
-theorem trans_injective {n d t : ℕ} {G : Finset (Fin n) → Bool} {x : Fin d → Fin n}
-    (ht : 2≤t) (hd : t≤d) (ok : Trans t G x) : Function.Injective x := by
+theorem z329 {n d t : ℕ} {G : Finset (Fin n) → Bool} {x : Fin d → Fin n}
+    (ht : 2≤t) (hd : t≤d) (ok : z326 t G x) : Function.Injective x := by
   intro i j eq
   by_contra hij
   have hm : ({i,j}:Finset (Fin d)).card≤t := by simp [hij,ht]
@@ -137,8 +134,8 @@ theorem trans_injective {n d t : ℕ} {G : Finset (Fin n) → Bool} {x : Fin d �
   have inj := card_image_iff.mp (h.trans sz.symm)
   exact hij (inj (sub (by simp)) (sub (by simp)) eq)
 
-theorem trans_subedge {n d t : ℕ} {G : Finset (Fin n) → Bool} {x : Fin d → Fin n}
-    (inj : Function.Injective x) (ok : Trans t G x)
+theorem z358 {n d t : ℕ} {G : Finset (Fin n) → Bool} {x : Fin d → Fin n}
+    (inj : Function.Injective x) (ok : z326 t G x)
     (e : Finset (Fin n)) (hsize : e.card=t) (sub : e⊆univ.image x) : G e=true := by
   let I := univ.filter fun i=>x i∈e
   have img : I.image x=e := by
@@ -155,9 +152,9 @@ theorem trans_subedge {n d t : ℕ} {G : Finset (Fin n) → Bool} {x : Fin d →
 
 /-- Read a transversal cylinder as genuinely disjoint ground-set parts and
 recover each t-edge satisfying the exact coverage/intersection constraints. -/
-theorem cylinder_parts {n d t : ℕ} {G : Finset (Fin n) → Bool} (V : Fin d → Finset (Fin n))
+theorem z357 {n d t : ℕ} {G : Finset (Fin n) → Bool} (V : Fin d → Finset (Fin n))
     (ht : 2≤t) (hd : t≤d) (hne : ∀i,(V i).Nonempty)
-    (box : ∀ x : Fin d → Fin n, (∀i,x i∈V i) → Trans t G x) :
+    (box : ∀ x : Fin d → Fin n, (∀i,x i∈V i) → z326 t G x) :
     (∀ i j,i≠j → Disjoint (V i) (V j)) ∧
     ∀ e : Finset (Fin n), e.card=t → (∀v∈e,∃i,v∈V i) →
       (∀i,(e∩V i).card≤1) → G e=true := by
@@ -172,14 +169,14 @@ theorem cylinder_parts {n d t : ℕ} {G : Finset (Fin n) → Bool} (V : Fin d �
       by_cases e : a=i ∨ a=j
       · rcases e with rfl|rfl <;> simp [x,vi,vj]
       · simp [x,e,hm]
-    exact h (trans_injective ht hd (box x good) (by simp [x]))
+    exact h (z329 ht hd (box x good) (by simp [x]))
   · intro e sz cover one
     let x (i : Fin d) := if h : (e∩V i).Nonempty then h.choose else base i
     have good (i : Fin d) : x i∈V i := by
       dsimp only [x]; split
       · rename_i h; exact (mem_inter.mp h.choose_spec).2
       · exact hm i
-    apply trans_subedge (trans_injective ht hd (box x good)) (box x good) e sz
+    apply z358 (z329 ht hd (box x good)) (box x good) e sz
     intro v hv
     obtain ⟨i,hi⟩ := cover v hv
     have ne : (e∩V i).Nonempty := ⟨v,mem_inter.mpr ⟨hv,hi⟩⟩
@@ -187,19 +184,19 @@ theorem cylinder_parts {n d t : ℕ} {G : Finset (Fin n) → Bool} (V : Fin d �
     exact mem_image.mpr ⟨i,mem_univ _,card_le_one.mp (one i) _ hxe _ (mem_inter.mpr ⟨hv,hi⟩)⟩
 
 end
-end Erdos161Partite
+end Q5
 
 end
 
-/- Growth -/
+/- Q13 -/
 section
 
 /-! The final comparison in Section 3 of Dhruv Mubayi,
-*Large blow-ups of uniform hypergraphs*, arXiv:2611.33108v1 (2026).
+*Large blow-ups of uniform zz88*, arXiv:2611.33108v1 (2026).
 We use 2s entries in each class and the elementary bound d(s²/N)^s
-for the density of choices with a class containing fewer than s distinct entries. -/
+for the zz92 of choices with a class containing fewer than s distinct entries. -/
 
-namespace Mubayi.Growth
+namespace Q13
 open Filter
 
 private theorem class_size (d n : ℕ) (hd : 0 < d) (hn : d ≤ n) :
@@ -232,7 +229,7 @@ private theorem choose_succ (q d : ℕ) (hq : 0 < q) (hd : 0 < d) (C : ℝ) (hC 
   refine ⟨(1/2 : ℝ) / K^r, div_pos (by norm_num) (Real.rpow_pos_of_pos Kpos r),?_⟩
   filter_upwards [eventually_ge_atTop d, Ltop.eventually_ge_atTop 1,
       Ltop.eventually_ge_atTop (8*Real.log (d:ℝ)), Ltop.eventually_ge_atTop (8*Real.log (2*(d:ℝ))),
-      sizetop.eventually_ge_atTop 2, little] with n hn hL hld hl2 big small
+      sizetop.eventually_ge_atTop 2, little] with n hn hL hld hl2 big zz91
   let s := ⌊(L n / K)^r⌋₊
   have Xnon : 0 ≤ L n := by linarith
   have s_upper : (s : ℝ) ≤ (L n/K)^r := Nat.floor_le (by positivity)
@@ -260,7 +257,7 @@ private theorem choose_succ (q d : ℕ) (hq : 0 < q) (hd : 0 < d) (C : ℝ) (hC 
       (s:ℝ) = (s:ℝ)^1 := (pow_one _).symm
       _ ≤ (s:ℝ)^q := pow_le_pow_right₀ sone hq
       _ ≤ _ := pw.trans (div_le_self Xnon Kone)
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg Xnon] at small
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg Xnon] at zz91
     have log_s : Real.log (s:ℝ) ≤ L n/8 := by
       have := Real.log_le_log spos s_le_L
       have := le_abs_self (Real.log (L n))
@@ -284,8 +281,8 @@ private theorem choose_succ (q d : ℕ) (hq : 0 < q) (hd : 0 < d) (C : ℝ) (hC 
     push_cast
     convert left using 1 <;> dsimp only [D] <;> rw [mul_pow] <;> ring
 
-/-- At the logarithmic blow-up scale the density of full lists exceeds the total
-density of lists with a class of insufficient support. -/
+/-- At the logarithmic blow-up scale the zz92 of full lists exceeds the total
+zz92 of lists with a class of insufficient support. -/
 theorem choose_size (t d : ℕ) (ht : 2 ≤ t) (hd : 0 < d) (C : ℝ) (hC : 0 < C) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∃ s : ℕ, 1 ≤ s ∧
       c * (Real.log n) ^ (((t:ℝ)-1)⁻¹) ≤ (s : ℝ) ∧
@@ -294,29 +291,29 @@ theorem choose_size (t d : ℕ) (ht : 2 ≤ t) (hd : 0 < d) (C : ℝ) (hC : 0 < 
   obtain ⟨q,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
   simpa using choose_succ q d (by omega) hd C hC
 
-end Mubayi.Growth
+end Q13
 
 end
 
-/- BadList -/
+/- Q9 -/
 section
 
 /-! Counting deficient columns (rows of an array of lists) in Mubayi's
-list-counting argument for blow-ups of hypergraphs, arXiv:2611.33108. -/
+list-counting argument for blow-ups of zz88, arXiv:2611.33108. -/
 
-namespace Mubayi.BadList
+namespace Q9
 open Finset
 
-abbrev Lists (d m n : ℕ) := Fin d → Fin m → Fin n
+abbrev z323 (d m n : ℕ) := Fin d → Fin m → Fin n
 
 def support {m n : ℕ} (x : Fin m → Fin n) : Finset (Fin n) :=
   univ.image x
 
 noncomputable def rowIn {d m n : ℕ} (i : Fin d) (U : Finset (Fin n)) :
-    Finset (Lists d m n) :=
+    Finset (z323 d m n) :=
   Fintype.piFinset (fun j => if j=i then Fintype.piFinset (fun _ : Fin m => U) else univ)
 
-theorem mem_rowIn {d m n : ℕ} (x : Lists d m n) (i : Fin d) (U : Finset (Fin n)) :
+theorem mem_rowIn {d m n : ℕ} (x : z323 d m n) (i : Fin d) (U : Finset (Fin n)) :
     x ∈ rowIn i U ↔ ∀ k, x i k ∈ U := by
   classical
   simp only [rowIn,Fintype.mem_piFinset]
@@ -346,12 +343,12 @@ theorem card_rowIn {d m n : ℕ} (i : Fin d) (U : Finset (Fin n)) :
 /-- Any family whose lists have some deficient row satisfies this union bound;
 the ambient family can, in particular, require that every transversal is a clique. -/
 theorem card_le_of_deficient_row {d m n s : ℕ} (hsn : s ≤ n)
-    (F : Finset (Lists d m n))
+    (F : Finset (z323 d m n))
     (bad : ∀ x ∈ F, ∃ i, (support (x i)).card ≤ s) :
     F.card ≤ d * n.choose s * s ^ m * (n ^ m) ^ (d - 1) := by
   classical
   let palettes := (univ : Finset (Fin n)).powersetCard s
-  let cover : Fin d → Finset (Lists d m n) := fun i => palettes.biUnion (rowIn i)
+  let cover : Fin d → Finset (z323 d m n) := fun i => palettes.biUnion (rowIn i)
   have hsub : F ⊆ univ.biUnion cover := by
     intro x hx
     obtain ⟨i, hi⟩ := bad x hx
@@ -378,7 +375,7 @@ theorem card_le_of_deficient_row {d m n s : ℕ} (hsn : s ≤ n)
 /-- Support of a full array contains a genuine balanced box as soon as each row
 has at least s distinct entries. The choices in different rows are independent. -/
 theorem box_of_full {d m n s : ℕ} (T : (Fin d → Fin n) → Prop)
-    (x : Lists d m n)
+    (x : z323 d m n)
     (full : ∀ j : Fin d → Fin m, T (fun i => x i (j i)))
     (large : ∀ i, s ≤ (support (x i)).card) :
     ∃ A : Fin d → Finset (Fin n), (∀ i, (A i).card = s) ∧
@@ -396,7 +393,7 @@ theorem box_of_full {d m n s : ℕ} (T : (Fin d → Fin n) → Prop)
 /-- With no balanced box of side s, the union bound for deficient lists applies
 to every full array. Specializing m=2s is Mubayi's collision bound. -/
 theorem card_full_le_of_no_box {d m n s : ℕ} (hsn : s ≤ n)
-    (T : (Fin d → Fin n) → Prop) (F : Finset (Lists d m n))
+    (T : (Fin d → Fin n) → Prop) (F : Finset (z323 d m n))
     (full : ∀ x ∈ F, ∀ j : Fin d → Fin m, T (fun i => x i (j i)))
     (noBox : ¬∃ A : Fin d → Finset (Fin n), (∀ i, (A i).card = s) ∧
       ∀ a : Fin d → Fin n, (∀ i, a i ∈ A i) → T a) :
@@ -407,22 +404,22 @@ theorem card_full_le_of_no_box {d m n s : ℕ} (hsn : s ≤ n)
   by_contra! h
   exact noBox (box_of_full T x (full x hx) (fun i => (h i).le))
 
-end Mubayi.BadList
+end Q9
 
 end
 
 /- BadDensity -/
 section
 
-/-! Normalizing the deficient-list count by the size of the uniform sample space. -/
-namespace Mubayi.BadList
+/-! Normalizing the deficient-list p3 by the size of the uniform sample space. -/
+namespace Q9
 
 theorem full_density_le {d n s : ℕ} (hd : 0 < d) (hn : 0 < n) (_hs : 1 ≤ s)
-    (hsn : s ≤ n) (T : (Fin d → Fin n) → Prop) (F : Finset (Lists d (2*s) n))
+    (hsn : s ≤ n) (T : (Fin d → Fin n) → Prop) (F : Finset (z323 d (2*s) n))
     (full : ∀ x ∈ F, ∀ j : Fin d → Fin (2*s), T (fun i => x i (j i)))
     (noBox : ¬∃ A : Fin d → Finset (Fin n), (∀ i, (A i).card = s) ∧
       ∀ a : Fin d → Fin n, (∀ i, a i ∈ A i) → T a) :
-    (F.card : ℝ) / (Fintype.card (Lists d (2*s) n) : ℝ) ≤
+    (F.card : ℝ) / (Fintype.card (z323 d (2*s) n) : ℝ) ≤
       (d : ℝ) * (((s : ℝ)^2)/(n : ℝ))^s := by
   have cnt := card_full_le_of_no_box hsn T F full noBox
   have natBound : F.card ≤ d * n^s * s^(2*s) * (n^(2*s))^(d-1) :=
@@ -430,7 +427,7 @@ theorem full_density_le {d n s : ℕ} (hd : 0 < d) (hn : 0 < n) (_hs : 1 ≤ s)
       (Nat.mul_le_mul_left d (Nat.choose_le_pow n s))))
   have hnum : (F.card : ℝ) ≤ (d : ℝ) * (n : ℝ)^s * (s : ℝ)^(2*s) *
       ((n : ℝ)^(2*s))^(d-1) := by exact_mod_cast natBound
-  have cardT : Fintype.card (Lists d (2*s) n) = (n^(2*s))^d := by simp [Lists]
+  have cardT : Fintype.card (z323 d (2*s) n) = (n^(2*s))^d := by simp [z323]
   rw [cardT]
   push_cast
   have hnR : (0:ℝ) < n := by exact_mod_cast hn
@@ -443,28 +440,28 @@ theorem full_density_le {d n s : ℕ} (hd : 0 < d) (hn : 0 < n) (_hs : 1 ≤ s)
   field_simp
   <;> ring
 
-end Mubayi.BadList
+end Q9
 
 end
 
 /- Assembly -/
 section
 
-namespace Mubayi.Solution
+namespace Q6
 open Filter Finset
 open scoped Classical
 noncomputable section
 
 abbrev Array (d m n : ℕ) := Fin d → Fin m → Fin n
 
-/-- The lower estimate on fully admissible lists, stated on copies of one common
+/-- The p8 estimate on fully admissible lists, stated on copies of one common
 vertex alphabet so that no partitioning or rounding loss is needed. -/
 def LowerBound : Prop :=
   ∀ {n d t m : ℕ} (G : Finset (Fin n) → Bool), 0 < n → 0 < m → ∀ {p0 : ℝ}, 0 < p0 →
-    p0*(n:ℝ)^d ≤ ((Erdos161Partite.transTuples (d:=d) t G).card:ℝ) →
+    p0*(n:ℝ)^d ≤ ((Q5.p1 (d:=d) t G).card:ℝ) →
     (2:ℝ)^(-(max 1 ((d.choose t : ℝ)/p0) * (m:ℝ)^t)) ≤
     ((univ.filter (fun X : Array d m n => ∀ a : Fin d → Fin m,
-      Erdos161Partite.Trans t G (fun i => X i (a i)))).card:ℝ) /
+      Q5.z326 t G (fun i => X i (a i)))).card:ℝ) /
       Fintype.card (Array d m n)
 
 /-- Reusing the full alphabet both increases the class size and simplifies the
@@ -473,7 +470,7 @@ private theorem choose_alphabet (t d : ℕ) (ht : 2 ≤ t) (hd : 0 < d) (C : ℝ
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∃ s : ℕ, 1 ≤ s ∧ s ≤ n ∧
       c * (Real.log n) ^ (((t:ℝ)-1)⁻¹) ≤ (s : ℝ) ∧
       (d : ℝ) * ((s : ℝ)^2 / (n:ℝ))^s < (2:ℝ)^(-(C*(2*(s:ℝ))^t)) := by
-  obtain ⟨c,hc,event⟩ := Mubayi.Growth.choose_size t d ht hd C hC
+  obtain ⟨c,hc,event⟩ := Q13.choose_size t d ht hd C hC
   refine ⟨c,hc,?_⟩
   filter_upwards [event,eventually_ge_atTop d] with n h hn
   obtain ⟨s,hs,scale,gap⟩ := h
@@ -498,10 +495,10 @@ private theorem choose_alphabet (t d : ℕ) (ht : 2 ≤ t) (hd : 0 < d) (C : ℝ
     Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (neg_nonpos.mpr epos)
   exact (not_lt_of_ge (lo.trans' hi)) gap'
 
-theorem assemble (lower : LowerBound) (t d : ℕ) (ht : 2 ≤ t) (hd : t ≤ d)
+theorem assemble (p8 : LowerBound) (t d : ℕ) (ht : 2 ≤ t) (hd : t ≤ d)
     (δ : ℝ) (hδ : 0 < δ) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ G : Finset (Fin n) → Bool,
-      δ*(n.choose d : ℝ) ≤ ((Erdos161Partite.cliques d t G).card:ℝ) →
+      δ*(n.choose d : ℝ) ≤ ((Q5.p6 d t G).card:ℝ) →
       ∃ (s : ℕ) (V : Fin d → Finset (Fin n)),
         1 ≤ s ∧ c*(Real.log n)^(((t:ℝ)-1)⁻¹) ≤ (s:ℝ) ∧
         (∀ i, (V i).card=s) ∧ (∀ i j, i≠j → Disjoint (V i) (V j)) ∧
@@ -517,24 +514,24 @@ theorem assemble (lower : LowerBound) (t d : ℕ) (ht : 2 ≤ t) (hd : t ≤ d)
   filter_upwards [event,eventually_ge_atTop (2*d)] with n bounds hn
   obtain ⟨s,hs,hsn,scale,gap⟩ := bounds
   intro G hG
-  have dens := Erdos161Partite.clique_to_trans_density G hn hδ.le hG
-  let T := Erdos161Partite.Trans (d:=d) t G
+  have dens := Q5.z334 G hn hδ.le hG
+  let T := Q5.z326 (d:=d) t G
   let F := univ.filter (fun X : Array d (2*s) n => ∀ a : Fin d → Fin (2*s), T (fun i => X i (a i)))
   have good (X) (mem : X ∈ F) : ∀ a : Fin d → Fin (2*s), T (fun i => X i (a i)) := (mem_filter.mp mem).2
-  have bot := lower (m:=2*s) G (by omega) (by omega) hp0 dens
+  have bot := p8 (m:=2*s) G (by omega) (by omega) hp0 dens
   change (2:ℝ)^(-(C * ((2*s : ℕ):ℝ)^t)) ≤ (F.card:ℝ) / Fintype.card (Array d (2*s) n) at bot
   push_cast at bot
   have box : ∃ V : Fin d → Finset (Fin n), (∀ i, (V i).card=s) ∧
       ∀ x : Fin d → Fin n, (∀ i, x i∈V i) → T x := by
     by_contra hb
-    have top := BadList.full_density_le (by omega : 0 < d) (by omega : 0 < n) hs hsn T F good hb
+    have top := Q9.full_density_le (by omega : 0 < d) (by omega : 0 < n) hs hsn T F good hb
     exact (not_lt_of_ge (bot.trans top)) gap
   obtain ⟨V,size,boxV⟩ := box
   have nonempty (i) : (V i).Nonempty := Finset.card_pos.mp (by rw [size i]; omega)
-  exact ⟨s,V,hs,scale,size,Erdos161Partite.cylinder_parts V (by omega) hd nonempty boxV⟩
+  exact ⟨s,V,hs,scale,size,Q5.z357 V (by omega) hd nonempty boxV⟩
 
 end
-end Mubayi.Solution
+end Q6
 
 end
 
@@ -542,73 +539,73 @@ end
 section
 
 /-! Local edge records in Theorem 1 of Dhruv Mubayi's
-"Large blow-ups of uniform hypergraphs", arXiv:2611.33108v1, Section 3.
+"Large blow-ups of uniform zz88", arXiv:2611.33108v1, Section 3.
 One bit for every choice of t rows and one list position in each gives a
-complete description of a clique pattern. -/
+complete description of a clique p2. -/
 
-namespace Erdos161Records
+namespace Q7
 
-abbrev Scope (d t : ℕ) := ↥((Finset.univ : Finset (Fin d)).powersetCard t)
-abbrev Cell (d t s : ℕ) := (I : Scope d t) × (I.1 → Fin s)
+abbrev z328 (d t : ℕ) := ↥((Finset.univ : Finset (Fin d)).powersetCard t)
+abbrev z377 (d t s : ℕ) := (I : z328 d t) × (I.1 → Fin s)
 
-theorem scopeSize {d t : ℕ} (I : Scope d t) : I.1.card = t :=
+theorem scopeSize {d t : ℕ} (I : z328 d t) : I.1.card = t :=
   (Finset.mem_powersetCard.mp I.2).2
 
-theorem card_cells (d t s : ℕ) : Fintype.card (Cell d t s) = d.choose t * s^t := by
+theorem z376 (d t s : ℕ) : Fintype.card (z377 d t s) = d.choose t * s^t := by
   classical
-  change Fintype.card (Σ I : Scope d t, (I.1 → Fin s)) = _
+  change Fintype.card (Σ I : z328 d t, (I.1 → Fin s)) = _
   rw [Fintype.card_sigma]
-  simp [scopeSize,Scope]
+  simp [scopeSize,z328]
 
 variable {d t s n : ℕ}
 
-def flag (G : Finset (Fin n) → Bool) (I : Scope d t) (v : I.1 → Fin n) : Bool :=
+def flag (G : Finset (Fin n) → Bool) (I : z328 d t) (v : I.1 → Fin n) : Bool :=
   decide ((Finset.univ.image v).card = t) && G (Finset.univ.image v)
 
 def record (G : Finset (Fin n) → Bool) (L : Fin d → Fin s → Fin n) :
-    Cell d t s → Bool := fun ⟨I,a⟩ => flag G I (fun i => L i.1 (a i))
+    z377 d t s → Bool := fun ⟨I,a⟩ => flag G I (fun i => L i.1 (a i))
 
-noncomputable def decode (w : Cell d t s → Bool) : Finset (Fin d → Fin s) := by
+noncomputable def decode (w : z377 d t s → Bool) : Finset (Fin d → Fin s) := by
   classical
-  exact Finset.univ.filter (fun a => ∀ I : Scope d t, w ⟨I,fun i => a i.1⟩ = true)
+  exact Finset.univ.filter (fun a => ∀ I : z328 d t, w ⟨I,fun i => a i.1⟩ = true)
 
 def transverse (G : Finset (Fin n) → Bool) (x : Fin d → Fin n) : Prop :=
-  ∀ I : Scope d t, (I.1.image x).card=t ∧ G (I.1.image x)=true
+  ∀ I : z328 d t, (I.1.image x).card=t ∧ G (I.1.image x)=true
 
-theorem cell_range (I : Scope d t) (x : Fin d → Fin n) :
+theorem z375 (I : z328 d t) (x : Fin d → Fin n) :
     Finset.univ.image (fun i : I.1 => x i.1) = I.1.image x := by
   ext v
   simp
 
-noncomputable def pattern (G : Finset (Fin n) → Bool) (L : Fin d → Fin s → Fin n) :
+noncomputable def p2 (G : Finset (Fin n) → Bool) (L : Fin d → Fin s → Fin n) :
     Finset (Fin d → Fin s) := by
   classical
   exact Finset.univ.filter (fun a => transverse (t:=t) G (fun i => L i (a i)))
 
 theorem replay (G : Finset (Fin n) → Bool) (L : Fin d → Fin s → Fin n) :
-    pattern (t:=t) G L = decode (record (t:=t) G L) := by
+    p2 (t:=t) G L = decode (record (t:=t) G L) := by
   classical
   ext a
-  simp only [pattern,decode,Finset.mem_filter,Finset.mem_univ,true_and]
+  simp only [p2,decode,Finset.mem_filter,Finset.mem_univ,true_and]
   unfold transverse record flag
-  have h (I : Scope d t) := cell_range I (fun i => L i (a i))
+  have h (I : z328 d t) := z375 I (fun i => L i (a i))
   simp only [h,Bool.and_eq_true,decide_eq_true_eq]
 
 /-- The number of observed patterns is bounded by the number of binary records. -/
-theorem pattern_count (G : Finset (Fin n) → Bool) :
-    (Finset.univ.image (pattern (d:=d) (s:=s) (t:=t) G)).card ≤ 2^(d.choose t*s^t) := by
+theorem z359 (G : Finset (Fin n) → Bool) :
+    (Finset.univ.image (p2 (d:=d) (s:=s) (t:=t) G)).card ≤ 2^(d.choose t*s^t) := by
   classical
-  have sub : Finset.univ.image (pattern (d:=d) (s:=s) (t:=t) G) ⊆
+  have sub : Finset.univ.image (p2 (d:=d) (s:=s) (t:=t) G) ⊆
       Finset.univ.image (decode (d:=d) (t:=t) (s:=s)) := by
     intro S hS
     obtain ⟨L,_,rfl⟩ := Finset.mem_image.mp hS
     exact Finset.mem_image.mpr ⟨record G L,Finset.mem_univ _,(replay G L).symm⟩
   calc
     _ ≤ (Finset.univ.image (decode (d:=d) (t:=t) (s:=s))).card := Finset.card_le_card sub
-    _ ≤ Fintype.card (Cell d t s → Bool) := Finset.card_image_le
-    _ = _ := by rw [Fintype.card_fun, Fintype.card_bool, card_cells]
+    _ ≤ Fintype.card (z377 d t s → Bool) := Finset.card_image_le
+    _ = _ := by rw [Fintype.card_fun, Fintype.card_bool, z376]
 
-end Erdos161Records
+end Q7
 
 end
 
@@ -616,7 +613,7 @@ end
 section
 
 /-! Fixed-position marginals for the list experiment in Mubayi (2026), §3. -/
-namespace Erdos161Sampling
+namespace Q3
 
 variable {d s n : ℕ}
 
@@ -638,7 +635,7 @@ def split (a : Fin d → Fin (s+1)) :
     · funext i j
       simp
 
-def hit_equiv (a : Fin d → Fin (s+1)) (T : Finset (Fin d → Fin n)) :
+def z380 (a : Fin d → Fin (s+1)) (T : Finset (Fin d → Fin n)) :
     {L : Fin d → Fin (s+1) → Fin n // pick a L ∈ T} ≃
         ↥T × (Fin d → Fin s → Fin n) := by
   let E := split (n:=n) a
@@ -666,9 +663,9 @@ theorem hits (a : Fin d → Fin (s+1)) (T : Finset (Fin d → Fin n)) :
   apply Fintype.card_congr
   let e : ↥(Finset.univ.filter (fun L => pick a L ∈ T)) ≃ {L // pick a L ∈ T} :=
     Equiv.subtypeEquivRight (fun _ => by simp)
-  exact e.trans (hit_equiv a T)
+  exact e.trans (z380 a T)
 
-theorem hit_mass (nPos : 0 < n) (a : Fin d → Fin (s+1)) (T : Finset (Fin d → Fin n)) :
+theorem z383 (nPos : 0 < n) (a : Fin d → Fin (s+1)) (T : Finset (Fin d → Fin n)) :
     ((Finset.univ.filter (fun L => pick a L ∈ T)).card : ℝ) =
       ((T.card:ℝ) / Fintype.card (Fin d → Fin n)) *
         Fintype.card (Fin d → Fin (s+1) → Fin n) := by
@@ -680,7 +677,7 @@ theorem hit_mass (nPos : 0 < n) (a : Fin d → Fin (s+1)) (T : Finset (Fin d →
   push_cast
   rw [← mul_assoc, div_mul_cancel₀ _ (show (Fintype.card (Fin d → Fin n) : ℝ) ≠ 0 by exact_mod_cast h.ne')]
 
-end Erdos161Sampling
+end Q3
 
 end
 
@@ -688,65 +685,65 @@ end
 section
 
 /-! The concrete list experiment for the clique blow-up theorem of Mubayi. -/
-namespace Erdos161Lower
+namespace Q11
 open Finset
 open scoped Classical
 noncomputable section
 
 variable {n d m t : ℕ}
 
-def obs (T : Finset (Fin d → Fin n)) (L : Fin d → Fin m → Fin n) :
+def p4 (T : Finset (Fin d → Fin n)) (L : Fin d → Fin m → Fin n) :
     Finset (Fin d → Fin m) :=
   univ.filter (fun a => (fun i => L i (a i)) ∈ T)
 
 def full (G : Finset (Fin n) → Bool) : Finset (Fin d → Fin m → Fin n) :=
-  univ.filter (fun X => ∀ a : Fin d → Fin m, Erdos161Partite.Trans t G (fun i => X i (a i)))
+  univ.filter (fun X => ∀ a : Fin d → Fin m, Q5.z326 t G (fun i => X i (a i)))
 
-theorem obs_eq (G : Finset (Fin n) → Bool) (L : Fin d → Fin m → Fin n) :
-    obs (Erdos161Partite.transTuples t G) L = Erdos161Records.pattern (t:=t) G L := by
+theorem z387 (G : Finset (Fin n) → Bool) (L : Fin d → Fin m → Fin n) :
+    p4 (Q5.p1 t G) L = Q7.p2 (t:=t) G L := by
   ext a
-  simp only [obs,Erdos161Records.pattern,Erdos161Partite.transTuples,mem_filter,mem_univ,true_and]
+  simp only [p4,Q7.p2,Q5.p1,mem_filter,mem_univ,true_and]
   rfl
 
-theorem Q_bound (G : Finset (Fin n) → Bool) :
-   (univ.image (obs (m:=m) (Erdos161Partite.transTuples (d:=d) t G))).card ≤
+theorem z386 (G : Finset (Fin n) → Bool) :
+   (univ.image (p4 (m:=m) (Q5.p1 (d:=d) t G))).card ≤
    2 ^ (d.choose t * m^t) := by
-  simpa only [funext (obs_eq (d:=d) (m:=m) (t:=t) G)] using
-    (Erdos161Records.pattern_count (s:=m) (d:=d) (t:=t) G)
+  simpa only [funext (z387 (d:=d) (m:=m) (t:=t) G)] using
+    (Q7.z359 (s:=m) (d:=d) (t:=t) G)
 
 theorem hit (hn : 0 < n) (hm : 0 < m) (T : Finset (Fin d → Fin n)) (a : Fin d → Fin m) :
-    ((univ.filter (fun L => a ∈ obs T L)).card : ℝ) =
+    ((univ.filter (fun L => a ∈ p4 T L)).card : ℝ) =
       ((T.card:ℝ) / Fintype.card (Fin d → Fin n)) *
         Fintype.card (Fin d → Fin m → Fin n) := by
   obtain ⟨u,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
-  have sets : (univ.filter (fun L => a ∈ obs T L)) =
-      (univ.filter (fun L => Erdos161Sampling.pick a L ∈ T)) := by
+  have sets : (univ.filter (fun L => a ∈ p4 T L)) =
+      (univ.filter (fun L => Q3.pick a L ∈ T)) := by
     ext L
-    simp only [obs,mem_filter,mem_univ,true_and]
+    simp only [p4,mem_filter,mem_univ,true_and]
     rfl
   rw [sets]
-  exact Erdos161Sampling.hit_mass hn a T
+  exact Q3.z383 hn a T
 
-theorem mass_ge (hn : 0 < n) {p0 : ℝ} (T : Finset (Fin d → Fin n))
+theorem z385 (hn : 0 < n) {p0 : ℝ} (T : Finset (Fin d → Fin n))
     (hT : p0*(n:ℝ)^d ≤ (T.card:ℝ)) :
     p0 ≤ (T.card:ℝ) / Fintype.card (Fin d → Fin n) := by
   have hp : 0 < (n:ℝ)^d := pow_pos (by exact_mod_cast hn) _
   simpa using (le_div_iff₀ hp).mpr hT
 
 end
-end Erdos161Lower
+end Q11
 
 end
 
 /- Loss -/
 section
 
-/-! The finite pattern count in Mubayi's Lemma 4 controls the exponential loss
-by a constant depending only on the fixed density, uniformity, and number of parts. -/
+/-! The finite p2 p3 in Mubayi's Lemma 4 controls the exponential loss
+by a constant depending only on the fixed zz92, uniformity, and number of parts. -/
 namespace OMA.PatternEntropy
 
 /-- If at most one binary choice is recorded for each of `choose d t * s^t` cells,
-the lower bound on the full-pattern density is at least the stated base-two power. -/
+the p8 bound on the full-p2 zz92 is at least the stated base-two power. -/
 theorem dyadic_loss (d t s : ℕ) (p₀ p Q : ℝ) (hp₀ : 0 < p₀) (hpp : p₀ ≤ p)
     (hq : 1 ≤ Q) (hqmax : Q ≤ (2 : ℝ) ^ (d.choose t * s^t)) :
     (2 : ℝ) ^ (-(max 1 ((d.choose t : ℝ) / p₀) * (s : ℝ)^t)) ≤ Q ^ (-(1:ℝ)/p) := by
@@ -772,40 +769,40 @@ end
 /- CopyGrid -/
 section
 
-namespace Erdos161Cube
+namespace Q15
 
-abbrev Grid (h s : ℕ) := Fin h → Fin s
+abbrev z321 (h s : ℕ) := Fin h → Fin s
 
-/-- Copy the `u`-slice in coordinate `i` into every slice of the same coordinate. -/
-def copy {h s : ℕ} (i : Fin h) (u : Fin s) (J : Finset (Grid h s)) : Finset (Grid h s) :=
+/-- Copy the `u`-slice in zz89 `i` into every slice of the same zz89. -/
+def p5 {h s : ℕ} (i : Fin h) (u : Fin s) (J : Finset (z321 h s)) : Finset (z321 h s) :=
   Finset.univ.filter (fun a => Function.update a i u ∈ J)
 
-@[simp] theorem mem_copy {h s : ℕ} (i : Fin h) (u : Fin s) (J : Finset (Grid h s)) (a : Grid h s) :
-    a∈copy i u J ↔ Function.update a i u∈J := by simp [copy]
+@[simp] theorem z354 {h s : ℕ} (i : Fin h) (u : Fin s) (J : Finset (z321 h s)) (a : z321 h s) :
+    a∈p5 i u J ↔ Function.update a i u∈J := by simp [p5]
 
-end Erdos161Cube
+end Q15
 
 end
 
 /- CopyIteration -/
 section
 
-/-! Iterating coordinate copying, as in equation (12) of Dhruv Mubayi,
-“Large blow-ups of uniform hypergraphs” (arXiv:2611.33108).
+/-! Iterating zz89 copying, as in equation (12) of Dhruv Mubayi,
+“Large blow-ups of uniform zz88” (arXiv:2611.33108).
 The proof works directly with integer powers and includes all zero parameters. -/
-namespace Erdos161Cube
+namespace Q15
 
 /-- Patch the coordinates in the supplied itinerary. Earlier positions take precedence
-    when an itinerary contains the same coordinate twice. -/
-private def patch {h s : ℕ} : {m : ℕ} → (Fin m → Fin h) → (Fin m → Fin s) → Grid h s → Grid h s
+    when an itinerary contains the same zz89 twice. -/
+private def patch {h s : ℕ} : {m : ℕ} → (Fin m → Fin h) → (Fin m → Fin s) → z321 h s → z321 h s
   | 0, _, _, a => a
   | _+1, I, z, a => Function.update (patch (Fin.tail I) (Fin.tail z) a) (I 0) (z 0)
 
-private def copied {h s m : ℕ} (I : Fin m → Fin h) (z : Fin m → Fin s) (J : Finset (Grid h s)) :=
+private def p7 {h s m : ℕ} (I : Fin m → Fin h) (z : Fin m → Fin s) (J : Finset (z321 h s)) :=
   Finset.univ.filter (fun a => patch I z a ∈ J)
 
-private theorem patch_own {h s m : ℕ} (I : Fin m → Fin h) (inj : Function.Injective I)
-    (z : Fin m → Fin s) (a : Grid h s) (t : Fin m) : patch I z a (I t) = z t := by
+private theorem z378 {h s m : ℕ} (I : Fin m → Fin h) (inj : Function.Injective I)
+    (z : Fin m → Fin s) (a : z321 h s) (t : Fin m) : patch I z a (I t) = z t := by
   induction m with
   | zero => exact t.elim0
   | succ m ih =>
@@ -816,79 +813,79 @@ private theorem patch_own {h s m : ℕ} (I : Fin m → Fin h) (inj : Function.In
       rw [Function.update_of_ne diff]
       exact ih (Fin.tail I) (inj.comp (Fin.succ_injective m)) (Fin.tail z) j
 
-private theorem copied_zero {h s : ℕ} (I : Fin 0 → Fin h) (z : Fin 0 → Fin s) (J : Finset (Grid h s)) :
-    copied I z J = J := by
+private theorem z365 {h s : ℕ} (I : Fin 0 → Fin h) (z : Fin 0 → Fin s) (J : Finset (z321 h s)) :
+    p7 I z J = J := by
   ext a
   exact (Finset.mem_filter.trans (and_iff_right (Finset.mem_univ a)))
 
-private theorem copied_cons {h s m : ℕ} (I : Fin (m+1) → Fin h) (u : Fin s) (v : Fin m → Fin s)
-    (J : Finset (Grid h s)) :
-    copied (Fin.tail I) v (copy (I 0) u J) = copied I (Fin.cons u v) J := by
+private theorem z366 {h s m : ℕ} (I : Fin (m+1) → Fin h) (u : Fin s) (v : Fin m → Fin s)
+    (J : Finset (z321 h s)) :
+    p7 (Fin.tail I) v (p5 (I 0) u J) = p7 I (Fin.cons u v) J := by
   ext a
-  simp [copied,patch]
+  simp [p7,patch]
 
-private theorem copied_all {h s : ℕ} (z : Grid h s) (J : Finset (Grid h s)) :
-    copied id z J = if z ∈ J then Finset.univ else ∅ := by
-  have all (a : Grid h s) : patch id z a=z := funext (fun t => patch_own id Function.injective_id z a t)
-  by_cases mem : z ∈ J <;> ext a <;> simp [copied,all,mem]
+private theorem z374 {h s : ℕ} (z : z321 h s) (J : Finset (z321 h s)) :
+    p7 id z J = if z ∈ J then Finset.univ else ∅ := by
+  have all (a : z321 h s) : patch id z a=z := funext (fun t => z378 id Function.injective_id z a t)
+  by_cases mem : z ∈ J <;> ext a <;> simp [p7,all,mem]
 
-private theorem iterate {h s : ℕ} (rho : Finset (Grid h s) → ℝ) (nonneg : ∀ J, 0≤rho J)
-    (step : ∀ J i, rho J ^ s ≤ ∏ u, rho (copy i u J))
-    (m : ℕ) (I : Fin m → Fin h) (J : Finset (Grid h s)) :
-    rho J ^ (s^m) ≤ ∏ z : Fin m → Fin s, rho (copied I z J) := by
+private theorem iterate {h s : ℕ} (p10 : Finset (z321 h s) → ℝ) (nonneg : ∀ J, 0≤p10 J)
+    (step : ∀ J i, p10 J ^ s ≤ ∏ u, p10 (p5 i u J))
+    (m : ℕ) (I : Fin m → Fin h) (J : Finset (z321 h s)) :
+    p10 J ^ (s^m) ≤ ∏ z : Fin m → Fin s, p10 (p7 I z J) := by
   induction m generalizing J with
-  | zero => simp [copied_zero]
+  | zero => simp [z365]
   | succ m ih =>
-    let F : (Fin (m+1) → Fin s) → ℝ := fun z => rho (copied I z J)
-    have uniform (u : Fin s) := ih (Fin.tail I) (copy (I 0) u J)
+    let F : (Fin (m+1) → Fin s) → ℝ := fun z => p10 (p7 I z J)
+    have uniform (u : Fin s) := ih (Fin.tail I) (p5 (I 0) u J)
     calc
-      rho J ^ (s^(m+1)) = (rho J ^ s)^(s^m) := by rw [pow_succ',pow_mul]
-      _ ≤ (∏ u, rho (copy (I 0) u J))^(s^m) :=
+      p10 J ^ (s^(m+1)) = (p10 J ^ s)^(s^m) := by rw [pow_succ',pow_mul]
+      _ ≤ (∏ u, p10 (p5 (I 0) u J))^(s^m) :=
         pow_le_pow_left₀ (pow_nonneg (nonneg J) _) (step J (I 0)) _
-      _ = ∏ u, rho (copy (I 0) u J)^(s^m) := by rw [Finset.prod_pow]
-      _ ≤ ∏ u, ∏ v, rho (copied (Fin.tail I) v (copy (I 0) u J)) :=
+      _ = ∏ u, p10 (p5 (I 0) u J)^(s^m) := by rw [Finset.prod_pow]
+      _ ≤ ∏ u, ∏ v, p10 (p7 (Fin.tail I) v (p5 (I 0) u J)) :=
         Finset.prod_le_prod (fun u _ => pow_nonneg (nonneg _) _) (fun u _ => uniform u)
-      _ = ∏ u, ∏ v, F (Fin.cons u v) := by simp only [F,copied_cons]
+      _ = ∏ u, ∏ v, F (Fin.cons u v) := by simp only [F,z366]
       _ = ∏ z, F z := by
         rw [← Fintype.prod_prod_type']
         exact (Fin.consEquiv (fun _ : Fin (m+1) => Fin s)).prod_comp F
 
-/-- After all h coordinates have been copied exactly |J| leaves are the full grid;
+/-- After all h coordinates have been p7 exactly |J| leaves are the full grid;
     the other leaves are the empty grid. This is the integer-power form of (12). -/
-theorem full_bound {h s : ℕ} (rho : Finset (Grid h s) → ℝ) (nonneg : ∀ J, 0≤rho J)
-    (empty : rho ∅=1) (step : ∀ J i, rho J ^ s ≤ ∏ u, rho (copy i u J))
-    (J : Finset (Grid h s)) : rho J ^ (s^h) ≤ rho Finset.univ ^ J.card := by
+theorem z371 {h s : ℕ} (p10 : Finset (z321 h s) → ℝ) (nonneg : ∀ J, 0≤p10 J)
+    (empty : p10 ∅=1) (step : ∀ J i, p10 J ^ s ≤ ∏ u, p10 (p5 i u J))
+    (J : Finset (z321 h s)) : p10 J ^ (s^h) ≤ p10 Finset.univ ^ J.card := by
   calc
-    _ ≤ ∏ z : Grid h s, rho (copied id z J) := iterate rho nonneg step h id J
-    _ = ∏ z : Grid h s, (if z∈J then rho Finset.univ else 1) := by
+    _ ≤ ∏ z : z321 h s, p10 (p7 id z J) := iterate p10 nonneg step h id J
+    _ = ∏ z : z321 h s, (if z∈J then p10 Finset.univ else 1) := by
       apply Finset.prod_congr rfl
       intro z _
-      rw [copied_all]
+      rw [z374]
       split <;> simp_all
     _ = _ := by simp
 
-end Erdos161Cube
+end Q15
 
 end
 
 /- PowerRoot -/
 section
 
-namespace Erdos161Cube
+namespace Q15
 
-/-- Taking the positive grid-size root in the iterated coordinate-copy inequality. -/
-theorem density_root {h s : ℕ} (hs : 0 < s) (rho : Finset (Grid h s) → ℝ)
-    (nonneg : ∀ J, 0≤rho J) (empty : rho ∅=1)
-    (step : ∀ J i, rho J ^ s ≤ ∏ u, rho (copy i u J)) (J : Finset (Grid h s)) :
-    rho J ≤ (rho Finset.univ)^((J.card : ℝ)/(Fintype.card (Grid h s) : ℝ)) := by
-  have hcard : Fintype.card (Grid h s)=s^h := by simp [Grid]
+/-- Taking the positive grid-size root in the iterated zz89-p5 inequality. -/
+theorem z362 {h s : ℕ} (hs : 0 < s) (p10 : Finset (z321 h s) → ℝ)
+    (nonneg : ∀ J, 0≤p10 J) (empty : p10 ∅=1)
+    (step : ∀ J i, p10 J ^ s ≤ ∏ u, p10 (p5 i u J)) (J : Finset (z321 h s)) :
+    p10 J ≤ (p10 Finset.univ)^((J.card : ℝ)/(Fintype.card (z321 h s) : ℝ)) := by
+  have hcard : Fintype.card (z321 h s)=s^h := by simp [z321]
   rw [hcard]
   have hn : (0:ℝ) < (s^h : ℕ) := by exact_mod_cast pow_pos hs h
   apply (Real.rpow_le_rpow_iff (nonneg J) (Real.rpow_nonneg (nonneg _) _) hn).mp
   rw [Real.rpow_natCast,← Real.rpow_mul (nonneg _),div_mul_cancel₀ _ hn.ne',Real.rpow_natCast]
-  exact full_bound rho nonneg empty step J
+  exact z371 p10 nonneg empty step J
 
-end Erdos161Cube
+end Q15
 
 end
 
@@ -899,12 +896,12 @@ section
 namespace OMA.PatternEntropy
 open Finset Real
 
-/-- A finite distribution of observed pattern types. Its weights sum to one, its exponents
-average to a positive density, and the mass of each type is bounded by its containment density. -/
+/-- A finite distribution of observed p2 types. Its weights sum to one, its exponents
+average to a positive zz92, and the mass of each type is bounded by its containment zz92. -/
 theorem full_density {ι : Type*} (S : Finset ι) (w a ρ : ι → ℝ) (F p Q : ℝ)
     (w0 : ∀ j ∈ S, 0 ≤ w j) (w1 : ∑ j ∈ S, w j = 1)
     (mean : ∑ j ∈ S, w j * a j = p) (hp : 0 < p) (hF : 0 ≤ F)
-    (exact_le : ∀ j ∈ S, w j ≤ ρ j) (copy : ∀ j ∈ S, ρ j ≤ F ^ a j)
+    (exact_le : ∀ j ∈ S, w j ≤ ρ j) (p5 : ∀ j ∈ S, ρ j ≤ F ^ a j)
     (hQ : (S.card : ℝ) ≤ Q) :
     Q ^ (-(1:ℝ) / p) ≤ F := by
   have Fpos : 0 < F := by
@@ -913,7 +910,7 @@ theorem full_density {ι : Type*} (S : Finset ι) (w a ρ : ι → ℝ) (F p Q :
     have hz (j) (hj : j ∈ S) : w j * a j = 0 := by
       by_cases ha : a j = 0
       · simp [ha]
-      · have e := (exact_le j hj).trans (copy j hj)
+      · have e := (exact_le j hj).trans (p5 j hj)
         rw [z, Real.zero_rpow ha] at e
         rw [le_antisymm e (w0 j hj), zero_mul]
     have mean0 : ∑ j ∈ S, w j * a j = 0 := Finset.sum_eq_zero hz
@@ -928,7 +925,7 @@ theorem full_density {ι : Type*} (S : Finset ι) (w a ρ : ι → ℝ) (F p Q :
     ring
   rw [sum_eq] at jensen
   have term (j) (hj : j ∈ S) : w j * Real.exp (-(Real.log F * a j)) ≤ 1 := by
-    have h := mul_le_mul_of_nonneg_right ((exact_le j hj).trans (copy j hj))
+    have h := mul_le_mul_of_nonneg_right ((exact_le j hj).trans (p5 j hj))
       (Real.exp_pos (-(Real.log F * a j))).le
     simpa only [Real.rpow_def_of_pos Fpos, ← Real.exp_add, add_neg_cancel, Real.exp_zero] using h
   have cap : Real.exp (-(Real.log F * p)) ≤ Q := by
@@ -945,20 +942,20 @@ theorem full_density {ι : Type*} (S : Finset ι) (w a ρ : ι → ℝ) (F p Q :
 
 
 /-- Frequency among a uniform finite sample. -/
-noncomputable def freq {X Γ : Type*} [Fintype X] [DecidableEq Γ] (obs : X → Finset Γ)
-    (J : Finset Γ) : ℝ := ((Finset.univ.filter (fun x => obs x = J)).card : ℝ) / Fintype.card X
+noncomputable def freq {X Γ : Type*} [Fintype X] [DecidableEq Γ] (p4 : X → Finset Γ)
+    (J : Finset Γ) : ℝ := ((Finset.univ.filter (fun x => p4 x = J)).card : ℝ) / Fintype.card X
 
 /-- Density of samples in which every specified position occurs. -/
-noncomputable def containsDensity {X Γ : Type*} [Fintype X] [DecidableEq Γ] (obs : X → Finset Γ)
-    (J : Finset Γ) : ℝ := ((Finset.univ.filter (fun x => J ⊆ obs x)).card : ℝ) / Fintype.card X
+noncomputable def containsDensity {X Γ : Type*} [Fintype X] [DecidableEq Γ] (p4 : X → Finset Γ)
+    (J : Finset Γ) : ℝ := ((Finset.univ.filter (fun x => J ⊆ p4 x)).card : ℝ) / Fintype.card X
 
-theorem empirical_sum {X Γ : Type*} [Fintype X] [DecidableEq Γ] (obs : X → Finset Γ)
+theorem empirical_sum {X Γ : Type*} [Fintype X] [DecidableEq Γ] (p4 : X → Finset Γ)
     (g : Finset Γ → ℝ) :
-    ∑ J ∈ Finset.univ.image obs, freq obs J * g J = (∑ x, g (obs x)) / Fintype.card X := by
+    ∑ J ∈ Finset.univ.image p4, freq p4 J * g J = (∑ x, g (p4 x)) / Fintype.card X := by
   classical
   calc
-    _ = ∑ J ∈ Finset.univ.image obs,
-          (∑ _x ∈ Finset.univ.filter (fun x => obs x = J), g J) / Fintype.card X := by
+    _ = ∑ J ∈ Finset.univ.image p4,
+          (∑ _x ∈ Finset.univ.filter (fun x => p4 x = J), g J) / Fintype.card X := by
       apply Finset.sum_congr rfl
       intro J hJ
       simp only [freq, Finset.sum_const, nsmul_eq_mul]
@@ -966,29 +963,29 @@ theorem empirical_sum {X Γ : Type*} [Fintype X] [DecidableEq Γ] (obs : X → F
     _ = _ := by
       rw [← Finset.sum_div]
       congr 1
-      exact Finset.sum_fiberwise_of_maps_to' (fun x hx => Finset.mem_image_of_mem obs hx) g
+      exact Finset.sum_fiberwise_of_maps_to' (fun x hx => Finset.mem_image_of_mem p4 hx) g
 
 theorem observed_density {X Γ : Type*} [Fintype X] [Nonempty X] [Fintype Γ] [Nonempty Γ]
-    [DecidableEq Γ] (obs : X → Finset Γ) (p Q : ℝ) (hp : 0 < p)
-    (hits : ∀ g : Γ, ((Finset.univ.filter (fun x => g ∈ obs x)).card : ℝ) =
+    [DecidableEq Γ] (p4 : X → Finset Γ) (p Q : ℝ) (hp : 0 < p)
+    (hits : ∀ g : Γ, ((Finset.univ.filter (fun x => g ∈ p4 x)).card : ℝ) =
         p * Fintype.card X)
-    (copy : ∀ J ∈ Finset.univ.image obs, containsDensity obs J ≤
-        containsDensity obs Finset.univ ^ ((J.card : ℝ) / Fintype.card Γ))
-    (hQ : ((Finset.univ.image obs).card : ℝ) ≤ Q) :
-    Q ^ (-(1:ℝ) / p) ≤ containsDensity obs Finset.univ := by
+    (p5 : ∀ J ∈ Finset.univ.image p4, containsDensity p4 J ≤
+        containsDensity p4 Finset.univ ^ ((J.card : ℝ) / Fintype.card Γ))
+    (hQ : ((Finset.univ.image p4).card : ℝ) ≤ Q) :
+    Q ^ (-(1:ℝ) / p) ≤ containsDensity p4 Finset.univ := by
   classical
   have nx : (0:ℝ) < Fintype.card X := by exact_mod_cast Fintype.card_pos
   have ng : (0:ℝ) < Fintype.card Γ := by exact_mod_cast Fintype.card_pos
-  apply full_density (Finset.univ.image obs) (freq obs) (fun J => (J.card : ℝ) / Fintype.card Γ)
-    (containsDensity obs) _ p Q
+  apply full_density (Finset.univ.image p4) (freq p4) (fun J => (J.card : ℝ) / Fintype.card Γ)
+    (containsDensity p4) _ p Q
   · intro J _
     exact div_nonneg (Nat.cast_nonneg _) nx.le
-  · simpa [nx.ne'] using empirical_sum obs (fun _ => (1:ℝ))
+  · simpa [nx.ne'] using empirical_sum p4 (fun _ => (1:ℝ))
   · rw [empirical_sum, ← Finset.sum_div]
-    have counts : (∑ x : X, ((obs x).card : ℝ)) =
-        ∑ g : Γ, ((Finset.univ.filter (fun x => g ∈ obs x)).card : ℝ) := by
+    have counts : (∑ x : X, ((p4 x).card : ℝ)) =
+        ∑ g : Γ, ((Finset.univ.filter (fun x => g ∈ p4 x)).card : ℝ) := by
       calc
-        _ = ∑ x : X, ∑ g : Γ, if g ∈ obs x then (1:ℝ) else 0 := by
+        _ = ∑ x : X, ∑ g : Γ, if g ∈ p4 x then (1:ℝ) else 0 := by
           apply Finset.sum_congr rfl
           intro x _
           rw [← Finset.sum_filter]
@@ -1006,10 +1003,10 @@ theorem observed_density {X Γ : Type*} [Fintype X] [Nonempty X] [Fintype Γ] [N
   · intro J _
     apply div_le_div_of_nonneg_right _ nx.le
     exact_mod_cast Finset.card_le_card (show
-      (Finset.univ.filter (fun x => obs x = J)) ⊆ Finset.univ.filter (fun x => J ⊆ obs x) from by
+      (Finset.univ.filter (fun x => p4 x = J)) ⊆ Finset.univ.filter (fun x => J ⊆ p4 x) from by
       intro x hx
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ((Finset.mem_filter.mp hx).2.symm).subset⟩)
-  · exact copy
+  · exact p5
   · exact hQ
 
 end OMA.PatternEntropy
@@ -1019,28 +1016,28 @@ end
 /- CubeEntropy -/
 section
 
-/-! Mubayi, “Large blow-ups of uniform hypergraphs”, arXiv:2611.33108v1,
-Lemma 4 (11). Iterated coordinate copying and empirical pattern entropy. -/
-namespace Erdos161Cube
+/-! Mubayi, “Large blow-ups of uniform zz88”, arXiv:2611.33108v1,
+Lemma 4 (11). Iterated zz89 copying and empirical p2 entropy. -/
+namespace Q15
 open Finset OMA.PatternEntropy
 
 /-- Conditional on the per-axis Hölder bound, the uniform one-position marginals, and
-    the count of distinct patterns, the probability that all transversals hit is large. -/
-theorem empirical_cube_lower {X : Type*} [Fintype X] [Nonempty X] {h s : ℕ} (hs : 0 < s)
-    (obs : X → Finset (Grid h s)) (p Q : ℝ) (hp : 0 < p)
-    (hits : ∀ g : Grid h s, ((univ.filter (fun x => g∈obs x)).card : ℝ) = p * Fintype.card X)
-    (step : ∀ J i, containsDensity obs J ^ s ≤ ∏ u, containsDensity obs (copy i u J))
-    (hQ : ((univ.image obs).card : ℝ) ≤ Q) :
-    Q ^ (-(1:ℝ)/p) ≤ containsDensity obs univ := by
+    the p3 of distinct patterns, the probability that all transversals hit is large. -/
+theorem z341 {X : Type*} [Fintype X] [Nonempty X] {h s : ℕ} (hs : 0 < s)
+    (p4 : X → Finset (z321 h s)) (p Q : ℝ) (hp : 0 < p)
+    (hits : ∀ g : z321 h s, ((univ.filter (fun x => g∈p4 x)).card : ℝ) = p * Fintype.card X)
+    (step : ∀ J i, containsDensity p4 J ^ s ≤ ∏ u, containsDensity p4 (p5 i u J))
+    (hQ : ((univ.image p4).card : ℝ) ≤ Q) :
+    Q ^ (-(1:ℝ)/p) ≤ containsDensity p4 univ := by
   classical
   letI : Nonempty (Fin s) := ⟨⟨0,hs⟩⟩
-  apply observed_density obs p Q hp hits _ hQ
+  apply observed_density p4 p Q hp hits _ hQ
   intro J _
   have denom : (Fintype.card X:ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  exact density_root hs (containsDensity obs) (fun K => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+  exact z362 hs (containsDensity p4) (fun K => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
     (by simp [containsDensity,denom]) step J
 
-end Erdos161Cube
+end Q15
 
 end
 
@@ -1048,150 +1045,150 @@ end
 section
 
 /-! Complete-list factorization for Mubayi, arXiv:2611.33108v1, Lemma 4. -/
-namespace Erdos161Holder
+namespace Q8
 
-open Finset Erdos161Cube
+open Finset Q15
 
-abbrev Lists (h s N : ℕ) := Fin h → Fin s → Fin N
+abbrev z323 (h s N : ℕ) := Fin h → Fin s → Fin N
 
-def fits {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s))
-    (X : Lists h s N) : Prop := ∀ a ∈ J, (fun j => X j (a j)) ∈ T
+def fits {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s))
+    (X : z323 h s N) : Prop := ∀ a ∈ J, (fun j => X j (a j)) ∈ T
 
-noncomputable def count {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s)) : ℕ := by
+noncomputable def p3 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s)) : ℕ := by
   classical
   exact (Finset.univ.filter (fits T J)).card
 
-noncomputable def rho {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s)) : ℝ :=
-  (count T J : ℝ) / (Fintype.card (Lists h s N) : ℝ)
+noncomputable def p10 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s)) : ℝ :=
+  (p3 T J : ℝ) / (Fintype.card (z323 h s N) : ℝ)
 
-abbrev Outside {h : ℕ} (i : Fin h) (s N : ℕ) := {j : Fin h // j≠i} → Fin s → Fin N
+abbrev z324 {h : ℕ} (i : Fin h) (s N : ℕ) := {j : Fin h // j≠i} → Fin s → Fin N
 
-def plug {h s N : ℕ} {i : Fin h} (Y : Outside i s N) (v : Fin N) (a : Grid h s) (j : Fin h) : Fin N :=
+def plug {h s N : ℕ} {i : Fin h} (Y : z324 i s N) (v : Fin N) (a : z321 h s) (j : Fin h) : Fin N :=
   if hj : j=i then v else Y ⟨j,hj⟩ (a j)
 
-private theorem plug_update {h s N : ℕ} {i : Fin h} (Y : Outside i s N)
-    (v : Fin N) (a : Grid h s) (u : Fin s) :
+private theorem z338 {h s N : ℕ} {i : Fin h} (Y : z324 i s N)
+    (v : Fin N) (a : z321 h s) (u : Fin s) :
     plug Y v (Function.update a i u) = plug Y v a := by
   funext j
   by_cases hj : j=i <;> simp [plug,hj, Function.update_of_ne]
 
-noncomputable def link {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s))
-    (i : Fin h) (Y : Outside i s N) (u : Fin s) : Finset (Fin N) := by
+noncomputable def p9 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s))
+    (i : Fin h) (Y : z324 i s N) (u : Fin s) : Finset (Fin N) := by
   classical
   exact univ.filter (fun v => ∀ a ∈ J, a i=u → plug Y v a ∈ T)
 
-private theorem mem_link {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s))
-    (i : Fin h) (Y : Outside i s N) (u : Fin s) (v : Fin N) :
-    v ∈ link T J i Y u ↔ ∀ a ∈ J, a i=u → plug Y v a ∈ T := by
+private theorem z331 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s))
+    (i : Fin h) (Y : z324 i s N) (u : Fin s) (v : Fin N) :
+    v ∈ p9 T J i Y u ↔ ∀ a ∈ J, a i=u → plug Y v a ∈ T := by
   classical
-  simp [link]
+  simp [p9]
 
-private theorem eval_plug {h s N : ℕ} (i : Fin h) (X : Lists h s N) (a : Grid h s) :
+private theorem z349 {h s N : ℕ} (i : Fin h) (X : z323 h s N) (a : z321 h s) :
     plug (i := i) (fun j => X j.val) (X i (a i)) a = (fun j => X j (a j)) := by
   funext j
   by_cases hj : j=i <;> simp [plug,hj]
 
-theorem fits_iff {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s))
-    (i : Fin h) (X : Lists h s N) :
-    fits T J X ↔ X i ∈ Fintype.piFinset (link T J i (fun j => X j.val)) := by
+theorem z384 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s))
+    (i : Fin h) (X : z323 h s N) :
+    fits T J X ↔ X i ∈ Fintype.piFinset (p9 T J i (fun j => X j.val)) := by
   classical
   rw [Fintype.mem_piFinset]
   constructor
   · intro good u
-    apply (mem_link ..).mpr
+    apply (z331 ..).mpr
     intro a ha hua
-    rw [← hua,eval_plug]
+    rw [← hua,z349]
     exact good a ha
   · intro good a ha
-    rw [← eval_plug i X a]
-    exact (mem_link ..).mp (good (a i)) a ha rfl
+    rw [← z349 i X a]
+    exact (z331 ..).mp (good (a i)) a ha rfl
 
-theorem count_factors {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s)) (i : Fin h) :
-    count T J = ∑ Y : Outside i s N, ∏ u, (link T J i Y u).card := by
+theorem z333 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s)) (i : Fin h) :
+    p3 T J = ∑ Y : z324 i s N, ∏ u, (p9 T J i Y u).card := by
   classical
   let e := Equiv.funSplitAt i (Fin s → Fin N)
-  let q (p : (Fin s → Fin N) × Outside i s N) : ℕ :=
-    if p.1 ∈ Fintype.piFinset (link T J i p.2) then 1 else 0
-  rw [count,Finset.card_filter]
+  let q (p : (Fin s → Fin N) × z324 i s N) : ℕ :=
+    if p.1 ∈ Fintype.piFinset (p9 T J i p.2) then 1 else 0
+  rw [p3,Finset.card_filter]
   calc
     _ = ∑ p, q p := Fintype.sum_equiv e _ q (fun X => by
       change (if fits T J X then 1 else 0) = if X i ∈ Fintype.piFinset _ then 1 else 0
-      rw [fits_iff T J i]
+      rw [z384 T J i]
       split <;> split <;> first | rfl | contradiction)
     _ = _ := by
       rw [Fintype.sum_prod_type_right]
       apply Finset.sum_congr rfl
       intro Y _
-      change (∑ f, if f ∈ Fintype.piFinset (link T J i Y) then 1 else 0) = _
+      change (∑ f, if f ∈ Fintype.piFinset (p9 T J i Y) then 1 else 0) = _
       rw [← Finset.card_filter]
-      have heq : (Finset.univ.filter (fun f => f ∈ Fintype.piFinset (link T J i Y))) =
-          Fintype.piFinset (link T J i Y) := by
+      have heq : (Finset.univ.filter (fun f => f ∈ Fintype.piFinset (p9 T J i Y))) =
+          Fintype.piFinset (p9 T J i Y) := by
         ext f
         simp only [Finset.mem_filter,Finset.mem_univ,true_and]
       rw [heq,Fintype.card_piFinset]
 
-/-- Copying one link makes every slot have the same admissible vertex set. -/
-theorem link_copy {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s))
-    (i : Fin h) (Y : Outside i s N) (u k : Fin s) :
-    link T (copy i u J) i Y k = link T J i Y u := by
+/-- Copying one p9 makes every slot have the same admissible vertex set. -/
+theorem z379 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s))
+    (i : Fin h) (Y : z324 i s N) (u k : Fin s) :
+    p9 T (p5 i u J) i Y k = p9 T J i Y u := by
   classical
   ext v
-  rw [mem_link,mem_link]
+  rw [z331,z331]
   constructor
   · intro good a ha hai
     let b := Function.update a i k
     have hbu : Function.update b i u = a := by
       funext j
       by_cases hji : j=i <;> simp_all [b,Function.update_of_ne]
-    have hb : b ∈ copy i u J := (mem_copy ..).mpr (hbu ▸ ha)
-    simpa only [b,plug_update] using good b hb (Function.update_self ..)
+    have hb : b ∈ p5 i u J := (z354 ..).mpr (hbu ▸ ha)
+    simpa only [b,z338] using good b hb (Function.update_self ..)
   · intro good a ha _
-    have hm := (mem_copy ..).mp ha
-    simpa only [plug_update] using good (Function.update a i u) hm (Function.update_self ..)
+    have hm := (z354 ..).mp ha
+    simpa only [z338] using good (Function.update a i u) hm (Function.update_self ..)
 
-theorem copy_count {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s))
+theorem z373 {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (z321 h s))
     (i : Fin h) (u : Fin s) :
-    count T (copy i u J) = ∑ Y : Outside i s N, (link T J i Y u).card ^ s := by
-  rw [count_factors T _ i]
-  simp only [link_copy,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
+    p3 T (p5 i u J) = ∑ Y : z324 i s N, (p9 T J i Y u).card ^ s := by
+  rw [z333 T _ i]
+  simp only [z379,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
 
-end Erdos161Holder
+end Q8
 
 end
 
 /- Observation -/
 section
 
-/-! The full-list density bound from Lemma 4 of Dhruv Mubayi,
-“Large blow-ups of uniform hypergraphs” (arXiv:2611.33108v1). -/
-namespace Erdos161Cube
-open Finset OMA.PatternEntropy Erdos161Holder
+/-! The full-list zz92 bound from Lemma 4 of Dhruv Mubayi,
+“Large blow-ups of uniform zz88” (arXiv:2611.33108v1). -/
+namespace Q15
+open Finset OMA.PatternEntropy Q8
 
-/-- The observed pattern of one list array for a given family of good transversals. -/
-noncomputable def obs {d s N : ℕ} (T : Finset (Fin d → Fin N)) (X : Lists d s N) : Finset (Grid d s) := by
+/-- The observed p2 of one list array for a given family of good transversals. -/
+noncomputable def p4 {d s N : ℕ} (T : Finset (Fin d → Fin N)) (X : z323 d s N) : Finset (z321 d s) := by
   classical
   exact univ.filter (fun a => (fun i => X i (a i))∈T)
 
-@[simp] theorem mem_obs {d s N : ℕ} (T : Finset (Fin d → Fin N)) (X : Lists d s N)
-    (a : Grid d s) : a∈obs T X ↔ (fun i => X i (a i))∈T := by classical simp [obs]
+@[simp] theorem z361 {d s N : ℕ} (T : Finset (Fin d → Fin N)) (X : z323 d s N)
+    (a : z321 d s) : a∈p4 T X ↔ (fun i => X i (a i))∈T := by classical simp [p4]
 
-/-- The sample-space containment density is precisely the normalized Hölder count. -/
-theorem contains_eq_rho {d s N : ℕ} (T : Finset (Fin d → Fin N)) (J : Finset (Grid d s)) :
-    containsDensity (obs T) J = rho T J := by
+/-- The sample-space containment zz92 is precisely the normalized Hölder p3. -/
+theorem z330 {d s N : ℕ} (T : Finset (Fin d → Fin N)) (J : Finset (z321 d s)) :
+    containsDensity (p4 T) J = p10 T J := by
   classical
-  have fin : univ.filter (fun X : Lists d s N => J ⊆ obs T X) = univ.filter (fits T J) := by
+  have fin : univ.filter (fun X : z323 d s N => J ⊆ p4 T X) = univ.filter (fits T J) := by
     ext X
     simp only [Finset.mem_filter,Finset.mem_univ,true_and]
     constructor
     · intro sub a ha
-      exact (mem_obs ..).mp (sub ha)
+      exact (z361 ..).mp (sub ha)
     · intro fit a ha
-      exact (mem_obs ..).mpr (fit a ha)
-  unfold containsDensity rho count
+      exact (z361 ..).mpr (fit a ha)
+  unfold containsDensity p10 p3
   rw [fin]
 
 
-end Erdos161Cube
+end Q15
 
 end
 
@@ -1200,11 +1197,11 @@ section
 
 /-! Equal-exponent finite Hölder, in the form used in Mubayi,
 arXiv:2611.33108v1, Lemma 4, for nonnegative completion counts. -/
-namespace Erdos161Holder
+namespace Q8
 
 open Finset
 
-theorem finite_holder {s : ℕ} (hs : 0 < s) {Y : Type*} [Fintype Y]
+theorem z360 {s : ℕ} (hs : 0 < s) {Y : Type*} [Fintype Y]
     (d : Fin s → Y → ℝ) (hd : ∀ u y, 0 ≤ d u y) :
     (∑ y, ∏ u, d u y)^s ≤ ∏ u, ∑ y, (d u y)^s := by
   classical
@@ -1261,89 +1258,75 @@ theorem finite_holder {s : ℕ} (hs : 0 < s) {Y : Type*} [Fintype Y]
     simp only [hp,Finset.sum_const_zero,zero_pow hs.ne']
     exact prod_nonneg (fun v _ => hc v)
 
-end Erdos161Holder
+end Q8
 
 end
 
 /- RhoCopy -/
 section
 
-namespace Erdos161Holder
-open Erdos161Cube Finset
+namespace Q8
+open Q15 Finset
 
-theorem rho_nonneg {h s N : ℕ} (T : Finset (Fin h → Fin N)) (J : Finset (Grid h s)) :
-    0 ≤ rho T J := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-
-theorem rho_empty {h s N : ℕ} (hN : 0 < N) (T : Finset (Fin h → Fin N)) :
-    rho (s:=s) T ∅=1 := by
+theorem z382 {h s N : ℕ} (hs : 0 < s) (T : Finset (Fin h → Fin N))
+    (J : Finset (z321 h s)) (i : Fin h) : p10 T J ^ s ≤ ∏ u, p10 T (p5 i u J) := by
   classical
-  letI : Nonempty (Fin N) := ⟨⟨0,hN⟩⟩
-  have den : (Fintype.card (Lists h s N) : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  have fc : (Finset.univ.filter (fits T (∅ : Finset (Grid h s)))) = Finset.univ := by
-    ext x
-    simp [fits]
-  simp only [rho,count,fc,Finset.card_univ,div_self den]
-
-/-- Hölder on the nonnegative link counts; all lists have the same denominator. -/
-theorem rho_copy {h s N : ℕ} (hs : 0 < s) (T : Finset (Fin h → Fin N))
-    (J : Finset (Grid h s)) (i : Fin h) : rho T J ^ s ≤ ∏ u, rho T (copy i u J) := by
-  classical
-  have raw : count T J ^ s ≤ ∏ u, count T (copy i u J) := by
-    simp_rw [copy_count T J i]
-    rw [count_factors T J i]
-    exact_mod_cast finite_holder hs (fun u Y => ((link T J i Y u).card : ℝ)) (fun _ _ => Nat.cast_nonneg _)
-  have raw' : (count T J : ℝ)^s ≤ ∏ u, (count T (copy i u J) : ℝ) := by exact_mod_cast raw
-  unfold rho
+  have raw : p3 T J ^ s ≤ ∏ u, p3 T (p5 i u J) := by
+    simp_rw [z373 T J i]
+    rw [z333 T J i]
+    exact_mod_cast z360 hs (fun u Y => ((p9 T J i Y u).card : ℝ)) (fun _ _ => Nat.cast_nonneg _)
+  have raw' : (p3 T J : ℝ)^s ≤ ∏ u, (p3 T (p5 i u J) : ℝ) := by exact_mod_cast raw
+  unfold p10
   rw [div_pow,Finset.prod_div_distrib]
   simp only [Finset.prod_const,Finset.card_univ,Fintype.card_fin]
   exact div_le_div_of_nonneg_right raw' (pow_nonneg (Nat.cast_nonneg _) _)
 
-end Erdos161Holder
+end Q8
 
 end
 
 /- ListLower -/
 section
 
-namespace Erdos161Cube
-open Finset OMA.PatternEntropy Erdos161Holder
+namespace Q15
+open Finset OMA.PatternEntropy Q8
 
 /-- The probability that all transversals are good is at least Q^(-1/p). The one-cell
     marginals and number of distinct records are the only data needed from the host graph. -/
-theorem list_cube_lower {d m N : ℕ} (hm : 0 < m) (hN : 0 < N) (T : Finset (Fin d → Fin N))
+theorem z350 {d m N : ℕ} (hm : 0 < m) (hN : 0 < N) (T : Finset (Fin d → Fin N))
     (p Q : ℝ) (hp : 0 < p)
-    (hits : ∀ a : Grid d m, ((univ.filter (fun X : Lists d m N => a∈obs T X)).card : ℝ) =
-       p*Fintype.card (Lists d m N))
-    (hQ : ((univ.image (obs (s:=m) T)).card:ℝ) ≤ Q) :
-    Q^(-(1:ℝ)/p) ≤ rho T (univ : Finset (Grid d m)) := by
+    (hits : ∀ a : z321 d m, ((univ.filter (fun X : z323 d m N => a∈p4 T X)).card : ℝ) =
+       p*Fintype.card (z323 d m N))
+    (hQ : ((univ.image (p4 (s:=m) T)).card:ℝ) ≤ Q) :
+    Q^(-(1:ℝ)/p) ≤ p10 T (univ : Finset (z321 d m)) := by
   classical
   letI : Nonempty (Fin N) := ⟨⟨0,hN⟩⟩
-  rw [← contains_eq_rho]
-  apply empirical_cube_lower hm (obs T) p Q hp hits _ hQ
+  rw [← z330]
+  apply z341 hm (p4 T) p Q hp hits _ hQ
   intro J i
-  simp only [contains_eq_rho]
-  exact rho_copy hm T J i
+  simp only [z330]
+  exact z382 hm T J i
 
-end Erdos161Cube
+end Q15
 
 end
 
 /- Lower -/
 section
 
-/-! Concrete full-pattern density bound in Theorem 1 of Dhruv Mubayi,
+/-! Concrete full-p2 zz92 bound in Theorem 1 of Dhruv Mubayi,
 arXiv:2611.33108v1, specialised to the exact clique predicate in #3566. -/
-namespace Erdos161Lower
+namespace Q11
 open Finset
 open scoped Classical
 noncomputable section
 
-theorem full_density_eq {n d t m : ℕ} (G : Finset (Fin n) → Bool) :
-    Erdos161Holder.rho (Erdos161Partite.transTuples t G) (univ : Finset (Erdos161Cube.Grid d m)) =
+theorem z351 {n d t m : ℕ} (G : Finset (Fin n) → Bool) :
+    Q8.p10 (Q5.p1 t G) (univ : Finset (Q15.z321 d m)) =
       ((univ.filter (fun X : Fin d → Fin m → Fin n =>
-        ∀ a : Fin d → Fin m, Erdos161Partite.Trans t G (fun i => X i (a i)))).card:ℝ) /
+        ∀ a : Fin d → Fin m, Q5.z326 t G (fun i => X i (a i)))).card:ℝ) /
         Fintype.card (Fin d → Fin m → Fin n) := by
-  unfold Erdos161Holder.rho Erdos161Holder.count
+  unfold Q8.p10 Q8.p3
   congr 2
   apply congrArg Finset.card
   ext X
@@ -1359,51 +1342,51 @@ theorem full_density_eq {n d t m : ℕ} (G : Finset (Fin n) → Bool) :
     intro a _
     exact mem_filter.mpr ⟨mem_univ _,(mem_filter.mp h).2 a⟩
 
-theorem lower_full_dense {n d t m : ℕ} (G : Finset (Fin n) → Bool) (hn : 0 < n) (hm : 0 < m)
+theorem z348 {n d t m : ℕ} (G : Finset (Fin n) → Bool) (hn : 0 < n) (hm : 0 < m)
     {p0 : ℝ} (hp0 : 0 < p0)
-    (hT : p0*(n:ℝ)^d ≤ ((Erdos161Partite.transTuples (d:=d) t G).card:ℝ)) :
+    (hT : p0*(n:ℝ)^d ≤ ((Q5.p1 (d:=d) t G).card:ℝ)) :
     (2:ℝ)^(-(max 1 ((d.choose t : ℝ)/p0) * (m:ℝ)^t)) ≤
       ((univ.filter (fun X : Fin d → Fin m → Fin n =>
-        ∀ a : Fin d → Fin m, Erdos161Partite.Trans t G (fun i => X i (a i)))).card:ℝ) /
+        ∀ a : Fin d → Fin m, Q5.z326 t G (fun i => X i (a i)))).card:ℝ) /
          Fintype.card (Fin d → Fin m → Fin n) := by
-  let T := Erdos161Partite.transTuples (d:=d) t G
+  let T := Q5.p1 (d:=d) t G
   let p : ℝ := (T.card:ℝ)/Fintype.card (Fin d → Fin n)
   let Q : ℝ := (2:ℝ)^(d.choose t*m^t)
-  have lower : p0 ≤ p := mass_ge hn T hT
-  have hQ : ((univ.image (Erdos161Cube.obs (s:=m) T)).card:ℝ) ≤ Q := by
-    change ((univ.image (obs (m:=m) T)).card:ℝ) ≤ (2:ℝ)^(d.choose t*m^t)
-    exact_mod_cast Q_bound (d:=d) (m:=m) (t:=t) G
+  have p8 : p0 ≤ p := z385 hn T hT
+  have hQ : ((univ.image (Q15.p4 (s:=m) T)).card:ℝ) ≤ Q := by
+    change ((univ.image (p4 (m:=m) T)).card:ℝ) ≤ (2:ℝ)^(d.choose t*m^t)
+    exact_mod_cast z386 (d:=d) (m:=m) (t:=t) G
   have h1Q : 1 ≤ Q := one_le_pow₀ (by norm_num : 1 ≤ (2:ℝ))
-  apply (OMA.PatternEntropy.dyadic_loss d t m p0 p Q hp0 lower h1Q le_rfl).trans
-  rw [← full_density_eq]
-  apply Erdos161Cube.list_cube_lower hm hn T p Q (hp0.trans_le lower) _ hQ
+  apply (OMA.PatternEntropy.dyadic_loss d t m p0 p Q hp0 p8 h1Q le_rfl).trans
+  rw [← z351]
+  apply Q15.z350 hm hn T p Q (hp0.trans_le p8) _ hQ
   intro a
   exact hit hn hm T a
 
 end
-end Erdos161Lower
+end Q11
 
 end
 
 
-namespace Mubayi.Solution
+namespace Q6
 open Filter Finset
 open scoped Classical
 
 /-- Mubayi’s Theorem 1 for every uniformity at least two, formalized through
-coordinate copying, pattern counting and exclusion of repeated lists. -/
+zz89 copying, p2 counting and exclusion of repeated lists. -/
 theorem dense_blowup (t d : ℕ) (ht : 2 ≤ t) (hd : t ≤ d)
     (δ : ℝ) (hδ : 0 < δ) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ G : Finset (Fin n) → Bool,
-      δ*(n.choose d : ℝ) ≤ ((Erdos161Partite.cliques d t G).card:ℝ) →
+      δ*(n.choose d : ℝ) ≤ ((Q5.p6 d t G).card:ℝ) →
       ∃ (s : ℕ) (V : Fin d → Finset (Fin n)),
         1 ≤ s ∧ c*(Real.log n)^(((t:ℝ)-1)⁻¹) ≤ (s:ℝ) ∧
         (∀ i, (V i).card=s) ∧ (∀ i j, i≠j → Disjoint (V i) (V j)) ∧
         ∀ e : Finset (Fin n), e.card=t → (∀ x ∈ e, ∃ i, x ∈ V i) →
           (∀ i, (e ∩ V i).card ≤ 1) → G e=true :=
-  assemble (@Erdos161Lower.lower_full_dense) t d ht hd δ hδ
+  assemble (@Q11.z348) t d ht hd δ hδ
 
-end Mubayi.Solution
+end Q6
 
 end
 
@@ -1412,32 +1395,32 @@ section
 
 /-! Relating finite obstructions and coloring upper bounds to the infimum in
 `Hypergraph.balancedColoringThreshold`, and comparing two positive densities. -/
-namespace Erdos161Threshold
+namespace Q2
 open Filter Asymptotics
 
 noncomputable def scale (t n : ℕ) : ℝ := (Real.log n)^(((t:ℝ)-1)⁻¹)
 
 open scoped Classical in
-def Balanced {n : ℕ} (t : ℕ) (α : ℝ) (col : Finset (Fin n) → Bool) (X : Finset (Fin n)) : Prop :=
-  ∀ b : Bool, let count := ((X.powersetCard t).filter (fun e => col e=b)).card
-              0<count ∧ α*(X.card.choose t:ℝ) ≤ count
+def z332 {n : ℕ} (t : ℕ) (α : ℝ) (col : Finset (Fin n) → Bool) (X : Finset (Fin n)) : Prop :=
+  ∀ b : Bool, let p3 := ((X.powersetCard t).filter (fun e => col e=b)).card
+              0<p3 ∧ α*(X.card.choose t:ℝ) ≤ p3
 
 /-- At the infimum there really is a witnessing coloring; `n+1` provides a vacuous
     member of the set even at orders below the uniformity. -/
 theorem attaining (n t : ℕ) (α : ℝ) : ∃ col : Finset (Fin n) → Bool,
-    ∀ X, Hypergraph.balancedColoringThreshold n t α ≤ X.card → Balanced t α col X := by
+    ∀ X, Hypergraph.balancedColoringThreshold n t α ≤ X.card → z332 t α col X := by
   classical
   let valid : Set ℕ := {m | ∃ col : Finset (Fin n) → Bool,
-    ∀ X : Finset (Fin n), m≤X.card → Balanced t α col X}
+    ∀ X : Finset (Fin n), m≤X.card → z332 t α col X}
   have inhabit : valid.Nonempty := by
     refine ⟨n+1,fun _ => false,fun X tooLarge => ?_⟩
     have bound : X.card ≤ n := by simpa using X.card_le_univ
     omega
   exact Nat.sInf_mem inhabit
 
-/-- A bad set at every coloring certifies a lower bound for the actual infimum. -/
-theorem lower_of_obstruction {n t : ℕ} {α L : ℝ}
-    (bad : ∀ col : Finset (Fin n) → Bool, ∃ X : Finset (Fin n), L≤X.card ∧ ¬Balanced t α col X) :
+/-- A bad set at every coloring certifies a p8 bound for the actual infimum. -/
+theorem z339 {n t : ℕ} {α L : ℝ}
+    (bad : ∀ col : Finset (Fin n) → Bool, ∃ X : Finset (Fin n), L≤X.card ∧ ¬z332 t α col X) :
     L ≤ (Hypergraph.balancedColoringThreshold n t α : ℝ) := by
   obtain ⟨col,spec⟩ := attaining n t α
   obtain ⟨X,size,fail⟩ := bad col
@@ -1445,13 +1428,13 @@ theorem lower_of_obstruction {n t : ℕ} {α L : ℝ}
     lt_of_not_ge (fun h => fail (spec X h))
   exact size.trans (by exact_mod_cast strict.le)
 
-def Obstruction (t : ℕ) (α : ℝ) := ∃ c : ℝ, 0<c ∧ ∀ᶠ n : ℕ in atTop,
-  ∀ col : Finset (Fin n) → Bool, ∃ X : Finset (Fin n), c*scale t n≤X.card ∧ ¬Balanced t α col X
+def z325 (t : ℕ) (α : ℝ) := ∃ c : ℝ, 0<c ∧ ∀ᶠ n : ℕ in atTop,
+  ∀ col : Finset (Fin n) → Bool, ∃ X : Finset (Fin n), c*scale t n≤X.card ∧ ¬z332 t α col X
 
-def Upper (t : ℕ) (α : ℝ) := ∃ C : ℝ, 0<C ∧ ∀ᶠ n : ℕ in atTop,
+def z346 (t : ℕ) (α : ℝ) := ∃ C : ℝ, 0<C ∧ ∀ᶠ n : ℕ in atTop,
   (Hypergraph.balancedColoringThreshold n t α : ℝ) ≤ C*scale t n
 
-private theorem dominates {t : ℕ} {α β : ℝ} (up : Upper t α) (lo : Obstruction t β) :
+private theorem dominates {t : ℕ} {α β : ℝ} (up : z346 t α) (lo : z325 t β) :
     (fun n => (Hypergraph.balancedColoringThreshold n t α : ℝ)) =O[atTop]
       (fun n => (Hypergraph.balancedColoringThreshold n t β : ℝ)) := by
   obtain ⟨C,Cpos,hu⟩ := up
@@ -1460,30 +1443,30 @@ private theorem dominates {t : ℕ} {α β : ℝ} (up : Upper t α) (lo : Obstru
   refine ⟨C/c,?_⟩
   filter_upwards [hu,hl] with n hu hl
   simp only [Real.norm_natCast]
-  have hb := lower_of_obstruction hl
+  have hb := z339 hl
   calc
     (Hypergraph.balancedColoringThreshold n t α:ℝ) ≤ C*scale t n := hu
     _ = (C/c)*(c*scale t n) := by field_simp
     _ ≤ (C/c)*(Hypergraph.balancedColoringThreshold n t β:ℝ) :=
       mul_le_mul_of_nonneg_left hb (div_nonneg Cpos.le cpos.le)
 
-theorem same_order {t : ℕ} {α β : ℝ} (uα : Upper t α) (uβ : Upper t β)
-    (lα : Obstruction t α) (lβ : Obstruction t β) :
+theorem z368 {t : ℕ} {α β : ℝ} (uα : z346 t α) (uβ : z346 t β)
+    (lα : z325 t α) (lβ : z325 t β) :
     (fun n => (Hypergraph.balancedColoringThreshold n t α : ℝ)) =Θ[atTop]
       (fun n => (Hypergraph.balancedColoringThreshold n t β : ℝ)) :=
   ⟨dominates uα lβ,dominates uβ lα⟩
 
-end Erdos161Threshold
+end Q2
 
 end
 
-/- UpperCutoff -/
+/- Q1 -/
 section
 
 /-! The numerical threshold in the classical random coloring upper bound for
 Erdős 161(ii), also treated in upstream reduction 2541 and in the proof of
 Corollary 3 of Dhruv Mubayi, arXiv:2611.33108v1 (2026). -/
-namespace Mubayi.UpperCutoff
+namespace Q1
 open Filter
 
 private theorem choose_lower (m t : ℕ) (h : 2*t ≤ m) :
@@ -1517,12 +1500,12 @@ private theorem succ_cutoff (q : ℕ) (hq : 0<q) (κ : ℝ) (hκ : 0<κ) :
   have ftop : Tendsto f atTop atTop := (tendsto_rpow_atTop rpos).comp Ltop
   have hsmall := (isLittleO_log_rpow_rpow_atTop r (s:=1) (by norm_num)).bound
       (show 0 < (2*K)⁻¹ from inv_pos.mpr (by positivity))
-  have small : ∀ᶠ n : ℕ in atTop, |f n| ≤ (2*K)⁻¹ * (n:ℝ) := by
+  have zz91 : ∀ᶠ n : ℕ in atTop, |f n| ≤ (2*K)⁻¹ * (n:ℝ) := by
     filter_upwards [(tendsto_natCast_atTop_atTop (R:=ℝ)).eventually hsmall] with n h
     simpa [f,L,Real.norm_eq_abs] using h
   refine ⟨K+1,by linarith,?_⟩
   filter_upwards [eventually_ge_atTop 2, Ltop.eventually_ge_atTop (Real.log 2+1),
-    ftop.eventually_ge_atTop ((2*(q+1):ℕ):ℝ), small] with n hn hL hbig hs
+    ftop.eventually_ge_atTop ((2*(q+1):ℕ):ℝ), zz91] with n hn hL hbig hs
   have log2 : 0<Real.log 2 := Real.log_pos (by norm_num)
   have Lpos : 0<L n := by linarith
   have fnon : 0≤f n := Real.rpow_nonneg Lpos.le _
@@ -1582,30 +1565,30 @@ theorem exists_cutoff (t : ℕ) (ht : 2≤t) (κ : ℝ) (hκ : 0<κ) :
   obtain ⟨q,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t≠0)
   simpa using succ_cutoff q (by omega) κ hκ
 
-end Mubayi.UpperCutoff
+end Q1
 
 end
 
 /- UpperComparison -/
 section
 
-namespace Erdos161Threshold
+namespace Q2
 open Filter
 
 /-- Convert the fair-coin finite coloring criterion into the eventual threshold upper bound. -/
-theorem upper_from_cutoff {t : ℕ} (ht : 3≤t) {α : ℝ} (hα : 0<α) (hα' : α<1/2)
+theorem z345 {t : ℕ} (ht : 3≤t) {α : ℝ} (hα : 0<α) (hα' : α<1/2)
     (cert : ∀ {n m : ℕ}, t ≤ m →
       2*(n.choose m:ℝ)*Real.exp (-((1-2*α)^2/2)*(m.choose t:ℝ))<1 →
-      Hypergraph.balancedColoringThreshold n t α ≤ m) : Upper t α := by
+      Hypergraph.balancedColoringThreshold n t α ≤ m) : z346 t α := by
   have gap : 0<1-2*α := by linarith
   have exponent : 0<(1-2*α)^2/2 := by positivity
-  obtain ⟨C,hC,event⟩ := Mubayi.UpperCutoff.exists_cutoff t (by omega) _ exponent
+  obtain ⟨C,hC,event⟩ := Q1.exists_cutoff t (by omega) _ exponent
   refine ⟨C,hC,?_⟩
   filter_upwards [event] with n hn
-  obtain ⟨m,tm,_,size,small⟩ := hn
-  exact le_trans (by exact_mod_cast cert tm small) size
+  obtain ⟨m,tm,_,size,zz91⟩ := hn
+  exact le_trans (by exact_mod_cast cert tm zz91) size
 
-end Erdos161Threshold
+end Q2
 
 end
 
@@ -1613,14 +1596,14 @@ end
 section
 
 /-! One-sided Hoeffding estimate for fair edge colorings. Counting all Boolean maps
-factors the exponential moment into one two-point average per coordinate. -/
-namespace Erdos161Tail
+factors the exponential moment into one two-point average per zz89. -/
+namespace Q14
 open Finset
 
 private def tilt {X : Type*} [DecidableEq X] (S : Finset X) (b : Bool) (h : ℝ)
     (x : X) (v : Bool) : ℝ := if x ∈ S then if v = b then -h else h else 0
 
-private theorem tilt_sum {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
+private theorem z381 {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
     (b : Bool) (h : ℝ) (col : X → Bool) :
     (∑ x, tilt S b h x (col x)) = h * (S.card - 2*((S.filter (fun x => col x = b)).card:ℝ)) := by
   classical
@@ -1634,7 +1617,7 @@ private theorem tilt_sum {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
   simp only [Finset.sum_const, nsmul_eq_mul]
   ring
 
-private theorem tilt_moment {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
+private theorem z363 {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
     (b : Bool) (h : ℝ) :
     (∑ col : X → Bool, Real.exp (∑ x, tilt S b h x (col x))) =
       (Fintype.card (X → Bool) : ℝ) * (Real.cosh h)^S.card := by
@@ -1655,7 +1638,7 @@ private theorem tilt_moment {X : Type*} [Fintype X] [DecidableEq X] (S : Finset 
 
 /-- The one-sided tail for one prescribed set of coordinates; every Boolean map has
 the same weight. This includes all the unconstrained coordinates outside the set. -/
-theorem fixed_set_tail {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
+theorem z355 {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
     (b : Bool) (α : ℝ) (hα : α < 1/2) :
     ((Finset.univ.filter (fun col : X → Bool =>
       (((S.filter (fun x => col x = b)).card):ℝ) < α * S.card)).card : ℝ) ≤
@@ -1673,7 +1656,7 @@ theorem fixed_set_tail {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
         apply Finset.sum_le_sum
         intro col hb
         have hc := (Finset.mem_filter.mp hb).2
-        rw [tilt_sum]
+        rw [z381]
         apply Real.exp_le_exp.mpr
         rw [pow_two, mul_assoc]
         apply mul_le_mul_of_nonneg_left _ hpos.le
@@ -1681,7 +1664,7 @@ theorem fixed_set_tail {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
         linarith
       _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
         (fun _ _ _ => (Real.exp_pos _).le)
-  rw [tilt_moment] at markov
+  rw [z363] at markov
   have gauss := pow_le_pow_left₀ (Real.cosh_pos h).le (Real.cosh_le_exp_half_sq h) S.card
   rw [← Real.exp_nat_mul] at gauss
   have total := markov.trans (mul_le_mul_of_nonneg_left gauss (Nat.cast_nonneg _))
@@ -1691,22 +1674,22 @@ theorem fixed_set_tail {X : Type*} [Fintype X] [DecidableEq X] (S : Finset X)
       mul_assoc, ← Real.exp_add] at cancel
   convert cancel using 2 <;> congr 1 <;> ring
 
-end Erdos161Tail
+end Q14
 
 end
 
 /- EraseAverage -/
 section
 
-/-! Extending density inequalities one vertex at a time. A random-coloring
+/-! Extending zz92 inequalities one vertex at a time. A random-coloring
 upper bound for Erdős 161 was previously formalized in upstream PR 2541.
 This proof counts one-vertex deletions. -/
-namespace Erdos161Union
+namespace Q12
 
 open Finset
 
 /-- Every selected t-edge remains in exactly |S|−t of the one-vertex deletions. -/
-theorem erase_edge_count {V : Type*} [DecidableEq V] (P : Finset V → Prop) [DecidablePred P]
+theorem z327 {V : Type*} [DecidableEq V] (P : Finset V → Prop) [DecidablePred P]
     (t : ℕ) (S : Finset V) :
     (∑ v ∈ S, ((((S.erase v).powersetCard t).filter P).card)) =
       (S.card - t) * ((S.powersetCard t).filter P).card := by
@@ -1735,7 +1718,7 @@ theorem erase_edge_count {V : Type*} [DecidableEq V] (P : Finset V → Prop) [De
       rw [Finset.sum_congr rfl shrink]
       simp [B,Nat.mul_comm]
 
-theorem extend_density {V : Type*} [DecidableEq V] (P : Finset V → Prop) [DecidablePred P]
+theorem z356 {V : Type*} [DecidableEq V] (P : Finset V → Prop) [DecidablePred P]
     (α : ℝ) {m t : ℕ} (htm : t ≤ m)
     (base : ∀ X : Finset V, X.card=m →
       α*(X.card.choose t:ℝ) ≤ (((X.powersetCard t).filter P).card:ℝ))
@@ -1750,10 +1733,10 @@ theorem extend_density {V : Type*} [DecidableEq V] (P : Finset V → Prop) [Deci
       have hk : (0:ℝ)<k := by exact_mod_cast (show 0<k by dsimp [k]; omega)
       have hsel : (∑ v ∈ S, ((((S.erase v).powersetCard t).filter P).card:ℝ)) =
           (k:ℝ)*(((S.powersetCard t).filter P).card:ℝ) := by
-        exact_mod_cast erase_edge_count P t S
+        exact_mod_cast z327 P t S
       have hall : (∑ v ∈ S, ((S.erase v).card.choose t:ℝ)) =
           (k:ℝ)*(S.card.choose t:ℝ) := by
-        have h := erase_edge_count (fun _ : Finset V => True) t S
+        have h := z327 (fun _ : Finset V => True) t S
         simp only [Finset.filter_true,Finset.card_powersetCard] at h
         exact_mod_cast h
       apply le_of_mul_le_mul_left _ hk
@@ -1765,16 +1748,16 @@ theorem extend_density {V : Type*} [DecidableEq V] (P : Finset V → Prop) [Deci
             (by rw [Finset.card_erase_of_mem hv]; omega))
         _ = _ := hsel
 
-end Erdos161Union
+end Q12
 
 end
 
 /- ExactThreshold -/
 section
 
-namespace Erdos161Union
+namespace Q12
 
-theorem threshold_le_exact {n t m : ℕ} {α : ℝ} (ha : 0<α) (htm : t ≤ m)
+theorem z343 {n t m : ℕ} {α : ℝ} (ha : 0<α) (htm : t ≤ m)
     (c : Finset (Fin n) → Bool)
     (exactm : ∀ Z : Finset (Fin n), Z.card=m → ∀ b : Bool,
       α*(Z.card.choose t:ℝ) ≤ (((Z.powersetCard t).filter (fun e => c e=b)).card:ℝ)) :
@@ -1783,13 +1766,13 @@ theorem threshold_le_exact {n t m : ℕ} {α : ℝ} (ha : 0<α) (htm : t ≤ m)
   apply Nat.sInf_le
   refine ⟨c,?_⟩
   intro X hX b
-  have den := extend_density (fun e => c e=b) α htm (fun Y hY => exactm Y hY b) X hX
+  have den := z356 (fun e => c e=b) α htm (fun Y hY => exactm Y hY b) X hX
   have pos : 0 < α*(X.card.choose t:ℝ) :=
     mul_pos ha (by exact_mod_cast Nat.choose_pos (htm.trans hX))
   refine ⟨?_,den⟩
   exact_mod_cast pos.trans_le den
 
-end Erdos161Union
+end Q12
 
 end
 
@@ -1798,16 +1781,16 @@ section
 
 /-! A finite event union bound for balanced two-colour hypergraph colourings.
 Prior formalization of the probabilistic upper bound: upstream PR 2541. -/
-namespace Erdos161Union
+namespace Q12
 
 open Finset
 
 /-- Some outcome avoids every event if the sum of their cardinality
 upper bounds is smaller than the size of the sample space. -/
-theorem avoid_union {Ω I : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq Ω]
+theorem z367 {Ω I : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq Ω]
     (S : Finset I) (bad : I → Finset Ω) (u : ℝ)
     (each : ∀ i∈S, ((bad i).card:ℝ) ≤ Fintype.card Ω * u)
-    (small : (S.card:ℝ)*u < 1) :
+    (zz91 : (S.card:ℝ)*u < 1) :
     ∃ ω : Ω, ∀ i ∈ S, ω∉bad i := by
   classical
   let E := S.biUnion bad
@@ -1822,7 +1805,7 @@ theorem avoid_union {Ω I : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq Ω]
   have strict : (E.card:ℝ) < Fintype.card Ω := calc
     _ ≤ _ := bound
     _ = (S.card*u)*(Fintype.card Ω) := by ring
-    _ < _ := by simpa using mul_lt_mul_of_pos_right small positive
+    _ < _ := by simpa using mul_lt_mul_of_pos_right zz91 positive
   by_contra! fail
   have inc : Finset.univ ⊆ E := by
     intro ω _
@@ -1831,13 +1814,13 @@ theorem avoid_union {Ω I : Type*} [Fintype Ω] [Nonempty Ω] [DecidableEq Ω]
   have hn : Fintype.card Ω ≤ E.card := by simpa using card_le_card inc
   exact (not_lt_of_ge (by exact_mod_cast hn)) strict
 
-/-- Simultaneous density on all m-vertex tests and both colors. -/
-theorem exact_size_balance {n t m : ℕ} (α u : ℝ)
+/-- Simultaneous zz92 on all m-vertex tests and both colors. -/
+theorem z344 {n t m : ℕ} (α u : ℝ)
     (tail : ∀ (Z : Finset (Fin n)), Z.card=m → ∀ b : Bool,
       ((univ.filter (fun c : Finset (Fin n) → Bool =>
         (((Z.powersetCard t).filter (fun e => c e=b)).card:ℝ) <
           α*(Z.card.choose t:ℝ))).card:ℝ) ≤ Fintype.card (Finset (Fin n) → Bool)*u)
-    (small : 2*(n.choose m:ℝ)*u<1) :
+    (zz91 : 2*(n.choose m:ℝ)*u<1) :
     ∃ c : Finset (Fin n) → Bool, ∀ Z : Finset (Fin n), Z.card=m → ∀ b : Bool,
       α*(Z.card.choose t:ℝ) ≤ (((Z.powersetCard t).filter (fun e => c e=b)).card:ℝ) := by
   classical
@@ -1845,16 +1828,16 @@ theorem exact_size_balance {n t m : ℕ} (α u : ℝ)
   let bad (p : Finset (Fin n) × Bool) := univ.filter (fun c : Finset (Fin n) → Bool =>
       (((p.1.powersetCard t).filter (fun e => c e=p.2)).card:ℝ) < α*(p.1.card.choose t:ℝ))
   have hsmall : (S.card:ℝ)*u<1 := by
-    rw [mul_comm 2 (n.choose m : ℝ)] at small
-    simpa [S,Finset.card_product] using small
-  obtain ⟨c,hc⟩ := avoid_union S bad u (fun p hp => tail p.1 (mem_powersetCard.mp (mem_product.mp hp).1).2 p.2) hsmall
+    rw [mul_comm 2 (n.choose m : ℝ)] at zz91
+    simpa [S,Finset.card_product] using zz91
+  obtain ⟨c,hc⟩ := z367 S bad u (fun p hp => tail p.1 (mem_powersetCard.mp (mem_product.mp hp).1).2 p.2) hsmall
   refine ⟨c,?_⟩
   intro Z hz b
   have hg : (Z,b) ∈ S := mem_product.mpr ⟨mem_powersetCard.mpr ⟨subset_univ _,hz⟩,mem_univ _⟩
   have hin := hc (Z,b) hg
   simpa [bad] using hin
 
-end Erdos161Union
+end Q12
 
 end
 
@@ -1862,13 +1845,13 @@ end
 section
 
 /-! The first-moment upper bound for Erdős 161 (ii); earlier upstream
-formalization in PR 2541. Here density on larger sets follows by averaging
+formalization in PR 2541. Here zz92 on larger sets follows by averaging
 over single-vertex deletions. -/
-namespace Erdos161Union
+namespace Q12
 
 open Finset
 
-theorem threshold_le_of_cutoff {n t m : ℕ} (α : ℝ) (ha : 0<α) (ha' : α<1/2)
+theorem z335 {n t m : ℕ} (α : ℝ) (ha : 0<α) (ha' : α<1/2)
     (htm : t ≤ m)
     (cut : 2*(n.choose m:ℝ)*Real.exp (-((1-2*α)^2/2)*(m.choose t:ℝ)) < 1) :
     Hypergraph.balancedColoringThreshold n t α ≤ m := by
@@ -1879,63 +1862,63 @@ theorem threshold_le_of_cutoff {n t m : ℕ} (α : ℝ) (ha : 0<α) (ha' : α<1/
           α*(Z.card.choose t:ℝ))).card:ℝ) ≤
         Fintype.card (Finset (Fin n) → Bool)*Real.exp (-((1-2*α)^2/2)*(m.choose t:ℝ)) := by
     simpa only [Finset.card_powersetCard,hz] using
-      Erdos161Tail.fixed_set_tail (Z.powersetCard t) b α ha'
-  obtain ⟨c,exactm⟩ := exact_size_balance α _ tail cut
-  exact threshold_le_exact ha htm c exactm
+      Q14.z355 (Z.powersetCard t) b α ha'
+  obtain ⟨c,exactm⟩ := z344 α _ tail cut
+  exact z343 ha htm c exactm
 
-end Erdos161Union
+end Q12
 
 end
 
 /- AnalyticAssembly -/
 section
 
-namespace Erdos161Threshold
+namespace Q2
 open Filter Asymptotics
 
-def Minority : Prop := ∀ (t : ℕ), 3≤t → ∀ (α : ℝ), 0<α →
+def z342 : Prop := ∀ (t : ℕ), 3≤t → ∀ (α : ℝ), 0<α →
     ∃ c : ℝ, 0<c ∧ ∀ᶠ n : ℕ in atTop, ∀ col : Finset (Fin n) → Bool,
       ∃ X : Finset (Fin n), c*scale t n ≤ (X.card:ℝ) ∧
         ∃ b : Bool, (((X.powersetCard t).filter (fun e => col e=b)).card:ℝ) < α*(X.card.choose t:ℝ)
 
-private theorem lower_bound (witness : Minority) {t : ℕ} (ht : 3≤t) {α : ℝ} (ha : 0<α) : Obstruction t α := by
+private theorem z340 (witness : z342) {t : ℕ} (ht : 3≤t) {α : ℝ} (ha : 0<α) : z325 t α := by
   obtain ⟨c,hc,e⟩ := witness t ht α ha
   refine ⟨c,hc,?_⟩
   filter_upwards [e] with n h
   intro col
-  obtain ⟨X,size,b,small⟩ := h col
-  exact ⟨X,size,fun bal => (not_lt_of_ge (bal b).2) small⟩
+  obtain ⟨X,size,b,zz91⟩ := h col
+  exact ⟨X,size,fun bal => (not_lt_of_ge (bal b).2) zz91⟩
 
-private theorem upper_bound {t : ℕ} (ht : 3≤t) {α : ℝ} (ha : 0<α) (ha' : α<1/2) : Upper t α :=
-  upper_from_cutoff ht ha ha' (fun tm cut => Erdos161Union.threshold_le_of_cutoff α ha ha' tm cut)
+private theorem z337 {t : ℕ} (ht : 3≤t) {α : ℝ} (ha : 0<α) (ha' : α<1/2) : z346 t α :=
+  z345 ht ha ha' (fun tm cut => Q12.z335 α ha ha' tm cut)
 
 /-- Positive balance parameters all have threshold of order `(log n)^(1/(t−1))`. -/
-theorem all_positive_of_lower (witness : Minority) : ∀ (t : ℕ), 3≤t → ∀ α β : ℝ,
+theorem z336 (witness : z342) : ∀ (t : ℕ), 3≤t → ∀ α β : ℝ,
     0<α → α<1/2 → 0<β → β<1/2 →
     (fun n => (Hypergraph.balancedColoringThreshold n t α : ℝ)) =Θ[atTop]
       (fun n => (Hypergraph.balancedColoringThreshold n t β : ℝ)) := by
   intro t ht α β ha ha' hb hb'
-  exact same_order (upper_bound ht ha ha') (upper_bound ht hb hb') (lower_bound witness ht ha) (lower_bound witness ht hb)
+  exact z368 (z337 ht ha ha') (z337 ht hb hb') (z340 witness ht ha) (z340 witness ht hb)
 
-end Erdos161Threshold
+end Q2
 
 end
 
 /- Dominant -/
 section
 
-/-! Minority-colour edges in a monochromatic blow-up must have an internal pair.
-Double counting completions of that pair gives the crossing-density bound.
+/-! z342-colour edges in a monochromatic blow-up must have an internal pair.
+Double counting completions of that pair gives the crossing-zz92 bound.
 This supplies the almost-monochromatic step of Dhruv Mubayi, *Large blow-ups
-of uniform hypergraphs*, Corollary 3. The project previously formalized a
+of uniform zz88*, Corollary 3. The project previously formalized a
 transversal-counting approach to this implication in PR 3566. -/
-namespace Erdos161Dominant
+namespace Q4
 open Finset
 open scoped Classical
 noncomputable section
 variable {n t d s : ℕ}
 
-private theorem pair_ratio (d s : ℕ) (hd : 1≤d) :
+private theorem z369 (d s : ℕ) (hd : 1≤d) :
     d*d*(s.choose 2)≤(d*s).choose 2 := by
   have h : (d:ℝ)*(d:ℝ)*(s.choose 2 :ℝ)≤((d*s).choose 2 : ℝ) := by
     rw [Nat.cast_choose_two,Nat.cast_choose_two,Nat.cast_mul]
@@ -1944,8 +1927,8 @@ private theorem pair_ratio (d s : ℕ) (hd : 1≤d) :
     nlinarith
   exact_mod_cast h
 
-/-- Double count a marked internal pair in a minority-colour t-set. -/
-theorem minority_pairs (ht : 2≤t) (htd : t≤d) (V : Fin d → Finset (Fin n))
+/-- Double p3 a marked internal pair in a minority-colour t-set. -/
+theorem z353 (ht : 2≤t) (htd : t≤d) (V : Fin d → Finset (Fin n))
     (size : ∀i,(V i).card=s) (disj : ∀i j,i≠j → Disjoint (V i) (V j))
     (col : Finset (Fin n) → Bool) (b : Bool)
     (cross : ∀ e : Finset (Fin n), e.card=t → (∀a∈e, ∃i,a∈V i) →
@@ -1988,22 +1971,22 @@ theorem minority_pairs (ht : 2≤t) (htd : t≤d) (V : Fin d → Finset (Fin n))
         obtain ⟨h,sz⟩ := mem_powersetCard.mp hP
         exact (card_filter_powersetCard_subset P X t (h.trans (Vsub i)) (sz ▸ ht)).trans (by rw [sz])
       _ = _ := by simp [size]
-  have count : bad.card≤d*(s.choose 2*((X.card-2).choose (t-2))) := by
+  have p3 : bad.card≤d*(s.choose 2*((X.card-2).choose (t-2))) := by
     calc
       _ ≤ (univ.biUnion W).card := card_le_card cover
       _ ≤ ∑ i : Fin d,(W i).card := card_biUnion_le
       _ ≤ ∑ _i : Fin d,s.choose 2*((X.card-2).choose (t-2)) := sum_le_sum fun i _=>row i
       _ = _ := by simp
-  have pair := pair_ratio d s (by omega)
+  have pair := z369 d s (by omega)
   rw [←len] at pair
   change d*bad.card ≤ X.card.choose t*t.choose 2
   calc
-    _ ≤ d*(d*(s.choose 2*((X.card-2).choose (t-2)))) := Nat.mul_le_mul_left _ count
+    _ ≤ d*(d*(s.choose 2*((X.card-2).choose (t-2)))) := Nat.mul_le_mul_left _ p3
     _ = (d*d*s.choose 2)*((X.card-2).choose (t-2)) := by ring
     _ ≤ (X.card.choose 2)*((X.card-2).choose (t-2)) := Nat.mul_le_mul_right _ pair
     _ = _ := (Nat.choose_mul ht).symm
 
-theorem minority_witness (ht : 2≤t) (htd : t≤d) (hs : 1 ≤ s)
+theorem z347 (ht : 2≤t) (htd : t≤d) (hs : 1 ≤ s)
     (V : Fin d → Finset (Fin n)) (size : ∀i,(V i).card=s)
     (disj : ∀i j,i≠j → Disjoint (V i) (V j)) (col : Finset (Fin n) → Bool) (b : Bool)
     (cross : ∀ e : Finset (Fin n), e.card=t → (∀a∈e, ∃i,a∈V i) →
@@ -2021,7 +2004,7 @@ theorem minority_witness (ht : 2≤t) (htd : t≤d) (hs : 1 ≤ s)
   have hc : (0:ℝ)<X.card.choose t := by
     exact_mod_cast Nat.choose_pos (n:=X.card) (k:=t) (by omega)
   have dp : (0:ℝ)<d := by exact_mod_cast (show 0<d by omega)
-  have bound := minority_pairs ht htd V size disj col b cross
+  have bound := z353 ht htd V size disj col b cross
   change d*((X.powersetCard t).filter _).card ≤ X.card.choose t*t.choose 2 at bound
   have bnd : (d:ℝ)*(((X.powersetCard t).filter (fun e=>col e = !b)).card:ℝ) ≤
       (X.card.choose t:ℝ)*(t.choose 2:ℝ) := by exact_mod_cast bound
@@ -2031,36 +2014,36 @@ theorem minority_witness (ht : 2≤t) (htd : t≤d) (hs : 1 ≤ s)
   nlinarith only [bnd, strict, contraBound]
 
 end
-end Erdos161Dominant
+end Q4
 
 end
 
-/- Ramsey -/
+/- Q10 -/
 section
 
-/-! Finite Ramsey theorem for two-coloured uniform hypergraphs (Ramsey, 1930).
+/-! Finite Q10 theorem for two-coloured uniform zz88 (Q10, 1930).
 We expose the two-colour asymmetric recursion on arbitrary subsets of a common
-ambient finite ordinal, so shrinking to a link requires no relabelling. -/
+ambient finite ordinal, so shrinking to a p9 requires no relabelling. -/
 
-namespace Mubayi.Ramsey
+namespace Q10
 open Finset
 
 def Mono {n : ℕ} (k : ℕ) (col : Finset (Fin n) → Bool) (b : Bool)
     (S : Finset (Fin n)) : Prop := ∀ e ⊆ S, e.card = k → col e = b
 
-def Clique {n : ℕ} (k a : ℕ) (col : Finset (Fin n) → Bool) (b : Bool)
+def z322 {n : ℕ} (k a : ℕ) (col : Finset (Fin n) → Bool) (b : Bool)
     (U : Finset (Fin n)) : Prop := ∃ S ⊆ U, S.card = a ∧ Mono k col b S
 
 def Bound (k a b N : ℕ) : Prop := ∀ n (U : Finset (Fin n)), N ≤ U.card →
-  ∀ col : Finset (Fin n) → Bool, Clique k a col false U ∨ Clique k b col true U
+  ∀ col : Finset (Fin n) → Bool, z322 k a col false U ∨ z322 k b col true U
 
 private theorem clique_mono {n k a : ℕ} {col : Finset (Fin n) → Bool} {c : Bool}
-    {U V : Finset (Fin n)} (sub : U ⊆ V) (h : Clique k a col c U) : Clique k a col c V := by
+    {U V : Finset (Fin n)} (sub : U ⊆ V) (h : z322 k a col c U) : z322 k a col c V := by
   obtain ⟨S,incl,sz,hm⟩ := h
   exact ⟨S,incl.trans sub,sz,hm⟩
 
 private theorem empty_clique {n k : ℕ} (col : Finset (Fin n) → Bool) (b : Bool)
-    (U : Finset (Fin n)) : Clique (k+1) 0 col b U := by
+    (U : Finset (Fin n)) : z322 (k+1) 0 col b U := by
   refine ⟨∅,empty_subset _,card_empty,?_⟩
   intro e hE hcard
   have : e = ∅ := subset_empty.mp hE
@@ -2069,16 +2052,16 @@ private theorem empty_clique {n k : ℕ} (col : Finset (Fin n) → Bool) (b : Bo
 private theorem attach {n k a : ℕ} (col : Finset (Fin n) → Bool)
     {c : Bool} {v : Fin n} {U L : Finset (Fin n)}
     (hv : v ∈ U) (hL : L ⊆ U.erase v)
-    (link : Mono k (fun e => col (insert v e)) c L)
-    (small : Clique (k+1) a col c L) : Clique (k+1) (a+1) col c U := by
-  obtain ⟨S,hSL,hS,hm⟩ := small
+    (p9 : Mono k (fun e => col (insert v e)) c L)
+    (zz91 : z322 (k+1) a col c L) : z322 (k+1) (a+1) col c U := by
+  obtain ⟨S,hSL,hS,hm⟩ := zz91
   have hvS : v ∉ S := fun h => notMem_erase v U (hL (hSL h))
   refine ⟨insert v S,insert_subset hv ((hSL.trans hL).trans (erase_subset ..)),?_,?_⟩
   · rw [card_insert_of_notMem hvS,hS]
   · intro e he hcard
     by_cases hve : v ∈ e
     · rw [←insert_erase hve]
-      apply link
+      apply p9
       · intro y hy
         have hy' := mem_erase.mp hy
         rcases mem_insert.mp (he hy'.2) with rfl|h
@@ -2096,7 +2079,7 @@ private theorem zero_uniform (a b : ℕ) : ∃ N, Bound 0 a b N := by
   refine ⟨max a b,?_⟩
   intro n U hU col
   have result (c : Bool) (z : ℕ) (hz : z ≤ U.card) (hc : col ∅ = c) :
-      Clique 0 z col c U := by
+      z322 0 z col c U := by
     obtain ⟨S,hSU,hcard⟩ := exists_subset_card_eq hz
     refine ⟨S,hSU,hcard,?_⟩
     intro e _ he
@@ -2106,13 +2089,13 @@ private theorem zero_uniform (a b : ℕ) : ∃ N, Bound 0 a b N := by
   · exact Or.inr (result true b ((Nat.le_max_right ..).trans hU) h)
 
 private theorem next_bound {k a b : ℕ}
-    (lower : ∀ x y, ∃ M, Bound k x y M)
+    (p8 : ∀ x y, ∃ M, Bound k x y M)
     (red : ∃ M, Bound (k+1) a (b+1) M)
     (blue : ∃ M, Bound (k+1) (a+1) b M) :
     ∃ M, Bound (k+1) (a+1) (b+1) M := by
   obtain ⟨p,hp⟩ := red
   obtain ⟨q,hq⟩ := blue
-  obtain ⟨L,h⟩ := lower p q
+  obtain ⟨L,h⟩ := p8 p q
   refine ⟨L+1,?_⟩
   intro n U hU col
   obtain ⟨v,hv⟩ := Finset.card_pos.mp (show 0 < U.card by omega)
@@ -2120,26 +2103,26 @@ private theorem next_bound {k a b : ℕ}
     rw [card_erase_of_mem hv]
     omega
   rcases h n (U.erase v) hsize (fun e => col (insert v e)) with hr|hb
-  · obtain ⟨S,hS,sz,link⟩ := hr
-    rcases hp n S sz.ge col with small|done
-    · exact Or.inl (attach col hv hS link small)
+  · obtain ⟨S,hS,sz,p9⟩ := hr
+    rcases hp n S sz.ge col with zz91|done
+    · exact Or.inl (attach col hv hS p9 zz91)
     · exact Or.inr (clique_mono (hS.trans (erase_subset ..)) done)
-  · obtain ⟨S,hS,sz,link⟩ := hb
-    rcases hq n S sz.ge col with done|small
+  · obtain ⟨S,hS,sz,p9⟩ := hb
+    rcases hq n S sz.ge col with done|zz91
     · exact Or.inl (clique_mono (hS.trans (erase_subset ..)) done)
-    · exact Or.inr (attach col hv hS link small)
+    · exact Or.inr (attach col hv hS p9 zz91)
 
 theorem asymmetric (k a b : ℕ) : ∃ N, Bound k a b N := by
   induction k generalizing a b with
   | zero => exact zero_uniform a b
-  | succ k lower =>
+  | succ k p8 =>
     induction a generalizing b with
     | zero =>
       exact ⟨0,fun _ U _ col => Or.inl (empty_clique col false U)⟩
     | succ a red =>
       induction b with
       | zero => exact ⟨0,fun _ U _ col => Or.inr (empty_clique col true U)⟩
-      | succ b blue => exact next_bound lower (red (b+1)) blue
+      | succ b blue => exact next_bound p8 (red (b+1)) blue
 
 theorem finite_hypergraph_ramsey (t d : ℕ) :
     ∃ R ≥ d, ∀ col : Finset (Fin R) → Bool, ∃ S : Finset (Fin R), S.card = d ∧
@@ -2152,29 +2135,29 @@ theorem finite_hypergraph_ramsey (t d : ℕ) :
   · exact ⟨S,sz,false,hm⟩
   · exact ⟨S,sz,true,hm⟩
 
-end Mubayi.Ramsey
+end Q10
 
 end
 
 /- Supersaturation -/
 section
 
-/-! Ramsey supersaturation for the lower bound in the positive-density jump
-theorem. Incidences between R-sets and monochromatic d-sets give a density
+/-! Q10 supersaturation for the p8 bound in the positive-zz92 jump
+theorem. Incidences between R-sets and monochromatic d-sets give a zz92
 of at least 1/(2·choose(R,d)) in one colour. -/
-namespace Erdos161Sup
+namespace Q16
 open Finset Filter
 open scoped Classical
 noncomputable section
 
-abbrev Clique {n : ℕ} (d t : ℕ) (col : Finset (Fin n) → Bool) (b : Bool) :=
-  Erdos161Partite.cliques d t (fun e => decide (col e = b))
+abbrev z322 {n : ℕ} (d t : ℕ) (col : Finset (Fin n) → Bool) (b : Bool) :=
+  Q5.p6 d t (fun e => decide (col e = b))
 
-theorem lift_ramsey {d t R n : ℕ}
+theorem z364 {d t R n : ℕ}
     (h : ∀ col : Finset (Fin R) → Bool, ∃ S : Finset (Fin R), S.card=d ∧
       ∃ b : Bool, ∀ e ⊆ S, e.card=t → col e=b)
     (X : Finset (Fin n)) (hX : X.card=R) (col : Finset (Fin n) → Bool) :
-    ∃ b : Bool, ∃ Y ∈ Clique d t col b, Y ⊆ X := by
+    ∃ b : Bool, ∃ Y ∈ z322 d t col b, Y ⊆ X := by
   let f := (X.orderEmbOfFin hX).toEmbedding
   obtain ⟨S,sz,b,hb⟩ := h (fun z => col (z.map f))
   refine ⟨b,S.map f,?_,?_⟩
@@ -2187,16 +2170,16 @@ theorem lift_ramsey {d t R n : ℕ}
     obtain ⟨v,_,rfl⟩ := mem_map.mp hz
     exact X.orderEmbOfFin_mem hX v
 
-theorem mono_count {d t n R : ℕ} (hdR : d≤R) (hRn : R≤n)
+theorem z370 {d t n R : ℕ} (hdR : d≤R) (hRn : R≤n)
     (ram : ∀ col : Finset (Fin R) → Bool, ∃ S : Finset (Fin R), S.card=d ∧
       ∃ b : Bool, ∀ e ⊆ S, e.card=t → col e=b) (col : Finset (Fin n) → Bool) :
-    ∃ b : Bool, n.choose d ≤ (2*R.choose d) * (Clique d t col b).card := by
+    ∃ b : Bool, n.choose d ≤ (2*R.choose d) * (z322 d t col b).card := by
   let A := (univ : Finset (Fin n)).powersetCard R
-  let K := Clique d t col false ∪ Clique d t col true
+  let K := z322 d t col false ∪ z322 d t col true
   let extd (Y : Finset (Fin n)) := A.filter (Y ⊆ ·)
   have cover : A ⊆ K.biUnion extd := by
     intro X hX
-    obtain ⟨b,Y,hY,hsub⟩ := lift_ramsey ram X (mem_powersetCard.mp hX).2 col
+    obtain ⟨b,Y,hY,hsub⟩ := z364 ram X (mem_powersetCard.mp hX).2 col
     have hK : Y ∈ K := by cases b <;> simp_all [K]
     exact mem_biUnion.mpr ⟨Y,hK,mem_filter.mpr ⟨hX,hsub⟩⟩
   have extend_size (Y : Finset (Fin n)) (hY : Y∈K) : (extd Y).card ≤ (n-d).choose (R-d) := by
@@ -2214,20 +2197,20 @@ theorem mono_count {d t n R : ℕ} (hdR : d≤R) (hRn : R≤n)
       n.choose d * (n-d).choose (R-d) = n.choose R * R.choose d := fac.symm
       _ ≤ (K.card * (n-d).choose (R-d)) * R.choose d := Nat.mul_le_mul_right _ hraw
       _ = _ := by ac_rfl
-  have hK : K.card ≤ (Clique d t col false).card + (Clique d t col true).card := card_union_le _ _
-  rcases le_total (Clique d t col false).card (Clique d t col true).card with h|h
+  have hK : K.card ≤ (z322 d t col false).card + (z322 d t col true).card := card_union_le _ _
+  rcases le_total (z322 d t col false).card (z322 d t col true).card with h|h
   · refine ⟨true, big.trans ?_⟩
-    have hs : K.card ≤ 2*(Clique d t col true).card := by omega
+    have hs : K.card ≤ 2*(z322 d t col true).card := by omega
     simpa [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using Nat.mul_le_mul_right (R.choose d) hs
   · refine ⟨false, big.trans ?_⟩
-    have hs : K.card ≤ 2*(Clique d t col false).card := by omega
+    have hs : K.card ≤ 2*(z322 d t col false).card := by omega
     simpa [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using Nat.mul_le_mul_right (R.choose d) hs
 
-theorem dense_mono (t d : ℕ) (_htd : t≤d)
+theorem z372 (t d : ℕ) (_htd : t≤d)
     (hr : ∃ R : ℕ, d≤R ∧ ∀ col : Finset (Fin R) → Bool, ∃ S : Finset (Fin R), S.card=d ∧
       ∃ b : Bool, ∀ e ⊆ S, e.card=t → col e=b) :
     ∃ δ : ℝ, 0<δ ∧ ∀ᶠ n : ℕ in atTop, ∀ col : Finset (Fin n) → Bool, ∃ b : Bool,
-      δ*(n.choose d:ℝ) ≤ ((Clique d t col b).card:ℝ) := by
+      δ*(n.choose d:ℝ) ≤ ((z322 d t col b).card:ℝ) := by
   obtain ⟨R,hdR,ram⟩ := hr
   have hp : 0 < (2*(R.choose d:ℝ)) := by
     have hn := Nat.choose_pos hdR
@@ -2235,26 +2218,26 @@ theorem dense_mono (t d : ℕ) (_htd : t≤d)
   refine ⟨(2*(R.choose d:ℝ))⁻¹,inv_pos.mpr hp,?_⟩
   filter_upwards [eventually_ge_atTop R] with n hn
   intro col
-  obtain ⟨b,hb⟩ := mono_count hdR hn ram col
+  obtain ⟨b,hb⟩ := z370 hdR hn ram col
   refine ⟨b,?_⟩
   rw [inv_mul_le_iff₀ hp]
   exact_mod_cast hb
 
 end
-end Erdos161Sup
+end Q16
 
 end
 
 /- MinorityLower -/
 section
 
-namespace Erdos161Dominant
+namespace Q4
 open Filter Finset
 open scoped Classical
 
 /-- The minority-colour witness at the natural logarithmic scale, obtained
-from Ramsey supersaturation and Mubayi's monochromatic blow-up. -/
-theorem lower (t : ℕ) (ht : 3≤t) (α : ℝ) (hα : 0<α) :
+from Q10 supersaturation and Mubayi's monochromatic blow-up. -/
+theorem p8 (t : ℕ) (ht : 3≤t) (α : ℝ) (hα : 0<α) :
     ∃ c : ℝ, 0<c ∧ ∀ᶠ n : ℕ in atTop, ∀ col : Finset (Fin n) → Bool,
       ∃ X : Finset (Fin n), c*(Real.log n)^(((t:ℝ)-1)⁻¹)≤(X.card:ℝ) ∧
         ∃ b : Bool, (((X.powersetCard t).filter (fun e=>col e=b)).card:ℝ)<
@@ -2269,18 +2252,18 @@ theorem lower (t : ℕ) (ht : 3≤t) (α : ℝ) (hα : 0<α) :
       _ < (q:ℝ)*α := h
       _ = α*q := mul_comm _ _
       _ ≤ _ := mul_le_mul_of_nonneg_left qd hα.le
-  obtain ⟨δ,hδ,many⟩ := Erdos161Sup.dense_mono t d htd (Mubayi.Ramsey.finite_hypergraph_ramsey t d)
-  obtain ⟨c,hc,blow⟩ := Mubayi.Solution.dense_blowup t d (by omega) htd δ hδ
+  obtain ⟨δ,hδ,many⟩ := Q16.z372 t d htd (Q10.finite_hypergraph_ramsey t d)
+  obtain ⟨c,hc,blow⟩ := Q6.dense_blowup t d (by omega) htd δ hδ
   refine ⟨c,hc,?_⟩
   filter_upwards [many,blow] with n hn hg
   intro col
   obtain ⟨b,hb⟩ := hn col
   obtain ⟨s,V,hs,large,sz,disj,complete⟩ := hg (fun e=>decide (col e=b)) hb
-  exact minority_witness (by omega) htd hs V sz disj col b
+  exact z347 (by omega) htd hs V sz disj col b
     (fun e k covered cross=>of_decide_eq_true (complete e k covered cross))
     α _ hdα large
 
-end Erdos161Dominant
+end Q4
 
 end
 
@@ -2288,7 +2271,7 @@ end
 section
 
 theorem OMA.solution : type_of% @Erdos161.erdos_161.parts.ii :=
-  Erdos161Threshold.all_positive_of_lower Erdos161Dominant.lower
+  Q2.z336 Q4.p8
 
 end
 
