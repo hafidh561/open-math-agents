@@ -38,7 +38,7 @@ noncomputable def c0 : ℝ := Real.sqrt (2 / Real.pi)
 
 noncomputable def α0 : ℝ := Real.exp (-(Real.pi ^ 2 / (2 * c0 ^ 2))) / 2
 
-lemma c0_pos : 0 < c0 := by
+lemma q34 : 0 < c0 := by
   unfold c0
   exact Real.sqrt_pos.mpr (div_pos (by norm_num) Real.pi_pos)
 
@@ -80,7 +80,7 @@ lemma γ1_Ici_zero : γ1 (Ici (0 : ℝ)) = 1 / 2 := by
     _ = (2 : ℝ≥0∞)⁻¹ * 1 := by rw [h2]
     _ = 1 / 2 := by rw [mul_one, one_div]
 
-lemma integral_cos_γ1 (t : ℝ) : ∫ x, Real.cos (t * x) ∂γ1 = Real.exp (-(t ^ 2 / 2)) := by
+lemma q26γ1 (t : ℝ) : ∫ x, Real.cos (t * x) ∂γ1 = Real.exp (-(t ^ 2 / 2)) := by
   have hcf := ProbabilityTheory.charFun_gaussianReal (μ := (0 : ℝ)) (v := (1 : NNReal)) t
   have h1 : (MeasureTheory.charFun γ1 t).re = Real.exp (-(t ^ 2 / 2)) := by
     rw [show γ1 = gaussianReal 0 1 from rfl, hcf]
@@ -100,21 +100,21 @@ lemma integral_cos_γ1 (t : ℝ) : ∫ x, Real.cos (t * x) ∂γ1 = Real.exp (-(
     Complex.I_re, Complex.I_im, Complex.cos_ofReal_re, Complex.sin_ofReal_im]
   ring
 
-lemma integrable_id_γ1 : Integrable (fun x : ℝ => x) γ1 :=
+lemma q2γ1 : Integrable (fun x : ℝ => x) γ1 :=
   (memLp_id_gaussianReal 1).integrable le_rfl
 
-lemma integrable_sq_γ1 : Integrable (fun x : ℝ => x ^ 2) γ1 := by
+lemma q5γ1 : Integrable (fun x : ℝ => x ^ 2) γ1 := by
   have h := memLp_id_gaussianReal (μ := (0 : ℝ)) (v := (1 : NNReal)) 2
   simpa [sq] using h.integrable_sq
 
-lemma integral_sq_γ1 : ∫ x : ℝ, x ^ 2 ∂γ1 = 1 := by
+lemma q27γ1 : ∫ x : ℝ, x ^ 2 ∂γ1 = 1 := by
   have hv := ProbabilityTheory.variance_fun_id_gaussianReal (μ := (0 : ℝ)) (v := (1 : NNReal))
   rw [ProbabilityTheory.variance_eq_integral (by fun_prop)] at hv
   have hm : ∫ x : ℝ, x ∂γ1 = 0 := by
     simp [γ1]
   simpa [γ1, hm] using hv
 
-lemma integral_Ici_id_γ1 : ∫ x in Ici (0 : ℝ), x ∂γ1 = c0 / 2 := by
+lemma q20γ1 : ∫ x in Ici (0 : ℝ), x ∂γ1 = c0 / 2 := by
   have hpdf : γ1 = volume.withDensity (gaussianPDF 0 1) :=
     gaussianReal_of_var_ne_zero 0 one_ne_zero
   rw [hpdf, restrict_withDensity measurableSet_Ici,
@@ -158,7 +158,7 @@ lemma integral_Ici_id_γ1 : ∫ x in Ici (0 : ℝ), x ∂γ1 = c0 / 2 := by
   field_simp
   nlinarith [hsq2, Real.sqrt_pos.mpr hpi]
 
-lemma integral_Ici_sq_γ1 : ∫ x in Ici (0 : ℝ), x ^ 2 ∂γ1 = 1 / 2 := by
+lemma q30γ1 : ∫ x in Ici (0 : ℝ), x ^ 2 ∂γ1 = 1 / 2 := by
   have hsym : ∫ x in Iic (0 : ℝ), x ^ 2 ∂γ1 = ∫ x in Ici (0 : ℝ), x ^ 2 ∂γ1 := by
     have hpre : (fun x : ℝ => -x) ⁻¹' Ici (0 : ℝ) = Iic (0 : ℝ) := by ext x; simp
     have hmp : MeasurePreserving (fun x : ℝ => -x) γ1 γ1 := ⟨measurable_neg, γ1_map_neg⟩
@@ -172,8 +172,8 @@ lemma integral_Ici_sq_γ1 : ∫ x in Ici (0 : ℝ), x ^ 2 ∂γ1 = 1 / 2 := by
     have hinter : Ici (0 : ℝ) ∩ Iic (0 : ℝ) = {0} := by ext x; simp [le_antisymm_iff, and_comm]
     rw [hinter, γ1_singleton_zero]
   have hsum := MeasureTheory.integral_union_ae hae measurableSet_Iic.nullMeasurableSet
-    integrable_sq_γ1.integrableOn integrable_sq_γ1.integrableOn
-  rw [hunion, MeasureTheory.setIntegral_univ, integral_sq_γ1, hsym] at hsum
+    q5γ1.integrableOn q5γ1.integrableOn
+  rw [hunion, MeasureTheory.setIntegral_univ, q27γ1, hsym] at hsum
   linarith
 
 /- ### Section 2: Conditioned 1D measure `γ1Plus` on `[0, ∞)` -/
@@ -186,33 +186,33 @@ instance : IsProbabilityMeasure γ1Plus := by
   rw [Measure.smul_apply, Measure.restrict_apply_univ, γ1_Ici_zero, smul_eq_mul]
   rw [one_div, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)]
 
-lemma integral_γ1Plus (f : ℝ → ℝ) :
+lemma q31γ1Plus (f : ℝ → ℝ) :
     ∫ x, f x ∂γ1Plus = 2 * ∫ x in Ici (0 : ℝ), f x ∂γ1 := by
   unfold γ1Plus
   rw [integral_smul_measure]
   simp
 
-lemma integrable_id_γ1Plus : Integrable (fun x : ℝ => x) γ1Plus := by
+lemma q2γ1Plus : Integrable (fun x : ℝ => x) γ1Plus := by
   unfold γ1Plus
-  exact integrable_id_γ1.integrableOn.smul_measure (by norm_num)
+  exact q2γ1.integrableOn.smul_measure (by norm_num)
 
-lemma integrable_sq_γ1Plus : Integrable (fun x : ℝ => x ^ 2) γ1Plus := by
+lemma q5γ1Plus : Integrable (fun x : ℝ => x ^ 2) γ1Plus := by
   unfold γ1Plus
-  exact integrable_sq_γ1.integrableOn.smul_measure (by norm_num)
+  exact q5γ1.integrableOn.smul_measure (by norm_num)
 
-lemma integral_sub_c0_γ1Plus : ∫ x, (x - c0) ∂γ1Plus = 0 := by
-  rw [integral_sub integrable_id_γ1Plus (integrable_const c0)]
-  rw [integral_γ1Plus, integral_Ici_id_γ1, integral_const, probReal_univ, one_smul]
+lemma q29γ1Plus : ∫ x, (x - c0) ∂γ1Plus = 0 := by
+  rw [integral_sub q2γ1Plus (integrable_const c0)]
+  rw [q31γ1Plus, q20γ1, integral_const, probReal_univ, one_smul]
   ring
 
-lemma integral_sub_c0_sq_γ1Plus : ∫ x, (x - c0) ^ 2 ∂γ1Plus ≤ 1 := by
+lemma q25γ1Plus : ∫ x, (x - c0) ^ 2 ∂γ1Plus ≤ 1 := by
   have h1 : ∀ x : ℝ, (x - c0) ^ 2 = x ^ 2 - 2 * c0 * x + c0 ^ 2 := fun x => by ring
   simp_rw [h1]
   have hint1 : Integrable (fun x : ℝ => x ^ 2 - 2 * c0 * x) γ1Plus :=
-    integrable_sq_γ1Plus.sub (integrable_id_γ1Plus.const_mul (2 * c0))
+    q5γ1Plus.sub (q2γ1Plus.const_mul (2 * c0))
   rw [integral_add hint1 (integrable_const (c0 ^ 2))]
-  rw [integral_sub integrable_sq_γ1Plus (integrable_id_γ1Plus.const_mul (2 * c0))]
-  rw [integral_const_mul, integral_γ1Plus, integral_γ1Plus, integral_Ici_sq_γ1, integral_Ici_id_γ1]
+  rw [integral_sub q5γ1Plus (q2γ1Plus.const_mul (2 * c0))]
+  rw [integral_const_mul, q31γ1Plus, q31γ1Plus, q30γ1, q20γ1]
   rw [integral_const, probReal_univ, one_smul]
   nlinarith [sq_nonneg c0]
 
@@ -230,7 +230,7 @@ instance (I : Finset ℕ) : IsProbabilityMeasure (μN I) := by
 instance (I : Finset ℕ) : IsProbabilityMeasure (νPlus I) := by
   unfold νPlus; infer_instance
 
-lemma integral_eval_pi {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν] (i : I)
+lemma q8 {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν] (i : I)
     {f : ℝ → ℝ} (hf : AEStronglyMeasurable f ν) :
     ∫ x, f (x i) ∂(Measure.pi fun _ : I => ν) = ∫ t, f t ∂ν := by
   have hmp : MeasurePreserving (Function.eval i) (Measure.pi fun _ : I => ν) ν :=
@@ -239,7 +239,7 @@ lemma integral_eval_pi {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasure
   conv_rhs => rw [← hmap]
   exact (MeasureTheory.integral_map (measurable_pi_apply i).aemeasurable (by rwa [hmap])).symm
 
-lemma integrable_eval_pi {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν] (i : I)
+lemma q16 {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν] (i : I)
     {f : ℝ → ℝ} (hf : Integrable f ν) :
     Integrable (fun x : I → ℝ => f (x i)) (Measure.pi fun _ : I => ν) := by
   have hmap : Measure.map (fun x : I → ℝ => x i) (Measure.pi fun _ : I => ν) = ν :=
@@ -247,23 +247,23 @@ lemma integrable_eval_pi {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasu
   rw [← hmap] at hf
   exact (integrable_map_measure hf.aestronglyMeasurable (measurable_pi_apply i).aemeasurable).mp hf
 
-lemma integral_eval_μN (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : AEStronglyMeasurable f γ1) :
+lemma q11μN (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : AEStronglyMeasurable f γ1) :
     ∫ x, f (x i) ∂(μN I) = ∫ t, f t ∂γ1 :=
-  integral_eval_pi i hf
+  q8 i hf
 
-lemma integral_eval_νPlus (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : AEStronglyMeasurable f γ1Plus) :
+lemma q11νPlus (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : AEStronglyMeasurable f γ1Plus) :
     ∫ x, f (x i) ∂(νPlus I) = ∫ t, f t ∂γ1Plus :=
-  integral_eval_pi i hf
+  q8 i hf
 
-lemma integrable_eval_μN (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : Integrable f γ1) :
+lemma q3μN (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : Integrable f γ1) :
     Integrable (fun x : I → ℝ => f (x i)) (μN I) :=
-  integrable_eval_pi i hf
+  q16 i hf
 
-lemma integrable_eval_νPlus (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : Integrable f γ1Plus) :
+lemma q3νPlus (I : Finset ℕ) (i : I) {f : ℝ → ℝ} (hf : Integrable f γ1Plus) :
     Integrable (fun x : I → ℝ => f (x i)) (νPlus I) :=
-  integrable_eval_pi i hf
+  q16 i hf
 
-lemma integral_mul_eval_of_ne {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
+lemma q10 {I : Finset ℕ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
     {i j : I} (hij : i ≠ j) {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g) :
     ∫ x, f (x i) * g (x j) ∂(Measure.pi fun _ : I => ν) =
       (∫ t, f t ∂ν) * (∫ t, g t ∂ν) := by
@@ -274,29 +274,29 @@ lemma integral_mul_eval_of_ne {I : Finset ℕ} {ν : Measure ℝ} [IsProbability
     (hind.indepFun hij).comp hf hg
   rw [hpair.integral_fun_mul_eq_mul_integral (hf.comp (measurable_pi_apply i)).aestronglyMeasurable
     (hg.comp (measurable_pi_apply j)).aestronglyMeasurable]
-  rw [integral_eval_pi i hf.aestronglyMeasurable, integral_eval_pi j hg.aestronglyMeasurable]
+  rw [q8 i hf.aestronglyMeasurable, q8 j hg.aestronglyMeasurable]
 
-/- ### Section 4: Definition of `goodSet I` and proof that `μN I (goodSet I) > 0.99` -/
+/- ### Section 4: Definition of `q7 I` and proof that `μN I (q7 I) > 0.99` -/
 
-noncomputable def avgCos (I : Finset ℕ) (t : ℝ) (x : I → ℝ) : ℝ :=
+noncomputable def q4 (I : Finset ℕ) (t : ℝ) (x : I → ℝ) : ℝ :=
   (I.card : ℝ)⁻¹ * ∑ i : I, Real.cos (t * x i)
 
-def goodSet (I : Finset ℕ) : Set (I → ℝ) :=
-  { x | ∀ lam ∈ Icc (-1 : ℝ) 1, α0 ≤ avgCos I (Real.pi * lam / c0) x }
+def q7 (I : Finset ℕ) : Set (I → ℝ) :=
+  { x | ∀ lam ∈ Icc (-1 : ℝ) 1, α0 ≤ q4 I (Real.pi * lam / c0) x }
 
-lemma isClosed_goodSet (I : Finset ℕ) : IsClosed (goodSet I) := by
-  have h : goodSet I = ⋂ lam ∈ Icc (-1 : ℝ) 1,
-      { x : I → ℝ | α0 ≤ avgCos I (Real.pi * lam / c0) x } := by
-    ext x; simp [goodSet]
+lemma q28 (I : Finset ℕ) : IsClosed (q7 I) := by
+  have h : q7 I = ⋂ lam ∈ Icc (-1 : ℝ) 1,
+      { x : I → ℝ | α0 ≤ q4 I (Real.pi * lam / c0) x } := by
+    ext x; simp [q7]
   rw [h]
   refine isClosed_biInter fun lam _ => isClosed_le continuous_const ?_
-  unfold avgCos
+  unfold q4
   fun_prop
 
-lemma measurableSet_goodSet (I : Finset ℕ) : MeasurableSet (goodSet I) :=
-  (isClosed_goodSet I).measurableSet
+lemma q12 (I : Finset ℕ) : MeasurableSet (q7 I) :=
+  (q28 I).measurableSet
 
-lemma balanced_goodSet (I : Finset ℕ) : Balanced ℝ (goodSet I) := by
+lemma q32 (I : Finset ℕ) : Balanced ℝ (q7 I) := by
   intro a ha
   rintro _ ⟨x, hx, rfl⟩ lam hlam
   have ha_abs : |a| ≤ 1 := by simpa [Real.norm_eq_abs] using ha
@@ -308,15 +308,15 @@ lemma balanced_goodSet (I : Finset ℕ) : Balanced ℝ (goodSet I) := by
       _ = 1 := one_mul 1
   have hstep := hx (lam * a) hmul
   convert hstep using 1
-  unfold avgCos
+  unfold q4
   congr 1
   apply Finset.sum_congr rfl
   intro i _
   simp only [Pi.smul_apply, smul_eq_mul]
   ring_nf
 
-lemma integral_avgCos_sub_sq_le (I : Finset ℕ) (hI : 0 < I.card) (t : ℝ) :
-    ∫ x, (avgCos I t x - Real.exp (-(t ^ 2 / 2))) ^ 2 ∂(μN I) ≤ (I.card : ℝ)⁻¹ := by
+lemma q19 (I : Finset ℕ) (hI : 0 < I.card) (t : ℝ) :
+    ∫ x, (q4 I t x - Real.exp (-(t ^ 2 / 2))) ^ 2 ∂(μN I) ≤ (I.card : ℝ)⁻¹ := by
   set m : ℝ := Real.exp (-(t ^ 2 / 2))
   set N : ℝ := (I.card : ℝ)
   have hN : 0 < N := Nat.cast_pos.mpr hI
@@ -331,7 +331,7 @@ lemma integral_avgCos_sub_sq_le (I : Finset ℕ) (hI : 0 < I.card) (t : ℝ) :
     simp only [f]
     rw [integral_sub (Integrable.of_bound (by fun_prop) 1 (Filter.Eventually.of_forall fun s => by
       simpa [Real.norm_eq_abs] using Real.abs_cos_le_one (t * s))) (integrable_const m)]
-    rw [integral_cos_γ1, integral_const, probReal_univ, one_smul, sub_self]
+    rw [q26γ1, integral_const, probReal_univ, one_smul, sub_self]
   have hf_sq_le : ∫ s, f s ^ 2 ∂γ1 ≤ 1 := by
     have hcos_int : Integrable (fun s => Real.cos (t * s)) γ1 :=
       Integrable.of_bound (by fun_prop) 1 (Filter.Eventually.of_forall fun s => by
@@ -346,19 +346,19 @@ lemma integral_avgCos_sub_sq_le (I : Finset ℕ) (hI : 0 < I.card) (t : ℝ) :
       fun s => by simp only [f]; ring
     simp_rw [hexp]
     rw [integral_add hsub_int (integrable_const (m ^ 2))]
-    rw [integral_sub hcos2_int (hcos_int.const_mul (2 * m)), integral_const_mul, integral_cos_γ1]
+    rw [integral_sub hcos2_int (hcos_int.const_mul (2 * m)), integral_const_mul, q26γ1]
     rw [integral_const, probReal_univ, one_smul]
     have hle1 : ∫ s, Real.cos (t * s) ^ 2 ∂γ1 ≤ ∫ _ : ℝ, (1 : ℝ) ∂γ1 :=
       integral_mono hcos2_int (integrable_const 1) fun s => by
         nlinarith [abs_le.mp (Real.abs_cos_le_one (t * s))]
     rw [integral_const, probReal_univ, one_smul] at hle1
     nlinarith [sq_nonneg m]
-  have hrew : ∀ x : I → ℝ, (avgCos I t x - m) ^ 2 =
+  have hrew : ∀ x : I → ℝ, (q4 I t x - m) ^ 2 =
       N⁻¹ ^ 2 * ∑ i : I, ∑ j : I, f (x i) * f (x j) := by
     intro x
     have hsum_m : ∑ _ : I, m = N * m := by simp [N]
-    have hdiff : avgCos I t x - m = N⁻¹ * ∑ i : I, f (x i) := by
-      unfold avgCos
+    have hdiff : q4 I t x - m = N⁻¹ * ∑ i : I, f (x i) := by
+      unfold q4
       simp only [f, Finset.sum_sub_distrib, hsum_m, mul_sub]
       rw [inv_mul_cancel_left₀ hN.ne']
     rw [hdiff, mul_pow, sq (∑ i : I, f (x i)), Finset.sum_mul_sum]
@@ -375,21 +375,21 @@ lemma integral_avgCos_sub_sq_le (I : Finset ℕ) (hI : 0 < I.card) (t : ℝ) :
     rw [integral_finset_sum _ fun j _ => hint_prod i j]
     rw [Finset.sum_eq_single i]
     · simp_rw [← sq]
-      exact integral_eval_μN I i (f := fun s => f s ^ 2) (by fun_prop)
+      exact q11μN I i (f := fun s => f s ^ 2) (by fun_prop)
     · intro j _ hji
-      rw [μN, integral_mul_eval_of_ne hji.symm hf_meas hf_meas, hf_mean, mul_zero]
+      rw [μN, q10 hji.symm hf_meas hf_meas, hf_mean, mul_zero]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   simp_rw [hinner]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul]
   calc N⁻¹ ^ 2 * (N * ∫ s, f s ^ 2 ∂γ1) ≤ N⁻¹ ^ 2 * (N * 1) := by gcongr
     _ = N⁻¹ := by field_simp [hN.ne']
 
-lemma measure_avgCos_lt_le (I : Finset ℕ) (hI : 0 < I.card) (lam : ℝ) (hlam : lam ∈ Icc (-1 : ℝ) 1) :
-    μN I { x | avgCos I (Real.pi * lam / c0) x < 3 / 2 * α0 } ≤
+lemma q24 (I : Finset ℕ) (hI : 0 < I.card) (lam : ℝ) (hlam : lam ∈ Icc (-1 : ℝ) 1) :
+    μN I { x | q4 I (Real.pi * lam / c0) x < 3 / 2 * α0 } ≤
       ENNReal.ofReal (4 / (α0 ^ 2 * (I.card : ℝ))) := by
   set t : ℝ := Real.pi * lam / c0
   set m : ℝ := Real.exp (-(t ^ 2 / 2))
-  have hc0 : 0 < c0 := c0_pos
+  have hc0 : 0 < c0 := q34
   have hα0 : 0 < α0 := α0_pos
   have hN_pos : (0 : ℝ) < I.card := Nat.cast_pos.mpr hI
   have hm_ge : 2 * α0 ≤ m := by
@@ -405,21 +405,21 @@ lemma measure_avgCos_lt_le (I : Finset ℕ) (hI : 0 < I.card) (lam : ℝ) (hlam 
       nlinarith [sq_nonneg Real.pi]
     have hexp := Real.exp_le_exp.mpr (neg_le_neg hdiv)
     linarith
-  have hsub : { x : I → ℝ | avgCos I t x < 3 / 2 * α0 } ⊆
-      { x : I → ℝ | (α0 / 2) ^ 2 ≤ (avgCos I t x - m) ^ 2 } := by
+  have hsub : { x : I → ℝ | q4 I t x < 3 / 2 * α0 } ⊆
+      { x : I → ℝ | (α0 / 2) ^ 2 ≤ (q4 I t x - m) ^ 2 } := by
     intro x hx
     simp only [mem_setOf_eq] at hx ⊢
-    have h1 : α0 / 2 ≤ m - avgCos I t x := by linarith
+    have h1 : α0 / 2 ≤ m - q4 I t x := by linarith
     have h2 : 0 ≤ α0 / 2 := by linarith
     nlinarith
   refine (measure_mono hsub).trans ?_
-  have hsq_int : Integrable (fun x : I → ℝ => (avgCos I t x - m) ^ 2) (μN I) := by
-    have hcont : Continuous (fun x : I → ℝ => (avgCos I t x - m) ^ 2) := by
-      unfold avgCos; fun_prop
+  have hsq_int : Integrable (fun x : I → ℝ => (q4 I t x - m) ^ 2) (μN I) := by
+    have hcont : Continuous (fun x : I → ℝ => (q4 I t x - m) ^ 2) := by
+      unfold q4; fun_prop
     refine Integrable.of_bound hcont.aestronglyMeasurable ((1 + |m|) ^ 2) (Filter.Eventually.of_forall fun x => ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-    have havg : |avgCos I t x| ≤ 1 := by
-      unfold avgCos
+    have havg : |q4 I t x| ≤ 1 := by
+      unfold q4
       rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))]
       calc (I.card : ℝ)⁻¹ * |∑ i : I, Real.cos (t * x i)|
           ≤ (I.card : ℝ)⁻¹ * ∑ i : I, |Real.cos (t * x i)| := by
@@ -429,17 +429,17 @@ lemma measure_avgCos_lt_le (I : Finset ℕ) (hI : 0 < I.card) (lam : ℝ) (hlam 
         _ = 1 := by
             simp only [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul, mul_one]
             exact inv_mul_cancel₀ hN_pos.ne'
-    have hle : |avgCos I t x - m| ≤ 1 + |m| := by
-      calc |avgCos I t x - m| ≤ |avgCos I t x| + |m| := abs_sub _ _
+    have hle : |q4 I t x - m| ≤ 1 + |m| := by
+      calc |q4 I t x - m| ≤ |q4 I t x| + |m| := abs_sub _ _
         _ ≤ 1 + |m| := by linarith
-    nlinarith [abs_nonneg (avgCos I t x - m), sq_abs (avgCos I t x - m)]
-  have hmarkov := mul_meas_ge_le_integral_of_nonneg (μ := μN I) (f := fun x => (avgCos I t x - m) ^ 2)
+    nlinarith [abs_nonneg (q4 I t x - m), sq_abs (q4 I t x - m)]
+  have hmarkov := mul_meas_ge_le_integral_of_nonneg (μ := μN I) (f := fun x => (q4 I t x - m) ^ 2)
     (Filter.Eventually.of_forall fun x => sq_nonneg _) hsq_int ((α0 / 2) ^ 2)
   have hpos : 0 < (α0 / 2) ^ 2 := by positivity
-  have hreal : (μN I).real { x | (α0 / 2) ^ 2 ≤ (avgCos I t x - m) ^ 2 } ≤
+  have hreal : (μN I).real { x | (α0 / 2) ^ 2 ≤ (q4 I t x - m) ^ 2 } ≤
       4 / (α0 ^ 2 * (I.card : ℝ)) := by
-    have h1 := hmarkov.trans (integral_avgCos_sub_sq_le I hI t)
-    have h2 : (μN I).real { x | (α0 / 2) ^ 2 ≤ (avgCos I t x - m) ^ 2 } ≤
+    have h1 := hmarkov.trans (q19 I hI t)
+    have h2 : (μN I).real { x | (α0 / 2) ^ 2 ≤ (q4 I t x - m) ^ 2 } ≤
         (I.card : ℝ)⁻¹ / (α0 / 2) ^ 2 := (le_div_iff₀' hpos).mpr h1
     refine h2.trans_eq ?_
     field_simp [hα0.ne', hN_pos.ne']
@@ -447,17 +447,17 @@ lemma measure_avgCos_lt_le (I : Finset ℕ) (hI : 0 < I.card) (lam : ℝ) (hlam 
   rw [← ENNReal.ofReal_toReal (measure_ne_top (μN I) _)]
   exact ENNReal.ofReal_le_ofReal hreal
 
-lemma measure_sq_avg_gt_le (I : Finset ℕ) (hI : 0 < I.card) :
+lemma q23 (I : Finset ℕ) (hI : 0 < I.card) :
     μN I { x | (200 : ℝ) < (I.card : ℝ)⁻¹ * ∑ i : I, x i ^ 2 } ≤ ENNReal.ofReal (1 / 200) := by
   have hN_pos : (0 : ℝ) < I.card := Nat.cast_pos.mpr hI
   set g : (I → ℝ) → ℝ := fun x => (I.card : ℝ)⁻¹ * ∑ i : I, x i ^ 2
   have hg_int : Integrable g (μN I) :=
-    (integrable_finset_sum _ fun i _ => integrable_eval_μN I i integrable_sq_γ1).const_mul _
+    (integrable_finset_sum _ fun i _ => q3μN I i q5γ1).const_mul _
   have hg_mean : ∫ x, g x ∂(μN I) = 1 := by
     simp only [g]
-    rw [integral_const_mul, integral_finset_sum _ fun i _ => integrable_eval_μN I i integrable_sq_γ1]
-    simp_rw [integral_eval_μN I _ (by fun_prop : AEStronglyMeasurable (fun s : ℝ => s ^ 2) γ1),
-      integral_sq_γ1]
+    rw [integral_const_mul, integral_finset_sum _ fun i _ => q3μN I i q5γ1]
+    simp_rw [q11μN I _ (by fun_prop : AEStronglyMeasurable (fun s : ℝ => s ^ 2) γ1),
+      q27γ1]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul, mul_one]
     exact inv_mul_cancel₀ hN_pos.ne'
   have hsub : { x : I → ℝ | (200 : ℝ) < g x } ⊆ { x : I → ℝ | (200 : ℝ) ≤ g x } := by
@@ -471,9 +471,9 @@ lemma measure_sq_avg_gt_le (I : Finset ℕ) (hI : 0 < I.card) :
   rw [← ENNReal.ofReal_toReal (measure_ne_top (μN I) _)]
   exact ENNReal.ofReal_le_ofReal hreal
 
-lemma exists_N_measure_goodSet_gt :
-    ∃ N₀ : ℕ, ∀ I : Finset ℕ, N₀ ≤ I.card → (0.99 : ℝ≥0∞) < μN I (goodSet I) := by
-  have hc0 : 0 < c0 := c0_pos
+lemma q15 :
+    ∃ N₀ : ℕ, ∀ I : Finset ℕ, N₀ ≤ I.card → (0.99 : ℝ≥0∞) < μN I (q7 I) := by
+  have hc0 : 0 < c0 := q34
   have hα0 : 0 < α0 := α0_pos
   have hpi : 0 < Real.pi := Real.pi_pos
   set L : ℝ := 15 * Real.pi / c0
@@ -501,8 +501,8 @@ lemma exists_N_measure_goodSet_gt :
       linarith
   let B0 : Set (I → ℝ) := { x | (200 : ℝ) < (I.card : ℝ)⁻¹ * ∑ i : I, x i ^ 2 }
   let Bk : Fin (M + 1) → Set (I → ℝ) := fun k =>
-    { x | avgCos I (Real.pi * grid k / c0) x < 3 / 2 * α0 }
-  have hcompl_sub : (goodSet I)ᶜ ⊆ B0 ∪ ⋃ k : Fin (M + 1), Bk k := by
+    { x | q4 I (Real.pi * grid k / c0) x < 3 / 2 * α0 }
+  have hcompl_sub : (q7 I)ᶜ ⊆ B0 ∪ ⋃ k : Fin (M + 1), Bk k := by
     intro x hx
     by_contra hnot
     simp only [mem_union, mem_iUnion, not_or, not_exists] at hnot
@@ -546,8 +546,8 @@ lemma exists_N_measure_goodSet_gt :
       have h2 : ∑ i : I, |x i| ≤ 15 * (I.card : ℝ) := by
         nlinarith [Finset.sum_nonneg (s := (Finset.univ : Finset I)) (fun i _ => abs_nonneg (x i))]
       rwa [inv_mul_le_iff₀ hN_pos, mul_comm]
-    have hlip : |avgCos I (Real.pi * lam / c0) x - avgCos I (Real.pi * grid k / c0) x| ≤ α0 / 2 := by
-      unfold avgCos
+    have hlip : |q4 I (Real.pi * lam / c0) x - q4 I (Real.pi * grid k / c0) x| ≤ α0 / 2 := by
+      unfold q4
       rw [← mul_sub, ← Finset.sum_sub_distrib, abs_mul,
         abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))]
       calc (I.card : ℝ)⁻¹ * |∑ i : I, (Real.cos (Real.pi * lam / c0 * x i) -
@@ -564,7 +564,7 @@ lemma exists_N_measure_goodSet_gt :
               intro i
               rw [show Real.pi * lam / c0 * x i - Real.pi * grid k / c0 * x i =
                 (Real.pi / c0 * (lam - grid k)) * x i by ring]
-              rw [abs_mul, abs_mul, abs_of_pos (div_pos Real.pi_pos c0_pos)]
+              rw [abs_mul, abs_mul, abs_of_pos (div_pos Real.pi_pos q34)]
             simp_rw [hterm, ← Finset.mul_sum]
             ring
         _ ≤ (Real.pi / c0 * (1 / (M : ℝ))) * 15 := by
@@ -576,23 +576,23 @@ lemma exists_N_measure_goodSet_gt :
             rw [div_le_iff₀ hMp]
             have := (div_lt_iff₀ hα0).mp hM
             linarith
-    have hgk : 3 / 2 * α0 ≤ avgCos I (Real.pi * grid k / c0) x := not_lt.mp (hxBk k)
+    have hgk : 3 / 2 * α0 ≤ q4 I (Real.pi * grid k / c0) x := not_lt.mp (hxBk k)
     have hdiff := (abs_le.mp hlip).1
     linarith
-  have hcompl_lt : μN I (goodSet I)ᶜ < (0.01 : ℝ≥0∞) := by
+  have hcompl_lt : μN I (q7 I)ᶜ < (0.01 : ℝ≥0∞) := by
     have h001 : ENNReal.ofReal (0.01 : ℝ) = (0.01 : ℝ≥0∞) := by
       have h1 : (0.01 : ℝ) = ((0.01 : NNReal) : ℝ) := rfl
       rw [h1, ENNReal.ofReal_coe_nnreal]
       rfl
-    calc μN I (goodSet I)ᶜ
+    calc μN I (q7 I)ᶜ
         ≤ μN I (B0 ∪ ⋃ k : Fin (M + 1), Bk k) := measure_mono hcompl_sub
       _ ≤ μN I B0 + μN I (⋃ k : Fin (M + 1), Bk k) := measure_union_le _ _
       _ ≤ μN I B0 + ∑ k : Fin (M + 1), μN I (Bk k) := by
           gcongr; exact measure_iUnion_fintype_le _ _
       _ ≤ ENNReal.ofReal (1 / 200) + ∑ _ : Fin (M + 1), ENNReal.ofReal (4 / (α0 ^ 2 * (I.card : ℝ))) := by
           gcongr with k _
-          · exact measure_sq_avg_gt_le I hI_pos
-          · exact measure_avgCos_lt_le I hI_pos (grid k) (hgrid_mem k)
+          · exact q23 I hI_pos
+          · exact q24 I hI_pos (grid k) (hgrid_mem k)
       _ = ENNReal.ofReal (1 / 200 + ((M : ℝ) + 1) * (4 / (α0 ^ 2 * (I.card : ℝ)))) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
           rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
@@ -609,8 +609,8 @@ lemma exists_N_measure_goodSet_gt :
             linarith
           linarith
       _ = (0.01 : ℝ≥0∞) := h001
-  have hsum : μN I (goodSet I) + μN I (goodSet I)ᶜ = 1 := by
-    rw [measure_add_measure_compl (measurableSet_goodSet I), measure_univ]
+  have hsum : μN I (q7 I) + μN I (q7 I)ᶜ = 1 := by
+    rw [measure_add_measure_compl (q12 I), measure_univ]
   have h099 : (0.99 : ℝ≥0∞) + (0.01 : ℝ≥0∞) = 1 := by
     have h1 : (0.99 : ℝ≥0∞) = ((0.99 : NNReal) : ℝ≥0∞) := rfl
     have h2 : (0.01 : ℝ≥0∞) = ((0.01 : NNReal) : ℝ≥0∞) := rfl
@@ -618,19 +618,19 @@ lemma exists_N_measure_goodSet_gt :
     exact_mod_cast (by norm_num : (0.99 : NNReal) + 0.01 = 1)
   by_contra hle
   push Not at hle
-  have hlt : μN I (goodSet I) + μN I (goodSet I)ᶜ < (0.99 : ℝ≥0∞) + (0.01 : ℝ≥0∞) :=
+  have hlt : μN I (q7 I) + μN I (q7 I)ᶜ < (0.99 : ℝ≥0∞) + (0.01 : ℝ≥0∞) :=
     ENNReal.add_lt_add_of_le_of_lt (measure_ne_top _ _) hle hcompl_lt
   rw [hsum, h099] at hlt
   exact lt_irrefl 1 hlt
 
-/- ### Section 5: Sumset lower bound on `goodSet I + goodSet I` -/
+/- ### Section 5: Sumset lower bound on `q7 I + q7 I` -/
 
-lemma sum_abs_cos_ge_of_mem_add {I : Finset ℕ} {u : I → ℝ} (hu : u ∈ goodSet I + goodSet I) :
+lemma q17 {I : Finset ℕ} {u : I → ℝ} (hu : u ∈ q7 I + q7 I) :
     α0 ≤ (I.card : ℝ)⁻¹ * ∑ i : I, |Real.cos (Real.pi * u i / (2 * c0))| := by
   obtain ⟨x, hx, y, hy, rfl⟩ := hu
   have hx1 := hx 1 (by simp)
   have hy1 := hy 1 (by simp)
-  unfold avgCos at hx1 hy1
+  unfold q4 at hx1 hy1
   have havg : α0 ≤ (I.card : ℝ)⁻¹ * ∑ i : I,
       (Real.cos (Real.pi * 1 / c0 * x i) + Real.cos (Real.pi * 1 / c0 * y i)) / 2 := by
     have h1 : 2 * α0 ≤ (I.card : ℝ)⁻¹ * ∑ i : I,
@@ -660,48 +660,48 @@ lemma sum_abs_cos_ge_of_mem_add {I : Finset ℕ} {u : I → ℝ} (hu : u ∈ goo
 
 /- ### Section 6: Barycenter in a compact convex set and upper bound -/
 
-def signVal (b : Bool) : ℝ := if b then 1 else -1
+def q6 (b : Bool) : ℝ := if b then 1 else -1
 
-lemma signVal_sq (b : Bool) : signVal b ^ 2 = 1 := by cases b <;> norm_num [signVal]
+lemma q33 (b : Bool) : q6 b ^ 2 = 1 := by cases b <;> norm_num [q6]
 
-lemma abs_signVal (b : Bool) : |signVal b| = 1 := by cases b <;> norm_num [signVal]
+lemma q35 (b : Bool) : |q6 b| = 1 := by cases b <;> norm_num [q6]
 
-def flipMap {I : Finset ℕ} (ε : I → Bool) : (I → ℝ) ≃L[ℝ] (I → ℝ) :=
-  { toFun := fun x i => signVal (ε i) * x i
-    invFun := fun x i => signVal (ε i) * x i
+def q0 {I : Finset ℕ} (ε : I → Bool) : (I → ℝ) ≃L[ℝ] (I → ℝ) :=
+  { toFun := fun x i => q6 (ε i) * x i
+    invFun := fun x i => q6 (ε i) * x i
     map_add' := fun x y => by ext i; simp [mul_add]
     map_smul' := fun r x => by ext i; simp [mul_left_comm]
     left_inv := fun x => by
-      ext i; simp only [← mul_assoc, ← sq, signVal_sq, one_mul]
+      ext i; simp only [← mul_assoc, ← sq, q33, one_mul]
     right_inv := fun x => by
-      ext i; simp only [← mul_assoc, ← sq, signVal_sq, one_mul]
+      ext i; simp only [← mul_assoc, ← sq, q33, one_mul]
     continuous_toFun := by fun_prop
     continuous_invFun := by fun_prop }
 
-lemma measurePreserving_flipMap {I : Finset ℕ} (ε : I → Bool) :
-    MeasurePreserving (flipMap ε) (μN I) (μN I) := by
-  have hcoord : ∀ i : I, MeasurePreserving (fun t : ℝ => signVal (ε i) * t) γ1 γ1 := by
+lemma q18 {I : Finset ℕ} (ε : I → Bool) :
+    MeasurePreserving (q0 ε) (μN I) (μN I) := by
+  have hcoord : ∀ i : I, MeasurePreserving (fun t : ℝ => q6 (ε i) * t) γ1 γ1 := by
     intro i
     cases h : ε i
-    · simp only [signVal, Bool.false_eq_true, ↓reduceIte, neg_mul, one_mul]
+    · simp only [q6, Bool.false_eq_true, ↓reduceIte, neg_mul, one_mul]
       exact ⟨measurable_neg, γ1_map_neg⟩
-    · simp only [signVal, ↓reduceIte, one_mul]
+    · simp only [q6, ↓reduceIte, one_mul]
       exact MeasurePreserving.id γ1
   exact MeasureTheory.measurePreserving_pi _ _ hcoord
 
-def posOrthant (I : Finset ℕ) : Set (I → ℝ) :=
+def q1 (I : Finset ℕ) : Set (I → ℝ) :=
   Set.univ.pi (fun _ : I => Ici (0 : ℝ))
 
-lemma measurableSet_posOrthant (I : Finset ℕ) : MeasurableSet (posOrthant I) :=
+lemma q9 (I : Finset ℕ) : MeasurableSet (q1 I) :=
   MeasurableSet.univ_pi (fun _ => measurableSet_Ici)
 
 lemma νPlus_eq_smul_restrict (I : Finset ℕ) :
-    νPlus I = ((2 : ℝ≥0∞) ^ I.card) • (μN I).restrict (posOrthant I) := by
+    νPlus I = ((2 : ℝ≥0∞) ^ I.card) • (μN I).restrict (q1 I) := by
   unfold νPlus
   exact Measure.pi_eq (μ := fun _ : I => γ1Plus) fun s hs => by
     rw [Measure.smul_apply, Measure.restrict_apply (MeasurableSet.univ_pi hs), smul_eq_mul]
-    have hinter : Set.univ.pi s ∩ posOrthant I = Set.univ.pi (fun i : I => s i ∩ Ici (0 : ℝ)) := by
-      ext x; simp only [posOrthant, mem_inter_iff, Set.mem_pi, mem_univ, forall_true_left,
+    have hinter : Set.univ.pi s ∩ q1 I = Set.univ.pi (fun i : I => s i ∩ Ici (0 : ℝ)) := by
+      ext x; simp only [q1, mem_inter_iff, Set.mem_pi, mem_univ, forall_true_left,
         mem_Ici, forall_and]
     rw [hinter, μN, Measure.pi_pi]
     have hprod : (2 : ℝ≥0∞) ^ I.card = ∏ _ : I, (2 : ℝ≥0∞) := by simp
@@ -710,7 +710,7 @@ lemma νPlus_eq_smul_restrict (I : Finset ℕ) :
     unfold γ1Plus
     rw [Measure.smul_apply, Measure.restrict_apply (hs i), smul_eq_mul]
 
-lemma barycenter_mem_closed_convex {I : Finset ℕ} {K : Set (I → ℝ)} (hKc : IsClosed K)
+lemma q14 {I : Finset ℕ} {K : Set (I → ℝ)} (hKc : IsClosed K)
     (hKv : Convex ℝ K) {ν : Measure (I → ℝ)} [IsFiniteMeasure ν]
     (hpos : 0 < ν.real univ) (hsupp : ν Kᶜ = 0) (hint : Integrable (fun x : I → ℝ => x) ν) :
     (ν.real univ)⁻¹ • ∫ x, x ∂ν ∈ K := by
@@ -733,27 +733,27 @@ lemma barycenter_mem_closed_convex {I : Finset ℕ} {K : Set (I → ℝ)} (hKc :
     exact hge
   linarith
 
-lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set (I → ℝ)}
+lemma q13 {I : Finset ℕ} (hI : 0 < I.card) {C : Set (I → ℝ)}
     (hCc : IsCompact C) (hCv : Convex ℝ C) (hCm : (0.01 : ℝ≥0∞) ≤ μN I C) :
     ∃ u ∈ C, (I.card : ℝ)⁻¹ * ∑ i : I, |Real.cos (Real.pi * u i / (2 * c0))| ≤
       5 * Real.pi / (c0 * Real.sqrt (I.card : ℝ)) := by
-  have hc0 : 0 < c0 := c0_pos
+  have hc0 : 0 < c0 := q34
   have hpi : 0 < Real.pi := Real.pi_pos
   -- Step 1: Pigeonhole over the 2^|I| orthants
-  have hcover : C ⊆ ⋃ ε : I → Bool, C ∩ (flipMap ε) '' (posOrthant I) := by
+  have hcover : C ⊆ ⋃ ε : I → Bool, C ∩ (q0 ε) '' (q1 I) := by
     intro x hx
     rw [mem_iUnion]
     let ε : I → Bool := fun i => decide (0 ≤ x i)
-    refine ⟨ε, hx, (flipMap ε).symm x, ?_, (flipMap ε).apply_symm_apply x⟩
+    refine ⟨ε, hx, (q0 ε).symm x, ?_, (q0 ε).apply_symm_apply x⟩
     intro i _
-    change 0 ≤ signVal (ε i) * x i
+    change 0 ≤ q6 (ε i) * x i
     by_cases hxi : 0 ≤ x i
-    · simp [ε, hxi, signVal]
-    · simp only [ε, hxi, decide_false, signVal, Bool.false_eq_true, ↓reduceIte, neg_mul, one_mul]
+    · simp [ε, hxi, q6]
+    · simp only [ε, hxi, decide_false, q6, Bool.false_eq_true, ↓reduceIte, neg_mul, one_mul]
       linarith
-  have hsum_ge : (0.01 : ℝ≥0∞) ≤ ∑ ε : I → Bool, μN I (C ∩ (flipMap ε) '' (posOrthant I)) :=
+  have hsum_ge : (0.01 : ℝ≥0∞) ≤ ∑ ε : I → Bool, μN I (C ∩ (q0 ε) '' (q1 I)) :=
     hCm.trans ((measure_mono hcover).trans (measure_iUnion_fintype_le _ _))
-  have hsum_real : (0.01 : ℝ) ≤ ∑ ε : I → Bool, (μN I).real (C ∩ (flipMap ε) '' (posOrthant I)) := by
+  have hsum_real : (0.01 : ℝ) ≤ ∑ ε : I → Bool, (μN I).real (C ∩ (q0 ε) '' (q1 I)) := by
     have h1 := ENNReal.toReal_mono (ENNReal.sum_lt_top.mpr fun ε _ => measure_lt_top _ _).ne hsum_ge
     rw [ENNReal.toReal_sum fun ε _ => measure_ne_top _ _] at h1
     have h001 : (0.01 : ℝ≥0∞).toReal = (0.01 : ℝ) := by
@@ -762,10 +762,10 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
       rfl
     simpa [Measure.real, h001] using h1
   have hex_eps : ∃ ε : I → Bool,
-      (0.01 : ℝ) ≤ (2 : ℝ) ^ I.card * (μN I).real (C ∩ (flipMap ε) '' (posOrthant I)) := by
+      (0.01 : ℝ) ≤ (2 : ℝ) ^ I.card * (μN I).real (C ∩ (q0 ε) '' (q1 I)) := by
     by_contra hnot
     push Not at hnot
-    have hlt : ∑ ε : I → Bool, (μN I).real (C ∩ (flipMap ε) '' (posOrthant I)) <
+    have hlt : ∑ ε : I → Bool, (μN I).real (C ∩ (q0 ε) '' (q1 I)) <
         ∑ _ : I → Bool, ((0.01 : ℝ) / (2 : ℝ) ^ I.card) := by
       refine Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun ε _ => ?_
       rw [lt_div_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ I.card), mul_comm]
@@ -775,36 +775,36 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
     rw [hcard_bool, mul_div_cancel₀ _ (by positivity : (2 : ℝ) ^ I.card ≠ 0)] at hlt
     linarith
   obtain ⟨ε, hε_real⟩ := hex_eps
-  -- Step 2: Pull back by flipMap ε into the positive orthant
-  set K : Set (I → ℝ) := (flipMap ε) ⁻¹' C
-  set D : Set (I → ℝ) := K ∩ posOrthant I
-  have hKc : IsClosed K := hCc.isClosed.preimage (flipMap ε).continuous
-  have hKv : Convex ℝ K := hCv.linear_preimage (flipMap ε).toLinearMap
-  have hDm : MeasurableSet D := hKc.measurableSet.inter (measurableSet_posOrthant I)
-  have hmap_eq : (flipMap ε) ⁻¹' (C ∩ (flipMap ε) '' (posOrthant I)) = D := by
+  -- Step 2: Pull back by q0 ε into the positive orthant
+  set K : Set (I → ℝ) := (q0 ε) ⁻¹' C
+  set D : Set (I → ℝ) := K ∩ q1 I
+  have hKc : IsClosed K := hCc.isClosed.preimage (q0 ε).continuous
+  have hKv : Convex ℝ K := hCv.linear_preimage (q0 ε).toLinearMap
+  have hDm : MeasurableSet D := hKc.measurableSet.inter (q9 I)
+  have hmap_eq : (q0 ε) ⁻¹' (C ∩ (q0 ε) '' (q1 I)) = D := by
     ext x
     simp only [mem_preimage, mem_inter_iff, mem_image, D, K]
     constructor
     · rintro ⟨hxC, y, hy, hxy⟩
-      have hyeq : y = x := (flipMap ε).injective hxy
+      have hyeq : y = x := (q0 ε).injective hxy
       exact ⟨hxC, hyeq ▸ hy⟩
     · rintro ⟨hxC, hxP⟩
       exact ⟨hxC, x, hxP, rfl⟩
-  have hμD : μN I D = μN I (C ∩ (flipMap ε) '' (posOrthant I)) := by
+  have hμD : μN I D = μN I (C ∩ (q0 ε) '' (q1 I)) := by
     rw [← hmap_eq]
-    have hmeas_rhs : MeasurableSet (C ∩ (flipMap ε) '' (posOrthant I)) := by
-      have h1 : (flipMap ε) '' (posOrthant I) = (flipMap ε).symm ⁻¹' (posOrthant I) := by
+    have hmeas_rhs : MeasurableSet (C ∩ (q0 ε) '' (q1 I)) := by
+      have h1 : (q0 ε) '' (q1 I) = (q0 ε).symm ⁻¹' (q1 I) := by
         ext x; constructor
         · rintro ⟨y, hy, rfl⟩; simpa using hy
-        · intro hx; exact ⟨(flipMap ε).symm x, hx, (flipMap ε).apply_symm_apply x⟩
+        · intro hx; exact ⟨(q0 ε).symm x, hx, (q0 ε).apply_symm_apply x⟩
       rw [h1]
       exact hCc.measurableSet.inter
-        ((measurableSet_posOrthant I).preimage (flipMap ε).symm.continuous.measurable)
-    rw [← (measurePreserving_flipMap ε).measure_preimage hmeas_rhs.nullMeasurableSet]
+        ((q9 I).preimage (q0 ε).symm.continuous.measurable)
+    rw [← (q18 ε).measure_preimage hmeas_rhs.nullMeasurableSet]
   have hνD_real_ge : (0.01 : ℝ) ≤ (νPlus I).real D := by
-    have hνD_eq : νPlus I D = ((2 : ℝ≥0∞) ^ I.card) * μN I (C ∩ (flipMap ε) '' (posOrthant I)) := by
+    have hνD_eq : νPlus I D = ((2 : ℝ≥0∞) ^ I.card) * μN I (C ∩ (q0 ε) '' (q1 I)) := by
       rw [νPlus_eq_smul_restrict, Measure.smul_apply, Measure.restrict_apply hDm, smul_eq_mul]
-      have hDD : D ∩ posOrthant I = D := inter_eq_left.mpr inter_subset_right
+      have hDD : D ∩ q1 I = D := inter_eq_left.mpr inter_subset_right
       rw [hDD, hμD]
     rw [Measure.real, hνD_eq, ENNReal.toReal_mul, ENNReal.toReal_pow]
     simpa [Measure.real] using hε_real
@@ -822,12 +822,12 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
   have hint_id_νPlus : Integrable (fun x : I → ℝ => x) (νPlus I) := by
     rw [integrable_pi_iff]
     intro i
-    exact integrable_eval_νPlus I i integrable_id_γ1Plus
+    exact q3νPlus I i q2γ1Plus
   have hint_id_ν : Integrable (fun x : I → ℝ => x) ν := hint_id_νPlus.restrict
   set y0 : I → ℝ := (ν.real univ)⁻¹ • ∫ x, x ∂ν
   have hy0K : y0 ∈ K :=
-    barycenter_mem_closed_convex hKc hKv (by rwa [hν_univ]) hν_supp hint_id_ν
-  have huC : flipMap ε y0 ∈ C := hy0K
+    q14 hKc hKv (by rwa [hν_univ]) hν_supp hint_id_ν
+  have huC : q0 ε y0 ∈ C := hy0K
   have hy0_coord : ∀ i : I, y0 i = ((νPlus I).real D)⁻¹ * ∫ x in D, x i ∂(νPlus I) := by
     intro i
     have heval := ContinuousLinearMap.integral_comp_comm (ContinuousLinearMap.proj (R := ℝ) i) hint_id_ν
@@ -839,13 +839,13 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
   have hv_eq : ∀ i : I, v i = ((νPlus I).real D)⁻¹ * ∫ x in D, (x i - c0) ∂(νPlus I) := by
     intro i
     simp only [v, hy0_coord i]
-    rw [integral_sub (integrable_eval_νPlus I i integrable_id_γ1Plus).integrableOn
+    rw [integral_sub (q3νPlus I i q2γ1Plus).integrableOn
       (integrable_const c0)]
     rw [setIntegral_const, smul_eq_mul, mul_sub]
     rw [inv_mul_cancel_left₀ hνD_pos.ne']
   set g : (I → ℝ) → ℝ := fun x => ∑ i : I, v i * (x i - c0)
   have hint_term : ∀ i : I, Integrable (fun x : I → ℝ => v i * (x i - c0)) (νPlus I) := fun i =>
-    ((integrable_eval_νPlus I i integrable_id_γ1Plus).sub (integrable_const c0)).const_mul (v i)
+    ((q3νPlus I i q2γ1Plus).sub (integrable_const c0)).const_mul (v i)
   have hg_sum : ∑ i : I, v i ^ 2 = ((νPlus I).real D)⁻¹ * ∫ x in D, g x ∂(νPlus I) := by
     simp only [g]
     rw [integral_finset_sum _ fun i _ => (hint_term i).integrableOn]
@@ -863,15 +863,15 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
       have hsq : Integrable (fun t : ℝ => (t - c0) ^ 2) γ1Plus := by
         have : ∀ t : ℝ, (t - c0) ^ 2 = t ^ 2 - 2 * c0 * t + c0 ^ 2 := fun t => by ring
         simp_rw [this]
-        exact (integrable_sq_γ1Plus.sub (integrable_id_γ1Plus.const_mul _)).add (integrable_const _)
-      exact integrable_eval_νPlus I i hsq
+        exact (q5γ1Plus.sub (q2γ1Plus.const_mul _)).add (integrable_const _)
+      exact q3νPlus I i hsq
     · have hind : iIndepFun (fun k (x : I → ℝ) => x k) (νPlus I) :=
         ProbabilityTheory.iIndepFun_pi (fun _ => aemeasurable_id)
       have hpair : IndepFun (fun x : I → ℝ => x i - c0) (fun x : I → ℝ => x j - c0) (νPlus I) :=
         (hind.indepFun hij).comp (measurable_id.sub_const c0) (measurable_id.sub_const c0)
       exact hpair.integrable_mul
-        ((integrable_eval_νPlus I i integrable_id_γ1Plus).sub (integrable_const c0))
-        ((integrable_eval_νPlus I j integrable_id_γ1Plus).sub (integrable_const c0))
+        ((q3νPlus I i q2γ1Plus).sub (integrable_const c0))
+        ((q3νPlus I j q2γ1Plus).sub (integrable_const c0))
   have hg_sq_rew : ∀ x : I → ℝ, g x ^ 2 = ∑ i : I, ∑ j : I, (v i * v j) * ((x i - c0) * (x j - c0)) := by
     intro x
     simp only [g, sq, Finset.sum_mul_sum]
@@ -930,15 +930,15 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
     rw [Finset.sum_eq_single i]
     · rw [integral_const_mul]
       simp_rw [← sq]
-      rw [integral_eval_νPlus I i (f := fun t => (t - c0) ^ 2) (by fun_prop)]
+      rw [q11νPlus I i (f := fun t => (t - c0) ^ 2) (by fun_prop)]
       calc v i ^ 2 * ∫ t, (t - c0) ^ 2 ∂γ1Plus ≤ v i ^ 2 * 1 := by
-            gcongr; exact integral_sub_c0_sq_γ1Plus
+            gcongr; exact q25γ1Plus
         _ = v i ^ 2 := mul_one _
     · intro j _ hji
       rw [integral_const_mul, νPlus]
-      rw [integral_mul_eval_of_ne hji.symm (f := fun t => t - c0) (g := fun t => t - c0)
+      rw [q10 hji.symm (f := fun t => t - c0) (g := fun t => t - c0)
         (by fun_prop) (by fun_prop)]
-      rw [integral_sub_c0_γ1Plus, mul_zero, mul_zero]
+      rw [q29γ1Plus, mul_zero, mul_zero]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   have hv_sq_le : ∑ i : I, v i ^ 2 ≤ 100 := by
     have h1 : (∑ i : I, v i ^ 2) ^ 2 ≤ ((νPlus I).real D)⁻¹ * (∑ i : I, v i ^ 2) := by
@@ -960,28 +960,28 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
       have h2 : ∑ i : I, v i ^ 2 ≤ ((νPlus I).real D)⁻¹ := by nlinarith
       exact h2.trans hinv
   -- Step 5: Bound (1/N) ∑ |cos(π u_i / (2 c0))| ≤ 5 π / (c0 √N)
-  refine ⟨flipMap ε y0, huC, ?_⟩
-  have hcos_le : ∀ i : I, |Real.cos (Real.pi * (flipMap ε y0) i / (2 * c0))| ≤
+  refine ⟨q0 ε y0, huC, ?_⟩
+  have hcos_le : ∀ i : I, |Real.cos (Real.pi * (q0 ε y0) i / (2 * c0))| ≤
       Real.pi / (2 * c0) * |v i| := by
     intro i
-    have hzero : Real.cos (Real.pi * (signVal (ε i) * c0) / (2 * c0)) = 0 := by
-      have harg : Real.pi * (signVal (ε i) * c0) / (2 * c0) = signVal (ε i) * (Real.pi / 2) := by
+    have hzero : Real.cos (Real.pi * (q6 (ε i) * c0) / (2 * c0)) = 0 := by
+      have harg : Real.pi * (q6 (ε i) * c0) / (2 * c0) = q6 (ε i) * (Real.pi / 2) := by
         field_simp [hc0.ne']
       rw [harg]
-      cases ε i <;> simp [signVal, Real.cos_pi_div_two]
+      cases ε i <;> simp [q6, Real.cos_pi_div_two]
     rw [← sub_zero (Real.cos _), ← hzero]
-    calc |Real.cos (Real.pi * (flipMap ε y0) i / (2 * c0)) -
-            Real.cos (Real.pi * (signVal (ε i) * c0) / (2 * c0))|
-        ≤ |Real.pi * (flipMap ε y0) i / (2 * c0) -
-            Real.pi * (signVal (ε i) * c0) / (2 * c0)| := Real.abs_cos_sub_cos_le _ _
+    calc |Real.cos (Real.pi * (q0 ε y0) i / (2 * c0)) -
+            Real.cos (Real.pi * (q6 (ε i) * c0) / (2 * c0))|
+        ≤ |Real.pi * (q0 ε y0) i / (2 * c0) -
+            Real.pi * (q6 (ε i) * c0) / (2 * c0)| := Real.abs_cos_sub_cos_le _ _
       _ = Real.pi / (2 * c0) * |v i| := by
-          have harg : Real.pi * (flipMap ε y0) i / (2 * c0) -
-              Real.pi * (signVal (ε i) * c0) / (2 * c0) =
-              Real.pi / (2 * c0) * (signVal (ε i) * v i) := by
-            simp only [flipMap, v, ContinuousLinearEquiv.coe_mk, LinearEquiv.coe_mk,
+          have harg : Real.pi * (q0 ε y0) i / (2 * c0) -
+              Real.pi * (q6 (ε i) * c0) / (2 * c0) =
+              Real.pi / (2 * c0) * (q6 (ε i) * v i) := by
+            simp only [q0, v, ContinuousLinearEquiv.coe_mk, LinearEquiv.coe_mk,
               LinearMap.coe_mk, AddHom.coe_mk]
             ring
-          rw [harg, abs_mul, abs_mul, abs_signVal, one_mul,
+          rw [harg, abs_mul, abs_mul, q35, one_mul,
             abs_of_pos (div_pos hpi (by positivity))]
   have hl1_le : ∑ i : I, |v i| ≤ 10 * Real.sqrt (I.card : ℝ) := by
     have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset I) (fun _ => (1 : ℝ)) (fun i => |v i|)
@@ -993,7 +993,7 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
     nlinarith [Finset.sum_nonneg (s := (Finset.univ : Finset I)) (fun i _ => abs_nonneg (v i)),
       Real.sqrt_nonneg (I.card : ℝ)]
   have hN_pos : (0 : ℝ) < I.card := Nat.cast_pos.mpr hI
-  calc (I.card : ℝ)⁻¹ * ∑ i : I, |Real.cos (Real.pi * (flipMap ε y0) i / (2 * c0))|
+  calc (I.card : ℝ)⁻¹ * ∑ i : I, |Real.cos (Real.pi * (q0 ε y0) i / (2 * c0))|
       ≤ (I.card : ℝ)⁻¹ * ∑ i : I, (Real.pi / (2 * c0) * |v i|) := by
         gcongr with i _; exact hcos_le i
     _ = (I.card : ℝ)⁻¹ * (Real.pi / (2 * c0) * ∑ i : I, |v i|) := by
@@ -1010,26 +1010,26 @@ lemma exists_mem_convex_small_avgCos {I : Finset ℕ} (hI : 0 < I.card) {C : Set
 
 /- ### Section 7: Finite-dimensional obstruction and lift to `ℝ^ℕ` -/
 
-lemma finite_dim_obstruction :
+lemma q22 :
     ∃ (I : Finset ℕ) (A : Set (I → ℝ)), MeasurableSet A ∧ Balanced ℝ A ∧
       (0.99 : ℝ≥0∞) < μN I A ∧
       ∀ C : Set (I → ℝ), IsCompact C → Convex ℝ C → C ⊆ A + A → μN I C < (0.01 : ℝ≥0∞) := by
-  have hc0 : 0 < c0 := c0_pos
+  have hc0 : 0 < c0 := q34
   have hα0 : 0 < α0 := α0_pos
   have hpi : 0 < Real.pi := Real.pi_pos
-  obtain ⟨N₀, hN₀⟩ := exists_N_measure_goodSet_gt
+  obtain ⟨N₀, hN₀⟩ := q15
   obtain ⟨N₁, hN₁⟩ := exists_nat_gt ((5 * Real.pi / (c0 * α0)) ^ 2)
   set N : ℕ := max (max N₀ N₁) 1
   set I : Finset ℕ := Finset.range N
   have hcard : I.card = N := Finset.card_range N
   have hI_pos : 0 < I.card := by rw [hcard]; exact lt_of_lt_of_le Nat.zero_lt_one (le_max_right _ _)
-  refine ⟨I, goodSet I, measurableSet_goodSet I, balanced_goodSet I,
+  refine ⟨I, q7 I, q12 I, q32 I,
     hN₀ I (by rw [hcard]; exact le_trans (le_max_left _ _) (le_max_left _ _)), ?_⟩
   intro C hCc hCv hCsub
   by_contra hge
   push Not at hge
-  obtain ⟨u, huC, hu_le⟩ := exists_mem_convex_small_avgCos hI_pos hCc hCv hge
-  have hu_ge := sum_abs_cos_ge_of_mem_add (hCsub huC)
+  obtain ⟨u, huC, hu_le⟩ := q13 hI_pos hCc hCv hge
+  have hu_ge := q17 (hCsub huC)
   have hN1_lt : (5 * Real.pi / (c0 * α0)) ^ 2 < (I.card : ℝ) := by
     rw [hcard]
     exact hN₁.trans_le (Nat.cast_le.mpr (le_trans (le_max_right _ _) (le_max_left _ _)))
@@ -1046,20 +1046,20 @@ lemma finite_dim_obstruction :
     nlinarith
   linarith
 
-lemma cylinder_measure (I : Finset ℕ) (A : Set (I → ℝ)) (hA : MeasurableSet A) :
+lemma q21 (I : Finset ℕ) (A : Set (I → ℝ)) (hA : MeasurableSet A) :
     Green54.gaussianMeasureInf (I.restrict ⁻¹' A) = μN I A := by
   rw [← Measure.map_apply I.continuous_restrict.measurable hA]
   rw [Green54.gaussianMeasureInf, Measure.infinitePi_map_restrict]
   rfl
 
 theorem main : type_of% @Green54.green_54_known_case := by
-  obtain ⟨I, A, hAm, hAbal, hAgt, hsmall⟩ := finite_dim_obstruction
+  obtain ⟨I, A, hAm, hAbal, hAgt, hsmall⟩ := q22
   intro hall
   have hprob : IsProbabilityMeasure Green54.gaussianMeasureInf := by
     unfold Green54.gaussianMeasureInf; infer_instance
   have hS : MeasurableSet (I.restrict (π := fun _ : ℕ => ℝ) ⁻¹' A) :=
     hAm.preimage (Finset.continuous_restrict (A := fun _ : ℕ => ℝ) I).measurable
-  have hmeas := cylinder_measure I A hAm
+  have hmeas := q21 I A hAm
   obtain ⟨K₀, hK₀A, hK₀, hrK₀⟩ := hS.exists_lt_isCompact_of_ne_top
     (μ := Green54.gaussianMeasureInf) (measure_ne_top _ _) (by rw [hmeas]; exact hAgt)
   let K : Set (ℕ → ℝ) :=
@@ -1094,7 +1094,7 @@ theorem main : type_of% @Green54.green_54_known_case := by
     obtain ⟨u, hu, v, hv, rfl⟩ := hCsub hx
     exact ⟨_, hKA hu, _, hKA hv, rfl⟩
   apply (hsmall D hDc hDv hDA).not_ge
-  rw [← cylinder_measure I D hDc.measurableSet]
+  rw [← q21 I D hDc.measurableSet]
   exact hCm.trans (measure_mono (Set.subset_preimage_image _ _))
 
 end Green54Counterexample
