@@ -86,12 +86,6 @@ theorem sum_inv_eq (hpos : ∀ a ∈ S, 0 < a) :
     Finset.prod_ne_zero_iff.2 fun b hb => by
       exact_mod_cast (hpos b (Finset.mem_of_mem_erase hb)).ne'
   field_simp
-
-theorem sum_one_div_eq (hpos : ∀ a ∈ S, 0 < a) :
-    (∑ a ∈ S, 1 / (a : ℚ)) = (A S : ℚ) / (M S : ℚ) := by
-  simpa only [one_div] using sum_inv_eq hpos
-
-/-- The reduced numerator of `∑ 1/a` is `A S`. -/
 theorem sum_inv_num (hS : Admissible S) : (∑ a ∈ S, (a : ℚ)⁻¹).num = A S := by
   rw [sum_inv_eq hS.1]
   have hb : (0 : ℤ) < (M S : ℤ) := by exact_mod_cast M_pos hS.1
@@ -143,13 +137,6 @@ theorem disjoint_of_solution (hP : Admissible P) (hQ : Admissible Q) (h1 : 1 ∉
   have hx2 : x ∣ M P := Finset.dvd_prod_of_mem (fun b => b) hxP
   have : x ∣ 1 := gcd_A_M hP ▸ Nat.dvd_gcd hx1 hx2
   exact h1 (Finset.mem_union_left _ (Nat.dvd_one.1 this ▸ hxP))
-
-theorem inter_eq_empty_of_solution (hP : Admissible P) (hQ : Admissible Q) (h1 : 1 ∉ P ∪ Q)
-    (heq : (∑ a ∈ P, (a : ℚ)⁻¹) * (∑ b ∈ Q, (b : ℚ)⁻¹) = 1) : P ∩ Q = ∅ :=
-  Finset.disjoint_iff_inter_eq_empty.1 (disjoint_of_solution hP hQ h1 heq)
-
-/-! ## Sets of primes -/
-
 lemma admissible_of_primes (h : ∀ p ∈ S, p.Prime) : Admissible S :=
   ⟨fun p hp => (h p hp).pos, fun p hp q hq hpq => (Nat.coprime_primes (h p hp) (h q hq)).2 hpq⟩
 
@@ -263,174 +250,10 @@ namespace OMA.Phillips307
 
 open Finset
 
-/-- The 58 primes below 277. -/
-def F58 : Finset ℕ :=
-  {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89,
-    97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191,
-    193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271}
-
-set_option maxRecDepth 100000 in
-lemma F58_card : F58.card = 58 := by decide
-
-set_option maxRecDepth 100000 in
-lemma F58_bounds : ∀ p ∈ F58, 0 < p ∧ p < 277 := by decide
-
-lemma F58_sum : (∑ p ∈ F58, (p : ℚ)⁻¹) < 2 := by
-  simp only [F58]
-  norm_num
-
-set_option maxRecDepth 100000 in
-/-- Every prime outside `F58` is at least 277. -/
-lemma le_of_prime_notMem_F58 {p : ℕ} (hp : p.Prime) (h : p ∉ F58) : 277 ≤ p := by
-  by_contra hlt
-  push Not at hlt
-  interval_cases p <;> first | exact h (by decide) | exact absurd hp (by norm_num)
-
-/-- Comparison against any set `F` of `k` numbers in `(0, B)` containing every prime `< B`. -/
-lemma sum_inv_primes_le_of {F V : Finset ℕ} {k B : ℕ} (hB : 0 < B) (hFcard : F.card = k)
-    (hFb : ∀ p ∈ F, 0 < p ∧ p < B) (hFp : ∀ p, p.Prime → p ∉ F → B ≤ p)
-    (hV : ∀ p ∈ V, p.Prime) (hcard : V.card ≤ k) :
-    (∑ p ∈ V, (p : ℚ)⁻¹) ≤ ∑ p ∈ F, (p : ℚ)⁻¹ := by
-  rw [← Finset.sum_inter_add_sum_sdiff V F, ← Finset.sum_inter_add_sum_sdiff F V,
-    Finset.inter_comm F V]
-  have h1 : (∑ p ∈ V \ F, (p : ℚ)⁻¹) ≤ (V \ F).card • (B : ℚ)⁻¹ := by
-    refine Finset.sum_le_card_nsmul _ _ _ fun p hp => ?_
-    obtain ⟨hpV, hpF⟩ := Finset.mem_sdiff.1 hp
-    have h277 : (B : ℚ) ≤ p := by exact_mod_cast hFp p (hV p hpV) hpF
-    exact inv_anti₀ (by exact_mod_cast hB) h277
-  have h2 : (F \ V).card • (B : ℚ)⁻¹ ≤ ∑ p ∈ F \ V, (p : ℚ)⁻¹ := by
-    refine Finset.card_nsmul_le_sum _ _ _ fun p hp => ?_
-    obtain ⟨hpos, hlt⟩ := hFb p (Finset.mem_sdiff.1 hp).1
-    exact inv_anti₀ (by exact_mod_cast hpos) (by exact_mod_cast hlt.le)
-  have hc : (V \ F).card ≤ (F \ V).card := by
-    have a := Finset.card_sdiff_add_card_inter V F
-    have b := Finset.card_sdiff_add_card_inter F V
-    rw [Finset.inter_comm, hFcard] at b
-    omega
-  have h3 : (V \ F).card • (B : ℚ)⁻¹ ≤ (F \ V).card • (B : ℚ)⁻¹ := by
-    rw [nsmul_eq_mul, nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc) (by positivity)
-  linarith
-
-/-- At most 58 primes have reciprocal sum at most that of the 58 primes below 277. -/
-lemma sum_inv_primes_le {V : Finset ℕ} (hV : ∀ p ∈ V, p.Prime) (hcard : V.card ≤ 58) :
-    (∑ p ∈ V, (p : ℚ)⁻¹) ≤ ∑ p ∈ F58, (p : ℚ)⁻¹ :=
-  sum_inv_primes_le_of (by norm_num) F58_card F58_bounds (fun _ hp h => le_of_prime_notMem_F58 hp h) hV hcard
-
-/-- On a pairwise-coprime set of integers `> 1`, `minFac` is injective onto primes and
-`1/x ≤ 1/minFac x`. -/
-lemma sum_inv_le_minFac {U : Finset ℕ} (hgt : ∀ x ∈ U, 1 < x)
-    (hcop : (U : Set ℕ).Pairwise Nat.Coprime) :
-    (∑ x ∈ U, (x : ℚ)⁻¹) ≤ ∑ p ∈ U.image Nat.minFac, (p : ℚ)⁻¹ ∧
-      (U.image Nat.minFac).card = U.card ∧ ∀ p ∈ U.image Nat.minFac, p.Prime := by
-  have hinj : Set.InjOn Nat.minFac (U : Set ℕ) := by
-    intro x hx y hy hxy
-    by_contra hne
-    have c := hcop hx hy hne
-    have hdx : x.minFac ∣ x := Nat.minFac_dvd x
-    have hdy : x.minFac ∣ y := hxy ▸ Nat.minFac_dvd y
-    have h1 : x.minFac ∣ 1 := c ▸ Nat.dvd_gcd hdx hdy
-    have : x = 1 := Nat.minFac_eq_one_iff.1 (Nat.dvd_one.1 h1)
-    exact absurd (hgt x hx) (by omega)
-  refine ⟨?_, Finset.card_image_of_injOn hinj, ?_⟩
-  · rw [Finset.sum_image hinj]
-    refine Finset.sum_le_sum fun x hx => ?_
-    have hx0 : 0 < x := by have := hgt x hx; omega
-    exact inv_anti₀ (by exact_mod_cast Nat.minFac_pos x)
-      (by exact_mod_cast Nat.minFac_le hx0)
-  · intro p hp
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hp
-    exact Nat.minFac_prime (by have := hgt x hx; omega)
-
-/-- In a solution, elements of `P` and `Q` are coprime. -/
-lemma cross_coprime {P Q : Finset ℕ} (hP : Admissible P) (hQ : Admissible Q)
-    (heq : (∑ a ∈ P, (a : ℚ)⁻¹) * (∑ b ∈ Q, (b : ℚ)⁻¹) = 1) {a b : ℕ} (ha : a ∈ P)
-    (hb : b ∈ Q) : Nat.Coprime a b := by
-  have e := ((forcing hP hQ).1 heq).1
-  have c : Nat.Coprime (M P) (M Q) := e ▸ (coprime_A_M hP).symm
-  exact Nat.Coprime.coprime_dvd_right (Finset.dvd_prod_of_mem (fun x => x) hb)
-    (Nat.Coprime.coprime_dvd_left (Finset.dvd_prod_of_mem (fun x => x) ha) c)
-
-/-- AM-GM for a product equal to one. -/
-lemma two_le_add_of_mul_eq_one {s t : ℚ} (hs : 0 ≤ s) (ht : 0 ≤ t) (h : s * t = 1) :
-    2 ≤ s + t := by
-  nlinarith [sq_nonneg (s - t)]
-
-/-- **E6: the floor.** Any solution of the coprime variant with `1 ∉ P ∪ Q` uses at least
-59 numbers. -/
-theorem card_floor {P Q : Finset ℕ} (hP : Admissible P) (hQ : Admissible Q) (h1 : 1 ∉ P ∪ Q)
-    (heq : (∑ a ∈ P, (a : ℚ)⁻¹) * (∑ b ∈ Q, (b : ℚ)⁻¹) = 1) : 59 ≤ (P ∪ Q).card := by
-  by_contra hlt
-  push Not at hlt
-  have hgt : ∀ x ∈ P ∪ Q, 1 < x := by
-    intro x hx
-    have hpos : 0 < x := by
-      rcases Finset.mem_union.1 hx with h | h
-      · exact hP.1 x h
-      · exact hQ.1 x h
-    have hne : x ≠ 1 := fun e => h1 (e ▸ hx)
-    omega
-  have hcop : ((P ∪ Q : Finset ℕ) : Set ℕ).Pairwise Nat.Coprime := by
-    intro x hx y hy hne
-    simp only [Finset.coe_union, Set.mem_union, Finset.mem_coe] at hx hy
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact hP.2 hx hy hne
-    · exact cross_coprime hP hQ heq hx hy
-    · exact (cross_coprime hP hQ heq hy hx).symm
-    · exact hQ.2 hx hy hne
-  obtain ⟨hle, hcard, hprime⟩ := sum_inv_le_minFac hgt hcop
-  have hV := sum_inv_primes_le hprime (by omega)
-  have hsum : (∑ x ∈ P ∪ Q, (x : ℚ)⁻¹) = (∑ a ∈ P, (a : ℚ)⁻¹) + ∑ b ∈ Q, (b : ℚ)⁻¹ :=
-    Finset.sum_union (disjoint_of_solution hP hQ h1 heq)
-  have hamgm := two_le_add_of_mul_eq_one
-    (Finset.sum_nonneg fun a _ => inv_nonneg.2 (Nat.cast_nonneg a))
-    (Finset.sum_nonneg fun b _ => inv_nonneg.2 (Nat.cast_nonneg b)) heq
-  linarith [F58_sum]
-
-/-- The floor in the exact form of formal-conjectures' `erdos_307.variants.coprime_one_notMem`
-hypotheses. -/
-theorem coprime_one_notMem_card_floor {P Q : Finset ℕ} (h1 : 1 ∉ P ∪ Q) (hcP : 1 < P.card)
-    (hcQ : 1 < Q.card) (cP : (P : Set ℕ).Pairwise Nat.Coprime)
-    (cQ : (Q : Set ℕ).Pairwise Nat.Coprime)
-    (heq : 1 = (∑ p ∈ P, (p : ℚ)⁻¹) * (∑ q ∈ Q, (q : ℚ)⁻¹)) : 59 ≤ (P ∪ Q).card :=
-  card_floor ⟨pos_of_variant (fun h => h1 (Finset.mem_union_left _ h)) hcP cP, cP⟩
-    ⟨pos_of_variant (fun h => h1 (Finset.mem_union_right _ h)) hcQ cQ, cQ⟩ h1 heq.symm
-
-/-- Cross-check: the same argument gives the 59-prime half of the upstream `erdos_307.barrier`
-(Bonfioli), with no `Q.Nonempty` hypothesis. -/
-theorem prime_card_floor {P Q : Finset ℕ} (hP : ∀ p ∈ P, p.Prime) (hQ : ∀ q ∈ Q, q.Prime)
-    (heq : 1 = (∑ p ∈ P, (p : ℚ)⁻¹) * (∑ q ∈ Q, (q : ℚ)⁻¹)) : 59 ≤ (P ∪ Q).card := by
-  refine card_floor (admissible_of_primes hP) (admissible_of_primes hQ) ?_ heq.symm
-  intro h
-  rcases Finset.mem_union.1 h with h | h
-  · exact Nat.not_prime_one (hP 1 h)
-  · exact Nat.not_prime_one (hQ 1 h)
-
 end OMA.Phillips307
-
--- ===== Erdos307/Square.lean =====
-
-/-!
-# Erdős #307 — the square criterion and the closing lemma (E7)
-
-* `A_union` : for disjoint positive `P`, `Q` : `A (P ∪ Q) = A P * M Q + A Q * M P`.
-* `square_criterion` : in a solution with `P`, `Q` disjoint,
-  `A (P ∪ Q) = M P ^ 2 + M Q ^ 2` and `M (P ∪ Q) = M P * M Q`; hence (`square_pm`)
-  `A U + 2 M U = (M P + M Q)²` and `A U − 2 M U = (M P − M Q)²`.
-* `prime_square` : for prime sets, `n = ∏ (P ∪ Q)` has `n' + 2n` and `n' − 2n` both squares
-  (`n'` the arithmetic derivative, `sqfDeriv`).
-* `closing` : if `P0`, `Q0` are admissible, cross-coprime and `M Q0 · M P0 = A Q0 · A P0 + 1`,
-  then `P0 ∪ {M Q0² + A Q0 · M P0}` and `Q0 ∪ {M Q0 · A P0 + M P0²}` solve the equation, with
-  everything pairwise coprime. `coprime_one_notMem_of_closing` : such a pair with
-  `1 ∉ P0 ∪ Q0`, both nonempty, proves the open variant `erdos_307.variants.coprime_one_notMem`.
--/
-
 namespace OMA.Phillips307
-
 open Finset
-
 variable {P Q : Finset ℕ}
-
 lemma M_union (h : Disjoint P Q) : M (P ∪ Q) = M P * M Q := Finset.prod_union h
 
 lemma pos_union (hP : ∀ a ∈ P, 0 < a) (hQ : ∀ b ∈ Q, 0 < b) : ∀ x ∈ P ∪ Q, 0 < x := by
@@ -451,55 +274,8 @@ lemma A_union (hP : ∀ a ∈ P, 0 < a) (hQ : ∀ b ∈ Q, 0 < b) (h : Disjoint 
     linarith
   exact_mod_cast key
 
-/-- **Square criterion.** -/
-theorem square_criterion (hP : Admissible P) (hQ : Admissible Q) (hd : Disjoint P Q)
-    (heq : (∑ a ∈ P, (a : ℚ)⁻¹) * (∑ b ∈ Q, (b : ℚ)⁻¹) = 1) :
-    A (P ∪ Q) = M P ^ 2 + M Q ^ 2 ∧ M (P ∪ Q) = M P * M Q := by
-  obtain ⟨e1, e2⟩ := (forcing hP hQ).1 heq
-  refine ⟨?_, M_union hd⟩
-  rw [A_union hP.1 hQ.1 hd, e1, e2]
-  ring
-
-theorem square_pm (hP : Admissible P) (hQ : Admissible Q) (hd : Disjoint P Q)
-    (heq : (∑ a ∈ P, (a : ℚ)⁻¹) * (∑ b ∈ Q, (b : ℚ)⁻¹) = 1) :
-    A (P ∪ Q) + 2 * M (P ∪ Q) = (M P + M Q) ^ 2 ∧
-      (A (P ∪ Q) : ℤ) - 2 * M (P ∪ Q) = ((M P : ℤ) - M Q) ^ 2 := by
-  obtain ⟨h1, h2⟩ := square_criterion hP hQ hd heq
-  refine ⟨by rw [h1, h2]; ring, ?_⟩
-  rw [h1, h2]
-  push_cast
-  ring
-
-/-- For the open variant (`1 ∉ P ∪ Q`) disjointness is automatic. -/
-theorem square_pm_of_one_notMem (hP : Admissible P) (hQ : Admissible Q) (h1 : 1 ∉ P ∪ Q)
-    (heq : (∑ a ∈ P, (a : ℚ)⁻¹) * (∑ b ∈ Q, (b : ℚ)⁻¹) = 1) :
-    IsSquare (A (P ∪ Q) + 2 * M (P ∪ Q)) ∧ IsSquare ((A (P ∪ Q) : ℤ) - 2 * M (P ∪ Q)) := by
-  obtain ⟨h1', h2'⟩ := square_pm hP hQ (disjoint_of_solution hP hQ h1 heq) heq
-  exact ⟨⟨M P + M Q, by rw [h1']; ring⟩, ⟨(M P : ℤ) - M Q, by rw [h2']; ring⟩⟩
-
-/-- **Prime form:** for a solution in primes and `n = ∏ (P ∪ Q)`, both `n' + 2n` and `n' − 2n` are
-perfect squares, `n'` the arithmetic derivative. -/
-theorem prime_square (hP : ∀ p ∈ P, p.Prime) (hQ : ∀ q ∈ Q, q.Prime)
-    (heq : (∑ a ∈ P, (a : ℚ)⁻¹) * (∑ b ∈ Q, (b : ℚ)⁻¹) = 1) :
-    IsSquare (sqfDeriv (M (P ∪ Q)) + 2 * M (P ∪ Q)) ∧
-      IsSquare ((sqfDeriv (M (P ∪ Q)) : ℤ) - 2 * M (P ∪ Q)) := by
-  have hU : ∀ x ∈ P ∪ Q, x.Prime := by
-    intro x hx
-    rcases Finset.mem_union.1 hx with h | h
-    · exact hP x h
-    · exact hQ x h
-  rw [sqfDeriv_M hU]
-  refine square_pm_of_one_notMem (admissible_of_primes hP) (admissible_of_primes hQ) ?_ heq
-  intro h
-  exact Nat.not_prime_one (hU 1 h)
-
-/-! ## The closing lemma -/
-
 section closing
-
 variable {P0 Q0 : Finset ℕ}
-
-/-- **Closing lemma.** A pair with `M Q0 · M P0 = A Q0 · A P0 + 1` closes to a solution. -/
 theorem closing (hP : Admissible P0) (hQ : Admissible Q0)
     (hcross : ∀ a ∈ P0, ∀ b ∈ Q0, Nat.Coprime a b) (hQne : Q0.Nonempty) (hPne : P0.Nonempty)
     (h1 : 1 ∉ P0 ∪ Q0) (hD : M Q0 * M P0 = A Q0 * A P0 + 1) :
@@ -1064,167 +840,9 @@ lemma dev_union {P Q S : Finset ℕ} (hP : ∀ a ∈ P, 0 < a) (hS : ∀ s ∈ S
   push_cast
   ring
 
-/-- The descent hypothesis in Egyptian-fraction form (same conclusion, stated through
-`M(S)·Dev − E·A(S)`); it implies `DescentHypDeep`. -/
-def EgyptHypDeep (M₀ : ℕ) : Prop :=
-  ∀ P Q : Finset ℕ, Deep M₀ P Q → 1 < Dev P Q →
-    ∃ S : Finset ℕ, (∀ s ∈ S, 1 < s ∧ Nat.Coprime s (M P * M Q * A Q)) ∧
-      (S : Set ℕ).Pairwise Nat.Coprime ∧
-      0 < (M S : ℤ) * Dev P Q - ((A Q : ℤ) * M P) * A S ∧
-      (M S : ℤ) * Dev P Q - ((A Q : ℤ) * M P) * A S < Dev P Q
-
-theorem descentHypDeep_of_egypt {M₀ : ℕ} (H : EgyptHypDeep M₀) : DescentHypDeep M₀ := by
-  intro P Q hD hgt
-  obtain ⟨S, hS, hSc, h1, h2⟩ := H P Q hD hgt
-  refine ⟨S, hS, hSc, ?_, ?_⟩ <;>
-  · have hdisj : Disjoint P S := by
-      rw [Finset.disjoint_left]
-      intro a haP haS
-      have hc : Nat.Coprime a (M P) := Nat.Coprime.coprime_dvd_right
-        (Dvd.intro (M Q * A Q) (by ring)) (hS a haS).2
-      have := Nat.Coprime.eq_one_of_dvd hc (Finset.dvd_prod_of_mem (fun b => b) haP)
-      have := (hS a haS).1
-      omega
-    rwa [dev_union hD.1.1.1 (fun s hs => by have := (hS s hs).1; omega) hdisj]
-
-/-! ## A proved special case: the greedy element -/
-
-/-- In a deep state, `Dev` and `E = A(Q)·M(P)` share no prime factor. -/
-lemma not_dvd_dev_and_E {M₀ : ℕ} {P Q : Finset ℕ} (hD : Deep M₀ P Q) {p : ℕ} (hp : p.Prime)
-    (h1 : (p : ℤ) ∣ Dev P Q) (h2 : p ∣ A Q * M P) : False := by
-  obtain ⟨⟨hP, hQ, -, -, -, -, -⟩, -, hcop, -, -⟩ := hD
-  have cAP := coprime_A_M hP
-  have cAQ := coprime_A_M hQ
-  have bad : ∀ {a b : ℕ}, Nat.Coprime a b → p ∣ a → p ∣ b → False := fun hab ha hb => by
-    have : p ∣ Nat.gcd _ _ := Nat.dvd_gcd ha hb
-    rw [hab] at this
-    exact hp.one_lt.ne' (Nat.dvd_one.1 this)
-  unfold Dev at h1
-  rcases (Nat.Prime.dvd_mul hp).1 h2 with hA | hM
-  · -- p ∣ A Q ⇒ p ∣ M Q · M P
-    have : (p : ℤ) ∣ (M Q : ℤ) * M P := by
-      have hAA : (p : ℤ) ∣ (A Q : ℤ) * A P := Dvd.dvd.mul_right (by exact_mod_cast hA) _
-      have := dvd_add h1 hAA
-      simpa using this
-    have : p ∣ M Q * M P := by exact_mod_cast this
-    rcases (Nat.Prime.dvd_mul hp).1 this with h | h
-    · exact bad cAQ hA h
-    · exact bad hcop h hA
-  · -- p ∣ M P ⇒ p ∣ A Q · A P
-    have : (p : ℤ) ∣ (A Q : ℤ) * A P := by
-      have hMM : (p : ℤ) ∣ (M Q : ℤ) * M P := Dvd.dvd.mul_left (by exact_mod_cast hM) _
-      have := dvd_sub hMM h1
-      simpa using this
-    have : p ∣ A Q * A P := by exact_mod_cast this
-    rcases (Nat.Prime.dvd_mul hp).1 this with h | h
-    · exact bad hcop hM h
-    · exact bad cAP h hM
-
-/-- **Greedy descent (proved).** In a deep state with `Dev > 1`, if the greedy element
-`s = ⌊E/Dev⌋ + 1` (`E = A(Q)·M(P)`) is `> 1` and coprime to `M(P)·M(Q)·A(Q)`, then `S = {s}`
-descends: `Dev′ = Dev − (E mod Dev) ∈ (0, Dev)`. -/
-theorem greedy_descends {M₀ : ℕ} {P Q : Finset ℕ} (hD : Deep M₀ P Q) (hgt : 1 < Dev P Q)
-    (hs1 : 1 < A Q * M P / (Dev P Q).toNat + 1)
-    (hsc : Nat.Coprime (A Q * M P / (Dev P Q).toNat + 1) (M P * M Q * A Q)) :
-    ∃ S : Finset ℕ, (∀ s ∈ S, 1 < s ∧ Nat.Coprime s (M P * M Q * A Q)) ∧
-      (S : Set ℕ).Pairwise Nat.Coprime ∧ 0 < Dev (P ∪ S) Q ∧ Dev (P ∪ S) Q < Dev P Q := by
-  obtain ⟨d, hdD⟩ : ∃ d : ℕ, (d : ℤ) = Dev P Q := ⟨(Dev P Q).toNat, Int.toNat_of_nonneg (by omega)⟩
-  have hdt : (Dev P Q).toNat = d := by rw [← hdD]; simp
-  rw [hdt] at hs1 hsc
-  have hd1 : 1 < d := by omega
-  -- d does not divide E = A(Q)·M(P) (coprime, d > 1)
-  have hmod : A Q * M P % d ≠ 0 := by
-    intro h0
-    have hdvd : d ∣ A Q * M P := Nat.dvd_of_mod_eq_zero h0
-    have hp := Nat.minFac_prime (show d ≠ 1 by omega)
-    exact not_dvd_dev_and_E hD hp (by rw [← hdD]; exact_mod_cast Nat.minFac_dvd d)
-      ((Nat.minFac_dvd d).trans hdvd)
-  have hlt : A Q * M P % d < d := Nat.mod_lt _ (by omega)
-  have hdiv := Nat.div_add_mod (A Q * M P) d
-  have hsP : A Q * M P / d + 1 ∉ P := by
-    intro hm
-    have hc : Nat.Coprime (A Q * M P / d + 1) (M P) := Nat.Coprime.coprime_dvd_right
-      (Dvd.intro (M Q * A Q) (by ring)) hsc
-    have := Nat.Coprime.eq_one_of_dvd hc (Finset.dvd_prod_of_mem (fun b => b) hm)
-    omega
-  have hdisj : Disjoint P {A Q * M P / d + 1} := Finset.disjoint_singleton_right.2 hsP
-  have hform := dev_union (Q := Q) hD.1.1.1
-    (fun t ht => by rw [Finset.mem_singleton.1 ht]; omega) hdisj
-  have hMs : M {A Q * M P / d + 1} = A Q * M P / d + 1 := by simp [M]
-  have hAs : A {A Q * M P / d + 1} = 1 := by simp [A, M]
-  rw [hMs, hAs] at hform
-  have key : Dev (P ∪ {A Q * M P / d + 1}) Q = (d : ℤ) - ((A Q * M P % d : ℕ) : ℤ) := by
-    rw [hform, ← hdD]
-    have h' : ((A Q * M P : ℕ) : ℤ) =
-        (d : ℤ) * ((A Q * M P / d : ℕ) : ℤ) + ((A Q * M P % d : ℕ) : ℤ) := by
-      exact_mod_cast hdiv.symm
-    push_cast at h' ⊢
-    linear_combination (-1 : ℤ) * h'
-  have hr : 0 < A Q * M P % d := Nat.pos_of_ne_zero hmod
-  refine ⟨{A Q * M P / d + 1}, ?_, by simp, ?_, ?_⟩
-  · intro t ht
-    rw [Finset.mem_singleton.1 ht]
-    exact ⟨hs1, hsc⟩
-  · rw [key]; omega
-  · rw [key, ← hdD]; omega
-
-/-- So the hypothesis only needs assuming at **hard** states, where the greedy element is not
-admissible. -/
-def EgyptHypHard (M₀ : ℕ) : Prop :=
-  ∀ P Q : Finset ℕ, Deep M₀ P Q → 1 < Dev P Q →
-    ¬ (1 < A Q * M P / (Dev P Q).toNat + 1 ∧
-      Nat.Coprime (A Q * M P / (Dev P Q).toNat + 1) (M P * M Q * A Q)) →
-    ∃ S : Finset ℕ, (∀ s ∈ S, 1 < s ∧ Nat.Coprime s (M P * M Q * A Q)) ∧
-      (S : Set ℕ).Pairwise Nat.Coprime ∧ 0 < Dev (P ∪ S) Q ∧ Dev (P ∪ S) Q < Dev P Q
-
-theorem descentHypDeep_of_hard {M₀ : ℕ} (H : EgyptHypHard M₀) : DescentHypDeep M₀ := by
-  intro P Q hD hgt
-  by_cases hg : 1 < A Q * M P / (Dev P Q).toNat + 1 ∧
-      Nat.Coprime (A Q * M P / (Dev P Q).toNat + 1) (M P * M Q * A Q)
-  · exact greedy_descends hD hgt hg.1 hg.2
-  · exact H P Q hD hgt hg
-
-/-- **Headline.** The open coprime / 1-excluded variant of Erdős #307 follows from the descent
-hypothesis at *hard* deep states only (those whose greedy element is not admissible), given one
-deep seed. Easy states are handled unconditionally by `greedy_descends`. -/
-theorem coprime_one_notMem_of_hard (M₀ : ℕ) (H : EgyptHypHard M₀) (P0 Q0 : Finset ℕ)
-    (h0 : Deep M₀ P0 Q0) : CoprimeOneNotMem :=
-  coprime_one_notMem_of_descentDeep M₀ (descentHypDeep_of_hard H) P0 Q0 h0
-
-/-- Gemini's halving form (`Dev′ < Dev/2`) is a special case of the descent hypothesis. -/
-theorem descentHyp_of_halving
-    (H : ∀ P Q : Finset ℕ, Good P Q → 1 < Dev P Q →
-      ∃ x y : ℕ, 1 < x ∧ 1 < y ∧ x ≠ y ∧ Nat.Coprime x (M P * M Q) ∧
-        Nat.Coprime y (M P * M Q) ∧ Nat.Coprime x y ∧
-        0 < Dev (insert x (insert y P)) Q ∧ 2 * Dev (insert x (insert y P)) Q < Dev P Q) :
-    DescentHyp := by
-  intro P Q hG hgt
-  obtain ⟨x, y, h1, h2, h3, h4, h5, h6, h7, h8⟩ := H P Q hG hgt
-  exact ⟨x, y, h1, h2, h3, h4, h5, h6, h7, by linarith⟩
-
 end OMA.Phillips307
-
--- ===== Erdos307/ImplicitChain.lean =====
-
-/-!
-# Kernel check of implicit descent chains (Claude, 2026-11-25)
-
-A chain is given by `Q`, a seed `P₀` and deviations `d₀, d₁, …, dₙ`. The elements are
-`sⱼ = (Eⱼ + dⱼ₊₁)/dⱼ` with `E₀ = A(Q)·M(P₀)` and `Eⱼ₊₁ = Eⱼ·sⱼ`. They are never computed: a Bool checker
-works with residues only, and `chain_sound` turns a `true` answer into the hypotheses of `closing`.
-
-* `implicit_step`: one step preserves admissibility, cross-coprimality and `1 ∉ P`, and moves `Dev` from
-  `d` to `d'`.
-* `stepCheck`, `stepCheck_sound`: the residue checker and its soundness.
--/
-
 namespace OMA.Phillips307
-
 open Finset
-
-/-- **One implicit step.** If `s·d = E + d'` with `E = A(Q)·M(P)`, `d'` coprime to `E`, `s` coprime to
-every element of `Q` and `s > 1`, then `insert s P` is again admissible, cross-coprime with `Q`, free
-of `1`, and has deviation `d'`. -/
 theorem implicit_step {P Q : Finset ℕ} {d d' s : ℕ}
     (hP : Admissible P) (hcross : ∀ a ∈ P, ∀ b ∈ Q, Nat.Coprime a b) (h1 : 1 ∉ P)
     (hdev : Dev P Q = d)
