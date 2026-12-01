@@ -274,101 +274,90 @@ theorem sum_clsf (f : R → ℕ) (hf : ∀ t, f t < 22) (g : ℕ → ℕ) (P : R
 /-- The lines, numbered by their base-3 digits. -/
 abbrev E : R ≃ Fin (3 ^ 3) := finFunctionFinEquiv
 
+/-- The number of admissible successors of `(a, b)` in class `c`. -/
+abbrev W (a b : Fin (3 ^ 3)) (c : ℕ) : ℕ :=
+  (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
+    (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card
+
 theorem cntN_0 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 0 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_1 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 1 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_2 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 2 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_3 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 3 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_4 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 4 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_5 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 5 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_6 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 6 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_7 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 7 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_8 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 8 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_9 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 9 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_10 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 10 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_11 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 11 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_12 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 12 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_13 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 13 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem cntN_14 : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 = 14 → ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   decide +kernel
 
 theorem chunk_lt : ∀ a b : Fin (3 ^ 3), ((a : ℕ) * 27 + (b : ℕ)) / 50 < 15 := by decide +kernel
 
 theorem cntN (a b : Fin (3 ^ 3)) : ∀ c < 22,
-    (Finset.univ.filter (fun x : Fin (3 ^ 3) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
+    W a b c =
       Mt (cls2 (E.symm a) (E.symm b)) c := by
   have h := chunk_lt a b
   generalize hq : ((a : ℕ) * 27 + (b : ℕ)) / 50 = q at h
@@ -393,7 +382,7 @@ theorem cnt (s t : R) (c : ℕ) (hc : c < 22) :
     (Finset.univ.filter (fun u : R => cls2 t u = c ∧ (ok s ∧ compat s t ∧ tri s t u))).card =
       Mt (cls2 s t) c := by
   have h := cntN (E s) (E t) c hc
-  simp only [Equiv.symm_apply_apply] at h
+  simp only [W, Equiv.symm_apply_apply] at h
   rw [← h, Finset.card_filter, Finset.card_filter]
   exact (Equiv.sum_comp E.symm
     (fun u : R => if cls2 t u = c ∧ (ok s ∧ compat s t ∧ tri s t u) then 1 else 0)).symm
