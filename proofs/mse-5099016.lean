@@ -8,7 +8,7 @@ import Mathlib
 Removing all vertices of a graph by reductions (`mse-5099016`)
 
 Target (`statements/mse-5099016.lean`): for a finite connected simple graph `G` with at least one
-vertex of even degree, `Relation.ReflTransGen (ReductionStep G) Finset.univ ∅`, where one
+vertex of even degree, `ReflTransGen (ReductionStep G) Finset.univ ∅`, where one
 reduction step from the vertex set `S` picks `v ∈ S` of even degree in `G[S]` and a set `U` of
 neighbours of `v` in `S` that is either of odd size or the whole neighbourhood, and removes
 `v` and `U`.
@@ -69,6 +69,8 @@ proved in this file and checked by the kernel.
 
 namespace OMA.Redux
 
+open Finset Relation
+
 variable {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- The degree of `v` into the vertex set `S` (the degree of `v` in `G[S]` when `v ∈ S`). -/
@@ -78,7 +80,7 @@ def dg (S : Finset V) (v : V) : ℕ := (S.filter (G.Adj v)).card
 def Lk (S : Finset V) (a b : V) : Prop := a ∈ S ∧ b ∈ S ∧ G.Adj a b
 
 /-- Reachability inside `S`. Note that `Rch G S a a` holds for every `a`, also outside `S`. -/
-def Rch (S : Finset V) (a b : V) : Prop := Relation.ReflTransGen (Lk G S) a b
+def Rch (S : Finset V) (a b : V) : Prop := ReflTransGen (Lk G S) a b
 
 /-- The connected component of `a` in `G[S]` is peculiar: every vertex of it has odd degree. -/
 def Pec (S : Finset V) (a : V) : Prop := a ∈ S ∧ ∀ b, Rch G S a b → Odd (dg G S b)
@@ -120,9 +122,9 @@ lemma good_univ (hc : G.Connected) (he : ∃ v : V, Even (G.degree v)) :
   have hr : ∀ a b : V, G.Reachable a b → Rch G Finset.univ a b := by
     intro a b ⟨w⟩
     induction w with
-    | nil => exact Relation.ReflTransGen.refl
+    | nil => exact ReflTransGen.refl
     | cons h _ ih =>
-      exact Relation.ReflTransGen.head ⟨Finset.mem_univ _, Finset.mem_univ _, h⟩ ih
+      exact ReflTransGen.head ⟨mem_univ _, mem_univ _, h⟩ ih
   have hd : dg G Finset.univ v = G.degree v := by
     unfold dg
     rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
@@ -137,11 +139,11 @@ lemma rch_mem {S : Finset V} {a b : V} (h : Rch G S a b) (ha : a ∈ S) : b ∈ 
   | refl => exact ha
   | tail _ h2 _ => exact h2.2.1
 
-/-- Reachability inside `S` is symmetric. (Transitivity is `Relation.ReflTransGen.trans`.) -/
+/-- Reachability inside `S` is symmetric. (Transitivity is `ReflTransGen.trans`.) -/
 lemma rch_symm {S : Finset V} {a b : V} (h : Rch G S a b) : Rch G S b a := by
   induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ h2 ih => exact Relation.ReflTransGen.head ⟨h2.2.1, h2.1, h2.2.2.symm⟩ ih
+  | refl => exact ReflTransGen.refl
+  | tail _ h2 ih => exact ReflTransGen.head ⟨h2.2.1, h2.1, h2.2.2.symm⟩ ih
 
 /-- For a union of components `D` of `G[S]`: degrees, reachability from a vertex of `D`, and
 peculiarity at a vertex of `D` are the same in `D` and in `S`. -/
@@ -154,21 +156,21 @@ lemma tk_closed (S D : Finset V) (h : Closed G S D) :
     unfold dg
     congr 1
     ext y
-    simp only [Finset.mem_filter]
+    simp only [mem_filter]
     exact ⟨fun ⟨h1, h2⟩ => ⟨hDS h1, h2⟩, fun ⟨h1, h2⟩ => ⟨hcl x hx y h1 h2, h2⟩⟩
   have hr : ∀ a ∈ D, ∀ b, Rch G S a b → (Rch G D a b ∧ b ∈ D) := by
     intro a ha b hab
     induction hab with
-    | refl => exact ⟨Relation.ReflTransGen.refl, ha⟩
+    | refl => exact ⟨ReflTransGen.refl, ha⟩
     | tail _ h2 ih =>
       have hb := hcl _ ih.2 _ h2.2.1 h2.2.2
-      exact ⟨Relation.ReflTransGen.tail ih.1 ⟨ih.2, hb, h2.2.2⟩, hb⟩
+      exact ⟨ReflTransGen.tail ih.1 ⟨ih.2, hb, h2.2.2⟩, hb⟩
   have hr2 : ∀ a ∈ D, ∀ b, Rch G S a b ↔ Rch G D a b := by
     intro a ha b
     refine ⟨fun h => (hr a ha b h).1, fun h => ?_⟩
     have hmono : ∀ x y, Lk G D x y → Lk G S x y :=
       fun x y hxy => ⟨hDS hxy.1, hDS hxy.2.1, hxy.2.2⟩
-    exact Relation.ReflTransGen.mono hmono a b h
+    exact ReflTransGen.mono hmono a b h
   refine ⟨hdeg, hr2, ?_⟩
   intro a ha
   unfold Pec
@@ -188,8 +190,8 @@ both parts are. -/
 lemma tk_split (S D : Finset V) (h : Closed G S D) :
     Closed G S (S \ D) ∧ (Good G S ↔ Good G D ∧ Good G (S \ D)) := by
   have hc2 : Closed G S (S \ D) := by
-    refine ⟨Finset.sdiff_subset, fun x hx y hy hxy => ?_⟩
-    rw [Finset.mem_sdiff] at hx ⊢
+    refine ⟨sdiff_subset, fun x hx y hy hxy => ?_⟩
+    rw [mem_sdiff] at hx ⊢
     exact ⟨hy, fun hyD => hx.2 (h.2 y hyD x hx.1 hxy.symm)⟩
   refine ⟨hc2, ?_⟩
   have h1 := (tk_closed G S D h).2.2
@@ -201,7 +203,7 @@ lemma tk_split (S D : Finset V) (h : Closed G S D) :
   · intro ⟨hg1, hg2⟩ a hp
     by_cases haD : a ∈ D
     · exact hg1 a ((h1 a haD).mp hp)
-    · have : a ∈ S \ D := Finset.mem_sdiff.mpr ⟨hp.1, haD⟩
+    · have : a ∈ S \ D := mem_sdiff.mpr ⟨hp.1, haD⟩
       exact hg2 a ((h2 a this).mp hp)
 
 /-- Covering: if every vertex of `T` lies in a good union of components of `G[T]`, then `T` is
@@ -219,19 +221,19 @@ lemma tk_comp (S : Finset V) (a : V) (ha : a ∈ S) :
   let K : Finset V := S.filter (fun b => Rch G S a b)
   have hmem : ∀ b, b ∈ K ↔ Rch G S a b := by
     intro b
-    simp only [K, Finset.mem_filter]
+    simp only [K, mem_filter]
     exact ⟨fun h => h.2, fun h => ⟨rch_mem G h ha, h⟩⟩
-  have haK : a ∈ K := (hmem a).mpr Relation.ReflTransGen.refl
+  have haK : a ∈ K := (hmem a).mpr ReflTransGen.refl
   have hcl : Closed G S K := by
-    refine ⟨Finset.filter_subset _ _, fun x hx y hy hxy => ?_⟩
+    refine ⟨filter_subset _ _, fun x hx y hy hxy => ?_⟩
     rw [hmem] at hx ⊢
-    exact Relation.ReflTransGen.tail hx ⟨rch_mem G hx ha, hy, hxy⟩
+    exact ReflTransGen.tail hx ⟨rch_mem G hx ha, hy, hxy⟩
   refine ⟨K, haK, hcl, ?_, hmem⟩
   intro x hx y hy
   have hr := (tk_closed G S K hcl).2.1
   have hax : Rch G K a x := (hr a haK x).mp ((hmem x).mp hx)
   have hay : Rch G K a y := (hr a haK y).mp ((hmem y).mp hy)
-  exact Relation.ReflTransGen.trans (rch_symm G hax) hay
+  exact ReflTransGen.trans (rch_symm G hax) hay
 
 lemma tk_parity_aux (S : Finset V) (n : ℕ) : ∀ T : Finset V, T.card = n → T ⊆ S → Odd T.card →
     ∃ a ∈ T, ∀ K : Finset V, (∀ b, b ∈ K ↔ Rch G S a b) → Odd (T ∩ K).card := by
@@ -239,39 +241,39 @@ lemma tk_parity_aux (S : Finset V) (n : ℕ) : ∀ T : Finset V, T.card = n → 
   | _ n ih =>
     intro T hn hT hodd
     have hne : T.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [nonempty_iff_ne_empty]
       rintro rfl
       simp at hodd
     obtain ⟨a, haT⟩ := hne
     obtain ⟨K, haK, hcl, hconn, hmem⟩ := tk_comp G S a (hT haT)
     by_cases hp : Odd (T ∩ K).card
     · refine ⟨a, haT, fun K' hK' => ?_⟩
-      have hKK : K' = K := Finset.ext fun b => by rw [hK', hmem]
+      have hKK : K' = K := ext fun b => by rw [hK', hmem]
       rw [hKK]
       exact hp
-    · have hcard : (T \ K).card + (T ∩ K).card = T.card := Finset.card_sdiff_add_card_inter T K
+    · have hcard : (T \ K).card + (T ∩ K).card = T.card := card_sdiff_add_card_inter T K
       have hodd' : Odd (T \ K).card := by
         have he : Even (T ∩ K).card := Nat.not_odd_iff_even.mp hp
         rw [← hcard] at hodd
         exact (Nat.odd_add.mp hodd).mpr he
       have hlt : (T \ K).card < n := by
         rw [← hn]
-        apply Finset.card_lt_card
-        refine ⟨Finset.sdiff_subset, fun h => ?_⟩
-        exact (Finset.mem_sdiff.mp (h haT)).2 haK
-      obtain ⟨a', ha', h'⟩ := ih _ hlt (T \ K) rfl (Finset.sdiff_subset.trans hT) hodd'
-      refine ⟨a', (Finset.mem_sdiff.mp ha').1, fun K' hK' => ?_⟩
+        apply card_lt_card
+        refine ⟨sdiff_subset, fun h => ?_⟩
+        exact (mem_sdiff.mp (h haT)).2 haK
+      obtain ⟨a', ha', h'⟩ := ih _ hlt (T \ K) rfl (sdiff_subset.trans hT) hodd'
+      refine ⟨a', (mem_sdiff.mp ha').1, fun K' hK' => ?_⟩
       have h3 := h' K' hK'
       have heq : (T \ K) ∩ K' = T ∩ K' := by
         ext b
-        simp only [Finset.mem_inter, Finset.mem_sdiff]
+        simp only [mem_inter, mem_sdiff]
         constructor
         · exact fun ⟨⟨h1, _⟩, h3⟩ => ⟨h1, h3⟩
         · intro ⟨h1, h3⟩
           refine ⟨⟨h1, fun hbK => ?_⟩, h3⟩
           have h4 : Rch G S a a' :=
-            Relation.ReflTransGen.trans ((hmem b).mp hbK) (rch_symm G ((hK' b).mp h3))
-          exact (Finset.mem_sdiff.mp ha').2 ((hmem a').mpr h4)
+            ReflTransGen.trans ((hmem b).mp hbK) (rch_symm G ((hK' b).mp h3))
+          exact (mem_sdiff.mp ha').2 ((hmem a').mpr h4)
       rw [heq] at h3
       exact h3
 
@@ -287,43 +289,43 @@ possible, so in a connected `C` every component of `C - v` contains a neighbour 
 lemma tk_exit (C : Finset V) (v : V) {a b : V} (h : Rch G C a b) (ha : a ∈ C.erase v) :
     Rch G (C.erase v) a b ∨ ∃ y, Rch G (C.erase v) a y ∧ y ∈ C.erase v ∧ G.Adj y v := by
   induction h with
-  | refl => exact Or.inl Relation.ReflTransGen.refl
+  | refl => exact Or.inl ReflTransGen.refl
   | @tail b c _ hbc ih =>
     rcases ih with ih | ih
     · by_cases hc : c = v
       · right
         exact ⟨b, ih, rch_mem G ih ha, hc ▸ hbc.2.2⟩
       · left
-        exact Relation.ReflTransGen.tail ih
-          ⟨rch_mem G ih ha, Finset.mem_erase.mpr ⟨hc, hbc.2.1⟩, hbc.2.2⟩
+        exact ReflTransGen.tail ih
+          ⟨rch_mem G ih ha, mem_erase.mpr ⟨hc, hbc.2.1⟩, hbc.2.2⟩
     · exact Or.inr ih
 
 /-- Removing a neighbour lowers the degree by one. -/
 lemma dg_erase_adj (C : Finset V) (v y : V) (hv : v ∈ C) (hyv : G.Adj y v) :
     dg G (C.erase v) y + 1 = dg G C y := by
   unfold dg
-  have hm : v ∈ C.filter (G.Adj y) := Finset.mem_filter.mpr ⟨hv, hyv⟩
-  rw [Finset.filter_erase, Finset.card_erase_of_mem hm]
-  have : 0 < (C.filter (G.Adj y)).card := Finset.card_pos.mpr ⟨v, hm⟩
+  have hm : v ∈ C.filter (G.Adj y) := mem_filter.mpr ⟨hv, hyv⟩
+  rw [filter_erase, card_erase_of_mem hm]
+  have : 0 < (C.filter (G.Adj y)).card := card_pos.mpr ⟨v, hm⟩
   omega
 
 /-- Removing a non-neighbour does not change the degree. -/
 lemma dg_erase_not_adj (C : Finset V) (v y : V) (hyv : ¬ G.Adj y v) :
     dg G (C.erase v) y = dg G C y := by
   unfold dg
-  rw [Finset.filter_erase, Finset.erase_eq_of_notMem]
-  exact fun h => hyv (Finset.mem_filter.mp h).2
+  rw [filter_erase, erase_eq_of_notMem]
+  exact fun h => hyv (mem_filter.mp h).2
 
 /-- A connected set all of whose degrees are odd stays good when one vertex is removed. -/
 lemma pec_erase (C : Finset V) (hc : Conn G C) (hodd : ∀ x ∈ C, Odd (dg G C x)) (v : V)
     (hv : v ∈ C) : Good G (C.erase v) := by
   rw [tk_good_iff]
   intro a ha
-  have haC := (Finset.mem_erase.mp ha).2
+  have haC := (mem_erase.mp ha).2
   rcases tk_exit G C v (hc a haC v hv) ha with h | ⟨y, hy, hyC, hyv⟩
-  · exact absurd (rch_mem G h ha) (Finset.notMem_erase v C)
+  · exact absurd (rch_mem G h ha) (notMem_erase v C)
   · refine ⟨y, hy, ?_⟩
-    have h1 := hodd y (Finset.mem_erase.mp hyC).2
+    have h1 := hodd y (mem_erase.mp hyC).2
     rw [← dg_erase_adj G C v y hv hyv] at h1
     exact Nat.not_odd_iff_even.mp (Nat.odd_add_one.mp h1)
 
@@ -346,9 +348,9 @@ section CA
 lemma CA_exit (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C) (a : V)
     (ha : a ∈ C.erase w) :
     ∃ y, Rch G (C.erase w) a y ∧ y ∈ C.erase w ∧ G.Adj y w := by
-  have haC := (Finset.mem_erase.mp ha).2
+  have haC := (mem_erase.mp ha).2
   rcases tk_exit G C w (hc a haC w hw) ha with h | h
-  · exact absurd (rch_mem G h ha) (Finset.notMem_erase w C)
+  · exact absurd (rch_mem G h ha) (notMem_erase w C)
   · exact h
 
 /-- (b) A vertex of odd degree in `C - w` has even degree in `C` iff it is adjacent to `w`. -/
@@ -367,15 +369,15 @@ lemma CA_par (C : Finset V) (w : V) (hw : w ∈ C) (x : V)
 lemma CA_rch_erase (T : Finset V) (s : V) {x y : V} (h : Rch G T x y)
     (hs : ∀ z, Rch G T x z → z ≠ s) : Rch G (T.erase s) x y := by
   induction h with
-  | refl => exact Relation.ReflTransGen.refl
+  | refl => exact ReflTransGen.refl
   | tail hab hbc ih =>
-    exact Relation.ReflTransGen.tail ih
-      ⟨Finset.mem_erase.mpr ⟨hs _ hab, hbc.1⟩,
-        Finset.mem_erase.mpr ⟨hs _ (Relation.ReflTransGen.tail hab hbc), hbc.2.1⟩, hbc.2.2⟩
+    exact ReflTransGen.tail ih
+      ⟨mem_erase.mpr ⟨hs _ hab, hbc.1⟩,
+        mem_erase.mpr ⟨hs _ (ReflTransGen.tail hab hbc), hbc.2.1⟩, hbc.2.2⟩
 
 /-- Reachability is monotone in the vertex set. -/
 lemma CA_mono {T T' : Finset V} (hT : T ⊆ T') {x y : V} (h : Rch G T x y) : Rch G T' x y :=
-  Relation.ReflTransGen.mono (fun _ _ hxy => ⟨hT hxy.1, hT hxy.2.1, hxy.2.2⟩) x y h
+  ReflTransGen.mono (fun _ _ hxy => ⟨hT hxy.1, hT hxy.2.1, hxy.2.2⟩) x y h
 
 /-- A set that is not good has a peculiar base point. -/
 lemma CA_bad (T : Finset V) (h : ¬ Good G T) : ∃ a, Pec G T a := by
@@ -389,15 +391,15 @@ lemma CA_step1 (C : Finset V) (hc : Conn G C) (u s a a' : V) (hu : u ∈ C) (hsC
     (ha' : Pec G (C.erase s) a') : Rch G (C.erase s) a' u := by
   obtain ⟨y, hy, hyC, hys⟩ := CA_exit G C hc s hsC a' ha'.1
   have hye : Even (dg G C y) := (CA_par G C s hsC y (ha'.2 y hy)).mpr hys
-  have huE : u ∈ C.erase s := Finset.mem_erase.mpr ⟨fun h => hsu h.symm, hu⟩
+  have huE : u ∈ C.erase s := mem_erase.mpr ⟨fun h => hsu h.symm, hu⟩
   by_cases hyu : y = u
   · rw [← hyu]
     exact hy
-  · have hyCu : y ∈ C.erase u := Finset.mem_erase.mpr ⟨hyu, (Finset.mem_erase.mp hyC).2⟩
-    have hsCu : s ∈ C.erase u := Finset.mem_erase.mpr ⟨hsu, hsC⟩
-    have hay : Rch G (C.erase u) a y := Relation.ReflTransGen.tail has ⟨hsCu, hyCu, hys.symm⟩
+  · have hyCu : y ∈ C.erase u := mem_erase.mpr ⟨hyu, (mem_erase.mp hyC).2⟩
+    have hsCu : s ∈ C.erase u := mem_erase.mpr ⟨hsu, hsC⟩
+    have hay : Rch G (C.erase u) a y := ReflTransGen.tail has ⟨hsCu, hyCu, hys.symm⟩
     have hyu' : G.Adj y u := (CA_par G C u hu y (ha.2 y hay)).mp hye
-    exact Relation.ReflTransGen.tail hy ⟨hyC, huE, hyu'⟩
+    exact ReflTransGen.tail hy ⟨hyC, huE, hyu'⟩
 
 /-- Step 2: for `u ∈ S`, every vertex `e ≠ u` of even degree in `C` lies in every peculiar
 component of `C - u` and is adjacent to `u`. -/
@@ -409,30 +411,30 @@ lemma CA_step2 (C S : Finset V) (hc : Conn G C) (hS : S ⊆ C)
   have huC := hS hu
   obtain ⟨s, hsS, has⟩ := h3 u huC a ha
   have hsCu : s ∈ C.erase u := rch_mem G has ha.1
-  have hsu : s ≠ u := (Finset.mem_erase.mp hsCu).1
-  have hsC : s ∈ C := (Finset.mem_erase.mp hsCu).2
+  have hsu : s ≠ u := (mem_erase.mp hsCu).1
+  have hsC : s ∈ C := (mem_erase.mp hsCu).2
   obtain ⟨a', ha'⟩ := CA_bad G _ (h2 s hsS)
   have ha'u : Rch G (C.erase s) a' u := CA_step1 G C hc u s a a' huC hsC hsu ha has ha'
-  have huEs : u ∈ C.erase s := Finset.mem_erase.mpr ⟨fun h => hsu h.symm, huC⟩
-  have heCu : e ∈ C.erase u := Finset.mem_erase.mpr ⟨heu, heC⟩
+  have huEs : u ∈ C.erase s := mem_erase.mpr ⟨fun h => hsu h.symm, huC⟩
+  have heCu : e ∈ C.erase u := mem_erase.mpr ⟨heu, heC⟩
   have hkey : Rch G (C.erase u) a e := by
     by_contra hne
     have havoid : ∀ z, Rch G (C.erase u) e z → z ≠ s := by
       intro z hz hzs
       rw [hzs] at hz
-      exact hne (Relation.ReflTransGen.trans has (rch_symm G hz))
+      exact hne (ReflTransGen.trans has (rch_symm G hz))
     rcases tk_exit G C u (hc e heC u huC) heCu with h | ⟨y, hy, hyC, hyu⟩
-    · exact absurd (rch_mem G h heCu) (Finset.notMem_erase u C)
+    · exact absurd (rch_mem G h heCu) (notMem_erase u C)
     · have h1 : Rch G ((C.erase u).erase s) e y := CA_rch_erase G _ s hy havoid
       have h2' : Rch G (C.erase s) e y :=
-        CA_mono G (Finset.erase_subset_erase s (Finset.erase_subset u C)) h1
+        CA_mono G (erase_subset_erase s (erase_subset u C)) h1
       have hys : y ≠ s := havoid y hy
       have h3' : Rch G (C.erase s) e u :=
-        Relation.ReflTransGen.tail h2'
-          ⟨Finset.mem_erase.mpr ⟨hys, (Finset.mem_erase.mp hyC).2⟩, huEs, hyu⟩
-      have h4 : Rch G (C.erase s) a' e := Relation.ReflTransGen.trans ha'u (rch_symm G h3')
+        ReflTransGen.tail h2'
+          ⟨mem_erase.mpr ⟨hys, (mem_erase.mp hyC).2⟩, huEs, hyu⟩
+      have h4 : Rch G (C.erase s) a' e := ReflTransGen.trans ha'u (rch_symm G h3')
       have hnadj : ¬ G.Adj e s := fun hadj =>
-        hne (Relation.ReflTransGen.tail has ⟨hsCu, heCu, hadj.symm⟩)
+        hne (ReflTransGen.tail has ⟨hsCu, heCu, hadj.symm⟩)
       exact hnadj ((CA_par G C s hsC e (ha'.2 e h4)).mp hee)
   exact ⟨hkey, ((CA_par G C u huC e (ha.2 e hkey)).mp hee).symm⟩
 
@@ -445,14 +447,14 @@ lemma core_a (C S : Finset V) (hc : Conn G C) (hS : S ⊆ C)
   obtain ⟨a, ha⟩ := CA_bad G _ (h2 u hu)
   obtain ⟨K, -, hcl, -, hmem⟩ := tk_comp G (C.erase u) a ha.1
   obtain ⟨s0, hs0S, has0⟩ := h3 u huC a ha
-  have hs0u : s0 ≠ u := (Finset.mem_erase.mp (rch_mem G has0 ha.1)).1
+  have hs0u : s0 ≠ u := (mem_erase.mp (rch_mem G has0 ha.1)).1
   refine ⟨K, hcl, fun x hx => ha.2 x ((hmem x).mp hx), ?_, ?_, ?_, ⟨s0, hs0S, hs0u⟩⟩
   · intro b hb
     obtain ⟨y, hy, hyC, hyu⟩ := CA_exit G C hc u huC b hb.1
     have hye : Even (dg G C y) := (CA_par G C u huC y (hb.2 y hy)).mpr hyu
-    have h1 := (CA_step2 G C S hc hS h2 h3 u hu a ha y (Finset.mem_erase.mp hyC).2
-      (Finset.mem_erase.mp hyC).1 hye).1
-    exact (hmem b).mpr (Relation.ReflTransGen.trans h1 (rch_symm G hy))
+    have h1 := (CA_step2 G C S hc hS h2 h3 u hu a ha y (mem_erase.mp hyC).2
+      (mem_erase.mp hyC).1 hye).1
+    exact (hmem b).mpr (ReflTransGen.trans h1 (rch_symm G hy))
   · intro e heC heu hee
     have h1 := CA_step2 G C S hc hS h2 h3 u hu a ha e heC heu hee
     exact ⟨(hmem e).mpr h1.1, h1.2⟩
@@ -463,13 +465,13 @@ lemma core_a (C S : Finset V) (hc : Conn G C) (hS : S ⊆ C)
       have h1 := (CA_step2 G C S hc hS h2 h3 u hu a ha e heC heu hee).1
       obtain ⟨b, hb⟩ := CA_bad G _ (h2 s' hs')
       have h4 := (CA_step2 G C S hc hS h2 h3 s' hs' b hb e heC hes hee).2
-      exact Relation.ReflTransGen.tail h1
-        ⟨rch_mem G h1 ha.1, Finset.mem_erase.mpr ⟨hs'u, hS hs'⟩, h4.symm⟩
+      exact ReflTransGen.tail h1
+        ⟨rch_mem G h1 ha.1, mem_erase.mpr ⟨hs'u, hS hs'⟩, h4.symm⟩
     · obtain ⟨y, hy, hyC, hyu⟩ := CA_exit G C hc u huC a ha.1
       have hye : Even (dg G C y) := (CA_par G C u huC y (ha.2 y hy)).mpr hyu
       have hys : y = s' := by
         by_contra hne
-        exact hex ⟨y, (Finset.mem_erase.mp hyC).2, (Finset.mem_erase.mp hyC).1, hne, hye⟩
+        exact hex ⟨y, (mem_erase.mp hyC).2, (mem_erase.mp hyC).1, hne, hye⟩
       rw [← hys]
       exact hy
 
@@ -483,15 +485,15 @@ section CB
 lemma CB_exit (C S : Finset V) {a b : V} (h : Rch G C a b) (ha : a ∈ C \ S) :
     Rch G (C \ S) a b ∨ ∃ y, Rch G (C \ S) a y ∧ y ∈ C \ S ∧ ∃ s ∈ S, G.Adj y s := by
   induction h with
-  | refl => exact Or.inl Relation.ReflTransGen.refl
+  | refl => exact Or.inl ReflTransGen.refl
   | @tail b c _ hbc ih =>
     rcases ih with ih | ih
     · by_cases hcS : c ∈ S
       · right
         exact ⟨b, ih, rch_mem G ih ha, c, hcS, hbc.2.2⟩
       · left
-        exact Relation.ReflTransGen.tail ih
-          ⟨rch_mem G ih ha, Finset.mem_sdiff.mpr ⟨hbc.2.1, hcS⟩, hbc.2.2⟩
+        exact ReflTransGen.tail ih
+          ⟨rch_mem G ih ha, mem_sdiff.mpr ⟨hbc.2.1, hcS⟩, hbc.2.2⟩
     · exact Or.inr ih
 
 omit [Fintype V] in
@@ -499,10 +501,10 @@ omit [Fintype V] in
 lemma CB_dg_split (C S : Finset V) (hS : S ⊆ C) (x : V) :
     dg G C x = dg G (C \ S) x + (S.filter (G.Adj x)).card := by
   unfold dg
-  rw [← Finset.card_union_of_disjoint]
+  rw [← card_union_of_disjoint]
   · congr 1
     ext y
-    simp only [Finset.mem_filter, Finset.mem_union, Finset.mem_sdiff]
+    simp only [mem_filter, mem_union, mem_sdiff]
     constructor
     · intro ⟨h1, h2⟩
       by_cases hy : y ∈ S
@@ -511,9 +513,9 @@ lemma CB_dg_split (C S : Finset V) (hS : S ⊆ C) (x : V) :
     · rintro (⟨⟨h1, -⟩, h2⟩ | ⟨h1, h2⟩)
       · exact ⟨h1, h2⟩
       · exact ⟨hS h1, h2⟩
-  · rw [Finset.disjoint_left]
+  · rw [disjoint_left]
     intro y hy1 hy2
-    exact (Finset.mem_sdiff.mp (Finset.mem_filter.mp hy1).1).2 (Finset.mem_filter.mp hy2).1
+    exact (mem_sdiff.mp (mem_filter.mp hy1).1).2 (mem_filter.mp hy2).1
 
 /-- Step 4, first half: a vertex of odd degree outside `S` has at most one neighbour in `S`. -/
 lemma CB_two (C S : Finset V) (hS : S ⊆ C)
@@ -523,7 +525,7 @@ lemma CB_two (C S : Finset V) (hS : S ⊆ C)
   obtain ⟨P, hcl, hPodd, -, -, hP5, -⟩ := hP s1 hs1
   have hx1 : x ≠ s1 := fun h => hxS (h ▸ hs1)
   have hxP : x ∈ P :=
-    hcl.2 s2 (hP5 s2 hs2 hne.symm) x (Finset.mem_erase.mpr ⟨hx1, hxC⟩) h2.symm
+    hcl.2 s2 (hP5 s2 hs2 hne.symm) x (mem_erase.mpr ⟨hx1, hxC⟩) h2.symm
   have h3 := hPodd x hxP
   have h4 := dg_erase_adj G C s1 x (hS hs1) h1
   rw [Nat.odd_iff] at h3 hodd
@@ -542,28 +544,28 @@ lemma CB_step6 (C S : Finset V) (hc : Conn G C) (hS : S ⊆ C)
   obtain ⟨P, hcl, hPodd, -, hP4, -, s, hs, hsw⟩ := hP w hw
   have hwC : w ∈ C := hS hw
   have huw : u ≠ w := fun h => huS (h ▸ hw)
-  have hwCu : w ∈ C.erase u := Finset.mem_erase.mpr ⟨huw.symm, hwC⟩
+  have hwCu : w ∈ C.erase u := mem_erase.mpr ⟨huw.symm, hwC⟩
   obtain ⟨huP, -⟩ := hP4 u huC huw hue
   have hsT : s ∈ (C.erase u).erase w :=
-    Finset.mem_erase.mpr ⟨hsw, Finset.mem_erase.mpr ⟨fun h => huS (h ▸ hs), hS hs⟩⟩
+    mem_erase.mpr ⟨hsw, mem_erase.mpr ⟨fun h => huS (h ▸ hs), hS hs⟩⟩
   have key : ∀ b, Rch G ((C.erase u).erase w) a b → ¬ G.Adj b u ∧ ¬ G.Adj b w := by
     intro b hb
     have hbT := rch_mem G hb haT
-    have hbw : b ≠ w := (Finset.mem_erase.mp hbT).1
-    have hbCu : b ∈ C.erase u := (Finset.mem_erase.mp hbT).2
-    have hbC : b ∈ C := (Finset.mem_erase.mp hbCu).2
+    have hbw : b ≠ w := (mem_erase.mp hbT).1
+    have hbCu : b ∈ C.erase u := (mem_erase.mp hbT).2
+    have hbC : b ∈ C := (mem_erase.mp hbCu).2
     have hbodd : Odd (dg G C b) := by
       by_contra hne
       have hev := Nat.not_odd_iff_even.mp hne
       obtain ⟨Ps, -, -, -, hPs4, -, -⟩ := hP s hs
       have hbs : b ≠ s := fun h => hno s hs (h ▸ hb)
       have hsb := (hPs4 b hbC hbs hev).2
-      exact hno s hs (Relation.ReflTransGen.tail hb ⟨hbT, hsT, hsb.symm⟩)
+      exact hno s hs (ReflTransGen.tail hb ⟨hbT, hsT, hsb.symm⟩)
     have hT := hodd b hb
     rw [Nat.odd_iff] at hT hbodd
     by_cases hbu' : G.Adj b u <;> by_cases hbw' : G.Adj b w
     · exfalso
-      have hbP : b ∈ P := hcl.2 u huP b (Finset.mem_erase.mpr ⟨hbw, hbC⟩) hbu'.symm
+      have hbP : b ∈ P := hcl.2 u huP b (mem_erase.mpr ⟨hbw, hbC⟩) hbu'.symm
       have h1 := hPodd b hbP
       have h2 := dg_erase_adj G C w b hwC hbw'
       rw [Nat.odd_iff] at h1
@@ -577,10 +579,10 @@ lemma CB_step6 (C S : Finset V) (hc : Conn G C) (hS : S ⊆ C)
       have h2 := dg_erase_adj G (C.erase u) w b hwCu hbw'
       omega
     · exact ⟨hbu', hbw'⟩
-  have haCu : a ∈ C.erase u := (Finset.mem_erase.mp haT).2
-  have haC : a ∈ C := (Finset.mem_erase.mp haCu).2
+  have haCu : a ∈ C.erase u := (mem_erase.mp haT).2
+  have haC : a ∈ C := (mem_erase.mp haCu).2
   rcases tk_exit G C u (hc a haC u huC) haCu with h | ⟨y, hy, -, hyu⟩
-  · exact absurd (rch_mem G h haCu) (Finset.notMem_erase u C)
+  · exact absurd (rch_mem G h haCu) (notMem_erase u C)
   · rcases tk_exit G (C.erase u) w hy haT with h | ⟨z, hz, -, hzw⟩
     · exact (key y h).1 hyu
     · exact (key z hz).2 hzw
@@ -621,34 +623,34 @@ lemma core_b (C S : Finset V) (hc : Conn G C) (hS : S ⊆ C) (hne : S.Nonempty)
     exact hbad fun a ha => h ⟨a, ha⟩
   obtain ⟨a, haCS, hpec⟩ := hbad'
   obtain ⟨s0, hs0⟩ := hne
-  have haC : a ∈ C := (Finset.mem_sdiff.mp haCS).1
+  have haC : a ∈ C := (mem_sdiff.mp haCS).1
   obtain ⟨x, hax, hxCS, s1, hs1, hxs1⟩ :
       ∃ x, Rch G (C \ S) a x ∧ x ∈ C \ S ∧ ∃ s ∈ S, G.Adj x s := by
     rcases CB_exit G C S (hc a haC s0 (hS hs0)) haCS with h | h
-    · exact absurd hs0 (Finset.mem_sdiff.mp (rch_mem G h haCS)).2
+    · exact absurd hs0 (mem_sdiff.mp (rch_mem G h haCS)).2
     · exact h
-  have hxC : x ∈ C := (Finset.mem_sdiff.mp hxCS).1
-  have hxS : x ∉ S := (Finset.mem_sdiff.mp hxCS).2
+  have hxC : x ∈ C := (mem_sdiff.mp hxCS).1
+  have hxS : x ∉ S := (mem_sdiff.mp hxCS).2
   have hxodd : Odd (dg G (C \ S) x) := hpec x hax
   have hsplit := CB_dg_split G C S hS x
   have hxe : Even (dg G C x) := by
     by_contra hne'
     have hodd : Odd (dg G C x) := Nat.not_even_iff_odd.mp hne'
     have hle : (S.filter (G.Adj x)).card ≤ 1 := by
-      rw [Finset.card_le_one]
+      rw [card_le_one]
       intro p hp q hq
       by_contra hpq
-      rw [Finset.mem_filter] at hp hq
+      rw [mem_filter] at hp hq
       exact CB_two G C S hS hP x hxC hxS hodd p hp.1 q hq.1 hpq hp.2 hq.2
     have hpos : 0 < (S.filter (G.Adj x)).card :=
-      Finset.card_pos.mpr ⟨s1, Finset.mem_filter.mpr ⟨hs1, hxs1⟩⟩
+      card_pos.mpr ⟨s1, mem_filter.mpr ⟨hs1, hxs1⟩⟩
     rw [Nat.odd_iff] at hodd hxodd
     omega
   have hall : ∀ w ∈ S, G.Adj x w := by
     intro w hw
     obtain ⟨P, -, -, -, hP4, -, -⟩ := hP w hw
     exact (hP4 x hxC (fun h => hxS (h ▸ hw)) hxe).2.symm
-  have hfil : S.filter (G.Adj x) = S := Finset.filter_true_of_mem hall
+  have hfil : S.filter (G.Adj x) = S := filter_true_of_mem hall
   rw [hfil] at hsplit
   refine ⟨?_, x, hxCS, hxe, fun w hw => ⟨hall w hw, ?_⟩⟩
   · rw [Nat.odd_iff] at hxodd ⊢
@@ -674,26 +676,26 @@ lemma lemma1 (C : Finset V) (hc : Conn G C) (hne : ∃ u ∈ C, Even (dg G C u))
     (h2 : ∀ u ∈ C, Even (dg G C u) → ¬ Good G (C.erase u)) :
     Good G (C.filter (fun x => ¬ Even (dg G C x))) := by
   by_contra hbad
-  rw [Finset.filter_not] at hbad
+  rw [filter_not] at hbad
   obtain ⟨u0, hu0, hu0e⟩ := hne
-  have hS : C.filter (fun x => Even (dg G C x)) ⊆ C := Finset.filter_subset _ _
+  have hS : C.filter (fun x => Even (dg G C x)) ⊆ C := filter_subset _ _
   have hne' : (C.filter (fun x => Even (dg G C x))).Nonempty :=
-    ⟨u0, Finset.mem_filter.mpr ⟨hu0, hu0e⟩⟩
+    ⟨u0, mem_filter.mpr ⟨hu0, hu0e⟩⟩
   have h2' : ∀ u ∈ C.filter (fun x => Even (dg G C x)), ¬ Good G (C.erase u) := by
     intro u hu
-    exact h2 u (Finset.mem_filter.mp hu).1 (Finset.mem_filter.mp hu).2
+    exact h2 u (mem_filter.mp hu).1 (mem_filter.mp hu).2
   have h3 : ∀ w ∈ C, ∀ a, Pec G (C.erase w) a →
       ∃ s ∈ C.filter (fun x => Even (dg G C x)), Rch G (C.erase w) a s := by
     intro w hw a ⟨ha, hp⟩
-    have haC := (Finset.mem_erase.mp ha).2
+    have haC := (mem_erase.mp ha).2
     rcases tk_exit G C w (hc a haC w hw) ha with h | ⟨y, hy, hyC, hyw⟩
-    · exact absurd (rch_mem G h ha) (Finset.notMem_erase w C)
-    · refine ⟨y, Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp hyC).2, ?_⟩, hy⟩
+    · exact absurd (rch_mem G h ha) (notMem_erase w C)
+    · refine ⟨y, mem_filter.mpr ⟨(mem_erase.mp hyC).2, ?_⟩, hy⟩
       rw [← dg_erase_adj G C w y hw hyw]
       exact (hp y hy).add_one
   obtain ⟨-, u, hu, hue, -⟩ := core G C _ hc hS hne' h2' h3 hbad
-  rw [Finset.mem_sdiff] at hu
-  exact hu.2 (Finset.mem_filter.mpr ⟨hu.1, hue⟩)
+  rw [mem_sdiff] at hu
+  exact hu.2 (mem_filter.mpr ⟨hu.1, hue⟩)
 
 -- ### The two reductions
 
@@ -707,14 +709,14 @@ lemma OP_glue (X K U : Finset V) (hcl : Closed G X K) (hg : Good G X) (hUK : U �
   have hD : Closed G (X \ U) (K \ U) := by
     constructor
     · intro x hx
-      rw [Finset.mem_sdiff] at hx ⊢
+      rw [mem_sdiff] at hx ⊢
       exact ⟨hcl.1 hx.1, hx.2⟩
     · intro x hx y hy hxy
-      rw [Finset.mem_sdiff] at hx hy ⊢
+      rw [mem_sdiff] at hx hy ⊢
       exact ⟨hcl.2 x hx.1 y hy.1 hxy, hy.2⟩
   have hrest : (X \ U) \ (K \ U) = X \ K := by
     ext x
-    simp only [Finset.mem_sdiff]
+    simp only [mem_sdiff]
     constructor
     · rintro ⟨⟨h1, h2⟩, h3⟩
       exact ⟨h1, fun hxK => h3 ⟨hxK, h2⟩⟩
@@ -731,36 +733,36 @@ lemma oddpick (X : Finset V) (hg : Good G X)
   set N := X.filter (fun x => Even (dg G X x)) with hN
   by_cases ha : ∃ u ∈ N, ∃ K : Finset V, u ∈ K ∧ Closed G X K ∧ Good G (K.erase u)
   · obtain ⟨u, huN, K, huK, hcl, hgK⟩ := ha
-    refine ⟨{u}, Finset.singleton_subset_iff.mpr huN, by simp, ?_⟩
-    refine OP_glue G X K {u} hcl hg (Finset.singleton_subset_iff.mpr huK) ?_
-    rw [Finset.sdiff_singleton_eq_erase]
+    refine ⟨{u}, singleton_subset_iff.mpr huN, by simp, ?_⟩
+    refine OP_glue G X K {u} hcl hg (singleton_subset_iff.mpr huK) ?_
+    rw [sdiff_singleton_eq_erase]
     exact hgK
   · push Not at ha
-    obtain ⟨a, haN, hpar⟩ := tk_parity G X N (Finset.filter_subset _ _) hodd
-    have haX : a ∈ X := (Finset.mem_filter.mp haN).1
+    obtain ⟨a, haN, hpar⟩ := tk_parity G X N (filter_subset _ _) hodd
+    have haX : a ∈ X := (mem_filter.mp haN).1
     obtain ⟨K, haK, hcl, hconn, hmem⟩ := tk_comp G X a haX
     have hdeg := (tk_closed G X K hcl).1
     have hKodd := hpar K hmem
     have hevK : ∀ x ∈ K, (Even (dg G K x) ↔ x ∈ N ∩ K) := by
       intro x hx
-      rw [hdeg x hx, Finset.mem_inter, hN, Finset.mem_filter]
+      rw [hdeg x hx, mem_inter, hN, mem_filter]
       exact ⟨fun h => ⟨⟨hcl.1 hx, h⟩, hx⟩, fun h => h.1.2⟩
     have hgood := lemma1 G K hconn
-      ⟨a, haK, (hevK a haK).mpr (Finset.mem_inter.mpr ⟨haN, haK⟩)⟩
+      ⟨a, haK, (hevK a haK).mpr (mem_inter.mpr ⟨haN, haK⟩)⟩
       (fun u hu hue => by
         have huNK := (hevK u hu).mp hue
-        exact ha u (Finset.mem_inter.mp huNK).1 K hu hcl)
+        exact ha u (mem_inter.mp huNK).1 K hu hcl)
     have heq : K.filter (fun x => ¬ Even (dg G K x)) = K \ (N ∩ K) := by
       ext x
-      simp only [Finset.mem_filter, Finset.mem_sdiff]
+      simp only [mem_filter, mem_sdiff]
       constructor
       · rintro ⟨hx, hne⟩
         exact ⟨hx, fun h => hne ((hevK x hx).mpr h)⟩
       · rintro ⟨hx, hne⟩
         exact ⟨hx, fun h => hne ((hevK x hx).mp h)⟩
     rw [heq] at hgood
-    exact ⟨N ∩ K, Finset.inter_subset_left, hKodd,
-      OP_glue G X K (N ∩ K) hcl hg Finset.inter_subset_right hgood⟩
+    exact ⟨N ∩ K, inter_subset_left, hKodd,
+      OP_glue G X K (N ∩ K) hcl hg inter_subset_right hgood⟩
 
 end OP
 
@@ -773,9 +775,9 @@ lemma LB_exit (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C) (a : V)
     (hp : Pec G (C.erase w) a) :
     ∃ y, Rch G (C.erase w) a y ∧ y ∈ C.erase w ∧ G.Adj y w ∧ Odd (dg G (C.erase w) y) := by
   obtain ⟨ha, hp⟩ := hp
-  have haC := (Finset.mem_erase.mp ha).2
+  have haC := (mem_erase.mp ha).2
   rcases tk_exit G C w (hc a haC w hw) ha with h | ⟨y, hy, hyC, hyw⟩
-  · exact absurd (rch_mem G h ha) (Finset.notMem_erase w C)
+  · exact absurd (rch_mem G h ha) (notMem_erase w C)
   · exact ⟨y, hy, hyC, hyw, hp y hy⟩
 
 /-- The peculiar component `P` of `C - w` and a neighbour `v ∈ P` of `w`. -/
@@ -800,33 +802,33 @@ lemma LB_case1 (C : Finset V) (w : V) (P : Finset V) (v : V)
     (hR : Good G ((C.erase w) \ P)) : Good G ((C.erase v) \ {w}) := by
   apply tk_cover
   intro a ha
-  simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton] at ha
+  simp only [mem_sdiff, mem_erase, mem_singleton] at ha
   obtain ⟨⟨hav, haC⟩, haw⟩ := ha
   by_cases haP : a ∈ P
-  · refine ⟨P.erase v, Finset.mem_erase.mpr ⟨hav, haP⟩, ⟨?_, ?_⟩, hX⟩
+  · refine ⟨P.erase v, mem_erase.mpr ⟨hav, haP⟩, ⟨?_, ?_⟩, hX⟩
     · intro x hx
-      obtain ⟨hxv, hxP⟩ := Finset.mem_erase.mp hx
-      obtain ⟨hxw, hxC⟩ := Finset.mem_erase.mp (hcl.1 hxP)
-      simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton]
+      obtain ⟨hxv, hxP⟩ := mem_erase.mp hx
+      obtain ⟨hxw, hxC⟩ := mem_erase.mp (hcl.1 hxP)
+      simp only [mem_sdiff, mem_erase, mem_singleton]
       exact ⟨⟨hxv, hxC⟩, hxw⟩
     · intro x hx y hy hxy
-      obtain ⟨hxv, hxP⟩ := Finset.mem_erase.mp hx
-      simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton] at hy
+      obtain ⟨hxv, hxP⟩ := mem_erase.mp hx
+      simp only [mem_sdiff, mem_erase, mem_singleton] at hy
       obtain ⟨⟨hyv, hyC⟩, hyw⟩ := hy
-      exact Finset.mem_erase.mpr
-        ⟨hyv, hcl.2 x hxP y (Finset.mem_erase.mpr ⟨hyw, hyC⟩) hxy⟩
+      exact mem_erase.mpr
+        ⟨hyv, hcl.2 x hxP y (mem_erase.mpr ⟨hyw, hyC⟩) hxy⟩
   · refine ⟨(C.erase w) \ P,
-      Finset.mem_sdiff.mpr ⟨Finset.mem_erase.mpr ⟨haw, haC⟩, haP⟩, ⟨?_, ?_⟩, hR⟩
+      mem_sdiff.mpr ⟨mem_erase.mpr ⟨haw, haC⟩, haP⟩, ⟨?_, ?_⟩, hR⟩
     · intro x hx
-      obtain ⟨hx1, hxP⟩ := Finset.mem_sdiff.mp hx
-      obtain ⟨hxw, hxC⟩ := Finset.mem_erase.mp hx1
-      simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton]
+      obtain ⟨hx1, hxP⟩ := mem_sdiff.mp hx
+      obtain ⟨hxw, hxC⟩ := mem_erase.mp hx1
+      simp only [mem_sdiff, mem_erase, mem_singleton]
       exact ⟨⟨fun h => hxP (h ▸ hvP), hxC⟩, hxw⟩
     · intro x hx y hy hxy
-      obtain ⟨hx1, hxP⟩ := Finset.mem_sdiff.mp hx
-      simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton] at hy
+      obtain ⟨hx1, hxP⟩ := mem_sdiff.mp hx
+      simp only [mem_sdiff, mem_erase, mem_singleton] at hy
       obtain ⟨⟨hyv, hyC⟩, hyw⟩ := hy
-      exact Finset.mem_sdiff.mpr ⟨Finset.mem_erase.mpr ⟨hyw, hyC⟩,
+      exact mem_sdiff.mpr ⟨mem_erase.mpr ⟨hyw, hyC⟩,
         fun hyP => hxP (hcl.2 y hyP x hx1 hxy.symm)⟩
 
 /-- Case 2: there is a vertex `y'` outside `P`, adjacent to `w`, of even degree in `C`; remove
@@ -837,16 +839,16 @@ lemma LB_case2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C) (P : Finset
     (hy'w : G.Adj y' w) (hy'e : Even (dg G C y')) : Good G ((C.erase v) \ U) := by
   rw [tk_good_iff]
   have hPC : ∀ x ∈ P, x ∈ C ∧ x ≠ w := fun x hx =>
-    ⟨(Finset.mem_erase.mp (hcl.1 hx)).2, (Finset.mem_erase.mp (hcl.1 hx)).1⟩
+    ⟨(mem_erase.mp (hcl.1 hx)).2, (mem_erase.mp (hcl.1 hx)).1⟩
   have hmemT : ∀ x, x ∈ (C.erase v) \ U ↔ x ∈ C ∧ x ≠ v ∧ x ∉ U := by
     intro x
-    simp only [Finset.mem_sdiff, Finset.mem_erase]
+    simp only [mem_sdiff, mem_erase]
     tauto
   have hmemX : ∀ x, x ∈ (P.erase v) \ U ↔ x ∈ P ∧ x ≠ v ∧ x ∉ U := by
     intro x
-    simp only [Finset.mem_sdiff, Finset.mem_erase]
+    simp only [mem_sdiff, mem_erase]
     tauto
-  have hUP : ∀ x ∈ U, x ∈ P := fun x hx => (Finset.mem_erase.mp (hU hx)).2
+  have hUP : ∀ x ∈ U, x ∈ P := fun x hx => (mem_erase.mp (hU hx)).2
   have hXT : ∀ x ∈ (P.erase v) \ U, x ∈ (C.erase v) \ U := by
     intro x hx
     rw [hmemX] at hx
@@ -854,15 +856,15 @@ lemma LB_case2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C) (P : Finset
     exact ⟨(hPC x hx.1).1, hx.2⟩
   have hwT : w ∈ (C.erase v) \ U :=
     (hmemT w).mpr ⟨hw, fun h => (hPC v hvP).2 h.symm, fun h => (hPC w (hUP w h)).2 rfl⟩
-  obtain ⟨hy'1, hy'P⟩ := Finset.mem_sdiff.mp hy'
-  obtain ⟨hy'nw, hy'C⟩ := Finset.mem_erase.mp hy'1
+  obtain ⟨hy'1, hy'P⟩ := mem_sdiff.mp hy'
+  obtain ⟨hy'nw, hy'C⟩ := mem_erase.mp hy'1
   have hy'T : y' ∈ (C.erase v) \ U :=
     (hmemT y').mpr ⟨hy'C, fun h => hy'P (h ▸ hvP), fun h => hy'P (hUP y' h)⟩
   have hy'deg : dg G ((C.erase v) \ U) y' = dg G C y' := by
     unfold dg
     congr 1
     ext z
-    simp only [Finset.mem_filter, hmemT]
+    simp only [mem_filter, hmemT]
     constructor
     · exact fun ⟨h1, h2⟩ => ⟨h1.1, h2⟩
     · intro ⟨h1, h2⟩
@@ -871,13 +873,13 @@ lemma LB_case2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C) (P : Finset
   have hfromw : ∀ a, Rch G ((C.erase v) \ U) a w →
       ∃ b, Rch G ((C.erase v) \ U) a b ∧ Even (dg G ((C.erase v) \ U) b) := by
     intro a ha
-    refine ⟨y', Relation.ReflTransGen.tail ha ⟨hwT, hy'T, hy'w.symm⟩, ?_⟩
+    refine ⟨y', ReflTransGen.tail ha ⟨hwT, hy'T, hy'w.symm⟩, ?_⟩
     rw [hy'deg]
     exact hy'e
   intro a ha
   by_cases haw : a = w
   · rw [haw]
-    exact hfromw w Relation.ReflTransGen.refl
+    exact hfromw w ReflTransGen.refl
   have haT := (hmemT a).mp ha
   by_cases haP : a ∈ P
   · have haX : a ∈ (P.erase v) \ U := (hmemX a).mpr ⟨haP, haT.2⟩
@@ -885,39 +887,39 @@ lemma LB_case2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C) (P : Finset
     have hbX := rch_mem G hab haX
     have hsub : ∀ x y, Lk G ((P.erase v) \ U) x y → Lk G ((C.erase v) \ U) x y :=
       fun x y hxy => ⟨hXT x hxy.1, hXT y hxy.2.1, hxy.2.2⟩
-    have hab' : Rch G ((C.erase v) \ U) a b := Relation.ReflTransGen.mono hsub a b hab
+    have hab' : Rch G ((C.erase v) \ U) a b := ReflTransGen.mono hsub a b hab
     by_cases hbw : G.Adj b w
-    · exact hfromw a (Relation.ReflTransGen.tail hab' ⟨hXT b hbX, hwT, hbw⟩)
+    · exact hfromw a (ReflTransGen.tail hab' ⟨hXT b hbX, hwT, hbw⟩)
     · refine ⟨b, hab', ?_⟩
       have hbP : b ∈ P := ((hmemX b).mp hbX).1
       have hdeg : dg G ((C.erase v) \ U) b = dg G ((P.erase v) \ U) b := by
         unfold dg
         congr 1
         ext z
-        simp only [Finset.mem_filter, hmemT, hmemX]
+        simp only [mem_filter, hmemT, hmemX]
         constructor
         · intro ⟨h1, h2⟩
           have hzw : z ≠ w := fun h => hbw (h ▸ h2)
-          exact ⟨⟨hcl.2 b hbP z (Finset.mem_erase.mpr ⟨hzw, h1.1⟩) h2, h1.2⟩, h2⟩
+          exact ⟨⟨hcl.2 b hbP z (mem_erase.mpr ⟨hzw, h1.1⟩) h2, h1.2⟩, h2⟩
         · exact fun ⟨h1, h2⟩ => ⟨⟨(hPC z h1.1).1, h1.2⟩, h2⟩
       rw [hdeg]
       exact hbe
-  · have haCw : a ∈ C.erase w := Finset.mem_erase.mpr ⟨haw, haT.1⟩
+  · have haCw : a ∈ C.erase w := mem_erase.mpr ⟨haw, haT.1⟩
     rcases tk_exit G C w (hc a haT.1 w hw) haCw with h | ⟨y, hy, hyC, hyw⟩
-    · exact absurd (rch_mem G h haCw) (Finset.notMem_erase w C)
+    · exact absurd (rch_mem G h haCw) (notMem_erase w C)
     · have hR := (tk_split G (C.erase w) P hcl).1
-      have haR : a ∈ (C.erase w) \ P := Finset.mem_sdiff.mpr ⟨haCw, haP⟩
+      have haR : a ∈ (C.erase w) \ P := mem_sdiff.mpr ⟨haCw, haP⟩
       have hy2 := ((tk_closed G _ _ hR).2.1 a haR y).mp hy
       have hyR := rch_mem G hy2 haR
       have hRT : ∀ x ∈ (C.erase w) \ P, x ∈ (C.erase v) \ U := by
         intro x hx
-        obtain ⟨hx1, hxP⟩ := Finset.mem_sdiff.mp hx
+        obtain ⟨hx1, hxP⟩ := mem_sdiff.mp hx
         exact (hmemT x).mpr
-          ⟨(Finset.mem_erase.mp hx1).2, fun h => hxP (h ▸ hvP), fun h => hxP (hUP x h)⟩
+          ⟨(mem_erase.mp hx1).2, fun h => hxP (h ▸ hvP), fun h => hxP (hUP x h)⟩
       have hsub : ∀ x y, Lk G ((C.erase w) \ P) x y → Lk G ((C.erase v) \ U) x y :=
         fun x y hxy => ⟨hRT x hxy.1, hRT y hxy.2.1, hxy.2.2⟩
-      have hy3 : Rch G ((C.erase v) \ U) a y := Relation.ReflTransGen.mono hsub a y hy2
-      exact hfromw a (Relation.ReflTransGen.tail hy3 ⟨hRT y hyR, hwT, hyw⟩)
+      have hy3 : Rch G ((C.erase v) \ U) a y := ReflTransGen.mono hsub a y hy2
+      exact hfromw a (ReflTransGen.tail hy3 ⟨hRT y hyR, hwT, hyw⟩)
 
 /-- LEMMA `lemma2`. If `C` is connected and `C - w` is not good for some `w ∈ C`, then `C` has a
 reduction to a good set. -/
@@ -925,7 +927,7 @@ lemma lemma2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C)
     (hbad : ¬ Good G (C.erase w)) :
     ∃ v U, Star G C v U ∧ Good G ((C.erase v) \ U) := by
   obtain ⟨P, v, hcl, hconn, hoddP, hvP, hvw⟩ := LB_setup G C hc w hw hbad
-  have hvC : v ∈ C := (Finset.mem_erase.mp (hcl.1 hvP)).2
+  have hvC : v ∈ C := (mem_erase.mp (hcl.1 hvP)).2
   obtain ⟨hdegP, -, -⟩ := tk_closed G (C.erase w) P hcl
   have hev : Even (dg G C v) := by
     rw [← dg_erase_adj G C w v hw hvw, ← hdegP v hvP]
@@ -933,7 +935,7 @@ lemma lemma2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C)
   have hX : Good G (P.erase v) := pec_erase G P hconn hoddP v hvP
   by_cases hR : Good G ((C.erase w) \ P)
   · refine ⟨v, {w}, ⟨hvC, ?_, hev, Or.inl (by simp)⟩, LB_case1 G C w P v hcl hvP hX hR⟩
-    exact Finset.singleton_subset_iff.mpr (Finset.mem_filter.mpr ⟨hw, hvw⟩)
+    exact singleton_subset_iff.mpr (mem_filter.mpr ⟨hw, hvw⟩)
   · -- a second peculiar component, with a neighbour `y'` of `w`
     obtain ⟨hRcl, -⟩ := tk_split G (C.erase w) P hcl
     unfold Good at hR
@@ -952,7 +954,7 @@ lemma lemma2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C)
     have hfilt : (P.erase v).filter (fun x => Even (dg G (P.erase v) x)) =
         P.filter (G.Adj v) := by
       ext x
-      simp only [Finset.mem_filter, Finset.mem_erase]
+      simp only [mem_filter, mem_erase]
       constructor
       · intro ⟨⟨_, hxP⟩, he⟩
         refine ⟨hxP, ?_⟩
@@ -969,13 +971,13 @@ lemma lemma2 (C : Finset V) (hc : Conn G C) (w : V) (hw : w ∈ C)
       rw [hfilt]
       exact hoddP v hvP
     obtain ⟨U, hUsub, hUodd, hUgood⟩ := oddpick G (P.erase v) hX hcount
-    have hUX : U ⊆ P.erase v := hUsub.trans (Finset.filter_subset _ _)
+    have hUX : U ⊆ P.erase v := hUsub.trans (filter_subset _ _)
     rw [hfilt] at hUsub
     refine ⟨v, U, ⟨hvC, ?_, hev, Or.inl hUodd⟩,
       LB_case2 G C hc w hw P v hcl hvP U hUX hUgood y' hy'R hy'w hy'e⟩
     intro u hu
-    obtain ⟨huP, huadj⟩ := Finset.mem_filter.mp (hUsub hu)
-    exact Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp (hcl.1 huP)).2, huadj⟩
+    obtain ⟨huP, huadj⟩ := mem_filter.mp (hUsub hu)
+    exact mem_filter.mpr ⟨(mem_erase.mp (hcl.1 huP)).2, huadj⟩
 
 end LB
 
@@ -1004,46 +1006,46 @@ lemma star_a (C : Finset V) (hc : Conn G C) (hstar : ∀ w ∈ C, Good G (C.eras
   have hg' := hg
   simp only [Good, not_forall, not_not] at hg'
   obtain ⟨a, hpa⟩ := hg'
-  have haCv : a ∈ C.erase v := (Finset.mem_sdiff.mp hpa.1).1
-  have hav : ¬ G.Adj v a := fun h => (Finset.mem_sdiff.mp hpa.1).2
-    (Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp haCv).2, h⟩)
+  have haCv : a ∈ C.erase v := (mem_sdiff.mp hpa.1).1
+  have hav : ¬ G.Adj v a := fun h => (mem_sdiff.mp hpa.1).2
+    (mem_filter.mpr ⟨(mem_erase.mp haCv).2, h⟩)
   obtain ⟨K, haK, hKcl, hKconn, hKmem⟩ := tk_comp G (C.erase v) a haCv
-  have hKC : K ⊆ C := hKcl.1.trans (Finset.erase_subset v C)
+  have hKC : K ⊆ C := hKcl.1.trans (erase_subset v C)
   -- `K \ S` is not good
   have hKS : ¬ Good G (K \ K.filter (G.Adj v)) := by
     have hcl : Closed G ((C.erase v) \ C.filter (G.Adj v)) (K \ K.filter (G.Adj v)) := by
       constructor
       · intro x hx
-        simp only [Finset.mem_sdiff, Finset.mem_filter, not_and] at hx ⊢
+        simp only [mem_sdiff, mem_filter, not_and] at hx ⊢
         exact ⟨hKcl.1 hx.1, fun _ => hx.2 hx.1⟩
       · intro x hx y hy hxy
-        simp only [Finset.mem_sdiff, Finset.mem_filter, not_and] at hx hy ⊢
-        exact ⟨hKcl.2 x hx.1 y hy.1 hxy, fun _ => hy.2 (Finset.mem_erase.mp hy.1).2⟩
+        simp only [mem_sdiff, mem_filter, not_and] at hx hy ⊢
+        exact ⟨hKcl.2 x hx.1 y hy.1 hxy, fun _ => hy.2 (mem_erase.mp hy.1).2⟩
     have haKS : a ∈ K \ K.filter (G.Adj v) := by
-      simp only [Finset.mem_sdiff, Finset.mem_filter, not_and]
+      simp only [mem_sdiff, mem_filter, not_and]
       exact ⟨haK, fun _ => hav⟩
     intro hgood
     exact hgood a (((tk_closed G _ _ hcl).2.2 a haKS).mp hpa)
   -- `S` is nonempty
   have hne : (K.filter (G.Adj v)).Nonempty := by
     rcases tk_exit G C v (hc a (hKC haK) v hv) haCv with h | ⟨y, hy, -, hyv⟩
-    · exact absurd (rch_mem G h haCv) (Finset.notMem_erase v C)
-    · exact ⟨y, Finset.mem_filter.mpr ⟨(hKmem y).mpr hy, hyv.symm⟩⟩
+    · exact absurd (rch_mem G h haCv) (notMem_erase v C)
+    · exact ⟨y, mem_filter.mpr ⟨(hKmem y).mpr hy, hyv.symm⟩⟩
   -- (h2)
   have hCvK : Good G ((C.erase v) \ K) := ((tk_split G _ K hKcl).2.mp (hstar v hv)).2
   have h2 : ∀ u ∈ K.filter (G.Adj v), ¬ Good G (K.erase u) := by
     intro u hu hgood
-    obtain ⟨huK, hvu⟩ := Finset.mem_filter.mp hu
-    apply hno u (Finset.mem_filter.mpr ⟨hKC huK, hvu⟩)
+    obtain ⟨huK, hvu⟩ := mem_filter.mp hu
+    apply hno u (mem_filter.mpr ⟨hKC huK, hvu⟩)
     have hcl : Closed G ((C.erase v).erase u) (K.erase u) := by
       constructor
-      · exact Finset.erase_subset_erase u hKcl.1
+      · exact erase_subset_erase u hKcl.1
       · intro x hx y hy hxy
-        exact Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp hy).1,
-          hKcl.2 x (Finset.mem_erase.mp hx).2 y (Finset.mem_erase.mp hy).2 hxy⟩
+        exact mem_erase.mpr ⟨(mem_erase.mp hy).1,
+          hKcl.2 x (mem_erase.mp hx).2 y (mem_erase.mp hy).2 hxy⟩
     have hrest : ((C.erase v).erase u) \ (K.erase u) = (C.erase v) \ K := by
       ext x
-      simp only [Finset.mem_sdiff, Finset.mem_erase]
+      simp only [mem_sdiff, mem_erase]
       constructor
       · intro h
         exact ⟨⟨h.1.2.1, h.1.2.2⟩, fun hk => h.2 ⟨h.1.1, hk⟩⟩
@@ -1061,23 +1063,23 @@ lemma star_a (C : Finset V) (hc : Conn G C) (hstar : ∀ w ∈ C, Good G (C.eras
     obtain ⟨D, haD, hDcl, -, hDmem⟩ := tk_comp G (K.erase w) a' hpa'.1
     have hDC : Closed G (C.erase w) D := by
       constructor
-      · exact hDcl.1.trans (Finset.erase_subset_erase w hKC)
+      · exact hDcl.1.trans (erase_subset_erase w hKC)
       · intro x hx y hy hxy
         have hxr := (hDmem x).mp hx
         have hxKw := hDcl.1 hx
         by_cases hyv : y = v
         · rw [hyv] at hxy
           exact absurd hxr
-            (hns x (Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp hxKw).2, hxy.symm⟩))
-        · have hyK : y ∈ K := hKcl.2 x (Finset.mem_erase.mp hxKw).2 y
-            (Finset.mem_erase.mpr ⟨hyv, (Finset.mem_erase.mp hy).2⟩) hxy
-          exact hDcl.2 x hx y (Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp hy).1, hyK⟩) hxy
+            (hns x (mem_filter.mpr ⟨(mem_erase.mp hxKw).2, hxy.symm⟩))
+        · have hyK : y ∈ K := hKcl.2 x (mem_erase.mp hxKw).2 y
+            (mem_erase.mpr ⟨hyv, (mem_erase.mp hy).2⟩) hxy
+          exact hDcl.2 x hx y (mem_erase.mpr ⟨(mem_erase.mp hy).1, hyK⟩) hxy
     have hpD : Pec G D a' := ((tk_closed G _ _ hDcl).2.2 a' haD).mp hpa'
     exact hstar w (hKC hw) a' (((tk_closed G _ _ hDC).2.2 a' haD).mpr hpD)
   obtain ⟨hodd, u, huKS, hue, hrest⟩ :=
-    core G K (K.filter (G.Adj v)) hKconn (Finset.filter_subset _ _) hne h2 h3 hKS
-  obtain ⟨huK, huS⟩ := Finset.mem_sdiff.mp huKS
-  exact ⟨K, u, hKcl, hKconn, hodd, huK, fun h => huS (Finset.mem_filter.mpr ⟨huK, h⟩), hue,
+    core G K (K.filter (G.Adj v)) hKconn (filter_subset _ _) hne h2 h3 hKS
+  obtain ⟨huK, huS⟩ := mem_sdiff.mp huKS
+  exact ⟨K, u, hKcl, hKconn, hodd, huK, fun h => huS (mem_filter.mpr ⟨huK, h⟩), hue,
     hrest⟩
 
 end SA
@@ -1088,7 +1090,7 @@ section SB
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 /-- Reachability is monotone in the vertex set. -/
 lemma SB_rch_mono {S T : Finset V} (h : S ⊆ T) {a b : V} (hab : Rch G S a b) : Rch G T a b :=
-  Relation.ReflTransGen.mono (fun _ _ hxy => ⟨h hxy.1, h hxy.2.1, hxy.2.2⟩) a b hab
+  ReflTransGen.mono (fun _ _ hxy => ⟨h hxy.1, h hxy.2.1, hxy.2.2⟩) a b hab
 
 /-- The second reduction of `star_b`: if `K` is a union of components of `C - v` with an odd
 number of neighbours of `v`, and all vertices of `C - v` outside `K` have odd degree in `C`, then
@@ -1105,7 +1107,7 @@ lemma SB_second (C : Finset V) (v : V) (hv : v ∈ C) (hev : Even (dg G C v))
   have hfil : ((C.erase v) \ K).filter (fun x => Even (dg G ((C.erase v) \ K) x)) =
       ((C.erase v) \ K).filter (G.Adj v) := by
     ext x
-    simp only [Finset.mem_filter]
+    simp only [mem_filter]
     constructor
     · rintro ⟨hx, he⟩
       refine ⟨hx, ?_⟩
@@ -1124,11 +1126,11 @@ lemma SB_second (C : Finset V) (v : V) (hv : v ∈ C) (hev : Even (dg G C v))
   have hcard : Odd (((C.erase v) \ K).filter (G.Adj v)).card := by
     have hsub : K.filter (G.Adj v) ⊆ C.filter (G.Adj v) := by
       intro x hx
-      rw [Finset.mem_filter] at hx ⊢
-      exact ⟨(Finset.mem_erase.mp (hcl.1 hx.1)).2, hx.2⟩
+      rw [mem_filter] at hx ⊢
+      exact ⟨(mem_erase.mp (hcl.1 hx.1)).2, hx.2⟩
     have heq : ((C.erase v) \ K).filter (G.Adj v) = C.filter (G.Adj v) \ K.filter (G.Adj v) := by
       ext x
-      simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_erase]
+      simp only [mem_filter, mem_sdiff, mem_erase]
       constructor
       · rintro ⟨⟨⟨_, h2⟩, h3⟩, h4⟩
         exact ⟨⟨h2, h4⟩, fun h => h3 h.1⟩
@@ -1136,7 +1138,7 @@ lemma SB_second (C : Finset V) (v : V) (hv : v ∈ C) (hev : Even (dg G C v))
         refine ⟨⟨⟨fun hxv => ?_, h1⟩, fun hxK => h3 ⟨hxK, h2⟩⟩, h2⟩
         rw [hxv] at h2
         exact G.irrefl h2
-    have hadd := Finset.card_sdiff_add_card_eq_card hsub
+    have hadd := card_sdiff_add_card_eq_card hsub
     rw [heq]
     have hev' : Even (C.filter (G.Adj v)).card := hev
     rw [← hadd] at hev'
@@ -1147,22 +1149,22 @@ lemma SB_second (C : Finset V) (v : V) (hv : v ∈ C) (hev : Even (dg G C v))
   rw [hfil] at hU
   have hUX : ∀ x ∈ U, x ∈ C.erase v ∧ x ∉ K ∧ G.Adj v x := by
     intro x hx
-    have h1 := Finset.mem_filter.mp (hU hx)
-    have h2 := Finset.mem_sdiff.mp h1.1
+    have h1 := mem_filter.mp (hU hx)
+    have h2 := mem_sdiff.mp h1.1
     exact ⟨h2.1, h2.2, h1.2⟩
   refine ⟨U, ⟨hv, ?_, hev, Or.inl hUodd⟩, ?_⟩
   · intro x hx
     obtain ⟨h1, -, h3⟩ := hUX x hx
-    exact Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp h1).2, h3⟩
+    exact mem_filter.mpr ⟨(mem_erase.mp h1).2, h3⟩
   · have hD : Closed G ((C.erase v) \ U) K := by
       constructor
       · intro x hx
-        exact Finset.mem_sdiff.mpr ⟨hcl.1 hx, fun hxU => (hUX x hxU).2.1 hx⟩
+        exact mem_sdiff.mpr ⟨hcl.1 hx, fun hxU => (hUX x hxU).2.1 hx⟩
       · intro x hx y hy hxy
-        exact hcl.2 x hx y (Finset.mem_sdiff.mp hy).1 hxy
+        exact hcl.2 x hx y (mem_sdiff.mp hy).1 hxy
     have hrest : ((C.erase v) \ U) \ K = ((C.erase v) \ K) \ U := by
       ext x
-      simp only [Finset.mem_sdiff]
+      simp only [mem_sdiff]
       tauto
     have h2 := (tk_split G _ _ hD).2
     rw [hrest] at h2
@@ -1178,74 +1180,74 @@ lemma SB_odd (C : Finset V) (hc : Conn G C) (v : V) (hv : v ∈ C) (K : Finset V
     ∀ x ∈ (C.erase v) \ K, Odd (dg G C x) := by
   obtain ⟨haT, hpec⟩ := ha
   have hKC : ∀ x ∈ K, x ∈ C ∧ x ≠ v := fun x hx =>
-    ⟨(Finset.mem_erase.mp (hcl.1 hx)).2, (Finset.mem_erase.mp (hcl.1 hx)).1⟩
+    ⟨(mem_erase.mp (hcl.1 hx)).2, (mem_erase.mp (hcl.1 hx)).1⟩
   have hvu : v ≠ u := fun h => (hKC u huK).2 h.symm
   have hvw : v ≠ w := fun h => (hKC w hwK).2 h.symm
   have hvT : v ∈ (C.erase u).erase w :=
-    Finset.mem_erase.mpr ⟨hvw, Finset.mem_erase.mpr ⟨hvu, hv⟩⟩
+    mem_erase.mpr ⟨hvw, mem_erase.mpr ⟨hvu, hv⟩⟩
   have hXcl := (tk_split G (C.erase v) K hcl).1
   have hXT : (C.erase v) \ K ⊆ (C.erase u).erase w := by
     intro x hx
-    rw [Finset.mem_sdiff] at hx
-    refine Finset.mem_erase.mpr ⟨fun h => hx.2 (h ▸ hwK), Finset.mem_erase.mpr
-      ⟨fun h => hx.2 (h ▸ huK), (Finset.mem_erase.mp hx.1).2⟩⟩
+    rw [mem_sdiff] at hx
+    refine mem_erase.mpr ⟨fun h => hx.2 (h ▸ hwK), mem_erase.mpr
+      ⟨fun h => hx.2 (h ▸ huK), (mem_erase.mp hx.1).2⟩⟩
   have hKT : (K.erase u).erase w ⊆ (C.erase u).erase w := by
     intro x hx
-    rw [Finset.mem_erase, Finset.mem_erase] at hx ⊢
+    rw [mem_erase, mem_erase] at hx ⊢
     exact ⟨hx.1, hx.2.1, (hKC x hx.2.2).1⟩
   -- every vertex outside `K` reaches `v`
   have hXv : ∀ x ∈ (C.erase v) \ K, Rch G ((C.erase u).erase w) x v := by
     intro x hx
-    have hxCv := (Finset.mem_sdiff.mp hx).1
-    rcases tk_exit G C v (hc x (Finset.mem_erase.mp hxCv).2 v hv) hxCv with h | ⟨y, hy, -, hyv⟩
-    · exact absurd (rch_mem G h hxCv) (Finset.notMem_erase v C)
+    have hxCv := (mem_sdiff.mp hx).1
+    rcases tk_exit G C v (hc x (mem_erase.mp hxCv).2 v hv) hxCv with h | ⟨y, hy, -, hyv⟩
+    · exact absurd (rch_mem G h hxCv) (notMem_erase v C)
     · have hy' := ((tk_closed G (C.erase v) _ hXcl).2.1 x hx y).mp hy
       have hyX := rch_mem G hy' hx
-      exact Relation.ReflTransGen.tail (SB_rch_mono G hXT hy') ⟨hXT hyX, hvT, hyv⟩
+      exact ReflTransGen.tail (SB_rch_mono G hXT hy') ⟨hXT hyX, hvT, hyv⟩
   -- the base point reaches `v`
   have hav : Rch G ((C.erase u).erase w) a v := by
     by_cases hav0 : a = v
     · rw [hav0]
-      exact Relation.ReflTransGen.refl
+      exact ReflTransGen.refl
     have haC : a ∈ C.erase v :=
-      Finset.mem_erase.mpr ⟨hav0, (Finset.mem_erase.mp (Finset.mem_erase.mp haT).2).2⟩
+      mem_erase.mpr ⟨hav0, (mem_erase.mp (mem_erase.mp haT).2).2⟩
     by_cases haK : a ∈ K
     · by_contra hnr
       have haK' : a ∈ (K.erase u).erase w :=
-        Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp haT).1, Finset.mem_erase.mpr
-          ⟨(Finset.mem_erase.mp (Finset.mem_erase.mp haT).2).1, haK⟩⟩
+        mem_erase.mpr ⟨(mem_erase.mp haT).1, mem_erase.mpr
+          ⟨(mem_erase.mp (mem_erase.mp haT).2).1, haK⟩⟩
       have hp : Pec G ((K.erase u).erase w) a := by
         refine ⟨haK', fun b hb => ?_⟩
         have hbK' := rch_mem G hb haK'
-        have hbK : b ∈ K := (Finset.mem_erase.mp (Finset.mem_erase.mp hbK').2).2
+        have hbK : b ∈ K := (mem_erase.mp (mem_erase.mp hbK').2).2
         have hbT := SB_rch_mono G hKT hb
         have hdeg : dg G ((K.erase u).erase w) b = dg G ((C.erase u).erase w) b := by
           unfold dg
           congr 1
           ext y
-          simp only [Finset.mem_filter]
+          simp only [mem_filter]
           constructor
           · exact fun ⟨h1, h2⟩ => ⟨hKT h1, h2⟩
           · rintro ⟨h1, h2⟩
             refine ⟨?_, h2⟩
             have hyv : y ≠ v := by
               rintro rfl
-              exact hnr (Relation.ReflTransGen.tail hbT ⟨hKT hbK', h1, h2⟩)
-            rw [Finset.mem_erase, Finset.mem_erase] at h1 ⊢
+              exact hnr (ReflTransGen.tail hbT ⟨hKT hbK', h1, h2⟩)
+            rw [mem_erase, mem_erase] at h1 ⊢
             exact ⟨h1.1, h1.2.1,
-              hcl.2 b hbK y (Finset.mem_erase.mpr ⟨hyv, h1.2.2⟩) h2⟩
+              hcl.2 b hbK y (mem_erase.mpr ⟨hyv, h1.2.2⟩) h2⟩
         rw [hdeg]
         exact hpec b hbT
       obtain ⟨s, hs, has⟩ := hsp a hp
       have hsK' := rch_mem G has haK'
-      exact hnr (Relation.ReflTransGen.tail (SB_rch_mono G hKT has)
-        ⟨hKT hsK', hvT, (Finset.mem_filter.mp hs).2.symm⟩)
-    · exact hXv a (Finset.mem_sdiff.mpr ⟨haC, haK⟩)
+      exact hnr (ReflTransGen.tail (SB_rch_mono G hKT has)
+        ⟨hKT hsK', hvT, (mem_filter.mp hs).2.symm⟩)
+    · exact hXv a (mem_sdiff.mpr ⟨haC, haK⟩)
   intro x hx
   have hxT : Rch G ((C.erase u).erase w) a x :=
-    Relation.ReflTransGen.trans hav (rch_symm G (hXv x hx))
+    ReflTransGen.trans hav (rch_symm G (hXv x hx))
   have hodd := hpec x hxT
-  have hx' := Finset.mem_sdiff.mp hx
+  have hx' := mem_sdiff.mp hx
   have hxw : ¬ G.Adj x w := fun h => hx'.2 (hcl.2 w hwK x hx'.1 h.symm)
   have hxu : ¬ G.Adj x u := fun h => hx'.2 (hcl.2 u huK x hx'.1 h.symm)
   rw [dg_erase_not_adj G (C.erase u) w x hxw, dg_erase_not_adj G C u x hxu] at hodd
@@ -1260,22 +1262,22 @@ lemma star_b (C : Finset V) (hc : Conn G C) (hstar : ∀ w ∈ C, Good G (C.eras
   have _ := hno
   obtain ⟨hcl, -, hS, huK, hvu, hue, hsp⟩ := hK
   have hne : (K.filter (G.Adj v)).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [nonempty_iff_ne_empty]
     intro h
     rw [h] at hS
     simp at hS
   obtain ⟨w, hw⟩ := hne
   obtain ⟨huw, hspw⟩ := hsp w hw
-  have hwK : w ∈ K := (Finset.mem_filter.mp hw).1
-  have huC : u ∈ C := (Finset.mem_erase.mp (hcl.1 huK)).2
-  have hwC : w ∈ C := (Finset.mem_erase.mp (hcl.1 hwK)).2
+  have hwK : w ∈ K := (mem_filter.mp hw).1
+  have huC : u ∈ C := (mem_erase.mp (hcl.1 huK)).2
+  have hwC : w ∈ C := (mem_erase.mp (hcl.1 hwK)).2
   by_cases hT : Good G ((C.erase u).erase w)
   · have hueC : Even (dg G C u) := by
       rw [← dg_erase_not_adj G C v u (fun h => hvu h.symm), ← (tk_closed G _ K hcl).1 u huK]
       exact hue
     refine ⟨u, {w}, ⟨huC, ?_, hueC, Or.inl (by simp)⟩, ?_⟩
-    · exact Finset.singleton_subset_iff.mpr (Finset.mem_filter.mpr ⟨hwC, huw⟩)
-    · rw [Finset.sdiff_singleton_eq_erase]
+    · exact singleton_subset_iff.mpr (mem_filter.mpr ⟨hwC, huw⟩)
+    · rw [sdiff_singleton_eq_erase]
       exact hT
   · obtain ⟨a, ha⟩ := not_forall.mp hT
     have hX := SB_odd G C hc v hv K u w hcl huK hwK hspw a (not_not.mp ha)
@@ -1291,12 +1293,12 @@ lemma starcase (C : Finset V) (hc : Conn G C) (hstar : ∀ w ∈ C, Good G (C.er
     ∃ v' U, Star G C v' U ∧ Good G ((C.erase v') \ U) := by
   by_cases hno : ∀ u ∈ C.filter (G.Adj v), ¬ Good G ((C.erase v).erase u)
   · rcases star_a G C hc hstar v hv hno with hfull | ⟨K, u, hK⟩
-    · exact ⟨v, C.filter (G.Adj v), ⟨hv, Finset.Subset.refl _, hev, Or.inr rfl⟩, hfull⟩
+    · exact ⟨v, C.filter (G.Adj v), ⟨hv, Subset.refl _, hev, Or.inr rfl⟩, hfull⟩
     · exact star_b G C hc hstar v hv hev hno K u hK
   · obtain ⟨u, hu⟩ := not_forall.mp hno
     obtain ⟨huN, hgood⟩ := Classical.not_imp.mp hu
-    refine ⟨v, {u}, ⟨hv, Finset.singleton_subset_iff.mpr huN, hev, Or.inl (by simp)⟩, ?_⟩
-    rw [Finset.sdiff_singleton_eq_erase]
+    refine ⟨v, {u}, ⟨hv, singleton_subset_iff.mpr huN, hev, Or.inl (by simp)⟩, ?_⟩
+    rw [sdiff_singleton_eq_erase]
     exact not_not.mp hgood
 
 /-- A connected set with a vertex of even degree has a reduction to a good set (the proposition
@@ -1324,9 +1326,9 @@ lemma key (S : Finset V) (hg : Good G S) (hne : S.Nonempty) :
   obtain ⟨v, U, ⟨hvK, hU, hev, hodd⟩, hgood⟩ := key_conn G K hconn ⟨b, hbK, hbe'⟩
   have hfilt : K.filter (G.Adj v) = S.filter (G.Adj v) := by
     ext y
-    simp only [Finset.mem_filter]
+    simp only [mem_filter]
     exact ⟨fun ⟨h1, h2⟩ => ⟨hcl.1 h1, h2⟩, fun ⟨h1, h2⟩ => ⟨hcl.2 v hvK y h1 h2, h2⟩⟩
-  have hUK : U ⊆ K := hU.trans (Finset.filter_subset _ _)
+  have hUK : U ⊆ K := hU.trans (filter_subset _ _)
   refine ⟨v, U, ⟨hcl.1 hvK, ?_, ?_, ?_⟩, ?_⟩
   · rw [← hfilt]
     exact hU
@@ -1337,14 +1339,14 @@ lemma key (S : Finset V) (hg : Good G S) (hne : S.Nonempty) :
   · have hD : Closed G ((S.erase v) \ U) ((K.erase v) \ U) := by
       constructor
       · intro x hx
-        simp only [Finset.mem_sdiff, Finset.mem_erase] at hx ⊢
+        simp only [mem_sdiff, mem_erase] at hx ⊢
         exact ⟨⟨hx.1.1, hcl.1 hx.1.2⟩, hx.2⟩
       · intro x hx y hy hxy
-        simp only [Finset.mem_sdiff, Finset.mem_erase] at hx hy ⊢
+        simp only [mem_sdiff, mem_erase] at hx hy ⊢
         exact ⟨⟨hy.1.1, hcl.2 x hx.1.2 y hy.1.2 hxy⟩, hy.2⟩
     have hrest : ((S.erase v) \ U) \ ((K.erase v) \ U) = S \ K := by
       ext x
-      simp only [Finset.mem_sdiff, Finset.mem_erase]
+      simp only [mem_sdiff, mem_erase]
       constructor
       · intro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
         exact ⟨h2, fun hxK => h4 ⟨⟨h1, hxK⟩, h3⟩⟩
@@ -1357,23 +1359,23 @@ lemma key (S : Finset V) (hg : Good G S) (hne : S.Nonempty) :
 
 /-- Every good set can be removed completely. -/
 theorem reduce_all (n : ℕ) : ∀ S : Finset V, S.card = n → Good G S →
-    Relation.ReflTransGen (OMA.S_mse_5099016.ReductionStep G) S ∅ := by
+    ReflTransGen (OMA.S_mse_5099016.ReductionStep G) S ∅ := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     intro S hcard hg
     rcases S.eq_empty_or_nonempty with rfl | hne
-    · exact Relation.ReflTransGen.refl
+    · exact ReflTransGen.refl
     · obtain ⟨v, U, ⟨hv, hU, hev, hodd⟩, hT⟩ := key G S hg hne
       have hstep : OMA.S_mse_5099016.ReductionStep G S ((S.erase v) \ U) := by
         refine ⟨v, hv, U, ?_, ?_, hev, hodd, rfl⟩
-        · exact hU.trans (Finset.filter_subset _ _)
+        · exact hU.trans (filter_subset _ _)
         · intro u hu
-          exact (Finset.mem_filter.mp (hU hu)).2
+          exact (mem_filter.mp (hU hu)).2
       have hlt : ((S.erase v) \ U).card < n := by
         rw [← hcard]
-        exact Finset.card_lt_card
-          (Finset.ssubset_of_subset_of_ssubset Finset.sdiff_subset (Finset.erase_ssubset hv))
-      exact Relation.ReflTransGen.head hstep (ih _ hlt _ rfl hT)
+        exact card_lt_card
+          (Finset.ssubset_of_subset_of_ssubset sdiff_subset (erase_ssubset hv))
+      exact ReflTransGen.head hstep (ih _ hlt _ rfl hT)
 
 end OMA.Redux
 
