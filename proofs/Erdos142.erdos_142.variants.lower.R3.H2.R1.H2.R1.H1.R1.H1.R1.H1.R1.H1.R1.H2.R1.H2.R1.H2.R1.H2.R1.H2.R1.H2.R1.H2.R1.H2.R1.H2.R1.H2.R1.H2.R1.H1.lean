@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1
 import Mathlib
 
+noncomputable abbrev J {α β : Type*} [Zero β] (s : Set α) (f : α → β) (a : α) : β :=
+  _root_.Set.indicator s f a
+
 namespace EnergyExtraction
 /- Published progression mathematics by OpenAI. Registry port and source extraction
 by Thomas Fredrickson with Codex. Registry reduction R3 by @mucoucah. -/
@@ -51,7 +54,7 @@ namespace Set
 open scoped _root_.Set
 variable {α R : Type*} [CommSemiring R] [StarRing R]
 
-@[simp] lemma conj_indicator_one_apply (s : Set α) (a : α) : conj ((_root_.Set.indicator s (fun _ => (1 : R))) a) = (_root_.Set.indicator s (fun _ => (1 : _))) a := by
+@[simp] lemma conj_indicator_one_apply (s : Set α) (a : α) : conj ((J s (fun _ => (1 : R))) a) = (J s (fun _ => (1 : _))) a := by
   classical simp [_root_.Set.indicator_apply]
 
 end Set
@@ -188,28 +191,28 @@ theorem expect_dconv (f g : G → K) :
   simpa only [Fintype.expect_mul_expect, Pi.one_apply, mul_one] using expect_dconv_mul f g 1
 
 theorem dconv_indicator_one (f : G → K) (s : Finset G) :
-    (dconv f (_root_.Set.indicator s (fun _ => (1 : _)))) = ((Fintype.card G : ℚ≥0)⁻¹ • ∑ a ∈ s, τ (-a) f) := by
+    (dconv f (J s (fun _ => (1 : _)))) = ((Fintype.card G : ℚ≥0)⁻¹ • ∑ a ∈ s, τ (-a) f) := by
   ext
   simp [dconv_eq_expect_add, Set.indicator_apply, expect]
 
 theorem indicator_one_dconv_indicator_one_eq_dens (s t : Finset G) (a : G) :
-    ((dconv (_root_.Set.indicator s (fun _ => (1 : K))) (_root_.Set.indicator t (fun _ => (1 : _))))) a = (s ∩ (a +ᵥ t)).dens := by
+    ((dconv (J s (fun _ => (1 : K))) (J t (fun _ => (1 : _))))) a = (s ∩ (a +ᵥ t)).dens := by
   rw [← dens_vadd_finset (-a), inter_comm, vadd_finset_inter]
   simp [dconv_indicator_one, Set.indicator_apply, NNRat.smul_def, dens, div_eq_inv_mul,
     ← filter_mem_eq_inter, ← neg_vadd_mem_iff, sub_eq_add_neg]
 
 theorem indicator_one_dconv_indicator_one_eq_addConvolution_div (s t : Finset G) (a : G) :
-    ((dconv (_root_.Set.indicator s (fun _ => (1 : K))) (_root_.Set.indicator t (fun _ => (1 : _))))) a = s.addConvolution (-t) a / card G := by
+    ((dconv (J s (fun _ => (1 : K))) (J t (fun _ => (1 : _))))) a = s.addConvolution (-t) a / card G := by
   rw [indicator_one_dconv_indicator_one_eq_dens, dens, card_inter_vadd]
   simp
 
 theorem expect_indicator_one_dconv_indicator_one (s t : Finset G) :
-    𝔼 a, ((dconv (_root_.Set.indicator (s : Set G) (fun _ => (1 : K))) (_root_.Set.indicator t (fun _ => (1 : _))))) a = s.dens * t.dens := by
+    𝔼 a, ((dconv (J (s : Set G) (fun _ => (1 : K))) (J t (fun _ => (1 : _))))) a = s.dens * t.dens := by
   simp [expect_dconv, Set.conj_indicator_one_apply]
   simp [← Pi.one_def]
 
 theorem expect_indicator_one_dconv_indicator_sq (s t : Finset G) :
-    𝔼 x, ((dconv (_root_.Set.indicator (s : Set G) (fun _ => (1 : K))) (_root_.Set.indicator t (fun _ => (1 : _))))) x ^ 2 = (_root_.EnergyExtraction.OAI.Finset.addEnergy' s t) := by
+    𝔼 x, ((dconv (J (s : Set G) (fun _ => (1 : K))) (J t (fun _ => (1 : _))))) x ^ 2 = (_root_.EnergyExtraction.OAI.Finset.addEnergy' s t) := by
   suffices
       ∑ x, #{yz ∈ s ×ˢ t | yz.1 - yz.2 = x} ^ 2 =
         #{x ∈ (s ×ˢ s) ×ˢ t ×ˢ t | x.1.1 + x.2.1 = x.1.2 + x.2.2} by
@@ -348,15 +351,15 @@ variable {K : Type*} [Semifield K] [CharZero K] [StarRing K]
 
 section lemma1
 
-lemma claim_one : 𝔼 x : G, ((dconv (_root_.Set.indicator A (fun _ => (1 : K))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * (A ∩ (x +ᵥ B)).dens = (_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) := by
+lemma claim_one : 𝔼 x : G, ((dconv (J A (fun _ => (1 : K))) (J B (fun _ => (1 : _))))) x * (A ∩ (x +ᵥ B)).dens = (_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) := by
   simp only [← expect_indicator_one_dconv_indicator_sq, ← indicator_one_dconv_indicator_one_eq_dens,
     sq]
 
 lemma claim_two :
     ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B)) ^ 2 / (A.dens * B.dens) ≤
-      𝔼 x, ((dconv (_root_.Set.indicator (A : Set G) (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * (A ∩ (x +ᵥ B)).dens ^ 2 := by
-  let f := fun x ↦ (((dconv (_root_.Set.indicator (A : Set G) (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x).sqrt
-  have hf : ∀ x, f x ^ 2 = ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x := by
+      𝔼 x, ((dconv (J (A : Set G) (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * (A ∩ (x +ᵥ B)).dens ^ 2 := by
+  let f := fun x ↦ (((dconv (J (A : Set G) (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x).sqrt
+  have hf : ∀ x, f x ^ 2 = ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x := by
     intro x
     rw [Real.sq_sqrt]
     exact dconv_apply_nonneg Set.indicator_one_nonneg Set.indicator_one_nonneg x
@@ -371,8 +374,8 @@ lemma claim_two :
   grind
 
 lemma claim_three {H : Finset (G × G)} (hH : H ⊆ A ×ˢ A) :
-    𝔼 x : G, ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ H).dens =
-      (∑ ab ∈ H, 𝔼 x, ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * ((_root_.Set.indicator B (fun _ => (1 : _))) (ab.1 - x) * (_root_.Set.indicator B (fun _ => (1 : _))) (ab.2 - x)))
+    𝔼 x : G, ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ H).dens =
+      (∑ ab ∈ H, 𝔼 x, ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * ((J B (fun _ => (1 : _))) (ab.1 - x) * (J B (fun _ => (1 : _))) (ab.2 - x)))
         / card G ^ 2 := by
   simp only [dens, Fintype.card_prod, Nat.cast_mul, NNRat.cast_div, NNRat.cast_natCast,
     NNRat.cast_mul, mul_div, Fintype.expect_eq_sum_div_card, ← sum_div]
@@ -386,10 +389,10 @@ lemma claim_three {H : Finset (G × G)} (hH : H ⊆ A ×ˢ A) :
   grind
 
 lemma claim_four (ab : G × G) :
-    𝔼 x : G, ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * ((_root_.Set.indicator B (fun _ => (1 : _))) (ab.1 - x) * (_root_.Set.indicator B (fun _ => (1 : _))) (ab.2 - x)) ≤
-      B.dens * ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (ab.1 - ab.2) := by
+    𝔼 x : G, ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * ((J B (fun _ => (1 : _))) (ab.1 - x) * (J B (fun _ => (1 : _))) (ab.2 - x)) ≤
+      B.dens * ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (ab.1 - ab.2) := by
   obtain ⟨a, b⟩ := ab
-  have (x : G) : ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x ≤ B.dens := by
+  have (x : G) : ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x ≤ B.dens := by
     simp only [dconv_eq_expect_add, Set.conj_indicator_one_apply, dens,
       Fintype.expect_eq_sum_div_card, NNRat.cast_div, NNRat.cast_natCast]
     gcongr
@@ -398,8 +401,8 @@ lemma claim_four (ab : G × G) :
       ← sum_filter (· ∈ B), filter_mem_eq_inter, univ_inter]
     gcongr with i
     grind
-  have : 𝔼 x : G, ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * ((_root_.Set.indicator B (fun _ => (1 : _))) ((a, b).1 - x) * (_root_.Set.indicator B (fun _ => (1 : _))) ((a, b).2 - x)) ≤
-    B.dens * 𝔼 x : G, ((_root_.Set.indicator B (fun _ => (1 : _))) ((a, b).1 - x) * (_root_.Set.indicator B (fun _ => (1 : _))) ((a, b).2 - x)) := by
+  have : 𝔼 x : G, ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * ((J B (fun _ => (1 : _))) ((a, b).1 - x) * (J B (fun _ => (1 : _))) ((a, b).2 - x)) ≤
+    B.dens * 𝔼 x : G, ((J B (fun _ => (1 : _))) ((a, b).1 - x) * (J B (fun _ => (1 : _))) ((a, b).2 - x)) := by
     rw [mul_expect]
     gcongr with s hs
     · exact mul_nonneg Set.indicator_one_apply_nonneg Set.indicator_one_apply_nonneg
@@ -410,24 +413,24 @@ lemma claim_four (ab : G × G) :
   exact Fintype.expect_equiv (Equiv.subLeft b) _ _ <| by simp
 
 lemma claim_five {H : Finset (G × G)} (hH : H ⊆ A ×ˢ A) :
-    𝔼 x : G, ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ H).dens ≤
-      B.dens * (∑ ab ∈ H, ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (ab.1 - ab.2)) / card G ^ 2 := by
+    𝔼 x : G, ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ H).dens ≤
+      B.dens * (∑ ab ∈ H, ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (ab.1 - ab.2)) / card G ^ 2 := by
   rw [claim_three hH, mul_sum]; gcongr; exact claim_four _
 
 noncomputable def choiceH (A B : Finset G) (c : ℝ) : Finset (G × G) :=
   {ab ∈ A ×ˢ A |
-    ((dconv (_root_.Set.indicator B (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) (ab.1 - ab.2) ≤ c / 2 * ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) ^ 2 / (A.dens ^ 3 * B.dens ^ 2))}
+    ((dconv (J B (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) (ab.1 - ab.2) ≤ c / 2 * ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) ^ 2 / (A.dens ^ 3 * B.dens ^ 2))}
 
 lemma choiceH_subset {c : ℝ} : choiceH A B c ⊆ A ×ˢ A := filter_subset ..
 
 lemma claim_six (c : ℝ) (hc : 0 ≤ c) :
-    𝔼 x : G, ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ choiceH A B c).dens ≤
+    𝔼 x : G, ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ choiceH A B c).dens ≤
       c / 2 * ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) ^ 2 / (A.dens * B.dens)) := by
-  have : ∑ ab ∈ choiceH A B c, ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (ab.1 - ab.2) ≤
+  have : ∑ ab ∈ choiceH A B c, ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (ab.1 - ab.2) ≤
       #(choiceH A B c) * (c / 2 * ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) ^ 2 / (A.dens ^ 3 * B.dens ^ 2))) := by
     rw [← nsmul_eq_mul]
     exact sum_le_card_nsmul _ _ _ fun x hx ↦ (mem_filter.1 hx).2
-  replace : (∑ ab ∈ choiceH A B c, ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (ab.1 - ab.2)) / card G ^ 2 ≤
+  replace : (∑ ab ∈ choiceH A B c, ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (ab.1 - ab.2)) / card G ^ 2 ≤
       (choiceH A B c).dens * (c / 2 * ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) ^ 2 / (A.dens ^ 3 * B.dens ^ 2))) := by
     grw [this, mul_div_right_comm]; simp [dens, sq]
   have hH : ((choiceH A B c).dens : ℝ) ≤ A.dens ^ 2 := by grw [choiceH_subset]; simp [sq]
@@ -437,13 +440,13 @@ lemma claim_six (c : ℝ) (hc : 0 ≤ c) :
 
 lemma claim_seven {c : ℝ} (hc : 0 ≤ c) :
     𝔼 x : G,
-      ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x *
+      ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x *
           ((c / 2) * ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) ^ 2 / (A.dens ^ 2 * B.dens ^ 2)) +
             ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ choiceH A B c).dens) ≤
-      𝔼 x : G, ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * (c * (A ∩ (x +ᵥ B)).dens ^ 2) :=
+      𝔼 x : G, ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * (c * (A ∩ (x +ᵥ B)).dens ^ 2) :=
   calc
     _ = (c / 2 * ((_root_.EnergyExtraction.OAI.Finset.addEnergy' A B) ^ 2 / (A.dens * B.dens))) + 𝔼 x : G,
-          ((dconv (_root_.Set.indicator A (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ choiceH A B c).dens := by
+          ((dconv (J A (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _))))) x * ((A ∩ (x +ᵥ B)) ×ˢ (A ∩ (x +ᵥ B)) ∩ choiceH A B c).dens := by
         simp only [mul_add, expect_add_distrib, expect_indicator_one_dconv_indicator_one,
           ← expect_mul, ← mul_pow]
         field_simp
@@ -465,7 +468,7 @@ lemma claim_eight {c : ℝ} (hc : 0 ≤ c) (A B : Finset G) :
   refine (claim_seven hc (A := A) (B := B)).not_gt <| expect_lt_expect (fun x _ ↦ ?_) ?_
   · grw [this x]
     exact dconv_apply_nonneg Set.indicator_one_nonneg Set.indicator_one_nonneg x
-  have : 0 < (dconv (_root_.Set.indicator (A : Set G) (fun _ => (1 : ℝ))) (_root_.Set.indicator B (fun _ => (1 : _)))) := by apply dconv_pos <;> simpa
+  have : 0 < (dconv (J (A : Set G) (fun _ => (1 : ℝ))) (J B (fun _ => (1 : _)))) := by apply dconv_pos <;> simpa
   rw [Pi.lt_def] at this
   obtain ⟨-, i, hi : 0 < _⟩ := this
   exact ⟨i, by simp, mul_lt_mul_of_pos_left (this i) hi⟩
@@ -474,7 +477,7 @@ lemma lemma_one {c K : ℝ} (hc : 0 < c) (hK : 0 < K) (hE : K⁻¹ * (A.dens ^ 2
     (hA : A.Nonempty) (hB : B.Nonempty) :
     ∃ x : G, ∃ X ⊆ A ∩ (x +ᵥ B), A.dens / (Real.sqrt 2 * K) ≤ X.dens ∧
       (1 - c) * X.dens ^ 2 ≤
-      ((X ×ˢ X).filter fun ⟨a, b⟩ ↦ c / 2 * (K ^ 2)⁻¹ * A.dens ≤ ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (a - b)).dens := by
+      ((X ×ˢ X).filter fun ⟨a, b⟩ ↦ c / 2 * (K ^ 2)⁻¹ * A.dens ≤ ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (a - b)).dens := by
   obtain ⟨x, hx⟩ := claim_eight hc.le A B
   set X := A ∩ (x +ᵥ B)
   refine ⟨x, X, subset_rfl, ?_, ?_⟩
@@ -502,7 +505,7 @@ lemma lemma_one' {c K : ℝ} (hc : 0 < c) (hK : 0 < K) (hE : K⁻¹ * (A.dens ^ 
     (hA : A.Nonempty) (hB : B.Nonempty) :
     ∃ x : G, ∃ X ⊆ A ∩ (x +ᵥ B), A.dens / (2 * K) ≤ X.dens ∧
       (1 - c) * X.dens ^ 2 ≤
-      ((X ×ˢ X).filter fun ⟨a, b⟩ ↦ c / 2 * (K ^ 2)⁻¹ * A.dens ≤ ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (a - b)).dens := by
+      ((X ×ˢ X).filter fun ⟨a, b⟩ ↦ c / 2 * (K ^ 2)⁻¹ * A.dens ≤ ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (a - b)).dens := by
   obtain ⟨x, X, hX₁, hX₂, hX₃⟩ := lemma_one hc hK hE hA hB
   refine ⟨x, X, hX₁, hX₂.trans' ?_, hX₃⟩
   gcongr _ / (?_ * _)
@@ -516,7 +519,7 @@ variable {H : Finset (G × G)} {X : Finset G}
 
 lemma quadruple_bound_other {a b c : G} {K : ℝ} {H : Finset (G × G)}
     (hac : (a, c) ∈ H) (hbc : (b, c) ∈ H)
-    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (x.1 - x.2)) :
+    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (x.1 - x.2)) :
     (A.dens / (2 ^ 4 * K ^ 2)) ^ 2 ≤ #(((B ×ˢ B) ×ˢ B ×ˢ B).filter fun ⟨⟨a₁, a₂⟩, a₃, a₄⟩ ↦
         a₁ - a₂ = a - c ∧ a₃ - a₄ = b - c) / card G ^ 2 := by
   rw [filter_product (s := B ×ˢ B) (t := B ×ˢ B) (fun z ↦ z.1 - z.2 = a - c)
@@ -528,7 +531,7 @@ lemma quadruple_bound_other {a b c : G} {K : ℝ} {H : Finset (G × G)}
 
 lemma quadruple_bound_left {a b : G} {K : ℝ} {H : Finset (G × G)}
     (ha : a ∈ oneOfPair H X) (hb : b ∈ oneOfPair H X)
-    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (x.1 - x.2)) :
+    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (x.1 - x.2)) :
     X.dens / 2 * (A.dens / (2 ^ 4 * K ^ 2)) ^ 2 ≤
       #({c ∈ X | (a, c) ∈ H ∧ (b, c) ∈ H}.sigma fun c ↦
       ((B ×ˢ B) ×ˢ B ×ˢ B).filter fun ⟨⟨a₁, a₂⟩, a₃, a₄⟩ ↦
@@ -549,7 +552,7 @@ lemma quadruple_bound_left {a b : G} {K : ℝ} {H : Finset (G × G)}
     _ = _ := by rw [_root_.Finset.card_sigma, Nat.cast_sum, ← sum_div]; ring
 
 lemma quadruple_bound {K : ℝ} {x : G} (hx : x ∈ oneOfPair H X - oneOfPair H X)
-    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (x.1 - x.2)) :
+    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (x.1 - x.2)) :
     (A.dens ^ 2 * X.dens) / (2 ^ 9 * K ^ 4) ≤
       #(((B ×ˢ B) ×ˢ B ×ˢ B).filter fun ⟨⟨a₁, a₂⟩, a₃, a₄⟩ ↦ (a₁ - a₂) - (a₃ - a₄) = x) /
       card G ^ 3 := by
@@ -560,7 +563,7 @@ lemma quadruple_bound {K : ℝ} {x : G} (hx : x ∈ oneOfPair H X - oneOfPair H 
   ring
 
 lemma big_quadruple_bound {K : ℝ}
-    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (x.1 - x.2))
+    (hH : ∀ x ∈ H, A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (x.1 - x.2))
     (hX : A.dens / (2 * K) ≤ X.dens) :
     (oneOfPair H X - oneOfPair H X).dens * (A.dens ^ 3 / (2 ^ 10 * K ^ 5)) ≤ B.dens ^ 4 :=
   calc
@@ -589,7 +592,7 @@ lemma BSG_aux {K : ℝ} (hK : 0 < K) (hA : A.Nonempty) (hB : B.Nonempty)
       (A' - A').dens ≤ 2 ^ 10 * K ^ 5 * B.dens ^ 4 / A.dens ^ 3 := by
   obtain ⟨x, X, hX₁, hX₂, hX₃⟩ := lemma_one' (c := 1 / 8) (by norm_num) hK hAB hA hB
   set H : Finset (G × G) := (X ×ˢ X).filter
-    fun ⟨a, b⟩ ↦ A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (_root_.Set.indicator B (fun _ => (1 : _))) (_root_.Set.indicator B (fun _ => (1 : _))))) (a - b)
+    fun ⟨a, b⟩ ↦ A.dens / (2 ^ 4 * K ^ 2) ≤ ((dconv (J B (fun _ => (1 : _))) (J B (fun _ => (1 : _))))) (a - b)
   have : (0 : ℝ) < X.dens := hX₂.trans_lt' (by positivity)
   refine ⟨x, oneOfPair H X, (filter_subset _ _).trans hX₁, ?_, ?_⟩
   · rw [← mul_inv, inv_mul_eq_div]
