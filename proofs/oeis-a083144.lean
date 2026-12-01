@@ -22,10 +22,10 @@ namespace OMA.P_oeis_a083144
 open Finset
 open scoped Pointwise BigOperators
 
-private def HasPalMul (n p : ℕ) : Prop :=
+private def q9 (n p : ℕ) : Prop :=
   ∃ m : ℕ, (Nat.digits 10 m).length = n ∧ (Nat.digits 10 m).Palindrome ∧ p ∣ m
 
-private lemma ofDigits_ofFn_eq_sum {n : ℕ} (f : Fin n → ℕ) :
+private lemma q20 {n : ℕ} (f : Fin n → ℕ) :
     Nat.ofDigits 10 (List.ofFn f) = ∑ i : Fin n, f i * 10 ^ i.val := by
   induction n with
   | zero => simp
@@ -37,11 +37,11 @@ private lemma ofDigits_ofFn_eq_sum {n : ℕ} (f : Fin n → ℕ) :
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
 
-private lemma hasPalMul_of_symm {n p : ℕ} (hn : 0 < n) (f : Fin n → ℕ)
+private lemma q10 {n p : ℕ} (hn : 0 < n) (f : Fin n → ℕ)
     (hdig : ∀ i, f i < 10) (hhead : f ⟨0, hn⟩ ≠ 0)
     (hsym : ∀ i : Fin n, f ⟨n - 1 - i.val, by omega⟩ = f i)
     (hdvd : ((∑ i : Fin n, f i * 10 ^ i.val : ℕ) : ZMod p) = 0) :
-    HasPalMul n p := by
+    q9 n p := by
   let L : List ℕ := List.ofFn f
   have hmem : ∀ x ∈ L, x < 10 := by
     intro x hx; rcases List.mem_ofFn.mp hx with ⟨i, rfl⟩; exact hdig i
@@ -63,20 +63,20 @@ private lemma hasPalMul_of_symm {n p : ℕ} (hn : 0 < n) (f : Fin n → ℕ)
   refine ⟨Nat.ofDigits 10 L, ?_, ?_, ?_⟩
   · rw [Nat.digits_ofDigits 10 (by decide) L hmem hlast]; exact List.length_ofFn
   · rw [Nat.digits_ofDigits 10 (by decide) L hmem hlast]; exact hpal
-  · rw [ofDigits_ofFn_eq_sum]; exact (ZMod.natCast_eq_zero_iff _ _).mp hdvd
+  · rw [q20]; exact (ZMod.natCast_eq_zero_iff _ _).mp hdvd
 
 /-! ### Part 1: Odd-length palindromic sub-blocks -/
 
-private def palDigit (B x t : ℕ) : ℕ :=
+private def q2 (B x t : ℕ) : ℕ :=
   if t < B - 1 then (x / 10 ^ (B - 1 - t)) % 10
   else (x / 10 ^ (t - (B - 1))) % 10
 
-private lemma palDigit_lt (B x t : ℕ) : palDigit B x t < 10 := by
-  unfold palDigit; split_ifs <;> exact Nat.mod_lt _ (by decide)
+private lemma q21 (B x t : ℕ) : q2 B x t < 10 := by
+  unfold q2; split_ifs <;> exact Nat.mod_lt _ (by decide)
 
-private lemma palDigit_symm {B : ℕ} (hB : 1 ≤ B) (x : ℕ) (t : Fin (2 * B - 1)) :
-    palDigit B x (2 * B - 1 - 1 - t.val) = palDigit B x t.val := by
-  unfold palDigit
+private lemma q35 {B : ℕ} (hB : 1 ≤ B) (x : ℕ) (t : Fin (2 * B - 1)) :
+    q2 B x (2 * B - 1 - 1 - t.val) = q2 B x t.val := by
+  unfold q2
   have ht : t.val < 2 * B - 1 := t.isLt
   split_ifs with h1 h2 h3
   · omega
@@ -84,10 +84,10 @@ private lemma palDigit_symm {B : ℕ} (hB : 1 ≤ B) (x : ℕ) (t : Fin (2 * B -
   · congr 3; omega
   · congr 3; omega
 
-private def palVal (B x : ℕ) : ℕ :=
-  ∑ t : Fin (2 * B - 1), palDigit B x t.val * 10 ^ t.val
+private def q4 (B x : ℕ) : ℕ :=
+  ∑ t : Fin (2 * B - 1), q2 B x t.val * 10 ^ t.val
 
-private lemma sum_digits_div_pow (m x : ℕ) (hx : x < 10 ^ m) :
+private lemma q27 (m x : ℕ) (hx : x < 10 ^ m) :
     ∑ i : Fin m, ((x / 10 ^ i.val) % 10) * 10 ^ i.val = x := by
   induction m generalizing x with
   | zero =>
@@ -107,12 +107,12 @@ private lemma sum_digits_div_pow (m x : ℕ) (hx : x < 10 ^ m) :
     rw [hsub, ih (x / 10) hq]
     exact Nat.mod_add_div x 10
 
-private lemma palVal_div_pow {B x : ℕ} (hB : 1 ≤ B) (hx : x < 10 ^ B) :
-    palVal B x / 10 ^ (B - 1) = x := by
-  unfold palVal
-  let low := ∑ t : Fin (2 * B - 1), if t.val < B - 1 then palDigit B x t.val * 10 ^ t.val else 0
-  let high := ∑ t : Fin (2 * B - 1), if B - 1 ≤ t.val then palDigit B x t.val * 10 ^ t.val else 0
-  have hsplit : ∑ t : Fin (2 * B - 1), palDigit B x t.val * 10 ^ t.val = low + high := by
+private lemma q13 {B x : ℕ} (hB : 1 ≤ B) (hx : x < 10 ^ B) :
+    q4 B x / 10 ^ (B - 1) = x := by
+  unfold q4
+  let low := ∑ t : Fin (2 * B - 1), if t.val < B - 1 then q2 B x t.val * 10 ^ t.val else 0
+  let high := ∑ t : Fin (2 * B - 1), if B - 1 ≤ t.val then q2 B x t.val * 10 ^ t.val else 0
+  have hsplit : ∑ t : Fin (2 * B - 1), q2 B x t.val * 10 ^ t.val = low + high := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun t _ => ?_
     by_cases ht : t.val < B - 1
@@ -121,7 +121,7 @@ private lemma palVal_div_pow {B x : ℕ} (hB : 1 ≤ B) (hx : x < 10 ^ B) :
     · have : B - 1 ≤ t.val := by omega
       simp [ht, this]
   have hlow_lt : low < 10 ^ (B - 1) := by
-    have hlow_eq : low = ∑ i : Fin (B - 1), palDigit B x i.val * 10 ^ i.val := by
+    have hlow_eq : low = ∑ i : Fin (B - 1), q2 B x i.val * 10 ^ i.val := by
       dsimp [low]; rw [← Finset.sum_filter]
       refine Finset.sum_bij (fun (t : Fin (2 * B - 1)) ht => ⟨t.val, (Finset.mem_filter.mp ht).2⟩)
         (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
@@ -130,7 +130,7 @@ private lemma palVal_div_pow {B x : ℕ} (hB : 1 ≤ B) (hx : x < 10 ^ B) :
       · intro t _; rfl
     have hle : low ≤ ∑ i : Fin (B - 1), 9 * 10 ^ i.val := by
       rw [hlow_eq]
-      refine Finset.sum_le_sum fun i _ => Nat.mul_le_mul_right _ (by have := palDigit_lt B x i.val; omega)
+      refine Finset.sum_le_sum fun i _ => Nat.mul_le_mul_right _ (by have := q21 B x i.val; omega)
     have hgeom : ∀ r : ℕ, ∑ i : Fin r, 9 * 10 ^ i.val + 1 = 10 ^ r := by
       intro r; induction r with
       | zero => simp
@@ -141,7 +141,7 @@ private lemma palVal_div_pow {B x : ℕ} (hB : 1 ≤ B) (hx : x < 10 ^ B) :
   have hhigh_eq : high = 10 ^ (B - 1) * x := by
     dsimp [high]; rw [← Finset.sum_filter]
     have hbij : ∑ t ∈ Finset.univ.filter (fun t : Fin (2 * B - 1) => B - 1 ≤ t.val),
-        palDigit B x t.val * 10 ^ t.val =
+        q2 B x t.val * 10 ^ t.val =
         ∑ i : Fin B, ((x / 10 ^ i.val) % 10) * 10 ^ (B - 1 + i.val) := by
       refine Finset.sum_bij (fun (t : Fin (2 * B - 1)) ht => ⟨t.val - (B - 1), by
           have := (Finset.mem_filter.mp ht).2; omega⟩)
@@ -156,30 +156,30 @@ private lemma palVal_div_pow {B x : ℕ} (hB : 1 ≤ B) (hx : x < 10 ^ B) :
       · intro t ht
         have ht' := (Finset.mem_filter.mp ht).2
         have hnot : ¬ t.val < B - 1 := by omega
-        unfold palDigit; simp only [hnot, ↓reduceIte]; congr 2; omega
+        unfold q2; simp only [hnot, ↓reduceIte]; congr 2; omega
     rw [hbij]
     have hmul : ∑ i : Fin B, (x / 10 ^ i.val % 10) * 10 ^ (B - 1 + i.val) =
         10 ^ (B - 1) * ∑ i : Fin B, (x / 10 ^ i.val % 10) * 10 ^ i.val := by
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => ?_; rw [pow_add]; ring
-    rw [hmul, sum_digits_div_pow B x hx]
+    rw [hmul, q27 B x hx]
   rw [hsplit, hhigh_eq, Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt hlow_lt, zero_add]
 
-private lemma palVal_lt {B x M : ℕ} (hB : 1 ≤ B) (hxB : x < 10 ^ B) (hxM : x < M) :
-    palVal B x < M * 10 ^ (B - 1) := by
-  have hdiv := palVal_div_pow hB hxB
-  have hmod := Nat.mod_lt (palVal B x) (show 0 < 10 ^ (B - 1) by positivity)
-  have hdecomp := Nat.div_add_mod (palVal B x) (10 ^ (B - 1))
+private lemma q43 {B x M : ℕ} (hB : 1 ≤ B) (hxB : x < 10 ^ B) (hxM : x < M) :
+    q4 B x < M * 10 ^ (B - 1) := by
+  have hdiv := q13 hB hxB
+  have hmod := Nat.mod_lt (q4 B x) (show 0 < 10 ^ (B - 1) by positivity)
+  have hdecomp := Nat.div_add_mod (q4 B x) (10 ^ (B - 1))
   rw [hdiv] at hdecomp
   have hle : (x + 1) * 10 ^ (B - 1) ≤ M * 10 ^ (B - 1) := Nat.mul_le_mul_right _ hxM
   nlinarith
 
-private lemma palVal_inj {B : ℕ} (hB : 1 ≤ B) {x y : ℕ} (hx : x < 10 ^ B) (hy : y < 10 ^ B)
-    (h : palVal B x = palVal B y) : x = y := by
-  rw [← palVal_div_pow hB hx, ← palVal_div_pow hB hy, h]
+private lemma q46 {B : ℕ} (hB : 1 ≤ B) {x y : ℕ} (hx : x < 10 ^ B) (hy : y < 10 ^ B)
+    (h : q4 B x = q4 B y) : x = y := by
+  rw [← q13 hB hx, ← q13 hB hy, h]
 
 /-! ### Part 2: Disjoint palindromic sub-blocks and Cauchy–Davenport -/
 
-private lemma block_weight_ne_zero {p : ℕ} [Fact p.Prime] (hp13 : 13 ≤ p)
+private lemma q22 {p : ℕ} [Fact p.Prime] (hp13 : 13 ≤ p)
     (n L j : ℕ) (hjn : j + L + 1 ≤ n) :
     ((10 : ZMod p) ^ (n - j - L) + (10 : ZMod p) ^ j) ≠ 0 ∨
     ((10 : ZMod p) ^ (n - (j + 1) - L) + (10 : ZMod p) ^ (j + 1)) ≠ 0 := by
@@ -215,7 +215,7 @@ private lemma block_weight_ne_zero {p : ℕ} [Fact p.Prime] (hp13 : 13 ≤ p)
   · exact h99 h99z
   · exact pow_ne_zero j h10 hpowz
 
-private lemma sum_fin_pal_mirror {n L j : ℕ} (hjn : j + L ≤ n)
+private lemma q28 {n L j : ℕ} (hjn : j + L ≤ n)
     (g : Fin L → ℕ) (hgsym : ∀ t : Fin L, g ⟨L - 1 - t.val, by omega⟩ = g t) :
     ∑ t : Fin L, g t * 10 ^ (n - 1 - (j + t.val)) =
       10 ^ (n - j - L) * ∑ t : Fin L, g t * 10 ^ t.val := by
@@ -226,7 +226,7 @@ private lemma sum_fin_pal_mirror {n L j : ℕ} (hjn : j + L ≤ n)
   · intro t _; exact ⟨⟨L - 1 - t.val, by omega⟩, Finset.mem_univ _, Fin.ext (by dsimp; omega)⟩
   · intro t _; dsimp only; rw [hgsym t, ← mul_left_comm, ← pow_add]; congr 2; omega
 
-private lemma card_sum_blocks {p : ℕ} (hp : p.Prime) :
+private lemma q30 {p : ℕ} (hp : p.Prime) :
     ∀ (k : ℕ) (S0 : Finset (ZMod p)) (S : Fin k → Finset (ZMod p)) (M : ℕ),
       S0.Nonempty → (∀ r, M ≤ (S r).card) → 1 ≤ M →
       min p (S0.card + k * (M - 1)) ≤ (S0 + ∑ r : Fin k, S r).card := by
@@ -252,7 +252,7 @@ private lemma card_sum_blocks {p : ℕ} (hp : p.Prime) :
       rw [Nat.add_mul, one_mul]; omega
     exact hstep.trans hcd
 
-private lemma mem_sum_fin_zmod {p : ℕ} : ∀ (m : ℕ) (T : Fin m → Finset (ZMod p)) (z : ZMod p),
+private lemma q29 {p : ℕ} : ∀ (m : ℕ) (T : Fin m → Finset (ZMod p)) (z : ZMod p),
     z ∈ ∑ r : Fin m, T r → ∃ g : Fin m → ZMod p, (∀ r, g r ∈ T r) ∧ ∑ r, g r = z := by
   intro m; induction m with
   | zero =>
@@ -269,13 +269,13 @@ private lemma mem_sum_fin_zmod {p : ℕ} : ∀ (m : ℕ) (T : Fin m → Finset (
       · intro r'; simpa using hg1 r'
     · rw [Fin.sum_univ_castSucc]; simp [hsum1]
 
-private lemma exists_zero_of_card_blocks {p : ℕ} (hp : p.Prime)
+private lemma q14 {p : ℕ} (hp : p.Prime)
     (k : ℕ) (S0 : Finset (ZMod p)) (S : Fin k → Finset (ZMod p)) (M : ℕ)
     (hS0 : S0.Nonempty) (hcard : ∀ r, M ≤ (S r).card) (hM : 1 ≤ M)
     (hcover : p ≤ S0.card + k * (M - 1)) :
     ∃ a0 ∈ S0, ∃ gv : Fin k → ZMod p, (∀ r, gv r ∈ S r) ∧ a0 + ∑ r, gv r = 0 := by
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hcd := card_sum_blocks hp k S0 S M hS0 hcard hM
+  have hcd := q30 hp k S0 S M hS0 hcard hM
   have hfull : (S0 + ∑ r : Fin k, S r).card = p := by
     apply le_antisymm
     · simpa [ZMod.card] using Finset.card_le_univ (S0 + ∑ r : Fin k, S r)
@@ -286,21 +286,21 @@ private lemma exists_zero_of_card_blocks {p : ℕ} (hp : p.Prime)
     rw [huniv]
     exact Finset.mem_univ 0
   rcases Finset.mem_add.mp hzero with ⟨a0, ha0, asum, hasum, htot⟩
-  rcases mem_sum_fin_zmod k S asum hasum with ⟨gv, hgv, hgv_sum⟩
+  rcases q29 k S asum hasum with ⟨gv, hgv, hgv_sum⟩
   exact ⟨a0, ha0, gv, hgv, by rwa [hgv_sum]⟩
 
-private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 ≤ n)
+private lemma q18 {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 ≤ n)
     (hc0_lo : 1 ≤ c0) (hc0_hi : c0 ≤ 9) (j xv : Fin k → ℕ)
     (hj_lo : ∀ r, 1 ≤ j r) (hj_hi : ∀ r, j r + (2 * B - 1) ≤ n / 2)
     (hj_disj : ∀ r1 r2 : Fin k, r1 < r2 → j r1 + (2 * B - 1) ≤ j r2)
     (hzero : ((c0 * (10 ^ (n - 1) + 1) +
-      ∑ r : Fin k, palVal B (xv r) * (10 ^ (n - j r - (2 * B - 1)) + 10 ^ (j r)) : ℕ) : ZMod p) = 0) :
-    HasPalMul n p := by
+      ∑ r : Fin k, q4 B (xv r) * (10 ^ (n - j r - (2 * B - 1)) + 10 ^ (j r)) : ℕ) : ZMod p) = 0) :
+    q9 n p := by
   let L := 2 * B - 1
   let leftDig (r : Fin k) (i : ℕ) : ℕ :=
-    if j r ≤ i ∧ i < j r + L then palDigit B (xv r) (i - j r) else 0
+    if j r ≤ i ∧ i < j r + L then q2 B (xv r) (i - j r) else 0
   let rightDig (r : Fin k) (i : ℕ) : ℕ :=
-    if j r ≤ n - 1 - i ∧ n - 1 - i < j r + L then palDigit B (xv r) (n - 1 - i - j r) else 0
+    if j r ≤ n - 1 - i ∧ n - 1 - i < j r + L then q2 B (xv r) (n - 1 - i - j r) else 0
   let f : Fin n → ℕ := fun i =>
     (if i.val = 0 ∨ i.val = n - 1 then c0 else 0) +
     ∑ r : Fin k, (leftDig r i.val + rightDig r i.val)
@@ -327,7 +327,7 @@ private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 �
     · by_cases hleft : ∃ r0 : Fin k, j r0 ≤ i.val ∧ i.val < j r0 + L
       · rcases hleft with ⟨r0, hl1, hl2⟩
         have hsum_eq : ∑ r : Fin k, (leftDig r i.val + rightDig r i.val) =
-            palDigit B (xv r0) (i.val - j r0) := by
+            q2 B (xv r0) (i.val - j r0) := by
           rw [Finset.sum_eq_single r0]
           · have hr0 : rightDig r0 i.val = 0 := by
               dsimp [rightDig]; split_ifs with hr
@@ -341,11 +341,11 @@ private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 �
               dsimp [rightDig]; split_ifs with hr' <;> [exact (hlr_disj r0 r i.val i.isLt hl1 hl2 hr').elim; rfl]
             omega
           · intro h; exact (h (Finset.mem_univ r0)).elim
-        simp only [f, hout, ↓reduceIte, zero_add, hsum_eq]; exact palDigit_lt B (xv r0) _
+        simp only [f, hout, ↓reduceIte, zero_add, hsum_eq]; exact q21 B (xv r0) _
       · by_cases hright : ∃ r0 : Fin k, j r0 ≤ n - 1 - i.val ∧ n - 1 - i.val < j r0 + L
         · rcases hright with ⟨r0, hr1, hr2⟩
           have hsum_eq : ∑ r : Fin k, (leftDig r i.val + rightDig r i.val) =
-              palDigit B (xv r0) (n - 1 - i.val - j r0) := by
+              q2 B (xv r0) (n - 1 - i.val - j r0) := by
             rw [Finset.sum_eq_single r0]
             · have hl0 : leftDig r0 i.val = 0 := by
                 dsimp [leftDig]; split_ifs with hl <;> [exact (hleft ⟨r0, hl⟩).elim; rfl]
@@ -357,7 +357,7 @@ private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 �
                 dsimp [rightDig]; split_ifs with hr' <;> [exact (hpair_disj r0 r (n - 1 - i.val) hne.symm hr1 hr2 hr').elim; rfl]
               omega
             · intro h; exact (h (Finset.mem_univ r0)).elim
-          simp only [f, hout, ↓reduceIte, zero_add, hsum_eq]; exact palDigit_lt B (xv r0) _
+          simp only [f, hout, ↓reduceIte, zero_add, hsum_eq]; exact q21 B (xv r0) _
         · have hsum_eq : ∑ r : Fin k, (leftDig r i.val + rightDig r i.val) = 0 := by
             refine Finset.sum_eq_zero fun r _ => ?_
             have hl : leftDig r i.val = 0 := by
@@ -379,7 +379,7 @@ private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 �
       have hsub : n - 1 - (n - 1 - i.val) = i.val := by omega
       dsimp only [leftDig, rightDig]; rw [hsub, add_comm]
   have hval : ∑ i : Fin n, f i * 10 ^ i.val =
-      c0 * (10 ^ (n - 1) + 1) + ∑ r : Fin k, palVal B (xv r) * (10 ^ (n - j r - L) + 10 ^ (j r)) := by
+      c0 * (10 ^ (n - 1) + 1) + ∑ r : Fin k, q4 B (xv r) * (10 ^ (n - j r - L) + 10 ^ (j r)) := by
     have hsplit : ∑ i : Fin n, f i * 10 ^ i.val =
         (∑ i : Fin n, (if i.val = 0 ∨ i.val = n - 1 then c0 else 0) * 10 ^ i.val) +
         ∑ r : Fin k, ((∑ i : Fin n, leftDig r i.val * 10 ^ i.val) +
@@ -411,11 +411,11 @@ private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 �
       · simp
       · simp
     · refine Finset.sum_congr rfl fun r _ => ?_
-      have hleft_sum : ∑ i : Fin n, leftDig r i.val * 10 ^ i.val = 10 ^ (j r) * palVal B (xv r) := by
+      have hleft_sum : ∑ i : Fin n, leftDig r i.val * 10 ^ i.val = 10 ^ (j r) * q4 B (xv r) := by
         have hhi := hj_hi r; dsimp only [leftDig]; simp only [ite_mul, zero_mul]; rw [← Finset.sum_filter]
         have hbij : ∑ i ∈ Finset.univ.filter (fun i : Fin n => j r ≤ i.val ∧ i.val < j r + L),
-            palDigit B (xv r) (i.val - j r) * 10 ^ i.val =
-            ∑ t : Fin L, palDigit B (xv r) t.val * 10 ^ (j r + t.val) := by
+            q2 B (xv r) (i.val - j r) * 10 ^ i.val =
+            ∑ t : Fin L, q2 B (xv r) t.val * 10 ^ (j r + t.val) := by
           refine Finset.sum_bij (fun (i : Fin n) hi => ⟨i.val - j r, by have := (Finset.mem_filter.mp hi).2; omega⟩)
             (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
           · intro a ha b hb h
@@ -425,14 +425,14 @@ private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 �
             refine ⟨⟨j r + t.val, by dsimp [L] at *; omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩, ?_⟩
             ext; dsimp; omega
           · intro i hi; have hi' := (Finset.mem_filter.mp hi).2; congr 2; dsimp only; omega
-        rw [hbij, palVal, Finset.mul_sum]
+        rw [hbij, q4, Finset.mul_sum]
         refine Finset.sum_congr rfl fun t _ => ?_; rw [pow_add]; ring
       have hright_sum : ∑ i : Fin n, rightDig r i.val * 10 ^ i.val =
-          10 ^ (n - j r - L) * palVal B (xv r) := by
+          10 ^ (n - j r - L) * q4 B (xv r) := by
         have hhi := hj_hi r; dsimp only [rightDig]; simp only [ite_mul, zero_mul]; rw [← Finset.sum_filter]
         have hbij : ∑ i ∈ Finset.univ.filter (fun i : Fin n => j r ≤ n - 1 - i.val ∧ n - 1 - i.val < j r + L),
-            palDigit B (xv r) (n - 1 - i.val - j r) * 10 ^ i.val =
-            ∑ t : Fin L, palDigit B (xv r) t.val * 10 ^ (n - 1 - (j r + t.val)) := by
+            q2 B (xv r) (n - 1 - i.val - j r) * 10 ^ i.val =
+            ∑ t : Fin L, q2 B (xv r) t.val * 10 ^ (n - 1 - (j r + t.val)) := by
           refine Finset.sum_bij (fun (i : Fin n) hi => ⟨n - 1 - i.val - j r, by have := (Finset.mem_filter.mp hi).2; omega⟩)
             (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
           · intro a ha b hb h
@@ -445,22 +445,22 @@ private lemma hasPalMul_from_blocks {n p B k c0 : ℕ} (hB : 1 ≤ B) (hn : 2 �
             ext; dsimp; omega
           · intro i hi; have hi' := (Finset.mem_filter.mp hi).2; have := i.isLt; congr 2; dsimp only; omega
         rw [hbij]
-        exact sum_fin_pal_mirror (by dsimp [L] at *; omega) (fun t => palDigit B (xv r) t.val) (fun t => palDigit_symm hB (xv r) t)
+        exact q28 (by dsimp [L] at *; omega) (fun t => q2 B (xv r) t.val) (fun t => q35 hB (xv r) t)
       rw [hleft_sum, hright_sum]; ring
-  exact hasPalMul_of_symm (by omega) f hdig hhead hsym (by rw [hval]; exact hzero)
+  exact q10 (by omega) f hdig hhead hsym (by rw [hval]; exact hzero)
 
-private theorem hasPalMul_of_blocks {n p B : ℕ} (hp : p.Prime) (hp13 : 13 ≤ p)
+private theorem q0 {n p B : ℕ} (hp : p.Prime) (hp13 : 13 ≤ p)
     (hB : 1 ≤ B) (hn : 2 ≤ n)
     (hM1 : 1 ≤ min (10 ^ B) (p / 10 ^ (B - 1)))
     (hcover : p ≤ 9 + ((n / 2 - 1) / (2 * B)) * (min (10 ^ B) (p / 10 ^ (B - 1)) - 1)) :
-    HasPalMul n p := by
+    q9 n p := by
   have : Fact p.Prime := ⟨hp⟩
   let L := 2 * B - 1
   let M := min (10 ^ B) (p / 10 ^ (B - 1))
   let k := (n / 2 - 1) / (2 * B)
   by_cases hw0 : ((10 : ZMod p) ^ (n - 1) + 1) = 0
   · let f : Fin n → ℕ := fun i => if i.val = 0 ∨ i.val = n - 1 then 1 else 0
-    apply hasPalMul_of_symm (by omega) f
+    apply q10 (by omega) f
     · intro i; dsimp [f]; split_ifs <;> decide
     · simp [f]
     · intro i; dsimp [f]; have hi := i.isLt
@@ -486,7 +486,7 @@ private theorem hasPalMul_of_blocks {n p B : ℕ} (hp : p.Prime) (hp13 : 13 ≤ 
       have hstep : (r.val + 1) * (2 * B) ≤ k * (2 * B) := Nat.mul_le_mul_right _ hr
       have hexp : (r.val + 1) * (2 * B) = r.val * (2 * B) + 2 * B := by ring
       have hbound : 1 + r.val * (2 * B) + L + 1 ≤ n := by dsimp [L]; omega
-      rcases block_weight_ne_zero hp13 n L (1 + r.val * (2 * B)) hbound with ha | hb
+      rcases q22 hp13 n L (1 + r.val * (2 * B)) hbound with ha | hb
       · exact ⟨1 + r.val * (2 * B), Or.inl rfl, ha⟩
       · refine ⟨2 + r.val * (2 * B), Or.inr rfl, ?_⟩
         simpa only [show 1 + r.val * (2 * B) + 1 = 2 + r.val * (2 * B) by omega] using hb
@@ -507,7 +507,7 @@ private theorem hasPalMul_of_blocks {n p B : ℕ} (hp : p.Prime) (hp13 : 13 ≤ 
     let W0 : ZMod p := (10 : ZMod p) ^ (n - 1) + 1
     let S0 : Finset (ZMod p) := (Finset.Icc (1 : ℕ) 9).image (fun c : ℕ => (c : ZMod p) * W0)
     let W : Fin k → ZMod p := fun r => (10 : ZMod p) ^ (n - j r - L) + (10 : ZMod p) ^ (j r)
-    let S : Fin k → Finset (ZMod p) := fun r => (Finset.range M).image (fun x => (palVal B x : ZMod p) * W r)
+    let S : Fin k → Finset (ZMod p) := fun r => (Finset.range M).image (fun x => (q4 B x : ZMod p) * W r)
     have hS0_card : S0.card = 9 := by
       rw [Finset.card_image_of_injOn]
       · simp
@@ -525,33 +525,33 @@ private theorem hasPalMul_of_blocks {n p B : ℕ} (hp : p.Prime) (hp13 : 13 ≤ 
         simp only [Finset.mem_coe, Finset.mem_range] at hx hy
         have hxB : x < 10 ^ B := lt_of_lt_of_le hx (min_le_left _ _)
         have hyB : y < 10 ^ B := lt_of_lt_of_le hy (min_le_left _ _)
-        have hxP : palVal B x < p :=
-          lt_of_lt_of_le (palVal_lt hB hxB (lt_of_lt_of_le hx (min_le_right _ _))) (Nat.div_mul_le_self p _)
-        have hyP : palVal B y < p :=
-          lt_of_lt_of_le (palVal_lt hB hyB (lt_of_lt_of_le hy (min_le_right _ _))) (Nat.div_mul_le_self p _)
-        have hcast : (palVal B x : ZMod p) = (palVal B y : ZMod p) := mul_right_cancel₀ (hj_ne r) hxy
+        have hxP : q4 B x < p :=
+          lt_of_lt_of_le (q43 hB hxB (lt_of_lt_of_le hx (min_le_right _ _))) (Nat.div_mul_le_self p _)
+        have hyP : q4 B y < p :=
+          lt_of_lt_of_le (q43 hB hyB (lt_of_lt_of_le hy (min_le_right _ _))) (Nat.div_mul_le_self p _)
+        have hcast : (q4 B x : ZMod p) = (q4 B y : ZMod p) := mul_right_cancel₀ (hj_ne r) hxy
         have hval := congrArg ZMod.val hcast
         rw [ZMod.val_natCast_of_lt hxP, ZMod.val_natCast_of_lt hyP] at hval
-        exact palVal_inj hB hxB hyB hval
-    rcases exists_zero_of_card_blocks hp k S0 S M
+        exact q46 hB hxB hyB hval
+    rcases q14 hp k S0 S M
       (Finset.card_pos.mp (by omega)) (fun r => (hS_card r).ge) hM1
       (by rw [hS0_card]; exact hcover) with ⟨a0, ha0, gv, hgv, htot⟩
     rcases Finset.mem_image.mp ha0 with ⟨c0, hc0, rfl⟩
-    have hpick : ∀ r : Fin k, ∃ x < M, (palVal B x : ZMod p) * W r = gv r := by
+    have hpick : ∀ r : Fin k, ∃ x < M, (q4 B x : ZMod p) * W r = gv r := by
       intro r; rcases Finset.mem_image.mp (hgv r) with ⟨x, hx, hxe⟩
       exact ⟨x, Finset.mem_range.mp hx, hxe⟩
     choose xv _ hxv_eq using hpick
     have hc0_b : 1 ≤ c0 ∧ c0 ≤ 9 := Finset.mem_Icc.mp hc0
-    apply hasPalMul_from_blocks hB hn hc0_b.1 hc0_b.2 j xv hj_lo hj_hi hj_disj
+    apply q18 hB hn hc0_b.1 hc0_b.2 j xv hj_lo hj_hi hj_disj
     push_cast
-    have hcast_sum : ∑ r : Fin k, (palVal B (xv r) : ZMod p) *
+    have hcast_sum : ∑ r : Fin k, (q4 B (xv r) : ZMod p) *
         ((10 : ZMod p) ^ (n - j r - L) + (10 : ZMod p) ^ (j r)) = ∑ r, gv r :=
       Finset.sum_congr rfl fun r _ => hxv_eq r
     rw [hcast_sum]; exact htot
 
 /-! ### Part 3: Pure-ℕ Chebyshev bound `2 * (p - 1) < 7 * (d + 1) * (n + 1)` -/
 
-private lemma central_binom_chebyshev (m : ℕ) (hm : 1 ≤ m) :
+private lemma q16 (m : ℕ) (hm : 1 ≤ m) :
     4 ^ m ≤ (2 * m + 1) * (2 * m) ^ (Nat.count Nat.Prime (2 * m + 1)) := by
   have h4 : 4 ^ m = 2 ^ (2 * m) := by rw [pow_mul]; norm_num
   have hsum : 2 ^ (2 * m) = ∑ j ∈ Finset.range (2 * m + 1), (2 * m).choose j :=
@@ -590,7 +590,7 @@ private lemma central_binom_chebyshev (m : ℕ) (hm : 1 ≤ m) :
     _ ≤ (2 * m + 1) * (2 * m).choose m := hmid
     _ ≤ (2 * m + 1) * (2 * m) ^ (Nat.count Nat.Prime (2 * m + 1)) := Nat.mul_le_mul_left _ hfac
 
-private lemma prime_index_chebyshev {n p d : ℕ} (hn : 1 ≤ n)
+private lemma q19 {n p d : ℕ} (hn : 1 ≤ n)
     (hp_eq : p = OMA.S_oeis_a083144.nthPrime n) (hp_ge : 3 ≤ p) (hpd : p < 10 ^ (d + 1)) :
     2 * (p - 1) < 7 * (d + 1) * (n + 1) := by
   have hp_prime : p.Prime := hp_eq ▸ Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime (n - 1)
@@ -602,7 +602,7 @@ private lemma prime_index_chebyshev {n p d : ℕ} (hn : 1 ≤ n)
     rw [h2m1, hp_eq, OMA.S_oeis_a083144.nthPrime, Nat.count_nth_of_infinite Nat.infinite_setOfPred_prime]
     omega
   have hch' : 4 ^ m ≤ (2 * m + 1) * (2 * m) ^ n :=
-    (central_binom_chebyshev m hm1).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) hcnt))
+    (q16 m hm1).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) hcnt))
   have hsq : (4 ^ m) ^ 2 ≤ ((2 * m + 1) * (2 * m) ^ n) ^ 2 := Nat.pow_le_pow_left hch' 2
   have hbase : (2 * m + 1) ^ 2 < 2 ^ (7 * (d + 1)) := by
     have h1 : (2 * m + 1) ^ 2 ≤ (10 ^ (d + 1)) ^ 2 := Nat.pow_le_pow_left (by omega) 2
@@ -625,7 +625,7 @@ private lemma prime_index_chebyshev {n p d : ℕ} (hn : 1 ≤ n)
   have hlt := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hpow_lt
   omega
 
-private lemma pow10_ge_quad : ∀ B : ℕ, 4 ≤ B → 56 * B ^ 2 + 1 ≤ 10 ^ (B - 1) := by
+private lemma q36 : ∀ B : ℕ, 4 ≤ B → 56 * B ^ 2 + 1 ≤ 10 ^ (B - 1) := by
   intro B hB
   induction B, hB using Nat.le_induction with
   | base => decide
@@ -634,8 +634,8 @@ private lemma pow10_ge_quad : ∀ B : ℕ, 4 ≤ B → 56 * B ^ 2 + 1 ≤ 10 ^ (
       rw [show k + 1 - 1 = k - 1 + 1 by omega, pow_succ']
     rw [h1]; nlinarith
 
-private theorem hasPalMul_large {n : ℕ} (hn : 1 ≤ n) (hp_big : 25000 ≤ OMA.S_oeis_a083144.nthPrime n) :
-    HasPalMul n (OMA.S_oeis_a083144.nthPrime n) := by
+private theorem q31 {n : ℕ} (hn : 1 ≤ n) (hp_big : 25000 ≤ OMA.S_oeis_a083144.nthPrime n) :
+    q9 n (OMA.S_oeis_a083144.nthPrime n) := by
   let p := OMA.S_oeis_a083144.nthPrime n
   have hp_prime : p.Prime := Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime (n - 1)
   let d := Nat.log 10 p
@@ -646,7 +646,7 @@ private theorem hasPalMul_large {n : ℕ} (hn : 1 ≤ n) (hp_big : 25000 ≤ OMA
     have : 10 ^ (d + 1) ≤ 10 ^ 4 := Nat.pow_le_pow_right (by decide) (by omega)
     omega
   have hch : 2 * p < 7 * (d + 1) * (n + 1) + 2 := by
-    have := prime_index_chebyshev hn rfl (by omega) hd_hi; omega
+    have := q19 hn rfl (by omega) hd_hi; omega
   let B := d / 2 + 1
   have hB3 : 3 ≤ B := by dsimp [B]; omega
   have hn2 : 2 ≤ n := by
@@ -664,7 +664,7 @@ private theorem hasPalMul_large {n : ℕ} (hn : 1 ≤ n) (hp_big : 25000 ≤ OMA
     have h1 : 1 ≤ 10 ^ B := Nat.one_le_pow B 10 (by decide)
     have h2 : 10 ^ (B - 1) ≤ p := (Nat.pow_le_pow_right (by decide) (by dsimp [B]; omega)).trans hd_lo
     exact le_min h1 ((Nat.le_div_iff_mul_le (by positivity)).mpr (by omega))
-  apply hasPalMul_of_blocks hp_prime (by omega) (by omega) hn2 hM_ge
+  apply q0 hp_prime (by omega) (by omega) hn2 hM_ge
   change p ≤ 9 + k * (M - 1)
   by_cases hd_eq : d = 4
   · have hB_eq : B = 3 := by dsimp [B]; omega
@@ -706,7 +706,7 @@ private theorem hasPalMul_large {n : ℕ} (hn : 1 ≤ n) (hp_big : 25000 ≤ OMA
         refine (Nat.le_div_iff_mul_le (show 0 < 10 ^ (B - 1) by positivity)).mpr ?_
         calc 10 ^ (B - 1) * 10 ^ (B - 1) = 10 ^ (2 * B - 2) := by rw [← pow_add]; congr 1; omega
           _ ≤ p := hp_loB
-      have hquad := pow10_ge_quad B hB4
+      have hquad := q36 B hB4
       have h1000 : 1000 ≤ 10 ^ (B - 1) :=
         show 10 ^ 3 ≤ 10 ^ (B - 1) from Nat.pow_le_pow_right (by decide) (by omega)
       have hp_bigB : 56 * B ^ 2 + 42 * B + 2 ≤ p := by
@@ -728,25 +728,25 @@ private theorem hasPalMul_large {n : ℕ} (hn : 1 ≤ n) (hp_big : 25000 ≤ OMA
 private def smallPrimes101 : List ℕ :=
   [7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101]
 
-private def isPGo (q : ℕ) : List ℕ → Bool
+private def q45 (q : ℕ) : List ℕ → Bool
   | [] => true
-  | p :: ps => if q < p * p then true else if q % p == 0 then false else isPGo q ps
+  | p :: ps => if q < p * p then true else if q % p == 0 then false else q45 q ps
 
-private def isPFast (q : ℕ) : Bool :=
+private def q15 (q : ℕ) : Bool :=
   if q < 2 then false
   else if q % 2 == 0 then q == 2
   else if q % 3 == 0 then q == 3
   else if q % 5 == 0 then q == 5
-  else isPGo q smallPrimes101
+  else q45 q smallPrimes101
 
-private lemma isPGo_true_iff (q : ℕ) : ∀ (L : List ℕ), L.Pairwise (· < ·) →
-    (isPGo q L = true ↔ ∀ p ∈ L, p * p ≤ q → q % p ≠ 0) := by
+private lemma q33 (q : ℕ) : ∀ (L : List ℕ), L.Pairwise (· < ·) →
+    (q45 q L = true ↔ ∀ p ∈ L, p * p ≤ q → q % p ≠ 0) := by
   intro L; induction L with
-  | nil => intro _; simp [isPGo]
+  | nil => intro _; simp [q45]
   | cons a t ih =>
     intro hpw
     rcases List.pairwise_cons.mp hpw with ⟨hlt, hpw_t⟩
-    unfold isPGo
+    unfold q45
     by_cases h1 : q < a * a
     · simp only [h1, ↓reduceIte, true_iff]
       intro p hp hpsq
@@ -767,12 +767,12 @@ private lemma isPGo_true_iff (q : ℕ) : ∀ (L : List ℕ), L.Pairwise (· < ·
         · intro hall p hpt hpsq
           exact hall p (List.mem_cons_of_mem a hpt) hpsq
 
-private lemma isPFast_iff {q : ℕ} (hq : q < 10609) : isPFast q = true ↔ q.Prime := by
+private lemma q6 {q : ℕ} (hq : q < 10609) : q15 q = true ↔ q.Prime := by
   have hpw : smallPrimes101.Pairwise (· < ·) := by decide
   have hall_p : ∀ p ∈ smallPrimes101, p.Prime := by
     intro p hp; revert p; decide
   have hcover : ∀ p < 103, p.Prime → p = 2 ∨ p = 3 ∨ p = 5 ∨ p ∈ smallPrimes101 := by decide
-  unfold isPFast
+  unfold q15
   by_cases hlt2 : q < 2
   · simp only [hlt2, ↓reduceIte, Bool.false_eq_true, false_iff]
     intro hp; have := hp.two_le; omega
@@ -794,7 +794,7 @@ private lemma isPFast_iff {q : ℕ} (hq : q < 10609) : isPFast q = true ↔ q.Pr
           constructor
           · rintro rfl; decide
           · intro hp; rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero hm5) with h | h <;> [omega; exact h.symm]
-        · simp only [beq_false_of_ne hm5, Bool.false_eq_true, ↓reduceIte, isPGo_true_iff q smallPrimes101 hpw]
+        · simp only [beq_false_of_ne hm5, Bool.false_eq_true, ↓reduceIte, q33 q smallPrimes101 hpw]
           constructor
           · intro hall
             by_contra hnot
@@ -815,27 +815,27 @@ private lemma isPFast_iff {q : ℕ} (hq : q < 10609) : isPFast q = true ↔ q.Pr
             · exact hpp.ne_one rfl
             · nlinarith [hpp.two_le]
 
-private def cntPow2 : ℕ → ℕ → ℕ
-  | 0, lo => if isPFast lo then 1 else 0
-  | d + 1, lo => cntPow2 d lo + cntPow2 d (lo + 2 ^ d)
+private def q8 : ℕ → ℕ → ℕ
+  | 0, lo => if q15 lo then 1 else 0
+  | d + 1, lo => q8 d lo + q8 d (lo + 2 ^ d)
 
-private lemma cntPow2_eq : ∀ (d lo : ℕ), lo + 2 ^ d ≤ 10609 →
-    cntPow2 d lo = ((Finset.Ico lo (lo + 2 ^ d)).filter Nat.Prime).card := by
+private lemma q7 : ∀ (d lo : ℕ), lo + 2 ^ d ≤ 10609 →
+    q8 d lo = ((Finset.Ico lo (lo + 2 ^ d)).filter Nat.Prime).card := by
   intro d; induction d with
   | zero =>
     intro lo hle
-    simp only [cntPow2, pow_zero, Nat.Ico_succ_singleton]
+    simp only [q8, pow_zero, Nat.Ico_succ_singleton]
     by_cases hp : lo.Prime
-    · have ht : isPFast lo = true := (isPFast_iff (by omega)).mpr hp
+    · have ht : q15 lo = true := (q6 (by omega)).mpr hp
       simp [ht, hp, Finset.filter_singleton]
-    · have hf : isPFast lo = false := Bool.eq_false_iff.mpr fun ht => hp ((isPFast_iff (by omega)).mp ht)
+    · have hf : q15 lo = false := Bool.eq_false_iff.mpr fun ht => hp ((q6 (by omega)).mp ht)
       simp [hf, hp, Finset.filter_singleton]
   | succ d ih =>
     intro lo hle
     have hpow : 2 ^ (d + 1) = 2 ^ d + 2 ^ d := by rw [pow_succ]; ring
     have hle1 : lo + 2 ^ d ≤ 10609 := le_trans (Nat.add_le_add_left (Nat.le_add_right _ _) _) (hpow ▸ hle)
     have hle2 : lo + 2 ^ d + 2 ^ d ≤ 10609 := by rw [add_assoc, ← hpow]; exact hle
-    simp only [cntPow2]
+    simp only [q8]
     rw [ih lo hle1, ih (lo + 2 ^ d) hle2]
     have hunion : Finset.Ico lo (lo + 2 ^ (d + 1)) =
         Finset.Ico lo (lo + 2 ^ d) ∪ Finset.Ico (lo + 2 ^ d) (lo + 2 ^ d + 2 ^ d) := by
@@ -846,7 +846,7 @@ private lemma cntPow2_eq : ∀ (d lo : ℕ), lo + 2 ^ d ≤ 10609 →
       simp only [Finset.mem_filter, Finset.mem_Ico] at hx1 hx2; omega
     rw [hunion, Finset.filter_union, Finset.card_union_of_disjoint hdisj]
 
-private lemma count_add_Ico (a b : ℕ) :
+private lemma q3 (a b : ℕ) :
     Nat.count Nat.Prime (a + b) = Nat.count Nat.Prime a + ((Finset.Ico a (a + b)).filter Nat.Prime).card := by
   simp only [Nat.count_eq_card_filter_range]
   have hunion : Finset.range (a + b) = Finset.range a ∪ Finset.Ico a (a + b) := by
@@ -856,57 +856,57 @@ private lemma count_add_Ico (a b : ℕ) :
     simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico] at h1 h2; omega
   rw [hunion, Finset.filter_union, Finset.card_union_of_disjoint hdisj]
 
-private lemma cnt_0_512 : cntPow2 9 0 = 97 := by decide
-private lemma cnt_512_1024 : cntPow2 9 512 = 75 := by decide
-private lemma cnt_1024_2048 : cntPow2 10 1024 = 137 := by decide
-private lemma cnt_2048_3072 : cntPow2 10 2048 = 130 := by decide
-private lemma cnt_3072_4096 : cntPow2 10 3072 = 125 := by decide
-private lemma cnt_4096_6144 : cntPow2 11 4096 = 237 := by decide
-private lemma cnt_6144_8192 : cntPow2 11 6144 = 227 := by decide
-private lemma cnt_8192_10240 : cntPow2 11 8192 = 226 := by decide
+private lemma q53 : q8 9 0 = 97 := by decide
+private lemma q44 : q8 9 512 = 75 := by decide
+private lemma q37 : q8 10 1024 = 137 := by decide
+private lemma q38 : q8 10 2048 = 130 := by decide
+private lemma q39 : q8 10 3072 = 125 := by decide
+private lemma q40 : q8 11 4096 = 237 := by decide
+private lemma q41 : q8 11 6144 = 227 := by decide
+private lemma q34 : q8 11 8192 = 226 := by decide
 
-private lemma pi_512 : Nat.count Nat.Prime 512 = 97 := by
-  have h0 := cntPow2_eq 9 0 (by decide)
-  rw [cnt_0_512, zero_add] at h0
+private lemma q55 : Nat.count Nat.Prime 512 = 97 := by
+  have h0 := q7 9 0 (by decide)
+  rw [q53, zero_add] at h0
   rw [Nat.count_eq_card_filter_range, show Finset.range 512 = Finset.Ico 0 (2 ^ 9) by ext x; simp]
   exact h0.symm
-private lemma pi_1024 : Nat.count Nat.Prime 1024 = 172 := by
-  have h := count_add_Ico 512 (2 ^ 9)
-  rw [← cntPow2_eq 9 512 (by decide), cnt_512_1024, pi_512] at h; exact h
-private lemma pi_2048 : Nat.count Nat.Prime 2048 = 309 := by
-  have h := count_add_Ico 1024 (2 ^ 10)
-  rw [← cntPow2_eq 10 1024 (by decide), cnt_1024_2048, pi_1024] at h; exact h
-private lemma pi_3072 : Nat.count Nat.Prime 3072 = 439 := by
-  have h := count_add_Ico 2048 (2 ^ 10)
-  rw [← cntPow2_eq 10 2048 (by decide), cnt_2048_3072, pi_2048] at h; exact h
-private lemma pi_4096 : Nat.count Nat.Prime 4096 = 564 := by
-  have h := count_add_Ico 3072 (2 ^ 10)
-  rw [← cntPow2_eq 10 3072 (by decide), cnt_3072_4096, pi_3072] at h; exact h
-private lemma pi_6144 : Nat.count Nat.Prime 6144 = 801 := by
-  have h := count_add_Ico 4096 (2 ^ 11)
-  rw [← cntPow2_eq 11 4096 (by decide), cnt_4096_6144, pi_4096] at h; exact h
-private lemma pi_8192 : Nat.count Nat.Prime 8192 = 1028 := by
-  have h := count_add_Ico 6144 (2 ^ 11)
-  rw [← cntPow2_eq 11 6144 (by decide), cnt_6144_8192, pi_6144] at h; exact h
-private lemma pi_10240 : Nat.count Nat.Prime 10240 = 1254 := by
-  have h := count_add_Ico 8192 (2 ^ 11)
-  rw [← cntPow2_eq 11 8192 (by decide), cnt_8192_10240, pi_8192] at h; exact h
+private lemma q47 : Nat.count Nat.Prime 1024 = 172 := by
+  have h := q3 512 (2 ^ 9)
+  rw [← q7 9 512 (by decide), q44, q55] at h; exact h
+private lemma q48 : Nat.count Nat.Prime 2048 = 309 := by
+  have h := q3 1024 (2 ^ 10)
+  rw [← q7 10 1024 (by decide), q37, q47] at h; exact h
+private lemma q49 : Nat.count Nat.Prime 3072 = 439 := by
+  have h := q3 2048 (2 ^ 10)
+  rw [← q7 10 2048 (by decide), q38, q48] at h; exact h
+private lemma q50 : Nat.count Nat.Prime 4096 = 564 := by
+  have h := q3 3072 (2 ^ 10)
+  rw [← q7 10 3072 (by decide), q39, q49] at h; exact h
+private lemma q51 : Nat.count Nat.Prime 6144 = 801 := by
+  have h := q3 4096 (2 ^ 11)
+  rw [← q7 11 4096 (by decide), q40, q50] at h; exact h
+private lemma q52 : Nat.count Nat.Prime 8192 = 1028 := by
+  have h := q3 6144 (2 ^ 11)
+  rw [← q7 11 6144 (by decide), q41, q51] at h; exact h
+private lemma q54 : Nat.count Nat.Prime 10240 = 1254 := by
+  have h := q3 8192 (2 ^ 11)
+  rw [← q7 11 8192 (by decide), q34, q52] at h; exact h
 
-private lemma index_ge_of_prime_ge {n K C : ℕ} (hn : 1 ≤ n)
+private lemma q1 {n K C : ℕ} (hn : 1 ≤ n)
     (hge : K ≤ OMA.S_oeis_a083144.nthPrime n) (hcnt : Nat.count Nat.Prime K = C) :
     C + 1 ≤ n := by
   have hmono := Nat.count_monotone Nat.Prime hge
   rw [hcnt, OMA.S_oeis_a083144.nthPrime, Nat.count_nth_of_infinite Nat.infinite_setOfPred_prime] at hmono
   omega
 
-private theorem hasPalMul_mid {n : ℕ} (hn : 96 ≤ n)
+private theorem q42 {n : ℕ} (hn : 96 ≤ n)
     (hp_lo : 500 ≤ OMA.S_oeis_a083144.nthPrime n)
     (hp_hi : OMA.S_oeis_a083144.nthPrime n < 25000) :
-    HasPalMul n (OMA.S_oeis_a083144.nthPrime n) := by
+    q9 n (OMA.S_oeis_a083144.nthPrime n) := by
   let p := OMA.S_oeis_a083144.nthPrime n
   have hp_prime : p.Prime := Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime (n - 1)
   by_cases h1 : p < 1024
-  · apply hasPalMul_of_blocks (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+  · apply q0 (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
     have hk : 11 ≤ (n / 2 - 1) / (2 * 2) := by omega
     by_cases h1k : p < 1000
     · rw [min_eq_right (by omega : p / 10 ^ 1 ≤ 10 ^ 2)]
@@ -914,46 +914,46 @@ private theorem hasPalMul_mid {n : ℕ} (hn : 96 ≤ n)
     · rw [min_eq_left (by omega : 10 ^ 2 ≤ p / 10 ^ 1)]
       have hmul := Nat.mul_le_mul_right (10 ^ 2 - 1) hk; omega
   · by_cases h2 : p < 2048
-    · have := index_ge_of_prime_ge (by omega) (by omega : 1024 ≤ p) pi_1024
-      apply hasPalMul_of_blocks (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+    · have := q1 (by omega) (by omega : 1024 ≤ p) q47
+      apply q0 (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
       rw [min_eq_left (by omega : 10 ^ 2 ≤ p / 10 ^ 1)]; omega
     · by_cases h3 : p < 3072
-      · have := index_ge_of_prime_ge (by omega) (by omega : 2048 ≤ p) pi_2048
-        apply hasPalMul_of_blocks (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+      · have := q1 (by omega) (by omega : 2048 ≤ p) q48
+        apply q0 (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
         rw [min_eq_left (by omega : 10 ^ 2 ≤ p / 10 ^ 1)]; omega
       · by_cases h4 : p < 4096
-        · have := index_ge_of_prime_ge (by omega) (by omega : 3072 ≤ p) pi_3072
-          apply hasPalMul_of_blocks (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+        · have := q1 (by omega) (by omega : 3072 ≤ p) q49
+          apply q0 (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
           rw [min_eq_left (by omega : 10 ^ 2 ≤ p / 10 ^ 1)]; omega
         · by_cases h5 : p < 6144
-          · have := index_ge_of_prime_ge (by omega) (by omega : 4096 ≤ p) pi_4096
-            apply hasPalMul_of_blocks (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+          · have := q1 (by omega) (by omega : 4096 ≤ p) q50
+            apply q0 (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
             rw [min_eq_left (by omega : 10 ^ 2 ≤ p / 10 ^ 1)]; omega
           · by_cases h6 : p < 8192
-            · have := index_ge_of_prime_ge (by omega) (by omega : 6144 ≤ p) pi_6144
-              apply hasPalMul_of_blocks (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+            · have := q1 (by omega) (by omega : 6144 ≤ p) q51
+              apply q0 (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
               rw [min_eq_left (by omega : 10 ^ 2 ≤ p / 10 ^ 1)]; omega
             · by_cases h7 : p < 10240
-              · have := index_ge_of_prime_ge (by omega) (by omega : 8192 ≤ p) pi_8192
-                apply hasPalMul_of_blocks (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+              · have := q1 (by omega) (by omega : 8192 ≤ p) q52
+                apply q0 (B := 2) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
                 rw [min_eq_left (by omega : 10 ^ 2 ≤ p / 10 ^ 1)]; omega
-              · have := index_ge_of_prime_ge (by omega) (by omega : 10240 ≤ p) pi_10240
-                apply hasPalMul_of_blocks (B := 3) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
+              · have := q1 (by omega) (by omega : 10240 ≤ p) q54
+                apply q0 (B := 3) hp_prime (by omega) (by decide) (by omega) (le_min (by decide) (by omega))
                 have hk : 104 ≤ (n / 2 - 1) / (2 * 3) := by omega
                 rw [min_eq_right (by omega : p / 10 ^ 2 ≤ 10 ^ 3)]
                 have hmul := Nat.mul_le_mul_right (p / 10 ^ 2 - 1) hk; omega
 
 /-! ### Part 5: Explicit small cases `1 ≤ n ≤ 95` (`p < 500`) -/
 
-private def powMod (b : ℕ) : ℕ → ℕ → ℕ
+private def q11 (b : ℕ) : ℕ → ℕ → ℕ
   | 0, m => 1 % m
-  | e + 1, m => (b * powMod b e m) % m
+  | e + 1, m => (b * q11 b e m) % m
 
-private lemma powMod_eq (b e m : ℕ) (_hm : 0 < m) : powMod b e m = b ^ e % m := by
+private lemma q24 (b e m : ℕ) (_hm : 0 < m) : q11 b e m = b ^ e % m := by
   induction e with
-  | zero => simp [powMod]
+  | zero => simp [q11]
   | succ k ih =>
-    simp only [powMod, ih, pow_succ']
+    simp only [q11, ih, pow_succ']
     exact (Nat.mul_mod_mod b (b ^ k) m).trans rfl
 
 private def primes95 : List ℕ :=
@@ -972,18 +972,18 @@ private def witnesses88 : List ℕ :=
    1650, 1238, 1359, 1189, 1184, 1026, 1020, 1493]
 
 set_option maxRecDepth 2000 in
-private lemma primes95_eq_filter : primes95 = (List.range 500).filter isPFast := by decide
+private lemma q5 : primes95 = (List.range 500).filter q15 := by decide
 
-private lemma primes95_len : primes95.length = 95 := by decide
+private lemma q12 : primes95.length = 95 := by decide
 
-private lemma nthPrime_eq_primes95 {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
-    OMA.S_oeis_a083144.nthPrime n = primes95[n - 1]'(by rw [primes95_len]; omega) := by
-  have hlen : primes95.length = 95 := primes95_len
+private lemma q23 {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
+    OMA.S_oeis_a083144.nthPrime n = primes95[n - 1]'(by rw [q12]; omega) := by
+  have hlen : primes95.length = 95 := q12
   have hsort : primes95.Pairwise (· < ·) := by decide
   let q := primes95[n - 1]'(by omega)
-  have hq_mem : q ∈ (List.range 500).filter isPFast := by rw [← primes95_eq_filter]; exact List.getElem_mem _
+  have hq_mem : q ∈ (List.range 500).filter q15 := by rw [← q5]; exact List.getElem_mem _
   have hq_lt : q < 500 := List.mem_range.mp (List.mem_filter.mp hq_mem).1
-  have hq_prime : q.Prime := (isPFast_iff (by omega)).mp (List.mem_filter.mp hq_mem).2
+  have hq_prime : q.Prime := (q6 (by omega)).mp (List.mem_filter.mp hq_mem).2
   have hcnt : Nat.count Nat.Prime q = n - 1 := by
     rw [Nat.count_eq_card_filter_range]
     have hEq : (Finset.range q).filter Nat.Prime = (primes95.take (n - 1)).toFinset := by
@@ -991,8 +991,8 @@ private lemma nthPrime_eq_primes95 {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
       constructor
       · rintro ⟨hxq, hxp⟩
         have hx_mem : x ∈ primes95 := by
-          rw [primes95_eq_filter]
-          exact List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), (isPFast_iff (by omega)).mpr hxp⟩
+          rw [q5]
+          exact List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), (q6 (by omega)).mpr hxp⟩
         rcases List.mem_iff_getElem.mp hx_mem with ⟨i, hi, rfl⟩
         have hilt : i < n - 1 := by
           by_contra hge
@@ -1005,28 +1005,28 @@ private lemma nthPrime_eq_primes95 {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
         have hilt : i < n - 1 := by omega
         have hlt_q : primes95[i]'(by omega) < q :=
           (List.pairwise_iff_getElem.mp hsort) i (n - 1) (by omega) (by omega) hilt
-        have hm : primes95[i]'(by omega) ∈ (List.range 500).filter isPFast := by
-          rw [← primes95_eq_filter]; exact List.getElem_mem _
-        exact ⟨hlt_q, (isPFast_iff (by omega)).mp (List.mem_filter.mp hm).2⟩
+        have hm : primes95[i]'(by omega) ∈ (List.range 500).filter q15 := by
+          rw [← q5]; exact List.getElem_mem _
+        exact ⟨hlt_q, (q6 (by omega)).mp (List.mem_filter.mp hm).2⟩
     have hnodup : (primes95.take (n - 1)).Nodup := (hsort.imp ne_of_lt).take
     rw [hEq, List.toFinset_card_of_nodup hnodup, List.length_take]; omega
   rw [OMA.S_oeis_a083144.nthPrime]
   conv_lhs => rw [← hcnt]
   exact Nat.nth_count hq_prime
 
-private lemma hasPalMul_four_pair {n p c0 c1 c2 c3 : ℕ}
+private lemma q25 {n p c0 c1 c2 c3 : ℕ}
     (hn : 8 ≤ n) (hc0 : 1 ≤ c0) (hc0' : c0 < 10) (hc1 : c1 < 10) (hc2 : c2 < 10) (hc3 : c3 < 10)
     (hp : 0 < p)
-    (hmod : (c0 * (powMod 10 (n - 1) p + 1) + c1 * (powMod 10 (n - 2) p + 10) +
-      c2 * (powMod 10 (n - 3) p + 100) + c3 * (powMod 10 (n - 4) p + 1000)) % p = 0) :
-    HasPalMul n p := by
+    (hmod : (c0 * (q11 10 (n - 1) p + 1) + c1 * (q11 10 (n - 2) p + 10) +
+      c2 * (q11 10 (n - 3) p + 100) + c3 * (q11 10 (n - 4) p + 1000)) % p = 0) :
+    q9 n p := by
   let f : Fin n → ℕ := fun i =>
     if i.val = 0 ∨ i.val = n - 1 then c0
     else if i.val = 1 ∨ i.val = n - 2 then c1
     else if i.val = 2 ∨ i.val = n - 3 then c2
     else if i.val = 3 ∨ i.val = n - 4 then c3
     else 0
-  apply hasPalMul_of_symm (by omega) f
+  apply q10 (by omega) f
   · intro i; dsimp [f]; split_ifs <;> omega
   · simp [f]; omega
   · intro i; have hi := i.isLt; dsimp [f]
@@ -1071,12 +1071,12 @@ private lemma hasPalMul_four_pair {n p c0 c1 c2 c3 : ℕ}
         rcases hni with ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩
         simp [f, h0, h1, h2, h3, h4, h5, h6, h7]
     rw [hsum, ZMod.natCast_eq_zero_iff]
-    rw [powMod_eq 10 (n - 1) p hp, powMod_eq 10 (n - 2) p hp,
-        powMod_eq 10 (n - 3) p hp, powMod_eq 10 (n - 4) p hp] at hmod
+    rw [q24 10 (n - 1) p hp, q24 10 (n - 2) p hp,
+        q24 10 (n - 3) p hp, q24 10 (n - 4) p hp] at hmod
     apply Nat.dvd_of_mod_eq_zero
     simpa [Nat.add_mod, Nat.mul_mod] using hmod
 
-private def checkWitnesses88 : Bool :=
+private def q17 : Bool :=
   (List.range 88).all fun idx =>
     let n := idx + 8
     let p := primes95.getD (idx + 7) 1
@@ -1086,15 +1086,15 @@ private def checkWitnesses88 : Bool :=
     let c2 := (w / 10) % 10
     let c3 := w % 10
     decide (1 ≤ c0 ∧ c0 < 10) &&
-    decide ((c0 * (powMod 10 (n - 1) p + 1) + c1 * (powMod 10 (n - 2) p + 10) +
-      c2 * (powMod 10 (n - 3) p + 100) + c3 * (powMod 10 (n - 4) p + 1000)) % p = 0)
+    decide ((c0 * (q11 10 (n - 1) p + 1) + c1 * (q11 10 (n - 2) p + 10) +
+      c2 * (q11 10 (n - 3) p + 100) + c3 * (q11 10 (n - 4) p + 1000)) % p = 0)
 
 set_option maxRecDepth 2000 in
-private lemma checkWitnesses88_ok : checkWitnesses88 = true := by decide
+private lemma q26 : q17 = true := by decide
 
-private theorem hasPalMul_small {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
-    HasPalMul n (OMA.S_oeis_a083144.nthPrime n) := by
-  have hp_eq := nthPrime_eq_primes95 hn1 hn95
+private theorem q32 {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
+    q9 n (OMA.S_oeis_a083144.nthPrime n) := by
+  have hp_eq := q23 hn1 hn95
   by_cases hn8 : n < 8
   · interval_cases n
     · rw [hp_eq]; exact ⟨2, by decide, by decide, by norm_num [primes95]⟩
@@ -1104,8 +1104,8 @@ private theorem hasPalMul_small {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
     · rw [hp_eq]; exact ⟨10901, by decide, by decide, by norm_num [primes95]⟩
     · rw [hp_eq]; exact ⟨101101, by decide, by decide, by norm_num [primes95]⟩
     · rw [hp_eq]; exact ⟨1009001, by decide, by decide, by norm_num [primes95]⟩
-  · have hcheck := checkWitnesses88_ok
-    unfold checkWitnesses88 at hcheck
+  · have hcheck := q26
+    unfold q17 at hcheck
     simp only [List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq] at hcheck
     let idx := n - 8
     have hidx : idx < 88 := by omega
@@ -1113,18 +1113,18 @@ private theorem hasPalMul_small {n : ℕ} (hn1 : 1 ≤ n) (hn95 : n ≤ 95) :
     have hn_eq : idx + 8 = n := by omega
     have hget : primes95.getD (idx + 7) 1 = OMA.S_oeis_a083144.nthPrime n := by
       rw [hp_eq, List.getD_eq_getElem?_getD,
-        List.getElem?_eq_getElem (by rw [primes95_len]; omega)]
+        List.getElem?_eq_getElem (by rw [q12]; omega)]
       simp only [Option.getD_some]; congr 1; omega
     rw [hn_eq, hget] at hmod
     have hp_pos : 0 < OMA.S_oeis_a083144.nthPrime n :=
       (Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime (n - 1)).pos
-    exact hasPalMul_four_pair (by omega) hc0_lo hc0_hi (Nat.mod_lt _ (by decide))
+    exact q25 (by omega) hc0_lo hc0_hi (Nat.mod_lt _ (by decide))
       (Nat.mod_lt _ (by decide)) (Nat.mod_lt _ (by decide)) hp_pos hmod
 
 private theorem hasPalMul_all (n : ℕ) (hn : 0 < n) :
-    HasPalMul n (OMA.S_oeis_a083144.nthPrime n) := by
+    q9 n (OMA.S_oeis_a083144.nthPrime n) := by
   by_cases hsmall : n ≤ 95
-  · exact hasPalMul_small hn hsmall
+  · exact q32 hn hsmall
   · have hp500 : 500 ≤ OMA.S_oeis_a083144.nthPrime n := by
       by_contra hlt
       have hp_prime : (OMA.S_oeis_a083144.nthPrime n).Prime :=
@@ -1136,16 +1136,16 @@ private theorem hasPalMul_all (n : ℕ) (hn : 0 < n) :
       have h500 : Nat.count Nat.Prime 500 = 95 := by
         rw [Nat.count_eq_card_filter_range]
         have hEq : (Finset.range 500).filter Nat.Prime = primes95.toFinset := by
-          ext x; simp only [Finset.mem_filter, Finset.mem_range, List.mem_toFinset, primes95_eq_filter,
+          ext x; simp only [Finset.mem_filter, Finset.mem_range, List.mem_toFinset, q5,
             List.mem_filter, List.mem_range]
           constructor
-          · rintro ⟨hx, hp⟩; exact ⟨hx, (isPFast_iff (by omega)).mpr hp⟩
-          · rintro ⟨hx, hf⟩; exact ⟨hx, (isPFast_iff (by omega)).mp hf⟩
-        rw [hEq, List.toFinset_card_of_nodup (by decide : primes95.Nodup), primes95_len]
+          · rintro ⟨hx, hp⟩; exact ⟨hx, (q6 (by omega)).mpr hp⟩
+          · rintro ⟨hx, hf⟩; exact ⟨hx, (q6 (by omega)).mp hf⟩
+        rw [hEq, List.toFinset_card_of_nodup (by decide : primes95.Nodup), q12]
       omega
     by_cases hmid : OMA.S_oeis_a083144.nthPrime n < 25000
-    · exact hasPalMul_mid (by omega) hp500 hmid
-    · exact hasPalMul_large hn (by omega)
+    · exact q42 (by omega) hp500 hmid
+    · exact q31 hn (by omega)
 
 end OMA.P_oeis_a083144
 
