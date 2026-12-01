@@ -2,6 +2,9 @@ import OMAStatements.S_oeis_a266609
 
 open OMA.S_oeis_a266609
 
+abbrev fL : List Bool := [false, false, false, false, false, false, false, false]
+abbrev tL : List Bool := [true, true, true, true, true, true, true, true]
+
 lemma pow100m (k : ℕ) : (100000000 : ℚ) ^ k = (2 ^ k : ℚ) ^ 8 * (5 ^ k : ℚ) ^ 8 := by
   calc _ = (((2 : ℚ) ^ 8) * (5 ^ 8)) ^ k := by norm_num
        _ = _ := by rw [mul_pow, pow_right_comm, pow_right_comm (5 : ℚ)]
@@ -17,54 +20,54 @@ lemma blocks_append (w : List Bool) (k : ℕ) (u v : List Bool) :
   | succ k ih => simp only [blocks, List.append_assoc, ih]
 
 def word0 (k : ℕ) : List Bool :=
-  blocks [false, false, false, false, false, false, false, false] k ([false, false, false, false, false, false, false, false, true])
+  blocks fL k ([false, false, false, false, false, false, false, false, true])
 
 def word1 (k : ℕ) : List Bool :=
-  blocks [true, true, true, true, true, true, true, true] k ([true, true, true, true, true, true, true, true, false, false, false])
+  blocks tL k ([true, true, true, true, true, true, true, true, false, false, false])
 
 def word2 (k : ℕ) : List Bool :=
-  blocks [false, false, false, false, false, false, false, false] k ([false, false, false, false, false, false, false, false, false, false, true, false, true])
+  blocks fL k ([false, false, false, false, false, false, false, false, false, false, true, false, true])
 
 def word3 (k : ℕ) : List Bool :=
-  blocks [true, true, true, true, true, true, true, true] k ([true, true, true, true, true, true, true, true, true, true, false, false, true, false, false])
+  blocks tL k ([true, true, true, true, true, true, true, true, true, true, false, false, true, false, false])
 
 lemma align1 (k : ℕ) (tail : List Bool) :
-    blocks [false, false, false, false, false, false, false, false] (k + 1) tail =
-      [false, false] ++ blocks [false, false, false, false, false, false, false, false] k ([false, false, false, false, false, false] ++ tail) := by
+    blocks fL (k + 1) tail =
+      [false, false] ++ blocks fL k ([false, false, false, false, false, false] ++ tail) := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    exact congrArg (fun rest => [false, false, false, false, false, false, false, false] ++ rest) ih
+    exact congrArg (fun rest => fL ++ rest) ih
 
 lemma align2 (k : ℕ) (tail : List Bool) :
-    blocks [true, true, true, true, true, true, true, true] (k + 1) tail =
-      [true, true] ++ blocks [true, true, true, true, true, true, true, true] k ([true, true, true, true, true, true] ++ tail) := by
+    blocks tL (k + 1) tail =
+      [true, true] ++ blocks tL k ([true, true, true, true, true, true] ++ tail) := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    exact congrArg (fun rest => [true, true, true, true, true, true, true, true] ++ rest) ih
+    exact congrArg (fun rest => tL ++ rest) ih
 
 lemma scanBlock1 (k : ℕ) (tail : List Bool) :
-    scan false false (blocks [false, false, false, false, false, false, false, false] k tail) =
-      blocks [true, true, true, true, true, true, true, true] k (scan false false tail) := by
+    scan false false (blocks fL k tail) =
+      blocks tL k (scan false false tail) := by
   induction k with
   | zero => rfl
-  | succ k ih => exact congrArg (fun rest => [true, true, true, true, true, true, true, true] ++ rest) ih
+  | succ k ih => exact congrArg (fun rest => tL ++ rest) ih
 
 lemma scanBlock2 (k : ℕ) (tail : List Bool) :
-    scan true true (blocks [true, true, true, true, true, true, true, true] k tail) =
-      blocks [false, false, false, false, false, false, false, false] k (scan true true tail) := by
+    scan true true (blocks tL k tail) =
+      blocks fL k (scan true true tail) := by
   induction k with
   | zero => rfl
-  | succ k ih => exact congrArg (fun rest => [false, false, false, false, false, false, false, false] ++ rest) ih
+  | succ k ih => exact congrArg (fun rest => fL ++ rest) ih
 
 lemma align3 (k : ℕ) (tail : List Bool) :
-    blocks [false, false, false, false, false, false, false, false] (k + 2) tail =
-      [false, false] ++ blocks [false, false, false, false, false, false, false, false] k ([false, false, false, false, false, false, false, false, false, false, false, false, false, false] ++ tail) := by
+    blocks fL (k + 2) tail =
+      [false, false] ++ blocks fL k ([false, false, false, false, false, false, false, false, false, false, false, false, false, false] ++ tail) := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    exact congrArg (fun rest => [false, false, false, false, false, false, false, false] ++ rest) ih
+    exact congrArg (fun rest => fL ++ rest) ih
 
 lemma phase0 (k : ℕ) :
     scan false false ((word0 k) ++ [false, false]) =
@@ -73,7 +76,7 @@ lemma phase0 (k : ℕ) :
   | zero => rfl
   | succ k =>
     simp only [word0, word1, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
-    change scan false false (blocks [false, false, false, false, false, false, false, false] (k + 1) ([false, false, false, false, false, false, false, false, true] ++ [false, false])) = blocks [true, true, true, true, true, true, true, true] (k + 1) ([true, true, true, true, true, true, true, true, false, false, false])
+    change scan false false (blocks fL (k + 1) ([false, false, false, false, false, false, false, false, true] ++ [false, false])) = blocks tL (k + 1) ([true, true, true, true, true, true, true, true, false, false, false])
     conv => lhs; rw [align1]
     conv => rhs; rw [align2]
     simp only [List.cons_append, List.nil_append, scan, scanBlock1]
@@ -86,7 +89,7 @@ lemma phase1 (k : ℕ) :
   | zero => rfl
   | succ k =>
     simp only [word1, word2, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
-    change scan true true (blocks [true, true, true, true, true, true, true, true] (k + 1) ([true, true, true, true, true, true, true, true, false, false, false] ++ [true, true])) = blocks [false, false, false, false, false, false, false, false] (k + 1) ([false, false, false, false, false, false, false, false, false, false, true, false, true])
+    change scan true true (blocks tL (k + 1) ([true, true, true, true, true, true, true, true, false, false, false] ++ [true, true])) = blocks fL (k + 1) ([false, false, false, false, false, false, false, false, false, false, true, false, true])
     conv => lhs; rw [align2]
     conv => rhs; rw [align1]
     simp only [List.cons_append, List.nil_append, scan, scanBlock2]
@@ -99,7 +102,7 @@ lemma phase2 (k : ℕ) :
   | zero => rfl
   | succ k =>
     simp only [word2, word3, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
-    change scan false false (blocks [false, false, false, false, false, false, false, false] (k + 1) ([false, false, false, false, false, false, false, false, false, false, true, false, true] ++ [false, false])) = blocks [true, true, true, true, true, true, true, true] (k + 1) ([true, true, true, true, true, true, true, true, true, true, false, false, true, false, false])
+    change scan false false (blocks fL (k + 1) ([false, false, false, false, false, false, false, false, false, false, true, false, true] ++ [false, false])) = blocks tL (k + 1) ([true, true, true, true, true, true, true, true, true, true, false, false, true, false, false])
     conv => lhs; rw [align1]
     conv => rhs; rw [align2]
     simp only [List.cons_append, List.nil_append, scan, scanBlock1]
@@ -112,7 +115,7 @@ lemma phase3 (k : ℕ) :
   | zero => rfl
   | succ k =>
     simp only [word3, word0, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
-    change scan true true (blocks [true, true, true, true, true, true, true, true] (k + 1) ([true, true, true, true, true, true, true, true, true, true, false, false, true, false, false] ++ [true, true])) = blocks [false, false, false, false, false, false, false, false] (k + 2) ([false, false, false, false, false, false, false, false, true])
+    change scan true true (blocks tL (k + 1) ([true, true, true, true, true, true, true, true, true, true, false, false, true, false, false] ++ [true, true])) = blocks fL (k + 2) ([false, false, false, false, false, false, false, false, true])
     conv => lhs; rw [align2]
     conv => rhs; rw [align3]
     simp only [List.cons_append, List.nil_append, scan, scanBlock2]
@@ -152,28 +155,28 @@ lemma encode_append (u v : List Bool) : encode (u ++ v) = encode u * magnitude v
   ring
 
 lemma run00000000 (k : ℕ) (tail : List Bool) :
-    magnitude (blocks [false, false, false, false, false, false, false, false] k tail) = (100000000 : ℚ) ^ k * magnitude tail ∧
-    encode (blocks [false, false, false, false, false, false, false, false] k tail) =
+    magnitude (blocks fL k tail) = (100000000 : ℚ) ^ k * magnitude tail ∧
+    encode (blocks fL k tail) =
       0 * ((100000000 : ℚ) ^ k - 1) * magnitude tail + encode tail := by
   induction k with
   | zero => simp [blocks]
   | succ k ih =>
     rw [blocks, magnitude_append, encode_append, ih.1, ih.2, pow_succ]
-    have hm : magnitude [false, false, false, false, false, false, false, false] = 100000000 := by decide
-    have he : encode [false, false, false, false, false, false, false, false] = 0 := by decide
+    have hm : magnitude fL = 100000000 := by decide
+    have he : encode fL = 0 := by decide
     rw [hm, he]
     constructor <;> ring
 
 lemma run11111111 (k : ℕ) (tail : List Bool) :
-    magnitude (blocks [true, true, true, true, true, true, true, true] k tail) = (100000000 : ℚ) ^ k * magnitude tail ∧
-    encode (blocks [true, true, true, true, true, true, true, true] k tail) =
+    magnitude (blocks tL k tail) = (100000000 : ℚ) ^ k * magnitude tail ∧
+    encode (blocks tL k tail) =
       (1 / 9) * ((100000000 : ℚ) ^ k - 1) * magnitude tail + encode tail := by
   induction k with
   | zero => simp [blocks]
   | succ k ih =>
     rw [blocks, magnitude_append, encode_append, ih.1, ih.2, pow_succ]
-    have hm : magnitude [true, true, true, true, true, true, true, true] = 100000000 := by decide
-    have he : encode [true, true, true, true, true, true, true, true] = 11111111 := by decide
+    have hm : magnitude tL = 100000000 := by decide
+    have he : encode tL = 11111111 := by decide
     rw [hm, he]
     constructor <;> ring
 
