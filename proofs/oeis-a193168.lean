@@ -713,30 +713,6 @@ def Lidx : Fin 22 → List (Fin 22) := ![
 
 def base : Fin 22 → ℤ := ![1, 2, 2, 3, 5, 1, 5, 2, 0, 2, 2, 0, 1, 1, 0, 2, 1, 0, 0, 2, 5, 0]
 
-def u1 : Fin 22 → ℤ := ![24, 26, 17, 50, 32, 5, 38, 17, 2, 11, 37, 8, 2, 15, 2, 17, 2, 26, 5, 35, 32, 26]
-
-def u2 : Fin 22 → ℤ := ![235, 389, 211, 624, 371, 76, 482, 220, 37, 109, 403, 128, 26, 221, 37, 220, 26, 418, 87, 510, 371, 418]
-
-def u3 : Fin 22 → ℤ := ![2922, 5174, 2745, 8096, 5004, 1013, 6337, 2830, 403, 1497, 5070, 1553, 389, 2777, 403, 2830, 389, 5131, 1027, 6408, 5004, 5131]
-
-def u4 : Fin 22 → ℤ := ![38169, 66159, 35678, 104328, 65606, 13270, 82374, 36503, 5070, 19735, 65873, 19598, 5174, 35613, 5070, 36503, 5174, 65245, 13166, 82150, 65606, 65245]
-
-def u5 : Fin 22 → ℤ := ![494596, 851037, 459839, 1345633, 844592, 170487, 1061318, 470751, 65873, 254025, 851824, 253229, 66159, 459394, 65873, 470751, 66159, 842736, 170201, 1060258, 844592, 842736]
-
-def u6 : Fin 22 → ℤ := ![6375379, 10978235, 5927497, 17353614, 10879712, 2196670, 13680121, 6071055, 851824, 3270646, 10982392, 3271160, 851037, 5927669, 851824, 6071055, 851037, 10881346, 2197457, 13681241, 10879712, 10881346]
-
-def u7 : Fin 22 → ℤ := ![82191766, 141609280, 76442072, 223801046, 140308780, 28331849, 176425556, 78295173, 10982392, 42178397, 141605840, 42187831, 10978235, 76447177, 10982392, 78295173, 10978235, 140331371, 28336006, 176438713, 140308780, 140331371]
-
-def u8 : Fin 22 → ℤ := ![1059980385, 1826262942, 985864407, 2886243327, 1809629841, 365410326, 2275351289, 1009731792, 141605840, 544010344, 1826212655, 544016621, 141609280, 985869019, 141605840, 1009731792, 141609280, 1809640337, 365406886, 2275355508, 1809629841, 1809640337]
-
-def u9 : Fin 22 → ℤ := ![13670322763, 23552042802, 12714229139, 37222365565, 23338029374, 4712506269, 29344105365, 13021980129, 1826212655, 7015904138, 23552017198, 7015807783, 1826262942, 12714178459, 1826212655, 13021980129, 1826262942, 23337793047, 4712455982, 29343965393, 23338029374, 23337793047]
-
-def u10 : Fin 22 → ℤ := ![176299392634, 303737889981, 163968464112, 480037282615, 300976986332, 60774408367, 378434717913, 167937634471, 23552017198, 90479902890, 303738413315, 90479711710, 23552042802, 163968349216, 23552017198, 167937634471, 23552042802, 300976571305, 60774382763, 378434494066, 300976986332, 300976571305]
-
-def u11 : Fin 22 → ℤ := ![2273637717194, 3917150846083, 2114614157621, 6190788563277, 3881538292158, 783775172596, 4880471592983, 2165803413300, 303738413315, 1166870112475, 3917151791033, 1166870935296, 303737889981, 2114614572004, 303738413315, 2165803413300, 303737889981, 3881540378905, 783775695930, 4880472856909, 3881538292158, 3881540378905]
-
-def u12 : Fin 22 → ℤ := ![29321902354841, 50517444223803, 27271069259234, 79839346578644, 50058169304411, 10107939409360, 62940883377857, 27931228406366, 3917151791033, 15048514332920, 50517439635926, 15048517486746, 3917150846083, 27271071053727, 3917151791033, 27931228406366, 3917150846083, 50058176530291, 10107940354310, 62940887449911, 50058169304411, 50058176530291]
-
 def hv (x : Pair) : Option V := x.2.head?.bind List.head?
 
 theorem hv_g1 (v : V) (y : Pair) : hv (g1 v y) = some v := rfl
@@ -1183,64 +1159,6 @@ theorem cnt_vec : ∀ k, ∀ i : Fin 22, (cnt (k + 1) (S i) : ℤ) = vec k i := 
     congr 1
     exact List.map_congr_left (fun j _ => by simp [ih j])
 
-theorem v1 : vec 1 = u1 := by
-  show step base = u1
-  decide +kernel
-
-theorem v2 : vec 2 = u2 := by
-  show step (vec 1) = u2
-  rw [v1]
-  decide +kernel
-
-theorem v3 : vec 3 = u3 := by
-  show step (vec 2) = u3
-  rw [v2]
-  decide +kernel
-
-theorem v4 : vec 4 = u4 := by
-  show step (vec 3) = u4
-  rw [v3]
-  decide +kernel
-
-theorem v5 : vec 5 = u5 := by
-  show step (vec 4) = u5
-  rw [v4]
-  decide +kernel
-
-theorem v6 : vec 6 = u6 := by
-  show step (vec 5) = u6
-  rw [v5]
-  decide +kernel
-
-theorem v7 : vec 7 = u7 := by
-  show step (vec 6) = u7
-  rw [v6]
-  decide +kernel
-
-theorem v8 : vec 8 = u8 := by
-  show step (vec 7) = u8
-  rw [v7]
-  decide +kernel
-
-theorem v9 : vec 9 = u9 := by
-  show step (vec 8) = u9
-  rw [v8]
-  decide +kernel
-
-theorem v10 : vec 10 = u10 := by
-  show step (vec 9) = u10
-  rw [v9]
-  decide +kernel
-
-theorem v11 : vec 11 = u11 := by
-  show step (vec 10) = u11
-  rw [v10]
-  decide +kernel
-
-theorem v12 : vec 12 = u12 := by
-  show step (vec 11) = u12
-  rw [v11]
-  decide +kernel
 
 theorem lsum_add (L : List (Fin 22)) (f g : Fin 22 → ℤ) :
     (L.map (fun j => f j + g j)).sum = (L.map f).sum + (L.map g).sum := by
@@ -1266,14 +1184,7 @@ theorem rec_vec : ∀ m, ∀ i : Fin 22, vec (m + 12) i = 12 * vec (m + 11) i + 
     + 72 * vec (m + 1) i + 54 * vec m i := by
   intro m
   induction m with
-  | zero =>
-    intro i
-    simp only [Nat.zero_add]
-    rw [v12, v11, v10, v9, v8, v7, v6, v5, v4, v3, v2, v1]
-    show u12 i = 12 * u11 i + 6 * u10 i + 50 * u9 i + 300 * u8 i - 194 * u7 i - 833 * u6 i
-      + 352 * u5 i + 661 * u4 i - 84 * u3 i - 219 * u2 i + 72 * u1 i + 54 * base i
-    revert i
-    decide +kernel
+  | zero => decide +kernel
   | succ m ih =>
     intro i
     show ((Lidx i).map (vec (m + 12))).sum = 12 * ((Lidx i).map (vec (m + 11))).sum
@@ -1305,90 +1216,11 @@ theorem recurrence (n : ℕ) (hn : n > 12) :
   simp only [a_vec]
   exact rec_vec m 0
 
-theorem a0q : (a 0 : ℚ) = 0 := by rw [a_zero]; rfl
+theorem aq_eq (n : ℕ) : (a n : ℚ) = if n = 0 then 0 else (vec (n - 1) 0 : ℚ) := by
+  rcases n with _ | k
+  · simp [a_zero]
+  · exact_mod_cast a_vec k
 
-theorem a1q : (a 1 : ℚ) = 1 := by
-  have h := a_vec 0
-  have h2 : vec 0 0 = 1 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a2q : (a 2 : ℚ) = 24 := by
-  have h := a_vec 1
-  rw [v1] at h
-  have h2 : u1 0 = 24 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a3q : (a 3 : ℚ) = 235 := by
-  have h := a_vec 2
-  rw [v2] at h
-  have h2 : u2 0 = 235 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a4q : (a 4 : ℚ) = 2922 := by
-  have h := a_vec 3
-  rw [v3] at h
-  have h2 : u3 0 = 2922 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a5q : (a 5 : ℚ) = 38169 := by
-  have h := a_vec 4
-  rw [v4] at h
-  have h2 : u4 0 = 38169 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a6q : (a 6 : ℚ) = 494596 := by
-  have h := a_vec 5
-  rw [v5] at h
-  have h2 : u5 0 = 494596 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a7q : (a 7 : ℚ) = 6375379 := by
-  have h := a_vec 6
-  rw [v6] at h
-  have h2 : u6 0 = 6375379 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a8q : (a 8 : ℚ) = 82191766 := by
-  have h := a_vec 7
-  rw [v7] at h
-  have h2 : u7 0 = 82191766 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a9q : (a 9 : ℚ) = 1059980385 := by
-  have h := a_vec 8
-  rw [v8] at h
-  have h2 : u8 0 = 1059980385 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a10q : (a 10 : ℚ) = 13670322763 := by
-  have h := a_vec 9
-  rw [v9] at h
-  have h2 : u9 0 = 13670322763 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a11q : (a 11 : ℚ) = 176299392634 := by
-  have h := a_vec 10
-  rw [v10] at h
-  have h2 : u10 0 = 176299392634 := rfl
-  rw [h2] at h
-  exact_mod_cast h
-
-theorem a12q : (a 12 : ℚ) = 2273637717194 := by
-  have h := a_vec 11
-  rw [v11] at h
-  have h2 : u11 0 = 2273637717194 := rfl
-  rw [h2] at h
-  exact_mod_cast h
 
 noncomputable def Qc : ℚ⟦X⟧ := C 1 * X ^ 0 + C (-12) * X ^ 1 + C (-6) * X ^ 2 + C (-50) * X ^ 3 + C (-300) * X ^ 4 + C 194 * X ^ 5 + C 833 * X ^ 6 + C (-352) * X ^ 7 + C (-661) * X ^ 8 + C 84 * X ^ 9 + C 219 * X ^ 10 + C (-72) * X ^ 11 + C (-54) * X ^ 12
 
@@ -1416,7 +1248,7 @@ theorem gf_mul : PowerSeries.mk (fun n => (a n : ℚ)) * Qc = Pc := by
     simp only [Nat.sub_zero]
     push_cast
     linarith
-  · interval_cases k <;> simp [a0q, a1q, a2q, a3q, a4q, a5q, a6q, a7q, a8q, a9q, a10q, a11q, a12q] <;> norm_num
+  · interval_cases k <;> simp [aq_eq] <;> decide +kernel
 
 theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
       X * (1 + 12 * X - 59 * X ^ 2 - 92 * X ^ 3 + 195 * X ^ 4 + 280 * X ^ 5 + 102 * X ^ 6
