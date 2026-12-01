@@ -14,14 +14,14 @@ private lemma hasSum_half_pow : HasSum (fun n : ℕ => (1 : ℝ) / 2 ^ (n + 1)) 
   rw [pow_succ, one_div, one_div, inv_pow]
   ring
 
-private lemma sum_range_choose (n j : ℕ) :
+private lemma q22 (n j : ℕ) :
     ∑ k ∈ Finset.range (n + 1), Nat.choose k j = Nat.choose (n + 1) (j + 1) := by
   induction n with
   | zero => cases j <;> simp [Nat.choose_eq_zero_of_lt]
   | succ n ih =>
     rw [Finset.sum_range_succ, ih, add_comm, ← Nat.choose_succ_succ]
 
-private lemma hasSum_choose_div_pow2 :
+private lemma q5 :
     ∀ j : ℕ, HasSum (fun n : ℕ => (Nat.choose n j : ℝ) / 2 ^ (n + 1)) 1 := by
   intro j
   induction j with
@@ -44,7 +44,7 @@ private lemma hasSum_choose_div_pow2 :
         intro k hk
         have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
         rw [div_mul_div_comm, mul_one, ← pow_add, show k + 1 + (n - k + 1) = n + 2 by omega]
-      rw [Finset.sum_congr rfl hterm, ← Finset.sum_div, ← Nat.cast_sum, sum_range_choose]
+      rw [Finset.sum_congr rfl hterm, ← Finset.sum_div, ← Nat.cast_sum, q22]
     have h0 : (Nat.choose 0 (j + 1) : ℝ) / 2 ^ (0 + 1) = 0 := by simp
     have hfull := (hasSum_nat_add_iff' 1 (f := fun n : ℕ => (Nat.choose n (j + 1) : ℝ) / 2 ^ (n + 1))).mp
       (by simpa [h0] using hshift)
@@ -105,7 +105,7 @@ private lemma Δn_zero_of_le (d e : ℕ) (hde : d ≤ e) (f : ℤ → ℤ) (hd :
     funext n
     simp only [Δn, Δ, ih, Pi.zero_apply, sub_self]
 
-private lemma newton_formula (n : ℕ) :
+private lemma q12 (n : ℕ) :
     ∀ f : ℤ → ℤ, f n = ∑ j ∈ Finset.range (n + 1), (Nat.choose n j : ℤ) * Δn j f 0 := by
   induction n with
   | zero => intro f; simp [Δn]
@@ -146,9 +146,9 @@ private lemma newton_formula (n : ℕ) :
       rw [Finset.sum_range_succ]; simp
     rw [h3]; ring
 
-private lemma newton_formula_trunc (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0) (n : ℕ) :
+private lemma q13 (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0) (n : ℕ) :
     f n = ∑ j ∈ Finset.range (d + 1), (Nat.choose n j : ℤ) * Δn j f 0 := by
-  rw [newton_formula n f]
+  rw [q12 n f]
   by_cases hnd : n ≤ d
   · refine Finset.sum_subset (Finset.range_mono (by omega)) fun j _ hj => ?_
     simp only [Finset.mem_range, not_lt] at hj
@@ -159,20 +159,20 @@ private lemma newton_formula_trunc (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1)
     have hz : Δn j f = 0 := Δn_zero_of_le (d + 1) j (by omega) f hd
     simp [hz]
 
-private lemma hasSum_poly_div_pow2 (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0) :
+private lemma q14 (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0) :
     HasSum (fun n : ℕ => (f n : ℝ) / 2 ^ (n + 1)) (S d f : ℝ) := by
   have hsum : HasSum (fun n : ℕ =>
       ∑ j ∈ Finset.range (d + 1), (Δn j f 0 : ℝ) * ((Nat.choose n j : ℝ) / 2 ^ (n + 1)))
       (∑ j ∈ Finset.range (d + 1), (Δn j f 0 : ℝ) * 1) :=
-    hasSum_sum fun j _ => (hasSum_choose_div_pow2 j).mul_left (Δn j f 0 : ℝ)
+    hasSum_sum fun j _ => (q5 j).mul_left (Δn j f 0 : ℝ)
   simp only [mul_one, ← Int.cast_sum] at hsum
   refine hsum.congr_fun fun n => ?_
-  rw [newton_formula_trunc d f hd n, Int.cast_sum, Finset.sum_div]
+  rw [q13 d f hd n, Int.cast_sum, Finset.sum_div]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Int.cast_mul, Int.cast_natCast]; ring
 
 -- 3. Even-polynomial divisibility by 3 via U = E + E⁻¹ - 2
-private lemma S_shift (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0) :
+private lemma q29 (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0) :
     S d (fun n => f (n + 1)) = 2 * S d f - f 0 := by
   have hstep : ∀ j, Δn j (fun n => f (n + 1)) 0 = Δn j f 0 + Δn (j + 1) f 0 := by
     intro j
@@ -188,14 +188,14 @@ private lemma S_shift (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0) :
     linarith
   linarith
 
-private lemma S_U_even (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0)
+private lemma q30 (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 1) f = 0)
     (heven : ∀ n : ℤ, f (-n) = f n) :
     2 * S d f = 2 * f 0 + 4 * S d (U f) - U f 0 := by
-  have hE := S_shift d f hd
+  have hE := q29 d f hd
   have hd_m1 : Δn (d + 1) (fun n => f (n - 1)) = 0 := by
     have : (fun n : ℤ => f (n - 1)) = (fun n : ℤ => f (n + (-1))) := by funext n; ring_nf
     rw [this, Δn_shift, hd]; rfl
-  have hEm1 := S_shift d (fun n => f (n - 1)) hd_m1
+  have hEm1 := q29 d (fun n => f (n - 1)) hd_m1
   simp only [show (fun n : ℤ => f (n + 1 - 1)) = f from by funext n; simp, zero_sub] at hEm1
   have hU_Δ : ∀ j, Δn j (U f) 0 =
       Δn j (fun n => f (n + 1)) 0 + Δn j (fun n => f (n - 1)) 0 - 2 * Δn j f 0 := by
@@ -228,7 +228,7 @@ private lemma Δn_U (d : ℕ) (f : ℤ → ℤ) (hd : Δn (d + 2) f = 0) :
       rfl
   rw [hcomp d 2 f, hd]; rfl
 
-private lemma three_dvd_S_even :
+private lemma q23 :
     ∀ m : ℕ, ∀ f : ℤ → ℤ, Δn (2 * m + 1) f = 0 → (∀ n : ℤ, f (-n) = f n) →
       (3 : ℤ) ∣ (2 * S (2 * m) f - 2 * f 0) := by
   intro m
@@ -255,7 +255,7 @@ private lemma three_dvd_S_even :
         congr_fun (Δn_zero_of_le (2 * m + 1) (2 * m + 2) (by omega) (U f) hU_d) 0
       rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 2 by omega, Finset.sum_range_succ,
         Finset.sum_range_succ, hz1, hz2, add_zero, add_zero]
-    have hrec := S_U_even (2 * (m + 1)) f (by simpa [mul_add] using hd) heven
+    have hrec := q30 (2 * (m + 1)) f (by simpa [mul_add] using hd) heven
     rw [hS_trunc] at hrec
     have hih := ih (U f) hU_d hU_even
     have hrew : 2 * S (2 * (m + 1)) f - 2 * f 0 =
@@ -343,11 +343,11 @@ private lemma ΔQn_poly_zero :
             omega
         exact ih _ hdeg_lt
 
-private def chooseSq (k : ℕ) (n : ℤ) : ℤ := (Nat.choose (n.natAbs ^ 2) k : ℤ)
+private def q4 (k : ℕ) (n : ℤ) : ℤ := (Nat.choose (n.natAbs ^ 2) k : ℤ)
 
-private lemma chooseSq_poly (k : ℕ) :
+private lemma q18 (k : ℕ) :
     ∃ P : Polynomial ℚ, P.natDegree ≤ 2 * k ∧
-      ∀ n : ℤ, (chooseSq k n : ℚ) = P.eval (n : ℚ) := by
+      ∀ n : ℤ, (q4 k n : ℚ) = P.eval (n : ℚ) := by
   refine ⟨((Nat.factorial k : ℚ)⁻¹) • (∏ i ∈ Finset.range k, (Polynomial.X ^ 2 - Polynomial.C (i : ℚ))),
     ?_, ?_⟩
   · refine (Polynomial.natDegree_smul_le _ _).trans ?_
@@ -362,7 +362,7 @@ private lemma chooseSq_poly (k : ℕ) :
         ∑ _i ∈ Finset.range k, 2 := Finset.sum_le_sum h1
     simpa [mul_comm] using hsum
   · intro n
-    simp only [chooseSq, Int.cast_natCast, Polynomial.eval_smul, smul_eq_mul, Polynomial.eval_prod,
+    simp only [q4, Int.cast_natCast, Polynomial.eval_smul, smul_eq_mul, Polynomial.eval_prod,
       Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
     have hsq : ((n.natAbs ^ 2 : ℕ) : ℚ) = (n : ℚ) ^ 2 := by
       have h : ((n.natAbs : ℤ) ^ 2 : ℤ) = n ^ 2 := Int.natAbs_sq n
@@ -390,30 +390,30 @@ private lemma chooseSq_poly (k : ℕ) :
     have hfk : (Nat.factorial k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
     field_simp [hfk]
 
-private lemma chooseSq_Δn_zero (k : ℕ) : Δn (2 * k + 1) (chooseSq k) = 0 := by
-  obtain ⟨P, hdeg, heval⟩ := chooseSq_poly k
+private lemma chooseSq_Δn_zero (k : ℕ) : Δn (2 * k + 1) (q4 k) = 0 := by
+  obtain ⟨P, hdeg, heval⟩ := q18 k
   funext n
-  have h0 : (Δn (2 * k + 1) (chooseSq k) n : ℚ) = 0 := by
+  have h0 : (Δn (2 * k + 1) (q4 k) n : ℚ) = 0 := by
     rw [ΔQn_cast]
-    have hfun : (fun m : ℤ => (chooseSq k m : ℚ)) = (fun m : ℤ => P.eval (m : ℚ)) := funext heval
+    have hfun : (fun m : ℤ => (q4 k m : ℚ)) = (fun m : ℤ => P.eval (m : ℚ)) := funext heval
     rw [hfun, ΔQn_poly_zero (2 * k + 1) P (by omega)]
     rfl
   exact_mod_cast h0
 
-private lemma three_dvd_S_chooseSq (k : ℕ) (hk : 0 < k) :
-    (3 : ℤ) ∣ S (2 * k) (chooseSq k) := by
-  have hev : ∀ n : ℤ, chooseSq k (-n) = chooseSq k n := by
-    intro n; simp [chooseSq]
-  have h0 : chooseSq k 0 = 0 := by
-    simp only [chooseSq, Int.natAbs_zero, zero_pow (by omega : 2 ≠ 0)]
+private lemma q15 (k : ℕ) (hk : 0 < k) :
+    (3 : ℤ) ∣ S (2 * k) (q4 k) := by
+  have hev : ∀ n : ℤ, q4 k (-n) = q4 k n := by
+    intro n; simp [q4]
+  have h0 : q4 k 0 = 0 := by
+    simp only [q4, Int.natAbs_zero, zero_pow (by omega : 2 ≠ 0)]
     rw [show k = (k - 1) + 1 by omega, Nat.choose_zero_succ]
     simp
-  have hdvd := three_dvd_S_even k (chooseSq k) (chooseSq_Δn_zero k) hev
+  have hdvd := q23 k (q4 k) (chooseSq_Δn_zero k) hev
   rw [h0, mul_zero, sub_zero] at hdvd
   have hcop : IsCoprime (3 : ℤ) 2 := by decide
   exact hcop.dvd_of_dvd_mul_left hdvd
 
-private lemma choose_add_one_poly (r : ℕ) :
+private lemma q17 (r : ℕ) :
     ∃ Q : Polynomial ℚ, Q.natDegree ≤ r ∧
       ∀ n : ℕ, (Nat.choose (n + 1) r : ℚ) = Q.eval (n : ℚ) := by
   refine ⟨((Nat.factorial r : ℚ)⁻¹) •
@@ -460,11 +460,11 @@ private def ΔN : ℕ → (ℕ → ℤ) → (ℕ → ℤ)
   | 0, g => g
   | d + 1, g => fun n => ΔN d g (n + 1) - ΔN d g n
 
-private lemma hasSum_chooseSq_mul_choose (j r : ℕ) :
+private lemma q10 (j r : ℕ) :
     ∃ M : ℤ, HasSum (fun n : ℕ =>
       ((Nat.choose (n ^ 2) j : ℝ) * (Nat.choose (n + 1) r : ℝ)) / 2 ^ (n + 1)) (M : ℝ) := by
-  obtain ⟨P, hPdeg, hPeval⟩ := chooseSq_poly j
-  obtain ⟨Q, hQdeg, hQeval⟩ := choose_add_one_poly r
+  obtain ⟨P, hPdeg, hPeval⟩ := q18 j
+  obtain ⟨Q, hQdeg, hQeval⟩ := q17 r
   let fN : ℕ → ℤ := fun n => (Nat.choose (n ^ 2) j : ℤ) * (Nat.choose (n + 1) r : ℤ)
   have hΔN_zero : ∀ d : ℕ, ∀ R : Polynomial ℚ, R.natDegree < d →
       ∀ g : ℕ → ℤ, (∀ n : ℕ, (g n : ℚ) = R.eval (n : ℚ)) → ∀ n : ℕ, ΔN d g n = 0 := by
@@ -497,7 +497,7 @@ private lemma hasSum_chooseSq_mul_choose (j r : ℕ) :
   have hnewtN : ∀ m : ℕ, ∀ g : ℕ → ℤ,
       g m = ∑ i ∈ Finset.range (m + 1), (Nat.choose m i : ℤ) * ΔN i g 0 := by
     intro m g
-    have h := newton_formula m (fun x : ℤ => if 0 ≤ x then g x.toNat else 0)
+    have h := q12 m (fun x : ℤ => if 0 ≤ x then g x.toNat else 0)
     have hΔeq : ∀ i : ℕ, ∀ t : ℕ,
         Δn i (fun x : ℤ => if 0 ≤ x then g x.toNat else 0) t = ΔN i g t := by
       intro i
@@ -517,7 +517,7 @@ private lemma hasSum_chooseSq_mul_choose (j r : ℕ) :
   have hPQ : ∀ n : ℕ, (fN n : ℚ) = (P * Q).eval (n : ℚ) := by
     intro n
     have hP := hPeval (n : ℤ)
-    simp only [chooseSq, Int.natAbs_natCast, Int.cast_natCast] at hP
+    simp only [q4, Int.natAbs_natCast, Int.cast_natCast] at hP
     simp only [fN, Int.cast_mul, Int.cast_natCast, Polynomial.eval_mul]
     rw [← hQeval n, ← hP]
   have hdegPQ : (P * Q).natDegree < D + 1 := by
@@ -530,7 +530,7 @@ private lemma hasSum_chooseSq_mul_choose (j r : ℕ) :
   have hsum : HasSum (fun n : ℕ =>
       ∑ i ∈ Finset.range (D + 1), (ΔN i fN 0 : ℝ) * ((Nat.choose n i : ℝ) / 2 ^ (n + 1)))
       (∑ i ∈ Finset.range (D + 1), (ΔN i fN 0 : ℝ) * 1) :=
-    hasSum_sum fun i _ => (hasSum_choose_div_pow2 i).mul_left (ΔN i fN 0 : ℝ)
+    hasSum_sum fun i _ => (q5 i).mul_left (ΔN i fN 0 : ℝ)
   simp only [mul_one, ← Int.cast_sum] at hsum
   refine hsum.congr_fun fun n => ?_
   have hfN_eq : fN n = ∑ i ∈ Finset.range (D + 1), (Nat.choose n i : ℤ) * ΔN i fN 0 := by
@@ -550,16 +550,16 @@ private lemma hasSum_chooseSq_mul_choose (j r : ℕ) :
   rw [Int.cast_mul, Int.cast_natCast]; ring
 
 -- 5. 3-divisibility over ℤ[1/2]
-private def IsDiv3Half (q : ℚ) : Prop :=
+private def q1 (q : ℚ) : Prop :=
   ∃ z : ℤ, ∃ e : ℕ, q = (3 * z : ℚ) / (2 ^ e : ℚ)
 
-private def IsHalfInt (q : ℚ) : Prop :=
+private def q3 (q : ℚ) : Prop :=
   ∃ z : ℤ, ∃ e : ℕ, q = (z : ℚ) / (2 ^ e : ℚ)
 
-private lemma isDiv3Half_zero : IsDiv3Half 0 := ⟨0, 0, by simp⟩
+private lemma q6 : q1 0 := ⟨0, 0, by simp⟩
 
-private lemma isDiv3Half_add {x y : ℚ} (hx : IsDiv3Half x) (hy : IsDiv3Half y) :
-    IsDiv3Half (x + y) := by
+private lemma q16 {x y : ℚ} (hx : q1 x) (hy : q1 y) :
+    q1 (x + y) := by
   obtain ⟨z1, e1, rfl⟩ := hx
   obtain ⟨z2, e2, rfl⟩ := hy
   refine ⟨z1 * 2 ^ e2 + z2 * 2 ^ e1, e1 + e2, ?_⟩
@@ -569,48 +569,48 @@ private lemma isDiv3Half_add {x y : ℚ} (hx : IsDiv3Half x) (hy : IsDiv3Half y)
   rw [pow_add]
   field_simp [h1, h2]
 
-private lemma isDiv3Half_neg {x : ℚ} (hx : IsDiv3Half x) : IsDiv3Half (-x) := by
+private lemma q8 {x : ℚ} (hx : q1 x) : q1 (-x) := by
   obtain ⟨z, e, rfl⟩ := hx
   refine ⟨-z, e, ?_⟩
   push_cast; ring
 
-private lemma isDiv3Half_sub {x y : ℚ} (hx : IsDiv3Half x) (hy : IsDiv3Half y) :
-    IsDiv3Half (x - y) := by
-  rw [sub_eq_add_neg]; exact isDiv3Half_add hx (isDiv3Half_neg hy)
+private lemma q25 {x y : ℚ} (hx : q1 x) (hy : q1 y) :
+    q1 (x - y) := by
+  rw [sub_eq_add_neg]; exact q16 hx (q8 hy)
 
-private lemma isDiv3Half_mul_halfInt {x y : ℚ} (hx : IsDiv3Half x) (hy : IsHalfInt y) :
-    IsDiv3Half (x * y) := by
+private lemma q2 {x y : ℚ} (hx : q1 x) (hy : q3 y) :
+    q1 (x * y) := by
   obtain ⟨z1, e1, rfl⟩ := hx
   obtain ⟨z2, e2, rfl⟩ := hy
   refine ⟨z1 * z2, e1 + e2, ?_⟩
   push_cast; rw [pow_add]; ring
 
-private lemma isDiv3Half_int_mul {m : ℤ} {x : ℚ} (hx : IsDiv3Half x) :
-    IsDiv3Half ((m : ℚ) * x) := by
+private lemma q21 {m : ℤ} {x : ℚ} (hx : q1 x) :
+    q1 ((m : ℚ) * x) := by
   rw [mul_comm]
-  exact isDiv3Half_mul_halfInt hx ⟨m, 0, by simp⟩
+  exact q2 hx ⟨m, 0, by simp⟩
 
-private lemma isDiv3Half_of_int {m : ℤ} (hm : (3 : ℤ) ∣ m) : IsDiv3Half (m : ℚ) := by
+private lemma q9 {m : ℤ} (hm : (3 : ℤ) ∣ m) : q1 (m : ℚ) := by
   obtain ⟨z, rfl⟩ := hm
   exact ⟨z, 0, by push_cast; simp⟩
 
-private lemma isDiv3Half_div2 {x : ℚ} (hx : IsDiv3Half x) : IsDiv3Half (x / 2) := by
+private lemma q24 {x : ℚ} (hx : q1 x) : q1 (x / 2) := by
   obtain ⟨z, e, rfl⟩ := hx
   refine ⟨z, e + 1, ?_⟩
   rw [div_div, pow_succ]
 
-private lemma isDiv3Half_sum {ι : Type*} (s : Finset ι) (f : ι → ℚ)
-    (hf : ∀ i ∈ s, IsDiv3Half (f i)) : IsDiv3Half (∑ i ∈ s, f i) := by
+private lemma q7 {ι : Type*} (s : Finset ι) (f : ι → ℚ)
+    (hf : ∀ i ∈ s, q1 (f i)) : q1 (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [isDiv3Half_zero]
+  | empty => simp [q6]
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
-    exact isDiv3Half_add (hf a (Finset.mem_insert_self a s))
+    exact q16 (hf a (Finset.mem_insert_self a s))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
-private lemma isHalfInt_add {x y : ℚ} (hx : IsHalfInt x) (hy : IsHalfInt y) :
-    IsHalfInt (x + y) := by
+private lemma q19 {x y : ℚ} (hx : q3 x) (hy : q3 y) :
+    q3 (x + y) := by
   obtain ⟨z1, e1, rfl⟩ := hx
   obtain ⟨z2, e2, rfl⟩ := hy
   refine ⟨z1 * 2 ^ e2 + z2 * 2 ^ e1, e1 + e2, ?_⟩
@@ -620,31 +620,31 @@ private lemma isHalfInt_add {x y : ℚ} (hx : IsHalfInt x) (hy : IsHalfInt y) :
   rw [pow_add]
   field_simp [h1, h2]
 
-private lemma isHalfInt_neg {x : ℚ} (hx : IsHalfInt x) : IsHalfInt (-x) := by
+private lemma q27 {x : ℚ} (hx : q3 x) : q3 (-x) := by
   obtain ⟨z, e, rfl⟩ := hx
   exact ⟨-z, e, by push_cast; ring⟩
 
-private lemma isHalfInt_mul {x y : ℚ} (hx : IsHalfInt x) (hy : IsHalfInt y) :
-    IsHalfInt (x * y) := by
+private lemma q20 {x y : ℚ} (hx : q3 x) (hy : q3 y) :
+    q3 (x * y) := by
   obtain ⟨z1, e1, rfl⟩ := hx
   obtain ⟨z2, e2, rfl⟩ := hy
   exact ⟨z1 * z2, e1 + e2, by push_cast; rw [pow_add]; ring⟩
 
-private lemma isHalfInt_div2 {x : ℚ} (hx : IsHalfInt x) : IsHalfInt (x / 2) := by
+private lemma q26 {x : ℚ} (hx : q3 x) : q3 (x / 2) := by
   obtain ⟨z, e, rfl⟩ := hx
   exact ⟨z, e + 1, by rw [div_div, pow_succ]⟩
 
-private lemma isHalfInt_sum {ι : Type*} (s : Finset ι) (f : ι → ℚ)
-    (hf : ∀ i ∈ s, IsHalfInt (f i)) : IsHalfInt (∑ i ∈ s, f i) := by
+private lemma q28 {ι : Type*} (s : Finset ι) (f : ι → ℚ)
+    (hf : ∀ i ∈ s, q3 (f i)) : q3 (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => exact ⟨0, 0, by simp⟩
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
-    exact isHalfInt_add (hf a (Finset.mem_insert_self a s))
+    exact q19 (hf a (Finset.mem_insert_self a s))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
-private lemma isDiv3Half_to_int_dvd {m : ℤ} (h : IsDiv3Half (m : ℚ)) : (3 : ℤ) ∣ m := by
+private lemma q11 {m : ℤ} (h : q1 (m : ℚ)) : (3 : ℤ) ∣ m := by
   obtain ⟨z, e, heq⟩ := h
   have h2ne : (2 : ℚ) ^ e ≠ 0 := by positivity
   have hmul : (m : ℚ) * (2 : ℚ) ^ e = (3 * z : ℚ) := (eq_div_iff h2ne).mp heq
@@ -702,7 +702,7 @@ private theorem main_proved :
     simp only [Nat.sub_self, map_add, PowerSeries.coeff_one, ↓reduceIte, A, PowerSeries.coeff_mk,
       ha0, Int.cast_one] at hm0
     linarith
-  have hB_half : ∀ m : ℕ, IsHalfInt (PowerSeries.coeff m B) := by
+  have hB_half : ∀ m : ℕ, q3 (PowerSeries.coeff m B) := by
     intro m
     induction m using Nat.strong_induction_on with
     | h m ih =>
@@ -714,9 +714,9 @@ private theorem main_proved :
             (-(∑ i ∈ Finset.Ico 1 (m + 2), (a i : ℚ) * PowerSeries.coeff (m + 1 - i) B)) / 2 := by
           linarith
         rw [hEq]
-        refine isHalfInt_div2 (isHalfInt_neg (isHalfInt_sum _ _ fun i hi => ?_))
+        refine q26 (q27 (q28 _ _ fun i hi => ?_))
         simp only [Finset.mem_Ico] at hi
-        exact isHalfInt_mul ⟨a i, 0, by simp⟩ (ih (m + 1 - i) (by omega))
+        exact q20 ⟨a i, 0, by simp⟩ (ih (m + 1 - i) (by omega))
   -- Define C = 2 * B - 1 so B = (1/2) * (1 + C) and coeff 0 C = 0
   set C : PowerSeries ℚ := 2 * B - 1
   have hcoeff_2B : ∀ m : ℕ, PowerSeries.coeff m (2 * B) = 2 * PowerSeries.coeff m B := by
@@ -728,19 +728,19 @@ private theorem main_proved :
     ext m
     simp only [C, PowerSeries.coeff_smul, smul_eq_mul, map_add, map_sub, hcoeff_2B]
     ring
-  have hC_half : ∀ m : ℕ, IsHalfInt (PowerSeries.coeff m C) := by
+  have hC_half : ∀ m : ℕ, q3 (PowerSeries.coeff m C) := by
     intro m
     simp only [C, map_sub, hcoeff_2B, PowerSeries.coeff_one]
-    have h1 : IsHalfInt (2 * PowerSeries.coeff m B) :=
-      isHalfInt_mul ⟨2, 0, by simp⟩ (hB_half m)
+    have h1 : q3 (2 * PowerSeries.coeff m B) :=
+      q20 ⟨2, 0, by simp⟩ (hB_half m)
     split_ifs
-    · rw [sub_eq_add_neg]; exact isHalfInt_add h1 ⟨-1, 0, by simp⟩
+    · rw [sub_eq_add_neg]; exact q19 h1 ⟨-1, 0, by simp⟩
     · simpa using h1
   -- Strong induction on k > 0
   intro k hk
   induction k using Nat.strong_induction_on with
   | h k ih =>
-    have hB_div3 : ∀ m : ℕ, 0 < m → m < k → IsDiv3Half (PowerSeries.coeff m B) := by
+    have hB_div3 : ∀ m : ℕ, 0 < m → m < k → q1 (PowerSeries.coeff m B) := by
       intro m hm hmk
       induction m using Nat.strong_induction_on with
       | h m ihm =>
@@ -749,17 +749,17 @@ private theorem main_proved :
             (-(∑ i ∈ Finset.Ico 1 (m + 1), (a i : ℚ) * PowerSeries.coeff (m - i) B)) / 2 := by
           linarith
         rw [hEq]
-        refine isDiv3Half_div2 (isDiv3Half_neg (isDiv3Half_sum _ _ fun i hi => ?_))
+        refine q24 (q8 (q7 _ _ fun i hi => ?_))
         simp only [Finset.mem_Ico] at hi
-        exact isDiv3Half_mul_halfInt (isDiv3Half_of_int (ih i (by omega) (by omega))) (hB_half (m - i))
-    have hC_div3 : ∀ m : ℕ, 0 < m → m < k → IsDiv3Half (PowerSeries.coeff m C) := by
+        exact q2 (q9 (ih i (by omega) (by omega))) (hB_half (m - i))
+    have hC_div3 : ∀ m : ℕ, 0 < m → m < k → q1 (PowerSeries.coeff m C) := by
       intro m hm hmk
       have hCm : PowerSeries.coeff m C = 2 * PowerSeries.coeff m B := by
         simp only [C, map_sub, hcoeff_2B, PowerSeries.coeff_one, show m ≠ 0 by omega, ↓reduceIte,
           sub_zero]
       rw [hCm, mul_comm]
-      exact isDiv3Half_mul_halfInt (hB_div3 m hm hmk) ⟨2, 0, by simp⟩
-    have hCk_div3 : IsDiv3Half (PowerSeries.coeff k C + (a k : ℚ) / 2) := by
+      exact q2 (hB_div3 m hm hmk) ⟨2, 0, by simp⟩
+    have hCk_div3 : q1 (PowerSeries.coeff k C + (a k : ℚ) / 2) := by
       have hCk : PowerSeries.coeff k C = 2 * PowerSeries.coeff k B := by
         simp only [C, map_sub, hcoeff_2B, PowerSeries.coeff_one, show k ≠ 0 by omega, ↓reduceIte,
           sub_zero]
@@ -773,10 +773,10 @@ private theorem main_proved :
             (a k : ℚ) * (1 / 2)) + (a k : ℚ) / 2 =
           -(∑ i ∈ Finset.Ico 1 k, (a i : ℚ) * PowerSeries.coeff (k - i) B) := by ring
       rw [hrew]
-      refine isDiv3Half_neg (isDiv3Half_sum _ _ fun i hi => ?_)
+      refine q8 (q7 _ _ fun i hi => ?_)
       simp only [Finset.mem_Ico] at hi
-      exact isDiv3Half_mul_halfInt (isDiv3Half_of_int (ih i (by omega) (by omega))) (hB_half (k - i))
-    -- Powers of C: coeff m (C^r) = 0 for m < r, IsDiv3Half for 1 ≤ r and (m < k ∨ 2 ≤ r)
+      exact q2 (q9 (ih i (by omega) (by omega))) (hB_half (k - i))
+    -- Powers of C: coeff m (C^r) = 0 for m < r, q1 for 1 ≤ r and (m < k ∨ 2 ≤ r)
     have hCr_zero : ∀ r m : ℕ, m < r → PowerSeries.coeff m (C ^ r) = 0 := by
       intro r
       induction r with
@@ -793,7 +793,7 @@ private theorem main_proved :
         · have : m - x = 0 := by omega
           rw [this, hC0, mul_zero]
     have hCr_div3 : ∀ r m : ℕ, 1 ≤ r → (m < k ∨ (m = k ∧ 2 ≤ r)) →
-        IsDiv3Half (PowerSeries.coeff m (C ^ r)) := by
+        q1 (PowerSeries.coeff m (C ^ r)) := by
       intro r
       induction r with
       | zero => intro m hr; omega
@@ -803,19 +803,19 @@ private theorem main_proved :
         · subst hr0
           simp only [Nat.zero_add, pow_one]
           by_cases hm0 : m = 0
-          · subst hm0; rw [hC0]; exact isDiv3Half_zero
+          · subst hm0; rw [hC0]; exact q6
           · rcases hm with hlt | ⟨_, h2⟩
             · exact hC_div3 m (by omega) hlt
             · omega
         · rw [pow_succ, PowerSeries.coeff_mul,
             Finset.Nat.sum_antidiagonal_eq_sum_range_succ
               (f := fun i j => PowerSeries.coeff i (C ^ r) * PowerSeries.coeff j C)]
-          refine isDiv3Half_sum _ _ fun x hx => ?_
+          refine q7 _ _ fun x hx => ?_
           have hxm : x ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hx)
           by_cases hmx0 : m - x = 0
-          · rw [hmx0, hC0, mul_zero]; exact isDiv3Half_zero
+          · rw [hmx0, hC0, mul_zero]; exact q6
           · have hxl : x < k := by omega
-            exact isDiv3Half_mul_halfInt (ihr x (by omega) (Or.inl hxl)) (hC_half (m - x))
+            exact q2 (ihr x (by omega) (Or.inl hxl)) (hC_half (m - x))
     -- Expand coeff k ((1 + X)^(n^2) * B^(n+1)) as a finite sum over j, r!
     have hcoeff_expand : ∀ n : ℕ,
         PowerSeries.coeff k ((1 + PowerSeries.X) ^ (n ^ 2) * B ^ (n + 1)) =
@@ -859,7 +859,7 @@ private theorem main_proved :
       rw [hX, h1C, Finset.mul_sum]
       refine Finset.sum_congr rfl fun r _ => by ring
     -- Build the HasSum of the right-hand side!
-    choose M hM using hasSum_chooseSq_mul_choose
+    choose M hM using q10
     have hHasSum_rhs : HasSum (fun n : ℕ =>
         ((PowerSeries.coeff k ((1 + PowerSeries.X) ^ (n ^ 2) * B ^ (n + 1)) : ℚ) : ℝ))
         ((∑ j ∈ Finset.range (k + 1), ∑ r ∈ Finset.range (k - j + 1),
@@ -889,28 +889,28 @@ private theorem main_proved :
       have hu := hHasSum_rhs.unique (hsum_eq k)
       simp only [show k ≠ 0 by omega, ↓reduceIte] at hu
       exact_mod_cast hu
-    -- Evaluate M k 0 = S (2*k) (chooseSq k) and M 0 1 = 2
-    have hMk0 : M k 0 = S (2 * k) (chooseSq k) := by
+    -- Evaluate M k 0 = S (2*k) (q4 k) and M 0 1 = 2
+    have hMk0 : M k 0 = S (2 * k) (q4 k) := by
       have h1 := hM k 0
       simp only [Nat.choose_zero_right, Nat.cast_one, mul_one] at h1
-      have h2 := hasSum_poly_div_pow2 (2 * k) (chooseSq k) (chooseSq_Δn_zero k)
+      have h2 := q14 (2 * k) (q4 k) (chooseSq_Δn_zero k)
       have h2' : HasSum (fun n : ℕ => (Nat.choose (n ^ 2) k : ℝ) / 2 ^ (n + 1))
-          (S (2 * k) (chooseSq k) : ℝ) :=
-        h2.congr_fun fun n => by simp [chooseSq]
+          (S (2 * k) (q4 k) : ℝ) :=
+        h2.congr_fun fun n => by simp [q4]
       exact_mod_cast h1.unique h2'
     have hM01 : M 0 1 = 2 := by
       have h1 := hM 0 1
       simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.choose_one_right] at h1
       have h2 : HasSum (fun n : ℕ => ((n + 1 : ℕ) : ℝ) / 2 ^ (n + 1)) (2 : ℝ) := by
-        have ha := (hasSum_choose_div_pow2 1).add (hasSum_choose_div_pow2 0)
+        have ha := (q5 1).add (q5 0)
         rw [show (1 : ℝ) + 1 = 2 by norm_num] at ha
         refine ha.congr_fun fun n => ?_
         simp only [Nat.choose_one_right, Nat.choose_zero_right, Nat.cast_one, Nat.cast_add]
         ring
       exact_mod_cast h1.unique h2
-    -- Every term in htotal0 EXCEPT (j = 0, r = 1) is IsDiv3Half!
+    -- Every term in htotal0 EXCEPT (j = 0, r = 1) is q1!
     have hterm_div3 : ∀ j ∈ Finset.range (k + 1), ∀ r ∈ Finset.range (k - j + 1),
-        ¬(j = 0 ∧ r = 1) → IsDiv3Half (PowerSeries.coeff (k - j) (C ^ r) * (M j r : ℚ)) := by
+        ¬(j = 0 ∧ r = 1) → q1 (PowerSeries.coeff (k - j) (C ^ r) * (M j r : ℚ)) := by
       intro j hj r hr hne
       have hjk : j ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
       by_cases hr0 : r = 0
@@ -920,18 +920,18 @@ private theorem main_proved :
         · have hjeq : j = k := by omega
           rw [hkj, hjeq]
           simp only [↓reduceIte, one_mul, hMk0]
-          exact isDiv3Half_of_int (three_dvd_S_chooseSq k hk)
+          exact q9 (q15 k hk)
         · simp only [hkj, ↓reduceIte, zero_mul]
-          exact isDiv3Half_zero
+          exact q6
       · rw [mul_comm]
-        refine isDiv3Half_int_mul (hCr_div3 r (k - j) (by omega) ?_)
+        refine q21 (hCr_div3 r (k - j) (by omega) ?_)
         by_cases hj0 : j = 0
         · subst hj0
           have hr2 : 2 ≤ r := by omega
           exact Or.inr ⟨by omega, hr2⟩
         · exact Or.inl (by omega)
     -- Extract (j = 0, r = 1) from htotal0: it equals 2 * coeff k C
-    have hCk2_div3 : IsDiv3Half (PowerSeries.coeff k C * 2) := by
+    have hCk2_div3 : q1 (PowerSeries.coeff k C * 2) := by
       have hsplit : (∑ j ∈ Finset.range (k + 1), ∑ r ∈ Finset.range (k - j + 1),
             PowerSeries.coeff (k - j) (C ^ r) * (M j r : ℚ)) =
           PowerSeries.coeff k C * 2 +
@@ -962,25 +962,25 @@ private theorem main_proved :
         · intro j _ hj0; simp [hj0]
         · intro h; exact absurd h0_mem h
       rw [hsplit] at htotal0
-      have hrest_div3 : IsDiv3Half (∑ j ∈ Finset.range (k + 1), ∑ r ∈ Finset.range (k - j + 1),
+      have hrest_div3 : q1 (∑ j ∈ Finset.range (k + 1), ∑ r ∈ Finset.range (k - j + 1),
           if j = 0 ∧ r = 1 then 0 else PowerSeries.coeff (k - j) (C ^ r) * (M j r : ℚ)) := by
-        refine isDiv3Half_sum _ _ fun j hj => isDiv3Half_sum _ _ fun r hr => ?_
+        refine q7 _ _ fun j hj => q7 _ _ fun r hr => ?_
         split_ifs with hcond
-        · exact isDiv3Half_zero
+        · exact q6
         · exact hterm_div3 j hj r hr hcond
       have heq : PowerSeries.coeff k C * 2 =
           -(∑ j ∈ Finset.range (k + 1), ∑ r ∈ Finset.range (k - j + 1),
             if j = 0 ∧ r = 1 then 0 else PowerSeries.coeff (k - j) (C ^ r) * (M j r : ℚ)) := by
         linarith
       rw [heq]
-      exact isDiv3Half_neg hrest_div3
-    -- Combine IsDiv3Half (coeff k C + a k / 2) and IsDiv3Half (coeff k C * 2) => IsDiv3Half (a k)
-    have ha_div3 : IsDiv3Half (a k : ℚ) := by
-      have h2 := isDiv3Half_mul_halfInt hCk_div3 (⟨2, 0, by simp⟩ : IsHalfInt (2 : ℚ))
-      have hsub := isDiv3Half_sub h2 hCk2_div3
+      exact q8 hrest_div3
+    -- Combine q1 (coeff k C + a k / 2) and q1 (coeff k C * 2) => q1 (a k)
+    have ha_div3 : q1 (a k : ℚ) := by
+      have h2 := q2 hCk_div3 (⟨2, 0, by simp⟩ : q3 (2 : ℚ))
+      have hsub := q25 h2 hCk2_div3
       simpa [show (PowerSeries.coeff k C + (a k : ℚ) / 2) * (2 : ℚ) - PowerSeries.coeff k C * 2 =
         (a k : ℚ) by ring] using hsub
-    exact isDiv3Half_to_int_dvd ha_div3
+    exact q11 ha_div3
 
 end OMA.S_oeis_a320949
 
