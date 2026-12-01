@@ -831,150 +831,61 @@ lemma int_budget {S : Finset ℕ} {lo hi cut r a b : ℕ}
     constructor <;> unfold precision at * <;> linarith
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band0 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 2 ≤ S.card) (u : S.card ≤ 2) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 26) (a := 3299408) (b := 2500000) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band1 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 3 ≤ S.card) (u : S.card ≤ 4) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 26) (a := 819861) (b := 833333) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band2 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 5 ≤ S.card) (u : S.card ≤ 8) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 72) (a := 279979) (b := 333333) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band3 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 9 ≤ S.card) (u : S.card ≤ 11) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 110) (a := 182619) (b := 217391) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band4 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 12 ≤ S.card) (u : S.card ≤ 15) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 187) (a := 107016) (b := 142857) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band5 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 16 ≤ S.card) (u : S.card ≤ 19) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 276) (a := 72520) (b := 104166) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band6 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 20 ≤ S.card) (u : S.card ≤ 25) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 329) (a := 60823) (b := 76923) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band7 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 26 ≤ S.card) (u : S.card ≤ 30) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 441) (a := 45366) (b := 61728) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band8 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 31 ≤ S.card) (u : S.card ≤ 43) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 601) (a := 33319) (b := 41666) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band9 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 44 ≤ S.card) (u : S.card ≤ 64) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 1056) (a := 18944) (b := 25773) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band10 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 65 ≤ S.card) (u : S.card ≤ 106) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 1884) (a := 10619) (b := 14662) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band11 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 107 ≤ S.card) (u : S.card ≤ 214) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 3977) (a := 5030) (b := 6535) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-private lemma band12 {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
-    (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (l : 215 ≤ S.card) (u : S.card ≤ 254) :
-    (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
-  apply int_budget (cut := 5244) (a := 3814) (b := 5035) h hr hs l u (by decide)
-  · decide +kernel
-  · decide +kernel
-
+set_option maxHeartbeats 100000000 in
 lemma finite_budgets {S : Finset ℕ} {r : ℕ} (h : r ∈ S) (hr : 257 ≤ r)
     (hs : ∀ p ∈ S, p.Prime ∧ S.card+3 ≤ p) (low : 2 ≤ S.card) (high : S.card ≤ 254) :
     (∑ p ∈ S, charge p) ≤ 409/1000 ∧ (∑ p ∈ S, inverseGap p) ≤ 17/40 := by
   by_cases u0 : S.card ≤ 2
-  · exact band0 h hr hs (by omega) u0
+  · apply int_budget (cut := 26) (a := 3299408) (b := 2500000) h hr hs (show 2 ≤ S.card by omega) u0 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u1 : S.card ≤ 4
-  · exact band1 h hr hs (by omega) u1
+  · apply int_budget (cut := 26) (a := 819861) (b := 833333) h hr hs (show 3 ≤ S.card by omega) u1 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u2 : S.card ≤ 8
-  · exact band2 h hr hs (by omega) u2
+  · apply int_budget (cut := 72) (a := 279979) (b := 333333) h hr hs (show 5 ≤ S.card by omega) u2 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u3 : S.card ≤ 11
-  · exact band3 h hr hs (by omega) u3
+  · apply int_budget (cut := 110) (a := 182619) (b := 217391) h hr hs (show 9 ≤ S.card by omega) u3 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u4 : S.card ≤ 15
-  · exact band4 h hr hs (by omega) u4
+  · apply int_budget (cut := 187) (a := 107016) (b := 142857) h hr hs (show 12 ≤ S.card by omega) u4 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u5 : S.card ≤ 19
-  · exact band5 h hr hs (by omega) u5
+  · apply int_budget (cut := 276) (a := 72520) (b := 104166) h hr hs (show 16 ≤ S.card by omega) u5 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u6 : S.card ≤ 25
-  · exact band6 h hr hs (by omega) u6
+  · apply int_budget (cut := 329) (a := 60823) (b := 76923) h hr hs (show 20 ≤ S.card by omega) u6 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u7 : S.card ≤ 30
-  · exact band7 h hr hs (by omega) u7
+  · apply int_budget (cut := 441) (a := 45366) (b := 61728) h hr hs (show 26 ≤ S.card by omega) u7 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u8 : S.card ≤ 43
-  · exact band8 h hr hs (by omega) u8
+  · apply int_budget (cut := 601) (a := 33319) (b := 41666) h hr hs (show 31 ≤ S.card by omega) u8 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u9 : S.card ≤ 64
-  · exact band9 h hr hs (by omega) u9
+  · apply int_budget (cut := 1056) (a := 18944) (b := 25773) h hr hs (show 44 ≤ S.card by omega) u9 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u10 : S.card ≤ 106
-  · exact band10 h hr hs (by omega) u10
+  · apply int_budget (cut := 1884) (a := 10619) (b := 14662) h hr hs (show 65 ≤ S.card by omega) u10 (by decide)
+    · decide +kernel
+    · decide +kernel
   by_cases u11 : S.card ≤ 214
-  · exact band11 h hr hs (by omega) u11
-  exact band12 h hr hs (by omega) high
+  · apply int_budget (cut := 3977) (a := 5030) (b := 6535) h hr hs (show 107 ≤ S.card by omega) u11 (by decide)
+    · decide +kernel
+    · decide +kernel
+  apply int_budget (cut := 5244) (a := 3814) (b := 5035) h hr hs (show 215 ≤ S.card by omega) high (by decide)
+  · decide +kernel
+  · decide +kernel
 
 end OddComponentEstimate
 
