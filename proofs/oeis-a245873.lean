@@ -598,43 +598,43 @@ theorem A13 : tot 13 13 4 = 51349 := by decide +kernel
 theorem cgE0 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C) = ∑ k ∈ range (C + 1), C.choose k * f k) : f 0 = 0 := by
   have h := hf 0
   rw [show K (2 * 0) = 0 from (Kt 0).trans A0] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, show Nat.choose 0 0 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero] at h
   omega
 
 theorem cgE1 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C) = ∑ k ∈ range (C + 1), C.choose k * f k) : f 1 = 26 := by
   have h := hf 1
   rw [show K (2 * 1) = 26 from (Kt 2).trans A2] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, show Nat.choose 1 0 = 1 from by decide, show Nat.choose 1 1 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf] at h
   omega
 
 theorem cgE2 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C) = ∑ k ∈ range (C + 1), C.choose k * f k) : f 2 = 624 := by
   have h := hf 2
   rw [show K (2 * 2) = 676 from (Kt 4).trans A4] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, show Nat.choose 2 0 = 1 from by decide, show Nat.choose 2 1 = 2 from by decide, show Nat.choose 2 2 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf] at h
   omega
 
 theorem cgE3 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C) = ∑ k ∈ range (C + 1), C.choose k * f k) : f 3 = 1152 := by
   have h := hf 3
   rw [show K (2 * 3) = 3102 from (Kt 6).trans A6] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf, show Nat.choose 3 0 = 1 from by decide, show Nat.choose 3 1 = 3 from by decide, show Nat.choose 3 2 = 3 from by decide, show Nat.choose 3 3 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf] at h
   omega
 
 theorem cgE4 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C) = ∑ k ∈ range (C + 1), C.choose k * f k) : f 4 = 384 := by
   have h := hf 4
   rw [show K (2 * 4) = 8840 from (Kt 8).trans A8] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf, cgE3 f hf, show Nat.choose 4 0 = 1 from by decide, show Nat.choose 4 1 = 4 from by decide, show Nat.choose 4 2 = 6 from by decide, show Nat.choose 4 3 = 4 from by decide, show Nat.choose 4 4 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf, cgE3 f hf] at h
   omega
 
 theorem cgE5 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C) = ∑ k ∈ range (C + 1), C.choose k * f k) : f 5 = 0 := by
   have h := hf 5
   rw [show K (2 * 5) = 19810 from (Kt 10).trans A10] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf, cgE3 f hf, cgE4 f hf, show Nat.choose 5 0 = 1 from by decide, show Nat.choose 5 1 = 5 from by decide, show Nat.choose 5 2 = 10 from by decide, show Nat.choose 5 3 = 10 from by decide, show Nat.choose 5 4 = 5 from by decide, show Nat.choose 5 5 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf, cgE3 f hf, cgE4 f hf] at h
   omega
 
 theorem cgE6 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C) = ∑ k ∈ range (C + 1), C.choose k * f k) : f 6 = 0 := by
   have h := hf 6
   rw [show K (2 * 6) = 38316 from (Kt 12).trans A12] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf, cgE3 f hf, cgE4 f hf, cgE5 f hf, show Nat.choose 6 0 = 1 from by decide, show Nat.choose 6 1 = 6 from by decide, show Nat.choose 6 2 = 15 from by decide, show Nat.choose 6 3 = 20 from by decide, show Nat.choose 6 4 = 15 from by decide, show Nat.choose 6 5 = 6 from by decide, show Nat.choose 6 6 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgE0 f hf, cgE1 f hf, cgE2 f hf, cgE3 f hf, cgE4 f hf, cgE5 f hf] at h
   omega
 
 theorem KE_sum (C : ℕ) : K (2 * C) = C.choose 0 * 0 + C.choose 1 * 26 + C.choose 2 * 624 + C.choose 3 * 1152 + C.choose 4 * 384 + C.choose 5 * 0 + C.choose 6 * 0 := by
@@ -660,43 +660,43 @@ theorem KE_sum (C : ℕ) : K (2 * C) = C.choose 0 * 0 + C.choose 1 * 26 + C.choo
 theorem cgO0 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C + 1) = (∑ k ∈ range (C + 1), C.choose k * f k) + 1) : f 0 = 0 := by
   have h := hf 0
   rw [show K (2 * 0 + 1) = 1 from (Kt 1).trans A1] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, show Nat.choose 0 0 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero] at h
   omega
 
 theorem cgO1 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C + 1) = (∑ k ∈ range (C + 1), C.choose k * f k) + 1) : f 1 = 238 := by
   have h := hf 1
   rw [show K (2 * 1 + 1) = 239 from (Kt 3).trans A3] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, show Nat.choose 1 0 = 1 from by decide, show Nat.choose 1 1 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf] at h
   omega
 
 theorem cgO2 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C + 1) = (∑ k ∈ range (C + 1), C.choose k * f k) + 1) : f 2 = 1152 := by
   have h := hf 2
   rw [show K (2 * 2 + 1) = 1629 from (Kt 5).trans A5] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, show Nat.choose 2 0 = 1 from by decide, show Nat.choose 2 1 = 2 from by decide, show Nat.choose 2 2 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf] at h
   omega
 
 theorem cgO3 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C + 1) = (∑ k ∈ range (C + 1), C.choose k * f k) + 1) : f 3 = 1344 := by
   have h := hf 3
   rw [show K (2 * 3 + 1) = 5515 from (Kt 7).trans A7] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf, show Nat.choose 3 0 = 1 from by decide, show Nat.choose 3 1 = 3 from by decide, show Nat.choose 3 2 = 3 from by decide, show Nat.choose 3 3 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf] at h
   omega
 
 theorem cgO4 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C + 1) = (∑ k ∈ range (C + 1), C.choose k * f k) + 1) : f 4 = 384 := by
   have h := hf 4
   rw [show K (2 * 4 + 1) = 13625 from (Kt 9).trans A9] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf, cgO3 f hf, show Nat.choose 4 0 = 1 from by decide, show Nat.choose 4 1 = 4 from by decide, show Nat.choose 4 2 = 6 from by decide, show Nat.choose 4 3 = 4 from by decide, show Nat.choose 4 4 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf, cgO3 f hf] at h
   omega
 
 theorem cgO5 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C + 1) = (∑ k ∈ range (C + 1), C.choose k * f k) + 1) : f 5 = 0 := by
   have h := hf 5
   rw [show K (2 * 5 + 1) = 28071 from (Kt 11).trans A11] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf, cgO3 f hf, cgO4 f hf, show Nat.choose 5 0 = 1 from by decide, show Nat.choose 5 1 = 5 from by decide, show Nat.choose 5 2 = 10 from by decide, show Nat.choose 5 3 = 10 from by decide, show Nat.choose 5 4 = 5 from by decide, show Nat.choose 5 5 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf, cgO3 f hf, cgO4 f hf] at h
   omega
 
 theorem cgO6 (f : ℕ → ℕ) (hf : ∀ C, K (2 * C + 1) = (∑ k ∈ range (C + 1), C.choose k * f k) + 1) : f 6 = 0 := by
   have h := hf 6
   rw [show K (2 * 6 + 1) = 51349 from (Kt 13).trans A13] at h
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf, cgO3 f hf, cgO4 f hf, cgO5 f hf, show Nat.choose 6 0 = 1 from by decide, show Nat.choose 6 1 = 6 from by decide, show Nat.choose 6 2 = 15 from by decide, show Nat.choose 6 3 = 20 from by decide, show Nat.choose 6 4 = 15 from by decide, show Nat.choose 6 5 = 6 from by decide, show Nat.choose 6 6 = 1 from by decide] at h
+  simp only [Nat.choose, Finset.sum_range_succ, Finset.sum_range_zero, cgO0 f hf, cgO1 f hf, cgO2 f hf, cgO3 f hf, cgO4 f hf, cgO5 f hf] at h
   omega
 
 theorem KO_sum (C : ℕ) : K (2 * C + 1) = C.choose 0 * 0 + C.choose 1 * 238 + C.choose 2 * 1152 + C.choose 3 * 1344 + C.choose 4 * 384 + C.choose 5 * 0 + C.choose 6 * 0 + 1 := by
