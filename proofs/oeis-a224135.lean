@@ -318,14 +318,10 @@ def ccode (v : Fin R → Fin m) : ℕ := (finFunctionFinEquiv v : ℕ)
 
 lemma ccode_lt (v : Fin R → Fin m) : ccode v < m ^ R := (finFunctionFinEquiv v).isLt
 
-lemma dg_ccode (v : Fin R → Fin m) (i : Fin R) : dg m (ccode v) i = v i := by
+lemma dgC (v : Fin R → Fin m) (i : Fin R) : dg m (ccode v) i = v i := by
   have := finFunctionFinEquiv_symm_apply_val (finFunctionFinEquiv v) i
   rw [Equiv.symm_apply_apply] at this
   rw [this]; rfl
-
-lemma ccode_inj {v w : Fin R → Fin m} (h : ccode v = ccode w) : v = w := by
-  have : finFunctionFinEquiv v = finFunctionFinEquiv w := Fin.ext h
-  exact finFunctionFinEquiv.injective this
 
 /-- The flags of y: bit t * R + p says that the line of type t ∈ U through (p, last) descends. -/
 def gS (U : List ℕ) {N : ℕ} (y : Fin (N + 1) → Fin R → Fin m) : Fin (3 * R) → Fin 2 :=
@@ -415,11 +411,11 @@ theorem okc_stS (CO : (Fin R → Fin m) → Prop) (COc : ℕ → Bool)
       constructor
       · intro h i
         have := h i i.isLt
-        rw [dg_ccode, dg_ccode] at this
+        rw [dgC, dgC] at this
         exact this
       · intro h i hi
         have := h ⟨i, hi⟩
-        rw [show i = ((⟨i, hi⟩ : Fin R) : ℕ) from rfl, dg_ccode, dg_ccode]
+        rw [show i = ((⟨i, hi⟩ : Fin R) : ℕ) from rfl, dgC, dgC]
         exact this
   · simp only [List.all_eq_true, allB_iff]
     apply forall_congr'; intro t
@@ -442,8 +438,8 @@ theorem okc_stS (CO : (Fin R → Fin m) → Prop) (COc : ℕ → Bool)
         rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hpR]
       rw [e1, e2] at hfb
       rw [hfb] at this
-      have hdg1 : dg m (ccode (y (Fin.last N))) p = y (Fin.last N) p := dg_ccode _ p
-      have hdg2 : dg m (ccode c) i = c i := dg_ccode _ i
+      have hdg1 : dg m (ccode (y (Fin.last N))) p = y (Fin.last N) p := dgC _ p
+      have hdg2 : dg m (ccode c) i = c i := dgC _ i
       rw [hdg1, hdg2] at this
       simp only [Bool.not_true, Bool.false_or, Bool.not_eq_true', Bool.and_eq_false_iff,
         decide_eq_false_iff_not] at this
@@ -470,8 +466,8 @@ theorem okc_stS (CO : (Fin R → Fin m) → Prop) (COc : ℕ → Bool)
         rw [e1, e2] at hfb
         rw [hfb]
         have hdg1 : dg m (ccode (y (Fin.last N))) (pv t i) = y (Fin.last N) ⟨pv t i, hpe.1⟩ :=
-          dg_ccode _ ⟨pv t i, hpe.1⟩
-        have hdg2 : dg m (ccode c) i = c ⟨i, hi⟩ := dg_ccode _ ⟨i, hi⟩
+          dgC _ ⟨pv t i, hpe.1⟩
+        have hdg2 : dg m (ccode c) i = c ⟨i, hi⟩ := dgC _ ⟨i, hi⟩
         rw [hdg1, hdg2]
         have := h ⟨i, hi⟩ ⟨pv t i, hpe.1⟩ hpe.2
         by_cases hd : t ∈ U ∧ DS t y (pv t i)
@@ -524,7 +520,7 @@ theorem dc_stS (U : List ℕ) (hU : ∀ t ∈ U, t < 3) {N : ℕ} (y : Fin (N + 
         simp only [decide_eq_true_eq] at h1
         exact Or.inl h1.2
       · right
-        rw [stS_mod, dg_ccode c ⟨_, hqR⟩, dg_ccode _ ⟨_, hp.2⟩] at h1
+        rw [stS_mod, dgC c ⟨_, hqR⟩, dgC _ ⟨_, hp.2⟩] at h1
         exact h1
     · rintro ⟨hU', ⟨p, hpR⟩, hp, hor⟩
       have hv := (vb_pv R _ _ ht3 hqR p).1 ⟨hp, hpR⟩
@@ -548,7 +544,7 @@ theorem dc_stS (U : List ℕ) (hU : ∀ t ∈ U, t < 3) {N : ℕ} (y : Fin (N + 
         simp only [decide_eq_true_eq]
         exact ⟨hU', h1⟩
       · right
-        rw [stS_mod, dg_ccode c ⟨_, hqR⟩, dg_ccode _ ⟨_, hpR⟩]
+        rw [stS_mod, dgC c ⟨_, hqR⟩, dgC _ ⟨_, hpR⟩]
         exact h1
   unfold gS
   by_cases h : nfl R m U (stS U y) (ccode c) q = true
@@ -696,15 +692,6 @@ def c1 (idx : ℕ) : Bool :=
       (SI.getD idx []).map (gL RL) && (SI.getD idx []).all (fun t => decide (t < NS))
 
 def chk1 : Bool := (List.range NS).all (c1 R m COc rn U RL SI NS)
-
-lemma all_split (f : ℕ → Bool) (a k n : ℕ) (h1 : (List.range' a k).all f = true)
-    (h2 : (List.range' (a + k) n).all f = true) : (List.range' a (k + n)).all f = true := by
-  rw [List.all_eq_true] at h1 h2 ⊢
-  intro x hx
-  rw [List.mem_range'_1] at hx
-  by_cases hxa : x < a + k
-  · exact h1 x (List.mem_range'_1.2 ⟨hx.1, hxa⟩)
-  · exact h2 x (List.mem_range'_1.2 ⟨by omega, by omega⟩)
 
 lemma chk1_of (h : (List.range' 0 NS).all (c1 R m COc rn U RL SI NS) = true) :
     chk1 R m COc rn U RL SI NS = true := by
@@ -1001,43 +988,21 @@ theorem recN (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin
   omega
 
 theorem recZ (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin LC A (3 + M) = Lin RC A (3 + M)) (hval : ∀ N ≤ 10, f (N + 1) = gL AV (N + 1)) (n : ℕ) (hn : 7 < n) : (f n : ℤ) = 5 * f (n - 1) - 10 * f (n - 2) + 10 * f (n - 3) - 5 * f (n - 4) + f (n - 5) := by
-  have v1 : f 1 = 16 := hval 0 (by norm_num)
-  have v2 : f 2 = 81 := hval 1 (by norm_num)
-  have v3 : f 3 = 208 := hval 2 (by norm_num)
-  have v4 : f 4 = 419 := hval 3 (by norm_num)
-  have v5 : f 5 = 760 := hval 4 (by norm_num)
-  have v6 : f 6 = 1279 := hval 5 (by norm_num)
-  have v7 : f 7 = 2032 := hval 6 (by norm_num)
-  have v8 : f 8 = 3083 := hval 7 (by norm_num)
-  have v9 : f 9 = 4504 := hval 8 (by norm_num)
-  have v10 : f 10 = 6375 := hval 9 (by norm_num)
-  have v11 : f 11 = 8784 := hval 10 (by norm_num)
   by_cases hb : 9 ≤ n
   · obtain ⟨M, rfl⟩ : ∃ M, n = M + 9 := ⟨n - 9, by omega⟩
     have := recN f A ha hid hval M
     omega
-  · interval_cases n <;> norm_num [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]
+  · interval_cases n <;> norm_num [hval, gL, AV]
 
 theorem recQ (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin LC A (3 + M) = Lin RC A (3 + M)) (hval : ∀ N ≤ 10, f (N + 1) = gL AV (N + 1)) (n : ℕ) (hn : 7 < n) : (f n : ℚ) = 5 * (f (n - 1) : ℚ) - 10 * (f (n - 2) : ℚ) + 10 * (f (n - 3) : ℚ) - 5 * (f (n - 4) : ℚ) + (f (n - 5) : ℚ) := by
   have := recZ f A ha hid hval n hn
   exact_mod_cast this
 
 theorem poly (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin LC A (3 + M) = Lin RC A (3 + M)) (hval : ∀ N ≤ 10, f (N + 1) = gL AV (N + 1)) (n : ℕ) (hn : 2 < n) : (f n : ℚ) = (1/3) * (n : ℚ) ^ 4 + 2 * (n : ℚ) ^ 3 + (26/3) * (n : ℚ) ^ 2 + 18 * (n : ℚ) - 5 := by
-  have v1 : f 1 = 16 := hval 0 (by norm_num)
-  have v2 : f 2 = 81 := hval 1 (by norm_num)
-  have v3 : f 3 = 208 := hval 2 (by norm_num)
-  have v4 : f 4 = 419 := hval 3 (by norm_num)
-  have v5 : f 5 = 760 := hval 4 (by norm_num)
-  have v6 : f 6 = 1279 := hval 5 (by norm_num)
-  have v7 : f 7 = 2032 := hval 6 (by norm_num)
-  have v8 : f 8 = 3083 := hval 7 (by norm_num)
-  have v9 : f 9 = 4504 := hval 8 (by norm_num)
-  have v10 : f 10 = 6375 := hval 9 (by norm_num)
-  have v11 : f 11 = 8784 := hval 10 (by norm_num)
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   by_cases hs : n ≤ 7
-  · interval_cases n <;> norm_num [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]
+  · interval_cases n <;> norm_num [hval, gL, AV]
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
     rw [recQ f A ha hid hval (k + 5) (by omega), ih (k + 5 - 1) (by omega) (by omega), ih (k + 5 - 2) (by omega) (by omega), ih (k + 5 - 3) (by omega) (by omega), ih (k + 5 - 4) (by omega) (by omega), ih (k + 5 - 5) (by omega) (by omega)]
     simp only [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega, show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega, show k + 5 - 5 = k + 0 by omega]
@@ -1046,17 +1011,6 @@ theorem poly (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin
 
 theorem gf (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin LC A (3 + M) = Lin RC A (3 + M)) (hval : ∀ N ≤ 10, f (N + 1) = gL AV (N + 1)) : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (f n : ℚ)) * (1 - X) ^ 5 =
     X * (16 + X - 37 * X ^ 2 + 29 * X ^ 3 + 15 * X ^ 4 - 22 * X ^ 5 + 6 * X ^ 6) := by
-  have v1 : f 1 = 16 := hval 0 (by norm_num)
-  have v2 : f 2 = 81 := hval 1 (by norm_num)
-  have v3 : f 3 = 208 := hval 2 (by norm_num)
-  have v4 : f 4 = 419 := hval 3 (by norm_num)
-  have v5 : f 5 = 760 := hval 4 (by norm_num)
-  have v6 : f 6 = 1279 := hval 5 (by norm_num)
-  have v7 : f 7 = 2032 := hval 6 (by norm_num)
-  have v8 : f 8 = 3083 := hval 7 (by norm_num)
-  have v9 : f 9 = 4504 := hval 8 (by norm_num)
-  have v10 : f 10 = 6375 := hval 9 (by norm_num)
-  have v11 : f 11 = 8784 := hval 10 (by norm_num)
   set F : PowerSeries ℚ := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (f n : ℚ)) with hF
   have hmul : F * (1 - X) ^ 5 = F - C (5 : ℚ) * (X ^ 1 * F) + C (10 : ℚ) * (X ^ 2 * F) - C (10 : ℚ) * (X ^ 3 * F) + C (5 : ℚ) * (X ^ 4 * F) - X ^ 5 * F := by
     (try simp only [map_ofNat]); ring
@@ -1087,7 +1041,7 @@ theorem gf (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin L
       mul_zero, sub_zero, add_zero, mul_one, neg_zero]
     rw [recQ f A ha hid hval n (by omega)]
     ring
-  · interval_cases n <;> norm_num [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]
+  · interval_cases n <;> norm_num [hval, gL, AV]
 
 theorem final (f A : ℕ → ℕ) (ha : ∀ N, f (N + 1) = A N) (hid : ∀ M, Lin LC A (3 + M) = Lin RC A (3 + M)) (hval : ∀ N ≤ 10, f (N + 1) = gL AV (N + 1)) :
     (∀ n : ℕ, 2 < n → (f n : ℚ) = (1/3) * (n : ℚ) ^ 4 + 2 * (n : ℚ) ^ 3 + (26/3) * (n : ℚ) ^ 2 + 18 * (n : ℚ) - 5) ∧
