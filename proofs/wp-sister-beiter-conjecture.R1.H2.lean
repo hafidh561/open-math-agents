@@ -1124,62 +1124,19 @@ private lemma contra_22 (q u N M : ℕ) (hq : 7 < q)
     simpa [f] using hall 4 (by decide)
   have hy0 : y 0 ≤ N := by
     dsimp [termVal, cVal, kVal] at hT0
-    by_cases ha : aj (f 0) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 0)) by omega, show (0 : ℕ) < 2 by omega,
-        show ¬ ((5 : ℕ) < 2) by omega, true_and, false_and, ↓reduceIte, sub_zero, ite_self] at hT0
-      split_ifs at hT0 with hle
-      · dsimp [y]; omega
-      · omega
-    · simp only [ha, show u ≤ aj (f 0) by omega, show ¬ ((2 : ℕ) ≤ 0) by omega,
-        show (2 : ℕ) ≤ 5 by omega, true_and, false_and, ↓reduceIte, zero_sub, ite_self] at hT0
-      split_ifs at hT0 with hle <;> omega
+    split_ifs at hT0 <;> dsimp [y] <;> omega
   have hy5 : y 5 + q ≤ N := by
     dsimp [termVal, cVal, kVal] at hT5
-    by_cases ha : aj (f 5) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 5)) by omega, show (1 : ℕ) < 2 by omega,
-        show ¬ ((6 : ℕ) < 2) by omega, true_and, false_and, ↓reduceIte, sub_zero, ite_self] at hT5
-      split_ifs at hT5 with hle
-      · dsimp [y]; omega
-      · omega
-    · simp only [ha, show u ≤ aj (f 5) by omega, show ¬ ((2 : ℕ) ≤ 1) by omega,
-        show (2 : ℕ) ≤ 6 by omega, true_and, false_and, ↓reduceIte, zero_sub, ite_self] at hT5
-      split_ifs at hT5 with hle <;> omega
+    split_ifs at hT5 <;> dsimp [y] <;> omega
   have hy2 : 5 * q + 1 ≤ y 2 ∧ y 2 ≤ M + 3 * q := by
     dsimp [termVal, cVal, kVal] at hT2
-    by_cases ha : aj (f 2) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 2)) by omega, show ¬ ((6 : ℕ) < 2) by omega,
-        show ¬ ((4 : ℕ) < 2) by omega, and_false, false_and, ↓reduceIte, ite_self] at hT2; omega
-    · simp only [ha, show u ≤ aj (f 2) by omega, show (2 : ℕ) ≤ 6 by omega,
-        show (2 : ℕ) ≤ 4 by omega, true_and, false_and, ↓reduceIte, zero_sub, ite_self] at hT2
-      split_ifs at hT2 with h1 h2
-      · omega
-      · omega
-      · dsimp [y]; omega
-      · omega
+    split_ifs at hT2 <;> dsimp [y] <;> omega
   have hy4 : 5 * q + 1 ≤ y 4 ∧ N + 2 * q + 1 ≤ y 4 ∧ y 4 ≤ M + 4 * q := by
     dsimp [termVal, cVal, kVal] at hT4
-    by_cases ha : aj (f 4) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 4)) by omega, show ¬ ((5 : ℕ) < 2) by omega,
-        show ¬ ((3 : ℕ) < 2) by omega, and_false, false_and, ↓reduceIte, ite_self] at hT4; omega
-    · simp only [ha, show u ≤ aj (f 4) by omega, show (2 : ℕ) ≤ 5 by omega,
-        show (2 : ℕ) ≤ 3 by omega, true_and, false_and, ↓reduceIte, zero_sub, ite_self] at hT4
-      split_ifs at hT4 with h1 h2
-      · omega
-      · omega
-      · dsimp [y]; omega
-      · omega
+    split_ifs at hT4 <;> dsimp [y] <;> omega
   have hy6 : N + 3 * q + 1 ≤ y 6 := by
     dsimp [termVal, cVal, kVal] at hT6
-    by_cases ha : aj (f 6) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 6)) by omega, show ¬ ((4 : ℕ) < 2) by omega,
-        show ¬ ((2 : ℕ) < 2) by omega, and_false, false_and, ↓reduceIte, ite_self] at hT6; omega
-    · simp only [ha, show u ≤ aj (f 6) by omega, show (2 : ℕ) ≤ 4 by omega,
-        show (2 : ℕ) ≤ 2 by omega, true_and, false_and, ↓reduceIte, zero_sub, ite_self] at hT6
-      split_ifs at hT6 with h1 h2
-      · omega
-      · omega
-      · dsimp [y]; omega
-      · omega
+    split_ifs at hT6 <;> dsimp [y] <;> omega
   exact no_five_type1 q N M hq hN hM y (fun i => by dsimp [y]; have := haj (f i); omega)
     hcut hy0 hy2.1 hy2.2 hy4.1 hy4.2.1 hy4.2.2 hy5 hy6
 
@@ -1209,58 +1166,19 @@ private lemma contra_55 (q u N M : ℕ) (hq : 7 < q)
     simpa [f] using hall 4 (by decide)
   have hy0 : M + 1 ≤ y 0 + 2 * q ∧ y 0 ≤ 2 * q := by
     dsimp [termVal, cVal, kVal] at hT0
-    by_cases ha : aj (f 0) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 0)) by omega, show (0 : ℕ) < 5 by omega,
-        show (2 : ℕ) < 5 by omega, true_and, false_and, ↓reduceIte, sub_zero, ite_self] at hT0
-      split_ifs at hT0 with h1 h2
-      · omega
-      · dsimp [y]; omega
-      · omega
-      · omega
-    · simp only [ha, show u ≤ aj (f 0) by omega, show ¬ ((5 : ℕ) ≤ 0) by omega,
-        show ¬ ((5 : ℕ) ≤ 2) by omega, and_false, false_and, ↓reduceIte, ite_self] at hT0; omega
+    split_ifs at hT0 <;> dsimp [y] <;> omega
   have hy1 : 2 * q + 1 ≤ y 1 ∧ y 1 ≤ M + 2 * q := by
     dsimp [termVal, cVal, kVal] at hT1
-    by_cases ha : aj (f 1) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 1)) by omega, show (3 : ℕ) < 5 by omega,
-        show ¬ ((5 : ℕ) < 5) by omega, true_and, false_and, ↓reduceIte, sub_zero, ite_self] at hT1
-      split_ifs at hT1 with hle <;> omega
-    · simp only [ha, show u ≤ aj (f 1) by omega, show ¬ ((5 : ℕ) ≤ 3) by omega,
-        show (5 : ℕ) ≤ 5 by omega, true_and, false_and, ↓reduceIte, zero_sub, ite_self] at hT1
-      split_ifs at hT1 <;> (try dsimp [y]; omega)
+    split_ifs at hT1 <;> dsimp [y] <;> omega
   have hy3 : y 3 + 2 * q ≤ N := by
     dsimp [termVal, cVal, kVal] at hT3
-    by_cases ha : aj (f 3) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 3)) by omega, show (2 : ℕ) < 5 by omega,
-        show (4 : ℕ) < 5 by omega, true_and, false_and, ↓reduceIte, sub_zero, ite_self] at hT3
-      split_ifs at hT3 with h1 h2
-      · omega
-      · dsimp [y]; omega
-      · omega
-      · omega
-    · simp only [ha, show u ≤ aj (f 3) by omega, show ¬ ((5 : ℕ) ≤ 2) by omega,
-        show ¬ ((5 : ℕ) ≤ 4) by omega, and_false, false_and, ↓reduceIte, ite_self] at hT3; omega
+    split_ifs at hT3 <;> dsimp [y] <;> omega
   have hy5 : y 5 + q ≤ N := by
     dsimp [termVal, cVal, kVal] at hT5
-    by_cases ha : aj (f 5) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 5)) by omega, show (1 : ℕ) < 5 by omega,
-        show (3 : ℕ) < 5 by omega, true_and, false_and, ↓reduceIte, sub_zero, ite_self] at hT5
-      split_ifs at hT5 with h1 h2
-      · omega
-      · dsimp [y]; omega
-      · omega
-      · omega
-    · simp only [ha, show u ≤ aj (f 5) by omega, show ¬ ((5 : ℕ) ≤ 1) by omega,
-        show ¬ ((5 : ℕ) ≤ 3) by omega, and_false, false_and, ↓reduceIte, ite_self] at hT5; omega
+    split_ifs at hT5 <;> dsimp [y] <;> omega
   have hy6 : 2 * q + 1 ≤ y 6 ∧ y 6 ≤ M + q := by
     dsimp [termVal, cVal, kVal] at hT6
-    by_cases ha : aj (f 6) < u
-    · simp only [ha, show ¬ (u ≤ aj (f 6)) by omega, show (4 : ℕ) < 5 by omega,
-        show ¬ ((6 : ℕ) < 5) by omega, true_and, false_and, ↓reduceIte, sub_zero, ite_self] at hT6
-      split_ifs at hT6 with hle <;> omega
-    · simp only [ha, show u ≤ aj (f 6) by omega, show ¬ ((5 : ℕ) ≤ 4) by omega,
-        show (5 : ℕ) ≤ 6 by omega, true_and, false_and, ↓reduceIte, zero_sub, ite_self] at hT6
-      split_ifs at hT6 <;> (try dsimp [y]; omega)
+    split_ifs at hT6 <;> dsimp [y] <;> omega
   exact no_five_type2 q N M hq hN hM y hcut hy0.1 hy0.2 hy1.1 hy1.2 hy3 hy5 hy6.1 hy6.2
 
 private lemma sum_termVal_le_four (q u v d N M : ℕ)
