@@ -16,7 +16,7 @@ import Mathlib.Tactic.FinCases
 
 -- Credit: @avivorly
 
-namespace WeightSixteenCubicGeometry
+namespace x13
 
 open Finset
 
@@ -60,12 +60,12 @@ lemma second_row (A : Fin 8 → Fin 111 → Bool) (p : Fin 111)
   rw [represented] at h
   exact Finset.mem_singleton.mp h
 
-end WeightSixteenCubicGeometry
+end x13
 
-namespace WeightSixteenTripleProjection
+namespace x4
 
 open Finset
-open WeightSixteenCubicGeometry
+open x13
 
 theorem free_internal_neighbors (A : Fin 8 → Fin 111 → Bool) (S : Finset (Fin 111))
     (T : Finset (Fin 8)) (degree : ∀ p ∈ S, (Finset.univ.filter fun a => A a p = true).card = 2)
@@ -123,7 +123,7 @@ theorem free_internal_neighbors (A : Fin 8 → Fin 111 → Bool) (S : Finset (Fi
     have hp : p ∈ free := Finset.mem_filter.mpr ⟨inS,onBoth.1,not_in⟩
     exact ⟨p,hp,((spec p hp).2 b ⟨ne,onBoth.2⟩).symm⟩
 
-end WeightSixteenTripleProjection
+end x4
 
 namespace FiniteSearchMasks
 
@@ -175,7 +175,7 @@ lemma bitMask_getElem_testBit (xs : List α) (chosen : α → Bool) (i : ℕ) (i
 end FiniteSearchMasks
 
 
-namespace WeightSixteenCubicGraphs
+namespace x14
 
 open Finset FiniteSearchMasks
 
@@ -216,11 +216,11 @@ lemma ordered_pair_exists (v w : Fin 8) (different : v ≠ w) :
       ∃ i : Fin 28, pairOf i = (v,w) ∨ pairOf i = (w,v) := by decide +kernel
   exact Numeric v w different
 
-end WeightSixteenCubicGraphs
+end x14
 
-namespace WeightSixteenCubicGraphs
+namespace x14
 
-open Finset WeightSixteenCubicGeometry
+open Finset x13
 
 noncomputable def exteriorGraph
     (A : Fin 8 → Fin 111 → Bool) (S : Finset (Fin 111)) (e : Equiv.Perm (Fin 8))
@@ -240,9 +240,9 @@ lemma exteriorGraph_loopfree
   intro a
   exact decide_eq_false (outer_irrefl A S (e a))
 
-end WeightSixteenCubicGraphs
+end x14
 
-namespace WeightSixteenCubicGraphs
+namespace x14
 
 lemma edgeIndex_comm (a b : Nat) : edgeIndex a b = edgeIndex b a := by
   simp [edgeIndex, min_comm a b, max_comm a b]
@@ -250,12 +250,12 @@ lemma edgeIndex_comm (a b : Nat) : edgeIndex a b = edgeIndex b a := by
 lemma index_pairOf : ∀ i : Fin 28, edgeIndex (pairOf i).1.val (pairOf i).2.val = i.val := by
   decide +kernel
 
-end WeightSixteenCubicGraphs
+end x14
 
-namespace WeightSixteenTripleNumerics
+namespace x11
 
 open Finset
-open WeightSixteenCubicGraphs
+open x14
 
 def adj (r : Nat) (a b : Fin 8) : Bool :=
   decide (a ≠ b) && r.testBit (edgeIndex a.val b.val)
@@ -292,9 +292,9 @@ lemma recover_adjacency (G : Fin 8 → Fin 8 → Bool) (symm : ∀ a b, G a b = 
   · simp [ab]
   · simpa only [ba] using (show G b a = true ↔ G a b = true by rw [symm b a])
 
-end WeightSixteenTripleNumerics
+end x11
 
-namespace WeightSixteenSaturatedColumn
+namespace x8
 
 open Finset
 open scoped BigOperators
@@ -402,11 +402,11 @@ theorem free_points_on_heavy_line
     cases wrong
   exact Finset.card_le_card_of_injective injective
 
-end WeightSixteenSaturatedColumn
+end x8
 
-namespace WeightSixteenTripleNumerics
+namespace x11
 
-open Finset WeightSixteenCubicGraphs
+open Finset x14
 
 lemma cardinal_relabel {X Y : Type} [Fintype X] [Fintype Y]
     (e : X ≃ Y) (P : Y → Prop) [DecidablePred P] :
@@ -440,8 +440,8 @@ theorem geometry_allows_triangle (M : Fin 8 ⊕ Fin 72 → Fin 111 → Bool) (S 
   have lead (a b : Fin 8) (ne : a ≠ b) :
       G a b = true ↔ ∃ p ∉ S, R a p = true ∧ R b p = true := by
     have distinct : e b ≠ e a := fun same => ne (e.injective same).symm
-    simp [G,exteriorGraph,WeightSixteenCubicGeometry.mem_outer,distinct,R,
-      WeightSixteenCubicGeometry.together]
+    simp [G,exteriorGraph,x13.mem_outer,distinct,R,
+      x13.together]
   have B_count : (Finset.univ.filter fun b : Fin 72 => M (.inr b) q = true).card = 2 := by
     have count := outside q hq
     rw [triple] at count
@@ -454,7 +454,7 @@ theorem geometry_allows_triangle (M : Fin 8 ⊕ Fin 72 → Fin 111 → Bool) (S 
       (cardinal_relabel e (fun b => A b p = true)).trans (inside p hp).1
     have shares (a b : Fin 8) (distinct : a ≠ b) : ∃! p, R a p = true ∧ R b p = true :=
       rowPairs (.inl (e a)) (.inl (e b)) (fun same => distinct (e.injective (Sum.inl.inj same)))
-    have count := WeightSixteenTripleProjection.free_internal_neighbors R S T degree shares a ha
+    have count := x4.free_internal_neighbors R S T degree shares a ha
     have same_candidates :
         (Finset.univ.filter fun b => b ≠ a ∧ b ∉ T ∧ G a b = false) =
         Finset.univ.filter fun b => b ≠ a ∧ b ∉ T ∧ ¬ (∃ p ∉ S, R a p = true ∧ R b p = true) := by
@@ -484,13 +484,13 @@ theorem geometry_allows_triangle (M : Fin 8 ⊕ Fin 72 → Fin 111 → Bool) (S 
       · intro prop b hb
         exact prop (e b) ((orig_iff (e b)).mpr ((T_iff b).mp hb))
     rw [free,← B_count]
-    exact WeightSixteenSaturatedColumn.free_points_on_heavy_line M S rows cols inside q hq (e a)
+    exact x8.free_points_on_heavy_line M S rows cols inside q hq (e a)
 
-end WeightSixteenTripleNumerics
+end x11
 
-namespace WeightSixteenTripleNumerics
+namespace x11
 
-open Finset WeightSixteenCubicGraphs
+open Finset x14
 
 lemma word_model_syntax (M : Fin 8 ⊕ Fin 72 → Fin 111 → Bool) (S : Finset (Fin 111))
     (e : Equiv.Perm (Fin 8)) :
@@ -499,16 +499,16 @@ lemma word_model_syntax (M : Fin 8 ⊕ Fin 72 → Fin 111 → Bool) (S : Finset 
   congr 1
   funext a b
   apply Bool.eq_iff_iff.mpr
-  simp only [decide_eq_true_eq,exteriorGraph,WeightSixteenCubicGeometry.mem_outer,
-    WeightSixteenCubicGeometry.together]
+  simp only [decide_eq_true_eq,exteriorGraph,x13.mem_outer,
+    x13.together]
   exact and_congr (not_congr e.injective.eq_iff.symm) Iff.rfl
 
-end WeightSixteenTripleNumerics
+end x11
 
-namespace WeightSixteenTripleTriangleObstruction
+namespace x0
 
-open Finset WeightSixteenSaturatedColumn
-open WeightSixteenCubicGraphs WeightSixteenTripleNumerics
+open Finset x8
+open x14 x11
 
 abbrev Lines := Fin 8 ⊕ Fin 72
 abbrev Points := Fin 111
@@ -522,12 +522,12 @@ def lightAt (M : Lines → Points → Bool) (p : Points) : Finset (Fin 72) :=
 lemma mem_heavyAt {M : Lines → Points → Bool} {p : Points} {a : Fin 8} :
     a ∈ heavyAt M p ↔ M (.inl a) p = true := by simp [heavyAt]
 
-end WeightSixteenTripleTriangleObstruction
+end x0
 
-namespace WeightSixteenTripleSymmetry
+namespace x10
 
-open Finset WeightSixteenCubicGraphs WeightSixteenTripleNumerics
-open WeightSixteenTripleTriangleObstruction (Lines Points heavyAt lightAt)
+open Finset x14 x11
+open x0 (Lines Points heavyAt lightAt)
 
 def exchange : Equiv.Perm (Fin 8) :=
   (Equiv.swap 2 3).trans ((Equiv.swap 4 5).trans (Equiv.swap 6 7))
@@ -593,9 +593,9 @@ theorem normalize (M : Lines → Points → Bool) (S : Finset Points)
       rw [relabel, second]
       exact moves_triangle a
 
-end WeightSixteenTripleSymmetry
+end x10
 
-namespace WeightSixteenSecantIndexGeneric
+namespace x2
 
 open Finset
 
@@ -608,12 +608,12 @@ lemma row_mem {X : Type} (internal : Finset P) (M : X → P → Bool) (x : X) (p
     p ∈ insideRow internal M x ↔ p ∈ internal ∧ M x p = true := by
   simp [insideRow]
 
-end WeightSixteenSecantIndexGeneric
+end x2
 
-namespace WeightSixteenExteriorMatching
+namespace x6
 
-open Finset WeightSixteenSaturatedColumn WeightSixteenSecantIndexGeneric WeightSixteenCubicGraphs
-open WeightSixteenTripleTriangleObstruction (Lines Points heavyAt lightAt)
+open Finset x8 x2 x14
+open x0 (Lines Points heavyAt lightAt)
 
 abbrev Matrix := Lines → Points → Bool
 
@@ -634,8 +634,8 @@ theorem code_points_by_heavy_pair (A : Fin 8 → Points → Bool) (S : Finset Po
     simp [support]
   have edge {a b : Fin 8} (different : a ≠ b) :
       G a b = true ↔ ∃ q ∉ S, A a q = true ∧ A b q = true := by
-    simp [G, exteriorGraph, WeightSixteenCubicGeometry.mem_outer,
-      WeightSixteenCubicGeometry.together, different.symm]
+    simp [G, exteriorGraph, x13.mem_outer,
+      x13.together, different.symm]
   have label_exists (p : ↥S) : support p.val ∈ internalLabels G := by
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, degree p.val p.property, ?_⟩
     intro a ha b hb different
@@ -698,8 +698,8 @@ theorem exterior_matching (M : Matrix) (S : Finset Points)
     cases l with
     | inl a =>
       exact (Finset.disjoint_left.mp free
-        (WeightSixteenTripleTriangleObstruction.mem_heavyAt.mpr atP)
-        (WeightSixteenTripleTriangleObstruction.mem_heavyAt.mpr atQ)).elim
+        (x0.mem_heavyAt.mpr atP)
+        (x0.mem_heavyAt.mpr atQ)).elim
     | inr b =>
       refine ⟨b, ⟨atP, atQ⟩, ?_⟩
       intro c hc
@@ -708,15 +708,15 @@ theorem exterior_matching (M : Matrix) (S : Finset Points)
     refine Finset.disjoint_left.mpr ?_
     intro a haP haQ
     have equal := unique p q different (.inl a) (.inr b)
-      (WeightSixteenTripleTriangleObstruction.mem_heavyAt.mp haP)
-      (WeightSixteenTripleTriangleObstruction.mem_heavyAt.mp haQ) atP atQ
+      (x0.mem_heavyAt.mp haP)
+      (x0.mem_heavyAt.mp haQ) atP atQ
     cases equal
 
-end WeightSixteenExteriorMatching
+end x6
 
-namespace WeightSixteenTripleColumnData
+namespace x7
 
-open Finset WeightSixteenCubicGraphs WeightSixteenExteriorMatching WeightSixteenTripleNumerics
+open Finset x14 x6 x11
 
 def codeLabelTable : List (Finset (Fin 8)) :=
   [{0,4},{0,5},{0,6},{0,7},{1,2},{1,3},{1,4},{1,5},
@@ -739,11 +739,11 @@ noncomputable def codeIndex : Fin 16 ≃ ↥(internalLabels (adj 0x35a5807)) := 
   obtain ⟨i,same⟩ := (code_labels _).mp s.property
   exact ⟨i, Subtype.ext same⟩
 
-end WeightSixteenTripleColumnData
+end x7
 
-namespace WeightSixteenDenseMatchings
+namespace x12
 
-open Finset WeightSixteenTripleColumnData
+open Finset x7
 
 abbrev Edge := Fin 16 × Fin 16
 
@@ -771,13 +771,13 @@ theorem pair_35_matchings : matchings {3,5} 4 =
       {(0,15),(2,4),(3,13),(6,10)}, {(0,15),(2,6),(3,10),(4,13)}} : Finset (Finset Edge)) := by
   decide +kernel
 
-end WeightSixteenDenseMatchings
+end x12
 
-namespace WeightSixteenDenseColumnProjection
+namespace x1
 
-open Finset WeightSixteenExteriorMatching WeightSixteenSecantIndexGeneric
-open WeightSixteenCubicGraphs WeightSixteenTripleNumerics
-open WeightSixteenTripleTriangleObstruction WeightSixteenTripleColumnData WeightSixteenDenseMatchings
+open Finset x6 x2
+open x14 x11
+open x0 x7 x12
 
 theorem label_code_points (M : Matrix) (S : Finset Points)
     (rowPairs : ∀ l m, l ≠ m → ∃! p, M l p = true ∧ M m p = true)
@@ -898,14 +898,14 @@ theorem exterior_column_projects (M : Matrix) (S : Finset Points) (points : Fin 
     change (column.filter fun e => e.1 = i ∨ e.2 = i).card = 1
     rw [one, Finset.card_singleton]
 
-end WeightSixteenDenseColumnProjection
+end x1
 
-namespace WeightSixteenColumn35Geometry
+namespace x5
 
-open Finset WeightSixteenCubicGraphs WeightSixteenTripleNumerics
-open WeightSixteenTripleTriangleObstruction WeightSixteenExteriorMatching
-open WeightSixteenSecantIndexGeneric WeightSixteenDenseMatchings WeightSixteenDenseColumnProjection
-open WeightSixteenTripleColumnData (codeLabel)
+open Finset x14 x11
+open x0 x6
+open x2 x12 x1
+open x7 (codeLabel)
 
 theorem column_35_cases (M : Matrix) (S : Finset Points)
     (shape : exteriorGraph (fun a p => M (.inl a) p) S (Equiv.refl _) = adj 0x35a5807)
@@ -929,7 +929,7 @@ theorem column_35_cases (M : Matrix) (S : Finset Points)
   have edge : exteriorGraph (fun a p => M (.inl a) p) S (Equiv.refl _) 3 5 = true := by
     rw [shape] <;> decide
   simp only [exteriorGraph, Equiv.refl_apply, decide_eq_true_eq,
-    WeightSixteenCubicGeometry.mem_outer, WeightSixteenCubicGeometry.together] at edge
+    x13.mem_outer, x13.together] at edge
   obtain ⟨_, q, external, meetThree, meetFive⟩ := edge
   have onThree : (3 : Fin 8) ∈ heavyAt M q := mem_heavyAt.mpr meetThree
   have onFive : (5 : Fin 8) ∈ heavyAt M q := mem_heavyAt.mpr meetFive
@@ -955,13 +955,13 @@ theorem column_35_cases (M : Matrix) (S : Finset Points)
   rw [support, size, pair_35_matchings] at projected
   exact ⟨points, label, q, injective, heavyLabel, membership, external, support, projected⟩
 
-end WeightSixteenColumn35Geometry
+end x5
 
-namespace WeightSixteenColumn35Reduction
+namespace x3
 
-open Finset WeightSixteenTripleTriangleObstruction WeightSixteenExteriorMatching
-open WeightSixteenCubicGraphs WeightSixteenTripleNumerics
-open WeightSixteenDenseMatchings WeightSixteenTripleColumnData
+open Finset x0 x6
+open x14 x11
+open x12 x7
 
 structure Geometry (M : Matrix) (S : Finset Points) : Prop where
   size : S.card = 16
@@ -1028,7 +1028,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos723_erdos_723_variants_leq
     rw [← word_model_syntax]
     exact word
   obtain ⟨f, renamedWord, chosen⟩ :=
-    WeightSixteenTripleSymmetry.normalize M S rows rowPairs cols inside outside e shape q external three
+    x10.normalize M S rows rowPairs cols inside outside e shape q external three
   let N := relabelHeavy M f
   have heavyCount (p : Points) : (heavyAt N p).card = (heavyAt M p).card := relabel_heavy_card M f p
   have lightCount (p : Points) : lightAt N p = lightAt M p := rfl
@@ -1065,8 +1065,8 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos723_erdos_723_variants_leq
         _ = G := by
           funext a b
           apply Bool.eq_iff_iff.mpr
-          simp [G, exteriorGraph, WeightSixteenCubicGeometry.mem_outer,
-            WeightSixteenCubicGeometry.together, N, relabelHeavy, rowPermutation]
+          simp [G, exteriorGraph, x13.mem_outer,
+            x13.together, N, relabelHeavy, rowPermutation]
         _ = _ := recovered.symm
     · intro p hp degree
       rw [heavyCount] at degree
@@ -1075,7 +1075,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos723_erdos_723_variants_leq
       rw [same]
       exact chosen
   obtain ⟨points,label,p,injective,heavyMembership,lightMembership,out,support,cases⟩ :=
-    WeightSixteenColumn35Geometry.column_35_cases N S geometry.graph geometry.rowSize geometry.lightRows
+    x5.column_35_cases N S geometry.graph geometry.rowSize geometry.lightRows
       geometry.inside geometry.outside geometry.maxSupport geometry.triple geometry.rowPairs geometry.colPairs
   simp only [Finset.mem_insert, Finset.mem_singleton] at cases
   rcases cases with hit | hit | hit | hit
@@ -1084,13 +1084,13 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos723_erdos_723_variants_leq
   · exact third ⟨N,S,points,label,p,geometry,injective,heavyMembership,lightMembership,out,support,hit⟩
   · exact fourth ⟨N,S,points,label,p,geometry,injective,heavyMembership,lightMembership,out,support,hit⟩
 
-end WeightSixteenColumn35Reduction
+end x3
 
 
-namespace WeightSixteenPublicColumn35
+namespace x9
 
-open Finset WeightSixteenCubicGraphs WeightSixteenTripleNumerics
-open WeightSixteenColumn35Reduction WeightSixteenDenseMatchings WeightSixteenTripleColumnData
+open Finset x14 x11
+open x3 x12 x7
 
 private def numberedPairs : List (Fin 8 × Fin 8) :=
   (List.finRange 8).flatMap fun a => ((List.finRange 8).filter (a < ·)).map fun b => (a,b)
@@ -1101,10 +1101,10 @@ private def numberedCode : List (Fin 8 × Fin 8) :=
 private lemma code_agrees : ∀ i : Fin 16,
     codeLabel i = {numberedCode[i.val]!.1, numberedCode[i.val]!.2} := by decide +kernel
 
-end WeightSixteenPublicColumn35
+end x9
 
-open Finset WeightSixteenCubicGraphs WeightSixteenTripleNumerics WeightSixteenTripleTriangleObstruction
-open WeightSixteenColumn35Reduction WeightSixteenDenseMatchings WeightSixteenPublicColumn35
+open Finset x14 x11 x0
+open x3 x12 x9
 
 set_option maxRecDepth 12000 in
 theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H3_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1.H1 := by
@@ -1126,11 +1126,11 @@ theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H3_R1_H
       rw [← word_model_syntax] at graphWord
       exact graphWord
     · intro i
-      exact (heavyLabel i).trans (WeightSixteenPublicColumn35.code_agrees i)
+      exact (heavyLabel i).trans (x9.code_agrees i)
     · change (lightAt M q).image label ∈ _
       rw [asColumn]
       exact allowed
-  have refuse := WeightSixteenColumn35Reduction.main
+  have refuse := x3.main
     (exclude _ (by decide)) (exclude _ (by decide)) (exclude _ (by decide)) (exclude _ (by decide))
   obtain ⟨M,S,⟨size,rows,heavy,light,inside,outside,rowPairs,colPairs,maxSupport,tripleCount⟩,e,word⟩ := given
   exact refuse ⟨M,S,size,rows,heavy,light,inside,outside,rowPairs,colPairs,maxSupport,tripleCount,e,word⟩
