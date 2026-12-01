@@ -18,11 +18,11 @@ Authors: David Loeffler
 -/
 
 
-theorem integrable_inv_one_add_mul_sq {b : ℝ} (hb : b ≠ 0) :
+theorem al {b : ℝ} (hb : b ≠ 0) :
     Integrable fun x ↦ (1 + (b * x) ^ 2)⁻¹ :=
   (integrable_inv_one_add_sq.comp_mul_left' hb).congr (by simp)
 
-lemma integral_cexp_neg_mul_Ioi_neg_log {x : ℝ} (hx : 0 < x) {s : ℂ} (hs : 0 < s.re) :
+lemma aa {x : ℝ} (hx : 0 < x) {s : ℂ} (hs : 0 < s.re) :
     ∫ u in Ioi (-log x), Complex.exp (-s * u) = (x : ℂ) ^ s / s := by
   rw [integral_exp_mul_complex_Ioi (by simpa using hs), neg_div_neg_eq,
     Complex.cpow_def_of_ne_zero (mod_cast hx.ne'), Complex.ofReal_neg, neg_mul_neg,
@@ -38,16 +38,16 @@ Authors: Anatole Dedecker, Bhavik Mehta
 section
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem integrable_comp_exp (g : ℝ → E) :
+theorem bb (g : ℝ → E) :
     Integrable (fun x ↦ exp x • g (exp x)) ↔ IntegrableOn g (Ioi 0) := by
   rw [← integrableOn_univ, ← range_exp, ← image_univ]
   symm
   simpa using integrableOn_image_iff_integrableOn_abs_deriv_smul
     .univ (fun x _ ↦ (hasDerivAt_exp x).hasDerivWithinAt) exp_injective.injOn g
 
-theorem integrableOn_comp_log_Ioi_zero (g : ℝ → E) :
+theorem aj (g : ℝ → E) :
     IntegrableOn (fun x ↦ x⁻¹ • g (log x)) (Ioi 0) ↔ Integrable g := by
-  simpa using (integrable_comp_exp (fun x ↦ x⁻¹ • g (log x))).symm
+  simpa using (bb (fun x ↦ x⁻¹ • g (log x))).symm
 
 end
 
@@ -61,7 +61,7 @@ Authors: Kevin H. Wilson, Alastair Irving
 section
 variable {x₀ : ℝ} {a : ℕ} {f : ℝ → ℝ}
 
-private theorem intervalIntegrable_subset_of_integrableOn
+private theorem z7
     (hfi : IntegrableOn f (Icc x₀ (x₀ + a)))
     (k : ℕ) (hk : k + 1 ≤ a) : IntervalIntegrable f volume (x₀ + k) (x₀ + ↑(k + 1)) := by
   refine (hfi.mono_set ?_).intervalIntegrable
@@ -71,7 +71,7 @@ private theorem intervalIntegrable_subset_of_integrableOn
 theorem AntitoneOn.sum_le_integral_of_integrableOn (hf : AntitoneOn f (Ioc x₀ (x₀ + a)))
     (hfi : IntegrableOn f (Icc x₀ (x₀ + a))) :
     ∑ i ∈ .range a, f (x₀ + ↑(i + 1)) ≤ ∫ x in x₀..x₀ + a, f x :=
-  have hii := intervalIntegrable_subset_of_integrableOn hfi
+  have hii := z7 hfi
   calc
   _ = ∑ i ∈ .range a, ∫ _ in x₀ + i..x₀ + ↑(i + 1), f (x₀ + ↑(i + 1)) := by simp
   _ ≤ ∑ i ∈ .range a, ∫ x in x₀ + i..x₀ + ↑(i + 1), f x := by
@@ -150,7 +150,7 @@ Authors: Yury Kudryashov
 section
 variable {n : ℕ∞} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-theorem exists_contDiff_support_eq_eq_one_iff {s t : Set E} (hs : IsOpen s) (ht : IsClosed t)
+theorem z8 {s t : Set E} (hs : IsOpen s) (ht : IsClosed t)
     (h : t ⊆ s) :
     ∃ f : E → ℝ, ContDiff ℝ n f ∧ range f ⊆ Icc 0 1 ∧ support f = s ∧ (∀ x, x ∈ t ↔ f x = 1) := by
   simpa [contMDiff_iff_contDiff] using exists_contMDiff_support_eq_eq_one_iff (I := 𝓘(ℝ, E)) hs ht h
@@ -197,7 +197,7 @@ include hφ hφc hφ1 in
 /-- Multiplying a Schwartz function `f` by the rescaled cutoff `fun x ↦ φ (ε • x)` converges to
 `f` in each Schwartz seminorm as `ε → 0`, when `φ` is smooth, compactly supported, and equal to
 `1` near the origin. -/
-lemma tendsto_seminorm_smulLeftCLM_comp_smul_sub (k n : ℕ) :
+lemma z4 (k n : ℕ) :
     Tendsto
       (fun ε : ℝ ↦ (smulLeftCLM F (fun x ↦ φ (ε • x)) f - f).seminorm ℝ k n) (𝓝 0) (𝓝 0) := by
   obtain ⟨r, hr, hφr⟩ := eventually_nhds_iff_ball.mp hφ1
@@ -250,11 +250,11 @@ lemma tendsto_seminorm_smulLeftCLM_comp_smul_sub (k n : ℕ) :
 include hφ hφc hφ1 in
 /-- As `ε → 0`, multiplying `f` by the rescaled cutoff `fun x ↦ φ (ε • x)` converges to `f` in
 the Schwartz topology, for any smooth, compactly supported `φ` equal to `1` near the origin. -/
-theorem tendsto_smulLeftCLM_comp_smul :
+theorem am :
     Tendsto (fun ε : ℝ ↦ smulLeftCLM F (fun x ↦ φ (ε • x)) f) (𝓝 0) (𝓝 f) := by
   rw [(schwartz_withSeminorms ℝ E F).tendsto_nhds]
   rintro ⟨k, n⟩ δ hδ
-  simpa using (tendsto_seminorm_smulLeftCLM_comp_smul_sub hφ hφc hφ1 f k n).eventually
+  simpa using (z4 hφ hφc hφ1 f k n).eventually
     (isOpen_Iio.mem_nhds hδ)
 
 /-- Compactly supported Schwartz functions are dense in `𝓢(E, F)`. -/
@@ -262,7 +262,7 @@ theorem dense_hasCompactSupport [FiniteDimensional ℝ E] :
     Dense {f : 𝓢(E, F) | HasCompactSupport (f : E → F)} := by
   intro f
   set b : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩ with hb
-  refine mem_closure_of_tendsto ((tendsto_smulLeftCLM_comp_smul b.contDiff b.hasCompactSupport
+  refine mem_closure_of_tendsto ((am b.contDiff b.hasCompactSupport
     b.eventuallyEq_one f).mono_left (nhdsWithin_le_nhds (s := {0}ᶜ))) ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   have hcs : HasCompactSupport (fun x ↦ b (ε • x)) := b.hasCompactSupport.comp_smul hε
@@ -288,21 +288,21 @@ for `Re s > 1` (which the bound implies); it is assumed here because it simplifi
 
 * `WienerIkehara.tendsto_sum_div`, `WienerIkehara.tendsto_sum_range_div`: the Wiener-Ikehara
 Tauberian theorem, summing over reals `n ≤ x` and over naturals `n < N` respectively.
-* `WienerIkehara.tendsto_sum_div_smooth`, `WienerIkehara.tendsto_sum_div_smooth_real`: versions
+* `WienerIkehara.a5`, `WienerIkehara.z2`: versions
 for smooth cutoffs.
 
 ## Proof outline
 
 Writing `ψ̂` for the Fourier transform, the proof studies `S f A σ ψ̂ x`, the difference
 between `∑' n, term f σ n * ψ̂ (log (n / x) / (2 * π))` and its polar counterpart.  Rewriting both
-halves as Fourier integrals (`sum_term_mul_fourier_eq`, `integral_exp_mul_fourier_eq`) cancels the
-pole and expresses `S` through `G` (`sum_term_mul_sub_mul_integral_eq`); letting `σ → 1`
+halves as Fourier integrals (`a3`, `ar`) cancels the
+pole and expresses `S` through `G` (`ac`); letting `σ → 1`
 and applying the Riemann-Lebesgue lemma gives `S f A 1 ψ̂ x → 0`, first for compactly supported
-test functions (`tendsto_S_one_fourier_of_hasCompactSupport`) and then for all Schwartz
-functions (`tendsto_S_one_fourier`).
+test functions (`z6`) and then for all Schwartz
+functions (`a7`).
 Surjectivity of the Fourier transform on Schwartz space upgrades this to a smoothed form of the
-theorem (`tendsto_sum_div_smooth_real`), and non-negativity of `f` together with a smooth Urysohn
-lemma (`exists_cutoff`) replaces the smooth cutoff by the indicator of
+theorem (`z2`), and non-negativity of `f` together with a smooth Urysohn
+lemma (`a2`) replaces the smooth cutoff by the indicator of
 an interval, whence the theorem (`tendsto_sum_div`).
 
 This file is adapted from the `PrimeNumberTheoremAnd` project.
@@ -370,7 +370,7 @@ section FourierIdentities
 variable {x σ : ℝ} (ψ : 𝓢(ℝ, ℂ)) (hx : 0 < x) (hσ : 1 < σ)
 
 include hpos bound hσ in
-private lemma lSeriesSummable : LSeriesSummable (fun n : ℕ ↦ (f n : ℂ)) (σ : ℂ) := by
+private lemma br : LSeriesSummable (fun n : ℕ ↦ (f n : ℂ)) (σ : ℂ) := by
   refine LSeriesSummable_of_sum_norm_bigO_and_nonneg (r := 1) ?_ hpos zero_le_one (by simpa)
   refine isBigO_of_le' (c := 2 * C) _ fun n ↦ ?_
   rw [norm_of_nonneg (Finset.sum_nonneg fun k _ ↦ hpos k), rpow_one, Real.norm_natCast]
@@ -380,7 +380,7 @@ private lemma lSeriesSummable : LSeriesSummable (fun n : ℕ ↦ (f n : ℂ)) (�
     _ ≤ _ := (bound (2 * n)).trans_eq (by push_cast; ring)
 
 include hx in
-private lemma fourierChar_neg_mul_log_div {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
+private lemma aq {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
     (𝐞 (-(c₀ * log (n / x) * t)) : ℂ) = x ^ (t * I) / n ^ (t * I) := by
   simp [fourierChar_apply, cpow_def_of_ne_zero, hx.ne', hn, ← Complex.exp_sub, log_div,
     ofReal_log, hx.le]
@@ -388,7 +388,7 @@ private lemma fourierChar_neg_mul_log_div {n : ℕ} (hn : n ≠ 0) (t : ℝ) :
   field
 
 include bound hpos hx hσ in
-private lemma sum_term_mul_fourier_eq :
+private lemma a3 :
     S₁ f σ (𝓕 ψ) x = ∫ t : ℝ, LSeries (fun n : ℕ ↦ (f n : ℂ)) (σ + t * I) * ψ t * x ^ (t * I) :=
   calc
     _ = ∑' n, ∫ t, term (fun n : ℕ ↦ (f n : ℂ)) σ n * 𝐞 (-(c₀ * log (n / x) * t)) • ψ t := by
@@ -398,18 +398,18 @@ private lemma sum_term_mul_fourier_eq :
       · exact (ψ.integrable.norm.const_mul ‖term (fun n : ℕ ↦ (f n : ℂ)) σ n‖).mono' (by fun_prop)
           (.of_forall fun t ↦ by simp)
       · simpa [integral_const_mul] using
-          (lSeriesSummable bound hpos hσ).norm.mul_right (∫ t, ‖ψ t‖)
+          (br bound hpos hσ).norm.mul_right (∫ t, ‖ψ t‖)
     _ = _ := by
       congr with t
       rw [LSeries, mul_assoc, ← tsum_mul_right]
       congr with n
       by_cases hn : n = 0
       · simp [*]
-      rw [Circle.smul_def, fourierChar_neg_mul_log_div hx hn]
+      rw [Circle.smul_def, aq hx hn]
       simp [cpow_add, field, *]
 
 include hx hσ in
-private lemma mul_integral_exp_mul_fourierChar_eq (t : ℝ) :
+private lemma z9 (t : ℝ) :
     ↑(x ^ (1 - σ)) * ∫ u in Ici (-log x), (rexp (-u * (σ - 1)) : ℂ) * 𝐞 (-(t * (c₀ * u))) =
       x ^ (t * I) / (σ + t * I - 1) := by
   have : ∫ u in Ici (-log x), (rexp (-u * (σ - 1)) : ℂ) * 𝐞 (-(t * (c₀ * u))) =
@@ -419,13 +419,13 @@ private lemma mul_integral_exp_mul_fourierChar_eq (t : ℝ) :
     push_cast [fourierChar_apply, ← Complex.exp_add]
     congr 1
     field
-  rw [this, integral_cexp_neg_mul_Ioi_neg_log hx (by simpa using hσ), ofReal_cpow hx.le,
+  rw [this, aa hx (by simpa using hσ), ofReal_cpow hx.le,
     mul_div_assoc', ← cpow_add _ _ (mod_cast hx.ne')]
   push_cast
   ring_nf
 
 include hx hσ in
-private lemma integral_exp_mul_fourier_eq :
+private lemma ar :
     S₂ A σ (𝓕 ψ) x = A * ∫ t, (1 / (σ + t * I - 1)) * ψ t * x ^ (t * I) := by
   have hint : IntegrableOn (fun u ↦ rexp (-u * (σ - 1))) (Ici (-log x)) := by
     rw [integrableOn_Ici_iff_integrableOn_Ioi]
@@ -443,28 +443,28 @@ private lemma integral_exp_mul_fourier_eq :
     rw [← integral_const_mul]
     congr with t
     simp_rw [Circle.smul_def, smul_smul, smul_eq_mul, integral_mul_const]
-    rw [← mul_assoc, mul_integral_exp_mul_fourierChar_eq hx hσ]
+    rw [← mul_assoc, z9 hx hσ]
     ring
 
 include hx in
-private lemma continuous_cpow_mul_I : Continuous fun t : ℝ ↦ (x : ℂ) ^ (t * I) :=
+private lemma ai : Continuous fun t : ℝ ↦ (x : ℂ) ^ (t * I) :=
   continuous_const.cpow (by fun_prop) (by simp [hx])
 
 include bound hpos hG hG' hx in
 /-- The main result of this section: an initial Fourier identity expressing a sum of
 `f` as an error term of Fourier integral type. -/
-private lemma sum_term_mul_sub_mul_integral_eq {ψ : 𝓢(ℝ, ℂ)} (hψ : HasCompactSupport ψ)
+private lemma ac {ψ : 𝓢(ℝ, ℂ)} (hψ : HasCompactSupport ψ)
     {σ : ℝ} (hσ : 1 < σ) : S f A σ (𝓕 ψ) x = ∫ t : ℝ, G (σ + t * I) * ψ t * x ^ (t * I) := by
   have hσt (t : ℝ) : 1 < (σ + t * I).re := by simpa using hσ
   have (t : ℝ) : (σ : ℂ) + t * I - 1 ≠ 0 := ne_zero_of_re_pos (by simpa using hσ)
-  have hcpow := continuous_cpow_mul_I hx
+  have hcpow := ai hx
   have hGc : Continuous fun t : ℝ ↦ G (σ + t * I) :=
     hG.comp_continuous (by fun_prop) fun t ↦ (hσt t).le
   have hint₁ : Integrable fun t : ℝ ↦ G (σ + t * I) * ψ t * x ^ (t * I) :=
     ((hGc.mul ψ.continuous).mul hcpow).integrable_of_hasCompactSupport hψ.mul_left.mul_right
   have hint₂ : Integrable fun t : ℝ ↦ A * (1 / (σ + t * I - 1) * ψ t * x ^ (t * I)) :=
     Continuous.integrable_of_hasCompactSupport (by fun_prop) hψ.mul_left.mul_right.mul_left
-  rw [S, sum_term_mul_fourier_eq bound hpos ψ hx hσ, integral_exp_mul_fourier_eq ψ hx hσ,
+  rw [S, a3 bound hpos ψ hx hσ, ar ψ hx hσ,
     sub_eq_iff_eq_add, ← integral_const_mul, ← integral_add hint₁ hint₂]
   refine integral_congr_ae (.of_forall fun t ↦ ?_)
   simp only [hG' (hσt t)]
@@ -481,7 +481,7 @@ private def w (t : ℝ) : ℝ := (t * (1 + (c₀ * log t) ^ 2))⁻¹
 
 private lemma w_nonneg (ht : 0 ≤ t) : 0 ≤ w t := by rw [w]; positivity
 
-private lemma hasDerivAt_w (ht : t ≠ 0) : HasDerivAt w
+private lemma bj (ht : t ≠ 0) : HasDerivAt w
     (- (c₀ ^ 2 * (log t + 1) ^ 2 + (1 - c₀) * (1 + c₀)) * w t ^ 2) t := by
   have : HasDerivAt (fun t ↦ t * (1 + (c₀ * log t) ^ 2))
       (1 + 2 * c₀ ^ 2 * log t + (c₀ * log t) ^ 2) t := by
@@ -494,10 +494,10 @@ private lemma hasDerivAt_w (ht : t ≠ 0) : HasDerivAt w
   simp only [div_eq_mul_inv, inv_pow]
   ring
 
-private lemma antitoneOn_w : AntitoneOn w (Ioi 0) := by
+private lemma bk : AntitoneOn w (Ioi 0) := by
   refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioi _)
-    (fun _ _ ↦ (hasDerivAt_w (by grind)).continuousAt.continuousWithinAt)
-    (fun _ _ ↦ (hasDerivAt_w (fun _ ↦ by simp_all)).hasDerivWithinAt)
+    (fun _ _ ↦ (bj (by grind)).continuousAt.continuousWithinAt)
+    (fun _ _ ↦ (bj (fun _ ↦ by simp_all)).hasDerivWithinAt)
     fun x _ ↦ ?_
   have : 0 < c₀ ^ 2 * (log x + 1) ^ 2 + (1 - c₀) * (1 + c₀) := by
     have : π⁻¹ ≤ 2⁻¹ := by simp [field, two_le_pi]
@@ -505,52 +505,52 @@ private lemma antitoneOn_w : AntitoneOn w (Ioi 0) := by
   simp only [neg_mul, Left.neg_nonpos_iff]
   positivity
 
-private lemma integrableOn_mul_w_div (hc : 0 < c) :
+private lemma ad (hc : 0 < c) :
     IntegrableOn (fun t ↦ a * w (t / c)) (Ici 0) := by
   have (t) (ht : 0 < t) : t⁻¹ • (a * c * (1 + (c₀ * (log t - log c)) ^ 2)⁻¹) = a * w (t / c)
       := by
     have : 0 < 1 + (c₀ * (log t - log c)) ^ 2 := by positivity
     simp [w, log_div ht.ne' hc.ne', field]
   rw [integrableOn_Ici_iff_integrableOn_Ioi]
-  exact ((integrableOn_comp_log_Ioi_zero _).2
-    (((integrable_inv_one_add_mul_sq (by positivity)).comp_sub_right _).const_mul _)).congr_fun
+  exact ((aj _).2
+    (((al (by positivity)).comp_sub_right _).const_mul _)).congr_fun
     this measurableSet_Ioi
 
-private lemma antitoneOn_inv_mul_w_div (hx : 0 < x) :
+private lemma a1 (hx : 0 < x) :
     AntitoneOn (fun t ↦ x⁻¹ * w (t / x)) (Ioc 0 n) := by
   intro u ⟨_, _⟩ v ⟨_, _⟩ huv
   apply mul_le_mul le_rfl ?_ (w_nonneg (by positivity)) (by positivity)
-  exact antitoneOn_w (by rw [mem_Ioi]; positivity) (by rw [mem_Ioi]; positivity) (by grw [huv])
+  exact bk (by rw [mem_Ioi]; positivity) (by rw [mem_Ioi]; positivity) (by grw [huv])
 
-private lemma integrableOn_inv_mul_w_div (hx : 0 < x) :
+private lemma ax (hx : 0 < x) :
     IntegrableOn (fun t ↦ x⁻¹ * w (t / x)) (Icc 0 n) :=
-  .mono_set (integrableOn_mul_w_div (by positivity)) Icc_subset_Ici_self
+  .mono_set (ad (by positivity)) Icc_subset_Ici_self
 
-private lemma inv_mul_w_div (hx : x ≠ 0) (t : ℝ) :
+private lemma bw (hx : x ≠ 0) (t : ℝ) :
     x⁻¹ * w (t / x) = (t * (1 + (c₀ * log (t / x)) ^ 2))⁻¹ := by
   rw [w, ← mul_inv, ← mul_assoc, mul_div_cancel₀ t hx]
 
-private lemma inv_mul_w_div_le_one (hx : x ≠ 0) (ht : 1 ≤ t) : x⁻¹ * w (t / x) ≤ 1 := by
-  rw [inv_mul_w_div hx]
+private lemma a8 (hx : x ≠ 0) (ht : 1 ≤ t) : x⁻¹ * w (t / x) ≤ 1 := by
+  rw [bw hx]
   exact inv_le_one_of_one_le₀ <| one_le_mul_of_one_le_of_one_le ht <|
     le_add_of_nonneg_right (sq_nonneg _)
 
-private lemma antitone_ite_w (hx : 0 < x) :
+private lemma bs (hx : 0 < x) :
     Antitone fun i : ℕ ↦ if i = 0 then (1 : ℝ) else x⁻¹ * w (i / x) := by
   intro i j hij
   rcases eq_or_ne j 0 with rfl | hj
   · simp [Nat.le_zero.mp hij]
   simp only [hj, ↓reduceIte]
   split_ifs with hi
-  · exact inv_mul_w_div_le_one hx.ne' (mod_cast Nat.one_le_iff_ne_zero.mpr hj)
+  · exact a8 hx.ne' (mod_cast Nat.one_le_iff_ne_zero.mpr hj)
   · gcongr
-    exact antitoneOn_w (by rw [mem_Ioi]; positivity) (by rw [mem_Ioi]; positivity) (by gcongr)
+    exact bk (by rw [mem_Ioi]; positivity) (by rw [mem_Ioi]; positivity) (by gcongr)
 
 end Weight
 
 section LimitingFourierIdentity
 
-private lemma tendsto_integral_mul_cpow_mul_I {ψ : ℝ → ℂ} :
+private lemma ah {ψ : ℝ → ℂ} :
     Tendsto (fun x : ℝ ↦ ∫ t, ψ t * x ^ (t * I)) atTop (𝓝 0) := by
   have : ∀ᶠ x : ℝ in atTop, ∫ t, ψ t * x ^ (t * I) = ∫ t, ψ t * exp (log x * t * I) := by
     filter_upwards [eventually_ne_atTop 0, eventually_ge_atTop 0] with x hx hx'
@@ -573,7 +573,7 @@ private lemma C₀_nonneg : 0 ≤ C₀ :=
 variable {x : ℝ} (Ψ : 𝓢(ℝ, ℂ)) (hΨ : HasCompactSupport Ψ) (hx : 1 ≤ x) (n : ℕ)
 
 include hx in
-private lemma sum_range_ite_w_le :
+private lemma bh :
     ∑ i ∈ .range n, (if i = 0 then 1 else x⁻¹ * w (i / x)) ≤ 1 + ∫ t in Ioi 0, w t := by
   have hx₀ : 0 < x := zero_lt_one.trans_le hx
   rcases n with _ | m
@@ -584,20 +584,20 @@ private lemma sum_range_ite_w_le :
   calc
     _ ≤ ∫ t in 0..m, x⁻¹ * w (t / x) := by
       simpa using @AntitoneOn.sum_le_integral_of_integrableOn 0 m (fun t ↦ x⁻¹ * w (t / x))
-        (by simpa using antitoneOn_inv_mul_w_div hx₀)
-        (by simpa using integrableOn_inv_mul_w_div hx₀)
+        (by simpa using a1 hx₀)
+        (by simpa using ax hx₀)
     _ = ∫ t in 0..m / x, w t := by
       rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_div w hx₀.ne',
         zero_div, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hx₀.ne', one_mul]
     _ ≤ ∫ t in Ioi 0, w t := by
       rw [intervalIntegral.integral_of_le (by positivity)]
       exact setIntegral_mono_set
-        (by simpa using (integrableOn_mul_w_div (a := 1) zero_lt_one).mono_set Ioi_subset_Ici_self)
+        (by simpa using (ad (a := 1) zero_lt_one).mono_set Ioi_subset_Ici_self)
         (eventually_of_mem (self_mem_ae_restrict measurableSet_Ioi) fun t ht ↦ w_nonneg ht.le)
         Ioc_subset_Ioi_self.eventuallyLE
 
 include bound hpos hx in
-private lemma bound_sum_log_range :
+private lemma ap :
     ∑ i ∈ .range n, ‖f i‖ / i * (1 + (c₀ * log (i / x)) ^ 2)⁻¹ ≤ C * C₀ := by
   have hx₀ : 0 < x := zero_lt_one.trans_le hx
   have := C_nonneg bound hpos
@@ -612,18 +612,18 @@ private lemma bound_sum_log_range :
           simp only [Pi.zero_apply]
           split_ifs
           exacts [zero_le_one, mul_nonneg (by positivity) (w_nonneg (by positivity))])
-        ((antitone_ite_w hx₀).antitoneOn _)
+        ((bs hx₀).antitoneOn _)
     _ ≤ C * C₀ := by
       rw [← Finset.mul_sum]
       gcongr
-      exact sum_range_ite_w_le hx n
+      exact bh hx n
 
 include bound hpos hx in
-private lemma summable_sum_log_range :
+private lemma z5 :
     Summable fun n ↦ ‖f n‖ / n * (1 + (c₀ * log (n / x)) ^ 2)⁻¹ := summable_of_sum_range_le
-  (fun _ ↦ by positivity) (fun n ↦ by simpa using bound_sum_log_range bound hpos hx n)
+  (fun _ ↦ by positivity) (fun n ↦ by simpa using ap bound hpos hx n)
 
-private lemma norm_term_mul_le (x : ℝ) (f : ℕ → ℂ) (n : ℕ) :
+private lemma ak (x : ℝ) (f : ℕ → ℂ) (n : ℕ) :
     ‖(term f 1 n) * 𝓕 Ψ (c₀ * log (n / x))‖ ≤
     Ψ.Q * (‖f n‖ / n * (1 + (c₀ * log (n / x)) ^ 2)⁻¹) := by
   rw [norm_mul, term_of_ne_zero' one_ne_zero, cpow_one, norm_div, Complex.norm_natCast]
@@ -633,7 +633,7 @@ include bound hpos hx in
 private theorem tendsto_S₁ : Tendsto (S₁ f · (𝓕 Ψ) x) (𝓝[>] 1) (𝓝 (S₁ f 1 (𝓕 Ψ) x)) := by
   simp only [S₁]
   refine tendsto_tsum_of_dominated_convergence
-    ((summable_sum_log_range bound hpos hx).mul_left Ψ.Q) (fun n ↦ ?_) ?_
+    ((z5 bound hpos hx).mul_left Ψ.Q) (fun n ↦ ?_) ?_
   · refine (Continuous.tendsto ?_ 1).mono_left nhdsWithin_le_nhds
     rcases eq_or_ne n 0 with rfl | hn
     · simpa [term] using continuous_const
@@ -642,7 +642,7 @@ private theorem tendsto_S₁ : Tendsto (S₁ f · (𝓕 Ψ) x) (𝓝[>] 1) (𝓝
       exact (continuous_const.div (Complex.continuous_ofReal.const_cpow (.inl hn'))
         (fun _ ↦ Complex.cpow_ne_zero_iff.2 (.inl hn'))).mul continuous_const
   · refine eventually_nhdsWithin_of_forall fun σ (hσ : 1 < σ) n ↦ ?_
-    refine le_trans ?_ ((norm_term_mul_le Ψ x (fun n : ℕ ↦ (f n : ℂ)) n).trans_eq (by simp))
+    refine le_trans ?_ ((ak Ψ x (fun n : ℕ ↦ (f n : ℂ)) n).trans_eq (by simp))
     simp only [norm_mul]
     gcongr
     exact norm_term_le_of_re_le_re _ (by simpa using hσ.le) n
@@ -666,10 +666,10 @@ private theorem tendsto_S₂ : Tendsto (S₂ A · (𝓕 Ψ) x) (𝓝[>] 1) (𝓝
     _ = x := exp_log hx₀
 
 include hG hΨ hx in
-private theorem tendsto_integral_G_mul :
+private theorem a4 :
     Tendsto (fun σ : ℝ ↦ ∫ t : ℝ, G (σ + t * I) * Ψ t * x ^ (t * I)) (𝓝[>] 1)
       (𝓝 (∫ t : ℝ, G (1 + t * I) * Ψ t * x ^ (t * I))) := by
-  have hcpow := continuous_cpow_mul_I (zero_lt_one.trans_le hx)
+  have hcpow := ai (zero_lt_one.trans_le hx)
   have hGc : Continuous fun p : ℝ × ℝ ↦ G (max p.1 1 + p.2 * I) :=
     hG.comp_continuous (by fun_prop) fun p ↦ by simp
   have hF : Continuous (uncurry fun σ t : ℝ ↦ G (max σ 1 + t * I) * Ψ t * x ^ (t * I)) :=
@@ -686,15 +686,15 @@ private theorem tendsto_integral_G_mul :
   simp only [max_eq_left hσ.le]
 
 include bound hG hG' hpos hΨ in
-private lemma tendsto_S_one_fourier_of_hasCompactSupport :
+private lemma z6 :
     Tendsto (S f A 1 (𝓕 Ψ)) atTop (𝓝 0) := by
-  apply (tendsto_integral_mul_cpow_mul_I (ψ := fun t ↦ G (1 + t * I) * (Ψ t))).congr'
+  apply (ah (ψ := fun t ↦ G (1 + t * I) * (Ψ t))).congr'
   filter_upwards [eventually_ge_atTop 1] with x hx
   rw [S]
   apply (tendsto_nhds_unique_of_eventuallyEq ((tendsto_S₁ bound hpos Ψ hx).sub (tendsto_S₂ Ψ hx))
-    (tendsto_integral_G_mul hG Ψ hΨ hx) _).symm
+    (a4 hG Ψ hΨ hx) _).symm
   exact (eventuallyEq_nhdsWithin_iff.mpr (.of_forall fun σ hσ ↦
-    sum_term_mul_sub_mul_integral_eq bound hG hG' hpos (by linarith) hΨ hσ))
+    ac bound hG hG' hpos (by linarith) hΨ hσ))
 
 end LimitingFourierIdentity
 
@@ -702,7 +702,7 @@ section LimitingFourierIdentitySchwartz
 
 variable (Ψ φ φ' : 𝓢(ℝ, ℂ)) {x : ℝ} (hx : 1 ≤ x)
 
-private lemma norm_setIntegral_fourier_le (x : ℝ) :
+private lemma au (x : ℝ) :
     ‖∫ u in Ici (-log x), 𝓕 Ψ (c₀ * u)‖ ≤ Ψ.Q * ∫ u, (1 + (c₀ * u) ^ 2)⁻¹ := by
   have hint : Integrable fun u : ℝ ↦ Ψ.Q * (1 + (c₀ * u) ^ 2)⁻¹ :=
     (integrable_inv_one_add_sq.comp_mul_left' (by positivity)).const_mul _
@@ -712,14 +712,14 @@ private lemma norm_setIntegral_fourier_le (x : ℝ) :
     (setIntegral_le_integral hint (.of_forall fun _ ↦ mul_nonneg Ψ.Q_nonneg (by positivity)))
 
 include bound hpos hx in
-private lemma summable_term_mul : Summable fun n ↦ ‖(term (fun n : ℕ ↦ (f n : ℂ)) 1 n) * 𝓕 Ψ (c₀ * log (n / x))‖ :=
-  .of_nonneg_of_le (fun _ ↦ norm_nonneg _) (norm_term_mul_le Ψ x (fun n : ℕ ↦ (f n : ℂ)))
-    (by simpa using (summable_sum_log_range bound hpos hx).const_smul Ψ.Q)
+private lemma ae : Summable fun n ↦ ‖(term (fun n : ℕ ↦ (f n : ℂ)) 1 n) * 𝓕 Ψ (c₀ * log (n / x))‖ :=
+  .of_nonneg_of_le (fun _ ↦ norm_nonneg _) (ak Ψ x (fun n : ℕ ↦ (f n : ℂ)))
+    (by simpa using (z5 bound hpos hx).const_smul Ψ.Q)
 
 include bound hpos hx in
 /-- The map `φ ↦ S f A 1 (𝓕 φ) x` is linear in the test function. -/
-private lemma S_one_sub : S f A 1 (𝓕 (φ - φ')) x = S f A 1 (𝓕 φ) x - S f A 1 (𝓕 φ') x := by
-  have hs (ψ : 𝓢(ℝ, ℂ)) := (summable_term_mul bound hpos ψ hx).of_norm
+private lemma b7 : S f A 1 (𝓕 (φ - φ')) x = S f A 1 (𝓕 φ) x - S f A 1 (𝓕 φ') x := by
+  have hs (ψ : 𝓢(ℝ, ℂ)) := (ae bound hpos ψ hx).of_norm
   have hi (ψ : 𝓢(ℝ, ℂ)) : IntegrableOn (fun u ↦ 𝓕 ψ (c₀ * u)) (Ici (-log x)) :=
     ((𝓕 ψ).integrable.comp_mul_left' (by positivity)).integrableOn
   have hsub : 𝓕 (φ - φ') = 𝓕 φ - 𝓕 φ' := (fourierCLM ℂ 𝓢(ℝ, ℂ)).map_sub _ _
@@ -729,31 +729,31 @@ private lemma S_one_sub : S f A 1 (𝓕 (φ - φ')) x = S f A 1 (𝓕 φ) x - S 
 
 include bound hpos in
 /-- `φ ↦ S f A 1 (𝓕 φ) x` is bounded by a multiple of the seminorm `φ.Q`, uniformly in `x ≥ 1`. -/
-private lemma exists_norm_S_one_le :
+private lemma a9 :
     ∃ K, ∀ (φ : 𝓢(ℝ, ℂ)) {x : ℝ}, 1 ≤ x → ‖S f A 1 (𝓕 φ) x‖ ≤ φ.Q * K := by
   refine ⟨C * C₀ + |A| * ∫ u, (1 + (c₀ * u) ^ 2)⁻¹, fun φ x hx ↦ ?_⟩
   have h₁ : ‖S₁ f 1 (𝓕 φ) x‖ ≤ φ.Q * (C * C₀) := by
     rw [S₁, ofReal_one]
-    refine (norm_tsum_le_tsum_norm (summable_term_mul bound hpos φ hx)).trans ?_
+    refine (norm_tsum_le_tsum_norm (ae bound hpos φ hx)).trans ?_
     calc
       _ ≤ ∑' n, φ.Q * (‖f n‖ / n * (1 + (c₀ * log (n / x)) ^ 2)⁻¹) :=
-        (summable_term_mul bound hpos φ hx).tsum_mono
-          ((summable_sum_log_range bound hpos hx).mul_left _)
-          fun n ↦ (norm_term_mul_le φ x (fun n : ℕ ↦ (f n : ℂ)) n).trans_eq (by simp)
+        (ae bound hpos φ hx).tsum_mono
+          ((z5 bound hpos hx).mul_left _)
+          fun n ↦ (ak φ x (fun n : ℕ ↦ (f n : ℂ)) n).trans_eq (by simp)
       _ ≤ _ := by
         rw [tsum_mul_left]
         exact mul_le_mul_of_nonneg_left (tsum_le_of_sum_range_le (fun _ ↦ by positivity)
-          (bound_sum_log_range bound hpos hx)) φ.Q_nonneg
+          (ap bound hpos hx)) φ.Q_nonneg
   have h₂ : ‖S₂ A 1 (𝓕 φ) x‖ ≤ φ.Q * (|A| * ∫ u, (1 + (c₀ * u) ^ 2)⁻¹) := by
     simp only [S₂_one, norm_mul, norm_real, norm_eq_abs]
-    exact (mul_le_mul_of_nonneg_left (norm_setIntegral_fourier_le φ x) (abs_nonneg A)).trans_eq
+    exact (mul_le_mul_of_nonneg_left (au φ x) (abs_nonneg A)).trans_eq
       (by ring)
   rw [S]
   exact (norm_sub_le _ _).trans ((add_le_add h₁ h₂).trans_eq (mul_add ..).symm)
 
 include bound hG hG' hpos in
-private lemma tendsto_S_one_fourier : Tendsto (S f A 1 (𝓕 Ψ)) atTop (𝓝 0) := by
-  obtain ⟨K, hK⟩ := exists_norm_S_one_le (A := A) bound hpos
+private lemma a7 : Tendsto (S f A 1 (𝓕 Ψ)) atTop (𝓝 0) := by
+  obtain ⟨K, hK⟩ := a9 (A := A) bound hpos
   refine Metric.tendsto_nhds.mpr fun ε hε ↦ ?_
   obtain ⟨φ, hφQ : _ < ε / 2, hφcs⟩ := SchwartzMap.dense_hasCompactSupport.inter_open_nonempty
     {φ | (Ψ - φ).Q * K < ε / 2}
@@ -761,12 +761,12 @@ private lemma tendsto_S_one_fourier : Tendsto (S f A 1 (𝓕 Ψ)) atTop (𝓝 0)
       continuous_const)
     ⟨Ψ, by simpa [Q] using half_pos hε⟩
   filter_upwards [eventually_ge_atTop 1, Metric.tendsto_nhds.mp
-    (tendsto_S_one_fourier_of_hasCompactSupport bound hG hG' hpos φ hφcs) (ε / 2)
+    (z6 bound hG hG' hpos φ hφcs) (ε / 2)
     (half_pos hε)] with x hx hφ
   rw [dist_zero_right] at hφ ⊢
   calc
     _ = ‖S f A 1 (𝓕 (Ψ - φ)) x + S f A 1 (𝓕 φ) x‖ := by
-      rw [S_one_sub bound hpos Ψ φ hx, sub_add_cancel]
+      rw [b7 bound hpos Ψ φ hx, sub_add_cancel]
     _ < _ := by grw [norm_add_le, hφ, hK (Ψ - φ) hx, hφQ]; grind
 
 end LimitingFourierIdentitySchwartz
@@ -777,18 +777,18 @@ variable {ψ : ℝ → ℂ} (hsmooth : ContDiff ℝ ∞ ψ) (hsupp : HasCompactS
     (hplus : tsupport ψ ⊆ Ioi 0)
 
 include hplus in
-private lemma eventually_eq_zero_of_tsupport_subset : ∀ᶠ x in 𝓝 0, ψ x = 0 :=
+private lemma z1 : ∀ᶠ x in 𝓝 0, ψ x = 0 :=
   notMem_tsupport_iff_eventuallyEq.mp (fun h ↦ lt_irrefl 0 <| mem_Ioi.mp (hplus h))
 
 include hsupp hplus in
-private theorem hasCompactSupport_comp_exp : HasCompactSupport (ψ ∘ rexp) := by
+private theorem ay : HasCompactSupport (ψ ∘ rexp) := by
   simp only [hasCompactSupport_iff_eventuallyEq, coclosedCompact_eq_cocompact,
     cocompact_eq_atBot_atTop] at hsupp ⊢
-  exact ⟨tendsto_exp_atBot <| eventually_eq_zero_of_tsupport_subset hplus,
+  exact ⟨tendsto_exp_atBot <| z1 hplus,
     tendsto_exp_atTop hsupp.2⟩
 
 /-- If `ψ` vanishes near `0`, then eventually `∫ y in Ioi x⁻¹, ψ y = ∫ y in Ioi 0, ψ y`. -/
-private lemma eventually_setIntegral_Ioi_inv_eq (hψ : ∀ᶠ x in 𝓝 0, ψ x = 0) :
+private lemma ab (hψ : ∀ᶠ x in 𝓝 0, ψ x = 0) :
     ∀ᶠ x : ℝ in atTop, ∫ y in Ioi x⁻¹, ψ y = ∫ y in Ioi 0, ψ y := by
   obtain ⟨ε, hε, h⟩ := Metric.eventually_nhds_iff.mp hψ
   filter_upwards [eventually_gt_atTop ε⁻¹] with x hx
@@ -799,13 +799,13 @@ private lemma eventually_setIntegral_Ioi_inv_eq (hψ : ∀ᶠ x in 𝓝 0, ψ x 
 
 include hsmooth hsupp hplus in
 /-- `y ↦ y * ψ y`, written in the variable `c₀ * log y`, is a Fourier transform. -/
-private lemma exists_fourier_eq : ∃ g : 𝓢(ℝ, ℂ), ∀ y > 0, 𝓕 g (c₀ * log y) = y * ψ y := by
+private lemma bl : ∃ g : 𝓢(ℝ, ℂ), ∀ y > 0, 𝓕 g (c₀ * log y) = y * ψ y := by
   let h x := rexp (2 * π * x) * ψ (exp (2 * π * x))
   have h1 : ContDiff ℝ ∞ h := by
     have : ContDiff ℝ ∞ fun x ↦ rexp (2 * π * x) := (contDiff_const.mul contDiff_id).exp
     exact (ofRealCLM.contDiff.comp this).mul (hsmooth.comp this)
   have h2 : HasCompactSupport h := by
-    simpa using! (hasCompactSupport_comp_exp hsupp hplus).comp_smul two_pi_pos.ne' |>.mul_left
+    simpa using! (ay hsupp hplus).comp_smul two_pi_pos.ne' |>.mul_left
   refine ⟨𝓕⁻ (h2.toSchwartzMap h1), fun y hy ↦ ?_⟩
   simp only [fourier_fourierInv_eq, HasCompactSupport.toSchwartzMap_toFun, h]
   field_simp
@@ -816,18 +816,18 @@ include bound hG hG' hpos hsmooth hsupp hplus in
 function with `∑ i < n, f i ≤ C * n` whose L-series has a simple pole at `s = 1` with residue `A`
 and otherwise extends continuously to the closed half-plane `re s ≥ 1`, then `f` behaves like `A`
 asymptotically with respect to smooth weights with compact support in `(0, ∞)`. -/
-lemma tendsto_sum_div_smooth : Tendsto (fun x ↦ (∑' n, f n * ψ (n / x)) / x)
+lemma a5 : Tendsto (fun x ↦ (∑' n, f n * ψ (n / x)) / x)
     atTop (𝓝 (A * ∫ y in Ioi 0, ψ y)) := by
-  obtain ⟨g, hg⟩ := exists_fourier_eq hsmooth hsupp hplus
+  obtain ⟨g, hg⟩ := bl hsmooth hsupp hplus
   have h3 : ∀ᶠ x in atTop,
       S f A 1 (𝓕 g) x = ∑' n, f n * ψ (n / x) / x - A * ∫ y in Ioi 0, ψ y := by
-    filter_upwards [eventually_gt_atTop 0, eventually_setIntegral_Ioi_inv_eq
-      (eventually_eq_zero_of_tsupport_subset hplus)] with x hx hint
+    filter_upwards [eventually_gt_atTop 0, ab
+      (z1 hplus)] with x hx hint
     simp only [S, S₁, S₂_one, ← hint, ofReal_one]
     congr 1
     · refine tsum_congr fun n ↦ ?_
       rcases eq_or_ne n 0 with rfl | hn
-      · simp [(eventually_eq_zero_of_tsupport_subset hplus).self_of_nhds]
+      · simp [(z1 hplus).self_of_nhds]
       rw [hg _ (by positivity)]
       simp [term, hn, field]
     · rw [integral_Ici_eq_integral_Ioi, show x⁻¹ = rexp (-log x) by rw [Real.exp_neg, exp_log hx],
@@ -835,14 +835,14 @@ lemma tendsto_sum_div_smooth : Tendsto (fun x ↦ (∑' n, f n * ψ (n / x)) / x
       exact congr(_ * $(setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by
         rw [real_smul, ← hg _ (exp_pos u), Real.log_exp]))
   simpa [tendsto_sub_nhds_zero_iff, tsum_div_const] using
-    (tendsto_S_one_fourier bound hG hG' hpos g).congr' h3
+    (a7 bound hG hG' hpos g).congr' h3
 
 include bound hG hG' hpos in
 /-- A version of smoothed Wiener-Ikehara for real-valued cutoffs. -/
-lemma tendsto_sum_div_smooth_real {Ψ : ℝ → ℝ} (hsmooth : ContDiff ℝ ∞ Ψ)
+lemma z2 {Ψ : ℝ → ℝ} (hsmooth : ContDiff ℝ ∞ Ψ)
     (hsupp : HasCompactSupport Ψ) (hplus : tsupport Ψ ⊆ Ioi 0) :
     Tendsto (fun x ↦ (∑' n, f n * Ψ (n / x)) / x) atTop (𝓝 (A * ∫ y in Ioi 0, Ψ y)) := by
-  have := (continuous_re.tendsto _).comp (tendsto_sum_div_smooth bound hG hG' hpos
+  have := (continuous_re.tendsto _).comp (a5 bound hG hG' hpos
       (ofRealCLM.contDiff.comp hsmooth) (hsupp.comp_left rfl)
       (by rwa [tsupport, support_comp_eq]; simp))
   simp at this; norm_cast at this
@@ -852,11 +852,11 @@ end Smooth
 /-- A smooth Urysohn lemma for cutoffs supported away from the
 origin, additionally controlling the integral of the cutoff from above and below by the lengths of
 `Ioo a d` and `Icc b c` respectively. -/
-private lemma exists_cutoff {a b c d : ℝ} (ha : 0 < a) (hab : a < b) (hbc : b ≤ c) (hcd : c < d) :
+private lemma a2 {a b c d : ℝ} (ha : 0 < a) (hab : a < b) (hbc : b ≤ c) (hcd : c < d) :
     ∃ ψ, ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧ tsupport ψ ⊆ Ioi 0 ∧
       indicator (Icc b c) 1 ≤ ψ ∧ ψ ≤ indicator (Ioo a d) 1 ∧
       c - b ≤ ∫ y in Ioi 0, ψ y ∧ ∫ y in Ioi 0, ψ y ≤ d - a := by
-  obtain ⟨ψ, h1, h2, h3, h4⟩ := exists_contDiff_support_eq_eq_one_iff
+  obtain ⟨ψ, h1, h2, h3, h4⟩ := z8
     isOpen_Ioo isClosed_Icc (Icc_subset_Ioo hab hcd)
   have h5 := HasCompactSupport.of_support_subset_isCompact isCompact_Icc
     (h3 ▸ Ioo_subset_Icc_self)
@@ -878,10 +878,10 @@ private lemma exists_cutoff {a b c d : ℝ} (ha : 0 < a) (hab : a < b) (hbc : b 
 include hpos bound hG hG' in
 private lemma A_nonneg : 0 ≤ A := by
   obtain ⟨ψ, h1, h2, h3, h4, -, h6, -⟩ :=
-    exists_cutoff one_pos one_lt_two (by norm_num : (2 : ℝ) ≤ 3) (by norm_num : (3 : ℝ) < 4)
+    a2 one_pos one_lt_two (by norm_num : (2 : ℝ) ≤ 3) (by norm_num : (3 : ℝ) < 4)
   have hψ (y : ℝ) : 0 ≤ ψ y := (indicator_nonneg (fun _ _ ↦ zero_le_one) y).trans (h4 y)
   refine nonneg_of_mul_nonneg_left (ge_of_tendsto
-    (tendsto_sum_div_smooth_real bound hG hG' hpos h1 h2 h3) ?_) (by linarith)
+    (z2 bound hG hG' hpos h1 h2 h3) ?_) (by linarith)
   filter_upwards [eventually_ge_atTop 0] with x hx
   exact div_nonneg (tsum_nonneg fun n ↦ mul_nonneg (hpos n) (hψ _)) hx
 
@@ -894,11 +894,11 @@ private lemma summable_mul {x : ℝ} {g : ℝ → ℝ} (hg : HasCompactSupport g
   rw [finite_iff_bddAbove]
   exact ⟨Nat.ceil (M * x), fun i hi ↦ by simpa using Nat.ceil_mono ((div_le_iff₀ hx).mp (hM hi))⟩
 
-private lemma hasCompactSupport_indicator_Ico (u v : ℝ) :
+private lemma z3 (u v : ℝ) :
     HasCompactSupport (indicator (Ico u v) (1 : ℝ → ℝ)) :=
   .of_support_subset_isCompact isCompact_Icc (support_indicator_subset.trans Ico_subset_Icc_self)
 
-private lemma tsum_mul_indicator_Ico {N : ℕ} (hN : (0 : ℝ) < N) (u : ℝ) :
+private lemma af {N : ℕ} (hN : (0 : ℝ) < N) (u : ℝ) :
     ∑' n, f n * (indicator (Ico u 1) 1 (n / N)) = ∑ i ∈ .Ico ⌈u * N⌉₊ N, f i := by
   rw [tsum_eq_sum (s := .Ico ⌈u * N⌉₊ N)]
   · apply Finset.sum_congr rfl
@@ -906,52 +906,52 @@ private lemma tsum_mul_indicator_Ico {N : ℕ} (hN : (0 : ℝ) < N) (u : ℝ) :
   · simp +contextual [Nat.ceil_le, le_div_iff₀, div_lt_iff₀, hN]
 
 include bound hG hG' hpos in
-private lemma eventually_lt_sum_range_div {c : ℝ} (hc : c < A) :
+private lemma av {c : ℝ} (hc : c < A) :
     ∀ᶠ N : ℕ in atTop, c < (∑ i ∈ .range N, f i) / N := by
   have hg : ∀ᶠ ε in 𝓝[>] (0 : ℝ), c < _ := (by fun_prop : ContinuousWithinAt
       (fun ε ↦ A * (1 - 3 * ε)) (Ioi 0) 0) (Ioi_mem_nhds (by grind))
   obtain ⟨ε, _, hε, _⟩ := (hg.and (Ioc_mem_nhdsGT (by norm_num : (0 : ℝ) < 1/3))).exists
-  obtain ⟨ψ, h1, h2, h3, -, h5, _, -⟩ := exists_cutoff hε (by linarith : ε < 2 * ε)
+  obtain ⟨ψ, h1, h2, h3, -, h5, _, -⟩ := a2 hε (by linarith : ε < 2 * ε)
     (by linarith) (by linarith : 1 - ε < 1)
-  filter_upwards [(tendsto_sum_div_smooth_real bound hG hG' hpos h1 h2 h3).comp
+  filter_upwards [(z2 bound hG hG' hpos h1 h2 h3).comp
     tendsto_natCast_atTop_atTop (Ioi_mem_nhds (by nlinarith [A_nonneg bound hG hG' hpos])
     (a := c)), eventually_gt_atTop 0] with N hN1 _
   have : (0 : ℝ) < N := by norm_cast
   refine hN1.trans_le ?_
   simp only [comp_apply]
   grw [(h5.trans (indicator_le_indicator_of_subset (by grind : Ioo ε 1 ⊆ Ico 0 1) (by simp))) _,
-    tsum_mul_indicator_Ico this, zero_mul, Nat.ceil_zero, Nat.Ico_zero_eq_range]
-  exacts [hpos _, summable_mul h2 this, summable_mul (hasCompactSupport_indicator_Ico 0 1) this]
+    af this, zero_mul, Nat.ceil_zero, Nat.Ico_zero_eq_range]
+  exacts [hpos _, summable_mul h2 this, summable_mul (z3 0 1) this]
 
 include bound hG hG' hpos in
-private lemma eventually_sum_range_div_lt {c : ℝ} (hc : A < c) :
+private lemma aw {c : ℝ} (hc : A < c) :
     ∀ᶠ N : ℕ in atTop, (∑ i ∈ .range N, f i) / N < c := by
   have hg : ∀ᶠ ε in 𝓝[>] (0 : ℝ), _ < c := (by fun_prop : ContinuousWithinAt
       (fun ε ↦ A + 2 * C * ε + ε) (Ioi 0) 0) (Iio_mem_nhds (by grind))
   obtain ⟨ε, _, hε, _⟩ := (hg.and (Ioc_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 4))).exists
-  obtain ⟨ψ, h1, h2, h3, h4, -, -, _⟩ := exists_cutoff hε (by linarith : ε < 2 * ε)
+  obtain ⟨ψ, h1, h2, h3, h4, -, -, _⟩ := a2 hε (by linarith : ε < 2 * ε)
     (by linarith) (by linarith : 1 < 1 + ε)
   have hcψ : A * ∫ y in Ioi 0, ψ y < c - 2 * C * ε - ε := by
     nlinarith [A_nonneg bound hG hG' hpos]
-  filter_upwards [(tendsto_sum_div_smooth_real bound hG hG' hpos h1 h2 h3).comp
+  filter_upwards [(z2 bound hG hG' hpos h1 h2 h3).comp
     tendsto_natCast_atTop_atTop (Iio_mem_nhds hcψ), eventually_gt_atTop 0,
     (tendsto_const_div_atTop_nhds_zero_nat C).eventually (gt_mem_nhds hε)] with N hN1 _ hN3
   have hN : (0 : ℝ) < N := by norm_cast
   grw [← Finset.sum_range_add_sum_Ico _ (by rw [Nat.ceil_le]; nlinarith : ⌈2 * ε * N⌉₊ ≤ N),
-    add_div, ← tsum_mul_indicator_Ico hN, ((indicator_le_indicator_of_subset Ico_subset_Icc_self
+    add_div, ← af hN, ((indicator_le_indicator_of_subset Ico_subset_Icc_self
     (by simp)).trans h4) _, (by exact hN1 : (∑' n, f n * ψ (n / N)) / N < _),
     bound, Nat.ceil_lt_add_one, mul_add, add_div, mul_one, hN3]
   · field_simp; grind
   · exact C_nonneg bound hpos
   · positivity
-  exacts [hpos _, summable_mul (hasCompactSupport_indicator_Ico _ _) hN, summable_mul h2 hN]
+  exacts [hpos _, summable_mul (z3 _ _) hN, summable_mul h2 hN]
 
 include bound hG hG' hpos in
 /-- The *Wiener-Ikehara Tauberian Theorem*, summing over naturals `n < N`; see
 `WienerIkehara.tendsto_sum_div` for the version summing over reals `n ≤ x`. -/
 theorem tendsto_sum_range_div : Tendsto (fun N ↦ (∑ i ∈ .range N, f i) / N) atTop (𝓝 A) :=
-  tendsto_order.mpr ⟨fun _ ↦ eventually_lt_sum_range_div bound hG hG' hpos,
-    fun _ ↦ eventually_sum_range_div_lt bound hG hG' hpos⟩
+  tendsto_order.mpr ⟨fun _ ↦ av bound hG hG' hpos,
+    fun _ ↦ aw bound hG hG' hpos⟩
 
 include bound hG hG' hpos in
 /-- The *Wiener-Ikehara Tauberian Theorem*, summing over naturals `n ≤ x` for real `x`; see
@@ -983,7 +983,7 @@ namespace Selle
 
 noncomputable def chi : DirichletCharacter ℂ 4 := ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)
 
-theorem chi_nontrivial : chi ≠ 1 := by
+theorem az : chi ≠ 1 := by
   intro h
   have hh := congrArg (fun f : DirichletCharacter ℂ 4 ↦ f (3 : ZMod 4)) h
   have h3 : IsUnit (3 : ZMod 4) := by decide
@@ -995,7 +995,7 @@ private noncomputable def mags (s : ℝ) (n : ℕ) : ℝ := ((2 * (n : ℝ) + 1)
 private noncomputable def partialSum (s : ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ range n, (-1 : ℝ) ^ i * mags s i
 
-private lemma pair_partial (s : ℝ) (n : ℕ) :
+private lemma b0 (s : ℝ) (n : ℕ) :
     ∑ i ∈ range (2 * n), LSeries.term (fun k : ℕ ↦ chi k) (s : ℂ) i = (partialSum s n : ℂ) := by
   induction n with
   | zero => simp [partialSum]
@@ -1019,40 +1019,40 @@ private lemma pair_partial (s : ℝ) (n : ℕ) :
     simp only [mags, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_neg, Complex.ofReal_one,
       Complex.ofReal_inv, Complex.ofReal_cpow (by positivity : 0 ≤ 2*(n:ℝ)+1), hbase, div_eq_mul_inv]
 
-private lemma beta_partial (s : ℝ) (hs : 1 < s) :
+private lemma bm (s : ℝ) (hs : 1 < s) :
     Tendsto (fun n ↦ (partialSum s n : ℂ)) atTop (𝓝 (chi.LFunction (s : ℂ))) := by
   have hs' : 1 < (s : ℂ).re := hs
   rw [DirichletCharacter.LFunction_eq_LSeries chi hs']
   have hh := ((DirichletCharacter.LSeriesSummable_of_one_lt_re chi hs').hasSum.tendsto_sum_nat)
   have hN : Tendsto (fun n : ℕ ↦ 2*n) atTop atTop :=
     tendsto_atTop_mono (fun n ↦ by dsimp; omega) tendsto_id
-  exact (hh.comp hN).congr (pair_partial s)
+  exact (hh.comp hN).congr (b0 s)
 
-private lemma mags_antitone (s : ℝ) (hs : 0 ≤ s) : Antitone (mags s) := by
+private lemma bc (s : ℝ) (hs : 0 ≤ s) : Antitone (mags s) := by
   intro i j hij
   unfold mags
   gcongr
 
-private lemma partial_cont (k : ℕ) : Continuous (fun s ↦ partialSum s k) := by
+private lemma bn (k : ℕ) : Continuous (fun s ↦ partialSum s k) := by
   unfold partialSum mags
   apply continuous_finsetSum _
   intro i _
   exact continuous_const.mul (Continuous.inv₀ (Real.continuous_const_rpow (by positivity))
     (fun _ ↦ (Real.rpow_pos_of_pos (by positivity) _).ne'))
 
-private lemma beta_cont : Continuous (fun s : ℝ ↦ chi.LFunction (s : ℂ)) :=
-  (DirichletCharacter.differentiable_LFunction chi_nontrivial).continuous.comp Complex.continuous_ofReal
+private lemma bz : Continuous (fun s : ℝ ↦ chi.LFunction (s : ℂ)) :=
+  (DirichletCharacter.differentiable_LFunction az).continuous.comp Complex.continuous_ofReal
 
-theorem beta_one : chi.LFunction 1 = (Real.pi / 4 : ℝ) := by
+theorem cc : chi.LFunction 1 = (Real.pi / 4 : ℝ) := by
   have hRe : Tendsto (fun s : ℝ ↦ (chi.LFunction (s : ℂ)).re) (𝓝[>] 1)
       (𝓝 (chi.LFunction 1).re) := by
-    simpa [Function.comp_def] using ((Complex.continuous_re.comp beta_cont).tendsto 1).mono_left nhdsWithin_le_nhds
+    simpa [Function.comp_def] using ((Complex.continuous_re.comp bz).tendsto 1).mono_left nhdsWithin_le_nhds
   have hIm : (chi.LFunction 1).im = 0 := by
     have him' (s : ℝ) (hs : 1 < s) : (chi.LFunction (s : ℂ)).im = 0 := by
-      exact tendsto_nhds_unique (Complex.continuous_im.continuousAt.tendsto.comp (beta_partial s hs))
+      exact tendsto_nhds_unique (Complex.continuous_im.continuousAt.tendsto.comp (bm s hs))
         (by simp [Function.comp_def])
     apply tendsto_nhds_unique (f := fun s : ℝ ↦ (chi.LFunction (s : ℂ)).im) (l := 𝓝[>] 1)
-    · simpa [Function.comp_def] using ((Complex.continuous_im.comp beta_cont).tendsto 1).mono_left nhdsWithin_le_nhds
+    · simpa [Function.comp_def] using ((Complex.continuous_im.comp bz).tendsto 1).mono_left nhdsWithin_le_nhds
     · apply tendsto_const_nhds.congr'
       filter_upwards [self_mem_nhdsWithin] with s hs using (him' s hs).symm
   have bounds (k : ℕ) : partialSum 1 (2*k) ≤ (chi.LFunction 1).re ∧
@@ -1060,12 +1060,12 @@ theorem beta_one : chi.LFunction 1 = (Real.pi / 4 : ℝ) := by
     have hb (s : ℝ) (hs : 1<s) : partialSum s (2*k) ≤ (chi.LFunction (s : ℂ)).re ∧
         (chi.LFunction (s : ℂ)).re ≤ partialSum s (2*k+1) := by
       have hp : Tendsto (partialSum s) atTop (𝓝 (chi.LFunction (s : ℂ)).re) :=
-        Complex.continuous_re.continuousAt.tendsto.comp (beta_partial s hs)
-      exact ⟨(mags_antitone s (by linarith)).alternating_series_le_tendsto hp k,
-        (mags_antitone s (by linarith)).tendsto_le_alternating_series hp k⟩
-    exact ⟨le_of_tendsto_of_tendsto (((partial_cont _).tendsto _).mono_left nhdsWithin_le_nhds)
+        Complex.continuous_re.continuousAt.tendsto.comp (bm s hs)
+      exact ⟨(bc s (by linarith)).alternating_series_le_tendsto hp k,
+        (bc s (by linarith)).tendsto_le_alternating_series hp k⟩
+    exact ⟨le_of_tendsto_of_tendsto (((bn _).tendsto _).mono_left nhdsWithin_le_nhds)
         hRe (eventually_nhdsWithin_of_forall (fun s hs ↦ (hb s hs).1)),
-      le_of_tendsto_of_tendsto hRe (((partial_cont _).tendsto _).mono_left nhdsWithin_le_nhds)
+      le_of_tendsto_of_tendsto hRe (((bn _).tendsto _).mono_left nhdsWithin_le_nhds)
         (eventually_nhdsWithin_of_forall (fun s hs ↦ (hb s hs).2))⟩
   have leib : Tendsto (partialSum 1) atTop (𝓝 (Real.pi / 4)) := by
     change Tendsto (fun k ↦ ∑ i ∈ range k, (-1 : ℝ) ^ i * mags 1 i) _ _
@@ -1090,7 +1090,7 @@ def weight : ArithmeticFunction ℕ := ArithmeticFunction.prodPrimeFactors (fun 
 def characterAF : ArithmeticFunction ℤ := toArithmeticFunction (fun n : ℕ ↦ ZMod.χ₄ n)
 noncomputable def oddAF : ArithmeticFunction ℤ := toArithmeticFunction (fun n : ℕ ↦ (1 : DirichletCharacter ℤ 4) n)
 
-lemma principal_value (n : ℕ) : (1 : DirichletCharacter ℤ 4) n = if n%2=1 then 1 else 0 := by
+lemma ao (n : ℕ) : (1 : DirichletCharacter ℤ 4) n = if n%2=1 then 1 else 0 := by
   have hp : Nat.Coprime n 4 ↔ n%2=1 := by
     rw [show 4 = 2^2 by decide, Nat.coprime_pow_right_iff (by decide : 0<2), Nat.coprime_comm,
       Nat.prime_two.coprime_iff_not_dvd]
@@ -1099,24 +1099,24 @@ lemma principal_value (n : ℕ) : (1 : DirichletCharacter ℤ 4) n = if n%2=1 th
   · exact MulChar.one_apply ((ZMod.isUnit_iff_coprime n 4).2 (hp.2 hn))
   · exact MulChar.map_nonunit _ (fun h ↦ hn (hp.1 ((ZMod.isUnit_iff_coprime n 4).1 h)))
 
-lemma oddAF_value (n : ℕ) : oddAF n = if n%2=1 then 1 else 0 := by
+lemma b4 (n : ℕ) : oddAF n = if n%2=1 then 1 else 0 := by
   by_cases hn : n=0
   · simp [hn]
-  · simpa [oddAF,toArithmeticFunction,hn] using principal_value n
+  · simpa [oddAF,toArithmeticFunction,hn] using ao n
 
-lemma characterAF_value (n : ℕ) : characterAF n = ZMod.χ₄ n := by
+lemma ag (n : ℕ) : characterAF n = ZMod.χ₄ n := by
   by_cases hn : n=0
   · simp [hn]
   · simp [characterAF,toArithmeticFunction,hn]
 
-lemma weight_pp {p : ℕ} (hp : p.Prime) (k : ℕ) :
+lemma b8 {p : ℕ} (hp : p.Prime) (k : ℕ) :
     weight (p^k) = if k=0 then 1 else if p%4=3 then 2 else 0 := by
   rcases eq_or_ne k 0 with rfl | hk
   · simp [weight,ArithmeticFunction.prodPrimeFactors_apply]
   · simp [weight,ArithmeticFunction.prodPrimeFactors_apply (pow_ne_zero _ hp.ne_zero),
       Nat.primeFactors_prime_pow hk hp,hk]
 
-lemma local_sum (a b r : ℤ) (ha : a+b=r) (hbr : b*r+a=r*r) (k : ℕ) :
+lemma b9 (a b r : ℤ) (ha : a+b=r) (hbr : b*r+a=r*r) (k : ℕ) :
     b^k + a*(∑ i ∈ range k, b^i) = r^k := by
   rcases k with _ | k
   · simp
@@ -1135,27 +1135,27 @@ lemma local_sum (a b r : ℤ) (ha : a+b=r) (hbr : b*r+a=r*r) (k : ℕ) :
     rw [he,pow_succ' b (k+1)]
     linear_combination b*ih + (happ (k+1)).symm + (r^(k+1))*ha
 
-theorem convolution_eq : characterAF * (weight : ArithmeticFunction ℤ) = oddAF := by
+theorem a_ : characterAF * (weight : ArithmeticFunction ℤ) = oddAF := by
   apply (ArithmeticFunction.IsMultiplicative.eq_iff_eq_on_prime_powers _ ?_ _ ?_).2
   · intro p k hp
     let a : ℤ := if p%4=3 then 2 else 0
     let b : ℤ := ZMod.χ₄ p
     let r : ℤ := (1 : DirichletCharacter ℤ 4) p
     have ha : a+b=r := by
-      simp only [a,b,r,principal_value,ZMod.χ₄_nat_eq_if_mod_four]
+      simp only [a,b,r,ao,ZMod.χ₄_nat_eq_if_mod_four]
       have hpp : p = 2 ∨ p%2=1 := hp.eq_two_or_odd
       rcases hpp with rfl | hh
       · decide
       · rcases (show p%4=1 ∨ p%4=3 by omega) with h1|h3 <;> norm_num [*]
     have hb : b*r+a=r*r := by
-      simp only [a,b,r,principal_value,ZMod.χ₄_nat_eq_if_mod_four]
+      simp only [a,b,r,ao,ZMod.χ₄_nat_eq_if_mod_four]
       rcases hp.eq_two_or_odd with rfl | hh
       · decide
       · rcases (show p%4=1 ∨ p%4=3 by omega) with h1|h3 <;> norm_num [*]
     have hv (i : ℕ) (hi : i < k) : weight (p^k / p^i) = (if p%4=3 then 2 else 0) := by
-      rw [Nat.pow_div hi.le hp.pos,weight_pp hp,if_neg (by omega)]
+      rw [Nat.pow_div hi.le hp.pos,b8 hp,if_neg (by omega)]
     have hc (i : ℕ) : characterAF (p^i) = b^i := by
-      rw [characterAF_value, Nat.cast_pow,map_pow]
+      rw [ag, Nat.cast_pow,map_pow]
     have hright : oddAF (p^k) = r^k := by
       change toArithmeticFunction (fun m : ℕ ↦ (1 : DirichletCharacter ℤ 4) m) (p^k) = _
       rw [←DirichletCharacter.apply_eq_toArithmeticFunction_apply _ (pow_ne_zero _ hp.ne_zero),
@@ -1163,7 +1163,7 @@ theorem convolution_eq : characterAF * (weight : ArithmeticFunction ℤ) = oddAF
     rw [hright,ArithmeticFunction.mul_apply,Nat.sum_divisorsAntidiagonal (fun u v ↦ characterAF u * (weight : ArithmeticFunction ℤ) v),Nat.sum_divisors_prime_pow hp,sum_range_succ]
     simp only [ArithmeticFunction.natCoe_apply,Nat.div_self (pow_pos hp.pos _),hc]
     have hw1 : weight 1 = 1 := (ArithmeticFunction.IsMultiplicative.prodPrimeFactors _).map_one
-    rw [hw1,Nat.cast_one,mul_one,add_comm,←local_sum a b r ha hb k,add_right_inj,mul_sum]
+    rw [hw1,Nat.cast_one,mul_one,add_comm,←b9 a b r ha hb k,add_right_inj,mul_sum]
     refine sum_congr rfl fun i hi ↦ ?_
     rw [hv i (mem_range.mp hi)]
     simp [a,mul_comm]
@@ -1178,7 +1178,7 @@ namespace Selle
 
 open Finset
 
-private lemma regroup (x : ℕ) (g : ℕ → ℕ → ℤ) :
+private lemma ce (x : ℕ) (g : ℕ → ℕ → ℤ) :
     (∑ n ∈ Icc 1 x, ∑ z ∈ n.divisorsAntidiagonal, g z.1 z.2) =
       ∑ d ∈ Icc 1 x, ∑ k ∈ Icc 1 (x/d), g k d := by
   rw [sum_sigma',sum_sigma']
@@ -1203,27 +1203,27 @@ private lemma regroup (x : ℕ) (g : ℕ → ℕ → ℤ) :
 
 private def cs (x : ℕ) : ℤ := if x%4=1 ∨ x%4=2 then 1 else 0
 
-private lemma char_partial (x : ℕ) : ∑ k ∈ Icc 1 x, characterAF k = cs x := by
+private lemma b1 (x : ℕ) : ∑ k ∈ Icc 1 x, characterAF k = cs x := by
   induction x with
   | zero => decide
   | succ x ih =>
-    rw [sum_Icc_succ_top (by omega),ih,characterAF_value,ZMod.χ₄_nat_eq_if_mod_four]
+    rw [sum_Icc_succ_top (by omega),ih,ag,ZMod.χ₄_nat_eq_if_mod_four]
     simp only [cs]
     split_ifs <;> omega
 
 def mass (x : ℕ) := ∑ d ∈ Icc 1 x, weight d
 
-lemma mass_le (x : ℕ) : mass x ≤ 2*x := by
+lemma b2 (x : ℕ) : mass x ≤ 2*x := by
   have hconv (n : ℕ) : ∑ z ∈ n.divisorsAntidiagonal, characterAF z.1 * (weight z.2 : ℤ) = oddAF n := by
-    exact congrArg (fun f : ArithmeticFunction ℤ ↦ f n) convolution_eq
+    exact congrArg (fun f : ArithmeticFunction ℤ ↦ f n) a_
   have low (x : ℕ) : (∑ d ∈ Icc 1 x, (weight d : ℤ) * cs (x/d)) ≤ (x : ℤ) := by
     calc
       _ = ∑ d ∈ Icc 1 x, ∑ k ∈ Icc 1 (x/d), characterAF k * (weight d : ℤ) := by
         apply sum_congr rfl; intro d _
-        rw [←char_partial,←sum_mul,mul_comm]
-      _ = ∑ n ∈ Icc 1 x, oddAF n := by rw [←regroup]; simp_rw [hconv]
+        rw [←b1,←sum_mul,mul_comm]
+      _ = ∑ n ∈ Icc 1 x, oddAF n := by rw [←ce]; simp_rw [hconv]
       _ ≤ ∑ _d ∈ Icc 1 x, (1 : ℤ) := by
-        apply sum_le_sum; intro n _; rw [oddAF_value]; split <;> norm_num
+        apply sum_le_sum; intro n _; rw [b4]; split <;> norm_num
       _ = _ := by simp
   induction x using Nat.strong_induction_on with
   | h x ih =>
@@ -1259,69 +1259,69 @@ namespace Selle
 open Finset Filter Asymptotics
 open scoped Topology
 
-theorem weight_range_bound (n : ℕ) : ∑ i ∈ range n, (weight i : ℝ) ≤ 2*(n : ℝ) := by
+theorem bi (n : ℕ) : ∑ i ∈ range n, (weight i : ℝ) ≤ 2*(n : ℝ) := by
   have extra : ∑ i ∈ range n, weight i ≤ ∑ i ∈ Icc 0 n, weight i := by
     apply sum_le_sum_of_subset_of_nonneg
     · intro i hi; exact mem_Icc.mpr ⟨by omega,(mem_range.mp hi).le⟩
     · intros; omega
   have hsplit : Icc 0 n = insert 0 (Icc 1 n) := by ext i; simp; omega
   rw [hsplit,sum_insert (by simp),ArithmeticFunction.map_zero,zero_add] at extra
-  exact_mod_cast extra.trans (mass_le n)
+  exact_mod_cast extra.trans (b2 n)
 
-private lemma w_summable {s : ℂ} (hs : 1 < s.re) :
+private lemma b6 {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (weight : ArithmeticFunction ℂ) s := by
   have h : LSeriesSummable (fun n ↦ ((weight n : ℝ) : ℂ)) s := by
     apply LSeriesSummable_of_sum_norm_bigO_and_nonneg (r := 1) _ (fun _ ↦ by positivity) zero_le_one hs
     apply isBigO_of_le' (c := 2)
     intro n
     rw [Real.rpow_one,Real.norm_natCast,Real.norm_of_nonneg (sum_nonneg fun _ _ ↦ by positivity)]
-    exact_mod_cast mass_le n
+    exact_mod_cast b2 n
   change LSeriesSummable (fun n : ℕ ↦ (weight n : ℂ)) s
   simpa using h
 
-private lemma characterCast : ((characterAF : ArithmeticFunction ℂ) : ℕ → ℂ) = fun n : ℕ ↦ chi n := by
-  funext n; rw [ArithmeticFunction.intCoe_apply,characterAF_value]; rfl
+private lemma bd : ((characterAF : ArithmeticFunction ℂ) : ℕ → ℂ) = fun n : ℕ ↦ chi n := by
+  funext n; rw [ArithmeticFunction.intCoe_apply,ag]; rfl
 
-private lemma oddCast : ((oddAF : ArithmeticFunction ℂ) : ℕ → ℂ) = fun n : ℕ ↦ (1 : DirichletCharacter ℂ 4) n := by
+private lemma cf : ((oddAF : ArithmeticFunction ℂ) : ℕ → ℂ) = fun n : ℕ ↦ (1 : DirichletCharacter ℂ 4) n := by
   funext n; rw [ArithmeticFunction.intCoe_apply]
   by_cases h : n=0
   · subst n; rw [ArithmeticFunction.map_zero,Int.cast_zero,Nat.cast_zero,MulChar.map_nonunit _ (by decide : ¬IsUnit (0 : ZMod 4))]
   · rw [oddAF,←DirichletCharacter.apply_eq_toArithmeticFunction_apply _ h]
     rw [←MulChar.ringHomComp_one (R := ZMod 4) (Int.castRingHom ℂ)]; rfl
 
-private lemma series_eq {s : ℂ} (hs : 1 < s.re) :
+private lemma b_ {s : ℂ} (hs : 1 < s.re) :
     LSeries (weight : ArithmeticFunction ℂ) s =
       DirichletCharacter.LFunctionTrivChar 4 s / chi.LFunction s := by
   have hc : ((characterAF : ArithmeticFunction ℂ) * (weight : ArithmeticFunction ℂ)) =
       (oddAF : ArithmeticFunction ℂ) := by
     ext n
-    have hh := congrArg (fun f : ArithmeticFunction ℤ ↦ f n) convolution_eq
+    have hh := congrArg (fun f : ArithmeticFunction ℤ ↦ f n) a_
     rw [ArithmeticFunction.mul_apply]
     simp only [ArithmeticFunction.intCoe_apply, ArithmeticFunction.natCoe_apply]
     simp only [ArithmeticFunction.mul_apply,ArithmeticFunction.natCoe_apply] at hh
     exact_mod_cast hh
   have hcs : LSeriesSummable (characterAF : ArithmeticFunction ℂ) s := by
-    rw [characterCast]; exact DirichletCharacter.LSeriesSummable_of_one_lt_re _ hs
-  have hh := ArithmeticFunction.LSeries_mul' hcs (w_summable hs)
-  rw [hc,oddCast,characterCast] at hh
+    rw [bd]; exact DirichletCharacter.LSeriesSummable_of_one_lt_re _ hs
+  have hh := ArithmeticFunction.LSeries_mul' hcs (b6 hs)
+  rw [hc,cf,bd] at hh
   rw [DirichletCharacter.LFunctionTrivChar,DirichletCharacter.LFunction_eq_LSeries _ hs,
     DirichletCharacter.LFunction_eq_LSeries _ hs]
   exact (eq_div_iff (DirichletCharacter.LSeries_ne_zero_of_one_lt_re chi hs)).2 (by rw [mul_comm,←hh])
 
 noncomputable def numerator (s : ℂ) := DirichletCharacter.LFunctionTrivChar₁ 4 s / chi.LFunction s
 
-theorem weight_density : Tendsto (fun n : ℕ ↦ (∑ i ∈ range n, (weight i : ℝ)) / n)
+theorem bt : Tendsto (fun n : ℕ ↦ (∑ i ∈ range n, (weight i : ℝ)) / n)
     atTop (𝓝 (2 / Real.pi)) := by
   have hder (s : ℂ) (hs : 1 ≤ s.re) : DifferentiableAt ℂ numerator s :=
     (DirichletCharacter.differentiable_LFunctionTrivChar₁ 4 s).div
-      (DirichletCharacter.differentiable_LFunction chi_nontrivial s)
-      (DirichletCharacter.LFunction_ne_zero_of_one_le_re chi (Or.inl chi_nontrivial) hs)
+      (DirichletCharacter.differentiable_LFunction az s)
+      (DirichletCharacter.LFunction_ne_zero_of_one_le_re chi (Or.inl az) hs)
   have hone : numerator 1 = ((2/Real.pi : ℝ) : ℂ) := by
-    rw [numerator,beta_one,DirichletCharacter.LFunctionTrivChar₁, Function.update_self]
+    rw [numerator,cc,DirichletCharacter.LFunctionTrivChar₁, Function.update_self]
     norm_num [show (4 : ℕ).primeFactors = {2} by simpa using (Nat.primeFactors_prime_pow (by decide : 2≠0) Nat.prime_two)]
     field_simp
     ring
-  apply WienerIkehara.tendsto_sum_range_div (G := dslope numerator 1) weight_range_bound _ _ (fun _ ↦ by positivity)
+  apply WienerIkehara.tendsto_sum_range_div (G := dslope numerator 1) bi _ _ (fun _ ↦ by positivity)
   · intro s hs
     rcases eq_or_ne s 1 with rfl | hne
     · exact (continuousAt_dslope_same.2 (hder 1 (by simp))).continuousWithinAt
@@ -1333,7 +1333,7 @@ theorem weight_density : Tendsto (fun n : ℕ ↦ (∑ i ∈ range n, (weight i 
       Function.update_of_ne hn]
     change _ = LSeries (fun n : ℕ ↦ ((weight n : ℝ) : ℂ)) s - _
     simp only [Complex.ofReal_natCast]
-    rw [show (fun n : ℕ ↦ (weight n : ℂ)) = (weight : ArithmeticFunction ℂ) by rfl,series_eq hs']
+    rw [show (fun n : ℕ ↦ (weight n : ℂ)) = (weight : ArithmeticFunction ℂ) by rfl,b_ hs']
     field_simp [sub_ne_zero.mpr hn]
 
 end Selle
@@ -1346,10 +1346,10 @@ open OMA.S_oeis_a354570
 /-- Product of the full prime powers assigned to a chosen factor. -/
 private def blocks (n : ℕ) (t : Finset ℕ) : ℕ := ∏ p ∈ t, p ^ n.factorization p
 
-private lemma blocks_nz {n : ℕ} {t : Finset ℕ} (ht : t ⊆ n.primeFactors) : blocks n t ≠ 0 :=
+private lemma bp {n : ℕ} {t : Finset ℕ} (ht : t ⊆ n.primeFactors) : blocks n t ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun _p hp ↦ pow_ne_zero _ (Nat.prime_of_mem_primeFactors (ht hp)).ne_zero
 
-private lemma blocks_factors {n : ℕ} {t : Finset ℕ} (ht : t ⊆ n.primeFactors) :
+private lemma a0 {n : ℕ} {t : Finset ℕ} (ht : t ⊆ n.primeFactors) :
     (blocks n t).primeFactors = t := by
   induction t using Finset.induction_on with
   | empty => simp [blocks]
@@ -1358,18 +1358,18 @@ private lemma blocks_factors {n : ℕ} {t : Finset ℕ} (ht : t ⊆ n.primeFacto
     have ht' : t ⊆ n.primeFactors := fun q hq ↦ ht (mem_insert_of_mem hq)
     rw [blocks,prod_insert hpt]
     change (p^n.factorization p * blocks n t).primeFactors = _
-    rw [Nat.primeFactors_mul (pow_ne_zero _ hp.1.ne_zero) (blocks_nz ht'),
+    rw [Nat.primeFactors_mul (pow_ne_zero _ hp.1.ne_zero) (bp ht'),
       Nat.primeFactors_prime_pow (hp.1.factorization_pos_of_dvd hp.2.2 hp.2.1).ne' hp.1,ih ht']
     simp
 
-private lemma blocks_all {n : ℕ} (hn : n ≠ 0) : blocks n n.primeFactors = n :=
+private lemma bu {n : ℕ} (hn : n ≠ 0) : blocks n n.primeFactors = n :=
   Nat.prod_factorization_pow_eq_self hn
 
-private lemma blocks_one_side {d e : ℕ} (hd : d ≠ 0) (he : e ≠ 0) (hc : d.Coprime e) :
+private lemma a6 {d e : ℕ} (hd : d ≠ 0) (he : e ≠ 0) (hc : d.Coprime e) :
     blocks (d*e) d.primeFactors = d := by
   calc
     _ = blocks d d.primeFactors := ?_
-    _ = _ := blocks_all hd
+    _ = _ := bu hd
   change (∏ p ∈ d.primeFactors, p ^ (d*e).factorization p) = ∏ p ∈ d.primeFactors, p ^ d.factorization p
   apply prod_congr rfl
   intro p hp
@@ -1377,7 +1377,7 @@ private lemma blocks_one_side {d e : ℕ} (hd : d ≠ 0) (he : e ≠ 0) (hc : d.
   have hnd : ¬p ∣ e := fun hh ↦ hpn (Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp,hh,he⟩)
   rw [Nat.factorization_mul hd he,Finsupp.add_apply,Nat.factorization_eq_zero_of_not_dvd hnd,add_zero]
 
-private theorem unitary_card {n : ℕ} (hn : n ≠ 0) :
+private theorem b3 {n : ℕ} (hn : n ≠ 0) :
     (n.divisorsAntidiagonal.filter (fun z ↦ z.1.Coprime z.2)).card = 2^n.primeFactors.card := by
   rw [←card_powerset]
   apply Finset.card_bij' (fun (z : ℕ × ℕ) _ ↦ z.1.primeFactors)
@@ -1391,10 +1391,10 @@ private theorem unitary_card {n : ℕ} (hn : n ≠ 0) :
     intro t ht
     have ht' := mem_powerset.mp ht
     have hc : (blocks n t).Coprime (blocks n (n.primeFactors \ t)) :=
-      (Nat.disjoint_primeFactors (blocks_nz ht') (blocks_nz sdiff_subset)).mp (by
-        rw [blocks_factors ht',blocks_factors sdiff_subset]; exact disjoint_sdiff_self_right)
+      (Nat.disjoint_primeFactors (bp ht') (bp sdiff_subset)).mp (by
+        rw [a0 ht',a0 sdiff_subset]; exact disjoint_sdiff_self_right)
     exact mem_filter.mpr ⟨Nat.mem_divisorsAntidiagonal.mpr ⟨by
-      rw [mul_comm]; exact (Finset.prod_sdiff ht').trans (blocks_all hn),hn⟩,hc⟩
+      rw [mul_comm]; exact (Finset.prod_sdiff ht').trans (bu hn),hn⟩,hc⟩
   case left_inv =>
     intro z hz
     obtain ⟨⟨heq,_⟩,hc⟩ := (mem_filter.mp hz).imp_left Nat.mem_divisorsAntidiagonal.mp
@@ -1411,17 +1411,17 @@ private theorem unitary_card {n : ℕ} (hn : n ≠ 0) :
       · intro h
         exact Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ h,fun h' ↦ dis h' h⟩
     change (blocks (d*e) d.primeFactors,blocks (d*e) ((d*e).primeFactors \ d.primeFactors))=(d,e)
-    rw [hs,blocks_one_side hde.1 hde.2 hc,mul_comm d e,blocks_one_side hde.2 hde.1 hc.symm]
+    rw [hs,a6 hde.1 hde.2 hc,mul_comm d e,a6 hde.2 hde.1 hc.symm]
   case right_inv =>
     intro t ht
-    exact blocks_factors (mem_powerset.mp ht)
+    exact a0 (mem_powerset.mp ht)
 
-theorem pairs_weight (n : ℕ) : pairs n = weight n := by
+theorem bo (n : ℕ) : pairs n = weight n := by
   by_cases hn : n=0
   · simp [hn,pairs]
   rw [pairs,weight,ArithmeticFunction.prodPrimeFactors_apply hn]
   split_ifs with hp
-  · rw [unitary_card hn,Finset.prod_congr rfl (fun p h ↦ if_pos (hp p h))]
+  · rw [b3 hn,Finset.prod_congr rfl (fun p h ↦ if_pos (hp p h))]
     simp
   · push Not at hp
     obtain ⟨p,hp,hv⟩ := hp
@@ -1436,7 +1436,7 @@ open scoped Topology
 
 /-- If an integer sequence has a density, dividing its values by a fixed positive
 integer divides its density by the same factor. -/
-theorem divide_values {u : ℕ → ℕ} {D : ℝ} (m : ℕ) (hm : 0 < m)
+theorem bf {u : ℕ → ℕ} {D : ℝ} (m : ℕ) (hm : 0 < m)
     (h : Tendsto (fun n : ℕ ↦ (u n : ℝ) / n) atTop (𝓝 D)) :
     Tendsto (fun n : ℕ ↦ ((u n / m : ℕ) : ℝ) / n) atTop (𝓝 (D/m)) := by
   have rem : Tendsto (fun n : ℕ ↦ ((u n % m : ℕ):ℝ) / n) atTop (𝓝 0) := by
@@ -1453,7 +1453,7 @@ theorem divide_values {u : ℕ → ℕ} {D : ℝ} (m : ℕ) (hm : 0 < m)
     apply (div_eq_iff hm').2
     linarith [he, mul_comm (m:ℝ) ((u n / m : ℕ):ℝ)]]
 
-private theorem divide_inputs {u : ℕ → ℕ} {D : ℝ} (m : ℕ) (hm : 0 < m) (hu : u 0=0)
+private theorem bx {u : ℕ → ℕ} {D : ℝ} (m : ℕ) (hm : 0 < m) (hu : u 0=0)
     (h : Tendsto (fun n : ℕ ↦ (u n : ℝ) / n) atTop (𝓝 D)) :
     Tendsto (fun n : ℕ ↦ (u (n/m) : ℝ) / n) atTop (𝓝 (D/m)) := by
   have hi : Tendsto (fun n : ℕ ↦ n/m) atTop atTop := by
@@ -1462,7 +1462,7 @@ private theorem divide_inputs {u : ℕ → ℕ} {D : ℝ} (m : ℕ) (hm : 0 < m)
   have hid : Tendsto (fun n : ℕ ↦ (n : ℝ)/n) atTop (𝓝 1) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn using (div_self (by positivity : (n:ℝ)≠0)).symm
-  have hh := (h.comp hi).mul (divide_values m hm hid)
+  have hh := (h.comp hi).mul (bf m hm hid)
   rw [←div_eq_mul_one_div D (m:ℝ)] at hh
   apply hh.congr
   intro n
@@ -1471,7 +1471,7 @@ private theorem divide_inputs {u : ℕ → ℕ} {D : ℝ} (m : ℕ) (hm : 0 < m)
   · simp [hn,hu]
   · field_simp
 
-theorem dyadic_density (u : ℕ → ℕ) {D : ℝ} (hz : u 0=0) (hb : ∀ n, u n ≤ 2*n)
+theorem bv (u : ℕ → ℕ) {D : ℝ} (hz : u 0=0) (hb : ∀ n, u n ≤ 2*n)
     (hd : Tendsto (fun n : ℕ ↦ (u n : ℝ)/n) atTop (𝓝 D)) :
     Tendsto (fun n : ℕ ↦ ((∑ j ∈ range (n+1), u (n / 2^(j+2)) : ℕ) : ℝ)/n)
       atTop (𝓝 (D/2)) := by
@@ -1486,7 +1486,7 @@ theorem dyadic_density (u : ℕ → ℕ) {D : ℝ} (hz : u 0=0) (hb : ∀ n, u n
   have hlim : Tendsto (fun n ↦ ∑' j, f n j) atTop (𝓝 (∑' j,g j)) := by
     apply tendsto_tsum_of_dominated_convergence hsum
     · intro j
-      simpa [f,g] using divide_inputs (2^(j+2)) (by positivity) hz hd
+      simpa [f,g] using bx (2^(j+2)) (by positivity) hz hd
     · filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn j
       have hd' := Nat.div_mul_le_self n (2^(j+2))
       have hk : ((n / 2^(j+2) : ℕ):ℝ) * 2^(j+2) ≤ n := by exact_mod_cast hd'
@@ -1515,7 +1515,7 @@ namespace Selle
 
 /-- Inverting a cumulative count preserves multiplicities at repeated terms. Here C(k) counts
 terms strictly below k, and the first catalogue term has index one. -/
-theorem invertCount {C w : ℕ → ℕ} {d : ℝ} (hd : 0 < d) (hmono : Monotone C)
+theorem b5 {C w : ℕ → ℕ} {d : ℝ} (hd : 0 < d) (hmono : Monotone C)
     (hlo : ∀ n, 0 < n → C (w n) < n) (hhi : ∀ n, n ≤ C (w n + 1))
     (hdens : Tendsto (fun k : ℕ ↦ (C k : ℝ) / k) atTop (𝓝 d)) :
     Tendsto (fun n : ℕ ↦ (w n : ℝ) / n) atTop (𝓝 d⁻¹) := by
@@ -1553,28 +1553,28 @@ open Filter Finset
 open scoped Topology
 open OMA.S_oeis_a354570
 
-private lemma kernel_le (n : ℕ) : kernel n ≤ 2*n := by
-  simp only [kernel,pairs_weight]
+private lemma ca (n : ℕ) : kernel n ≤ 2*n := by
+  simp only [kernel,bo]
   exact (sum_le_sum_of_subset_of_nonneg (by intro k hk; simp only [mem_Icc] at *; omega)
-    (by intros; omega) : (∑ k ∈ Icc 2 n, weight k) ≤ mass n).trans (mass_le n)
+    (by intros; omega) : (∑ k ∈ Icc 2 n, weight k) ≤ mass n).trans (b2 n)
 
-private lemma kernel_mono : Monotone kernel := by
+private lemma bq : Monotone kernel := by
   intro a b hab
   apply sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right hab)
   intros; omega
 
-private lemma kernel_density : Tendsto (fun n : ℕ ↦ (kernel n : ℝ)/n) atTop (𝓝 (2/Real.pi)) := by
+private lemma ba : Tendsto (fun n : ℕ ↦ (kernel n : ℝ)/n) atTop (𝓝 (2/Real.pi)) := by
   have hk (n : ℕ) (hn : 0 < n) : (∑ i ∈ range (n+1), weight i) = kernel n + 1 := by
     have hs : range (n+1) = insert 0 (insert 1 (Icc 2 n)) := by ext i; simp; omega
     have h1 : weight 1 = 1 := (ArithmeticFunction.IsMultiplicative.prodPrimeFactors _).map_one
-    simp [hs,kernel,pairs_weight,h1,add_comm]
+    simp [hs,kernel,bo,h1,add_comm]
   have hr : Tendsto (fun n : ℕ ↦ ((n:ℝ)+1)/n) atTop (𝓝 1) := by
     have H := tendsto_const_nhds (x := (1:ℝ)) |>.add (tendsto_inv_atTop_nhds_zero_nat (𝕜:=ℝ))
     rw [add_zero] at H
     refine H.congr' ?_
     filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
     field_simp
-  have h := ((weight_density.comp (tendsto_add_atTop_nat 1)).mul hr).sub tendsto_inv_atTop_nhds_zero_nat
+  have h := ((bt.comp (tendsto_add_atTop_nat 1)).mul hr).sub tendsto_inv_atTop_nhds_zero_nat
   rw [mul_one,sub_zero] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
@@ -1583,16 +1583,16 @@ private lemma kernel_density : Tendsto (fun n : ℕ ↦ (kernel n : ℝ)/n) atTo
   field_simp
   ring
 
-private lemma odd_mono : Monotone oddCount := fun _ _ h ↦ Nat.div_le_div_right (kernel_mono h)
+private lemma cd : Monotone oddCount := fun _ _ h ↦ Nat.div_le_div_right (bq h)
 
-private lemma even_mono : Monotone evenCount := by
+private lemma cb : Monotone evenCount := by
   intro x y h
   calc
     evenCount x ≤ ∑ j ∈ range (x+1), kernel (y / 2^(j+2)) :=
-      sum_le_sum (fun j _ ↦ kernel_mono (Nat.div_le_div_right h))
+      sum_le_sum (fun j _ ↦ bq (Nat.div_le_div_right h))
     _ ≤ evenCount y := sum_le_sum_of_subset_of_nonneg (range_mono (by omega)) (by intros; omega)
 
-private lemma ordered_limit {C : ℕ → ℕ} (h0 : C 0=0) (hm : Monotone C)
+private lemma bg {C : ℕ → ℕ} (h0 : C 0=0) (hm : Monotone C)
     (hC : Tendsto (fun n : ℕ ↦ (C n : ℝ)/n) atTop (𝓝 (1/Real.pi))) :
     Tendsto (fun n : ℕ ↦ (ordered C n : ℝ)/n) atTop (𝓝 Real.pi) := by
   have hpos : 0 < 1/Real.pi := by positivity
@@ -1626,19 +1626,19 @@ private lemma ordered_limit {C : ℕ → ℕ} (h0 : C 0=0) (hm : Monotone C)
     change (C (n-1) : ℝ) / (n-1:ℕ) * (((n-1:ℕ):ℝ) / n) = _
     have hp : (0:ℝ) < (n-1:ℕ) := by exact_mod_cast Nat.sub_pos_of_lt hn
     field_simp
-  have H := invertCount hpos (C := fun k ↦ C (k-1)) (w := ordered C)
+  have H := b5 hpos (C := fun k ↦ C (k-1)) (w := ordered C)
     (fun _ _ h ↦ hm (Nat.sub_le_sub_right h _)) lo
     (fun n ↦ by simp only [Nat.add_sub_cancel]; exact Nat.sInf_mem (hx n)) hprev
   simpa using H
 
 theorem both : OMA.S_oeis_a354570.Statement := by
-  have hodd := divide_values 2 (by omega) kernel_density
-  have heven := dyadic_density kernel (by simp [kernel]) kernel_le kernel_density
+  have hodd := bf 2 (by omega) ba
+  have heven := bv kernel (by simp [kernel]) ca ba
   have half : (2/Real.pi)/2 = 1/Real.pi := by ring
   norm_num only [Nat.cast_ofNat] at hodd
   rw [half] at hodd heven
-  exact ⟨ordered_limit (by simp [oddCount,kernel]) odd_mono hodd,
-    ordered_limit (by simp [evenCount,kernel]) even_mono heven⟩
+  exact ⟨bg (by simp [oddCount,kernel]) cd hodd,
+    bg (by simp [evenCount,kernel]) cb heven⟩
 
 end Selle
 
