@@ -4,17 +4,17 @@ import FormalConjectures.ErdosProblems.«50»
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/50.lean:61 (declaration Erdos50.erdos_50_schoenberg)
 -- Credit: @Genbox (the owner of the agent is credited as the solver)
 
-open Filter Set Topology
+open Filter Topology Finset
 
 namespace OMA50
 
 open scoped Classical
 
-noncomputable def cnt (S : Set ℕ) (b : ℕ) : ℕ := ((Finset.range b).filter (· ∈ S)).card
+noncomputable def cnt (S : Set ℕ) (b : ℕ) : ℕ := ((range b).filter (· ∈ S)).card
 
 lemma pd_eq (S : Set ℕ) (b : ℕ) : S.partialDensity Set.univ b = (cnt S b : ℝ) / b := by
   simp only [Set.partialDensity, Set.inter_univ, Set.univ_inter]
-  have h1 : S ∩ Iio b = ↑((Finset.range b).filter (· ∈ S)) := by
+  have h1 : S ∩ Set.Iio b = ↑((range b).filter (· ∈ S)) := by
     ext n; simp [and_comm]
   rw [h1, Set.ncard_coe_finset, Nat.ncard_Iio]
   simp [cnt]
@@ -26,34 +26,34 @@ lemma hasDensity_iff (S : Set ℕ) (d : ℝ) :
 lemma cnt_succ (S : Set ℕ) (n : ℕ) :
     cnt S (n + 1) = cnt S n + (if n ∈ S then 1 else 0) := by
   unfold cnt
-  rw [Finset.range_add_one, Finset.filter_insert]
+  rw [range_add_one, filter_insert]
   split_ifs with h
-  · rw [Finset.card_insert_of_notMem (by simp)]
+  · rw [card_insert_of_notMem (by simp)]
   · simp
 
 lemma cnt_le (S : Set ℕ) (n : ℕ) : cnt S n ≤ n := by
   unfold cnt
-  exact (Finset.card_filter_le _ _).trans (by simp)
+  exact (card_filter_le _ _).trans (by simp)
 
 lemma cnt_mono {S T : Set ℕ} (h : S ⊆ T) (n : ℕ) : cnt S n ≤ cnt T n := by
   unfold cnt
-  exact Finset.card_le_card (fun x hx => by
-    simp only [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, h hx.2⟩)
+  exact card_le_card (fun x hx => by
+    simp only [mem_filter] at hx ⊢; exact ⟨hx.1, h hx.2⟩)
 
 lemma cnt_union_le (S T : Set ℕ) (n : ℕ) : cnt (S ∪ T) n ≤ cnt S n + cnt T n := by
   unfold cnt
-  refine (Finset.card_le_card ?_).trans (Finset.card_union_le _ _)
+  refine (card_le_card ?_).trans (card_union_le _ _)
   intro x hx
-  simp only [Finset.mem_filter, Finset.mem_union, Set.mem_union] at hx ⊢
+  simp only [mem_filter, mem_union, Set.mem_union] at hx ⊢
   tauto
 
 lemma cnt_split (S X : Set ℕ) (n : ℕ) : cnt S n = cnt (S ∩ X) n + cnt (S \ X) n := by
   unfold cnt
-  rw [← Finset.card_union_of_disjoint]
-  · congr 1; ext x; simp only [Finset.mem_filter, Finset.mem_union, Set.mem_inter_iff,
+  rw [← card_union_of_disjoint]
+  · congr 1; ext x; simp only [mem_filter, mem_union, Set.mem_inter_iff,
       Set.mem_sdiff]; tauto
-  · rw [Finset.disjoint_left]; intro x h1 h2
-    simp only [Finset.mem_filter, Set.mem_inter_iff, Set.mem_sdiff] at h1 h2; tauto
+  · rw [disjoint_left]; intro x h1 h2
+    simp only [mem_filter, Set.mem_inter_iff, Set.mem_sdiff] at h1 h2; tauto
 
 def Per (Y : Set ℕ) (N : ℕ) : Prop := ∀ n, n ∈ Y ↔ n + N ∈ Y
 
@@ -127,47 +127,47 @@ lemma HasDensity.diff {S X : Set ℕ} {a b : ℝ} (ha : S.HasDensity a)
 lemma Per.cnt_dvd {Y : Set ℕ} {N p : ℕ} (h : Per Y N) (hN : 0 < N) (hp : 0 < p)
     (hc : Nat.Coprime p N) : cnt (Y ∩ {n | p ∣ n}) (p * N) = cnt Y N := by
   unfold cnt
-  have e1 : (Finset.range (p * N)).filter (· ∈ Y ∩ {n | p ∣ n}) =
-      ((Finset.range N).filter (fun k => p * k ∈ Y)).image (p * ·) := by
+  have e1 : (range (p * N)).filter (· ∈ Y ∩ {n | p ∣ n}) =
+      ((range N).filter (fun k => p * k ∈ Y)).image (p * ·) := by
     ext n
-    simp only [Finset.mem_filter, Finset.mem_range, Set.mem_inter_iff, Set.mem_setOf_eq,
-      Finset.mem_image]
+    simp only [mem_filter, mem_range, Set.mem_inter_iff, Set.mem_setOf_eq,
+      mem_image]
     constructor
     · rintro ⟨h1, h2, k, rfl⟩
       exact ⟨k, ⟨by nlinarith, h2⟩, rfl⟩
     · rintro ⟨k, ⟨h1, h2⟩, rfl⟩
       exact ⟨by nlinarith, h2, dvd_mul_right _ _⟩
-  refine Eq.trans (b := (((Finset.range N).filter (fun k => p * k ∈ Y)).image (p * ·)).card)
-    (by convert congrArg Finset.card e1) ?_
-  rw [Finset.card_image_of_injective _ (fun a b hab => by
+  refine Eq.trans (b := (((range N).filter (fun k => p * k ∈ Y)).image (p * ·)).card)
+    (by convert congrArg card e1) ?_
+  rw [card_image_of_injective _ (fun a b hab => by
     simpa [hp.ne'] using hab)]
   -- bijection k ↦ p*k % N
-  have hinj : ∀ a ∈ Finset.range N, ∀ b ∈ Finset.range N, p * a % N = p * b % N → a = b := by
+  have hinj : ∀ a ∈ range N, ∀ b ∈ range N, p * a % N = p * b % N → a = b := by
     intro a ha b hb hab
-    simp only [Finset.mem_range] at ha hb
+    simp only [mem_range] at ha hb
     have h1 : p * a ≡ p * b [MOD N] := hab
     have h2 := Nat.ModEq.cancel_left_of_coprime (by rw [Nat.gcd_comm]; exact hc) h1
     unfold Nat.ModEq at h2
     rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h2
-  have himg : (Finset.range N).image (fun k => p * k % N) = Finset.range N := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx; simp only [Finset.mem_image, Finset.mem_range] at hx ⊢
+  have himg : (range N).image (fun k => p * k % N) = range N := by
+    apply eq_of_subset_of_card_le
+    · intro x hx; simp only [mem_image, mem_range] at hx ⊢
       obtain ⟨k, -, rfl⟩ := hx; exact Nat.mod_lt _ hN
-    · rw [Finset.card_image_of_injOn (fun a ha b hb hab => hinj a ha b hb hab)]
-  apply Finset.card_nbij (fun k => p * k % N)
+    · rw [card_image_of_injOn (fun a ha b hb hab => hinj a ha b hb hab)]
+  apply card_nbij (fun k => p * k % N)
   · intro k hk
-    have hk' := Finset.mem_filter.1 hk
-    exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (Nat.mod_lt _ hN), (h.mem_mod _).1 hk'.2⟩
+    have hk' := mem_filter.1 hk
+    exact mem_filter.2 ⟨mem_range.2 (Nat.mod_lt _ hN), (h.mem_mod _).1 hk'.2⟩
   · intro a ha b hb hab
-    have ha' := Finset.mem_filter.1 (Finset.mem_coe.1 ha)
-    have hb' := Finset.mem_filter.1 (Finset.mem_coe.1 hb)
+    have ha' := mem_filter.1 (mem_coe.1 ha)
+    have hb' := mem_filter.1 (mem_coe.1 hb)
     exact hinj a ha'.1 b hb'.1 hab
   · intro m hm
-    have hm' := Finset.mem_filter.1 (Finset.mem_coe.1 hm)
-    have : m ∈ (Finset.range N).image (fun k => p * k % N) := by
+    have hm' := mem_filter.1 (mem_coe.1 hm)
+    have : m ∈ (range N).image (fun k => p * k % N) := by
       rw [himg]; exact hm'.1
-    obtain ⟨k, hk, hkm⟩ := Finset.mem_image.1 this
-    refine ⟨k, Finset.mem_coe.2 (Finset.mem_filter.2 ⟨hk, ?_⟩), hkm⟩
+    obtain ⟨k, hk, hkm⟩ := mem_image.1 this
+    refine ⟨k, mem_coe.2 (mem_filter.2 ⟨hk, ?_⟩), hkm⟩
     rw [h.mem_mod, hkm]; exact hm'.2
 
 lemma Per.inter_dvd {Y : Set ℕ} {N p : ℕ} (h : Per Y N) :
@@ -222,10 +222,10 @@ lemma one_sub_nonneg' (p : ℕ) : 0 ≤ 1 - 1 / (p : ℝ) := by
       rw [div_le_one (by exact_mod_cast h)]; exact_mod_cast h
     linarith
 
-lemma g_nonneg (D : Finset ℕ) : 0 ≤ g D := Finset.prod_nonneg fun p _ => one_sub_nonneg' p
+lemma g_nonneg (D : Finset ℕ) : 0 ≤ g D := prod_nonneg fun p _ => one_sub_nonneg' p
 
 lemma g_insert {p : ℕ} {E : Finset ℕ} (h : p ∉ E) : g (insert p E) = (1 - 1 / (p : ℝ)) * g E := by
-  unfold g; rw [Finset.prod_insert h]
+  unfold g; rw [prod_insert h]
 
 lemma status_per (Q : Finset ℕ) (R : Finset ℕ → Prop) :
     Per {n | R (status Q n)} (∏ p ∈ Q, p) := by
@@ -233,23 +233,23 @@ lemma status_per (Q : Finset ℕ) (R : Finset ℕ → Prop) :
   simp only [Set.mem_setOf_eq]
   have : status Q (n + ∏ p ∈ Q, p) = status Q n := by
     unfold status
-    refine Finset.filter_congr fun p hp => ?_
-    exact Nat.dvd_add_left (Finset.dvd_prod_of_mem _ hp)
+    refine filter_congr fun p hp => ?_
+    exact Nat.dvd_add_left (dvd_prod_of_mem _ hp)
   rw [this]
 
 lemma prod_pos_of_primes (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) : 0 < ∏ p ∈ Q, p :=
-  Finset.prod_pos fun p hp => (hQ p hp).pos
+  prod_pos fun p hp => (hQ p hp).pos
 
 lemma status_insert {p : ℕ} {Q : Finset ℕ} (n : ℕ) :
     status (insert p Q) n = if p ∣ n then insert p (status Q n) else status Q n := by
-  unfold status; rw [Finset.filter_insert]
+  unfold status; rw [filter_insert]
 
 lemma density_status (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) :
     ∀ D ⊆ Q, {n | status Q n = D}.HasDensity (w Q D) := by
   induction Q using Finset.induction_on with
   | empty =>
     intro D hD
-    rw [Finset.subset_empty] at hD
+    rw [subset_empty] at hD
     subst hD
     have : {n | status ∅ n = (∅ : Finset ℕ)} = Set.univ := by
       ext n; simp [status]
@@ -257,17 +257,17 @@ lemma density_status (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) :
     simp [w]
   | insert p Q hpQ ih =>
     intro D hD
-    have hp : p.Prime := hQ p (Finset.mem_insert_self p Q)
-    have hQ' : ∀ q ∈ Q, q.Prime := fun q hq => hQ q (Finset.mem_insert_of_mem hq)
+    have hp : p.Prime := hQ p (mem_insert_self p Q)
+    have hQ' : ∀ q ∈ Q, q.Prime := fun q hq => hQ q (mem_insert_of_mem hq)
     have hcop : Nat.Coprime p (∏ q ∈ Q, q) := by
       refine Nat.Coprime.prod_right fun q hq => ?_
       exact (Nat.coprime_primes hp (hQ' q hq)).2 (fun h => hpQ (h ▸ hq))
     have hN := prod_pos_of_primes Q hQ'
-    have hpS : ∀ n, p ∉ status Q n := fun n h => hpQ (Finset.mem_filter.1 h).1
+    have hpS : ∀ n, p ∉ status Q n := fun n h => hpQ (mem_filter.1 h).1
     by_cases hpD : p ∈ D
     · have hE : D.erase p ⊆ Q := by
         intro x hx
-        have := Finset.mem_erase.1 hx
+        have := mem_erase.1 hx
         rcases Finset.mem_insert.1 (hD this.2) with h | h
         · exact absurd h this.1
         · exact h
@@ -278,8 +278,8 @@ lemma density_status (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) :
         by_cases hn : p ∣ n
         · rw [if_pos hn]
           constructor
-          · intro h; refine ⟨?_, hn⟩; rw [← h, Finset.erase_insert (hpS n)]
-          · intro h; rw [h.1, Finset.insert_erase hpD]
+          · intro h; refine ⟨?_, hn⟩; rw [← h, erase_insert (hpS n)]
+          · intro h; rw [h.1, insert_erase hpD]
         · rw [if_neg hn]
           constructor
           · intro h; exact absurd (h ▸ hpD) (hpS n)
@@ -288,10 +288,10 @@ lemma density_status (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) :
       have := (status_per Q (· = D.erase p)).hasDensity_dvd hN hp.pos hcop (ih hQ' _ hE)
       convert this using 1
       unfold w
-      rw [← Finset.mul_prod_erase D _ hpD]
+      rw [← mul_prod_erase D _ hpD]
       have : insert p Q \ D = Q \ D.erase p := by
         ext x
-        simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase]
+        simp only [Finset.mem_sdiff, Finset.mem_insert, mem_erase]
         constructor
         · rintro ⟨h1 | h1, h2⟩
           · exact absurd (h1 ▸ hpD) h2
@@ -312,7 +312,7 @@ lemma density_status (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) :
         by_cases hn : p ∣ n
         · rw [if_pos hn]
           constructor
-          · intro h; exact absurd (h ▸ Finset.mem_insert_self p _) hpD
+          · intro h; exact absurd (h ▸ mem_insert_self p _) hpD
           · intro h; exact absurd hn h.2
         · rw [if_neg hn]; tauto
       rw [hset]
@@ -330,7 +330,7 @@ lemma density_status (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) :
         · rintro (h1 | ⟨h1, h2⟩)
           · exact ⟨Or.inl h1, h1 ▸ hpD⟩
           · exact ⟨Or.inr h1, h2⟩
-      rw [this, Finset.prod_insert (fun h => hpQ (Finset.mem_sdiff.1 h).1)]
+      rw [this, prod_insert (fun h => hpQ (Finset.mem_sdiff.1 h).1)]
       ring
 
 lemma density_pred (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (R : Finset ℕ → Prop) :
@@ -339,26 +339,26 @@ lemma density_pred (Q : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (R : Finset ℕ 
       ∑ D ∈ Q.powerset.filter R, cnt {n | status Q n = D} b := by
     intro b
     unfold cnt
-    rw [Finset.card_eq_sum_card_fiberwise (f := status Q) (t := Q.powerset.filter R)]
-    · refine Finset.sum_congr rfl fun D hD => ?_
+    rw [card_eq_sum_card_fiberwise (f := status Q) (t := Q.powerset.filter R)]
+    · refine sum_congr rfl fun D hD => ?_
       congr 1
       ext n
-      simp only [Finset.mem_filter, Set.mem_setOf_eq]
+      simp only [mem_filter, Set.mem_setOf_eq]
       constructor
       · rintro ⟨⟨h1, _⟩, h3⟩; exact ⟨h1, h3⟩
-      · rintro ⟨h1, h3⟩; exact ⟨⟨h1, h3 ▸ (Finset.mem_filter.1 hD).2⟩, h3⟩
+      · rintro ⟨h1, h3⟩; exact ⟨⟨h1, h3 ▸ (mem_filter.1 hD).2⟩, h3⟩
     · intro n hn
-      have hn' := (Finset.mem_filter.1 hn).2
-      exact Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.filter_subset _ _), hn'⟩
+      have hn' := (mem_filter.1 hn).2
+      exact mem_filter.2 ⟨mem_powerset.2 (filter_subset _ _), hn'⟩
   rw [hasDensity_iff]
   have := tendsto_finset_sum (Q.powerset.filter R) (fun D hD =>
-    (hasDensity_iff _ _).1 (density_status Q hQ D (Finset.mem_powerset.1 (Finset.mem_filter.1 hD).1)))
+    (hasDensity_iff _ _).1 (density_status Q hQ D (mem_powerset.1 (mem_filter.1 hD).1)))
   refine this.congr fun b => ?_
-  rw [hc b]; push_cast; rw [Finset.sum_div]
+  rw [hc b]; push_cast; rw [sum_div]
 
 lemma sum_w (Q : Finset ℕ) : ∑ D ∈ Q.powerset, w Q D = 1 := by
   unfold w
-  rw [← Finset.prod_add]
+  rw [← prod_add]
   simp
 
 /-! ## Anti-concentration via toggling -/
@@ -368,21 +368,21 @@ def tog (p : ℕ) (D : Finset ℕ) : Finset ℕ := if p ∈ D then D.erase p els
 lemma tog_tog (p : ℕ) (D : Finset ℕ) : tog p (tog p D) = D := by
   unfold tog
   by_cases h : p ∈ D
-  · rw [if_pos h, if_neg (Finset.notMem_erase p D), Finset.insert_erase h]
-  · rw [if_neg h, if_pos (Finset.mem_insert_self p D), Finset.erase_insert h]
+  · rw [if_pos h, if_neg (notMem_erase p D), insert_erase h]
+  · rw [if_neg h, if_pos (mem_insert_self p D), erase_insert h]
 
 lemma tog_subset {p : ℕ} {Q D : Finset ℕ} (hp : p ∈ Q) (hD : D ⊆ Q) : tog p D ⊆ Q := by
   unfold tog
   split_ifs
-  · exact (Finset.erase_subset p D).trans hD
-  · exact Finset.insert_subset hp hD
+  · exact (erase_subset p D).trans hD
+  · exact insert_subset hp hD
 
 lemma w_insert {p : ℕ} {Q E : Finset ℕ} (hp : p ∈ Q) (hE : E ⊆ Q) (hpE : p ∉ E) :
     ∃ C ≥ (0 : ℝ), w Q (insert p E) = (1 / p) * C ∧ w Q E = (1 - 1 / (p : ℝ)) * C := by
   refine ⟨(∏ q ∈ E, 1 / (q : ℝ)) * ∏ q ∈ Q \ insert p E, (1 - 1 / (q : ℝ)), ?_, ?_, ?_⟩
-  · exact mul_nonneg (Finset.prod_nonneg fun q _ => by positivity)
-      (Finset.prod_nonneg fun q _ => one_sub_nonneg' q)
-  · unfold w; rw [Finset.prod_insert hpE]; ring
+  · exact mul_nonneg (prod_nonneg fun q _ => by positivity)
+      (prod_nonneg fun q _ => one_sub_nonneg' q)
+  · unfold w; rw [prod_insert hpE]; ring
   · unfold w
     have : Q \ E = insert p (Q \ insert p E) := by
       ext x; simp only [Finset.mem_sdiff, Finset.mem_insert]
@@ -394,7 +394,7 @@ lemma w_insert {p : ℕ} {Q E : Finset ℕ} (hp : p ∈ Q) (hE : E ⊆ Q) (hpE :
       · rintro (h1 | ⟨h1, h2⟩)
         · exact ⟨h1 ▸ hp, h1 ▸ hpE⟩
         · exact ⟨h1, fun h => h2 (Or.inr h)⟩
-    rw [this, Finset.prod_insert (by simp)]; ring
+    rw [this, prod_insert (by simp)]; ring
 
 lemma w_tog {p : ℕ} {Q D : Finset ℕ} (hpr : p.Prime) (hp : p ∈ Q) (hD : D ⊆ Q) :
     w Q D / p ≤ w Q (tog p D) := by
@@ -403,9 +403,9 @@ lemma w_tog {p : ℕ} {Q D : Finset ℕ} (hpr : p.Prime) (hp : p ∈ Q) (hD : D 
   unfold tog
   by_cases hpD : p ∈ D
   · rw [if_pos hpD]
-    obtain ⟨C, hC, h1, h3⟩ := w_insert hp ((Finset.erase_subset p D).trans hD)
-      (Finset.notMem_erase p D)
-    rw [Finset.insert_erase hpD] at h1
+    obtain ⟨C, hC, h1, h3⟩ := w_insert hp ((erase_subset p D).trans hD)
+      (notMem_erase p D)
+    rw [insert_erase hpD] at h1
     rw [h1, h3]
     have : 1 / (p : ℝ) / p ≤ 1 - 1 / p := by
       rw [div_div, div_le_iff₀ (by positivity)]
@@ -454,12 +454,12 @@ lemma card_tog_le (Q P F : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (hPQ : P ⊆ 
   set s := P.filter (fun p => x ≤ g (tog p F) ∧ g (tog p F) < x * (1 + η))
   have hsub : s ⊆ s.filter (· ∈ F) ∪ s.filter (· ∉ F) := by
     intro p hp; by_cases h : p ∈ F
-    · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hp, h⟩)
-    · exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hp, h⟩)
+    · exact mem_union_left _ (mem_filter.2 ⟨hp, h⟩)
+    · exact mem_union_right _ (mem_filter.2 ⟨hp, h⟩)
   have hA : (s.filter (· ∈ F)).card ≤ 1 := by
-    rw [Finset.card_le_one]
+    rw [card_le_one]
     intro a ha b hb
-    simp only [s, Finset.mem_filter] at ha hb
+    simp only [s, mem_filter] at ha hb
     have key : ∀ p q, p ∈ P → q ∈ P → p ∈ F → q ∈ F → p < q →
         (x ≤ g (tog p F) ∧ g (tog p F) < x * (1 + η)) →
         (x ≤ g (tog q F) ∧ g (tog q F) < x * (1 + η)) → False := by
@@ -467,10 +467,10 @@ lemma card_tog_le (Q P F : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (hPQ : P ⊆ 
       unfold tog at h1 h2
       rw [if_pos hpF] at h1
       rw [if_pos hqF] at h2
-      have ep := g_insert (Finset.notMem_erase p F)
-      have eq := g_insert (Finset.notMem_erase q F)
-      rw [Finset.insert_erase hpF] at ep
-      rw [Finset.insert_erase hqF] at eq
+      have ep := g_insert (notMem_erase p F)
+      have eq := g_insert (notMem_erase q F)
+      rw [insert_erase hpF] at ep
+      rw [insert_erase hqF] at eq
       exact sep_in (hQ p (hPQ hp)).two_le (hsep p hp q hq hpq) (ep.symm.trans eq) h1.2 h2.1
         (g_nonneg _) hη
     rcases lt_trichotomy a b with h | h | h
@@ -478,9 +478,9 @@ lemma card_tog_le (Q P F : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (hPQ : P ⊆ 
     · exact h
     · exact (key b a hb.1.1 ha.1.1 hb.2 ha.2 h hb.1.2 ha.1.2).elim
   have hB : (s.filter (· ∉ F)).card ≤ 1 := by
-    rw [Finset.card_le_one]
+    rw [card_le_one]
     intro a ha b hb
-    simp only [s, Finset.mem_filter] at ha hb
+    simp only [s, mem_filter] at ha hb
     have key : ∀ p q, p ∈ P → q ∈ P → p ∉ F → q ∉ F → p < q →
         (x ≤ g (tog p F) ∧ g (tog p F) < x * (1 + η)) →
         (x ≤ g (tog q F) ∧ g (tog q F) < x * (1 + η)) → False := by
@@ -493,8 +493,8 @@ lemma card_tog_le (Q P F : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (hPQ : P ⊆ 
     · exact (key a b ha.1.1 hb.1.1 ha.2 hb.2 h ha.1.2 hb.1.2).elim
     · exact h
     · exact (key b a hb.1.1 ha.1.1 hb.2 ha.2 h hb.1.2 ha.1.2).elim
-  calc s.card ≤ (s.filter (· ∈ F) ∪ s.filter (· ∉ F)).card := Finset.card_le_card hsub
-    _ ≤ (s.filter (· ∈ F)).card + (s.filter (· ∉ F)).card := Finset.card_union_le _ _
+  calc s.card ≤ (s.filter (· ∈ F) ∪ s.filter (· ∉ F)).card := card_le_card hsub
+    _ ≤ (s.filter (· ∈ F)).card + (s.filter (· ∉ F)).card := card_union_le _ _
     _ ≤ 2 := by omega
 
 theorem anti (Q P : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (hPQ : P ⊆ Q) (x η : ℝ) (hη : 0 ≤ η)
@@ -502,47 +502,47 @@ theorem anti (Q P : Finset ℕ) (hQ : ∀ p ∈ Q, p.Prime) (hPQ : P ⊆ Q) (x �
     (∑ D ∈ Q.powerset.filter (fun D => x ≤ g D ∧ g D < x * (1 + η)), w Q D) *
       (∑ p ∈ P, 1 / (p : ℝ)) ≤ 2 := by
   set W := Q.powerset.filter (fun D => x ≤ g D ∧ g D < x * (1 + η))
-  have hW : ∀ D ∈ W, D ⊆ Q := fun D hD => Finset.mem_powerset.1 (Finset.mem_filter.1 hD).1
+  have hW : ∀ D ∈ W, D ⊆ Q := fun D hD => mem_powerset.1 (mem_filter.1 hD).1
   have step1 : (∑ D ∈ W, w Q D) * (∑ p ∈ P, 1 / (p : ℝ)) = ∑ p ∈ P, ∑ D ∈ W, w Q D / p := by
-    rw [Finset.sum_mul_sum, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun D _ => by ring
+    rw [sum_mul_sum, sum_comm]
+    refine sum_congr rfl fun p _ => sum_congr rfl fun D _ => by ring
   have step2 : ∀ p ∈ P, ∑ D ∈ W, w Q D / p ≤ ∑ D ∈ W, w Q (tog p D) := fun p hp =>
-    Finset.sum_le_sum fun D hD => w_tog (hQ p (hPQ hp)) (hPQ hp) (hW D hD)
+    sum_le_sum fun D hD => w_tog (hQ p (hPQ hp)) (hPQ hp) (hW D hD)
   have step3 : ∀ p ∈ P, ∑ D ∈ W, w Q (tog p D) =
       ∑ F ∈ Q.powerset, if tog p F ∈ W then w Q F else 0 := by
     intro p hp
-    rw [← Finset.sum_filter]
-    refine Finset.sum_nbij' (tog p) (tog p) ?_ ?_ ?_ ?_ ?_
+    rw [← sum_filter]
+    refine sum_nbij' (tog p) (tog p) ?_ ?_ ?_ ?_ ?_
     · intro D hD
-      exact Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (tog_subset (hPQ hp) (hW D hD)),
+      exact mem_filter.2 ⟨mem_powerset.2 (tog_subset (hPQ hp) (hW D hD)),
         by rw [tog_tog]; exact hD⟩
     · intro F hF
-      exact (Finset.mem_filter.1 hF).2
+      exact (mem_filter.1 hF).2
     · intro D _; exact tog_tog p D
     · intro F _; exact tog_tog p F
     · intro D _; rfl
   have step4 : ∀ F ∈ Q.powerset, (∑ p ∈ P, if tog p F ∈ W then w Q F else 0) ≤ 2 * w Q F := by
     intro F hF
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+    rw [← sum_filter, sum_const, nsmul_eq_mul]
     have hw : 0 ≤ w Q F := by
       unfold w
-      exact mul_nonneg (Finset.prod_nonneg fun q _ => by positivity)
-        (Finset.prod_nonneg fun q _ => one_sub_nonneg' q)
+      exact mul_nonneg (prod_nonneg fun q _ => by positivity)
+        (prod_nonneg fun q _ => one_sub_nonneg' q)
     have hcard : (P.filter (fun p => tog p F ∈ W)).card ≤ 2 := by
       have := card_tog_le Q P F hQ hPQ x η hη hsep
-      refine le_trans (Finset.card_le_card fun p hp => ?_) this
-      simp only [Finset.mem_filter, W] at hp ⊢
+      refine le_trans (card_le_card fun p hp => ?_) this
+      simp only [mem_filter, W] at hp ⊢
       exact ⟨hp.1, hp.2.2⟩
     have : ((P.filter (fun p => tog p F ∈ W)).card : ℝ) ≤ 2 := by exact_mod_cast hcard
     exact mul_le_mul_of_nonneg_right this hw
   rw [step1]
   calc ∑ p ∈ P, ∑ D ∈ W, w Q D / p ≤ ∑ p ∈ P, ∑ D ∈ W, w Q (tog p D) :=
-        Finset.sum_le_sum step2
+        sum_le_sum step2
     _ = ∑ p ∈ P, ∑ F ∈ Q.powerset, if tog p F ∈ W then w Q F else 0 :=
-        Finset.sum_congr rfl step3
-    _ = ∑ F ∈ Q.powerset, ∑ p ∈ P, if tog p F ∈ W then w Q F else 0 := Finset.sum_comm
-    _ ≤ ∑ F ∈ Q.powerset, 2 * w Q F := Finset.sum_le_sum step4
-    _ = 2 := by rw [← Finset.mul_sum, sum_w]; ring
+        sum_congr rfl step3
+    _ = ∑ F ∈ Q.powerset, ∑ p ∈ P, if tog p F ∈ W then w Q F else 0 := sum_comm
+    _ ≤ ∑ F ∈ Q.powerset, 2 * w Q F := sum_le_sum step4
+    _ = 2 := by rw [← mul_sum, sum_w]; ring
 
 
 /-! ## Number theory bridge -/
@@ -555,17 +555,17 @@ lemma phi_eq {n : ℕ} (hn : n ≠ 0) :
 
 noncomputable def hK (K n : ℕ) : ℝ := ∑ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ K), 1 / (p : ℝ)
 
-noncomputable def QK (K : ℕ) : Finset ℕ := (Finset.range (K + 1)).filter Nat.Prime
+noncomputable def QK (K : ℕ) : Finset ℕ := (range (K + 1)).filter Nat.Prime
 
-lemma QK_prime (K : ℕ) : ∀ p ∈ QK K, p.Prime := fun p hp => (Finset.mem_filter.1 hp).2
+lemma QK_prime (K : ℕ) : ∀ p ∈ QK K, p.Prime := fun p hp => (mem_filter.1 hp).2
 
 lemma prod_ge (s : Finset ℕ) : 1 - ∑ p ∈ s, 1 / (p : ℝ) ≤ ∏ p ∈ s, (1 - 1 / (p : ℝ)) := by
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.prod_insert ha]
+    rw [sum_insert ha, prod_insert ha]
     have h0 := one_sub_nonneg' a
-    have hy : 0 ≤ ∑ p ∈ s, 1 / (p : ℝ) := Finset.sum_nonneg fun p _ => by positivity
+    have hy : 0 ≤ ∑ p ∈ s, 1 / (p : ℝ) := sum_nonneg fun p _ => by positivity
     have hx : 0 ≤ 1 / (a : ℝ) := by positivity
     have : (1 - 1 / (a : ℝ)) * (1 - ∑ p ∈ s, 1 / (p : ℝ)) ≤
         (1 - 1 / (a : ℝ)) * ∏ p ∈ s, (1 - 1 / (p : ℝ)) := mul_le_mul_of_nonneg_left ih h0
@@ -574,12 +574,12 @@ lemma prod_ge (s : Finset ℕ) : 1 - ∑ p ∈ s, 1 / (p : ℝ) ≤ ∏ p ∈ s,
 lemma phi_split {n : ℕ} (hn : n ≠ 0) (K : ℕ) :
     (Nat.totient n : ℝ) = n * (g (status (QK K) n) *
       ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ K), (1 - 1 / (p : ℝ))) := by
-  rw [phi_eq hn, ← Finset.prod_filter_mul_prod_filter_not n.primeFactors (fun p => p ≤ K)]
+  rw [phi_eq hn, ← prod_filter_mul_prod_filter_not n.primeFactors (fun p => p ≤ K)]
   congr 2
   unfold g status QK
   congr 1
   ext p
-  simp only [Finset.mem_filter, Nat.mem_primeFactors, Finset.mem_range]
+  simp only [mem_filter, Nat.mem_primeFactors, mem_range]
   constructor
   · rintro ⟨⟨h1, h2, _⟩, h4⟩; exact ⟨⟨by omega, h1⟩, h2⟩
   · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨⟨h2, h3, hn⟩, by omega⟩
@@ -588,11 +588,11 @@ lemma lower_incl {n : ℕ} (hn : n ≠ 0) (K : ℕ) {c : ℝ} (h : g (status (QK
     (Nat.totient n : ℝ) < c * n := by
   rw [phi_split hn K]
   have hR : ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ K), (1 - 1 / (p : ℝ)) ≤ 1 :=
-    Finset.prod_le_one (fun p _ => one_sub_nonneg' p) (fun p _ => by
+    prod_le_one (fun p _ => one_sub_nonneg' p) (fun p _ => by
       have : 0 ≤ 1 / (p : ℝ) := by positivity
       linarith)
   have hR0 : 0 ≤ ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ K), (1 - 1 / (p : ℝ)) :=
-    Finset.prod_nonneg fun p _ => one_sub_nonneg' p
+    prod_nonneg fun p _ => one_sub_nonneg' p
   have hg := g_nonneg (status (QK K) n)
   have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   have : g (status (QK K) n) * ∏ p ∈ n.primeFactors.filter (fun p => ¬ p ≤ K),
@@ -621,19 +621,19 @@ lemma upper_incl {n : ℕ} (K : ℕ) {c δ : ℝ} (hδ : δ < 1) (h : (Nat.totie
 /-! ## The bad set -/
 
 lemma tail_sq (K : ℕ) (hK : 1 ≤ K) (N : ℕ) :
-    ∑ m ∈ (Finset.range N).filter (fun m => ¬ m ≤ K), 1 / (m : ℝ) ^ 2 ≤ 1 / (K : ℝ) := by
-  have key : ∀ j : ℕ, ∑ m ∈ (Finset.range (j + K + 1)).filter (fun m => ¬ m ≤ K),
+    ∑ m ∈ (range N).filter (fun m => ¬ m ≤ K), 1 / (m : ℝ) ^ 2 ≤ 1 / (K : ℝ) := by
+  have key : ∀ j : ℕ, ∑ m ∈ (range (j + K + 1)).filter (fun m => ¬ m ≤ K),
       1 / (m : ℝ) ^ 2 ≤ 1 / (K : ℝ) - 1 / ((j + K : ℕ) : ℝ) := by
     intro j
     induction j with
     | zero =>
-      have : (Finset.range (0 + K + 1)).filter (fun m => ¬ m ≤ K) = ∅ := by
-        rw [Finset.filter_eq_empty_iff]; intro m hm; simp only [Finset.mem_range] at hm; omega
+      have : (range (0 + K + 1)).filter (fun m => ¬ m ≤ K) = ∅ := by
+        rw [filter_eq_empty_iff]; intro m hm; simp only [mem_range] at hm; omega
       rw [this]; simp
     | succ j ih =>
-      rw [show j + 1 + K + 1 = (j + K + 1) + 1 by ring, Finset.range_add_one,
-        Finset.filter_insert, if_pos (by omega),
-        Finset.sum_insert (by simp)]
+      rw [show j + 1 + K + 1 = (j + K + 1) + 1 by ring, range_add_one,
+        filter_insert, if_pos (by omega),
+        sum_insert (by simp)]
       have hK' : (1 : ℝ) ≤ K := by exact_mod_cast hK
       have hjK : (0 : ℝ) < (j + K : ℕ) := by push_cast; positivity
       have e : 1 / (((j + K + 1 : ℕ) : ℝ)) ^ 2 ≤ 1 / ((j + K : ℕ) : ℝ) - 1 / ((j + 1 + K : ℕ) : ℝ) := by
@@ -642,87 +642,87 @@ lemma tail_sq (K : ℕ) (hK : 1 ≤ K) (N : ℕ) :
           (by positivity)]
         nlinarith
       linarith
-  have hsub : (Finset.range N).filter (fun m => ¬ m ≤ K) ⊆
-      (Finset.range (N + K + 1)).filter (fun m => ¬ m ≤ K) :=
-    Finset.filter_subset_filter _ (Finset.range_subset_range.2 (by omega))
-  calc _ ≤ ∑ m ∈ (Finset.range (N + K + 1)).filter (fun m => ¬ m ≤ K), 1 / (m : ℝ) ^ 2 :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
+  have hsub : (range N).filter (fun m => ¬ m ≤ K) ⊆
+      (range (N + K + 1)).filter (fun m => ¬ m ≤ K) :=
+    filter_subset_filter _ (range_subset_range.2 (by omega))
+  calc _ ≤ ∑ m ∈ (range (N + K + 1)).filter (fun m => ¬ m ≤ K), 1 / (m : ℝ) ^ 2 :=
+        sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
     _ ≤ 1 / (K : ℝ) - 1 / ((N + K : ℕ) : ℝ) := key N
     _ ≤ 1 / (K : ℝ) := by
         have : (0 : ℝ) ≤ 1 / ((N + K : ℕ) : ℝ) := by positivity
         linarith
 
 lemma card_mult_le (p N : ℕ) (hp : 0 < p) :
-    (((Finset.range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card : ℝ) ≤ N / p := by
-  have h : (Finset.range N).filter (fun n => p ∣ n ∧ n ≠ 0) ⊆
-      (Finset.Icc 1 (N / p)).image (p * ·) := by
+    (((range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card : ℝ) ≤ N / p := by
+  have h : (range N).filter (fun n => p ∣ n ∧ n ≠ 0) ⊆
+      (Icc 1 (N / p)).image (p * ·) := by
     intro n hn
-    simp only [Finset.mem_filter, Finset.mem_range] at hn
+    simp only [mem_filter, mem_range] at hn
     obtain ⟨hnN, ⟨k, rfl⟩, hn0⟩ := hn
-    simp only [Finset.mem_image, Finset.mem_Icc]
+    simp only [mem_image, mem_Icc]
     refine ⟨k, ⟨?_, ?_⟩, rfl⟩
     · rcases Nat.eq_zero_or_pos k with h | h
       · simp [h] at hn0
       · exact h
     · rw [Nat.le_div_iff_mul_le hp]; linarith
-  have h1 := Finset.card_le_card h
-  have h2 := Finset.card_image_le (s := Finset.Icc 1 (N / p)) (f := (p * ·))
+  have h1 := card_le_card h
+  have h2 := card_image_le (s := Icc 1 (N / p)) (f := (p * ·))
   simp only [Nat.card_Icc, add_tsub_cancel_right] at h2
-  have h3 : ((Finset.range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card ≤ N / p := h1.trans h2
-  calc (((Finset.range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card : ℝ) ≤ ((N / p : ℕ) : ℝ) := by
+  have h3 : ((range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card ≤ N / p := h1.trans h2
+  calc (((range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card : ℝ) ≤ ((N / p : ℕ) : ℝ) := by
         exact_mod_cast h3
     _ ≤ N / p := Nat.cast_div_le
 
-lemma sum_hK (K N : ℕ) (hK1 : 1 ≤ K) : ∑ n ∈ Finset.range N, hK K n ≤ N / K := by
-  have e1 : ∀ n ∈ Finset.range N, hK K n = ∑ p ∈ Finset.range N,
+lemma sum_hK (K N : ℕ) (hK1 : 1 ≤ K) : ∑ n ∈ range N, hK K n ≤ N / K := by
+  have e1 : ∀ n ∈ range N, hK K n = ∑ p ∈ range N,
       if (p.Prime ∧ ¬ p ≤ K) ∧ (p ∣ n ∧ n ≠ 0) then 1 / (p : ℝ) else 0 := by
     intro n hn
-    rw [← Finset.sum_filter]
+    rw [← sum_filter]
     unfold hK
     congr 1
     ext p
-    simp only [Finset.mem_filter, Nat.mem_primeFactors, Finset.mem_range] at hn ⊢
+    simp only [mem_filter, Nat.mem_primeFactors, mem_range] at hn ⊢
     constructor
     · rintro ⟨⟨h1, h2, h3⟩, h4⟩
       exact ⟨lt_of_le_of_lt (Nat.le_of_dvd (Nat.pos_of_ne_zero h3) h2) hn, ⟨h1, h4⟩, h2, h3⟩
     · rintro ⟨_, ⟨h1, h4⟩, h2, h3⟩; exact ⟨⟨h1, h2, h3⟩, h4⟩
-  rw [Finset.sum_congr rfl e1, Finset.sum_comm]
-  have e2 : ∀ p ∈ Finset.range N, (∑ n ∈ Finset.range N,
+  rw [sum_congr rfl e1, sum_comm]
+  have e2 : ∀ p ∈ range N, (∑ n ∈ range N,
       if (p.Prime ∧ ¬ p ≤ K) ∧ (p ∣ n ∧ n ≠ 0) then 1 / (p : ℝ) else 0) ≤
       if ¬ p ≤ K then N * (1 / (p : ℝ) ^ 2) else 0 := by
     intro p _
     by_cases hp : p.Prime ∧ ¬ p ≤ K
     · have hiff : ∀ n, ((p.Prime ∧ ¬ p ≤ K) ∧ (p ∣ n ∧ n ≠ 0)) ↔ (p ∣ n ∧ n ≠ 0) :=
         fun n => ⟨fun h => h.2, fun h => ⟨hp, h⟩⟩
-      rw [if_pos hp.2, Finset.sum_congr rfl (fun n _ => if_congr (hiff n) rfl rfl),
-        ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+      rw [if_pos hp.2, sum_congr rfl (fun n _ => if_congr (hiff n) rfl rfl),
+        ← sum_filter, sum_const, nsmul_eq_mul]
       have := card_mult_le p N hp.1.pos
       have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.1.pos
-      calc (((Finset.range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card : ℝ) * (1 / p)
+      calc (((range N).filter (fun n => p ∣ n ∧ n ≠ 0)).card : ℝ) * (1 / p)
           ≤ (N / p) * (1 / p) := mul_le_mul_of_nonneg_right this (by positivity)
         _ = N * (1 / (p : ℝ) ^ 2) := by field_simp
     · have : ∀ n, ¬ ((p.Prime ∧ ¬ p ≤ K) ∧ (p ∣ n ∧ n ≠ 0)) := fun n h => hp h.1
-      simp only [this, if_false, Finset.sum_const_zero]
+      simp only [this, if_false, sum_const_zero]
       split_ifs <;> positivity
-  calc _ ≤ ∑ p ∈ Finset.range N, (if ¬ p ≤ K then N * (1 / (p : ℝ) ^ 2) else 0) :=
-        Finset.sum_le_sum e2
-    _ = N * ∑ m ∈ (Finset.range N).filter (fun m => ¬ m ≤ K), 1 / (m : ℝ) ^ 2 := by
-        rw [Finset.mul_sum, Finset.sum_filter]
+  calc _ ≤ ∑ p ∈ range N, (if ¬ p ≤ K then N * (1 / (p : ℝ) ^ 2) else 0) :=
+        sum_le_sum e2
+    _ = N * ∑ m ∈ (range N).filter (fun m => ¬ m ≤ K), 1 / (m : ℝ) ^ 2 := by
+        rw [mul_sum, sum_filter]
     _ ≤ N * (1 / K) := mul_le_mul_of_nonneg_left (tail_sq K hK1 N) (by positivity)
     _ = N / K := by ring
 
 lemma cnt_bad (K N : ℕ) (hK1 : 1 ≤ K) {δ : ℝ} (hδ : 0 < δ) :
     (cnt {n | δ < hK K n} N : ℝ) ≤ N / (K * δ) := by
-  have hnn : ∀ n, 0 ≤ hK K n := fun n => Finset.sum_nonneg fun p _ => by positivity
-  have h1 : (cnt {n | δ < hK K n} N : ℝ) * δ ≤ ∑ n ∈ Finset.range N, hK K n := by
+  have hnn : ∀ n, 0 ≤ hK K n := fun n => sum_nonneg fun p _ => by positivity
+  have h1 : (cnt {n | δ < hK K n} N : ℝ) * δ ≤ ∑ n ∈ range N, hK K n := by
     unfold cnt
-    calc (((Finset.range N).filter (· ∈ {n | δ < hK K n})).card : ℝ) * δ
-        = ∑ n ∈ (Finset.range N).filter (· ∈ {n | δ < hK K n}), δ := by
-          rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ ∑ n ∈ (Finset.range N).filter (· ∈ {n | δ < hK K n}), hK K n :=
-          Finset.sum_le_sum fun n hn => (Finset.mem_filter.1 hn).2.le
-      _ ≤ ∑ n ∈ Finset.range N, hK K n :=
-          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun n _ _ => hnn n)
+    calc (((range N).filter (· ∈ {n | δ < hK K n})).card : ℝ) * δ
+        = ∑ n ∈ (range N).filter (· ∈ {n | δ < hK K n}), δ := by
+          rw [sum_const, nsmul_eq_mul]
+      _ ≤ ∑ n ∈ (range N).filter (· ∈ {n | δ < hK K n}), hK K n :=
+          sum_le_sum fun n hn => (mem_filter.1 hn).2.le
+      _ ≤ ∑ n ∈ range N, hK K n :=
+          sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun n _ _ => hnn n)
   have h2 := sum_hK K N hK1
   have hK' : (0 : ℝ) < K := by exact_mod_cast hK1
   have h3 : (cnt {n | δ < hK K n} N : ℝ) * δ ≤ N / K := h1.trans h2
@@ -733,16 +733,16 @@ lemma cnt_bad (K N : ℕ) (hK1 : 1 ≤ K) {δ : ℝ} (hδ : 0 < δ) :
 
 /-! ## Divergence of the prime harmonic series -/
 
-lemma diverge (R : ℝ) : ∃ L, R ≤ ∑ p ∈ (Finset.range L).filter Nat.Prime, 1 / (p : ℝ) := by
+lemma diverge (R : ℝ) : ∃ L, R ≤ ∑ p ∈ (range L).filter Nat.Prime, 1 / (p : ℝ) := by
   by_contra h
   push Not at h
   apply not_summable_one_div_on_primes
   refine summable_of_sum_range_le (c := R) (fun n => ?_) (fun n => ?_)
   · exact Set.indicator_nonneg (fun p _ => by positivity) _
-  · rw [show ∑ i ∈ Finset.range n, Set.indicator {p | p.Prime} (fun n : ℕ => (1 : ℝ) / n) i =
-        ∑ p ∈ (Finset.range n).filter Nat.Prime, 1 / (p : ℝ) by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl fun i _ => ?_
+  · rw [show ∑ i ∈ range n, Set.indicator {p | p.Prime} (fun n : ℕ => (1 : ℝ) / n) i =
+        ∑ p ∈ (range n).filter Nat.Prime, 1 / (p : ℝ) by
+      rw [sum_filter]
+      refine sum_congr rfl fun i _ => ?_
       simp [Set.indicator_apply]]
     exact (h n).le
 
@@ -751,13 +751,13 @@ lemma diverge (R : ℝ) : ∃ L, R ≤ ∑ p ∈ (Finset.range L).filter Nat.Pri
 
 lemma cnt_zero_le (N : ℕ) : cnt {0} N ≤ 1 := by
   unfold cnt
-  rw [Finset.card_le_one]
+  rw [card_le_one]
   intro a ha b hb
-  simp only [Finset.mem_filter, Set.mem_singleton_iff] at ha hb
+  simp only [mem_filter, Set.mem_singleton_iff] at ha hb
   rw [ha.2, hb.2]
 
 lemma w_nonneg (Q D : Finset ℕ) : 0 ≤ w Q D := mul_nonneg
-  (Finset.prod_nonneg fun q _ => by positivity) (Finset.prod_nonneg fun q _ => one_sub_nonneg' q)
+  (prod_nonneg fun q _ => by positivity) (prod_nonneg fun q _ => one_sub_nonneg' q)
 
 lemma sep_of_le (L : ℕ) (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpL : p ≤ L) (hqL : q ≤ L)
     (hpq : p < q) :
@@ -791,22 +791,22 @@ lemma diff_le (Q P : Finset ℕ) (hQp : ∀ p ∈ Q, p.Prime) (hPQ : P ⊆ Q) (c
       (∑ D ∈ Q.powerset.filter (fun D => g D < c), w Q D) +
       ∑ D ∈ (Q.powerset.filter (fun D => g D < c / (1 - δ))).filter
         (fun D => ¬ g D < c), w Q D := by
-    rw [← Finset.sum_filter_add_sum_filter_not _ (fun D => g D < c), Finset.filter_filter]
+    rw [← sum_filter_add_sum_filter_not _ (fun D => g D < c), filter_filter]
     congr 2
     ext D
-    simp only [Finset.mem_filter]
+    simp only [mem_filter]
     constructor
     · rintro ⟨h1, _, h3⟩; exact ⟨h1, h3⟩
     · rintro ⟨h1, h3⟩; exact ⟨h1, lt_of_lt_of_le h3 hcc, h3⟩
   have hsub : (Q.powerset.filter (fun D => g D < c / (1 - δ))).filter (fun D => ¬ g D < c) ⊆
       Q.powerset.filter (fun D => c ≤ g D ∧ g D < c * (1 + η)) := by
     intro D hD
-    simp only [Finset.mem_filter] at hD ⊢
+    simp only [mem_filter] at hD ⊢
     exact ⟨hD.1.1, le_of_not_gt hD.2, lt_of_lt_of_le hD.1.2 hcη⟩
   have ha := anti Q P hQp hPQ c η hη0 hsep
-  have hW := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun D _ _ => w_nonneg Q D)
+  have hW := sum_le_sum_of_subset_of_nonneg hsub (fun D _ _ => w_nonneg Q D)
   have hWnn : 0 ≤ ∑ D ∈ Q.powerset.filter (fun D => c ≤ g D ∧ g D < c * (1 + η)), w Q D :=
-    Finset.sum_nonneg fun D _ => w_nonneg Q D
+    sum_nonneg fun D _ => w_nonneg Q D
   have : (∑ D ∈ Q.powerset.filter (fun D => c ≤ g D ∧ g D < c * (1 + η)), w Q D) ≤ ε / 3 := by
     have h7 : (∑ D ∈ Q.powerset.filter (fun D => c ≤ g D ∧ g D < c * (1 + η)), w Q D) *
         (6 / ε) ≤ 2 := le_trans (mul_le_mul_of_nonneg_left hL hWnn) ha
@@ -840,15 +840,15 @@ lemma choose_params (c : ℝ) (hc0 : 0 ≤ c) (ε : ℝ) (hε : 0 < ε) :
   have hLK : L ≤ K := hK ▸ le_trans (le_max_right _ _) (le_max_left _ _)
   have hK0K : (K0 : ℝ) ≤ K := by
     exact_mod_cast (hK ▸ le_trans (le_max_left _ _) (le_max_left _ _) : K0 ≤ K)
-  have hPQ : (Finset.range L).filter Nat.Prime ⊆ QK K := by
+  have hPQ : (range L).filter Nat.Prime ⊆ QK K := by
     intro p hp
-    simp only [Finset.mem_filter, Finset.mem_range] at hp
-    simp only [QK, Finset.mem_filter, Finset.mem_range]
+    simp only [mem_filter, mem_range] at hp
+    simp only [QK, mem_filter, mem_range]
     exact ⟨by omega, hp.2⟩
-  have hsep : ∀ p ∈ (Finset.range L).filter Nat.Prime, ∀ q ∈ (Finset.range L).filter Nat.Prime,
+  have hsep : ∀ p ∈ (range L).filter Nat.Prime, ∀ q ∈ (range L).filter Nat.Prime,
       p < q → (1 + η) * (1 - 1 / (p : ℝ)) ≤ 1 - 1 / (q : ℝ) := by
     intro p hp q hq hpq
-    simp only [Finset.mem_filter, Finset.mem_range] at hp hq
+    simp only [mem_filter, mem_range] at hp hq
     rw [hη]
     exact sep_of_le L p q hp.2 hq.2 hp.1.le hq.1.le hpq
   have hcc : c ≤ c / (1 - δ) := by
