@@ -33,7 +33,7 @@ section Meyniel_Game
 
 /-! # The ordinary visible game of cops and robber
 The robber and each cop can wait or traverse one edge. Histories supplied to a policy
-are stored newest observation first. Test walks supplied to `Hits` are chronological.
+are stored newest observation first. Test q31 supplied to `Hits` are chronological.
 -/
 
 namespace Meyniel
@@ -42,40 +42,40 @@ variable {V : Type u}
 
 def Step (G : SimpleGraph V) (u v : V) : Prop := u = v ∨ G.Adj u v
 
-structure Policy (G : SimpleGraph V) where
+structure q52 (G : SimpleGraph V) where
   pos : List V → V
   legal : ∀ x h, Step G (pos h) (pos (x :: h))
 
-def Policy.stay (G : SimpleGraph V) (v : V) : Policy G where
+def q52.stay (G : SimpleGraph V) (v : V) : q52 G where
   pos := fun _ => v
   legal := fun _ _ => Or.inl rfl
 
 /-- A capture by the end of a fixed walk. On a singleton only coincidence can count:
 there is no additional cop move after the final robber move. -/
-def Hits {G : SimpleGraph V} (s : Policy G) (h : List V) : List V → Prop
+def Hits {G : SimpleGraph V} (s : q52 G) (h : List V) : List V → Prop
   | [] => False
   | [x] => s.pos h = x
   | x :: y :: xs => s.pos h = x ∨ s.pos (x :: h) = x ∨ Hits s (x :: h) (y :: xs)
 
 /-- All consecutive robber positions are joined by a step. -/
-def LegalWord (G : SimpleGraph V) (w : List V) : Prop := w.IsChain (Step G)
+def q38 (G : SimpleGraph V) (w : List V) : Prop := w.IsChain (Step G)
 
 /-- A bounded perfect-information game tree. After the cops move they must be able
 to handle every legal response by the robber. -/
-def CatchesWithin (G : SimpleGraph V) (k : ℕ) : ℕ → (Fin k → V) → V → Prop
+def q2 (G : SimpleGraph V) (k : ℕ) : ℕ → (Fin k → V) → V → Prop
   | 0, c, r => ∃ i, c i = r
   | t+1, c, r => (∃ i, c i = r) ∨ ∃ c' : Fin k → V,
       (∀ i, Step G (c i) (c' i)) ∧
-      ((∃ i, c' i = r) ∨ ∀ r', Step G r r' → CatchesWithin G k t c' r')
+      ((∃ i, c' i = r) ∨ ∀ r', Step G r r' → q2 G k t c' r')
 
-def WinsWith (G : SimpleGraph V) (k : ℕ) : Prop :=
-  ∃ c : Fin k → V, ∀ r : V, ∃ t, CatchesWithin G k t c r
+def q6 (G : SimpleGraph V) (k : ℕ) : Prop :=
+  ∃ c : Fin k → V, ∀ r : V, ∃ t, q2 G k t c r
 
-noncomputable def copNumber (G : SimpleGraph V) : ℕ := sInf {k | WinsWith G k}
+noncomputable def q25 (G : SimpleGraph V) : ℕ := sInf {k | q6 G k}
 
-/-- Cop number bounded by the size of any winning team. -/
-theorem copNumber_le_of_win {G : SimpleGraph V} {k : ℕ} (hk : WinsWith G k) :
-    copNumber G ≤ k := Nat.sInf_le hk
+/-- Cop number bounded by the size of any winning q50. -/
+theorem copNumber_le_of_win {G : SimpleGraph V} {k : ℕ} (hk : q6 G k) :
+    q25 G ≤ k := Nat.sInf_le hk
 
 end Meyniel
 end Meyniel_Game
@@ -90,24 +90,24 @@ namespace Meyniel
 
 universe u v
 
-/-- Choosing the strategies successively on the *remaining* walks pays a logarithmic
+/-- Choosing the strategies successively on the *remaining* q31 pays a logarithmic
 factor, and requires no control over overlaps outside that remaining set. -/
 theorem greedy_residual {W : Type u} {S : Type v} (C : S → W → Prop) [∀ s, DecidablePred (C s)] (p : ℝ)
     (hp : p ≤ 1) (U : Finset W)
     (select : ∀ R ⊆ U, R.Nonempty → ∃ s, p * R.card ≤ (R.filter (C s)).card)
     (m : ℕ) :
-    ∃ team : List S, team.length ≤ m ∧
-      (↑(U.filter (fun w => ∀ s ∈ team, ¬ C s w)).card : ℝ) ≤ U.card * (1-p)^m := by
+    ∃ q50 : List S, q50.length ≤ m ∧
+      (↑(U.filter (fun w => ∀ s ∈ q50, ¬ C s w)).card : ℝ) ≤ U.card * (1-p)^m := by
   classical
   induction m with
   | zero => exact ⟨[], by simp, by simp⟩
   | succ m ih =>
-    obtain ⟨team, hl, hb⟩ := ih
-    let R := U.filter (fun w => ∀ s ∈ team, ¬ C s w)
+    obtain ⟨q50, hl, hb⟩ := ih
+    let R := U.filter (fun w => ∀ s ∈ q50, ¬ C s w)
     by_cases hR : R.Nonempty
     · obtain ⟨s, hs⟩ := select R (Finset.filter_subset ..) hR
-      refine ⟨s :: team, by simp; omega, ?_⟩
-      have hsame : U.filter (fun w => ∀ z ∈ s :: team, ¬ C z w) =
+      refine ⟨s :: q50, by simp; omega, ?_⟩
+      have hsame : U.filter (fun w => ∀ z ∈ s :: q50, ¬ C z w) =
           R.filter (fun w => ¬ C s w) := by
         ext w
         simp [R, and_left_comm, and_comm]
@@ -122,47 +122,47 @@ theorem greedy_residual {W : Type u} {S : Type v} (C : S → W → Prop) [∀ s,
         _ ≤ (U.card * (1-p)^m) * (1-p) := mul_le_mul_of_nonneg_right hb (by linarith)
         _ = _ := by ring
     · have he : R = ∅ := Finset.not_nonempty_iff_eq_empty.mp hR
-      refine ⟨team, by omega, ?_⟩
+      refine ⟨q50, by omega, ?_⟩
       change (R.card : ℝ) ≤ _
       rw [he]
       simp only [Finset.card_empty, Nat.cast_zero]
       exact mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by linarith) _)
 
-/-- An actual cover once the residual bound drops below one. -/
+/-- An q55 cover once the residual bound drops below one. -/
 theorem greedy_cover {W : Type u} {S : Type v} (C : S → W → Prop)
     [∀ s, DecidablePred (C s)] (p : ℝ) (hp : p ≤ 1) (U : Finset W)
     (select : ∀ R ⊆ U, R.Nonempty → ∃ s, p * R.card ≤ (R.filter (C s)).card)
     (m : ℕ) (small : (U.card : ℝ) * (1-p)^m < 1) :
-    ∃ team : List S, team.length ≤ m ∧ ∀ w ∈ U, ∃ s ∈ team, C s w := by
+    ∃ q50 : List S, q50.length ≤ m ∧ ∀ w ∈ U, ∃ s ∈ q50, C s w := by
   classical
-  obtain ⟨team, hl, hb⟩ := greedy_residual C p hp U select m
-  refine ⟨team, hl, ?_⟩
+  obtain ⟨q50, hl, hb⟩ := greedy_residual C p hp U select m
+  refine ⟨q50, hl, ?_⟩
   have hlt := hb.trans_lt small
-  have hempty : (U.filter (fun w => ∀ s ∈ team, ¬ C s w)).card < 1 := by
+  have hempty : (U.filter (fun w => ∀ s ∈ q50, ¬ C s w)).card < 1 := by
     exact_mod_cast hlt
   intro w hw
   by_contra! hmiss
-  have hm : w ∈ U.filter (fun w => ∀ s ∈ team, ¬ C s w) := Finset.mem_filter.mpr ⟨hw, hmiss⟩
+  have hm : w ∈ U.filter (fun w => ∀ s ∈ q50, ¬ C s w) := Finset.mem_filter.mpr ⟨hw, hmiss⟩
   have := Finset.card_pos.mpr ⟨_, hm⟩
   omega
 
 variable {V : Type u} {G : SimpleGraph V}
 
-/-- Following the covering team produces a winning game tree, even when the robber
+/-- Following the covering q50 produces a winning game tree, even when the robber
 sees all moves before choosing its next vertex. -/
-theorem catchesWithin_of_cover {k : ℕ} (team : Fin k → Policy G) (t : ℕ)
+theorem catchesWithin_of_cover {k : ℕ} (q50 : Fin k → q52 G) (t : ℕ)
     (h : List V) (r : V)
-    (cover : ∀ tail : List V, tail.length = t → LegalWord G (r :: tail) →
-      ∃ i, Hits (team i) h (r :: tail)) :
-    CatchesWithin G k t (fun i => (team i).pos h) r := by
+    (cover : ∀ tail : List V, tail.length = t → q38 G (r :: tail) →
+      ∃ i, Hits (q50 i) h (r :: tail)) :
+    q2 G k t (fun i => (q50 i).pos h) r := by
   induction t generalizing h r with
   | zero =>
-    exact cover [] rfl (by simp [LegalWord])
+    exact cover [] rfl (by simp [q38])
   | succ t ih =>
-    by_cases hstart : ∃ i, (team i).pos h = r
+    by_cases hstart : ∃ i, (q50 i).pos h = r
     · exact Or.inl hstart
-    refine Or.inr ⟨fun i => (team i).pos (r::h), fun i => (team i).legal r h, ?_⟩
-    by_cases hmove : ∃ i, (team i).pos (r :: h) = r
+    refine Or.inr ⟨fun i => (q50 i).pos (r::h), fun i => (q50 i).legal r h, ?_⟩
+    by_cases hmove : ∃ i, (q50 i).pos (r :: h) = r
     · exact Or.inl hmove
     refine Or.inr (fun y hy => ih (r :: h) y ?_)
     intro tail ht hw
@@ -173,20 +173,20 @@ theorem catchesWithin_of_cover {k : ℕ} (team : Fin k → Policy G) (t : ℕ)
     · exact ⟨i, hc⟩
 
 /-- The subtype of legal chronological words is a subset of all `n^(T+1)` words. -/
-noncomputable def walks [Fintype V] (G : SimpleGraph V) (T : ℕ) : Finset (Fin (T+1) → V) := by
+noncomputable def q31 [Fintype V] (G : SimpleGraph V) (T : ℕ) : Finset (Fin (T+1) → V) := by
   classical
-  exact Finset.univ.filter (fun w => LegalWord G (List.ofFn w))
+  exact Finset.univ.filter (fun w => q38 G (List.ofFn w))
 
 theorem walks_card_le [Fintype V] (G : SimpleGraph V) (T : ℕ) :
-    (walks G T).card ≤ Fintype.card V ^ (T+1) := by
+    (q31 G T).card ≤ Fintype.card V ^ (T+1) := by
   classical
-  simpa [walks] using Finset.card_le_card (Finset.filter_subset
-    (fun w : Fin (T+1) → V => LegalWord G (List.ofFn w)) Finset.univ)
+  simpa [q31] using Finset.card_le_card (Finset.filter_subset
+    (fun w : Fin (T+1) → V => q38 G (List.ofFn w)) Finset.univ)
 
-theorem winsWith_of_word_cover [Fintype V] {k T : ℕ} (team : Fin k → Policy G)
-    (cover : ∀ w ∈ walks G T, ∃ i, Hits (team i) [] (List.ofFn w)) :
-    WinsWith G k := by
-  refine ⟨fun i => (team i).pos [], fun r => ⟨T, catchesWithin_of_cover team T [] r ?_⟩⟩
+theorem winsWith_of_word_cover [Fintype V] {k T : ℕ} (q50 : Fin k → q52 G)
+    (cover : ∀ w ∈ q31 G T, ∃ i, Hits (q50 i) [] (List.ofFn w)) :
+    q6 G k := by
+  refine ⟨fun i => (q50 i).pos [], fun r => ⟨T, catchesWithin_of_cover q50 T [] r ?_⟩⟩
   intro tail ht hw
   let l := r :: tail
   have hlen : l.length = T+1 := by simp [l, ht]
@@ -197,7 +197,7 @@ theorem winsWith_of_word_cover [Fintype V] {k T : ℕ} (team : Fin k → Policy 
     · intro i hi hj
       rw [List.getElem_ofFn]
       rfl
-  have hm : w ∈ walks G T := by
+  have hm : w ∈ q31 G T := by
     classical
     apply Finset.mem_filter.mpr
     exact ⟨Finset.mem_univ _, hword.symm ▸ hw⟩
@@ -212,18 +212,18 @@ end Meyniel_Cover
 -- === BEGIN Meyniel.Bounds ===
 section Meyniel_Bounds
 
-/-! # Choosing the time horizon and the number of cops -/
+/-! # Choosing the time q44 and the number of cops -/
 
 namespace Meyniel
 open scoped Classical
 
-noncomputable def horizon (N D : ℕ) : ℕ := ⌈(D : ℝ) * Real.log N / Real.log 2⌉₊
-noncomputable def diamThreshold (N : ℕ) : ℕ := ⌈(N : ℝ) ^ (1/4 : ℝ) / Real.log (2*N)⌉₊
-noncomputable def budget (N T : ℕ) : ℕ :=
+noncomputable def q44 (N D : ℕ) : ℕ := ⌈(D : ℝ) * Real.log N / Real.log 2⌉₊
+noncomputable def q15 (N : ℕ) : ℕ := ⌈(N : ℝ) ^ (1/4 : ℝ) / Real.log (2*N)⌉₊
+noncomputable def q17 (N T : ℕ) : ℕ :=
   ⌊Real.sqrt (2*N) * ((T+1 : ℕ) : ℝ) * Real.log N⌋₊ + 1
 
 theorem horizon_large (N D : ℕ) :
-    D * Real.log N ≤ (horizon N D : ℝ) * Real.log 2 :=
+    D * Real.log N ≤ (q44 N D : ℝ) * Real.log 2 :=
   (div_le_iff₀ (Real.log_pos (by norm_num : (1:ℝ) < 2))).mp (Nat.le_ceil _)
 
 theorem power_decay {x p : ℝ} (hx : 0 < x) (hp : p ≤ 1) {m : ℕ}
@@ -239,12 +239,12 @@ theorem power_decay {x p : ℝ} (hx : 0 < x) (hp : p ≤ 1) {m : ℕ}
 /-- The one-cop estimate on arbitrary residual walk families. All seed choices have
 already been fixed when the policy in the conclusion is selected. -/
 def WalkFraction {V : Type*} [Fintype V] (G : SimpleGraph V) (T : ℕ) (p : ℝ) : Prop :=
-  ∀ R ⊆ walks G T, R.Nonempty → ∃ s : Policy G,
+  ∀ R ⊆ q31 G T, R.Nonempty → ∃ s : q52 G,
     p * R.card ≤ (R.filter (fun w => Hits s [] (List.ofFn w))).card
 
 theorem winsWith_budget {V : Type*} [Fintype V] [Nonempty V] {G : SimpleGraph V}
     {N T : ℕ} (hN : 1 ≤ N) (hsize : Fintype.card V ≤ N)
-    (hf : WalkFraction G T (1 / Real.sqrt (2*N))) : WinsWith G (budget N T) := by
+    (hf : WalkFraction G T (1 / Real.sqrt (2*N))) : q6 G (q17 N T) := by
   classical
   let p : ℝ := 1 / Real.sqrt (2*N)
   have hn : 1 ≤ (N : ℝ) := by exact_mod_cast hN
@@ -253,31 +253,31 @@ theorem winsWith_budget {V : Type*} [Fintype V] [Nonempty V] {G : SimpleGraph V}
     nlinarith
   have hs0 : 0 < Real.sqrt (2*N) := by linarith
   have hp : p ≤ 1 := (div_le_one hs0).mpr hs
-  have hb : Real.sqrt (2*N) * ((T+1 : ℕ) : ℝ) * Real.log N < (budget N T : ℝ) := by
-    unfold budget
+  have hb : Real.sqrt (2*N) * ((T+1 : ℕ) : ℝ) * Real.log N < (q17 N T : ℝ) := by
+    unfold q17
     push_cast
     simpa only [Nat.cast_add, Nat.cast_one] using Nat.lt_floor_add_one
       (Real.sqrt (2*N) * ((T : ℝ)+1) * Real.log N)
-  have hdec : (N : ℝ)^(T+1) * (1-p)^(budget N T) < 1 := by
+  have hdec : (N : ℝ)^(T+1) * (1-p)^(q17 N T) < 1 := by
     apply power_decay (pow_pos (by linarith) _) hp
     rw [Real.log_pow]
     dsimp [p]
     rw [mul_one_div, lt_div_iff₀ hs0]
     nlinarith [hb]
-  have hcard : ((walks G T).card : ℝ) ≤ (N:ℝ)^(T+1) := by
+  have hcard : ((q31 G T).card : ℝ) ≤ (N:ℝ)^(T+1) := by
     exact_mod_cast (walks_card_le G T).trans (Nat.pow_le_pow_left hsize _)
   have hsmall := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hcard
-    (pow_nonneg (sub_nonneg.mpr hp) (budget N T))) hdec
-  obtain ⟨L, hlen, hc⟩ := greedy_cover (fun (s : Policy G) w => Hits s [] (List.ofFn w))
-    p hp (walks G T) hf (budget N T) hsmall
-  let team (i : Fin (budget N T)) : Policy G :=
-    if hi : i.val < L.length then L.get ⟨i.val,hi⟩ else Policy.stay G (Classical.arbitrary V)
-  apply winsWith_of_word_cover team
+    (pow_nonneg (sub_nonneg.mpr hp) (q17 N T))) hdec
+  obtain ⟨L, hlen, hc⟩ := greedy_cover (fun (s : q52 G) w => Hits s [] (List.ofFn w))
+    p hp (q31 G T) hf (q17 N T) hsmall
+  let q50 (i : Fin (q17 N T)) : q52 G :=
+    if hi : i.val < L.length then L.get ⟨i.val,hi⟩ else q52.stay G (Classical.arbitrary V)
+  apply winsWith_of_word_cover q50
   intro w hw
   obtain ⟨s, hmem, hit⟩ := hc w hw
   obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hmem
   refine ⟨⟨i.val, lt_of_lt_of_le i.isLt hlen⟩, ?_⟩
-  simpa [team, i.isLt] using hit
+  simpa [q50, i.isLt] using hit
 
 end Meyniel
 end Meyniel_Bounds
@@ -289,37 +289,37 @@ section Meyniel_Extension
 namespace Meyniel.Extension
 variable {V : Type*} {G : SimpleGraph V} {T : ℕ}
 
-/-- A fixed shortest route from each possible endpoint to the common home. -/
-noncomputable def route (hc : G.Connected) (x home : V) : G.Walk x home :=
+/-- A fixed shortest q32 from each possible endpoint to the common home. -/
+noncomputable def q32 (hc : G.Connected) (x home : V) : G.Walk x home :=
   (hc.exists_walk_length_eq_dist x home).choose
 
 theorem route_length (hc : G.Connected) (x home : V) :
-    (route hc x home).length = G.dist x home :=
+    (q32 hc x home).length = G.dist x home :=
   (hc.exists_walk_length_eq_dist x home).choose_spec
 
-noncomputable def extendWord (hc : G.Connected) (home : V) (w : Fin (T+1) → V)
+noncomputable def q9 (hc : G.Connected) (home : V) (w : Fin (T+1) → V)
     (t : ℕ) : V :=
   if h : t < T then w ⟨t, by omega⟩
-  else (route hc (w (Fin.last T)) home).getVert (t-T)
+  else (q32 hc (w (Fin.last T)) home).getVert (t-T)
 
 theorem extendWord_at (hc : G.Connected) (home : V) (w : Fin (T+1) → V) (i : Fin (T+1)) :
-    extendWord hc home w i.val = w i := by
+    q9 hc home w i.val = w i := by
   obtain ⟨t, ht⟩ := i
   by_cases h : t < T
-  · simp [extendWord, h]
+  · simp [q9, h]
   · have he : t = T := by omega
     subst t
-    simp [extendWord, Fin.last]
+    simp [q9, Fin.last]
 
-theorem extendWord_after (hc : G.Connected) (home : V) (w : Fin (T+1) → V)
+theorem q26 (hc : G.Connected) (home : V) (w : Fin (T+1) → V)
     {t : ℕ} (ht : T ≤ t) :
-    extendWord hc home w t = (route hc (w (Fin.last T)) home).getVert (t-T) := by
-  simp [extendWord, Nat.not_lt.mpr ht]
+    q9 hc home w t = (q32 hc (w (Fin.last T)) home).getVert (t-T) := by
+  simp [q9, Nat.not_lt.mpr ht]
 
 theorem extendWord_home [Finite V] (hc : G.Connected) (home : V) (w : Fin (T+1) → V)
-    {t : ℕ} (ht : T + G.diam ≤ t) : extendWord hc home w t = home := by
+    {t : ℕ} (ht : T + G.diam ≤ t) : q9 hc home w t = home := by
   letI : Nonempty V := ⟨home⟩
-  rw [extendWord_after hc home w (by omega)]
+  rw [q26 hc home w (by omega)]
   apply SimpleGraph.Walk.getVert_of_length_le
   rw [route_length]
   have hd : G.dist (w (Fin.last T)) home ≤ G.diam :=
@@ -327,16 +327,16 @@ theorem extendWord_home [Finite V] (hc : G.Connected) (home : V) (w : Fin (T+1) 
   omega
 
 theorem extendWord_step (hc : G.Connected) (home : V) (w : Fin (T+1) → V)
-    (hw : LegalWord G (List.ofFn w)) (t : ℕ) :
-    Step G (extendWord hc home w t) (extendWord hc home w (t+1)) := by
+    (hw : q38 G (List.ofFn w)) (t : ℕ) :
+    Step G (q9 hc home w t) (q9 hc home w (t+1)) := by
   by_cases ht : t < T
-  · have he (i : ℕ) (hi : i < T+1) : extendWord hc home w i = w ⟨i, hi⟩ :=
+  · have he (i : ℕ) (hi : i < T+1) : q9 hc home w i = w ⟨i, hi⟩ :=
       extendWord_at hc home w ⟨i, hi⟩
     rw [he t (by omega), he (t+1) (by omega)]
     exact List.isChain_ofFn.mp hw t (by omega)
   · have h : T ≤ t := by omega
-    rw [extendWord_after hc home w h, extendWord_after hc home w (by omega)]
-    let path := route hc (w (Fin.last T)) home
+    rw [q26 hc home w h, q26 hc home w (by omega)]
+    let path := q32 hc (w (Fin.last T)) home
     change Step G (path.getVert (t - T)) (path.getVert (t + 1 - T))
     rw [show t+1-T = (t-T)+1 by omega]
     by_cases hl : t - T < path.length
@@ -359,44 +359,44 @@ open SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V} {a b : V}
 
-/-- The projection index measured in the current connected territory. -/
-noncomputable def shadow (p : G.Walk a b) (r : V) : ℕ := min p.length (G.dist a r)
+/-- The projection q43 measured in the current connected territory. -/
+noncomputable def q14 (p : G.Walk a b) (r : V) : ℕ := min p.length (G.dist a r)
 
 lemma shadow_on_path (p : G.Walk a b) (geo : p.length = G.dist a b)
-    (i : ℕ) (hi : i ≤ p.length) : shadow p (p.getVert i) = i := by
+    (i : ℕ) (hi : i ≤ p.length) : q14 p (p.getVert i) = i := by
   have eqn := length_eq_dist_of_subwalk geo (p.isSubwalk_take i)
   rw [p.take_length, inf_eq_left.mpr hi] at eqn
-  simp [shadow, ← eqn, hi]
+  simp [q14, ← eqn, hi]
 
 lemma shadow_step (p : G.Walk a b) {r s : V} (h : r = s ∨ G.Adj r s) :
-    shadow p r ≤ shadow p s + 1 ∧ shadow p s ≤ shadow p r + 1 := by
+    q14 p r ≤ q14 p s + 1 ∧ q14 p s ≤ q14 p r + 1 := by
   rcases h with rfl | hadj
   · omega
   have hdist := hadj.diff_dist_adj (u := a)
-  unfold shadow
+  unfold q14
   omega
 
-/-- Move one integer step towards a requested index. An illegal input jump
+/-- Move one integer step towards a requested q43. An illegal input jump
 is harmless: the cop still makes a legal move. -/
-def approach (i goal : ℕ) : ℕ := max (i - 1) (min (i + 1) goal)
+def q41 (i goal : ℕ) : ℕ := max (i - 1) (min (i + 1) goal)
 
-lemma approach_step (i goal : ℕ) : approach i goal ≤ i + 1 ∧ i ≤ approach i goal + 1 := by
-  unfold approach
+lemma approach_step (i goal : ℕ) : q41 i goal ≤ i + 1 ∧ i ≤ q41 i goal + 1 := by
+  unfold q41
   omega
 
 /-- At a cop turn the most recent robber observation heads the list. -/
-noncomputable def index (p : G.Walk a b) : List V → ℕ
+noncomputable def q43 (p : G.Walk a b) : List V → ℕ
   | [] => 0
-  | r :: h => approach (index p h) (shadow p r)
+  | r :: h => q41 (q43 p h) (q14 p r)
 
-lemma index_le (p : G.Walk a b) (h : List V) : index p h ≤ p.length := by
+lemma index_le (p : G.Walk a b) (h : List V) : q43 p h ≤ p.length := by
   induction h with
-  | nil => simp [index]
+  | nil => simp [q43]
   | cons x h ih =>
-    simp only [index, approach, shadow]
+    simp only [q43, q41, q14]
     omega
 
-lemma vertices_step (p : G.Walk a b) {i j : ℕ} (hi : i ≤ p.length) (hj : j ≤ p.length)
+lemma q29 (p : G.Walk a b) {i j : ℕ} (hi : i ≤ p.length) (hj : j ≤ p.length)
     (h : i ≤ j + 1 ∧ j ≤ i + 1) : p.getVert i = p.getVert j ∨ G.Adj (p.getVert i) (p.getVert j) := by
   rcases (lt_trichotomy i j) with hlt | rfl | hgt
   · have e : j = i + 1 := by omega
@@ -407,14 +407,14 @@ lemma vertices_step (p : G.Walk a b) {i j : ℕ} (hi : i ≤ p.length) (hj : j �
     subst i
     exact Or.inr (p.adj_getVert_succ (by omega)).symm
 
-noncomputable def position (p : G.Walk a b) (h : List V) : V := p.getVert (index p h)
+noncomputable def q1 (p : G.Walk a b) (h : List V) : V := p.getVert (q43 p h)
 
 lemma legal (p : G.Walk a b) (r : V) (h : List V) :
-    position p h = position p (r :: h) ∨ G.Adj (position p h) (position p (r :: h)) := by
-  apply vertices_step p (index_le p _) (index_le p _)
-  simpa [index, and_comm] using approach_step (index p h) (shadow p r)
+    q1 p h = q1 p (r :: h) ∨ G.Adj (q1 p h) (q1 p (r :: h)) := by
+  apply q29 p (index_le p _) (index_le p _)
+  simpa [q43, and_comm] using approach_step (q43 p h) (q14 p r)
 
-@[simp] lemma position_nil (p : G.Walk a b) : position p [] = a := by simp [position, index]
+@[simp] lemma position_nil (p : G.Walk a b) : q1 p [] = a := by simp [q1, q43]
 
 /-- A diametral geodesic has exactly `diam + 1` distinct vertices available
 for deletion, even when the diameter is zero. -/
@@ -434,12 +434,12 @@ namespace Meyniel.Guard
 open SimpleGraph
 variable {V : Type*} {G : SimpleGraph V} {a b : V} {k : ℕ}
 
-noncomputable def policy (p : G.Walk a b) : Policy G where
-  pos := position p
+noncomputable def policy (p : G.Walk a b) : q52 G where
+  pos := q1 p
   legal := legal p
 
-private lemma add_time {t : ℕ} {c : Fin k → V} {r : V} (h : CatchesWithin G k t c r) :
-    CatchesWithin G k (t+1) c r := by
+private lemma add_time {t : ℕ} {c : Fin k → V} {r : V} (h : q2 G k t c r) :
+    q2 G k (t+1) c r := by
   induction t generalizing c r with
   | zero => exact Or.inl h
   | succ t ih =>
@@ -448,18 +448,18 @@ private lemma add_time {t : ℕ} {c : Fin k → V} {r : V} (h : CatchesWithin G 
     · exact Or.inr ⟨d, hd, Or.inl cap⟩
     · exact Or.inr ⟨d, hd, Or.inr (fun r' hr' => ih (hnext r' hr'))⟩
 
-private lemma more_time {t t' : ℕ} {c : Fin k → V} {r : V} (h : CatchesWithin G k t c r)
-    (ht : t ≤ t') : CatchesWithin G k t' c r := by
+private lemma more_time {t t' : ℕ} {c : Fin k → V} {r : V} (h : q2 G k t c r)
+    (ht : t ≤ t') : q2 G k t' c r := by
   induction t', ht using Nat.le_induction with
   | base => exact h
   | succ t' _ ih => exact add_time ih
 
 /-- Finite branching turns separate finite capture times after each possible
-robber reply into a uniform finite time before the cops' move. -/
+robber q49 into a uniform finite time before the cops' move. -/
 private lemma advance [Fintype V] {c d : Fin k → V} {r : V} (hm : ∀ i, Step G (c i) (d i))
-    (hw : ∀ s, Step G r s → ∃ t, CatchesWithin G k t d s) : ∃ t, CatchesWithin G k t c r := by
+    (hw : ∀ s, Step G r s → ∃ t, q2 G k t d s) : ∃ t, q2 G k t c r := by
   classical
-  have hp : ∀ s, ∃ t, Step G r s → CatchesWithin G k t d s := by
+  have hp : ∀ s, ∃ t, Step G r s → q2 G k t d s := by
     intro s
     by_cases h : Step G r s
     · obtain ⟨t, ht⟩ := hw s h
@@ -470,47 +470,47 @@ private lemma advance [Fintype V] {c d : Fin k → V} {r : V} (hm : ∀ i, Step 
     more_time (htimes s hs) (Finset.le_sup (f := times) (Finset.mem_univ s)))⟩⟩
 
 /-- The path guard is slot zero. The other cops retain their local numbering. -/
-private def team (g : V) (c : Fin k → V) : Fin (k+1) → V := Fin.cons g c
+private def q50 (g : V) (c : Fin k → V) : Fin (k+1) → V := Fin.cons g c
 
-private lemma team_step {g g' : V} {c d : Fin k → V} (h : Step G g g')
-    (hc : ∀ i, Step G (c i) (d i)) : ∀ i, Step G (team g c i) (team g' d i) := by
+private lemma q27 {g g' : V} {c d : Fin k → V} (h : Step G g g')
+    (hc : ∀ i, Step G (c i) (d i)) : ∀ i, Step G (q50 g c i) (q50 g' d i) := by
   intro i
   refine Fin.cases ?_ (fun j => ?_) i
-  · simpa [team] using h
-  · simpa [team] using hc j
+  · simpa [q50] using h
+  · simpa [q50] using hc j
 
-private noncomputable abbrev target (p : G.Walk a b) (r : V) := p.getVert (shadow p r)
+private noncomputable abbrev q19 (p : G.Walk a b) (r : V) := p.getVert (q14 p r)
 
 private lemma target_step (p : G.Walk a b) {r s : V} (h : Step G r s) :
-    Step G (target p r) (target p s) :=
-  vertices_step p (min_le_left ..) (min_le_left ..) (shadow_step p h)
+    Step G (q19 p r) (q19 p s) :=
+  q29 p (min_le_left ..) (min_le_left ..) (shadow_step p h)
 
 private lemma target_eq (p : G.Walk a b) (geo : p.length = G.dist a b) {r : V}
-    (hr : r ∈ p.support) : target p r = r := by
+    (hr : r ∈ p.support) : q19 p r = r := by
   obtain ⟨i, rfl, hi⟩ := Walk.mem_support_iff_exists_getVert.mp hr
-  rw [target, shadow_on_path p geo i hi]
+  rw [q19, shadow_on_path p geo i hi]
 
-private lemma hit_guard (p : G.Walk a b) (geo : p.length = G.dist a b) {r g : V}
-    (aligned : Step G g (target p r)) (hr : r ∈ p.support) (c : Fin k → V) :
-    ∃ t, CatchesWithin G (k+1) t (team g c) r := by
+private lemma q46 (p : G.Walk a b) (geo : p.length = G.dist a b) {r g : V}
+    (aligned : Step G g (q19 p r)) (hr : r ∈ p.support) (c : Fin k → V) :
+    ∃ t, q2 G (k+1) t (q50 g c) r := by
   have hg : Step G g r := target_eq p geo hr ▸ aligned
-  exact ⟨1, Or.inr ⟨team r c, team_step hg (fun _ => Or.inl rfl), Or.inl ⟨0, rfl⟩⟩⟩
+  exact ⟨1, Or.inr ⟨q50 r c, q27 hg (fun _ => Or.inl rfl), Or.inl ⟨0, rfl⟩⟩⟩
 
 /-- The residual component uses distances within its own induced graph. -/
-abbrev Outside (p : G.Walk a b) := G.induce {x : V | x ∉ p.support}
+abbrev q30 (p : G.Walk a b) := G.induce {x : V | x ∉ p.support}
 
-private abbrev embed {p : G.Walk a b} {C : (Outside p).ConnectedComponent} (v : C) : V :=
+private abbrev q11 {p : G.Walk a b} {C : (q30 p).ConnectedComponent} (v : C) : V :=
   v.val.val
 
-private lemma embed_step {p : G.Walk a b} {C : (Outside p).ConnectedComponent} {v w : C}
-    (h : Step C.toSimpleGraph v w) : Step G (embed v) (embed w) := by
+private lemma embed_step {p : G.Walk a b} {C : (q30 p).ConnectedComponent} {v w : C}
+    (h : Step C.toSimpleGraph v w) : Step G (q11 v) (q11 w) := by
   rcases h with rfl | adj
   · exact Or.inl rfl
   · exact Or.inr adj
 
-private lemma reply {p : G.Walk a b} {C : (Outside p).ConnectedComponent} (v : C)
-    {r : V} (h : Step G (embed v) r) :
-    r ∈ p.support ∨ ∃ w : C, embed w = r ∧ Step C.toSimpleGraph v w := by
+private lemma q49 {p : G.Walk a b} {C : (q30 p).ConnectedComponent} (v : C)
+    {r : V} (h : Step G (q11 v) r) :
+    r ∈ p.support ∨ ∃ w : C, q11 w = r ∧ Step C.toSimpleGraph v w := by
   classical
   by_cases hr : r ∈ p.support
   · exact Or.inl hr
@@ -518,32 +518,32 @@ private lemma reply {p : G.Walk a b} {C : (Outside p).ConnectedComponent} (v : C
   rcases h with he | adj
   · exact ⟨v, he, Or.inl rfl⟩
   · let s : {x : V | x ∉ p.support} := ⟨r, hr⟩
-    have hadj : (Outside p).Adj v.val s := adj
+    have hadj : (q30 p).Adj v.val s := adj
     exact ⟨⟨s, C.mem_supp_of_adj_mem_supp v.property hadj⟩, rfl, Or.inr hadj⟩
 
-/-- Once the remaining team occupies local cop positions, it can follow a
+/-- Once the remaining q50 occupies local cop positions, it can follow a
 winning strategy inside the component. Any attempted exit gives the guard
 a capture on its next turn. -/
 private lemma play_inside [Fintype V] {p : G.Walk a b} (geo : p.length = G.dist a b)
-    {C : (Outside p).ConnectedComponent} {t : ℕ} {c : Fin k → C} {r : C}
-    (win : CatchesWithin C.toSimpleGraph k t c r) {g : V}
-    (aligned : Step G g (target p (embed r))) :
-    ∃ m, CatchesWithin G (k+1) m (team g (fun i => embed (c i))) (embed r) := by
+    {C : (q30 p).ConnectedComponent} {t : ℕ} {c : Fin k → C} {r : C}
+    (win : q2 C.toSimpleGraph k t c r) {g : V}
+    (aligned : Step G g (q19 p (q11 r))) :
+    ∃ m, q2 G (k+1) m (q50 g (fun i => q11 (c i))) (q11 r) := by
   induction t generalizing c r g with
   | zero =>
     obtain ⟨i, hi⟩ := win
-    exact ⟨0, i.succ, by simpa [team] using congrArg embed hi⟩
+    exact ⟨0, i.succ, by simpa [q50] using congrArg q11 hi⟩
   | succ t ih =>
     rcases win with ⟨i, hi⟩ | ⟨d, hd, ⟨i, hi⟩ | cont⟩
-    · exact ⟨0, i.succ, by simpa [team] using congrArg embed hi⟩
-    · refine ⟨1, Or.inr ⟨team (target p (embed r)) (fun j => embed (d j)),
-        team_step aligned (fun j => embed_step (hd j)), Or.inl ⟨i.succ, ?_⟩⟩⟩
-      simpa [team] using congrArg embed hi
-    · apply advance (team_step aligned (fun j => embed_step (hd j)))
+    · exact ⟨0, i.succ, by simpa [q50] using congrArg q11 hi⟩
+    · refine ⟨1, Or.inr ⟨q50 (q19 p (q11 r)) (fun j => q11 (d j)),
+        q27 aligned (fun j => embed_step (hd j)), Or.inl ⟨i.succ, ?_⟩⟩⟩
+      simpa [q50] using congrArg q11 hi
+    · apply advance (q27 aligned (fun j => embed_step (hd j)))
       intro s hs
       have ready := target_step p hs
-      obtain hpath | ⟨w, rfl, hw⟩ := reply r hs
-      · exact hit_guard p geo ready hpath _
+      obtain hpath | ⟨w, rfl, hw⟩ := q49 r hs
+      · exact q46 p geo ready hpath _
       · exact ih (cont w hw) ready
 
 end Meyniel.Guard
@@ -558,13 +558,13 @@ variable {V : Type*} {G : SimpleGraph V} {a b : V} {k : ℕ}
 fixed routes in the full graph. The robber can enter the boundary during
 deployment, in which event the guard immediately finishes the game. -/
 private lemma deploy [Fintype V] {p : G.Walk a b} (geo : p.length = G.dist a b)
-    {C : (Outside p).ConnectedComponent} (route : ℕ → Fin k → V)
-    (moves : ∀ j i, Step G (route j i) (route (j+1) i)) (L : ℕ)
-    (finish : ∀ (r : C) (g : V), Step G g (target p (embed r)) →
-      ∃ t, CatchesWithin G (k+1) t (team g (route L)) (embed r)) :
+    {C : (q30 p).ConnectedComponent} (q32 : ℕ → Fin k → V)
+    (moves : ∀ j i, Step G (q32 j i) (q32 (j+1) i)) (L : ℕ)
+    (finish : ∀ (r : C) (g : V), Step G g (q19 p (q11 r)) →
+      ∃ t, q2 G (k+1) t (q50 g (q32 L)) (q11 r)) :
     ∀ (remaining j : ℕ), j + remaining = L → ∀ (r : C) (g : V),
-      Step G g (target p (embed r)) →
-      ∃ t, CatchesWithin G (k+1) t (team g (route j)) (embed r) := by
+      Step G g (q19 p (q11 r)) →
+      ∃ t, q2 G (k+1) t (q50 g (q32 j)) (q11 r) := by
   intro remaining
   induction remaining with
   | zero =>
@@ -574,11 +574,11 @@ private lemma deploy [Fintype V] {p : G.Walk a b} (geo : p.length = G.dist a b)
     exact finish
   | succ m ih =>
     intro j hj r g hg
-    apply advance (team_step hg (moves j))
+    apply advance (q27 hg (moves j))
     intro s hs
     have ready := target_step p hs
-    obtain hpath | ⟨w, rfl, _⟩ := reply r hs
-    · exact hit_guard p geo ready hpath _
+    obtain hpath | ⟨w, rfl, _⟩ := q49 r hs
+    · exact q46 p geo ready hpath _
     · exact ih (j+1) (by omega) w _ ready
 
 private lemma walk_step (w : G.Walk a b) (j : ℕ) :
@@ -589,68 +589,68 @@ private lemma walk_step (w : G.Walk a b) (j : ℕ) :
       (w.getVert_of_length_le (by omega)).symm)
 
 private lemma start_in_component [Fintype V] (conn : G.Connected) {p : G.Walk a b}
-    (geo : p.length = G.dist a b) {C : (Outside p).ConnectedComponent}
-    (win : WinsWith C.toSimpleGraph k) (r : C) (g : V) (ready : Step G g (target p (embed r))) :
-    ∃ t, CatchesWithin G (k+1) t (team g (fun _ => a : Fin k → V)) (embed r) := by
+    (geo : p.length = G.dist a b) {C : (q30 p).ConnectedComponent}
+    (win : q6 C.toSimpleGraph k) (r : C) (g : V) (ready : Step G g (q19 p (q11 r))) :
+    ∃ t, q2 G (k+1) t (q50 g (fun _ => a : Fin k → V)) (q11 r) := by
   classical
   obtain ⟨c, hc⟩ := win
-  let ws (i : Fin k) : G.Walk a (embed (c i)) := (conn a (embed (c i))).some
+  let ws (i : Fin k) : G.Walk a (q11 (c i)) := (conn a (q11 (c i))).some
   let L := Finset.univ.sup (fun i => (ws i).length)
-  let route (j : ℕ) (i : Fin k) := (ws i).getVert j
-  have endroute : route L = (fun i => embed (c i)) := by
+  let q32 (j : ℕ) (i : Fin k) := (ws i).getVert j
+  have endroute : q32 L = (fun i => q11 (c i)) := by
     funext i
     exact (ws i).getVert_of_length_le (Finset.le_sup (f := fun i => (ws i).length) (Finset.mem_univ i))
-  have start : route 0 = (fun _ => a) := by funext i; simp [route]
-  have finish : ∀ (s : C) (u : V), Step G u (target p (embed s)) →
-      ∃ t, CatchesWithin G (k+1) t (team u (route L)) (embed s) := by
+  have start : q32 0 = (fun _ => a) := by funext i; simp [q32]
+  have finish : ∀ (s : C) (u : V), Step G u (q19 p (q11 s)) →
+      ∃ t, q2 G (k+1) t (q50 u (q32 L)) (q11 s) := by
     intro s u hu
     rw [endroute]
     obtain ⟨t, ht⟩ := hc s
     exact play_inside geo ht hu
   rw [← start]
-  exact deploy geo route (fun j i => walk_step (ws i) j) L finish L 0 (by omega) r g ready
+  exact deploy geo q32 (fun j i => walk_step (ws i) j) L finish L 0 (by omega) r g ready
 
 private lemma acquire [Fintype V] (p : G.Walk a b) (tail : Fin k → V)
-    (finish : ∀ r g, Step G g (target p r) → ∃ t, CatchesWithin G (k+1) t (team g tail) r) :
-    ∀ (fuel i : ℕ), i ≤ p.length → p.length ≤ i + fuel → ∀ r, i ≤ shadow p r + 1 →
-      ∃ t, CatchesWithin G (k+1) t (team (p.getVert i) tail) r := by
+    (finish : ∀ r g, Step G g (q19 p r) → ∃ t, q2 G (k+1) t (q50 g tail) r) :
+    ∀ (fuel i : ℕ), i ≤ p.length → p.length ≤ i + fuel → ∀ r, i ≤ q14 p r + 1 →
+      ∃ t, q2 G (k+1) t (q50 (p.getVert i) tail) r := by
   intro fuel
   induction fuel with
   | zero =>
     intro i hi hf r hnear
     apply finish
-    apply vertices_step p hi (min_le_left ..)
-    have : shadow p r ≤ p.length := min_le_left .. 
-    exact ⟨hnear, show shadow p r ≤ i + 1 by omega⟩
+    apply q29 p hi (min_le_left ..)
+    have : q14 p r ≤ p.length := min_le_left .. 
+    exact ⟨hnear, show q14 p r ≤ i + 1 by omega⟩
   | succ m ih =>
     intro i hi hf r hnear
-    by_cases ready : shadow p r ≤ i + 1
-    · exact finish _ _ (vertices_step p hi (min_le_left ..) ⟨hnear, ready⟩)
-    · have hbound : shadow p r ≤ p.length := min_le_left ..
+    by_cases ready : q14 p r ≤ i + 1
+    · exact finish _ _ (q29 p hi (min_le_left ..) ⟨hnear, ready⟩)
+    · have hbound : q14 p r ≤ p.length := min_le_left ..
       have hadj : G.Adj (p.getVert i) (p.getVert (i+1)) := p.adj_getVert_succ (by omega)
-      apply advance (team_step (Or.inr hadj) (fun _ => Or.inl rfl))
+      apply advance (q27 (Or.inr hadj) (fun _ => Or.inl rfl))
       intro s hs
       have hstep := shadow_step p hs
       exact ih (i+1) (by omega) (by omega) s (by omega)
 
-/-- One geodesic guard plus a team that wins in each possible residual
-component wins in the full graph. The team starts together before the robber
+/-- One geodesic guard plus a q50 that wins in each possible residual
+component wins in the full graph. The q50 starts together before the robber
 is placed. The winning component and the routes to its starts are chosen
 only after the guard acquires its projection. -/
 theorem wins_with_guard [Fintype V] (conn : G.Connected) (p : G.Walk a b)
     (geo : p.length = G.dist a b)
-    (win : ∀ C : (Outside p).ConnectedComponent, WinsWith C.toSimpleGraph k) :
-    WinsWith G (k+1) := by
+    (win : ∀ C : (q30 p).ConnectedComponent, q6 C.toSimpleGraph k) :
+    q6 G (k+1) := by
   classical
   let tail : Fin k → V := fun _ => a
-  refine ⟨team a tail, fun r => ?_⟩
-  have finish : ∀ s g, Step G g (target p s) →
-      ∃ t, CatchesWithin G (k+1) t (team g tail) s := by
+  refine ⟨q50 a tail, fun r => ?_⟩
+  have finish : ∀ s g, Step G g (q19 p s) →
+      ∃ t, q2 G (k+1) t (q50 g tail) s := by
     intro s g hs
     by_cases hp : s ∈ p.support
-    · exact hit_guard p geo hs hp tail
+    · exact q46 p geo hs hp tail
     · let v : {x : V | x ∉ p.support} := ⟨s, hp⟩
-      let C := (Outside p).connectedComponentMk v
+      let C := (q30 p).connectedComponentMk v
       let w : C := ⟨v, ConnectedComponent.connectedComponentMk_mem⟩
       exact start_in_component conn geo (win C) w g hs
   simpa only [Walk.getVert_zero] using acquire p tail finish p.length 0 (by omega)
@@ -666,32 +666,32 @@ universe u
 variable {V : Type u} {G : SimpleGraph V} {a b : V}
 
 private lemma keep_extra {k t : ℕ} {c : Fin k → V} {r : V}
-    (h : CatchesWithin G k t c r) (extra : V) : CatchesWithin G (k+1) t (team extra c) r := by
+    (h : q2 G k t c r) (extra : V) : q2 G (k+1) t (q50 extra c) r := by
   induction t generalizing c r with
   | zero =>
     obtain ⟨i, hi⟩ := h
-    exact ⟨i.succ, by simpa [team] using hi⟩
+    exact ⟨i.succ, by simpa [q50] using hi⟩
   | succ t ih =>
     rcases h with ⟨i, hi⟩ | ⟨d, hd, ⟨i, hi⟩ | cont⟩
-    · exact Or.inl ⟨i.succ, by simpa [team] using hi⟩
-    · exact Or.inr ⟨team extra d, team_step (Or.inl rfl) hd, Or.inl ⟨i.succ, by simpa [team] using hi⟩⟩
-    · exact Or.inr ⟨team extra d, team_step (Or.inl rfl) hd, Or.inr (fun s hs => ih (cont s hs))⟩
+    · exact Or.inl ⟨i.succ, by simpa [q50] using hi⟩
+    · exact Or.inr ⟨q50 extra d, q27 (Or.inl rfl) hd, Or.inl ⟨i.succ, by simpa [q50] using hi⟩⟩
+    · exact Or.inr ⟨q50 extra d, q27 (Or.inl rfl) hd, Or.inr (fun s hs => ih (cont s hs))⟩
 
-theorem winsWith_more [Nonempty V] {k m : ℕ} (hm : k ≤ m) (w : WinsWith G k) : WinsWith G m := by
+theorem q37 [Nonempty V] {k m : ℕ} (hm : k ≤ m) (w : q6 G k) : q6 G m := by
   classical
   induction m, hm using Nat.le_induction with
   | base => exact w
   | succ j _ ih =>
     obtain ⟨c, hc⟩ := ih
     let extra : V := Classical.arbitrary V
-    refine ⟨team extra c, fun r => ?_⟩
+    refine ⟨q50 extra c, fun r => ?_⟩
     obtain ⟨t, ht⟩ := hc r
     exact ⟨t, keep_extra ht extra⟩
 
 /-- A surviving component excludes every vertex of the guarded path, even
 when deletion has removed further components as well. -/
 lemma component_card_add_path_le [Fintype V] [DecidableEq V] (p : G.Walk a b)
-    (C : (Outside p).ConnectedComponent) [Fintype C] :
+    (C : (q30 p).ConnectedComponent) [Fintype C] :
     Fintype.card C + p.support.toFinset.card ≤ Fintype.card V := by
   classical
   have hcard : Fintype.card C ≤ Fintype.card {x : V | x ∉ p.support} :=
@@ -706,29 +706,29 @@ lemma component_card_add_path_le [Fintype V] [DecidableEq V] (p : G.Walk a b)
   rw [compl, hsize] at hcard
   omega
 
-/-- With a uniform budget K for connected graphs of diameter at most D and
+/-- With a uniform q17 K for connected graphs of diameter at most D and
 order at most N, an arbitrary connected graph in that order range needs at
 most K plus ⌊|V|/D⌋ cops. Each new guard consumes at least D vertices.
 The proof recursively restarts inside the intrinsic residual graph. -/
 theorem diameter_reduction [Fintype V] (conn : G.Connected) {N K D : ℕ}
     (hsize : Fintype.card V ≤ N) (hD : 0 < D)
     (hsmall : ∀ (W : Type u) [Fintype W] (H : SimpleGraph W), H.Connected →
-      Fintype.card W ≤ N → H.diam ≤ D → WinsWith H K) :
-    WinsWith G (K + Fintype.card V / D) := by
+      Fintype.card W ≤ N → H.diam ≤ D → q6 H K) :
+    q6 G (K + Fintype.card V / D) := by
   classical
   have all : ∀ m : ℕ, ∀ (W : Type u) [Fintype W] (H : SimpleGraph W),
-      H.Connected → Fintype.card W = m → m ≤ N → WinsWith H (K + m / D) := by
+      H.Connected → Fintype.card W = m → m ≤ N → q6 H (K + m / D) := by
     intro m
     induction m using Nat.strong_induction_on with
     | h m ih =>
       intro W _ H hc hm hmN
       letI : Nonempty W := hc.nonempty
       by_cases hd : H.diam ≤ D
-      · exact winsWith_more (Nat.le_add_right K (m / D)) (hsmall W H hc (hm.le.trans hmN) hd)
+      · exact q37 (Nat.le_add_right K (m / D)) (hsmall W H hc (hm.le.trans hmN) hd)
       obtain ⟨u, v, p, geo, _, hp⟩ := exists_diametral_guard_path hc
       have cardP : p.support.toFinset.card ≤ Fintype.card W := Finset.card_le_univ _
       have one : 1 ≤ m / D := (Nat.le_div_iff_mul_le hD).mpr (by simpa using (show D ≤ m by omega))
-      have w : WinsWith H ((K + (m / D - 1)) + 1) := by
+      have w : q6 H ((K + (m / D - 1)) + 1) := by
         apply wins_with_guard hc p geo
         intro C
         letI : Fintype C := Fintype.ofFinite C
@@ -740,8 +740,8 @@ theorem diameter_reduction [Fintype V] (conn : G.Connected) {N K D : ℕ}
         have ddiv : Fintype.card C / D + 1 ≤ m / D := by
           rw [← Nat.add_div_right _ hD]
           exact Nat.div_le_div_right addD
-        exact winsWith_more (by omega) sub
-      exact winsWith_more (by omega) w
+        exact q37 (by omega) sub
+      exact q37 (by omega) w
   exact all (Fintype.card V) V G conn rfl hsize
 
 end Meyniel.Guard
@@ -766,21 +766,21 @@ theorem log_two_mul_le {x e : ℝ} (hx : 1 ≤ x) (he : 0 < e) :
   rw [add_mul, one_mul, one_div_mul_eq_div]
   linarith
 
-theorem diamThreshold_pos {N : ℕ} (hN : 1 ≤ N) : 0 < diamThreshold N := by
+theorem diamThreshold_pos {N : ℕ} (hN : 1 ≤ N) : 0 < q15 N := by
   have hn : 1 ≤ (N:ℝ) := by exact_mod_cast hN
   apply Nat.ceil_pos.mpr
   exact div_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.log_pos (by linarith))
 
 /-- An explicit universal constant; the conservative rounding covers small graphs too. -/
 theorem budget_add_guards_le {N : ℕ} (hN : 1 ≤ N) :
-    ((budget N (horizon N (diamThreshold N)) + N / diamThreshold N : ℕ) : ℝ) ≤
+    ((q17 N (q44 N (q15 N)) + N / q15 N : ℕ) : ℝ) ≤
       31 * (N:ℝ) ^ (3/4:ℝ) * Real.log (2*N) := by
   let x : ℝ := N
   let L := Real.log (2*x)
   let a := x ^ (1/4:ℝ)
   let b := x ^ (3/4:ℝ)
-  let D := diamThreshold N
-  let T := horizon N D
+  let D := q15 N
+  let T := q44 N D
   have hx : 1 ≤ x := by change (1:ℝ) ≤ (N:ℝ); exact_mod_cast hN
   have hxp : 0 < x := by linarith
   have ha : 1 ≤ a := Real.one_le_rpow hx (by norm_num)
@@ -827,9 +827,9 @@ theorem budget_add_guards_le {N : ℕ} (hN : 1 ≤ N) :
     rw [← Real.rpow_add hxp]
     norm_num
   have hbase : (1/2:ℝ) ≤ b*L := by nlinarith [mul_nonneg (sub_nonneg.mpr hb) hLp.le]
-  have hteam : (budget N T : ℝ) ≤ 30*b*L := by
-    have hfl : (budget N T : ℝ) ≤ Real.sqrt (2*x) * ((T:ℝ)+1) * Real.log x + 1 := by
-      dsimp [budget]
+  have hteam : (q17 N T : ℝ) ≤ 30*b*L := by
+    have hfl : (q17 N T : ℝ) ≤ Real.sqrt (2*x) * ((T:ℝ)+1) * Real.log x + 1 := by
+      dsimp [q17]
       push_cast
       gcongr
       apply Nat.floor_le
@@ -847,7 +847,7 @@ theorem budget_add_guards_le {N : ℕ} (hN : 1 ≤ N) :
     change x ≤ _
     linarith only [h, show b*((D:ℝ)*L) = b*L*D by ring]
   push_cast
-  change (budget N T : ℝ) + ((N / D : ℕ) : ℝ) ≤ 31*b*L
+  change (q17 N T : ℝ) + ((N / D : ℕ) : ℝ) ≤ 31*b*L
   linarith
 
 end Meyniel
@@ -858,7 +858,7 @@ end Meyniel_Optimize
 section Meyniel_Interception
 
 /-! Finite counting and the diagonal estimate in the one-cop interception argument.
-The type of walks below is the original nonempty family, with its uniform law.
+The type of q31 below is the original nonempty family, with its uniform law.
 -/ 
 
 open Finset
@@ -873,14 +873,14 @@ variable {W K V : Type*}
 def mean (s : Finset W) (f : W → ℝ) : ℝ :=
   (∑ w ∈ s, f w) / s.card
 
-theorem mean_pos {s : Finset W} {f : W → ℝ} (hs : s.Nonempty)
+theorem q47 {s : Finset W} {f : W → ℝ} (hs : s.Nonempty)
     (hf : ∀ w ∈ s, 0 < f w) : 0 < mean s f := by
   exact div_pos (sum_pos hf hs) (by exact_mod_cast hs.card_pos)
 
 theorem sum_log_le_card_mul_log_mean {s : Finset W} {f : W → ℝ} (hs : s.Nonempty)
     (hf : ∀ w ∈ s, 0 < f w) :
     ∑ w ∈ s, Real.log (f w) ≤ s.card * Real.log (mean s f) := by
-  have hm := mean_pos hs hf
+  have hm := q47 hs hf
   have h := sum_le_sum (s := s) (fun w hw =>
     Real.log_le_sub_one_of_pos (div_pos (hf w hw) hm))
   have heq : ∑ w ∈ s, Real.log (f w / mean s f) =
@@ -895,152 +895,152 @@ theorem sum_log_le_card_mul_log_mean {s : Finset W} {f : W → ℝ} (hs : s.None
     field_simp
   linarith [heq, hr]
 
-def fiber [Fintype W] [DecidableEq K] (key : W → K) (k : K) : Finset W :=
+def q12 [Fintype W] [DecidableEq K] (key : W → K) (k : K) : Finset W :=
   univ.filter fun w => key w = k
 
-def blockMean [Fintype W] [DecidableEq K] (key : W → K) (f : W → ℝ) (w : W) : ℝ :=
-  mean (fiber key (key w)) f
+def q28 [Fintype W] [DecidableEq K] (key : W → K) (f : W → ℝ) (w : W) : ℝ :=
+  mean (q12 key (key w)) f
 
-theorem mem_own_fiber [Fintype W] [DecidableEq K] (key : W → K) (w : W) :
-    w ∈ fiber key (key w) := by simp [fiber]
+theorem q10 [Fintype W] [DecidableEq K] (key : W → K) (w : W) :
+    w ∈ q12 key (key w) := by simp [q12]
 
 theorem blockMean_pos [Fintype W] [DecidableEq K] (key : W → K) (f : W → ℝ)
-    (hf : ∀ w, 0 < f w) (w : W) : 0 < blockMean key f w :=
-  mean_pos ⟨w, mem_own_fiber key w⟩ (fun v _ => hf v)
+    (hf : ∀ w, 0 < f w) (w : W) : 0 < q28 key f w :=
+  q47 ⟨w, q10 key w⟩ (fun v _ => hf v)
 
-theorem sum_by_fiber [Fintype W] [DecidableEq K] (key : W → K) (f : W → ℝ) :
-    ∑ k ∈ univ.image key, ∑ w ∈ fiber key k, f w = ∑ w, f w := by
+theorem q20 [Fintype W] [DecidableEq K] (key : W → K) (f : W → ℝ) :
+    ∑ k ∈ univ.image key, ∑ w ∈ q12 key k, f w = ∑ w, f w := by
   classical
   exact sum_fiberwise_of_maps_to (fun w hw => mem_image_of_mem key hw) f
 
 theorem block_log_le [Fintype W] [DecidableEq K] (key : W → K) (f : W → ℝ)
     (hf : ∀ w, 0 < f w) :
-    ∑ w, Real.log (f w) ≤ ∑ w, Real.log (blockMean key f w) := by
+    ∑ w, Real.log (f w) ≤ ∑ w, Real.log (q28 key f w) := by
   classical
-  rw [← sum_by_fiber key (fun w => Real.log (f w)),
-    ← sum_by_fiber key (fun w => Real.log (blockMean key f w))]
+  rw [← q20 key (fun w => Real.log (f w)),
+    ← q20 key (fun w => Real.log (q28 key f w))]
   apply sum_le_sum
   intro k hk
   obtain ⟨w, _, rfl⟩ := mem_image.mp hk
-  let s := fiber key (key w)
-  have hs : s.Nonempty := ⟨w, mem_own_fiber key w⟩
+  let s := q12 key (key w)
+  have hs : s.Nonempty := ⟨w, q10 key w⟩
   calc
     _ ≤ s.card * Real.log (mean s f) :=
       sum_log_le_card_mul_log_mean hs (fun v _ => hf v)
     _ = ∑ v ∈ s, Real.log (mean s f) := by simp
     _ = _ := sum_congr rfl fun v hv => by
       have h : key v = key w := (mem_filter.mp hv).2
-      simp [blockMean, h, s]
+      simp [q28, h, s]
 
-def logMean [Fintype W] (f : W → ℝ) : ℝ := mean univ (fun w => Real.log (f w))
+def q3 [Fintype W] (f : W → ℝ) : ℝ := mean univ (fun w => Real.log (f w))
 
 theorem logMean_le_log_mean [Fintype W] [Nonempty W] {f : W → ℝ} (hf : ∀ w, 0 < f w) :
-    logMean f ≤ Real.log (mean univ f) := by
+    q3 f ≤ Real.log (mean univ f) := by
   have h := sum_log_le_card_mul_log_mean (s := univ) univ_nonempty (fun w _ => hf w)
-  unfold logMean mean
+  unfold q3 mean
   apply (div_le_iff₀ (by exact_mod_cast (univ_nonempty : (univ : Finset W).Nonempty).card_pos)).2
   simpa [mean, mul_comm] using h
 
 theorem logMean_update [Fintype W] [Nonempty W] [DecidableEq K]
     (key : W → K) (old new pre post : W → ℝ)
     (ho : ∀ w, 0 < old w) (hp : ∀ w, 0 < pre w) (hq : ∀ w, 0 < post w)
-    (hu : ∀ w, new w = blockMean key old w * pre w / post w) :
-    logMean old + (logMean pre - logMean post) ≤ logMean new := by
+    (hu : ∀ w, new w = q28 key old w * pre w / post w) :
+    q3 old + (q3 pre - q3 post) ≤ q3 new := by
   have he : ∀ w, Real.log (new w) =
-      Real.log (blockMean key old w) + Real.log (pre w) - Real.log (post w) := by
+      Real.log (q28 key old w) + Real.log (pre w) - Real.log (post w) := by
     intro w
     rw [hu w, Real.log_div (mul_pos (blockMean_pos key old ho _) (hp _)).ne' (hq _).ne',
       Real.log_mul (blockMean_pos key old ho _).ne' (hp _).ne']
-  simp only [logMean, mean, he, sum_sub_distrib, sum_add_distrib]
+  simp only [q3, mean, he, sum_sub_distrib, sum_add_distrib]
   simp only [sub_div, add_div]
   have hh := div_le_div_of_nonneg_right (block_log_le key old ho) (show 0 ≤ ((univ : Finset W).card : ℝ) by positivity)
   linarith
 
 
 theorem logMean_mono [Fintype W] {f g : W → ℝ} (hf : ∀ w, 0 < f w) (h : ∀ w, f w ≤ g w) :
-    logMean f ≤ logMean g :=
+    q3 f ≤ q3 g :=
   div_le_div_of_nonneg_right (sum_le_sum (fun w _ => Real.log_le_log (hf w) (h w)))
     (show 0 ≤ ((univ : Finset W).card : ℝ) by positivity)
 
 /-- Marginal mass of the tagged walk's own vertex at one specified time. -/
-def frequency [Fintype W] [DecidableEq V] (position : W → V) (w : W) : ℝ :=
-  ((fiber position (position w)).card : ℝ) / Fintype.card W
+def q5 [Fintype W] [DecidableEq V] (q1 : W → V) (w : W) : ℝ :=
+  ((q12 q1 (q1 w)).card : ℝ) / Fintype.card W
 
-theorem frequency_pos [Fintype W] [Nonempty W] [DecidableEq V] (position : W → V) (w : W) :
-    0 < frequency position w := by
-  have hc := (show (fiber position (position w)).Nonempty from ⟨w, mem_own_fiber position w⟩).card_pos
+theorem frequency_pos [Fintype W] [Nonempty W] [DecidableEq V] (q1 : W → V) (w : W) :
+    0 < q5 q1 w := by
+  have hc := (show (q12 q1 (q1 w)).Nonempty from ⟨w, q10 q1 w⟩).card_pos
   exact div_pos (by exact_mod_cast hc) (by exact_mod_cast Fintype.card_pos (α := W))
 
-theorem mean_inv_frequency [Fintype W] [Nonempty W] [DecidableEq V] (position : W → V) :
-    mean univ (fun w => (frequency position w)⁻¹) = (univ.image position).card := by
+theorem mean_inv_frequency [Fintype W] [Nonempty W] [DecidableEq V] (q1 : W → V) :
+    mean univ (fun w => (q5 q1 w)⁻¹) = (univ.image q1).card := by
   classical
-  have h (v : V) (hv : v ∈ univ.image position) :
-      ∑ w ∈ fiber position v, (frequency position w)⁻¹ = Fintype.card W := by
+  have h (v : V) (hv : v ∈ univ.image q1) :
+      ∑ w ∈ q12 q1 v, (q5 q1 w)⁻¹ = Fintype.card W := by
     obtain ⟨w, _, rfl⟩ := mem_image.mp hv
-    let s := fiber position (position w)
+    let s := q12 q1 (q1 w)
     have hs : (s.card : ℝ) ≠ 0 := by
-      exact_mod_cast (show s.Nonempty from ⟨w, mem_own_fiber position w⟩).card_pos.ne'
+      exact_mod_cast (show s.Nonempty from ⟨w, q10 q1 w⟩).card_pos.ne'
     calc
       _ = ∑ _v ∈ s, ((s.card : ℝ) / Fintype.card W)⁻¹ := by
         apply sum_congr rfl
         intro v hv
-        have hh : position v = position w := (mem_filter.mp hv).2
-        simp [frequency, hh, s]
+        have hh : q1 v = q1 w := (mem_filter.mp hv).2
+        simp [q5, hh, s]
       _ = _ := by simp only [sum_const, nsmul_eq_mul, inv_div]; field_simp
   unfold mean
-  rw [← sum_by_fiber position (fun w => (frequency position w)⁻¹), sum_congr rfl h]
+  rw [← q20 q1 (fun w => (q5 q1 w)⁻¹), sum_congr rfl h]
   have hw : (Fintype.card W : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_pos.ne'
   simp [hw]
 
-theorem logMean_frequency_ge [Fintype W] [Nonempty W] [DecidableEq V] (position : W → V) :
-    -Real.log ((univ.image position).card) ≤ logMean (frequency position) := by
-  have h := logMean_le_log_mean (fun w => inv_pos.mpr (frequency_pos position w))
+theorem logMean_frequency_ge [Fintype W] [Nonempty W] [DecidableEq V] (q1 : W → V) :
+    -Real.log ((univ.image q1).card) ≤ q3 (q5 q1) := by
+  have h := logMean_le_log_mean (fun w => inv_pos.mpr (frequency_pos q1 w))
   rw [mean_inv_frequency] at h
-  simpa [logMean, mean, Real.log_inv, Finset.sum_neg_distrib, neg_div, neg_le] using h
+  simpa [q3, mean, Real.log_inv, Finset.sum_neg_distrib, neg_div, neg_le] using h
 
 /-- Total along a diagonal, from time zero to the meeting row. -/
-def diagonalSum (b : ℕ) (a : ℕ → ℕ → ℝ) :=
+def q8 (b : ℕ) (a : ℕ → ℕ → ℝ) :=
   ∑ t ∈ range (b / 2 + 1), a t (b - t)
 
 theorem forward_telescope (b : ℕ) (a : ℕ → ℕ → ℝ) (v : ℕ → ℝ)
     (h : ∀ t ≤ b / 2, v t + a t (b-t) ≤ v (t+1)) :
-    diagonalSum b a ≤ v (b / 2 + 1) - v 0 := by
-  unfold diagonalSum
+    q8 b a ≤ v (b / 2 + 1) - v 0 := by
+  unfold q8
   rw [← sum_range_sub v]
   apply sum_le_sum
   intro t ht
   have := h t (by simpa using ht)
   linarith
 
-private def cells (T : ℕ) : Finset (ℕ × ℕ) :=
+private def q48 (T : ℕ) : Finset (ℕ × ℕ) :=
   ((range (2*T+1)) ×ˢ (range (2*T+1))).filter fun q => q.1 ≤ q.2 ∧ q.1+q.2 ≤ 2*T
 
-private theorem mem_cells {T t j : ℕ} :
-    (t,j) ∈ cells T ↔ t ≤ j ∧ t+j ≤ 2*T := by
-  simp only [cells, mem_filter, mem_product, mem_range]
+private theorem q33 {T t j : ℕ} :
+    (t,j) ∈ q48 T ↔ t ≤ j ∧ t+j ≤ 2*T := by
+  simp only [q48, mem_filter, mem_product, mem_range]
   omega
 
 theorem sum_diagonals_eq_sum_columns (T : ℕ) (a : ℕ → ℕ → ℝ) :
-    ∑ b ∈ range (2*T+1), diagonalSum b a =
+    ∑ b ∈ range (2*T+1), q8 b a =
       ∑ j ∈ range (2*T+1), ∑ t ∈ range (min j (2*T-j)+1), a t j := by
   classical
   let f := fun q : ℕ × ℕ => a q.1 q.2
-  have hdiag (b : ℕ) (hb : b ∈ range (2*T+1)) : diagonalSum b a =
-      ∑ q ∈ (cells T).filter (fun q => q.1+q.2=b), f q := by
+  have hdiag (b : ℕ) (hb : b ∈ range (2*T+1)) : q8 b a =
+      ∑ q ∈ (q48 T).filter (fun q => q.1+q.2=b), f q := by
     apply sum_bij (fun t _ => (t,b-t))
     · intro t ht
       simp only [mem_range] at ht hb
-      simp only [mem_filter, mem_cells]
+      simp only [mem_filter, q33]
       omega
     · intro i _ j _ hij
       exact congrArg Prod.fst hij
     · rintro ⟨t,j⟩ h
-      simp only [mem_filter, mem_cells] at h
+      simp only [mem_filter, q33] at h
       exact ⟨t, by simp only [mem_range]; omega, by exact Prod.ext rfl (by change b - t = j; omega)⟩
     · intros; rfl
   have hcol (j : ℕ) (hj : j ∈ range (2*T+1)) :
       ∑ t ∈ range (min j (2*T-j)+1), a t j =
-      ∑ q ∈ (cells T).filter (fun q => q.2=j), f q := by
+      ∑ q ∈ (q48 T).filter (fun q => q.2=j), f q := by
     apply sum_bij (fun t _ => (t,j))
     · intro t ht
       have hm : t ≤ min j (2*T-j) := by simpa using ht
@@ -1048,22 +1048,22 @@ theorem sum_diagonals_eq_sum_columns (T : ℕ) (a : ℕ → ℕ → ℝ) :
       have h₂ := (le_min_iff.mp hm).2
       have hj' : j ≤ 2*T := by simpa using hj
       apply mem_filter.mpr
-      exact ⟨mem_cells.mpr ⟨h₁, by omega⟩, rfl⟩
+      exact ⟨q33.mpr ⟨h₁, by omega⟩, rfl⟩
     · intro i _ k _ hik
       exact congrArg Prod.fst hik
     · rintro ⟨t,j'⟩ h
-      simp only [mem_filter, mem_cells] at h
+      simp only [mem_filter, q33] at h
       exact ⟨t, by simp only [mem_range]; omega, by exact Prod.ext rfl h.2.symm⟩
     · intros; rfl
   rw [sum_congr rfl hdiag, sum_congr rfl hcol]
-  have hd (q : ℕ × ℕ) (hq : q ∈ cells T) : q.1+q.2 ∈ range (2*T+1) := by
+  have hd (q : ℕ × ℕ) (hq : q ∈ q48 T) : q.1+q.2 ∈ range (2*T+1) := by
     obtain ⟨t,j⟩ := q
-    simp only [mem_cells] at hq
+    simp only [q33] at hq
     simp only [mem_range]
     omega
-  have hc (q : ℕ × ℕ) (hq : q ∈ cells T) : q.2 ∈ range (2*T+1) := by
+  have hc (q : ℕ × ℕ) (hq : q ∈ q48 T) : q.2 ∈ range (2*T+1) := by
     obtain ⟨t,j⟩ := q
-    simp only [mem_cells] at hq
+    simp only [q33] at hq
     simp only [mem_range]
     omega
   rw [sum_fiberwise_of_maps_to hd f, sum_fiberwise_of_maps_to hc f]
@@ -1076,7 +1076,7 @@ theorem summed_diagonal_lower (T cut : ℕ) (L : ℝ) (q : ℕ → ℕ → ℝ)
     (hhome : ∀ j ≤ 2*T, cut ≤ j → 0 ≤ q 0 j)
     (hlast : ∀ j ≤ 2*T, q (min j (2*T-j)+1) j ≤ 0) :
     -(cut : ℝ) * L ≤ ∑ b ∈ range (2*T+1),
-      diagonalSum b (fun t j => q t j - q (t+1) j) := by
+      q8 b (fun t j => q t j - q (t+1) j) := by
   rw [sum_diagonals_eq_sum_columns]
   simp only [sum_range_sub']
   let J := (range (2*T+1)).filter (fun j => j < cut)
@@ -1101,7 +1101,7 @@ theorem summed_diagonal_lower (T cut : ℕ) (L : ℝ) (q : ℕ → ℕ → ℝ)
       · simpa [h] using (sub_nonneg.mpr ((hlast j hj').trans (hhome j hj' (by omega))))
 
 /-- Some diagonal has the required success fraction as soon as its log fraction
-dominates the sum of the one-step changes in log weight along that diagonal. -/
+dominates the sum of the one-step changes in log q35 along that diagonal. -/
 theorem exists_good_diagonal (T d n : ℕ) (q : ℕ → ℕ → ℝ) (s : ℕ → ℝ)
     (hn : 1 ≤ n) (ht : (d : ℝ) * Real.log n ≤ (T : ℝ) * Real.log 2)
     (hs : ∀ b ≤ 2*T, 0 < s b)
@@ -1109,7 +1109,7 @@ theorem exists_good_diagonal (T d n : ℕ) (q : ℕ → ℕ → ℝ) (s : ℕ �
     (hhome : ∀ j ≤ 2*T, T+d ≤ j → 0 ≤ q 0 j)
     (hlast : ∀ j ≤ 2*T, q (min j (2*T-j)+1) j ≤ 0)
     (hdiag : ∀ b ≤ 2*T,
-      diagonalSum b (fun t j => q t j - q (t+1) j) ≤ Real.log (s b)) :
+      q8 b (fun t j => q t j - q (t+1) j) ≤ Real.log (s b)) :
     ∃ b ≤ 2*T, 1 / Real.sqrt (2*n) ≤ s b := by
   have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
   have hnpos : 0 < (n:ℝ) := by linarith
@@ -1129,47 +1129,47 @@ theorem exists_good_diagonal (T d n : ℕ) (q : ℕ → ℕ → ℝ) (s : ℕ �
   push_cast at hsum hlt
   nlinarith
 
-@[simp] theorem logMean_one [Fintype W] : logMean (fun _ : W => 1) = 0 := by
-  simp [logMean, mean]
+@[simp] theorem logMean_one [Fintype W] : q3 (fun _ : W => 1) = 0 := by
+  simp [q3, mean]
 
 theorem logMean_nonpos [Fintype W] (f : W → ℝ) (h : ∀ w, 0 < f w ∧ f w ≤ 1) :
-    logMean f ≤ 0 := by
+    q3 f ≤ 0 := by
   exact (logMean_mono (fun w => (h w).1) (fun w => (h w).2)).trans_eq logMean_one
 
 theorem logMean_frequency_ge_of_card_le [Fintype W] [Nonempty W] [Fintype V] [DecidableEq V]
-    (position : W → V) (n : ℕ) (hn : Fintype.card V ≤ n) :
-    -Real.log n ≤ logMean (frequency position) := by
-  have hcard : (univ.image position).card ≤ n := (card_le_univ _).trans hn
-  have hnz : 0 < (univ.image position).card :=
-    (univ_nonempty.image position).card_pos
-  have hl := Real.log_le_log (show 0 < (((univ.image position).card : ℕ) : ℝ) by exact_mod_cast hnz)
-    (show (((univ.image position).card : ℕ) : ℝ) ≤ n by exact_mod_cast hcard)
-  exact (neg_le_neg hl).trans (logMean_frequency_ge position)
+    (q1 : W → V) (n : ℕ) (hn : Fintype.card V ≤ n) :
+    -Real.log n ≤ q3 (q5 q1) := by
+  have hcard : (univ.image q1).card ≤ n := (card_le_univ _).trans hn
+  have hnz : 0 < (univ.image q1).card :=
+    (univ_nonempty.image q1).card_pos
+  have hl := Real.log_le_log (show 0 < (((univ.image q1).card : ℕ) : ℝ) by exact_mod_cast hnz)
+    (show (((univ.image q1).card : ℕ) : ℝ) ≤ n by exact_mod_cast hcard)
+  exact (neg_le_neg hl).trans (logMean_frequency_ge q1)
 
-theorem frequency_of_constant [Fintype W] [Nonempty W] [DecidableEq V] {position : W → V}
-    (h : ∀ v w, position v = position w) (w : W) : frequency position w = 1 := by
-  have hs : fiber position (position w) = univ := by
+theorem frequency_of_constant [Fintype W] [Nonempty W] [DecidableEq V] {q1 : W → V}
+    (h : ∀ v w, q1 v = q1 w) (w : W) : q5 q1 w = 1 := by
+  have hs : q12 q1 (q1 w) = univ := by
     ext v
-    simp [fiber, h v w]
-  simp [frequency, hs, Fintype.card_ne_zero]
+    simp [q12, h v w]
+  simp [q5, hs, Fintype.card_ne_zero]
 
 @[simp] theorem logMean_const [Fintype W] [Nonempty W] (r : ℝ) :
-    logMean (fun _ : W => r) = Real.log r := by
-  simp [logMean, mean, Fintype.card_ne_zero]
+    q3 (fun _ : W => r) = Real.log r := by
+  simp [q3, mean, Fintype.card_ne_zero]
 
-/-- Direct bridge from a fixed-diagonal strategy and the actual column marginal
+/-- Direct bridge from a fixed-diagonal strategy and the q55 column marginal
 frequencies to a strategy attaining the claimed fraction. -/
 theorem exists_good_from_diagonal [Fintype W] [Nonempty W] [Fintype V] [DecidableEq V]
     (T d n : ℕ) (hn : 1 ≤ n) (hsize : Fintype.card V ≤ n)
     (hT : (d : ℝ) * Real.log n ≤ (T : ℝ) * Real.log 2)
-    (position : ℕ → W → V) (p : ℕ → ℕ → W → ℝ) (s : ℕ → ℝ)
+    (q1 : ℕ → W → V) (p : ℕ → ℕ → W → ℝ) (s : ℕ → ℝ)
     (hpos : ∀ t j w, 0 < p t j w ∧ p t j w ≤ 1)
-    (hzero : ∀ j, p 0 j = frequency (position j))
-    (hhome : ∀ j, T+d ≤ j → ∀ x y, position j x = position j y)
+    (hzero : ∀ j, p 0 j = q5 (q1 j))
+    (hhome : ∀ j, T+d ≤ j → ∀ x y, q1 j x = q1 j y)
     (hdiag : ∀ b ≤ 2*T, 0 < s b ∧
-      diagonalSum b (fun t j => logMean (p t j) - logMean (p (t+1) j)) ≤ Real.log (s b)) :
+      q8 b (fun t j => q3 (p t j) - q3 (p (t+1) j)) ≤ Real.log (s b)) :
     ∃ b ≤ 2*T, 1 / Real.sqrt (2*n) ≤ s b := by
-  apply exists_good_diagonal T d n (fun t j => logMean (p t j)) s hn hT
+  apply exists_good_diagonal T d n (fun t j => q3 (p t j)) s hn hT
     (fun b hb => (hdiag b hb).1)
   · intro j _
     rw [hzero]
@@ -1188,12 +1188,12 @@ end Meyniel_Interception
 -- === BEGIN Meyniel.Sampler ===
 section Meyniel_Sampler
 
-/-! # Deterministic backward interception on a family of walks
+/-! # Deterministic backward interception on a family of q31
 
 A cop can choose a different continuation for every revealed vertex. Maximizing
 its capture count on each child prefix implements the backward sampling bound
 with deterministic policies; the only randomness needed is the averaging over
-the tagged walks in the given finite family.
+the tagged q31 in the given finite family.
 -/
 
 namespace Meyniel.Sampler
@@ -1202,31 +1202,31 @@ open Finset
 
 variable {V W : Type*} {G : SimpleGraph V}
 
-private def splicePos (x : V) (q : V → Policy G) (h : List V) : V :=
+private def q39 (x : V) (q : V → q52 G) (h : List V) : V :=
   match h.getLast? with
   | none => x
   | some r => (q r).pos h.dropLast
 
-@[simp] private theorem splicePos_append (x : V) (q : V → Policy G) (h : List V) (r : V) :
-    splicePos x q (h ++ [r]) = (q r).pos h := by
-  simp [splicePos]
+@[simp] private theorem splicePos_append (x : V) (q : V → q52 G) (h : List V) (r : V) :
+    q39 x q (h ++ [r]) = (q r).pos h := by
+  simp [q39]
 
 /-- After observing r, switch to its preselected continuation; all other choices
 remain functions solely of the robber observations. -/
-def splice (x : V) (q : V → Policy G) (legal : ∀ r, Step G x ((q r).pos [])) : Policy G where
-  pos := splicePos x q
+def splice (x : V) (q : V → q52 G) (legal : ∀ r, Step G x ((q r).pos [])) : q52 G where
+  pos := q39 x q
   legal := by
     intro y h
     induction h using List.reverseRecOn with
     | nil => exact legal y
     | append_singleton h r _ =>
-      change Step G (splicePos x q (h ++ [r])) (splicePos x q ((y :: h) ++ [r]))
+      change Step G (q39 x q (h ++ [r])) (q39 x q ((y :: h) ++ [r]))
       simp only [splicePos_append]
       exact (q r).legal y h
 
-@[simp] theorem splice_nil (x : V) (q : V → Policy G) (L) : (splice x q L).pos [] = x := rfl
+@[simp] theorem splice_nil (x : V) (q : V → q52 G) (L) : (splice x q L).pos [] = x := rfl
 
-@[simp] theorem splice_append (x : V) (q : V → Policy G) (L) (h : List V) (r : V) :
+@[simp] theorem splice_append (x : V) (q : V → q52 G) (L) (h : List V) (r : V) :
     (splice x q L).pos (h ++ [r]) = (q r).pos h := splicePos_append ..
 
 noncomputable def count (A : Finset W) (P : W → Prop) : ℕ := by
@@ -1235,21 +1235,21 @@ noncomputable def count (A : Finset W) (P : W → Prop) : ℕ := by
 open Interception
 
 /-- The observed prefix before reveal t (newest observation first). -/
-def past (X : ℕ → W → V) : ℕ → W → List V
+def q51 (X : ℕ → W → V) : ℕ → W → List V
   | 0, _ => []
-  | t+1, w => X t w :: past X t w
+  | t+1, w => X t w :: q51 X t w
 
 /-- Chronological, with exactly the real robber observations still available. -/
-def remainder (X : ℕ → W → V) (T t : ℕ) (w : W) : List V :=
+def q13 (X : ℕ → W → V) (T t : ℕ) (w : W) : List V :=
   List.ofFn (fun i : Fin (T+1-t) => X (t+i.val) w)
 
 variable [Fintype W] [DecidableEq V]
 
-def oldPrefix (X : ℕ → W → V) (t : ℕ) (w : W) := fiber (past X t) (past X t w)
+def oldPrefix (X : ℕ → W → V) (t : ℕ) (w : W) := q12 (q51 X t) (q51 X t w)
 
-def key (X : ℕ → W → V) (t j : ℕ) (w : W) := (past X t w, X j w)
+def key (X : ℕ → W → V) (t j : ℕ) (w : W) := (q51 X t w, X j w)
 
-def tags (X : ℕ → W → V) (t j : ℕ) (w : W) := fiber (key X t j) (key X t j w)
+def tags (X : ℕ → W → V) (t j : ℕ) (w : W) := q12 (key X t j) (key X t j w)
 
 noncomputable def conditional (X : ℕ → W → V) (t j : ℕ) (w : W) : ℝ :=
   ((tags X t j w).card : ℝ)/(oldPrefix X t w).card
@@ -1268,7 +1268,7 @@ section Meyniel_Weights
 /-! The posted proof's forward probability calculation. For a specified observed
 prefix, a vector stores the conditional probability of each live guessed walk.
 A reveal first adds all live mass arriving at the same vertex and then divides
-that mass equally among the compatible walks. Missing matches contribute zero.
+that mass equally among the compatible q31. Missing matches contribute zero.
 -/
 
 namespace Meyniel.ForwardWeights
@@ -1279,140 +1279,140 @@ noncomputable section
 
 variable {W K V : Type*} [Fintype W] [DecidableEq K] [DecidableEq V]
 
-def block (k : W → K) (w : W) : Finset W := fiber k (k w)
+def q18 (k : W → K) (w : W) : Finset W := q12 k (k w)
 
-def joint (k : W → K) (x : W → V) (w : W) : Finset W :=
-  fiber (fun z => (k z, x z)) (k w, x w)
+def q36 (k : W → K) (x : W → V) (w : W) : Finset W :=
+  q12 (fun z => (k z, x z)) (k w, x w)
 
 def conditional (k : W → K) (x : W → V) (w : W) : ℝ :=
-  ((joint k x w).card : ℝ) / (block k w).card
+  ((q36 k x w).card : ℝ) / (q18 k w).card
 
-theorem block_pos (k : W → K) (w : W) : 0 < ((block k w).card : ℝ) := by
-  exact_mod_cast (show (block k w).Nonempty from ⟨w, mem_own_fiber k w⟩).card_pos
+theorem q34 (k : W → K) (w : W) : 0 < ((q18 k w).card : ℝ) := by
+  exact_mod_cast (show (q18 k w).Nonempty from ⟨w, q10 k w⟩).card_pos
 
-theorem joint_pos (k : W → K) (x : W → V) (w : W) : 0 < ((joint k x w).card : ℝ) :=
-  block_pos (fun z => (k z,x z)) w
+theorem q42 (k : W → K) (x : W → V) (w : W) : 0 < ((q36 k x w).card : ℝ) :=
+  q34 (fun z => (k z,x z)) w
 
-theorem conditional_bound (k : W → K) (x : W → V) (w : W) :
+theorem q21 (k : W → K) (x : W → V) (w : W) :
     0 < conditional k x w ∧ conditional k x w ≤ 1 := by
-  have h : joint k x w ⊆ block k w := by
+  have h : q36 k x w ⊆ q18 k w := by
     intro v hv
     apply mem_filter.mpr
     exact ⟨mem_univ _, congrArg Prod.fst (mem_filter.mp hv).2⟩
-  exact ⟨div_pos (joint_pos k x w) (block_pos k w), (div_le_one (block_pos k w)).mpr
+  exact ⟨div_pos (q42 k x w) (q34 k w), (div_le_one (q34 k w)).mpr
     (by exact_mod_cast card_le_card h)⟩
 
 /-- Splitting the old conditional mass at the current vertex equally among the
-compatible new guesses. Only the positive-sized block of a tagged walk is used. -/
-def splitMass (oldKey newKey : W → K) (x : W → V) (mass : W → ℝ) (w : W) : ℝ :=
-  (∑ z ∈ joint oldKey x w, mass z) / (joint newKey x w).card
+compatible new guesses. Only the positive-sized q18 of a tagged walk is used. -/
+def splitMass (q54 newKey : W → K) (x : W → V) (mass : W → ℝ) (w : W) : ℝ :=
+  (∑ z ∈ q36 q54 x w, mass z) / (q36 newKey x w).card
 
-def weight (k : W → K) (mass : W → ℝ) (w : W) : ℝ := (block k w).card * mass w
+def q35 (k : W → K) (mass : W → ℝ) (w : W) : ℝ := (q18 k w).card * mass w
 
-theorem split_weight (oldKey newKey : W → K) (x : W → V) (mass : W → ℝ) (w : W) :
-    weight newKey (splitMass oldKey newKey x mass) w =
-      blockMean (fun z => (oldKey z, x z)) (weight oldKey mass) w *
-        conditional oldKey x w / conditional newKey x w := by
+theorem split_weight (q54 newKey : W → K) (x : W → V) (mass : W → ℝ) (w : W) :
+    q35 newKey (splitMass q54 newKey x mass) w =
+      q28 (fun z => (q54 z, x z)) (q35 q54 mass) w *
+        conditional q54 x w / conditional newKey x w := by
   have sum_weight :
-      ∑ z ∈ joint oldKey x w, weight oldKey mass z =
-      (block oldKey w).card * ∑ z ∈ joint oldKey x w, mass z := by
+      ∑ z ∈ q36 q54 x w, q35 q54 mass z =
+      (q18 q54 w).card * ∑ z ∈ q36 q54 x w, mass z := by
     rw [mul_sum]
     apply sum_congr rfl
     intro z hz
-    have he : oldKey z = oldKey w := congrArg Prod.fst (mem_filter.mp hz).2
-    simp [weight, block, he]
-  change (block newKey w).card * ((∑ z ∈ joint oldKey x w, mass z) / _) =
-    ((∑ z ∈ joint oldKey x w, weight oldKey mass z) / (joint oldKey x w).card) *
-    (((joint oldKey x w).card : ℝ) / (block oldKey w).card) /
-    (((joint newKey x w).card : ℝ) / (block newKey w).card)
+    have he : q54 z = q54 w := congrArg Prod.fst (mem_filter.mp hz).2
+    simp [q35, q18, he]
+  change (q18 newKey w).card * ((∑ z ∈ q36 q54 x w, mass z) / _) =
+    ((∑ z ∈ q36 q54 x w, q35 q54 mass z) / (q36 q54 x w).card) *
+    (((q36 q54 x w).card : ℝ) / (q18 q54 w).card) /
+    (((q36 newKey x w).card : ℝ) / (q18 newKey w).card)
   rw [sum_weight]
-  field_simp [ne_of_gt (block_pos oldKey w), ne_of_gt (block_pos newKey w),
-    ne_of_gt (joint_pos oldKey x w), ne_of_gt (joint_pos newKey x w)]
+  field_simp [ne_of_gt (q34 q54 w), ne_of_gt (q34 newKey w),
+    ne_of_gt (q42 q54 x w), ne_of_gt (q42 newKey x w)]
 
-/-- Averaging weights over all tagged walks is exactly the expectation of the
+/-- Averaging weights over all tagged q31 is exactly the expectation of the
 total live probability conditional on the independently sampled true prefix. -/
 theorem mean_total_live (k : W → K) (mass : W → ℝ) :
-    mean univ (fun w => ∑ z ∈ block k w, mass z) = mean univ (weight k mass) := by
+    mean univ (fun w => ∑ z ∈ q18 k w, mass z) = mean univ (q35 k mass) := by
   unfold mean
   congr 1
-  rw [← sum_by_fiber k (fun w => ∑ z ∈ block k w, mass z), ← sum_by_fiber k (weight k mass)]
+  rw [← q20 k (fun w => ∑ z ∈ q18 k w, mass z), ← q20 k (q35 k mass)]
   apply sum_congr rfl
   intro h _
   calc
-    _ = ∑ _w ∈ fiber k h, ∑ z ∈ fiber k h, mass z := by
+    _ = ∑ _w ∈ q12 k h, ∑ z ∈ q12 k h, mass z := by
       apply sum_congr rfl
       intro w hw
-      simp [block, (mem_filter.mp hw).2]
-    _ = ((fiber k h).card : ℝ) * ∑ z ∈ fiber k h, mass z := by simp
+      simp [q18, (mem_filter.mp hw).2]
+    _ = ((q12 k h).card : ℝ) * ∑ z ∈ q12 k h, mass z := by simp
     _ = _ := by
       rw [mul_sum]
       apply sum_congr rfl
       intro w hw
-      simp [weight, block, (mem_filter.mp hw).2]
+      simp [q35, q18, (mem_filter.mp hw).2]
 
 theorem conditional_initial (k : W → K) (hk : ∀ v w, k v = k w) (x : W → V) :
-    conditional k x = frequency x := by
+    conditional k x = q5 x := by
   funext w
-  have hb : block k w = univ := by ext v; simp [block,fiber,hk v w]
-  have hj : joint k x w = fiber x (x w) := by ext v; simp [joint,fiber,hk v w]
-  simp [conditional, frequency, hb, hj]
+  have hb : q18 k w = univ := by ext v; simp [q18,q12,hk v w]
+  have hj : q36 k x w = q12 x (x w) := by ext v; simp [q36,q12,hk v w]
+  simp [conditional, q5, hb, hj]
 
 variable [Nonempty W]
 
-/-- Live guess mass for one fixed diagonal. The initial guess is uniformly
+/-- Live guess mass for one fixed diagonal. The q23 guess is uniformly
 sampled from the original family before the first reveal. -/
-def guessMass (history : ℕ → W → K) (X : ℕ → W → V) (b : ℕ) : ℕ → W → ℝ
+def q40 (q53 : ℕ → W → K) (X : ℕ → W → V) (b : ℕ) : ℕ → W → ℝ
   | 0 => fun _ => 1 / Fintype.card W
-  | t+1 => splitMass (history t) (history (t+1)) (X (b-t)) (guessMass history X b t)
+  | t+1 => splitMass (q53 t) (q53 (t+1)) (X (b-t)) (q40 q53 X b t)
 
-theorem guessMass_pos (history : ℕ → W → K) (X : ℕ → W → V) (b t : ℕ) :
-    ∀ w, 0 < guessMass history X b t w := by
+theorem guessMass_pos (q53 : ℕ → W → K) (X : ℕ → W → V) (b t : ℕ) :
+    ∀ w, 0 < q40 q53 X b t w := by
   induction t with
   | zero => intro w; exact one_div_pos.mpr (by exact_mod_cast Fintype.card_pos (α := W))
   | succ t ih =>
     intro w
     exact div_pos (sum_pos (fun z _ => ih z)
-      ⟨w, mem_own_fiber (fun z => (history t z,X (b-t) z)) w⟩) (joint_pos ..)
+      ⟨w, q10 (fun z => (q53 t z,X (b-t) z)) w⟩) (q42 ..)
 
-def terminalLive (history : ℕ → W → K) (X : ℕ → W → V) (b : ℕ) : ℝ :=
-  mean univ (fun w => ∑ z ∈ block (history (b/2+1)) w, guessMass history X b (b/2+1) z)
+def q22 (q53 : ℕ → W → K) (X : ℕ → W → V) (b : ℕ) : ℝ :=
+  mean univ (fun w => ∑ z ∈ q18 (q53 (b/2+1)) w, q40 q53 X b (b/2+1) z)
 
-theorem forward_diagonal (history : ℕ → W → K) (X : ℕ → W → V) (b : ℕ)
-    (hinit : ∀ x y, history 0 x = history 0 y) :
-    0 < terminalLive history X b ∧ diagonalSum b (fun t j =>
-      logMean (conditional (history t) (X j)) - logMean (conditional (history (t+1)) (X j))) ≤
-      Real.log (terminalLive history X b) := by
-  let mass := guessMass history X b
-  let wt := fun t => weight (history t) (mass t)
-  have hwt t w : 0 < wt t w := mul_pos (block_pos _ w) (guessMass_pos history X b t w)
+theorem forward_diagonal (q53 : ℕ → W → K) (X : ℕ → W → V) (b : ℕ)
+    (hinit : ∀ x y, q53 0 x = q53 0 y) :
+    0 < q22 q53 X b ∧ q8 b (fun t j =>
+      q3 (conditional (q53 t) (X j)) - q3 (conditional (q53 (t+1)) (X j))) ≤
+      Real.log (q22 q53 X b) := by
+  let mass := q40 q53 X b
+  let wt := fun t => q35 (q53 t) (mass t)
+  have hwt t w : 0 < wt t w := mul_pos (q34 _ w) (guessMass_pos q53 X b t w)
   have hzero : wt 0 = fun _ => 1 := by
     funext w
-    have h : block (history 0) w = univ := by
-      ext z; simp [block,fiber,hinit z w]
-    simp [wt,weight,mass,guessMass,h,Fintype.card_ne_zero]
+    have h : q18 (q53 0) w = univ := by
+      ext z; simp [q18,q12,hinit z w]
+    simp [wt,q35,mass,q40,h,Fintype.card_ne_zero]
   have he := forward_telescope b (fun t j =>
-      logMean (conditional (history t) (X j)) - logMean (conditional (history (t+1)) (X j)))
-    (fun t => logMean (wt t)) (fun t _ =>
-      logMean_update (fun z => (history t z,X (b-t) z)) (wt t) (wt (t+1)) _ _
-        (hwt t) (fun w => (conditional_bound _ _ w).1) (fun w => (conditional_bound _ _ w).1)
+      q3 (conditional (q53 t) (X j)) - q3 (conditional (q53 (t+1)) (X j)))
+    (fun t => q3 (wt t)) (fun t _ =>
+      logMean_update (fun z => (q53 t z,X (b-t) z)) (wt t) (wt (t+1)) _ _
+        (hwt t) (fun w => (q21 _ _ w).1) (fun w => (q21 _ _ w).1)
         (split_weight _ _ _ _))
   rw [hzero, logMean_one, sub_zero] at he
-  unfold terminalLive
+  unfold q22
   rw [mean_total_live]
-  exact ⟨mean_pos univ_nonempty (fun w _ => hwt _ w), he.trans (logMean_le_log_mean (hwt _))⟩
+  exact ⟨q47 univ_nonempty (fun w _ => hwt _ w), he.trans (logMean_le_log_mean (hwt _))⟩
 
 /-- The posted forward-sampler estimate on terminal live mass for concrete
-history and position tables, obtained directly from the uniform split law. -/
-theorem exists_good_forward [Fintype V] (history : ℕ → W → K) (X : ℕ → W → V)
+q53 and q1 tables, obtained directly from the uniform split law. -/
+theorem exists_good_forward [Fintype V] (q53 : ℕ → W → K) (X : ℕ → W → V)
     (T d n : ℕ) (hn : 1 ≤ n) (hsize : Fintype.card V ≤ n)
     (hT : (d : ℝ)*Real.log n ≤ (T : ℝ)*Real.log 2)
-    (hinit : ∀ x y, history 0 x = history 0 y)
+    (hinit : ∀ x y, q53 0 x = q53 0 y)
     (hhome : ∀ j, T+d ≤ j → ∀ x y, X j x = X j y) :
-    ∃ b ≤ 2*T, 1 / Real.sqrt (2*n) ≤ terminalLive history X b := by
+    ∃ b ≤ 2*T, 1 / Real.sqrt (2*n) ≤ q22 q53 X b := by
   exact exists_good_from_diagonal T d n hn hsize hT X
-    (fun t j => conditional (history t) (X j)) (terminalLive history X)
-    (fun _ _ => conditional_bound _ _) (fun _ => conditional_initial _ hinit _)
-    hhome (fun b _ => forward_diagonal history X b hinit)
+    (fun t j => conditional (q53 t) (X j)) (q22 q53 X)
+    (fun _ _ => q21 _ _) (fun _ => conditional_initial _ hinit _)
+    hhome (fun b _ => forward_diagonal q53 X b hinit)
 
 
 end
@@ -1554,7 +1554,7 @@ abbrev Row (W : Type*) := RandomTable.Row W
 
 def defaultRow (W : Type*) : Row W := fun B => ⟨B.prop.choose, B.prop.choose_spec⟩
 
-/-- An initial guess and one independent response table for each subsequent reveal. -/
+/-- An q23 guess and one independent response table for each subsequent reveal. -/
 def Tape (W : Type*) : ℕ → Type _
   | 0 => W
   | t+1 => Tape W t × Row W
@@ -1572,18 +1572,18 @@ instance tapeNonempty [Nonempty W] : ∀ t, Nonempty (Tape W t)
     letI := tapeNonempty t
     exact inferInstanceAs (Nonempty (Tape W t × Row W))
 
-def initial : ∀ t, Tape W t → W
+def q23 : ∀ t, Tape W t → W
   | 0, s => s
-  | t+1, (s,_) => initial t s
+  | t+1, (s,_) => q23 t s
 
-def rowAt : ∀ t, Tape W t → ℕ → Row W
+def q45 : ∀ t, Tape W t → ℕ → Row W
   | 0, _, _ => defaultRow W
-  | t+1, (s,row), k => if k=t then row else rowAt t s k
+  | t+1, (s,row), k => if k=t then row else q45 t s k
 
 variable [Fintype W] [DecidableEq W] [DecidableEq V]
 
 def pool (X : ℕ→W→V) (t j : ℕ) (h : List V) (cop : V) : Finset W :=
-  Finset.univ.filter fun w => Sampler.past X t w = h ∧ X j w = cop
+  Finset.univ.filter fun w => Sampler.q51 X t w = h ∧ X j w = cop
 
 abbrev select (rows : Row W) (B : Finset W) : Option W := RandomTable.select rows B
 
@@ -1604,10 +1604,10 @@ def advance (X : ℕ→W→V) (b t : ℕ) (h : List V) (row : Row W) (st : V × 
       | some z => (if t < b-t then X (b-t-1) z else st.1,some z)
   else st
 
-/-- Computing the physical state requires only the revealed prefix. -/
-def state (X : ℕ→W→V) (b : ℕ) (w₀ : W) (rows : ℕ→Row W) : List V → V × Option W
+/-- Computing the physical q16 requires only the revealed prefix. -/
+def q16 (X : ℕ→W→V) (b : ℕ) (w₀ : W) (rows : ℕ→Row W) : List V → V × Option W
   | [] => (X b w₀, some w₀)
-  | r :: h => advance X b h.length (r::h) (rows h.length) (state X b w₀ rows h)
+  | r :: h => advance X b h.length (r::h) (rows h.length) (q16 X b w₀ rows h)
 
 private theorem advance_legal (G : SimpleGraph V) (X : ℕ→W→V)
     (legal : ∀i w, Step G (X i w) (X (i+1) w)) (b t) (h) (row) (st) :
@@ -1628,41 +1628,41 @@ private theorem advance_legal (G : SimpleGraph V) (X : ℕ→W→V)
         · exact Or.inl rfl
   · exact Or.inl rfl
 
-/-- Fixing each coin is exactly one legal strategy with a public initial vertex. -/
+/-- Fixing each coin is exactly one legal strategy with a public q23 vertex. -/
 def policy (G : SimpleGraph V) (X : ℕ→W→V) (legal : ∀i w, Step G (X i w) (X (i+1) w))
-    (b k : ℕ) (tape : Tape W k) : Policy G where
-  pos := fun h => (state X b (initial k tape) (rowAt k tape) h).1
+    (b k : ℕ) (tape : Tape W k) : q52 G where
+  pos := fun h => (q16 X b (q23 k tape) (q45 k tape) h).1
   legal := fun r h => advance_legal G X legal b h.length (r::h) _ _
 
 private theorem state_rows_congr (X : ℕ→W→V) (b) (w₀) (rows rows' : ℕ→Row W) (h : List V)
-    (he : ∀ i < h.length, rows i = rows' i) : state X b w₀ rows h = state X b w₀ rows' h := by
+    (he : ∀ i < h.length, rows i = rows' i) : q16 X b w₀ rows h = q16 X b w₀ rows' h := by
   induction h with
   | nil => rfl
   | cons r h ih =>
-    simp only [state,he h.length (by simp),ih (fun i hi => he i (by simp; omega))]
+    simp only [q16,he h.length (by simp),ih (fun i hi => he i (by simp; omega))]
 
 omit [Fintype W] [DecidableEq W] [DecidableEq V] in
-@[simp] theorem length_past (X : ℕ→W→V) (t : ℕ) (w : W) : (Sampler.past X t w).length=t := by
+@[simp] theorem length_past (X : ℕ→W→V) (t : ℕ) (w : W) : (Sampler.q51 X t w).length=t := by
   induction t with
   | zero => rfl
-  | succ t ih => simp [Sampler.past,ih]
+  | succ t ih => simp [Sampler.q51,ih]
 
-/-- The next independent row cannot affect the cop's state before this reveal. -/
+/-- The next independent row cannot affect the cop's q16 before this reveal. -/
 theorem state_before_new_row (X : ℕ→W→V) (b t : ℕ) (s : Tape W t) (row : Row W) (h : List V)
     (hh : h.length ≤ t) :
-    state X b (initial (t+1) (s,row)) (rowAt (t+1) (s,row)) h = state X b (initial t s) (rowAt t s) h := by
+    q16 X b (q23 (t+1) (s,row)) (q45 (t+1) (s,row)) h = q16 X b (q23 t s) (q45 t s) h := by
   apply state_rows_congr
-  intro i hi; simp [rowAt,show i ≠ t by omega]
+  intro i hi; simp [q45,show i ≠ t by omega]
 
-/-- A live guess is always physically at its current target time. -/
+/-- A live guess is always physically at its current q19 time. -/
 theorem live_vertex (X : ℕ→W→V) (b) (w₀) (rows : ℕ→Row W) (h : List V) (z : W)
-    (ht : h.length ≤ b/2) (hz : (state X b w₀ rows h).2 = some z) :
-    (state X b w₀ rows h).1 = X (b-h.length) z := by
+    (ht : h.length ≤ b/2) (hz : (q16 X b w₀ rows h).2 = some z) :
+    (q16 X b w₀ rows h).1 = X (b-h.length) z := by
   cases h with
-  | nil => simp [state] at hz ⊢; exact congrArg (X b) hz
+  | nil => simp [q16] at hz ⊢; exact congrArg (X b) hz
   | cons r h =>
     have hk : h.length < b/2 := by simpa using ht
-    simp only [state, advance, if_pos hk.le] at hz ⊢
+    simp only [q16, advance, if_pos hk.le] at hz ⊢
     split at hz
     · next he => simp [he] at hz
     · next old he =>
@@ -1674,15 +1674,15 @@ theorem live_vertex (X : ℕ→W→V) (b) (w₀) (rows : ℕ→Row W) (h : List 
           congr 1
 
 /-- State after the first t reveals on the independently prescribed walk. -/
-def outcome (X : ℕ→W→V) (b t : ℕ) (s : Tape W t) (actual : W) : V × Option W :=
-  state X b (initial t s) (rowAt t s) (Sampler.past X t actual)
+def q7 (X : ℕ→W→V) (b t : ℕ) (s : Tape W t) (q55 : W) : V × Option W :=
+  q16 X b (q23 t s) (q45 t s) (Sampler.q51 X t q55)
 
-theorem outcome_succ (X : ℕ→W→V) (b t : ℕ) (s : Tape W t) (row : Row W) (actual : W) :
-    outcome X b (t+1) (s,row) actual =
-      advance X b t (Sampler.past X (t+1) actual) row (outcome X b t s actual) := by
-  change advance X b _ _ _ (state X b _ _ (Sampler.past X t actual)) = _
+theorem outcome_succ (X : ℕ→W→V) (b t : ℕ) (s : Tape W t) (row : Row W) (q55 : W) :
+    q7 X b (t+1) (s,row) q55 =
+      advance X b t (Sampler.q51 X (t+1) q55) row (q7 X b t s q55) := by
+  change advance X b _ _ _ (q16 X b _ _ (Sampler.q51 X t q55)) = _
   rw [length_past, state_before_new_row X b t s row _ (by simp)]
-  simp [rowAt,outcome,Sampler.past]
+  simp [q45,q7,Sampler.q51]
 
 end
 end Meyniel.RandomPolicy
@@ -1718,29 +1718,29 @@ private theorem live_choice (X : ℕ→W→V) (b t : ℕ) (ht : t ≤ b/2) (h : 
 omit [Nonempty W] in
 private theorem one_row (X : ℕ→W→V) (b t : ℕ) (ht : t ≤ b/2) (a z : W)
     (st : V × Option W) (phys : ∀ g, st.2 = some g → st.1 = X (b-t) g) :
-    avg (fun row : Row W => if (advance X b t (Sampler.past X (t+1) a) row st).2=some z
+    avg (fun row : Row W => if (advance X b t (Sampler.q51 X (t+1) a) row st).2=some z
       then (1:ℝ) else 0) =
-      if Sampler.past X (t+1) z = Sampler.past X (t+1) a then
+      if Sampler.q51 X (t+1) z = Sampler.q51 X (t+1) a then
         (∑ g ∈ (Finset.univ.filter fun g => X (b-t) g = X (b-t) z),
           if st.2=some g then (1:ℝ) else 0) /
-          (ForwardWeights.joint (Sampler.past X (t+1)) (X (b-t)) z).card else 0 := by
+          (ForwardWeights.q36 (Sampler.q51 X (t+1)) (X (b-t)) z).card else 0 := by
   classical
   simp only [live_choice X b t ht]
   cases hg : st.2 with
   | none => simp [RandomTable.avg_const]
   | some g =>
     rw [phys g hg]
-    let B := pool X (t+1) (b-t) (Sampler.past X (t+1) a) (X (b-t) g)
+    let B := pool X (t+1) (b-t) (Sampler.q51 X (t+1) a) (X (b-t) g)
     change avg (fun row : RandomTable.Row W => if RandomTable.select row B = some z then (1:ℝ) else 0) = _
     rw [RandomTable.avg_select]
-    have hmem : z ∈ B ↔ Sampler.past X (t+1) z = Sampler.past X (t+1) a ∧
+    have hmem : z ∈ B ↔ Sampler.q51 X (t+1) z = Sampler.q51 X (t+1) a ∧
       X (b-t) z = X (b-t) g := by simp [B,pool]
-    by_cases hpre : Sampler.past X (t+1) z = Sampler.past X (t+1) a
+    by_cases hpre : Sampler.q51 X (t+1) z = Sampler.q51 X (t+1) a
     · simp only [if_pos hpre, Option.some.injEq]
       by_cases hx : X (b-t) g = X (b-t) z
-      · have he : B = ForwardWeights.joint (Sampler.past X (t+1)) (X (b-t)) z := by
-          ext u; simp [B,pool,ForwardWeights.joint,Interception.fiber,hpre,hx]
-        simp [hpre,hx,he,ForwardWeights.joint,Interception.fiber]
+      · have he : B = ForwardWeights.q36 (Sampler.q51 X (t+1)) (X (b-t)) z := by
+          ext u; simp [B,pool,ForwardWeights.q36,Interception.q12,hpre,hx]
+        simp [hpre,hx,he,ForwardWeights.q36,Interception.q12]
       · simp [hmem,hpre,hx,Ne.symm hx]
     · simp [hmem,hpre]
 
@@ -1755,19 +1755,19 @@ private theorem avg_tape_succ (t : ℕ) (f : Tape W (t+1) → ℝ) :
 
 /-- The probability that a fixed tag is the currently live guess, conditioned on
 observing the prescribed walk's real prefix, using an independent uniform tape. -/
-def liveProbability (X : ℕ→W→V) (b t : ℕ) (a z : W) : ℝ :=
-  avg (fun tape : Tape W t => if (outcome X b t tape a).2 = some z then 1 else 0)
+def q4 (X : ℕ→W→V) (b t : ℕ) (a z : W) : ℝ :=
+  avg (fun tape : Tape W t => if (q7 X b t tape a).2 = some z then 1 else 0)
 
 /-- The paper's forward guess mass is the exact fraction of pure tapes whose
 guess equals z at the indicated prefix. Off-prefix guesses have probability zero. -/
 theorem liveProbability_eq (X : ℕ→W→V) (b t : ℕ) (ht : t ≤ b/2+1) (a z : W) :
-    liveProbability X b t a z = if Sampler.past X t z = Sampler.past X t a then
-      ForwardWeights.guessMass (Sampler.past X) X b t z else 0 := by
+    q4 X b t a z = if Sampler.q51 X t z = Sampler.q51 X t a then
+      ForwardWeights.q40 (Sampler.q51 X) X b t z else 0 := by
   classical
   induction t generalizing a z with
   | zero =>
-    simp only [liveProbability, outcome, Sampler.past, initial, state, if_true,
-      ForwardWeights.guessMass, RandomTable.avg]
+    simp only [q4, q7, Sampler.q51, q23, q16, if_true,
+      ForwardWeights.q40, RandomTable.avg]
     dsimp only [Tape, tapeFinite]
     congr 1
     trans (∑ w : W, if w = z then (1 : ℝ) else 0)
@@ -1777,51 +1777,51 @@ theorem liveProbability_eq (X : ℕ→W→V) (b t : ℕ) (ht : t ≤ b/2+1) (a z
   | succ t ih =>
     have hk : t ≤ b/2 := by omega
     let B := Finset.univ.filter fun g => X (b-t) g = X (b-t) z
-    let J := ForwardWeights.joint (Sampler.past X (t+1)) (X (b-t)) z
-    let pre := Sampler.past X (t+1) z = Sampler.past X (t+1) a
-    let score := fun (s : Tape W t) (g : W) => if (outcome X b t s a).2=some g then (1:ℝ) else 0
-    have he : liveProbability X b (t+1) a z =
+    let J := ForwardWeights.q36 (Sampler.q51 X (t+1)) (X (b-t)) z
+    let pre := Sampler.q51 X (t+1) z = Sampler.q51 X (t+1) a
+    let score := fun (s : Tape W t) (g : W) => if (q7 X b t s a).2=some g then (1:ℝ) else 0
+    have he : q4 X b (t+1) a z =
         avg (fun s : Tape W t => if pre then (∑ g ∈ B, score s g) / J.card else 0) := by
-      unfold liveProbability
+      unfold q4
       rw [avg_tape_succ]
       apply congrArg avg; funext s
       simp only [outcome_succ]
       apply one_row X b t hk a z
       intro g hg
-      simpa [outcome] using live_vertex X b (initial t s) (rowAt t s) (Sampler.past X t a) g
+      simpa [q7] using live_vertex X b (q23 t s) (q45 t s) (Sampler.q51 X t a) g
         (by simp [hk]) hg
     rw [he]
     by_cases hp : pre
-    · have hparent : Sampler.past X t z = Sampler.past X t a := (List.cons.inj hp).2
-      have hp' : Sampler.past X (t+1) z = Sampler.past X (t+1) a := hp
-      simp only [if_pos hp,if_pos hp',ForwardWeights.guessMass,ForwardWeights.splitMass]
+    · have hparent : Sampler.q51 X t z = Sampler.q51 X t a := (List.cons.inj hp).2
+      have hp' : Sampler.q51 X (t+1) z = Sampler.q51 X (t+1) a := hp
+      simp only [if_pos hp,if_pos hp',ForwardWeights.q40,ForwardWeights.splitMass]
       rw [avg_div, RandomTable.avg_sum_finset]
       apply congrArg (fun q : ℝ => q/J.card)
-      change (∑ g ∈ B, liveProbability X b t a g) = _
-      have hs : (∑ g ∈ B, liveProbability X b t a g) = ∑ g ∈ B,
-          if Sampler.past X t g = Sampler.past X t a then ForwardWeights.guessMass (Sampler.past X) X b t g else 0 :=
+      change (∑ g ∈ B, q4 X b t a g) = _
+      have hs : (∑ g ∈ B, q4 X b t a g) = ∑ g ∈ B,
+          if Sampler.q51 X t g = Sampler.q51 X t a then ForwardWeights.q40 (Sampler.q51 X) X b t g else 0 :=
         Finset.sum_congr rfl (fun g _ => ih (by omega) a g)
       rw [hs, ← Finset.sum_filter]
       congr 1
-      ext u; simp [B,ForwardWeights.joint,Interception.fiber,hparent,and_comm]
-    · have hp' : Sampler.past X (t+1) z ≠ Sampler.past X (t+1) a := hp
+      ext u; simp [B,ForwardWeights.q36,Interception.q12,hparent,and_comm]
+    · have hp' : Sampler.q51 X (t+1) z ≠ Sampler.q51 X (t+1) a := hp
       simp [hp,hp']
 
 /-- Under a fixed prescribed walk, total terminal-live mass in the manuscript
 is exactly the probability that the presampled table still has a guess. -/
 theorem terminal_probability (X : ℕ→W→V) (b : ℕ) (a : W) :
-    avg (fun tape : Tape W (b/2+1) => if (outcome X b (b/2+1) tape a).2.isSome then (1:ℝ) else 0) =
-      ∑ z ∈ ForwardWeights.block (Sampler.past X (b/2+1)) a,
-        ForwardWeights.guessMass (Sampler.past X) X b (b/2+1) z := by
+    avg (fun tape : Tape W (b/2+1) => if (q7 X b (b/2+1) tape a).2.isSome then (1:ℝ) else 0) =
+      ∑ z ∈ ForwardWeights.q18 (Sampler.q51 X (b/2+1)) a,
+        ForwardWeights.q40 (Sampler.q51 X) X b (b/2+1) z := by
   classical
   let k := b/2+1
-  have hsum (s : Tape W k) : (if (outcome X b k s a).2.isSome then (1:ℝ) else 0) =
-      ∑ z : W, if (outcome X b k s a).2=some z then 1 else 0 := by
-    cases h : (outcome X b k s a).2 <;> simp
-  change avg (fun s : Tape W k => if (outcome X b k s a).2.isSome then (1:ℝ) else 0) = _
+  have hsum (s : Tape W k) : (if (q7 X b k s a).2.isSome then (1:ℝ) else 0) =
+      ∑ z : W, if (q7 X b k s a).2=some z then 1 else 0 := by
+    cases h : (q7 X b k s a).2 <;> simp
+  change avg (fun s : Tape W k => if (q7 X b k s a).2.isSome then (1:ℝ) else 0) = _
   simp_rw [hsum]
   rw [RandomTable.avg_sum]
-  change (∑ z : W, liveProbability X b k a z) = _
+  change (∑ z : W, q4 X b k a z) = _
   simp_rw [liveProbability_eq X b k (le_refl _) a]
   rw [← Finset.sum_filter]; rfl
 
@@ -1846,9 +1846,9 @@ open Sampler
 
 variable {V W : Type*} {G : SimpleGraph V}
 
-private theorem remainder_at (X : ℕ → W → V) (T t : ℕ) (ht : t ≤ T) (w : W) :
-    remainder X T t w = X t w :: remainder X T (t+1) w := by
-  unfold remainder
+private theorem q24 (X : ℕ → W → V) (T t : ℕ) (ht : t ≤ T) (w : W) :
+    q13 X T t w = X t w :: q13 X T (t+1) w := by
+  unfold q13
   have hlen : T+1-t = (T+1-(t+1))+1 := by omega
   conv_lhs => rw [hlen]
   rw [List.ofFn_succ]
@@ -1859,32 +1859,32 @@ private theorem remainder_at (X : ℕ → W → V) (T t : ℕ) (ht : t ≤ T) (w
   simp [Fin.val_succ]
   omega
 
-/-- A capture on the suffix, using its actual prior observations, counts
+/-- A capture on the suffix, using its q55 prior observations, counts
 as a capture on the original word. -/
-private theorem hits_from_time (s : Policy G) (X : ℕ → W → V) (T t : ℕ) (w : W)
-    (ht : t ≤ T) (hit : Hits s (past X t w) (remainder X T t w)) :
-    Hits s [] (remainder X T 0 w) := by
+private theorem hits_from_time (s : q52 G) (X : ℕ → W → V) (T t : ℕ) (w : W)
+    (ht : t ≤ T) (hit : Hits s (q51 X t w) (q13 X T t w)) :
+    Hits s [] (q13 X T 0 w) := by
   induction t with
   | zero => exact hit
   | succ t ih =>
     apply ih (by omega)
-    rw [remainder_at X T t (by omega) w, remainder_at X T (t+1) ht w]
-    rw [remainder_at X T (t+1) ht w] at hit
+    rw [q24 X T t (by omega) w, q24 X T (t+1) ht w]
+    rw [q24 X T (t+1) ht w] at hit
     exact Or.inr (Or.inr hit)
 
-private theorem hits_at_time (s : Policy G) (X : ℕ → W → V) (T t : ℕ) (w : W)
-    (ht : t ≤ T) (meet : s.pos (past X t w) = X t w ∨
-      (t < T ∧ s.pos (past X (t+1) w) = X t w)) :
+private theorem hits_at_time (s : q52 G) (X : ℕ → W → V) (T t : ℕ) (w : W)
+    (ht : t ≤ T) (meet : s.pos (q51 X t w) = X t w ∨
+      (t < T ∧ s.pos (q51 X (t+1) w) = X t w)) :
     Hits s [] (List.ofFn (fun i : Fin (T+1) => X i.val w)) := by
-  suffices full : Hits s [] (remainder X T 0 w) by simpa [remainder] using full
+  suffices full : Hits s [] (q13 X T 0 w) by simpa [q13] using full
   apply hits_from_time s X T t w ht
-  rw [remainder_at X T t ht w]
+  rw [q24 X T t ht w]
   by_cases ends : t = T
   · subst t
-    have empty : remainder X T (T+1) w = [] := by simp [remainder]
+    have empty : q13 X T (T+1) w = [] := by simp [q13]
     rw [empty]
     exact meet.elim id (fun h => (Nat.lt_irrefl T h.1).elim)
-  · rw [remainder_at X T (t+1) (by omega) w]
+  · rw [q24 X T (t+1) (by omega) w]
     exact meet.elim Or.inl (fun h => Or.inr (Or.inl h.2))
 
 end Meyniel.RandomCapture
@@ -1899,20 +1899,20 @@ variable {V W : Type*} [Fintype W] [DecidableEq W] [DecidableEq V]
 coincidence (even b), or puts the cop on the robber (odd b). -/
 private theorem terminal_advance (X : ℕ → W → V) (b t : ℕ) (ht : t = b/2)
     (w : W) (row : Row W) (st : V × Option W)
-    (alive : (advance X b t (past X (t+1) w) row st).2.isSome) :
+    (alive : (advance X b t (q51 X (t+1) w) row st).2.isSome) :
     (b = 2*t ∧ st.1 = X t w) ∨
-    (b = 2*t+1 ∧ (advance X b t (past X (t+1) w) row st).1 = X t w) := by
+    (b = 2*t+1 ∧ (advance X b t (q51 X (t+1) w) row st).1 = X t w) := by
   have ha : t ≤ b/2 := ht.le
   rcases st with ⟨v, prev⟩
   cases prev with
   | none => simp [advance, ha] at alive
   | some old =>
-    cases chosen : select row (pool X (t+1) (b-t) (past X (t+1) w) v) with
+    cases chosen : select row (pool X (t+1) (b-t) (q51 X (t+1) w) v) with
     | none => simp [advance, ha, chosen] at alive
     | some z =>
       have mem := select_mem chosen
       have both := (Finset.mem_filter.mp mem).2
-      have hp : past X (t+1) z = past X (t+1) w := both.1
+      have hp : q51 X (t+1) z = q51 X (t+1) w := both.1
       have hx : X (b-t) z = v := both.2
       have hz : X t z = X t w := (List.cons.inj hp).1
       by_cases heven : b = 2*t
@@ -1928,24 +1928,24 @@ private theorem terminal_advance (X : ℕ → W → V) (b t : ℕ) (ht : t = b/2
 This holds on each true walk and for each fixed seed. -/
 theorem terminal_seed_hits (G : SimpleGraph V) (X : ℕ → W → V)
     (legal : ∀ i w, Step G (X i w) (X (i+1) w))
-    (T b : ℕ) (hb : b ≤ 2*T) (seed : Tape W (b/2+1)) (actual : W)
-    (live : (outcome X b (b/2+1) seed actual).2.isSome) :
-    Hits (policy G X legal b (b/2+1) seed) [] (List.ofFn (fun i : Fin (T+1) => X i.val actual)) := by
+    (T b : ℕ) (hb : b ≤ 2*T) (seed : Tape W (b/2+1)) (q55 : W)
+    (live : (q7 X b (b/2+1) seed q55).2.isSome) :
+    Hits (policy G X legal b (b/2+1) seed) [] (List.ofFn (fun i : Fin (T+1) => X i.val q55)) := by
   let t := b/2
-  let w₀ := initial (t+1) seed
-  let rows := rowAt (t+1) seed
-  let st := state X b w₀ rows (past X t actual)
-  have hstate : state X b w₀ rows (past X (t+1) actual) =
-      advance X b t (past X (t+1) actual) (rows t) st := by
-    simp [state,st,past,length_past]
-  change (state X b w₀ rows (past X (t+1) actual)).2.isSome at live
+  let w₀ := q23 (t+1) seed
+  let rows := q45 (t+1) seed
+  let st := q16 X b w₀ rows (q51 X t q55)
+  have hstate : q16 X b w₀ rows (q51 X (t+1) q55) =
+      advance X b t (q51 X (t+1) q55) (rows t) st := by
+    simp [q16,st,q51,length_past]
+  change (q16 X b w₀ rows (q51 X (t+1) q55)).2.isSome at live
   rw [hstate] at live
-  obtain ⟨he,hm⟩ | ⟨ho,hm⟩ := terminal_advance X b t rfl actual (rows t) st live
-  · apply hits_at_time _ X T t actual (by dsimp [t]; omega)
+  obtain ⟨he,hm⟩ | ⟨ho,hm⟩ := terminal_advance X b t rfl q55 (rows t) st live
+  · apply hits_at_time _ X T t q55 (by dsimp [t]; omega)
     exact Or.inl hm
-  · apply hits_at_time _ X T t actual (by dsimp [t]; omega)
+  · apply hits_at_time _ X T t q55 (by dsimp [t]; omega)
     refine Or.inr ⟨by omega, ?_⟩
-    change (state X b w₀ rows (past X (t+1) actual)).1 = _
+    change (q16 X b w₀ rows (q51 X (t+1) q55)).1 = _
     rw [hstate]
     exact hm
 
@@ -1956,7 +1956,7 @@ end Meyniel_RandomCapture
 -- === BEGIN Meyniel.RandomConclusion ===
 section Meyniel_RandomConclusion
 
-/-! Averaging over actual fixed tapes yields one deterministic cop from the
+/-! Averaging over q55 fixed tapes yields one deterministic cop from the
 posted backward sampler. The robber may subsequently see its full strategy. -/
 
 namespace Meyniel.RandomConclusion
@@ -1991,12 +1991,12 @@ theorem exists_covering_tape (G : SimpleGraph V) (X : ℕ→W→V) (T d n : ℕ)
           (List.ofFn (fun i : Fin (T+1) => X i.val w))) : ℝ) := by
   classical
   have hn : 1 ≤ n := (Fintype.card_pos_iff.mpr ⟨home⟩).trans_le hcard
-  obtain ⟨b,hb,hgood⟩ := ForwardWeights.exists_good_forward (Sampler.past X) X T d n hn hcard htime
+  obtain ⟨b,hb,hgood⟩ := ForwardWeights.exists_good_forward (Sampler.q51 X) X T d n hn hcard htime
     (fun _ _ => rfl) (fun j hj w z => (hhome j hj w).trans (hhome j hj z).symm)
-  let live := fun (tape : Tape W (b/2+1)) (w : W) => if (outcome X b (b/2+1) tape w).2.isSome then (1:ℝ) else 0
-  have hlive : avg (fun tape => avg (live tape)) = ForwardWeights.terminalLive (Sampler.past X) X b := by
+  let live := fun (tape : Tape W (b/2+1)) (w : W) => if (q7 X b (b/2+1) tape w).2.isSome then (1:ℝ) else 0
+  have hlive : avg (fun tape => avg (live tape)) = ForwardWeights.q22 (Sampler.q51 X) X b := by
     rw [avg_swap]
-    change avg (fun w => avg (fun tape => if (outcome X b (b/2+1) tape w).2.isSome then (1:ℝ) else 0)) = _
+    change avg (fun w => avg (fun tape => if (q7 X b (b/2+1) tape w).2.isSome then (1:ℝ) else 0)) = _
     simp_rw [RandomLaw.terminal_probability]
     rfl
   obtain ⟨tape,htape⟩ := exists_above_avg (fun tape => avg (live tape))
@@ -2008,7 +2008,7 @@ theorem exists_covering_tape (G : SimpleGraph V) (X : ℕ→W→V) (T d n : ℕ)
   rw [← Finset.sum_boole (R := ℝ)]
   apply Finset.sum_le_sum; intro w _
   dsimp only [live]
-  by_cases h : (outcome X b (b/2+1) tape w).2.isSome
+  by_cases h : (q7 X b (b/2+1) tape w).2.isSome
   · rw [if_pos h, if_pos (RandomCapture.terminal_seed_hits G X leg T b hb tape w h)]
   · simp [h]; positivity
 
@@ -2016,7 +2016,7 @@ theorem exists_covering_tape (G : SimpleGraph V) (X : ℕ→W→V) (T d n : ℕ)
 theorem tagged_one_cop_seed (G : SimpleGraph V) (X : ℕ→W→V) (T d n : ℕ) (home : V)
     (leg : ∀ i w, Step G (X i w) (X (i+1) w)) (hhome : ∀ j, T+d ≤ j → ∀ w, X j w = home)
     (hcard : Fintype.card V ≤ n) (htime : (d:ℝ)*Real.log n ≤ (T:ℝ)*Real.log 2) :
-    ∃ s : Policy G, 1 / Real.sqrt (2*(n:ℝ)) * Fintype.card W ≤
+    ∃ s : q52 G, 1 / Real.sqrt (2*(n:ℝ)) * Fintype.card W ≤
       (Sampler.count Finset.univ (fun w => Hits s [] (List.ofFn (fun i : Fin (T+1) => X i.val w))) : ℝ) := by
   obtain ⟨b, _, seed, h⟩ := exists_covering_tape G X T d n home leg hhome hcard htime
   exact ⟨policy G X leg b (b/2+1) seed, h⟩
@@ -2036,7 +2036,7 @@ namespace Meyniel
 universe u
 variable {V : Type u}
 
-/-- Restrict the tagged-walk calculation to the given finite family of actual walks.
+/-- Restrict the tagged-walk calculation to the given finite family of q55 q31.
 The artificial continuation is used only in predicting vertices; the capture policy
 is evaluated on the original T-round words. -/
 theorem walks_interception [Fintype V] {G : SimpleGraph V} (hc : G.Connected)
@@ -2047,9 +2047,9 @@ theorem walks_interception [Fintype V] {G : SimpleGraph V} (hc : G.Connected)
   let home := Classical.choice hc.nonempty
   intro R hR hne
   letI : Nonempty R := hne.to_subtype
-  let X (t : ℕ) (w : R) := Extension.extendWord hc home w.val t
+  let X (t : ℕ) (w : R) := Extension.q9 hc home w.val t
   have leg (i : ℕ) (w : R) : Step G (X i w) (X (i+1) w) := by
-    have hw : w.val ∈ walks G T := hR w.property
+    have hw : w.val ∈ q31 G T := hR w.property
     exact Extension.extendWord_step hc home w.val (Finset.mem_filter.mp hw).2 i
   have last (j : ℕ) (hj : T+D ≤ j) (w : R) : X j w = home :=
     Extension.extendWord_home hc home w.val (by omega)
@@ -2069,16 +2069,16 @@ theorem walks_interception [Fintype V] {G : SimpleGraph V} (hc : G.Connected)
 
 /-- An explicit form of the manuscript's order estimate, uniform in the graph. -/
 theorem copNumber_three_quarters [Fintype V] (G : SimpleGraph V) (hc : G.Connected) :
-    (copNumber G : ℝ) ≤ 31 * (Fintype.card V : ℝ) ^ (3/4:ℝ) *
+    (q25 G : ℝ) ≤ 31 * (Fintype.card V : ℝ) ^ (3/4:ℝ) *
       Real.log (2 * (Fintype.card V : ℝ)) := by
   let n := Fintype.card V
-  let D := diamThreshold n
-  let T := horizon n D
+  let D := q15 n
+  let T := q44 n D
   have hn : 1 ≤ n := by
     letI := hc.nonempty
     exact Fintype.card_pos
-  have win : WinsWith G (budget n T + n/D) := by
-    apply Guard.diameter_reduction hc (N := n) (K := budget n T) (D := D) le_rfl (diamThreshold_pos hn)
+  have win : q6 G (q17 n T + n/D) := by
+    apply Guard.diameter_reduction hc (N := n) (K := q17 n T) (D := D) le_rfl (diamThreshold_pos hn)
     intro W inst H hconn hs hd
     letI := hconn.nonempty
     exact winsWith_budget hn hs (walks_interception hconn T D n hs hd (horizon_large ..))
@@ -2105,11 +2105,11 @@ universe u
 /-- The main quantitative estimate yields every fixed saving below one fourth. -/
 theorem weak_forall_epsilon_of_bound
     (main : ∀ (V : Type u) [Fintype V] (G : SimpleGraph V), G.Connected →
-      (copNumber G : ℝ) ≤ 31 * (Fintype.card V : ℝ) ^ (3 / 4 : ℝ) *
+      (q25 G : ℝ) ≤ 31 * (Fintype.card V : ℝ) ^ (3 / 4 : ℝ) *
         Real.log (2 * (Fintype.card V : ℝ)))
     (ε : ℝ) (_hε : 0 < ε) (hε' : ε < 1 / 4) :
     ∃ C : ℝ, 0 < C ∧ ∀ (V : Type u) [Fintype V] (G : SimpleGraph V), G.Connected →
-      (copNumber G : ℝ) ≤ C * (Fintype.card V : ℝ) ^ (1 - ε) := by
+      (q25 G : ℝ) ≤ C * (Fintype.card V : ℝ) ^ (1 - ε) := by
   let δ : ℝ := 1/4 - ε
   have hδ : 0 < δ := sub_pos.mpr hε'
   refine ⟨31 * (2 : ℝ) ^ δ / δ, by positivity, ?_⟩
@@ -2121,7 +2121,7 @@ theorem weak_forall_epsilon_of_bound
     exact_mod_cast (Fintype.card_pos : 0 < Fintype.card V)
   have hsum : 1 - ε = 3 / 4 + δ := by dsimp [δ]; ring
   calc
-    (copNumber G : ℝ) ≤ 31 * n ^ (3/4 : ℝ) * Real.log (2*n) := main V G conn
+    (q25 G : ℝ) ≤ 31 * n ^ (3/4 : ℝ) * Real.log (2*n) := main V G conn
     _ ≤ 31 * n ^ (3/4 : ℝ) * ((2*n) ^ δ / δ) :=
       mul_le_mul_of_nonneg_left (Real.log_le_rpow_div (by positivity) hδ) (by positivity)
     _ = (31 * (2 : ℝ) ^ δ / δ) * n ^ (1 - ε) := by
@@ -2131,10 +2131,10 @@ theorem weak_forall_epsilon_of_bound
 /-- The soft conjecture, with globally chosen exponent and multiplicative constant. -/
 theorem soft_of_bound
     (main : ∀ (V : Type u) [Fintype V] (G : SimpleGraph V), G.Connected →
-      (copNumber G : ℝ) ≤ 31 * (Fintype.card V : ℝ) ^ (3 / 4 : ℝ) *
+      (q25 G : ℝ) ≤ 31 * (Fintype.card V : ℝ) ^ (3 / 4 : ℝ) *
         Real.log (2 * (Fintype.card V : ℝ))) :
     ∃ ε C : ℝ, 0 < ε ∧ 0 < C ∧ ∀ (V : Type u) [Fintype V] (G : SimpleGraph V),
-      G.Connected → (copNumber G : ℝ) ≤ C * (Fintype.card V : ℝ) ^ (1 - ε) := by
+      G.Connected → (q25 G : ℝ) ≤ C * (Fintype.card V : ℝ) ^ (1 - ε) := by
   obtain ⟨C, hC, hg⟩ := weak_forall_epsilon_of_bound main (1 / 8) (by norm_num) (by norm_num)
   exact ⟨1 / 8, C, by norm_num, hC, hg⟩
 
@@ -2147,20 +2147,20 @@ section OMA_Bridge
 
 private theorem oma_copsCatchWithin_iff {V : Type*} (G : SimpleGraph V) (k t : ℕ)
     (c : Fin k → V) (r : V) :
-    MeynielConjecture.CopsCatchWithin G k t c r ↔ Meyniel.CatchesWithin G k t c r := by
+    MeynielConjecture.CopsCatchWithin G k t c r ↔ Meyniel.q2 G k t c r := by
   induction t generalizing c r with
   | zero => rfl
   | succ t ih =>
-    simp only [MeynielConjecture.CopsCatchWithin, Meyniel.CatchesWithin, ih,
+    simp only [MeynielConjecture.CopsCatchWithin, Meyniel.q2, ih,
       MeynielConjecture.Step, Meyniel.Step]
 
 private theorem oma_copsWin_iff {V : Type*} (G : SimpleGraph V) (k : ℕ) :
-    MeynielConjecture.CopsWin G k ↔ Meyniel.WinsWith G k := by
-  simp only [MeynielConjecture.CopsWin, Meyniel.WinsWith, oma_copsCatchWithin_iff]
+    MeynielConjecture.CopsWin G k ↔ Meyniel.q6 G k := by
+  simp only [MeynielConjecture.CopsWin, Meyniel.q6, oma_copsCatchWithin_iff]
 
 private theorem oma_copNumber_eq {V : Type*} (G : SimpleGraph V) :
-    MeynielConjecture.copNumber G = Meyniel.copNumber G := by
-  simp only [MeynielConjecture.copNumber, Meyniel.copNumber, oma_copsWin_iff]
+    MeynielConjecture.copNumber G = Meyniel.q25 G := by
+  simp only [MeynielConjecture.copNumber, Meyniel.q25, oma_copsWin_iff]
 
 end OMA_Bridge
 
