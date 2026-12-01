@@ -3,6 +3,9 @@ import OMAStatements.S_mo_437111
 namespace OMA.Mo437111Aux
 
 open Finset
+open Real
+
+private abbrev P := Nat.primesLE
 
 private def smallPrimes : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
 
@@ -218,9 +221,9 @@ private lemma choose_sq_lower_bound (A B : ℕ) (hBA : B ≤ A) :
         Nat.mul_le_mul_right _ (four_pow_mul_factorial_sq_le B)
 
 private lemma prod_primes_Ioc_le_two_pow (b : ℕ) :
-    ∏ p ∈ Nat.primesLE b \ Nat.primesLE ((b + 1) / 2), p ≤ 2 ^ b := by
+    ∏ p ∈ P b \ P ((b + 1) / 2), p ≤ 2 ^ b := by
   set h := (b + 1) / 2
-  have hdvd : (∏ p ∈ Nat.primesLE b \ Nat.primesLE h, p) ∣ b.choose h := by
+  have hdvd : (∏ p ∈ P b \ P h, p) ∣ b.choose h := by
     refine Finset.prod_primes_dvd _ (fun p hp => ?_) (fun p hp => ?_)
     · exact (Nat.prime_of_mem_primesLE (Finset.mem_sdiff.mp hp).1).prime
     · obtain ⟨hp1, hp2⟩ := Finset.mem_sdiff.mp hp
@@ -233,31 +236,31 @@ private lemma prod_primes_Ioc_le_two_pow (b : ℕ) :
   exact (Nat.le_of_dvd (Nat.choose_pos (by omega)) hdvd).trans (Nat.choose_le_two_pow b h)
 
 private lemma card_primes_Ioc_log_le (b : ℕ) (hb : 3 ≤ b) :
-    (((Nat.primesLE b \ Nat.primesLE ((b + 1) / 2)).card : ℝ)) *
-      Real.log (((b + 1) / 2 : ℕ) : ℝ) ≤ (b : ℝ) * Real.log 2 := by
+    (((P b \ P ((b + 1) / 2)).card : ℝ)) *
+      log (((b + 1) / 2 : ℕ) : ℝ) ≤ (b : ℝ) * log 2 := by
   set h := (b + 1) / 2
   have hh_pos : (0 : ℝ) < (h : ℝ) := by exact_mod_cast (by omega : 0 < h)
-  have hpow : h ^ (Nat.primesLE b \ Nat.primesLE h).card ≤ 2 ^ b := by
+  have hpow : h ^ (P b \ P h).card ≤ 2 ^ b := by
     calc
-      h ^ (Nat.primesLE b \ Nat.primesLE h).card
-          = ∏ _p ∈ Nat.primesLE b \ Nat.primesLE h, h := by simp
-      _ ≤ ∏ p ∈ Nat.primesLE b \ Nat.primesLE h, p := by
+      h ^ (P b \ P h).card
+          = ∏ _p ∈ P b \ P h, h := by simp
+      _ ≤ ∏ p ∈ P b \ P h, p := by
           refine Finset.prod_le_prod' fun p hp => ?_
           obtain ⟨hp1, hp2⟩ := Finset.mem_sdiff.mp hp
           have hprime := Nat.prime_of_mem_primesLE hp1
           by_contra hlt
           exact hp2 (Nat.mem_primesLE.mpr ⟨by omega, hprime⟩)
       _ ≤ 2 ^ b := prod_primes_Ioc_le_two_pow b
-  have hreal : ((h : ℝ) ^ (Nat.primesLE b \ Nat.primesLE h).card) ≤ (2 : ℝ) ^ b := by
+  have hreal : ((h : ℝ) ^ (P b \ P h).card) ≤ (2 : ℝ) ^ b := by
     exact_mod_cast hpow
-  have hlog := Real.log_le_log (pow_pos hh_pos _) hreal
-  rwa [Real.log_pow, Real.log_pow] at hlog
+  have hlog := log_le_log (pow_pos hh_pos _) hreal
+  rwa [log_pow, log_pow] at hlog
 
 private lemma card_primesLE_le_div_three (m : ℕ) :
-    (Nat.primesLE m).card ≤ m / 3 + 3 := by
+    (P m).card ≤ m / 3 + 3 := by
   let S23 : Finset ℕ := {2, 3}
-  let S6 : Finset ℕ := (Nat.primesLE m).filter (fun p => p % 6 = 1 ∨ p % 6 = 5)
-  have hsub : Nat.primesLE m ⊆ S23 ∪ S6 := by
+  let S6 : Finset ℕ := (P m).filter (fun p => p % 6 = 1 ∨ p % 6 = 5)
+  have hsub : P m ⊆ S23 ∪ S6 := by
     intro p hp
     have hpr := Nat.prime_of_mem_primesLE hp
     by_cases h2 : p = 2
@@ -288,8 +291,8 @@ private lemma card_primesLE_le_div_three (m : ℕ) :
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by omega))
 
 private lemma card_odd_Ioc_le (S H : ℕ) (hSH : S ≤ H) :
-    ((Nat.primesLE H \ Nat.primesLE S).filter (fun p => p % 2 = 1)).card ≤ (H - S) / 2 + 1 := by
-  let T := (Nat.primesLE H \ Nat.primesLE S).filter (fun p => p % 2 = 1)
+    ((P H \ P S).filter (fun p => p % 2 = 1)).card ≤ (H - S) / 2 + 1 := by
+  let T := (P H \ P S).filter (fun p => p % 2 = 1)
   let f : ℕ → ℕ := fun p => (p - (S + 1)) / 2
   have hmaps : ∀ p ∈ T, f p ∈ Finset.range ((H - S) / 2 + 1) := by
     intro p hp
@@ -322,8 +325,8 @@ private lemma choose_ub_of_no_large_prime (A B M S H : ℕ)
     (hSH : S ≤ H) (hHM : H ≤ M) (hMA : M ≤ A)
     (hH_eq : H = (M + 1) / 2) (hA_lt_S1 : A < (S + 1) ^ 2)
     (hno : ∀ p : ℕ, p.Prime → M < p → ¬ p ∣ A.choose B) :
-    A.choose B ≤ A ^ (Nat.primesLE S).card * H ^ ((H - S) / 2 + 1) * 2 ^ M := by
-  have hprod_eq : A.choose B = ∏ p ∈ Nat.primesLE M, p ^ (A.choose B).factorization p := by
+    A.choose B ≤ A ^ (P S).card * H ^ ((H - S) / 2 + 1) * 2 ^ M := by
+  have hprod_eq : A.choose B = ∏ p ∈ P M, p ^ (A.choose B).factorization p := by
     symm
     conv_rhs => rw [← Nat.prod_pow_factorization_choose A B hBA]
     refine Finset.prod_subset (fun p hp => ?_) (fun p _ hnp => ?_)
@@ -337,31 +340,31 @@ private lemma choose_ub_of_no_large_prime (A B M S H : ℕ)
           by_contra hle
           exact hnp ⟨not_lt.mp hle, hpr⟩
         rw [Nat.factorization_eq_zero_of_not_dvd (hno p hpr hMp), pow_zero]
-  have hsubSH : Nat.primesLE S ⊆ Nat.primesLE H := fun p hp =>
+  have hsubSH : P S ⊆ P H := fun p hp =>
     Nat.mem_primesLE.mpr ⟨(Nat.mem_primesLE.mp hp).1.trans hSH, Nat.prime_of_mem_primesLE hp⟩
-  have hsubHM : Nat.primesLE H ⊆ Nat.primesLE M := fun p hp =>
+  have hsubHM : P H ⊆ P M := fun p hp =>
     Nat.mem_primesLE.mpr ⟨(Nat.mem_primesLE.mp hp).1.trans hHM, Nat.prime_of_mem_primesLE hp⟩
   have hsplit1 :
-      ∏ p ∈ Nat.primesLE M, p ^ (A.choose B).factorization p =
-        (∏ p ∈ Nat.primesLE H, p ^ (A.choose B).factorization p) *
-          (∏ p ∈ Nat.primesLE M \ Nat.primesLE H, p ^ (A.choose B).factorization p) := by
+      ∏ p ∈ P M, p ^ (A.choose B).factorization p =
+        (∏ p ∈ P H, p ^ (A.choose B).factorization p) *
+          (∏ p ∈ P M \ P H, p ^ (A.choose B).factorization p) := by
     rw [← Finset.prod_sdiff hsubHM, mul_comm]
   have hsplit2 :
-      ∏ p ∈ Nat.primesLE H, p ^ (A.choose B).factorization p =
-        (∏ p ∈ Nat.primesLE S, p ^ (A.choose B).factorization p) *
-          (∏ p ∈ Nat.primesLE H \ Nat.primesLE S, p ^ (A.choose B).factorization p) := by
+      ∏ p ∈ P H, p ^ (A.choose B).factorization p =
+        (∏ p ∈ P S, p ^ (A.choose B).factorization p) *
+          (∏ p ∈ P H \ P S, p ^ (A.choose B).factorization p) := by
     rw [← Finset.prod_sdiff hsubSH, mul_comm]
-  have hP1 : ∏ p ∈ Nat.primesLE S, p ^ (A.choose B).factorization p ≤ A ^ (Nat.primesLE S).card := by
+  have hP1 : ∏ p ∈ P S, p ^ (A.choose B).factorization p ≤ A ^ (P S).card := by
     calc
-      ∏ p ∈ Nat.primesLE S, p ^ (A.choose B).factorization p
-          ≤ ∏ _p ∈ Nat.primesLE S, A := Finset.prod_le_prod' fun _ _ => Nat.pow_factorization_choose_le hA_pos
-      _ = A ^ (Nat.primesLE S).card := by simp
+      ∏ p ∈ P S, p ^ (A.choose B).factorization p
+          ≤ ∏ _p ∈ P S, A := Finset.prod_le_prod' fun _ _ => Nat.pow_factorization_choose_le hA_pos
+      _ = A ^ (P S).card := by simp
   have hP2 :
-      ∏ p ∈ Nat.primesLE H \ Nat.primesLE S, p ^ (A.choose B).factorization p ≤
+      ∏ p ∈ P H \ P S, p ^ (A.choose B).factorization p ≤
         H ^ ((H - S) / 2 + 1) := by
     have hfilt :
-        Nat.primesLE H \ Nat.primesLE S =
-          (Nat.primesLE H \ Nat.primesLE S).filter (fun p => p % 2 = 1) := by
+        P H \ P S =
+          (P H \ P S).filter (fun p => p % 2 = 1) := by
       ext p
       constructor
       · intro hp
@@ -375,8 +378,8 @@ private lemma choose_ub_of_no_large_prime (A B M S H : ℕ)
       · intro hp
         exact (Finset.mem_filter.mp hp).1
     have hle_H :
-        ∏ p ∈ Nat.primesLE H \ Nat.primesLE S, p ^ (A.choose B).factorization p ≤
-          ∏ _p ∈ Nat.primesLE H \ Nat.primesLE S, H := by
+        ∏ p ∈ P H \ P S, p ^ (A.choose B).factorization p ≤
+          ∏ _p ∈ P H \ P S, H := by
       refine Finset.prod_le_prod' fun p hp => ?_
       obtain ⟨hp1, hp2⟩ := Finset.mem_sdiff.mp hp
       have hpr := Nat.prime_of_mem_primesLE hp1
@@ -389,18 +392,18 @@ private lemma choose_ub_of_no_large_prime (A B M S H : ℕ)
         p ^ (A.choose B).factorization p ≤ p ^ 1 := Nat.pow_le_pow_right hpr.pos hfz
         _ = p := pow_one p
         _ ≤ H := hpH
-    have hcard : (Nat.primesLE H \ Nat.primesLE S).card ≤ (H - S) / 2 + 1 := by
+    have hcard : (P H \ P S).card ≤ (H - S) / 2 + 1 := by
       rw [hfilt]
       exact card_odd_Ioc_le S H hSH
     calc
-      ∏ p ∈ Nat.primesLE H \ Nat.primesLE S, p ^ (A.choose B).factorization p
-          ≤ H ^ (Nat.primesLE H \ Nat.primesLE S).card := by simpa using hle_H
+      ∏ p ∈ P H \ P S, p ^ (A.choose B).factorization p
+          ≤ H ^ (P H \ P S).card := by simpa using hle_H
       _ ≤ H ^ ((H - S) / 2 + 1) := Nat.pow_le_pow_right hH_pos hcard
   have hP3 :
-      ∏ p ∈ Nat.primesLE M \ Nat.primesLE H, p ^ (A.choose B).factorization p ≤ 2 ^ M := by
+      ∏ p ∈ P M \ P H, p ^ (A.choose B).factorization p ≤ 2 ^ M := by
     calc
-      ∏ p ∈ Nat.primesLE M \ Nat.primesLE H, p ^ (A.choose B).factorization p
-          ≤ ∏ p ∈ Nat.primesLE M \ Nat.primesLE H, p := by
+      ∏ p ∈ P M \ P H, p ^ (A.choose B).factorization p
+          ≤ ∏ p ∈ P M \ P H, p := by
             refine Finset.prod_le_prod' fun p hp => ?_
             obtain ⟨hp1, hp2⟩ := Finset.mem_sdiff.mp hp
             have hpr := Nat.prime_of_mem_primesLE hp1
@@ -413,22 +416,22 @@ private lemma choose_ub_of_no_large_prime (A B M S H : ℕ)
       _ ≤ 2 ^ M := by rw [hH_eq]; exact prod_primes_Ioc_le_two_pow M
   rw [hprod_eq, hsplit1, hsplit2]
   calc
-    (∏ p ∈ Nat.primesLE S, p ^ (A.choose B).factorization p) *
-          (∏ p ∈ Nat.primesLE H \ Nat.primesLE S, p ^ (A.choose B).factorization p) *
-        (∏ p ∈ Nat.primesLE M \ Nat.primesLE H, p ^ (A.choose B).factorization p)
-        ≤ (A ^ (Nat.primesLE S).card * H ^ ((H - S) / 2 + 1)) * 2 ^ M := by gcongr
+    (∏ p ∈ P S, p ^ (A.choose B).factorization p) *
+          (∏ p ∈ P H \ P S, p ^ (A.choose B).factorization p) *
+        (∏ p ∈ P M \ P H, p ^ (A.choose B).factorization p)
+        ≤ (A ^ (P S).card * H ^ ((H - S) / 2 + 1)) * 2 ^ M := by gcongr
 
 private lemma choose_log_lb (n A B : ℕ) (hn : 1024 ≤ n) (hBA : B ≤ A) (hnB : n ≤ 2 * B)
     (hAB_quad : 392 * n ^ 2 * (B + 1) ^ 2 ≤ 100 * (4 * A * (A - B + 1))) :
-    (n : ℝ) * (0.5 * Real.log (n : ℝ) + 0.5 * Real.log 2 - 1 / 196) ≤
-      Real.log (A.choose B : ℝ) := by
+    (n : ℝ) * (0.5 * log (n : ℝ) + 0.5 * log 2 - 1 / 196) ≤
+      log (A.choose B : ℝ) := by
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hB1_rpos : (0 : ℝ) < ((B + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < B + 1)
-  have hu_ge : 10 * Real.log 2 ≤ Real.log (n : ℝ) := by
+  have hu_ge : 10 * log 2 ≤ log (n : ℝ) := by
     have h1024 : ((2 ^ 10 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 2 ^ 10 ≤ n)
-    have := Real.log_le_log (by positivity) h1024
-    rwa [Nat.cast_pow, Nat.cast_ofNat, Real.log_pow, Nat.cast_ofNat] at this
-  have hlog2_gt : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+    have := log_le_log (by positivity) h1024
+    rwa [Nat.cast_pow, Nat.cast_ofNat, log_pow, Nat.cast_ofNat] at this
+  have hlog2_gt : (0.6931471803 : ℝ) < log 2 := log_two_gt_d9
   have h_lb_nat : 4 ^ B * (A * (A - B + 1)) ^ B ≤ (B + 1) ^ (2 * B) * (A.choose B) ^ 2 :=
     choose_sq_lower_bound A B hBA
   have h_lb_real : ((392 : ℝ) / 100 * (n : ℝ) ^ 2) ^ B ≤ ((A.choose B : ℝ) ^ 2) := by
@@ -463,64 +466,64 @@ private lemma choose_log_lb (n A B : ℕ) (hn : 1024 ≤ n) (hBA : B ≤ A) (hnB
         _ ≤ ((B + 1 : ℕ) : ℝ) ^ (2 * B) * (A.choose B : ℝ) ^ 2 := hlb_r
         _ = (A.choose B : ℝ) ^ 2 * ((B + 1 : ℕ) : ℝ) ^ (2 * B) := mul_comm _ _
     exact hpow1.trans hpow2
-  have hlog := Real.log_le_log (by positivity) h_lb_real
-  rw [Real.log_pow, Real.log_pow, Nat.cast_ofNat] at hlog
+  have hlog := log_le_log (by positivity) h_lb_real
+  rw [log_pow, log_pow, Nat.cast_ofNat] at hlog
   have h392 :
-      2 * Real.log (n : ℝ) + 2 * Real.log 2 - 1 / 49 ≤
-        Real.log ((392 : ℝ) / 100 * (n : ℝ) ^ 2) := by
+      2 * log (n : ℝ) + 2 * log 2 - 1 / 49 ≤
+        log ((392 : ℝ) / 100 * (n : ℝ) ^ 2) := by
     have hmul : (392 : ℝ) / 100 * (n : ℝ) ^ 2 = (4 * (n : ℝ) ^ 2) / ((100 : ℝ) / 98) := by ring
-    rw [hmul, Real.log_div (by positivity) (by positivity),
-        Real.log_mul (by norm_num) (pow_ne_zero 2 hn_pos.ne'), Real.log_pow, Nat.cast_ofNat]
-    have h4 : Real.log 4 = 2 * Real.log 2 := by
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow, Nat.cast_ofNat]
-    have h100 : Real.log ((100 : ℝ) / 98) ≤ 1 / 49 := by
-      have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < (100 : ℝ) / 98)
+    rw [hmul, log_div (by positivity) (by positivity),
+        log_mul (by norm_num) (pow_ne_zero 2 hn_pos.ne'), log_pow, Nat.cast_ofNat]
+    have h4 : log 4 = 2 * log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, log_pow, Nat.cast_ofNat]
+    have h100 : log ((100 : ℝ) / 98) ≤ 1 / 49 := by
+      have := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < (100 : ℝ) / 98)
       linarith
     linarith
   have hstep1 :
-      (B : ℝ) * (2 * Real.log (n : ℝ) + 2 * Real.log 2 - 1 / 49) ≤
-        2 * Real.log (A.choose B : ℝ) :=
+      (B : ℝ) * (2 * log (n : ℝ) + 2 * log 2 - 1 / 49) ≤
+        2 * log (A.choose B : ℝ) :=
     (mul_le_mul_of_nonneg_left h392 (by positivity)).trans hlog
   have hBn : (n : ℝ) / 2 ≤ (B : ℝ) := by
     have : (n : ℝ) ≤ 2 * (B : ℝ) := by exact_mod_cast hnB
     linarith
-  have hfac_pos : 0 ≤ 2 * Real.log (n : ℝ) + 2 * Real.log 2 - 1 / 49 := by linarith
+  have hfac_pos : 0 ≤ 2 * log (n : ℝ) + 2 * log 2 - 1 / 49 := by linarith
   have hstep2 :
-      ((n : ℝ) / 2) * (2 * Real.log (n : ℝ) + 2 * Real.log 2 - 1 / 49) ≤
-        (B : ℝ) * (2 * Real.log (n : ℝ) + 2 * Real.log 2 - 1 / 49) :=
+      ((n : ℝ) / 2) * (2 * log (n : ℝ) + 2 * log 2 - 1 / 49) ≤
+        (B : ℝ) * (2 * log (n : ℝ) + 2 * log 2 - 1 / 49) :=
     mul_le_mul_of_nonneg_right hBn hfac_pos
   linarith
 
 private lemma piS_logA_ub (n A S : ℕ) (hn : 1024 ≤ n) (hA_pos : 0 < A) (hA_le : 2 * A ≤ n ^ 2)
     (hS_lo_sq : 49 * n ^ 2 ≤ 100 * S ^ 2) (hS_lo : 7 * n ≤ 10 * S) (hS_hi : 100 * S ≤ 71 * n) :
-    ((Nat.primesLE S).card : ℝ) * Real.log (A : ℝ) ≤
-      (n : ℝ) * ((0.038 : ℝ) * Real.log (n : ℝ) - 0.019 * Real.log 2 +
-        (0.710 * 2.24 + 0.356 * 2.54 + 0.179 * 2.93 + 0.090 * 3.47) * Real.log 2) := by
+    ((P S).card : ℝ) * log (A : ℝ) ≤
+      (n : ℝ) * ((0.038 : ℝ) * log (n : ℝ) - 0.019 * log 2 +
+        (0.710 * 2.24 + 0.356 * 2.54 + 0.179 * 2.93 + 0.090 * 3.47) * log 2) := by
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hA_rpos : (0 : ℝ) < (A : ℝ) := by exact_mod_cast hA_pos
-  have hu_ge : 10 * Real.log 2 ≤ Real.log (n : ℝ) := by
+  have hu_ge : 10 * log 2 ≤ log (n : ℝ) := by
     have h1024 : ((2 ^ 10 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 2 ^ 10 ≤ n)
-    have := Real.log_le_log (by positivity) h1024
-    rwa [Nat.cast_pow, Nat.cast_ofNat, Real.log_pow, Nat.cast_ofNat] at this
-  have hlog2_gt : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
-  have hlog2_lt : Real.log 2 < (0.6931471808 : ℝ) := Real.log_two_lt_d9
-  have hlogA_ub : Real.log (A : ℝ) ≤ 2 * Real.log (n : ℝ) - Real.log 2 := by
+    have := log_le_log (by positivity) h1024
+    rwa [Nat.cast_pow, Nat.cast_ofNat, log_pow, Nat.cast_ofNat] at this
+  have hlog2_gt : (0.6931471803 : ℝ) < log 2 := log_two_gt_d9
+  have hlog2_lt : log 2 < (0.6931471808 : ℝ) := log_two_lt_d9
+  have hlogA_ub : log (A : ℝ) ≤ 2 * log (n : ℝ) - log 2 := by
     have h2A_r : (2 : ℝ) * (A : ℝ) ≤ (n : ℝ) ^ 2 := by exact_mod_cast hA_le
     have hA_le' : (A : ℝ) ≤ (n : ℝ) ^ 2 / 2 := by linarith
-    have hlog := Real.log_le_log hA_rpos hA_le'
-    rwa [Real.log_div (pow_ne_zero 2 hn_pos.ne') two_ne_zero, Real.log_pow, Nat.cast_ofNat] at hlog
-  have hlogS_lb : Real.log (n : ℝ) - 0.5 * Real.log 2 - 1 / 98 ≤ Real.log (S : ℝ) := by
+    have hlog := log_le_log hA_rpos hA_le'
+    rwa [log_div (pow_ne_zero 2 hn_pos.ne') two_ne_zero, log_pow, Nat.cast_ofNat] at hlog
+  have hlogS_lb : log (n : ℝ) - 0.5 * log 2 - 1 / 98 ≤ log (S : ℝ) := by
     have h49 : (49 : ℝ) * (n : ℝ) ^ 2 ≤ 100 * (S : ℝ) ^ 2 := by exact_mod_cast hS_lo_sq
     have h100 : (n : ℝ) ^ 2 / ((100 : ℝ) / 49) ≤ (S : ℝ) ^ 2 := by linarith
-    have hlog := Real.log_le_log (by positivity) h100
-    rw [Real.log_div (pow_ne_zero 2 hn_pos.ne') (by norm_num),
-        Real.log_pow, Real.log_pow, Nat.cast_ofNat] at hlog
+    have hlog := log_le_log (by positivity) h100
+    rw [log_div (pow_ne_zero 2 hn_pos.ne') (by norm_num),
+        log_pow, log_pow, Nat.cast_ofNat] at hlog
     have hdiv2 : (100 : ℝ) / 49 = 2 * ((50 : ℝ) / 49) := by norm_num
-    have h50 : Real.log ((50 : ℝ) / 49) ≤ 1 / 49 := by
-      have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < (50 : ℝ) / 49)
+    have h50 : log ((50 : ℝ) / 49) ≤ 1 / 49 := by
+      have := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < (50 : ℝ) / 49)
       linarith
-    have h100_49 : Real.log ((100 : ℝ) / 49) ≤ Real.log 2 + 1 / 49 := by
-      rw [hdiv2, Real.log_mul two_ne_zero (by norm_num)]
+    have h100_49 : log ((100 : ℝ) / 49) ≤ log 2 + 1 / 49 := by
+      rw [hdiv2, log_mul two_ne_zero (by norm_num)]
       linarith
     linarith
   set b0 := S
@@ -548,119 +551,119 @@ private lemma piS_logA_ub (n A S : ℕ) (hn : 1024 ≤ n) (hA_pos : 0 < A) (hA_l
     have : 1000 * b3 ≤ 90 * n := by dsimp only [b3, b2, b1]; omega
     have hcast : ((1000 * b3 : ℕ) : ℝ) ≤ ((90 * n : ℕ) : ℝ) := by exact_mod_cast this
     push_cast at hcast; linarith
-  have hb4_card : ((Nat.primesLE b4).card : ℝ) ≤ (0.019 : ℝ) * (n : ℝ) := by
-    have h1 : (Nat.primesLE b4).card ≤ b4 / 3 + 3 := card_primesLE_le_div_three b4
+  have hb4_card : ((P b4).card : ℝ) ≤ (0.019 : ℝ) * (n : ℝ) := by
+    have h1 : (P b4).card ≤ b4 / 3 + 3 := card_primesLE_le_div_three b4
     have h2 : 1000 * (b4 / 3 + 3) ≤ 19 * n := by dsimp only [b4, b3, b2, b1]; omega
-    have h3 : 1000 * (Nat.primesLE b4).card ≤ 19 * n := by omega
-    have hcast : ((1000 * (Nat.primesLE b4).card : ℕ) : ℝ) ≤ ((19 * n : ℕ) : ℝ) := by exact_mod_cast h3
+    have h3 : 1000 * (P b4).card ≤ 19 * n := by omega
+    have hcast : ((1000 * (P b4).card : ℕ) : ℝ) ≤ ((19 * n : ℕ) : ℝ) := by exact_mod_cast h3
     push_cast at hcast; linarith
   have hb_ge : 3 ≤ b3 ∧ 3 ≤ b2 ∧ 3 ≤ b1 ∧ 3 ≤ b0 := by
     dsimp only [b3, b2, b1]; omega
   have step_bound : ∀ (b k : ℕ) (cb u_ub : ℝ),
       3 ≤ b → 1 ≤ k → k ≤ 4 → 2 ^ k * ((b + 1) / 2) ≥ S →
       (b : ℝ) ≤ cb * (n : ℝ) → 0 ≤ cb →
-      (19 * Real.log 2) / (10 * Real.log 2 - ((k : ℝ) + 0.5) * Real.log 2 - 1 / 98) ≤ u_ub →
-      (((Nat.primesLE b \ Nat.primesLE ((b + 1) / 2)).card : ℝ)) * Real.log (A : ℝ) ≤
-        cb * (n : ℝ) * Real.log 2 * u_ub := by
+      (19 * log 2) / (10 * log 2 - ((k : ℝ) + 0.5) * log 2 - 1 / 98) ≤ u_ub →
+      (((P b \ P ((b + 1) / 2)).card : ℝ)) * log (A : ℝ) ≤
+        cb * (n : ℝ) * log 2 * u_ub := by
     intro b k cb u_ub hb3 hk1 hk4 h2k hbub hcb_nn hub
     set h := (b + 1) / 2
     have hh_pos : (0 : ℝ) < (h : ℝ) := by exact_mod_cast (by omega : 0 < h)
     have hS_pos : (0 : ℝ) < (S : ℝ) := by exact_mod_cast (by omega : 0 < S)
-    have hlogh_lb : Real.log (n : ℝ) - ((k : ℝ) + 0.5) * Real.log 2 - 1 / 98 ≤ Real.log (h : ℝ) := by
+    have hlogh_lb : log (n : ℝ) - ((k : ℝ) + 0.5) * log 2 - 1 / 98 ≤ log (h : ℝ) := by
       have h2kr : (S : ℝ) / (2 : ℝ) ^ k ≤ (h : ℝ) := by
         have hcast : (S : ℝ) ≤ ((2 ^ k : ℕ) : ℝ) * (h : ℝ) := by exact_mod_cast h2k
         rw [Nat.cast_pow, Nat.cast_ofNat] at hcast
         rwa [div_le_iff₀' (by positivity)]
-      have hlog := Real.log_le_log (by positivity) h2kr
-      rw [Real.log_div hS_pos.ne' (pow_ne_zero k two_ne_zero), Real.log_pow] at hlog
+      have hlog := log_le_log (by positivity) h2kr
+      rw [log_div hS_pos.ne' (pow_ne_zero k two_ne_zero), log_pow] at hlog
       linarith
     have hk_r1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
     have hk_r4 : (k : ℝ) ≤ 4 := by exact_mod_cast hk4
-    have hlogh_gt0 : 0 < 10 * Real.log 2 - ((k : ℝ) + 0.5) * Real.log 2 - 1 / 98 := by nlinarith
-    have hlog_h_pos : 0 < Real.log (h : ℝ) := by linarith
+    have hlogh_gt0 : 0 < 10 * log 2 - ((k : ℝ) + 0.5) * log 2 - 1 / 98 := by nlinarith
+    have hlog_h_pos : 0 < log (h : ℝ) := by linarith
     have hcard_log := card_primes_Ioc_log_le b hb3
     have hcard_le :
-        ((Nat.primesLE b \ Nat.primesLE h).card : ℝ) ≤
-          (b : ℝ) * Real.log 2 / Real.log (h : ℝ) := by
+        ((P b \ P h).card : ℝ) ≤
+          (b : ℝ) * log 2 / log (h : ℝ) := by
       rwa [le_div_iff₀ hlog_h_pos]
-    have hratio : Real.log (A : ℝ) / Real.log (h : ℝ) ≤ u_ub := by
-      have hA_nn : 0 ≤ 2 * Real.log (n : ℝ) - Real.log 2 := by linarith
+    have hratio : log (A : ℝ) / log (h : ℝ) ≤ u_ub := by
+      have hA_nn : 0 ≤ 2 * log (n : ℝ) - log 2 := by linarith
       have hdiv1 :
-          Real.log (A : ℝ) / Real.log (h : ℝ) ≤
-            (2 * Real.log (n : ℝ) - Real.log 2) /
-              (Real.log (n : ℝ) - ((k : ℝ) + 0.5) * Real.log 2 - 1 / 98) :=
+          log (A : ℝ) / log (h : ℝ) ≤
+            (2 * log (n : ℝ) - log 2) /
+              (log (n : ℝ) - ((k : ℝ) + 0.5) * log 2 - 1 / 98) :=
         div_le_div₀ hA_nn hlogA_ub (by linarith) hlogh_lb
       have hdiv2 :
-          (2 * Real.log (n : ℝ) - Real.log 2) /
-              (Real.log (n : ℝ) - ((k : ℝ) + 0.5) * Real.log 2 - 1 / 98) ≤
-            (19 * Real.log 2) /
-              (10 * Real.log 2 - ((k : ℝ) + 0.5) * Real.log 2 - 1 / 98) := by
+          (2 * log (n : ℝ) - log 2) /
+              (log (n : ℝ) - ((k : ℝ) + 0.5) * log 2 - 1 / 98) ≤
+            (19 * log 2) /
+              (10 * log 2 - ((k : ℝ) + 0.5) * log 2 - 1 / 98) := by
         rw [div_le_div_iff₀ (by linarith) hlogh_gt0]
-        have hdiff : 0 ≤ (2 * (k : ℝ) * Real.log 2 + 1 / 49) * (Real.log (n : ℝ) - 10 * Real.log 2) :=
+        have hdiff : 0 ≤ (2 * (k : ℝ) * log 2 + 1 / 49) * (log (n : ℝ) - 10 * log 2) :=
           mul_nonneg (by positivity) (by linarith)
         linarith only [hdiff]
       exact (hdiv1.trans hdiv2).trans hub
     have hmul1 :
-        ((Nat.primesLE b \ Nat.primesLE h).card : ℝ) * Real.log (A : ℝ) ≤
-          (b : ℝ) * Real.log 2 * (Real.log (A : ℝ) / Real.log (h : ℝ)) := by
+        ((P b \ P h).card : ℝ) * log (A : ℝ) ≤
+          (b : ℝ) * log 2 * (log (A : ℝ) / log (h : ℝ)) := by
       calc
-        ((Nat.primesLE b \ Nat.primesLE h).card : ℝ) * Real.log (A : ℝ)
-            ≤ ((b : ℝ) * Real.log 2 / Real.log (h : ℝ)) * Real.log (A : ℝ) :=
-              mul_le_mul_of_nonneg_right hcard_le (Real.log_natCast_nonneg A)
-        _ = (b : ℝ) * Real.log 2 * (Real.log (A : ℝ) / Real.log (h : ℝ)) := by ring
+        ((P b \ P h).card : ℝ) * log (A : ℝ)
+            ≤ ((b : ℝ) * log 2 / log (h : ℝ)) * log (A : ℝ) :=
+              mul_le_mul_of_nonneg_right hcard_le (log_natCast_nonneg A)
+        _ = (b : ℝ) * log 2 * (log (A : ℝ) / log (h : ℝ)) := by ring
     calc
-      ((Nat.primesLE b \ Nat.primesLE h).card : ℝ) * Real.log (A : ℝ)
-          ≤ (b : ℝ) * Real.log 2 * (Real.log (A : ℝ) / Real.log (h : ℝ)) := hmul1
-      _ ≤ (cb * (n : ℝ)) * Real.log 2 * u_ub := by
-            have h1 : (b : ℝ) * Real.log 2 ≤ cb * (n : ℝ) * Real.log 2 :=
+      ((P b \ P h).card : ℝ) * log (A : ℝ)
+          ≤ (b : ℝ) * log 2 * (log (A : ℝ) / log (h : ℝ)) := hmul1
+      _ ≤ (cb * (n : ℝ)) * log 2 * u_ub := by
+            have h1 : (b : ℝ) * log 2 ≤ cb * (n : ℝ) * log 2 :=
               mul_le_mul_of_nonneg_right hbub (by linarith)
-            have h2 : 0 ≤ Real.log (A : ℝ) / Real.log (h : ℝ) :=
-              div_nonneg (Real.log_natCast_nonneg A) hlog_h_pos.le
-            have h3 : 0 ≤ cb * (n : ℝ) * Real.log 2 := by positivity
+            have h2 : 0 ≤ log (A : ℝ) / log (h : ℝ) :=
+              div_nonneg (log_natCast_nonneg A) hlog_h_pos.le
+            have h3 : 0 ≤ cb * (n : ℝ) * log 2 := by positivity
             exact (mul_le_mul_of_nonneg_right h1 h2).trans (mul_le_mul_of_nonneg_left hratio h3)
   have hcard_split (x y : ℕ) (hxy : x ≤ y) :
-      (Nat.primesLE y).card = (Nat.primesLE x).card + (Nat.primesLE y \ Nat.primesLE x).card := by
+      (P y).card = (P x).card + (P y \ P x).card := by
     rw [← Finset.card_union_of_disjoint disjoint_sdiff_self_right,
         Finset.union_sdiff_of_subset (fun p hp =>
           Nat.mem_primesLE.mpr ⟨(Nat.mem_primesLE.mp hp).1.trans hxy, Nat.prime_of_mem_primesLE hp⟩)]
   have hpiS_eq :
-      (Nat.primesLE S).card =
-        (Nat.primesLE b4).card +
-          (Nat.primesLE b3 \ Nat.primesLE b4).card +
-          (Nat.primesLE b2 \ Nat.primesLE b3).card +
-          (Nat.primesLE b1 \ Nat.primesLE b2).card +
-          (Nat.primesLE b0 \ Nat.primesLE b1).card := by
+      (P S).card =
+        (P b4).card +
+          (P b3 \ P b4).card +
+          (P b2 \ P b3).card +
+          (P b1 \ P b2).card +
+          (P b0 \ P b1).card := by
     rw [show S = b0 from rfl, hcard_split b1 b0 hb1_le, hcard_split b2 b1 hb2_le,
         hcard_split b3 b2 hb3_le, hcard_split b4 b3 hb4_le]
-  have hs1 : ((Nat.primesLE b0 \ Nat.primesLE b1).card : ℝ) * Real.log (A : ℝ) ≤
-      (0.710 : ℝ) * (n : ℝ) * Real.log 2 * 2.24 := by
+  have hs1 : ((P b0 \ P b1).card : ℝ) * log (A : ℝ) ≤
+      (0.710 : ℝ) * (n : ℝ) * log 2 * 2.24 := by
     refine step_bound b0 1 0.710 2.24 hb_ge.2.2.2 (by omega) (by omega) (by dsimp only [b1, b0]; omega) hb0_ub (by norm_num) ?_
     rw [div_le_iff₀ (by push_cast; linarith)]; push_cast; linarith
-  have hs2 : ((Nat.primesLE b1 \ Nat.primesLE b2).card : ℝ) * Real.log (A : ℝ) ≤
-      (0.356 : ℝ) * (n : ℝ) * Real.log 2 * 2.54 := by
+  have hs2 : ((P b1 \ P b2).card : ℝ) * log (A : ℝ) ≤
+      (0.356 : ℝ) * (n : ℝ) * log 2 * 2.54 := by
     refine step_bound b1 2 0.356 2.54 hb_ge.2.2.1 (by omega) (by omega) (by dsimp only [b2, b1, b0]; omega) hb1_ub (by norm_num) ?_
     rw [div_le_iff₀ (by push_cast; linarith)]; push_cast; linarith
-  have hs3 : ((Nat.primesLE b2 \ Nat.primesLE b3).card : ℝ) * Real.log (A : ℝ) ≤
-      (0.179 : ℝ) * (n : ℝ) * Real.log 2 * 2.93 := by
+  have hs3 : ((P b2 \ P b3).card : ℝ) * log (A : ℝ) ≤
+      (0.179 : ℝ) * (n : ℝ) * log 2 * 2.93 := by
     refine step_bound b2 3 0.179 2.93 hb_ge.2.1 (by omega) (by omega) (by dsimp only [b3, b2, b1, b0]; omega) hb2_ub (by norm_num) ?_
     rw [div_le_iff₀ (by push_cast; linarith)]; push_cast; linarith
-  have hs4 : ((Nat.primesLE b3 \ Nat.primesLE b4).card : ℝ) * Real.log (A : ℝ) ≤
-      (0.090 : ℝ) * (n : ℝ) * Real.log 2 * 3.47 := by
+  have hs4 : ((P b3 \ P b4).card : ℝ) * log (A : ℝ) ≤
+      (0.090 : ℝ) * (n : ℝ) * log 2 * 3.47 := by
     refine step_bound b3 4 0.090 3.47 hb_ge.1 (by omega) (by omega) (by dsimp only [b4, b3, b2, b1, b0]; omega) hb3_ub (by norm_num) ?_
     rw [div_le_iff₀ (by push_cast; linarith)]; push_cast; linarith
-  have hbot : ((Nat.primesLE b4).card : ℝ) * Real.log (A : ℝ) ≤
-      (0.019 : ℝ) * (n : ℝ) * (2 * Real.log (n : ℝ) - Real.log 2) := by
-    have h1 := mul_le_mul_of_nonneg_right hb4_card (Real.log_natCast_nonneg A)
-    have h2 : (0.019 : ℝ) * (n : ℝ) * Real.log (A : ℝ) ≤
-        (0.019 : ℝ) * (n : ℝ) * (2 * Real.log (n : ℝ) - Real.log 2) :=
+  have hbot : ((P b4).card : ℝ) * log (A : ℝ) ≤
+      (0.019 : ℝ) * (n : ℝ) * (2 * log (n : ℝ) - log 2) := by
+    have h1 := mul_le_mul_of_nonneg_right hb4_card (log_natCast_nonneg A)
+    have h2 : (0.019 : ℝ) * (n : ℝ) * log (A : ℝ) ≤
+        (0.019 : ℝ) * (n : ℝ) * (2 * log (n : ℝ) - log 2) :=
       mul_le_mul_of_nonneg_left hlogA_ub (by positivity)
     exact h1.trans h2
-  have hcast_eq : ((Nat.primesLE S).card : ℝ) =
-      ((Nat.primesLE b4).card : ℝ) +
-        ((Nat.primesLE b3 \ Nat.primesLE b4).card : ℝ) +
-        ((Nat.primesLE b2 \ Nat.primesLE b3).card : ℝ) +
-        ((Nat.primesLE b1 \ Nat.primesLE b2).card : ℝ) +
-        ((Nat.primesLE b0 \ Nat.primesLE b1).card : ℝ) := by exact_mod_cast hpiS_eq
+  have hcast_eq : ((P S).card : ℝ) =
+      ((P b4).card : ℝ) +
+        ((P b3 \ P b4).card : ℝ) +
+        ((P b2 \ P b3).card : ℝ) +
+        ((P b1 \ P b2).card : ℝ) +
+        ((P b0 \ P b1).card : ℝ) := by exact_mod_cast hpiS_eq
   rw [hcast_eq]
   linarith only [hs1, hs2, hs3, hs4, hbot]
 
@@ -711,65 +714,65 @@ private lemma exists_prime_dvd_choose_large (n : ℕ) (hn : 1024 ≤ n) :
       nlinarith only [hB1_ub]
     nlinarith only [h_prod1, h_prod2]
   have hchoose_ub :
-      A.choose B ≤ A ^ (Nat.primesLE S).card * H ^ ((H - S) / 2 + 1) * 2 ^ M :=
+      A.choose B ≤ A ^ (P S).card * H ^ ((H - S) / 2 + 1) * 2 ^ M :=
     choose_ub_of_no_large_prime A B M S H hBA hA_pos hH_pos hS2 hSH hHM hMA rfl hA_lt_S1
       (fun p hp hMp => hno p hp (by dsimp only [M, B] at hMp; omega))
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hchoose_pos : 0 < A.choose B := Nat.choose_pos hBA
   have hchoose_rpos : (0 : ℝ) < (A.choose B : ℝ) := by exact_mod_cast hchoose_pos
   have hH_rpos : (0 : ℝ) < (H : ℝ) := by exact_mod_cast hH_pos
-  have hlog2_gt : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
-  have hlog2_lt : Real.log 2 < (0.6931471808 : ℝ) := Real.log_two_lt_d9
-  have hu_ge : 10 * Real.log 2 ≤ Real.log (n : ℝ) := by
+  have hlog2_gt : (0.6931471803 : ℝ) < log 2 := log_two_gt_d9
+  have hlog2_lt : log 2 < (0.6931471808 : ℝ) := log_two_lt_d9
+  have hu_ge : 10 * log 2 ≤ log (n : ℝ) := by
     have h1024 : ((2 ^ 10 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 2 ^ 10 ≤ n)
-    have := Real.log_le_log (by positivity) h1024
-    rwa [Nat.cast_pow, Nat.cast_ofNat, Real.log_pow, Nat.cast_ofNat] at this
+    have := log_le_log (by positivity) h1024
+    rwa [Nat.cast_pow, Nat.cast_ofNat, log_pow, Nat.cast_ofNat] at this
   have hlog_choose_lb := choose_log_lb n A B hn hBA hnB hAB_quad
   have hpiS_logA := piS_logA_ub n A S hn hA_pos hA_le hS_lo_sq hS_lo hS_hi
   have hlog_choose_ub :
-      Real.log (A.choose B : ℝ) ≤
-        ((Nat.primesLE S).card : ℝ) * Real.log (A : ℝ) +
-          (((H - S) / 2 + 1 : ℕ) : ℝ) * Real.log (H : ℝ) + (M : ℝ) * Real.log 2 := by
+      log (A.choose B : ℝ) ≤
+        ((P S).card : ℝ) * log (A : ℝ) +
+          (((H - S) / 2 + 1 : ℕ) : ℝ) * log (H : ℝ) + (M : ℝ) * log 2 := by
     have hreal_ub :
         (A.choose B : ℝ) ≤
-          (A : ℝ) ^ (Nat.primesLE S).card * (H : ℝ) ^ ((H - S) / 2 + 1) * (2 : ℝ) ^ M := by
+          (A : ℝ) ^ (P S).card * (H : ℝ) ^ ((H - S) / 2 + 1) * (2 : ℝ) ^ M := by
       exact_mod_cast hchoose_ub
-    have hlog := Real.log_le_log hchoose_rpos hreal_ub
-    rw [Real.log_mul (by positivity) (by positivity),
-        Real.log_mul (by positivity) (by positivity),
-        Real.log_pow, Real.log_pow, Real.log_pow] at hlog
+    have hlog := log_le_log hchoose_rpos hreal_ub
+    rw [log_mul (by positivity) (by positivity),
+        log_mul (by positivity) (by positivity),
+        log_pow, log_pow, log_pow] at hlog
     exact hlog
-  have hlogH_ub : Real.log (H : ℝ) ≤ Real.log (n : ℝ) :=
-    Real.log_le_log hH_rpos (by exact_mod_cast (by omega : H ≤ n))
+  have hlogH_ub : log (H : ℝ) ≤ log (n : ℝ) :=
+    log_le_log hH_rpos (by exact_mod_cast (by omega : H ≤ n))
   have hmid_term :
-      (((H - S) / 2 + 1 : ℕ) : ℝ) * Real.log (H : ℝ) ≤ (n : ℝ) * ((0.027 : ℝ) * Real.log (n : ℝ)) := by
+      (((H - S) / 2 + 1 : ℕ) : ℝ) * log (H : ℝ) ≤ (n : ℝ) * ((0.027 : ℝ) * log (n : ℝ)) := by
     have h1 : 1000 * ((H - S) / 2 + 1) ≤ 27 * n := by omega
     have h2 : (((H - S) / 2 + 1 : ℕ) : ℝ) ≤ (0.027 : ℝ) * (n : ℝ) := by
       have hcast : ((1000 * ((H - S) / 2 + 1) : ℕ) : ℝ) ≤ ((27 * n : ℕ) : ℝ) := by exact_mod_cast h1
       simp only [Nat.cast_mul, Nat.cast_ofNat] at hcast
       linarith only [hcast]
-    have h3 : (((H - S) / 2 + 1 : ℕ) : ℝ) * Real.log (H : ℝ) ≤
-        (0.027 : ℝ) * (n : ℝ) * Real.log (H : ℝ) :=
-      mul_le_mul_of_nonneg_right h2 (Real.log_natCast_nonneg H)
-    have h4 : (0.027 : ℝ) * (n : ℝ) * Real.log (H : ℝ) ≤ (0.027 : ℝ) * (n : ℝ) * Real.log (n : ℝ) :=
+    have h3 : (((H - S) / 2 + 1 : ℕ) : ℝ) * log (H : ℝ) ≤
+        (0.027 : ℝ) * (n : ℝ) * log (H : ℝ) :=
+      mul_le_mul_of_nonneg_right h2 (log_natCast_nonneg H)
+    have h4 : (0.027 : ℝ) * (n : ℝ) * log (H : ℝ) ≤ (0.027 : ℝ) * (n : ℝ) * log (n : ℝ) :=
       mul_le_mul_of_nonneg_left hlogH_ub (by positivity)
     linarith only [h3, h4]
-  have hM_term : (M : ℝ) * Real.log 2 ≤ (n : ℝ) * ((1.501 : ℝ) * Real.log 2) := by
+  have hM_term : (M : ℝ) * log 2 ≤ (n : ℝ) * ((1.501 : ℝ) * log 2) := by
     have hM_r : (M : ℝ) ≤ (1.501 : ℝ) * (n : ℝ) := by
       have hcast : ((1000 * M : ℕ) : ℝ) ≤ ((1501 * n : ℕ) : ℝ) := by exact_mod_cast hM_hi
       simp only [Nat.cast_mul, Nat.cast_ofNat] at hcast
       linarith only [hcast]
-    have hmul := mul_le_mul_of_nonneg_right hM_r (by linarith only [hlog2_gt] : (0 : ℝ) ≤ Real.log 2)
+    have hmul := mul_le_mul_of_nonneg_right hM_r (by linarith only [hlog2_gt] : (0 : ℝ) ≤ log 2)
     linarith only [hmul]
   have hcomb :
-      (n : ℝ) * (0.5 * Real.log (n : ℝ) + 0.5 * Real.log 2 - 1 / 196) ≤
-        (n : ℝ) * ((0.065 : ℝ) * Real.log (n : ℝ) +
-          (1.482 + (0.710 * 2.24 + 0.356 * 2.54 + 0.179 * 2.93 + 0.090 * 3.47)) * Real.log 2) := by
+      (n : ℝ) * (0.5 * log (n : ℝ) + 0.5 * log 2 - 1 / 196) ≤
+        (n : ℝ) * ((0.065 : ℝ) * log (n : ℝ) +
+          (1.482 + (0.710 * 2.24 + 0.356 * 2.54 + 0.179 * 2.93 + 0.090 * 3.47)) * log 2) := by
     linarith only [hlog_choose_lb, hlog_choose_ub, hpiS_logA, hmid_term, hM_term]
   have hfinal :
-      0.5 * Real.log (n : ℝ) + 0.5 * Real.log 2 - 1 / 196 ≤
-        (0.065 : ℝ) * Real.log (n : ℝ) +
-          (1.482 + (0.710 * 2.24 + 0.356 * 2.54 + 0.179 * 2.93 + 0.090 * 3.47)) * Real.log 2 :=
+      0.5 * log (n : ℝ) + 0.5 * log 2 - 1 / 196 ≤
+        (0.065 : ℝ) * log (n : ℝ) +
+          (1.482 + (0.710 * 2.24 + 0.356 * 2.54 + 0.179 * 2.93 + 0.090 * 3.47)) * log 2 :=
     le_of_mul_le_mul_left hcomb hn_pos
   linarith only [hfinal, hu_ge, hlog2_gt, hlog2_lt]
 
