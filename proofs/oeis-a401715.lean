@@ -605,89 +605,90 @@ lemma Pt_val (t b : ℕ) (R : List ℕ) (hb : b.Prime) (hc : Nat.count Nat.Prime
   rw [Pt, nth_val t b hb hc, hR, List.prod_toFinset _ hRnd]
   simp
 
-def L74 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73]
-def L150 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149]
-def L234 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233]
-def L368 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367]
-def L522 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521]
-def L734 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733]
-def L992 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991]
-def R2 : List ℕ := []
-def R3 : List ℕ := [2]
-def R5 : List ℕ := [2, 3]
-def R7 : List ℕ := [2, 3, 5]
-def R11 : List ℕ := [2, 3, 5, 7]
-def R13 : List ℕ := [2, 3, 5, 7, 11]
-def R17 : List ℕ := [2, 3, 5, 7, 11, 13]
-def R19 : List ℕ := [2, 3, 5, 7, 11, 13, 17]
-def R23 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19]
-def R29 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23]
+def P : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991]
+def L74 : List ℕ := P.take 21
+def L150 : List ℕ := P.take 35
+def L234 : List ℕ := P.take 51
+def L368 : List ℕ := P.take 73
+def L522 : List ℕ := P.take 98
+def L734 : List ℕ := P.take 130
+def L992 : List ℕ := P.take 167
+def R2 : List ℕ := P.take 0
+def R3 : List ℕ := P.take 1
+def R5 : List ℕ := P.take 2
+def R7 : List ℕ := P.take 3
+def R11 : List ℕ := P.take 4
+def R13 : List ℕ := P.take 5
+def R17 : List ℕ := P.take 6
+def R19 : List ℕ := P.take 7
+def R23 : List ℕ := P.take 8
+def R29 : List ℕ := P.take 9
 
-lemma hL74 : ∀ p ∈ L74, p.Prime ∧ p < 74 := by
-  simp only [L74, List.forall_mem_cons]; norm_num
-lemma hL150 : ∀ p ∈ L150, p.Prime ∧ p < 150 := by
-  simp only [L150, List.forall_mem_cons]; norm_num
-lemma hL234 : ∀ p ∈ L234, p.Prime ∧ p < 234 := by
-  simp only [L234, List.forall_mem_cons]; norm_num
-lemma hL368 : ∀ p ∈ L368, p.Prime ∧ p < 368 := by
-  simp only [L368, List.forall_mem_cons]; norm_num
-lemma hL522 : ∀ p ∈ L522, p.Prime ∧ p < 522 := by
-  simp only [L522, List.forall_mem_cons]; norm_num
-lemma hL734 : ∀ p ∈ L734, p.Prime ∧ p < 734 := by
-  simp only [L734, List.forall_mem_cons]; norm_num
+lemma h74 : ∀ p ∈ L74, p.Prime ∧ p < 74 := by
+  decide +kernel
+lemma h150 : ∀ p ∈ L150, p.Prime ∧ p < 150 := by
+  decide +kernel
+lemma h234 : ∀ p ∈ L234, p.Prime ∧ p < 234 := by
+  decide +kernel
+lemma h368 : ∀ p ∈ L368, p.Prime ∧ p < 368 := by
+  decide +kernel
+lemma h522 : ∀ p ∈ L522, p.Prime ∧ p < 522 := by
+  decide +kernel
+lemma h734 : ∀ p ∈ L734, p.Prime ∧ p < 734 := by
+  decide +kernel
 set_option maxRecDepth 100000 in
-lemma hL992 : ∀ p ∈ L992, p.Prime ∧ p < 992 := by
-  simp only [L992, List.forall_mem_cons]; norm_num
+lemma h992 : ∀ p ∈ L992, p.Prime ∧ p < 992 := by
+  decide +kernel
 
 set_option maxRecDepth 100000 in
 lemma case0 (q : ℕ) (hq : 74 ≤ q) : 2 * Dt 0 ≤ Nq q :=
-  small_case 0 2 74 R2 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL74
-    (by simp only [R2, L74, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 0 2 74 R2 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) h74
+    (by simp only [R2, L74, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case1 (q : ℕ) (hq : 74 ≤ q) : 2 * Dt 1 ≤ Nq q :=
-  small_case 1 3 74 R3 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL74
-    (by simp only [R3, L74, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 1 3 74 R3 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) h74
+    (by simp only [R3, L74, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case2 (q : ℕ) (hq : 74 ≤ q) : 2 * Dt 2 ≤ Nq q :=
-  small_case 2 5 74 R5 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL74
-    (by simp only [R5, L74, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 2 5 74 R5 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) h74
+    (by simp only [R5, L74, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case3 (q : ℕ) (hq : 74 ≤ q) : 2 * Dt 3 ≤ Nq q :=
-  small_case 3 7 74 R7 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL74
-    (by simp only [R7, L74, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 3 7 74 R7 L74 (by norm_num) (by decide) (by decide) (by decide) (by decide) h74
+    (by simp only [R7, L74, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case4 (q : ℕ) (hq : 150 ≤ q) : 2 * Dt 4 ≤ Nq q :=
-  small_case 4 11 150 R11 L150 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL150
-    (by simp only [R11, L150, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 4 11 150 R11 L150 (by norm_num) (by decide) (by decide) (by decide) (by decide) h150
+    (by simp only [R11, L150, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case5 (q : ℕ) (hq : 234 ≤ q) : 2 * Dt 5 ≤ Nq q :=
-  small_case 5 13 234 R13 L234 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL234
-    (by simp only [R13, L234, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 5 13 234 R13 L234 (by norm_num) (by decide) (by decide) (by decide) (by decide) h234
+    (by simp only [R13, L234, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case6 (q : ℕ) (hq : 368 ≤ q) : 2 * Dt 6 ≤ Nq q :=
-  small_case 6 17 368 R17 L368 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL368
-    (by simp only [R17, L368, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 6 17 368 R17 L368 (by norm_num) (by decide) (by decide) (by decide) (by decide) h368
+    (by simp only [R17, L368, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case7 (q : ℕ) (hq : 522 ≤ q) : 2 * Dt 7 ≤ Nq q :=
-  small_case 7 19 522 R19 L522 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL522
-    (by simp only [R19, L522, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 7 19 522 R19 L522 (by norm_num) (by decide) (by decide) (by decide) (by decide) h522
+    (by simp only [R19, L522, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case8 (q : ℕ) (hq : 734 ≤ q) : 2 * Dt 8 ≤ Nq q :=
-  small_case 8 23 734 R23 L734 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL734
-    (by simp only [R23, L734, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 8 23 734 R23 L734 (by norm_num) (by decide) (by decide) (by decide) (by decide) h734
+    (by simp only [R23, L734, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma case9 (q : ℕ) (hq : 992 ≤ q) : 2 * Dt 9 ≤ Nq q :=
-  small_case 9 29 992 R29 L992 (by norm_num) (by decide) (by decide) (by decide) (by decide) hL992
-    (by simp only [R29, L992, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
+  small_case 9 29 992 R29 L992 (by norm_num) (by decide) (by decide) (by decide) (by decide) h992
+    (by simp only [R29, L992, P, List.take, List.map, List.prod_cons, List.prod_nil]; norm_num) q hq
 
 set_option maxRecDepth 100000 in
 lemma K_num_small (t q : ℕ) (ht : t ≤ 9) (hq : 73 < q) (h : Pt t < q) : 2 * Dt t ≤ Nq q := by
@@ -697,22 +698,22 @@ lemma K_num_small (t q : ℕ) (ht : t ≤ 9) (hq : 73 < q) (h : Pt t < q) : 2 * 
   · exact case2 q (by omega)
   · exact case3 q (by omega)
   · rw [Pt_val 4 11 R11 (by norm_num) (by decide) (by decide) (by decide)] at h
-    norm_num [R11] at h
+    norm_num [R11, P, List.take] at h
     exact case4 q (by omega)
   · rw [Pt_val 5 13 R13 (by norm_num) (by decide) (by decide) (by decide)] at h
-    norm_num [R13] at h
+    norm_num [R13, P, List.take] at h
     exact case5 q (by omega)
   · rw [Pt_val 6 17 R17 (by norm_num) (by decide) (by decide) (by decide)] at h
-    norm_num [R17] at h
+    norm_num [R17, P, List.take] at h
     exact case6 q (by omega)
   · rw [Pt_val 7 19 R19 (by norm_num) (by decide) (by decide) (by decide)] at h
-    norm_num [R19] at h
+    norm_num [R19, P, List.take] at h
     exact case7 q (by omega)
   · rw [Pt_val 8 23 R23 (by norm_num) (by decide) (by decide) (by decide)] at h
-    norm_num [R23] at h
+    norm_num [R23, P, List.take] at h
     exact case8 q (by omega)
   · rw [Pt_val 9 29 R29 (by norm_num) (by decide) (by decide) (by decide)] at h
-    norm_num [R29] at h
+    norm_num [R29, P, List.take] at h
     exact case9 q (by omega)
 
 set_option maxRecDepth 100000 in
