@@ -385,64 +385,6 @@ lemma controls : ∀ n, n < 58 → a n =
   rw [a_eq]
   exact small n hn
 
-lemma v0 : a 0 = 0 := by rw [controls 0 (by norm_num)]; rfl
-lemma v1 : a 1 = 0 := by rw [controls 1 (by norm_num)]; rfl
-lemma v2 : a 2 = 0 := by rw [controls 2 (by norm_num)]; rfl
-lemma v3 : a 3 = 0 := by rw [controls 3 (by norm_num)]; rfl
-lemma v4 : a 4 = 0 := by rw [controls 4 (by norm_num)]; rfl
-lemma v5 : a 5 = 0 := by rw [controls 5 (by norm_num)]; rfl
-lemma v6 : a 6 = 0 := by rw [controls 6 (by norm_num)]; rfl
-lemma v7 : a 7 = 0 := by rw [controls 7 (by norm_num)]; rfl
-lemma v8 : a 8 = 0 := by rw [controls 8 (by norm_num)]; rfl
-lemma v9 : a 9 = 0 := by rw [controls 9 (by norm_num)]; rfl
-lemma v10 : a 10 = 0 := by rw [controls 10 (by norm_num)]; rfl
-lemma v11 : a 11 = 0 := by rw [controls 11 (by norm_num)]; rfl
-lemma v12 : a 12 = 0 := by rw [controls 12 (by norm_num)]; rfl
-lemma v13 : a 13 = 0 := by rw [controls 13 (by norm_num)]; rfl
-lemma v14 : a 14 = 0 := by rw [controls 14 (by norm_num)]; rfl
-lemma v15 : a 15 = 0 := by rw [controls 15 (by norm_num)]; rfl
-lemma v16 : a 16 = 0 := by rw [controls 16 (by norm_num)]; rfl
-lemma v17 : a 17 = 0 := by rw [controls 17 (by norm_num)]; rfl
-lemma v18 : a 18 = 0 := by rw [controls 18 (by norm_num)]; rfl
-lemma v19 : a 19 = 0 := by rw [controls 19 (by norm_num)]; rfl
-lemma v20 : a 20 = 0 := by rw [controls 20 (by norm_num)]; rfl
-lemma v21 : a 21 = 0 := by rw [controls 21 (by norm_num)]; rfl
-lemma v22 : a 22 = 0 := by rw [controls 22 (by norm_num)]; rfl
-lemma v23 : a 23 = 0 := by rw [controls 23 (by norm_num)]; rfl
-lemma v24 : a 24 = 0 := by rw [controls 24 (by norm_num)]; rfl
-lemma v25 : a 25 = 0 := by rw [controls 25 (by norm_num)]; rfl
-lemma v26 : a 26 = 0 := by rw [controls 26 (by norm_num)]; rfl
-lemma v27 : a 27 = 1 := by rw [controls 27 (by norm_num)]; rfl
-lemma v28 : a 28 = 6 := by rw [controls 28 (by norm_num)]; rfl
-lemma v29 : a 29 = 16 := by rw [controls 29 (by norm_num)]; rfl
-lemma v30 : a 30 = 31 := by rw [controls 30 (by norm_num)]; rfl
-lemma v31 : a 31 = 52 := by rw [controls 31 (by norm_num)]; rfl
-lemma v32 : a 32 = 76 := by rw [controls 32 (by norm_num)]; rfl
-lemma v33 : a 33 = 107 := by rw [controls 33 (by norm_num)]; rfl
-lemma v34 : a 34 = 143 := by rw [controls 34 (by norm_num)]; rfl
-lemma v35 : a 35 = 184 := by rw [controls 35 (by norm_num)]; rfl
-lemma v36 : a 36 = 233 := by rw [controls 36 (by norm_num)]; rfl
-lemma v37 : a 37 = 289 := by rw [controls 37 (by norm_num)]; rfl
-lemma v38 : a 38 = 354 := by rw [controls 38 (by norm_num)]; rfl
-lemma v39 : a 39 = 427 := by rw [controls 39 (by norm_num)]; rfl
-lemma v40 : a 40 = 512 := by rw [controls 40 (by norm_num)]; rfl
-lemma v41 : a 41 = 606 := by rw [controls 41 (by norm_num)]; rfl
-lemma v42 : a 42 = 716 := by rw [controls 42 (by norm_num)]; rfl
-lemma v43 : a 43 = 835 := by rw [controls 43 (by norm_num)]; rfl
-lemma v44 : a 44 = 972 := by rw [controls 44 (by norm_num)]; rfl
-lemma v45 : a 45 = 1122 := by rw [controls 45 (by norm_num)]; rfl
-lemma v46 : a 46 = 1292 := by rw [controls 46 (by norm_num)]; rfl
-lemma v47 : a 47 = 1476 := by rw [controls 47 (by norm_num)]; rfl
-lemma v48 : a 48 = 1685 := by rw [controls 48 (by norm_num)]; rfl
-lemma v49 : a 49 = 1909 := by rw [controls 49 (by norm_num)]; rfl
-lemma v50 : a 50 = 2161 := by rw [controls 50 (by norm_num)]; rfl
-lemma v51 : a 51 = 2432 := by rw [controls 51 (by norm_num)]; rfl
-lemma v52 : a 52 = 2734 := by rw [controls 52 (by norm_num)]; rfl
-lemma v53 : a 53 = 3057 := by rw [controls 53 (by norm_num)]; rfl
-lemma v54 : a 54 = 3417 := by rw [controls 54 (by norm_num)]; rfl
-lemma v55 : a 55 = 3799 := by rw [controls 55 (by norm_num)]; rfl
-lemma v56 : a 56 = 4222 := by rw [controls 56 (by norm_num)]; rfl
-lemma v57 : a 57 = 4673 := by rw [controls 57 (by norm_num)]; rfl
 
 /-- the denominator of the g.f. times a series, expanded -/
 noncomputable def L (s : PowerSeries ℚ) : PowerSeries ℚ :=
@@ -490,55 +432,49 @@ lemma c0 (n : ℕ) (h1 : 0 ≤ n) (h2 : n < 14) :
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13]
+  interval_cases n <;> norm_num [controls]
 
 lemma c1 (n : ℕ) (h1 : 14 ≤ n) (h2 : n < 27) :
     PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20,
-    v21, v22, v23, v24, v25, v26]
+  interval_cases n <;> norm_num [controls]
 
 lemma c2 (n : ℕ) (h1 : 27 ≤ n) (h2 : n < 33) :
     PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25,
-    v26, v27, v28, v29, v30, v31, v32]
+  interval_cases n <;> norm_num [controls]
 
 lemma c3 (n : ℕ) (h1 : 33 ≤ n) (h2 : n < 39) :
     PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30,
-    v31, v32, v33, v34, v35, v36, v37, v38]
+  interval_cases n <;> norm_num [controls]
 
 lemma c4 (n : ℕ) (h1 : 39 ≤ n) (h2 : n < 45) :
     PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36,
-    v37, v38, v39, v40, v41, v42, v43, v44]
+  interval_cases n <;> norm_num [controls]
 
 lemma c5 (n : ℕ) (h1 : 45 ≤ n) (h2 : n < 51) :
     PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42,
-    v43, v44, v45, v46, v47, v48, v49, v50]
+  interval_cases n <;> norm_num [controls]
 
 lemma c6 (n : ℕ) (h1 : 51 ≤ n) (h2 : n < 58) :
     PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
   simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
   simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48,
-    v49, v50, v51, v52, v53, v54, v55, v56, v57]
+  interval_cases n <;> norm_num [controls]
 
 lemma hrec (m : ℕ) : (a (m + 58) : ℤ) =
     a (m + 57) + a (m + 56) - a (m + 53) - 2 * a (m + 51) + a (m + 49) + a (m + 48) + a (m + 47)
