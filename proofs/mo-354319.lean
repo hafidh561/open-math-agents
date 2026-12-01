@@ -28,8 +28,7 @@ private lemma adjSame_symm {r1 r2 : ℕ} (h : adjSame r1 r2) : adjSame r2 r1 := 
   · right; right; right; right; left; exact ⟨b, a⟩
 
 private lemma adjSame_irrefl (r : ℕ) : ¬ adjSame r r := by
-  intro h
-  rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+  intro h; unfold adjSame at h; omega
 
 private lemma adjRel_symm {m : ℕ} {u v : Fin (4 * (m + 1))} (h : adjRel u v) : adjRel v u := by
   rcases h with ⟨h1, h2⟩ | h | h
@@ -51,51 +50,34 @@ private lemma adj_of_03 {m : ℕ} {x y : Fin (4 * (m + 1))}
     (hx : x.val % 4 = 0 ∨ x.val % 4 = 3)
     (hy : y.val % 4 = 0 ∨ y.val % 4 = 3) :
     (counterGraph m).Adj x y := by
-  have hne' : x.val ≠ y.val := fun h => hne (Fin.ext h)
-  have hmod : x.val % 4 ≠ y.val % 4 := by omega
+  have hmod : x.val % 4 ≠ y.val % 4 := fun h => hne (Fin.ext (by omega))
   left
   refine ⟨hd, ?_⟩
-  unfold adjSame
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · exfalso; exact hmod (by omega)
-  · right; right; right; right; right; exact ⟨hx, hy⟩
-  · right; right; right; right; left; exact ⟨hx, hy⟩
-  · exfalso; exact hmod (by omega)
+  rcases hx with h | h <;> rcases hy with h' | h' <;> simp_all [adjSame]
 
 private lemma adj_of_12 {m : ℕ} {x y : Fin (4 * (m + 1))}
     (hd : x.val / 4 = y.val / 4) (hne : x ≠ y)
     (hx : ¬(x.val % 4 = 0 ∨ x.val % 4 = 3))
     (hy : ¬(y.val % 4 = 0 ∨ y.val % 4 = 3)) :
     (counterGraph m).Adj x y := by
-  have hne' : x.val ≠ y.val := fun h => hne (Fin.ext h)
   have hx' : x.val % 4 = 1 ∨ x.val % 4 = 2 := by omega
   have hy' : y.val % 4 = 1 ∨ y.val % 4 = 2 := by omega
-  have hmod : x.val % 4 ≠ y.val % 4 := by omega
+  have hmod : x.val % 4 ≠ y.val % 4 := fun h => hne (Fin.ext (by omega))
   left
   refine ⟨hd, ?_⟩
-  unfold adjSame
-  rcases hx' with hx' | hx' <;> rcases hy' with hy' | hy'
-  · exfalso; exact hmod (by omega)
-  · right; right; right; left; exact ⟨hx', hy'⟩
-  · right; right; left; exact ⟨hx', hy'⟩
-  · exfalso; exact hmod (by omega)
+  rcases hx' with h | h <;> rcases hy' with h' | h' <;> simp_all [adjSame]
 
 private lemma adj_of_23 {m : ℕ} {x y : Fin (4 * (m + 1))}
     (hd : x.val / 4 = y.val / 4) (hne : x ≠ y)
     (hx : 2 ≤ x.val % 4) (hy : 2 ≤ y.val % 4) :
     (counterGraph m).Adj x y := by
-  have hne' : x.val ≠ y.val := fun h => hne (Fin.ext h)
   have hx' : x.val % 4 = 2 ∨ x.val % 4 = 3 := by omega
   have hy' : y.val % 4 = 2 ∨ y.val % 4 = 3 := by omega
-  have hmod : x.val % 4 ≠ y.val % 4 := by omega
+  have hmod : x.val % 4 ≠ y.val % 4 := fun h => hne (Fin.ext (by omega))
   left
   refine ⟨hd, ?_⟩
-  unfold adjSame
-  rcases hx' with hx' | hx' <;> rcases hy' with hy' | hy'
-  · exfalso; exact hmod (by omega)
-  · left; exact ⟨hx', hy'⟩
-  · right; left; exact ⟨hx', hy'⟩
-  · exfalso; exact hmod (by omega)
+  rcases hx' with h | h <;> rcases hy' with h' | h' <;> simp_all [adjSame]
+
 
 private lemma card_level_le_two {m L : ℕ} {S : Finset (Fin (4 * (m + 1)))}
     (hS : (counterGraph m).IsIndepSet (S : Set (Fin (4 * (m + 1)))))
@@ -124,6 +106,18 @@ private def wt (m : ℕ) (u : Fin (4 * (m + 1))) : ℕ := 2 ^ (u.val / 4)
 
 private lemma wt_pos (m : ℕ) (u : Fin (4 * (m + 1))) : 0 < wt m u :=
   Nat.two_pow_pos _
+
+private lemma wt_aV (m k : ℕ) (hk : k ≤ m) : wt m (aV m k hk) = 2 ^ k := by
+  simp only [wt, aV]; congr 1; omega
+
+private lemma wt_bV (m k : ℕ) (hk : k ≤ m) : wt m (bV m k hk) = 2 ^ k := by
+  simp only [wt, bV]; congr 1; omega
+
+private lemma wt_sV (m k : ℕ) (hk : k ≤ m) : wt m (sV m k hk) = 2 ^ k := by
+  simp only [wt, sV]; congr 1; omega
+
+private lemma wt_tV (m k : ℕ) (hk : k ≤ m) : wt m (tV m k hk) = 2 ^ k := by
+  simp only [wt, tV]; congr 1; omega
 
 private lemma sum_wt_le_level (m : ℕ) :
     ∀ L : ℕ, L ≤ m →
@@ -220,7 +214,7 @@ private lemma upperS_indep (m k : ℕ) :
   have hu2 : u.val % 4 = 2 := hu.2.2
   have hv2 : v.val % 4 = 2 := hv.2.2
   rcases hadj with ⟨_, h⟩ | ⟨_, h⟩ | ⟨_, h⟩
-  · rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+  · omega
   · omega
   · omega
 
@@ -339,8 +333,7 @@ private lemma setB_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     rw [Finset.mem_insert] at hy
     rcases hy with rfl | hy
     · refine not_adj_of_mod (by simp only [aV, sV]; omega) ?_
-      intro h; simp only [aV, sV] at h
-      rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+      intro h; simp only [aV, sV, adjSame] at h; omega
     · rw [upperS, Finset.mem_filter] at hy
       exact not_adj_of_lt_ge2 (by simp only [aV]; omega) (by omega)
   · intro T hT
@@ -352,9 +345,7 @@ private lemma setB_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     have h2 : sV m (k + 1) hk ∉ upperS m (k + 1) :=
       not_mem_upperS_of_le (by simp only [sV]; omega)
     have hsum : ∑ v ∈ setB m k hk, wt m v = 2 ^ (m + 1) := by
-      rw [setB, Finset.sum_insert h1, Finset.sum_insert h2]
-      have hwa : wt m (aV m (k + 1) hk) = 2 ^ (k + 1) := by simp only [wt, aV]; congr 1; omega
-      have hws : wt m (sV m (k + 1) hk) = 2 ^ (k + 1) := by simp only [wt, sV]; congr 1; omega
+      rw [setB, Finset.sum_insert h1, Finset.sum_insert h2, wt_aV, wt_sV]
       have hu := sum_wt_upperS' m (k + 1) hk
       have hpow : 2 ^ (k + 1 + 1) = 2 ^ (k + 1) + 2 ^ (k + 1) := by ring
       omega
@@ -375,8 +366,7 @@ private lemma setD_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     rw [Finset.mem_insert, Finset.mem_insert] at hy
     rcases hy with rfl | rfl | hy
     · refine not_adj_of_mod (by simp only [aV, bV]; omega) ?_
-      intro h; simp only [aV, bV] at h
-      rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+      intro h; simp only [aV, bV, adjSame] at h; omega
     · exact not_adj_of_lt_ge2 (by simp only [aV, sV]; omega) (by simp only [sV]; omega)
     · rw [upperS, Finset.mem_filter] at hy
       exact not_adj_of_lt_ge2 (by simp only [aV]; omega) (by omega)
@@ -395,10 +385,7 @@ private lemma setD_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     have h3 : sV m (k + 1) hk ∉ upperS m (k + 1) :=
       not_mem_upperS_of_le (by simp only [sV]; omega)
     have hsum : ∑ v ∈ setD m k hk, wt m v = 2 ^ (m + 1) := by
-      rw [setD, Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3]
-      have hwa : wt m (aV m k (by omega)) = 2 ^ k := by simp only [wt, aV]; congr 1; omega
-      have hwb : wt m (bV m k (by omega)) = 2 ^ k := by simp only [wt, bV]; congr 1; omega
-      have hws : wt m (sV m (k + 1) hk) = 2 ^ (k + 1) := by simp only [wt, sV]; congr 1; omega
+      rw [setD, Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3, wt_aV, wt_bV, wt_sV]
       have hu := sum_wt_upperS' m (k + 1) hk
       have hp1 : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
       have hp2 : 2 ^ (k + 1 + 1) = 2 ^ (k + 1) + 2 ^ (k + 1) := by ring
@@ -412,8 +399,7 @@ private lemma setC_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     rw [Finset.mem_insert] at hy
     rcases hy with rfl | hy
     · refine not_adj_of_mod (by simp only [bV, tV]; omega) ?_
-      intro h; simp only [bV, tV] at h
-      rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+      intro h; simp only [bV, tV, adjSame] at h; omega
     · rw [upperS, Finset.mem_filter] at hy
       exact not_adj_of_lt_ge2 (by simp only [bV]; omega) (by omega)
   · intro T hT
@@ -425,9 +411,7 @@ private lemma setC_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     have h2 : tV m (k + 1) hk ∉ upperS m (k + 1) :=
       not_mem_upperS_of_le (by simp only [tV]; omega)
     have hsum : ∑ v ∈ setC m k hk, wt m v = 2 ^ (m + 1) := by
-      rw [setC, Finset.sum_insert h1, Finset.sum_insert h2]
-      have hwb : wt m (bV m (k + 1) hk) = 2 ^ (k + 1) := by simp only [wt, bV]; congr 1; omega
-      have hwt : wt m (tV m (k + 1) hk) = 2 ^ (k + 1) := by simp only [wt, tV]; congr 1; omega
+      rw [setC, Finset.sum_insert h1, Finset.sum_insert h2, wt_bV, wt_tV]
       have hu := sum_wt_upperS' m (k + 1) hk
       have hpow : 2 ^ (k + 1 + 1) = 2 ^ (k + 1) + 2 ^ (k + 1) := by ring
       omega
@@ -448,8 +432,7 @@ private lemma setE_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     rw [Finset.mem_insert, Finset.mem_insert] at hy
     rcases hy with rfl | rfl | hy
     · refine not_adj_of_mod (by simp only [aV, bV]; omega) ?_
-      intro h; simp only [aV, bV] at h
-      rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+      intro h; simp only [aV, bV, adjSame] at h; omega
     · exact not_adj_of_lt_ge2 (by simp only [aV, tV]; omega) (by simp only [tV]; omega)
     · rw [upperS, Finset.mem_filter] at hy
       exact not_adj_of_lt_ge2 (by simp only [aV]; omega) (by omega)
@@ -468,10 +451,7 @@ private lemma setE_mem_optima (m k : ℕ) (hk : k + 1 ≤ m) :
     have h3 : tV m (k + 1) hk ∉ upperS m (k + 1) :=
       not_mem_upperS_of_le (by simp only [tV]; omega)
     have hsum : ∑ v ∈ setE m k hk, wt m v = 2 ^ (m + 1) := by
-      rw [setE, Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3]
-      have hwa : wt m (aV m k (by omega)) = 2 ^ k := by simp only [wt, aV]; congr 1; omega
-      have hwb : wt m (bV m k (by omega)) = 2 ^ k := by simp only [wt, bV]; congr 1; omega
-      have hwt : wt m (tV m (k + 1) hk) = 2 ^ (k + 1) := by simp only [wt, tV]; congr 1; omega
+      rw [setE, Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3, wt_aV, wt_bV, wt_tV]
       have hu := sum_wt_upperS' m (k + 1) hk
       have hp1 : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
       have hp2 : 2 ^ (k + 1 + 1) = 2 ^ (k + 1) + 2 ^ (k + 1) := by ring
