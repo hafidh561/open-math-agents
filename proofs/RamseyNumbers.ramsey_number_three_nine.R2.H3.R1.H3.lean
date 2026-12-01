@@ -1030,731 +1030,291 @@ private def extensionSizes (n : ℕ) : List (ℕ×ℕ×ℕ) :=
 private def scanCatalogue (k : Fin 7) : Bool :=
   (extensionSizes (49-catalogueEdges k)).all (fun t => !(extensionScan k t.1 t.2.1 t.2.2))
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0224_0 : extensionClause 0 2 2 4 ⟨0, by decide⟩ = false := by
-  decide +kernel
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_0224_1 : extensionClause 0 2 2 4 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0224_2 : extensionClause 0 2 2 4 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0224_3 : extensionClause 0 2 2 4 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0224_4 : extensionClause 0 2 2 4 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0224_5 : extensionClause 0 2 2 4 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_0224 (i : Fin 6) : extensionClause 0 2 2 4 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_0224 : extensionScan 0 2 2 4 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_0224_0
-  · exact clause_0224_1
-  · exact clause_0224_2
-  · exact clause_0224_3
-  · exact clause_0224_4
-  · exact clause_0224_5
+  exact clause_0224 i
+
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_0233_0 : extensionClause 0 2 3 3 ⟨0, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0233_1 : extensionClause 0 2 3 3 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0233_2 : extensionClause 0 2 3 3 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0233_3 : extensionClause 0 2 3 3 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0233_4 : extensionClause 0 2 3 3 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_0233_5 : extensionClause 0 2 3 3 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_0233 (i : Fin 6) : extensionClause 0 2 3 3 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_0233 : extensionScan 0 2 3 3 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_0233_0
-  · exact clause_0233_1
-  · exact clause_0233_2
-  · exact clause_0233_3
-  · exact clause_0233_4
-  · exact clause_0233_5
+  exact clause_0233 i
 
 private theorem scan_catalogue_0 : scanCatalogue 0 = true := by
   unfold scanCatalogue
   rw [show extensionSizes (49 - catalogueEdges 0) = [(2, 2, 4), (2, 3, 3)] from rfl]
   simp only [List.all_cons, List.all_nil, Bool.not_false, Bool.true_and, scan_0224, scan_0233]
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1224_0 : extensionClause 1 2 2 4 ⟨0, by decide⟩ = false := by
-  decide +kernel
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_1224_1 : extensionClause 1 2 2 4 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1224_2 : extensionClause 1 2 2 4 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1224_3 : extensionClause 1 2 2 4 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1224_4 : extensionClause 1 2 2 4 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1224_5 : extensionClause 1 2 2 4 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_1224 (i : Fin 6) : extensionClause 1 2 2 4 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_1224 : extensionScan 1 2 2 4 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_1224_0
-  · exact clause_1224_1
-  · exact clause_1224_2
-  · exact clause_1224_3
-  · exact clause_1224_4
-  · exact clause_1224_5
+  exact clause_1224 i
+
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_1233_0 : extensionClause 1 2 3 3 ⟨0, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1233_1 : extensionClause 1 2 3 3 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1233_2 : extensionClause 1 2 3 3 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1233_3 : extensionClause 1 2 3 3 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1233_4 : extensionClause 1 2 3 3 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_1233_5 : extensionClause 1 2 3 3 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_1233 (i : Fin 6) : extensionClause 1 2 3 3 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_1233 : extensionScan 1 2 3 3 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_1233_0
-  · exact clause_1233_1
-  · exact clause_1233_2
-  · exact clause_1233_3
-  · exact clause_1233_4
-  · exact clause_1233_5
+  exact clause_1233 i
 
 private theorem scan_catalogue_1 : scanCatalogue 1 = true := by
   unfold scanCatalogue
   rw [show extensionSizes (49 - catalogueEdges 1) = [(2, 2, 4), (2, 3, 3)] from rfl]
   simp only [List.all_cons, List.all_nil, Bool.not_false, Bool.true_and, scan_1224, scan_1233]
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2225_0 : extensionClause 2 2 2 5 ⟨0, by decide⟩ = false := by
-  decide +kernel
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_2225_1 : extensionClause 2 2 2 5 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2225_2 : extensionClause 2 2 2 5 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2225_3 : extensionClause 2 2 2 5 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2225_4 : extensionClause 2 2 2 5 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2225_5 : extensionClause 2 2 2 5 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_2225 (i : Fin 6) : extensionClause 2 2 2 5 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_2225 : extensionScan 2 2 2 5 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_2225_0
-  · exact clause_2225_1
-  · exact clause_2225_2
-  · exact clause_2225_3
-  · exact clause_2225_4
-  · exact clause_2225_5
+  exact clause_2225 i
+
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_2234_0 : extensionClause 2 2 3 4 ⟨0, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2234_1 : extensionClause 2 2 3 4 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2234_2 : extensionClause 2 2 3 4 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2234_3 : extensionClause 2 2 3 4 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2234_4 : extensionClause 2 2 3 4 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2234_5 : extensionClause 2 2 3 4 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_2234 (i : Fin 6) : extensionClause 2 2 3 4 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_2234 : extensionScan 2 2 3 4 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_2234_0
-  · exact clause_2234_1
-  · exact clause_2234_2
-  · exact clause_2234_3
-  · exact clause_2234_4
-  · exact clause_2234_5
+  exact clause_2234 i
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_2333_0 : extensionClause 2 3 3 3 ⟨0, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_1 : extensionClause 2 3 3 3 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_2 : extensionClause 2 3 3 3 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_3 : extensionClause 2 3 3 3 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_4 : extensionClause 2 3 3 3 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_5 : extensionClause 2 3 3 3 ⟨5, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_6 : extensionClause 2 3 3 3 ⟨6, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_7 : extensionClause 2 3 3 3 ⟨7, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_8 : extensionClause 2 3 3 3 ⟨8, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_9 : extensionClause 2 3 3 3 ⟨9, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_10 : extensionClause 2 3 3 3 ⟨10, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_11 : extensionClause 2 3 3 3 ⟨11, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_12 : extensionClause 2 3 3 3 ⟨12, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_13 : extensionClause 2 3 3 3 ⟨13, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_2333_14 : extensionClause 2 3 3 3 ⟨14, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_2333 (i : Fin 15) : extensionClause 2 3 3 3 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_2333 : extensionScan 2 3 3 3 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 15 at i
-  fin_cases i
-  · exact clause_2333_0
-  · exact clause_2333_1
-  · exact clause_2333_2
-  · exact clause_2333_3
-  · exact clause_2333_4
-  · exact clause_2333_5
-  · exact clause_2333_6
-  · exact clause_2333_7
-  · exact clause_2333_8
-  · exact clause_2333_9
-  · exact clause_2333_10
-  · exact clause_2333_11
-  · exact clause_2333_12
-  · exact clause_2333_13
-  · exact clause_2333_14
+  exact clause_2333 i
 
 private theorem scan_catalogue_2 : scanCatalogue 2 = true := by
   unfold scanCatalogue
   rw [show extensionSizes (49 - catalogueEdges 2) = [(2, 2, 5), (2, 3, 4), (3, 3, 3)] from rfl]
   simp only [List.all_cons, List.all_nil, Bool.not_false, Bool.true_and, scan_2225, scan_2234, scan_2333]
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3224_0 : extensionClause 3 2 2 4 ⟨0, by decide⟩ = false := by
-  decide +kernel
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_3224_1 : extensionClause 3 2 2 4 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3224_2 : extensionClause 3 2 2 4 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3224_3 : extensionClause 3 2 2 4 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3224_4 : extensionClause 3 2 2 4 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3224_5 : extensionClause 3 2 2 4 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_3224 (i : Fin 6) : extensionClause 3 2 2 4 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_3224 : extensionScan 3 2 2 4 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_3224_0
-  · exact clause_3224_1
-  · exact clause_3224_2
-  · exact clause_3224_3
-  · exact clause_3224_4
-  · exact clause_3224_5
+  exact clause_3224 i
+
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_3233_0 : extensionClause 3 2 3 3 ⟨0, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3233_1 : extensionClause 3 2 3 3 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3233_2 : extensionClause 3 2 3 3 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3233_3 : extensionClause 3 2 3 3 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3233_4 : extensionClause 3 2 3 3 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_3233_5 : extensionClause 3 2 3 3 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_3233 (i : Fin 6) : extensionClause 3 2 3 3 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_3233 : extensionScan 3 2 3 3 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_3233_0
-  · exact clause_3233_1
-  · exact clause_3233_2
-  · exact clause_3233_3
-  · exact clause_3233_4
-  · exact clause_3233_5
+  exact clause_3233 i
 
 private theorem scan_catalogue_3 : scanCatalogue 3 = true := by
   unfold scanCatalogue
   rw [show extensionSizes (49 - catalogueEdges 3) = [(2, 2, 4), (2, 3, 3)] from rfl]
   simp only [List.all_cons, List.all_nil, Bool.not_false, Bool.true_and, scan_3224, scan_3233]
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4225_0 : extensionClause 4 2 2 5 ⟨0, by decide⟩ = false := by
-  decide +kernel
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_4225_1 : extensionClause 4 2 2 5 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4225_2 : extensionClause 4 2 2 5 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4225_3 : extensionClause 4 2 2 5 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4225_4 : extensionClause 4 2 2 5 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4225_5 : extensionClause 4 2 2 5 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_4225 (i : Fin 6) : extensionClause 4 2 2 5 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_4225 : extensionScan 4 2 2 5 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_4225_0
-  · exact clause_4225_1
-  · exact clause_4225_2
-  · exact clause_4225_3
-  · exact clause_4225_4
-  · exact clause_4225_5
+  exact clause_4225 i
+
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_4234_0 : extensionClause 4 2 3 4 ⟨0, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4234_1 : extensionClause 4 2 3 4 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4234_2 : extensionClause 4 2 3 4 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4234_3 : extensionClause 4 2 3 4 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4234_4 : extensionClause 4 2 3 4 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4234_5 : extensionClause 4 2 3 4 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_4234 (i : Fin 6) : extensionClause 4 2 3 4 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_4234 : extensionScan 4 2 3 4 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_4234_0
-  · exact clause_4234_1
-  · exact clause_4234_2
-  · exact clause_4234_3
-  · exact clause_4234_4
-  · exact clause_4234_5
+  exact clause_4234 i
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_4333_0 : extensionClause 4 3 3 3 ⟨0, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_1 : extensionClause 4 3 3 3 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_2 : extensionClause 4 3 3 3 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_3 : extensionClause 4 3 3 3 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_4 : extensionClause 4 3 3 3 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_5 : extensionClause 4 3 3 3 ⟨5, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_6 : extensionClause 4 3 3 3 ⟨6, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_7 : extensionClause 4 3 3 3 ⟨7, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_8 : extensionClause 4 3 3 3 ⟨8, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_9 : extensionClause 4 3 3 3 ⟨9, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_10 : extensionClause 4 3 3 3 ⟨10, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_11 : extensionClause 4 3 3 3 ⟨11, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_12 : extensionClause 4 3 3 3 ⟨12, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_13 : extensionClause 4 3 3 3 ⟨13, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_4333_14 : extensionClause 4 3 3 3 ⟨14, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_4333 (i : Fin 15) : extensionClause 4 3 3 3 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_4333 : extensionScan 4 3 3 3 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 15 at i
-  fin_cases i
-  · exact clause_4333_0
-  · exact clause_4333_1
-  · exact clause_4333_2
-  · exact clause_4333_3
-  · exact clause_4333_4
-  · exact clause_4333_5
-  · exact clause_4333_6
-  · exact clause_4333_7
-  · exact clause_4333_8
-  · exact clause_4333_9
-  · exact clause_4333_10
-  · exact clause_4333_11
-  · exact clause_4333_12
-  · exact clause_4333_13
-  · exact clause_4333_14
+  exact clause_4333 i
 
 private theorem scan_catalogue_4 : scanCatalogue 4 = true := by
   unfold scanCatalogue
   rw [show extensionSizes (49 - catalogueEdges 4) = [(2, 2, 5), (2, 3, 4), (3, 3, 3)] from rfl]
   simp only [List.all_cons, List.all_nil, Bool.not_false, Bool.true_and, scan_4225, scan_4234, scan_4333]
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_5223_0 : extensionClause 5 2 2 3 ⟨0, by decide⟩ = false := by
-  decide +kernel
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_5223_1 : extensionClause 5 2 2 3 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_5223_2 : extensionClause 5 2 2 3 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_5223_3 : extensionClause 5 2 2 3 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_5223_4 : extensionClause 5 2 2 3 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_5223_5 : extensionClause 5 2 2 3 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_5223 (i : Fin 6) : extensionClause 5 2 2 3 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_5223 : extensionScan 5 2 2 3 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_5223_0
-  · exact clause_5223_1
-  · exact clause_5223_2
-  · exact clause_5223_3
-  · exact clause_5223_4
-  · exact clause_5223_5
+  exact clause_5223 i
 
 private theorem scan_catalogue_5 : scanCatalogue 5 = true := by
   unfold scanCatalogue
   rw [show extensionSizes (49 - catalogueEdges 5) = [(2, 2, 3)] from rfl]
   simp only [List.all_cons, List.all_nil, Bool.not_false, Bool.true_and, scan_5223]
 
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_6223_0 : extensionClause 6 2 2 3 ⟨0, by decide⟩ = false := by
-  decide +kernel
+
+
+
+
+
 
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 30000000 in
-private theorem clause_6223_1 : extensionClause 6 2 2 3 ⟨1, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_6223_2 : extensionClause 6 2 2 3 ⟨2, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_6223_3 : extensionClause 6 2 2 3 ⟨3, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_6223_4 : extensionClause 6 2 2 3 ⟨4, by decide⟩ = false := by
-  decide +kernel
-
-set_option maxRecDepth 15000 in
-set_option maxHeartbeats 30000000 in
-private theorem clause_6223_5 : extensionClause 6 2 2 3 ⟨5, by decide⟩ = false := by
-  decide +kernel
+private theorem clause_6223 (i : Fin 6) : extensionClause 6 2 2 3 i = false := by
+  fin_cases i <;> decide +kernel
 
 private theorem scan_6223 : extensionScan 6 2 2 3 = false := by
   apply extension_false_of_clauses
   intro i
   change Fin 6 at i
-  fin_cases i
-  · exact clause_6223_0
-  · exact clause_6223_1
-  · exact clause_6223_2
-  · exact clause_6223_3
-  · exact clause_6223_4
-  · exact clause_6223_5
+  exact clause_6223 i
 
 private theorem scan_catalogue_6 : scanCatalogue 6 = true := by
   unfold scanCatalogue
