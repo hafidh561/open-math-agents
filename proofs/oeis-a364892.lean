@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a364892
+open Finset
 
 namespace OMA.S_oeis_a364892
 
@@ -11,7 +12,7 @@ private noncomputable def pNat (n : ℕ) : ℕ :=
   Fintype.card (Nat.Partition n)
 
 private noncomputable def noOne (n : ℕ) : Finset (Nat.Partition n) :=
-  Finset.univ.filter fun q => (1 : ℕ) ∉ q.parts
+  univ.filter fun q => (1 : ℕ) ∉ q.parts
 
 private noncomputable def dNat (n : ℕ) : ℕ :=
   (noOne n).card
@@ -39,7 +40,7 @@ private lemma pNat_pos (n : ℕ) : 0 < pNat n := by
 
 private lemma dNat_one : dNat 1 = 0 := by
   unfold dNat noOne
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  rw [card_eq_zero, filter_eq_empty_iff]
   intro q _ hnot
   by_cases h0 : q.parts = 0
   · have := q.parts_sum; rw [h0] at this; simp at this
@@ -52,18 +53,18 @@ private lemma dNat_one : dNat 1 = 0 := by
 
 private lemma pNat_succ (n : ℕ) : pNat (n + 1) = pNat n + dNat (n + 1) := by
   unfold pNat dNat noOne
-  have hsplit := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset (Nat.Partition (n + 1)))) (p := fun q => (1 : ℕ) ∈ q.parts)
-  rw [Finset.card_univ] at hsplit
+  have hsplit := card_filter_add_card_filter_not
+    (s := (univ : Finset (Nat.Partition (n + 1)))) (p := fun q => (1 : ℕ) ∈ q.parts)
+  rw [card_univ] at hsplit
   rw [← hsplit]
   congr 1
-  rw [← Finset.card_univ]
-  refine Finset.card_bij'
+  rw [← card_univ]
+  refine card_bij'
     (fun q hq =>
       ⟨q.parts.erase 1,
         fun hx => q.parts_pos (Multiset.mem_of_mem_erase hx),
         by
-          have h1 : (1 : ℕ) ∈ q.parts := (Finset.mem_filter.mp hq).2
+          have h1 : (1 : ℕ) ∈ q.parts := (mem_filter.mp hq).2
           have hsum := q.parts_sum
           rw [← Multiset.cons_erase h1, Multiset.sum_cons] at hsum
           omega⟩)
@@ -75,10 +76,10 @@ private lemma pNat_succ (n : ℕ) : pNat (n + 1) = pNat n + dNat (n + 1) := by
           · exact μ.parts_pos hx',
         by simp [μ.parts_sum, add_comm]⟩)
     ?_ ?_ ?_ ?_
-  · intro _ _; exact Finset.mem_univ _
+  · intro _ _; exact mem_univ _
   · intro μ _; simp
   · intro q hq
-    have h1 : (1 : ℕ) ∈ q.parts := (Finset.mem_filter.mp hq).2
+    have h1 : (1 : ℕ) ∈ q.parts := (mem_filter.mp hq).2
     ext1
     exact Multiset.cons_erase h1
   · intro μ _
@@ -93,7 +94,7 @@ private lemma dNat_le_succ (m : ℕ) (hm : 1 ≤ m) : dNat m ≤ dNat (m + 1) :=
     have hne_parts : ∀ q : Nat.Partition m, q.parts.toFinset.Nonempty := by
       intro q
       by_contra hempty
-      rw [Finset.not_nonempty_iff_eq_empty] at hempty
+      rw [not_nonempty_iff_eq_empty] at hempty
       have h0 : q.parts = 0 := by
         rw [Multiset.eq_zero_iff_forall_notMem]
         intro x hx
@@ -103,10 +104,10 @@ private lemma dNat_le_succ (m : ℕ) (hm : 1 ≤ m) : dNat m ≤ dNat (m + 1) :=
       have := q.parts_sum; rw [h0] at this; simp at this; omega
     let maxP (q : Nat.Partition m) : ℕ := q.parts.toFinset.max' (hne_parts q)
     have hmax_mem : ∀ q : Nat.Partition m, maxP q ∈ q.parts := fun q =>
-      Multiset.mem_toFinset.mp (Finset.max'_mem _ (hne_parts q))
+      Multiset.mem_toFinset.mp (max'_mem _ (hne_parts q))
     have hle_max : ∀ (q : Nat.Partition m) {x : ℕ}, x ∈ q.parts → x ≤ maxP q := fun q _ hx =>
-      Finset.le_max' _ _ (Multiset.mem_toFinset.mpr hx)
-    refine Finset.card_le_card_of_injOn
+      le_max' _ _ (Multiset.mem_toFinset.mpr hx)
+    refine card_le_card_of_injOn
       (fun q =>
         ⟨(maxP q + 1) ::ₘ q.parts.erase (maxP q),
           fun hx => by
@@ -120,7 +121,7 @@ private lemma dNat_le_succ (m : ℕ) (hm : 1 ≤ m) : dNat m ≤ dNat (m + 1) :=
             omega⟩)
       ?_ ?_
     · intro q hq
-      simp only [Finset.mem_coe, noOne, Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
+      simp only [mem_coe, noOne, mem_filter, mem_univ, true_and] at hq ⊢
       intro h1
       rcases Multiset.mem_cons.mp h1 with h1eq | h1er
       · have := q.parts_pos (hmax_mem q); omega
@@ -159,11 +160,11 @@ private lemma mem_finset_sum_ms {α β : Type*} [DecidableEq α] (s : Finset α)
   induction s using Finset.induction_on with
   | empty => simp at hx
   | @insert a s ha ih =>
-    rw [Finset.sum_insert ha] at hx
+    rw [sum_insert ha] at hx
     rcases Multiset.mem_add.mp hx with h1 | h2
-    · exact ⟨a, Finset.mem_insert_self a s, h1⟩
+    · exact ⟨a, mem_insert_self a s, h1⟩
     · rcases ih h2 with ⟨i, hi, hfi⟩
-      exact ⟨i, Finset.mem_insert_of_mem hi, hfi⟩
+      exact ⟨i, mem_insert_of_mem hi, hfi⟩
 
 private lemma pNat_ge_pow (M : ℕ) (n : ℕ) :
     (n / (M + 2) ^ 2) ^ M ≤ pNat n := by
@@ -176,9 +177,9 @@ private lemma pNat_ge_pow (M : ℕ) (n : ℕ) :
   have hS_le : ∀ c : Fin M → Fin B, S c ≤ n := by
     intro c
     have h1 : S c ≤ ∑ _i : Fin M, (M + 2) * B := by
-      refine Finset.sum_le_sum fun i _ => ?_
+      refine sum_le_sum fun i _ => ?_
       exact Nat.mul_le_mul (by omega) (le_of_lt (c i).isLt)
-    rw [Finset.sum_const, Finset.card_fin, smul_eq_mul] at h1
+    rw [sum_const, card_fin, smul_eq_mul] at h1
     have h2 : M * ((M + 2) * B) ≤ (M + 2) ^ 2 * B := by
       have : M * (M + 2) ≤ (M + 2) ^ 2 := by nlinarith
       nlinarith
@@ -192,14 +193,14 @@ private lemma pNat_ge_pow (M : ℕ) (n : ℕ) :
         dsimp only [mkMS] at hx
         rcases Multiset.mem_add.mp hx with h1 | h2
         · rw [Multiset.mem_replicate] at h1; omega
-        · rcases mem_finset_sum_ms Finset.univ _ h2 with ⟨i, _, hi⟩
+        · rcases mem_finset_sum_ms univ _ h2 with ⟨i, _, hi⟩
           rw [Multiset.mem_replicate] at hi
           omega,
       by
         dsimp only [mkMS]
         rw [Multiset.sum_add, Multiset.sum_replicate, smul_eq_mul, mul_one, Multiset.sum_sum]
         have hsum_eq : ∑ i : Fin M, (Multiset.replicate (c i).val (i.val + 2)).sum = S c := by
-          refine Finset.sum_congr rfl fun i _ => ?_
+          refine sum_congr rfl fun i _ => ?_
           rw [Multiset.sum_replicate, smul_eq_mul, mul_comm]
         rw [hsum_eq]
         exact Nat.sub_add_cancel (hS_le c)⟩
@@ -212,12 +213,12 @@ private lemma pNat_ge_pow (M : ℕ) (n : ℕ) :
     dsimp only [mkMS]
     rw [Multiset.count_add, Multiset.count_replicate, if_neg (by omega), zero_add]
     rw [Multiset.count_sum']
-    rw [Finset.sum_eq_single i]
+    rw [sum_eq_single i]
     · rw [Multiset.count_replicate, if_pos rfl]
     · intro j _ hji
       rw [Multiset.count_replicate, if_neg]
       intro h; exact hji (Fin.ext (by omega))
-    · intro hi; exact absurd (Finset.mem_univ i) hi
+    · intro hi; exact absurd (mem_univ i) hi
   have hval : (c1 i).val = (c2 i).val := by
     rw [← hcnt c1, ← hcnt c2, hms]
   exact Fin.ext hval
@@ -226,7 +227,7 @@ private lemma card_noOne_small_supp (K n : ℕ) :
     ((noOne n).filter fun q => q.parts.toFinset.card < K).card ≤ (n + 1) ^ (2 * K) := by
   have hcard_cod : Fintype.card (Fin K → Fin (n + 1) × Fin (n + 1)) = (n + 1) ^ (2 * K) := by
     simp [Fintype.card_pi, Fintype.card_prod, Fintype.card_fin, pow_mul, sq]
-  rw [← hcard_cod, ← Finset.card_univ]
+  rw [← hcard_cod, ← card_univ]
   let encode (q : Nat.Partition n) : Fin K → Fin (n + 1) × Fin (n + 1) :=
     let L := q.parts.toFinset.sort (· ≤ ·)
     fun i =>
@@ -234,7 +235,7 @@ private lemma card_noOne_small_supp (K n : ℕ) :
         let x := L[i.val]'h
         have hx_mem : x ∈ q.parts := by
           have : x ∈ L := List.getElem_mem h
-          exact Multiset.mem_toFinset.mp ((Finset.mem_sort (· ≤ ·)).mp this)
+          exact Multiset.mem_toFinset.mp ((mem_sort (· ≤ ·)).mp this)
         have hx_le : x ≤ n := by
           have := Multiset.le_sum_of_mem hx_mem; rw [q.parts_sum] at this; exact this
         have hc_le : Multiset.count x q.parts ≤ n := by
@@ -252,21 +253,21 @@ private lemma card_noOne_small_supp (K n : ℕ) :
         (⟨x, Nat.lt_succ_of_le hx_le⟩, ⟨Multiset.count x q.parts, Nat.lt_succ_of_le hc_le⟩)
       else
         (⟨0, Nat.succ_pos n⟩, ⟨0, Nat.succ_pos n⟩)
-  refine Finset.card_le_card_of_injOn encode (fun _ _ => Finset.mem_univ _) ?_
+  refine card_le_card_of_injOn encode (fun _ _ => mem_univ _) ?_
   intro q1 h1 q2 h2 heq
-  simp only [Finset.mem_coe, Finset.mem_filter] at h1 h2
+  simp only [mem_coe, mem_filter] at h1 h2
   have hrecover : ∀ (q : Nat.Partition n), q.parts.toFinset.card < K → ∀ y : ℕ, 0 < y →
       Multiset.count y q.parts =
         ∑ i : Fin K, if (encode q i).1.val = y then (encode q i).2.val else 0 := by
     intro q hlt y hy
     set L := q.parts.toFinset.sort (· ≤ ·)
     have hL_len : L.length < K := by simpa [L] using hlt
-    have hL_nodup : L.Nodup := Finset.sort_nodup _ _
+    have hL_nodup : L.Nodup := sort_nodup _ _
     by_cases hymem : y ∈ q.parts
-    · have hyL : y ∈ L := (Finset.mem_sort (· ≤ ·)).mpr (Multiset.mem_toFinset.mpr hymem)
+    · have hyL : y ∈ L := (mem_sort (· ≤ ·)).mpr (Multiset.mem_toFinset.mpr hymem)
       obtain ⟨idx, hidx, hLy⟩ := List.getElem_of_mem hyL
       let i0 : Fin K := ⟨idx, lt_trans hidx hL_len⟩
-      rw [Finset.sum_eq_single i0]
+      rw [sum_eq_single i0]
       · have henc : (encode q i0).1.val = y ∧ (encode q i0).2.val = Multiset.count y q.parts := by
           constructor
           · dsimp only [encode]; rw [dif_pos hidx]; exact hLy
@@ -285,10 +286,10 @@ private lemma card_noOne_small_supp (K n : ℕ) :
         · have henc0 : (encode q i).1.val = 0 := by
             dsimp only [encode]; rw [dif_neg h]
           rw [henc0, if_neg (by omega)]
-      · intro hi0; exact absurd (Finset.mem_univ i0) hi0
+      · intro hi0; exact absurd (mem_univ i0) hi0
     · rw [Multiset.count_eq_zero.mpr hymem]
       symm
-      refine Finset.sum_eq_zero fun i _ => ?_
+      refine sum_eq_zero fun i _ => ?_
       by_cases h : i.val < L.length
       · have henc1 : (encode q i).1.val = L[i.val]'h := by
           dsimp only [encode]; rw [dif_pos h]
@@ -296,7 +297,7 @@ private lemma card_noOne_small_supp (K n : ℕ) :
         intro hi_eq
         have hmemL : L[i.val]'h ∈ L := List.getElem_mem h
         have hmem : L[i.val]'h ∈ q.parts :=
-          Multiset.mem_toFinset.mp ((Finset.mem_sort (· ≤ ·)).mp hmemL)
+          Multiset.mem_toFinset.mp ((mem_sort (· ≤ ·)).mp hmemL)
         rw [hi_eq] at hmem
         exact hymem hmem
       · have henc0 : (encode q i).1.val = 0 := by
@@ -317,12 +318,12 @@ private lemma card_noOne_large_supp (K n : ℕ) :
   set S := (noOne n).filter fun q => K ≤ q.parts.toFinset.card
   set Sig := S.sigma fun q => q.parts.toFinset
   have h1 : K * S.card ≤ Sig.card := by
-    rw [Finset.card_sigma, mul_comm, ← smul_eq_mul, ← Finset.sum_const]
-    exact Finset.sum_le_sum fun q hq => (Finset.mem_filter.mp hq).2
+    rw [card_sigma, mul_comm, ← smul_eq_mul, ← sum_const]
+    exact sum_le_sum fun q hq => (mem_filter.mp hq).2
   have h2 : Sig.card ≤ pNat n := by
     unfold pNat
-    rw [← Finset.card_univ]
-    refine Finset.card_le_card_of_injOn
+    rw [← card_univ]
+    refine card_le_card_of_injOn
       (fun x : Σ _ : Nat.Partition n, ℕ =>
         if h : x.2 ∈ x.1.parts then
           ⟨Multiset.replicate x.2 1 + x.1.parts.erase x.2,
@@ -336,10 +337,10 @@ private lemma card_noOne_large_supp (K n : ℕ) :
               rw [Multiset.sum_add, Multiset.sum_replicate, smul_eq_mul, mul_one]
               omega⟩
         else x.1)
-      (fun _ _ => Finset.mem_univ _) ?_
+      (fun _ _ => mem_univ _) ?_
     intro x1 hx1 x2 hx2 heq
-    simp only [Finset.mem_coe, Sig, Finset.mem_sigma, S, Finset.mem_filter, noOne,
-      Finset.mem_univ, true_and, Multiset.mem_toFinset] at hx1 hx2
+    simp only [mem_coe, Sig, mem_sigma, S, mem_filter, noOne,
+      mem_univ, true_and, Multiset.mem_toFinset] at hx1 hx2
     have hm1 : x1.2 ∈ x1.1.parts := hx1.2
     have hm2 : x2.2 ∈ x2.1.parts := hx2.2
     dsimp only at heq
@@ -386,7 +387,7 @@ private lemma tendsto_dNat_div_pNat :
       ((noOne n).filter fun q => q.parts.toFinset.card < K).card +
       ((noOne n).filter fun q => K ≤ q.parts.toFinset.card).card := by
     unfold dNat
-    have := Finset.card_filter_add_card_filter_not (s := noOne n)
+    have := card_filter_add_card_filter_not (s := noOne n)
       (p := fun q => q.parts.toFinset.card < K)
     simpa [not_lt] using this.symm
   have hlarge : ((noOne n).filter fun q => K ≤ q.parts.toFinset.card).card ≤ pNat n / K := by
@@ -517,21 +518,21 @@ private lemma B_eq_zero_of_ge (n r : ℕ) (hn : 2 ≤ n) (hr : n ≤ r) : B n r 
   rw [P_neg_eq_zero h1, P_neg_eq_zero h2, sub_self]
 
 private lemma sum_neg_one_pow_Icc (j n : ℕ) (hjn : j < n) :
-    (-1 : ℤ) ^ j * ∑ k ∈ Finset.Icc (j + 1) n, (-1 : ℤ) ^ (k - 1) =
+    (-1 : ℤ) ^ j * ∑ k ∈ Icc (j + 1) n, (-1 : ℤ) ^ (k - 1) =
       if (n - j) % 2 = 1 then 1 else 0 := by
   have hshift :
-      ∑ k ∈ Finset.Icc (j + 1) n, (-1 : ℤ) ^ (k - 1) =
-      (-1 : ℤ) ^ j * ∑ t ∈ Finset.range (n - j), (-1 : ℤ) ^ t := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_nbij (fun k => k - (j + 1)) ?_ ?_ ?_ ?_
-    · intro k hk; rw [Finset.mem_Icc] at hk; exact Finset.mem_range.mpr (by omega)
+      ∑ k ∈ Icc (j + 1) n, (-1 : ℤ) ^ (k - 1) =
+      (-1 : ℤ) ^ j * ∑ t ∈ range (n - j), (-1 : ℤ) ^ t := by
+    rw [mul_sum]
+    refine sum_nbij (fun k => k - (j + 1)) ?_ ?_ ?_ ?_
+    · intro k hk; rw [mem_Icc] at hk; exact mem_range.mpr (by omega)
     · intro k1 h1 k2 h2 h
-      dsimp only at h; simp only [Finset.mem_coe, Finset.mem_Icc] at h1 h2; omega
+      dsimp only at h; simp only [mem_coe, mem_Icc] at h1 h2; omega
     · intro t ht
-      simp only [Finset.mem_coe, Finset.mem_range] at ht
-      exact ⟨t + (j + 1), Finset.mem_coe.mpr (Finset.mem_Icc.mpr ⟨by omega, by omega⟩), by simp⟩
+      simp only [mem_coe, mem_range] at ht
+      exact ⟨t + (j + 1), mem_coe.mpr (mem_Icc.mpr ⟨by omega, by omega⟩), by simp⟩
     · intro k hk
-      rw [Finset.mem_Icc] at hk
+      rw [mem_Icc] at hk
       rw [← pow_add, show j + (k - (j + 1)) = k - 1 by omega]
   rw [hshift, ← mul_assoc, ← pow_add, show j + j = 2 * j by ring, pow_mul]
   norm_num
@@ -542,92 +543,92 @@ private lemma sum_neg_one_pow_Icc (j n : ℕ) (hjn : j < n) :
   · simp [Nat.even_iff] at h1; omega
 
 private lemma a_eq_sum_filter (n : ℕ) :
-    a n = ∑ j ∈ Finset.range n, (if (n - j) % 2 = 1 then B n (2 * j) else 0) := by
+    a n = ∑ j ∈ range n, (if (n - j) % 2 = 1 then B n (2 * j) else 0) := by
   unfold a
   have h1 :
-      ∑ k ∈ Finset.Icc 1 n, (-1 : ℤ) ^ (k - 1) *
-        ∑ j ∈ Finset.range k, (-1 : ℤ) ^ j *
+      ∑ k ∈ Icc 1 n, (-1 : ℤ) ^ (k - 1) *
+        ∑ j ∈ range k, (-1 : ℤ) ^ j *
           (P ((n : ℤ) - (j : ℤ) * (2 * (j : ℤ) + 1)) -
             P ((n : ℤ) - ((j : ℤ) + 1) * (2 * (j : ℤ) + 1))) =
-      ∑ k ∈ Finset.Icc 1 n, ∑ j ∈ Finset.range k,
+      ∑ k ∈ Icc 1 n, ∑ j ∈ range k,
         (-1 : ℤ) ^ (k - 1) * ((-1 : ℤ) ^ j * B n (2 * j)) := by
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
+    refine sum_congr rfl fun k _ => ?_
+    rw [mul_sum]
+    refine sum_congr rfl fun j _ => ?_
     unfold B
     rw [tri_two_mul, tri_two_mul_add_one]
   rw [h1]
   have hswap :
-      ∑ k ∈ Finset.Icc 1 n, ∑ j ∈ Finset.range k,
+      ∑ k ∈ Icc 1 n, ∑ j ∈ range k,
         (-1 : ℤ) ^ (k - 1) * ((-1 : ℤ) ^ j * B n (2 * j)) =
-      ∑ j ∈ Finset.range n,
-        ((-1 : ℤ) ^ j * ∑ k ∈ Finset.Icc (j + 1) n, (-1 : ℤ) ^ (k - 1)) * B n (2 * j) := by
-    have hL := Finset.sum_sigma' (Finset.Icc 1 n) (fun k => Finset.range k)
+      ∑ j ∈ range n,
+        ((-1 : ℤ) ^ j * ∑ k ∈ Icc (j + 1) n, (-1 : ℤ) ^ (k - 1)) * B n (2 * j) := by
+    have hL := sum_sigma' (Icc 1 n) (fun k => range k)
       (fun k j => (-1 : ℤ) ^ (k - 1) * ((-1 : ℤ) ^ j * B n (2 * j)))
     have hR :
-        ∑ j ∈ Finset.range n,
-          ((-1 : ℤ) ^ j * ∑ k ∈ Finset.Icc (j + 1) n, (-1 : ℤ) ^ (k - 1)) * B n (2 * j) =
-        ∑ j ∈ Finset.range n, ∑ k ∈ Finset.Icc (j + 1) n,
+        ∑ j ∈ range n,
+          ((-1 : ℤ) ^ j * ∑ k ∈ Icc (j + 1) n, (-1 : ℤ) ^ (k - 1)) * B n (2 * j) =
+        ∑ j ∈ range n, ∑ k ∈ Icc (j + 1) n,
           (-1 : ℤ) ^ (k - 1) * ((-1 : ℤ) ^ j * B n (2 * j)) := by
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun k _ => by ring
+      refine sum_congr rfl fun j _ => ?_
+      rw [mul_sum, sum_mul]
+      refine sum_congr rfl fun k _ => by ring
     rw [hR, hL]
-    rw [Finset.sum_sigma' (Finset.range n) (fun j => Finset.Icc (j + 1) n)
+    rw [sum_sigma' (range n) (fun j => Icc (j + 1) n)
       (fun j k => (-1 : ℤ) ^ (k - 1) * ((-1 : ℤ) ^ j * B n (2 * j)))]
-    refine Finset.sum_nbij' (fun x => ⟨x.2, x.1⟩) (fun y => ⟨y.2, y.1⟩) ?_ ?_ ?_ ?_ ?_
+    refine sum_nbij' (fun x => ⟨x.2, x.1⟩) (fun y => ⟨y.2, y.1⟩) ?_ ?_ ?_ ?_ ?_
     · intro x hx
-      simp only [Finset.mem_sigma, Finset.mem_Icc, Finset.mem_range] at hx ⊢
+      simp only [mem_sigma, mem_Icc, mem_range] at hx ⊢
       omega
     · intro y hy
-      simp only [Finset.mem_sigma, Finset.mem_Icc, Finset.mem_range] at hy ⊢
+      simp only [mem_sigma, mem_Icc, mem_range] at hy ⊢
       omega
     · intro x _; rcases x with ⟨k, j⟩; rfl
     · intro y _; rcases y with ⟨j, k⟩; rfl
     · intro x _; rfl
   rw [hswap]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  rw [Finset.mem_range] at hj
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
   rw [sum_neg_one_pow_Icc j n hj]
   split_ifs <;> ring
 
 private lemma a_eq_sum_residue (n : ℕ) (hn : 2 ≤ n) :
-    a n = ∑ r ∈ Finset.range n, B n (4 * r + (if n % 2 = 1 then 0 else 2)) := by
+    a n = ∑ r ∈ range n, B n (4 * r + (if n % 2 = 1 then 0 else 2)) := by
   rw [a_eq_sum_filter]
   set c := if n % 2 = 1 then 0 else 2
   have hfilt :
-      ∑ j ∈ Finset.range n, (if (n - j) % 2 = 1 then B n (2 * j) else 0) =
-      ∑ j ∈ (Finset.range n).filter (fun j => (n - j) % 2 = 1), B n (2 * j) := by
-    rw [Finset.sum_filter]
+      ∑ j ∈ range n, (if (n - j) % 2 = 1 then B n (2 * j) else 0) =
+      ∑ j ∈ (range n).filter (fun j => (n - j) % 2 = 1), B n (2 * j) := by
+    rw [sum_filter]
   rw [hfilt]
   have hR :
-      ∑ r ∈ Finset.range n, B n (4 * r + c) =
-      ∑ r ∈ (Finset.range n).filter (fun r => 2 * r + c / 2 < n), B n (4 * r + c) := by
+      ∑ r ∈ range n, B n (4 * r + c) =
+      ∑ r ∈ (range n).filter (fun r => 2 * r + c / 2 < n), B n (4 * r + c) := by
     symm
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun r hr hnot => ?_
-    simp only [Finset.mem_filter, not_and, not_lt] at hnot
+    refine sum_subset (filter_subset _ _) fun r hr hnot => ?_
+    simp only [mem_filter, not_and, not_lt] at hnot
     have hge : n ≤ 2 * r + c / 2 := hnot hr
     have h4 : n ≤ 4 * r + c := by dsimp only [c] at hge ⊢; split_ifs at hge ⊢ <;> omega
     exact B_eq_zero_of_ge n (4 * r + c) hn h4
   rw [hR]
-  refine Finset.sum_nbij' (fun j => j / 2) (fun r => 2 * r + c / 2) ?_ ?_ ?_ ?_ ?_
+  refine sum_nbij' (fun j => j / 2) (fun r => 2 * r + c / 2) ?_ ?_ ?_ ?_ ?_
   · intro j hj
-    simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
+    simp only [mem_filter, mem_range] at hj ⊢
     dsimp only [c]
     split_ifs <;> omega
   · intro r hr
-    simp only [Finset.mem_filter, Finset.mem_range] at hr ⊢
+    simp only [mem_filter, mem_range] at hr ⊢
     dsimp only [c] at hr ⊢
     split_ifs at hr ⊢ <;> omega
   · intro j hj
-    simp only [Finset.mem_filter, Finset.mem_range] at hj
+    simp only [mem_filter, mem_range] at hj
     dsimp only [c]
     split_ifs <;> omega
   · intro r hr
     dsimp only [c]
     split_ifs <;> omega
   · intro j hj
-    simp only [Finset.mem_filter, Finset.mem_range] at hj
+    simp only [mem_filter, mem_range] at hj
     dsimp only [c]
     congr 1
     split_ifs <;> omega
@@ -666,24 +667,24 @@ private lemma P_sub_P_pred (z : ℤ) :
       ring
 
 private noncomputable def Bstar (n k : ℕ) : ℕ :=
-  ∑ t ∈ Finset.range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ))
+  ∑ t ∈ range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ))
 
 private lemma B_eq_Bstar_add (n k : ℕ) :
     B n k = (Bstar n k : ℤ) + (if tri k ≤ n ∧ n < tri (k + 1) then 1 else 0) := by
   unfold B Bstar
   have htele :
       P ((n : ℤ) - (tri k : ℤ)) - P ((n : ℤ) - (tri (k + 1) : ℤ)) =
-      ∑ t ∈ Finset.range (k + 1),
+      ∑ t ∈ range (k + 1),
         (P ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) - P ((n : ℤ) - (tri k : ℤ) - (t : ℤ) - 1)) := by
     have haux : ∀ L : ℕ,
-        ∑ t ∈ Finset.range L,
+        ∑ t ∈ range L,
           (P ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) - P ((n : ℤ) - (tri k : ℤ) - (t : ℤ) - 1)) =
         P ((n : ℤ) - (tri k : ℤ)) - P ((n : ℤ) - (tri k : ℤ) - (L : ℤ)) := by
       intro L
       induction L with
       | zero => simp
       | succ L ih =>
-        rw [Finset.sum_range_succ, ih]
+        rw [sum_range_succ, ih]
         push_cast
         have : (n : ℤ) - (tri k : ℤ) - ((L : ℤ) + 1) = (n : ℤ) - (tri k : ℤ) - (L : ℤ) - 1 := by ring
         rw [this]; ring
@@ -693,46 +694,46 @@ private lemma B_eq_Bstar_add (n k : ℕ) :
     rw [this]
   rw [htele]
   have hrew :
-      ∑ t ∈ Finset.range (k + 1),
+      ∑ t ∈ range (k + 1),
         (P ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) - P ((n : ℤ) - (tri k : ℤ) - (t : ℤ) - 1)) =
-      ∑ t ∈ Finset.range (k + 1),
+      ∑ t ∈ range (k + 1),
         ((dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) : ℤ) +
           if (n : ℤ) - (tri k : ℤ) - (t : ℤ) = 0 then 1 else 0) :=
-    Finset.sum_congr rfl fun t _ => P_sub_P_pred _
-  rw [hrew, Finset.sum_add_distrib, Nat.cast_sum]
+    sum_congr rfl fun t _ => P_sub_P_pred _
+  rw [hrew, sum_add_distrib, Nat.cast_sum]
   congr 1
   have htri1 : tri (k + 1) = tri k + (k + 1) := tri_succ k
   by_cases h : tri k ≤ n ∧ n < tri (k + 1)
   · rw [if_pos h]
-    rw [Finset.sum_eq_single (n - tri k)]
+    rw [sum_eq_single (n - tri k)]
     · rw [if_pos (by omega)]
     · intro t _ hne; rw [if_neg (by omega)]
-    · intro hnot; rw [Finset.mem_range] at hnot; omega
+    · intro hnot; rw [mem_range] at hnot; omega
   · rw [if_neg h]
-    refine Finset.sum_eq_zero fun t ht => ?_
-    rw [Finset.mem_range] at ht
+    refine sum_eq_zero fun t ht => ?_
+    rw [mem_range] at ht
     rw [if_neg (by omega)]
 
 private lemma sum_Bstar_eq (n : ℕ) (hn : 2 ≤ n) :
-    ∑ k ∈ Finset.range (4 * n), Bstar n k = pNat n - 1 := by
-  have hsumB : ∑ k ∈ Finset.range (4 * n), B n k = (pNat n : ℤ) := by
-    have htele : ∀ L : ℕ, ∑ k ∈ Finset.range L, B n k = P (n : ℤ) - P ((n : ℤ) - (tri L : ℤ)) := by
+    ∑ k ∈ range (4 * n), Bstar n k = pNat n - 1 := by
+  have hsumB : ∑ k ∈ range (4 * n), B n k = (pNat n : ℤ) := by
+    have htele : ∀ L : ℕ, ∑ k ∈ range L, B n k = P (n : ℤ) - P ((n : ℤ) - (tri L : ℤ)) := by
       intro L
       induction L with
       | zero => simp [tri_zero]
-      | succ L ih => rw [Finset.sum_range_succ, ih]; unfold B; ring
+      | succ L ih => rw [sum_range_succ, ih]; unfold B; ring
     rw [htele (4 * n), P_nonneg_eq n, P_neg_eq_zero]
     · ring
     · have := tri_gt_of_ge n (4 * n) hn (by omega); omega
   have hsumInd :
-      ∑ k ∈ Finset.range (4 * n), (if tri k ≤ n ∧ n < tri (k + 1) then (1 : ℤ) else 0) = 1 := by
+      ∑ k ∈ range (4 * n), (if tri k ≤ n ∧ n < tri (k + 1) then (1 : ℤ) else 0) = 1 := by
     -- Find unique k with tri k ≤ n < tri (k + 1)
-    let S := (Finset.range (4 * n)).filter fun k => tri k ≤ n
+    let S := (range (4 * n)).filter fun k => tri k ≤ n
     have h0 : 0 ∈ S := by simp [S, tri_zero]; omega
     have hne : S.Nonempty := ⟨0, h0⟩
     set k0 := S.max' hne
-    have hk0_mem : k0 ∈ S := Finset.max'_mem S hne
-    simp only [S, Finset.mem_filter, Finset.mem_range] at hk0_mem
+    have hk0_mem : k0 ∈ S := max'_mem S hne
+    simp only [S, mem_filter, mem_range] at hk0_mem
     have hk0_lt : k0 + 1 < 4 * n := by
       by_contra hge
       have := tri_gt_of_ge n k0 hn (by omega)
@@ -740,10 +741,10 @@ private lemma sum_Bstar_eq (n : ℕ) (hn : 2 ≤ n) :
     have hlt_next : n < tri (k0 + 1) := by
       by_contra hle
       push Not at hle
-      have hmem : k0 + 1 ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk0_lt, hle⟩
-      have := Finset.le_max' S (k0 + 1) hmem
+      have hmem : k0 + 1 ∈ S := mem_filter.mpr ⟨mem_range.mpr hk0_lt, hle⟩
+      have := le_max' S (k0 + 1) hmem
       omega
-    rw [Finset.sum_eq_single k0]
+    rw [sum_eq_single k0]
     · rw [if_pos ⟨hk0_mem.2, hlt_next⟩]
     · intro k _ hkne
       rw [if_neg]
@@ -751,29 +752,29 @@ private lemma sum_Bstar_eq (n : ℕ) (hn : 2 ≤ n) :
       rcases lt_or_gt_of_ne hkne with hlt | hgt
       · have := tri_mono (show k + 1 ≤ k0 by omega); omega
       · have := tri_mono (show k0 + 1 ≤ k by omega); omega
-    · intro hnot; exact absurd (Finset.mem_range.mpr hk0_mem.1) hnot
+    · intro hnot; exact absurd (mem_range.mpr hk0_mem.1) hnot
   have hcast :
-      (∑ k ∈ Finset.range (4 * n), (Bstar n k : ℤ)) + 1 = (pNat n : ℤ) := by
-    rw [← hsumInd, ← Finset.sum_add_distrib]
-    calc ∑ k ∈ Finset.range (4 * n),
+      (∑ k ∈ range (4 * n), (Bstar n k : ℤ)) + 1 = (pNat n : ℤ) := by
+    rw [← hsumInd, ← sum_add_distrib]
+    calc ∑ k ∈ range (4 * n),
             ((Bstar n k : ℤ) + if tri k ≤ n ∧ n < tri (k + 1) then 1 else 0)
-        = ∑ k ∈ Finset.range (4 * n), B n k :=
-          Finset.sum_congr rfl fun k _ => (B_eq_Bstar_add n k).symm
+        = ∑ k ∈ range (4 * n), B n k :=
+          sum_congr rfl fun k _ => (B_eq_Bstar_add n k).symm
       _ = (pNat n : ℤ) := hsumB
   have hpos := pNat_pos n
   rw [← Nat.cast_sum] at hcast
   omega
 
 private lemma sum_ind_residue_le_one (n c : ℕ) (_hc : c < 4) :
-    0 ≤ ∑ r ∈ Finset.range n,
+    0 ≤ ∑ r ∈ range n,
       (if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℤ) else 0) ∧
-    ∑ r ∈ Finset.range n,
+    ∑ r ∈ range n,
       (if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℤ) else 0) ≤ 1 := by
   constructor
-  · exact Finset.sum_nonneg fun _ _ => by split_ifs <;> norm_num
-  · by_cases hex : ∃ r ∈ Finset.range n, tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1)
+  · exact sum_nonneg fun _ _ => by split_ifs <;> norm_num
+  · by_cases hex : ∃ r ∈ range n, tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1)
     · rcases hex with ⟨r0, hr0, hcond0⟩
-      rw [Finset.sum_eq_single r0]
+      rw [sum_eq_single r0]
       · rw [if_pos hcond0]
       · intro r _ hne
         rw [if_neg]
@@ -783,9 +784,9 @@ private lemma sum_ind_residue_le_one (n c : ℕ) (_hc : c < 4) :
         · have := tri_mono (show 4 * r0 + c + 1 ≤ 4 * r + c by omega); omega
       · intro hnot; exact absurd hr0 hnot
     · push Not at hex
-      have h0 : ∑ r ∈ Finset.range n,
+      have h0 : ∑ r ∈ range n,
           (if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℤ) else 0) = 0 := by
-        refine Finset.sum_eq_zero fun r hr => ?_
+        refine sum_eq_zero fun r hr => ?_
         rw [if_neg]
         intro h; exact absurd h.2 (not_lt.mpr (hex r hr h.1))
       omega
@@ -798,35 +799,35 @@ private lemma mu_nonneg (n k : ℕ) : 0 ≤ mu n k := by
 
 private lemma mu_zero (n : ℕ) (hn : 1 ≤ n) : mu n 0 = (dNat n : ℝ) := by
   unfold mu Bstar dExt
-  simp only [Finset.sum_range_one, tri_zero, Nat.cast_zero, sub_zero, zero_add, Nat.cast_one, div_one]
+  simp only [sum_range_one, tri_zero, Nat.cast_zero, sub_zero, zero_add, Nat.cast_one, div_one]
   rw [if_neg (by omega), Int.toNat_natCast]
 
 private lemma mu_antitone (n : ℕ) : Antitone (mu n) := by
   refine antitone_nat_of_succ_le fun k => ?_
   unfold mu Bstar
   have h1 : (k + 1) * dExt ((n : ℤ) - (tri (k + 1) : ℤ) + 1) ≤
-      ∑ t ∈ Finset.range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) := by
+      ∑ t ∈ range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) := by
     calc (k + 1) * dExt ((n : ℤ) - (tri (k + 1) : ℤ) + 1)
-        = ∑ _t ∈ Finset.range (k + 1), dExt ((n : ℤ) - (tri (k + 1) : ℤ) + 1) := by
-            rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
-      _ ≤ ∑ t ∈ Finset.range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) := by
-            refine Finset.sum_le_sum fun t ht => ?_
-            rw [Finset.mem_range] at ht
+        = ∑ _t ∈ range (k + 1), dExt ((n : ℤ) - (tri (k + 1) : ℤ) + 1) := by
+            rw [sum_const, card_range, smul_eq_mul]
+      _ ≤ ∑ t ∈ range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) := by
+            refine sum_le_sum fun t ht => ?_
+            rw [mem_range] at ht
             have hts := tri_succ k
             exact dExt_mono (by omega)
-  have h2 : ∑ t ∈ Finset.range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ) - (t : ℤ)) ≤
+  have h2 : ∑ t ∈ range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ) - (t : ℤ)) ≤
       (k + 2) * dExt ((n : ℤ) - (tri (k + 1) : ℤ)) := by
-    calc ∑ t ∈ Finset.range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ) - (t : ℤ))
-        ≤ ∑ _t ∈ Finset.range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ)) :=
-            Finset.sum_le_sum fun t _ => dExt_mono (by omega)
+    calc ∑ t ∈ range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ) - (t : ℤ))
+        ≤ ∑ _t ∈ range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ)) :=
+            sum_le_sum fun t _ => dExt_mono (by omega)
       _ = (k + 2) * dExt ((n : ℤ) - (tri (k + 1) : ℤ)) := by
-            rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
+            rw [sum_const, card_range, smul_eq_mul]
   have hmid : dExt ((n : ℤ) - (tri (k + 1) : ℤ)) ≤ dExt ((n : ℤ) - (tri (k + 1) : ℤ) + 1) :=
     dExt_mono (by omega)
   have h1R : ((k + 1 : ℕ) : ℝ) * (dExt ((n : ℤ) - (tri (k + 1) : ℤ) + 1) : ℝ) ≤
-      ((∑ t ∈ Finset.range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) : ℕ) : ℝ) := by
+      ((∑ t ∈ range (k + 1), dExt ((n : ℤ) - (tri k : ℤ) - (t : ℤ)) : ℕ) : ℝ) := by
     exact_mod_cast h1
-  have h2R : ((∑ t ∈ Finset.range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ) - (t : ℤ)) : ℕ) : ℝ) ≤
+  have h2R : ((∑ t ∈ range (k + 2), dExt ((n : ℤ) - (tri (k + 1) : ℤ) - (t : ℤ)) : ℕ) : ℝ) ≤
       ((k + 2 : ℕ) : ℝ) * (dExt ((n : ℤ) - (tri (k + 1) : ℤ)) : ℝ) := by
     exact_mod_cast h2
   have hmidR : (dExt ((n : ℤ) - (tri (k + 1) : ℤ)) : ℝ) ≤
@@ -839,98 +840,98 @@ private lemma mu_antitone (n : ℕ) : Antitone (mu n) := by
   linarith
 
 private lemma sum_four_blocks (f : ℕ → ℝ) (n : ℕ) :
-    ∑ k ∈ Finset.range (4 * n), f k =
-      (∑ r ∈ Finset.range n, f (4 * r)) +
-      (∑ r ∈ Finset.range n, f (4 * r + 1)) +
-      (∑ r ∈ Finset.range n, f (4 * r + 2)) +
-      (∑ r ∈ Finset.range n, f (4 * r + 3)) := by
+    ∑ k ∈ range (4 * n), f k =
+      (∑ r ∈ range n, f (4 * r)) +
+      (∑ r ∈ range n, f (4 * r + 1)) +
+      (∑ r ∈ range n, f (4 * r + 2)) +
+      (∑ r ∈ range n, f (4 * r + 3)) := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [show 4 * (n + 1) = 4 * n + 4 by ring]
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-      ih, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ]
+    rw [sum_range_succ, sum_range_succ, sum_range_succ, sum_range_succ,
+      ih, sum_range_succ, sum_range_succ, sum_range_succ, sum_range_succ]
     ring
 
 private lemma residue_diff_le (n c : ℕ) (hc : c < 4) :
-    |(∑ r ∈ Finset.range n, (Bstar n (4 * r + c) : ℝ)) -
-      (∑ r ∈ Finset.range n, (Bstar n (4 * r) : ℝ))| ≤
-      4 * ∑ k ∈ Finset.range (4 * n), mu n k := by
+    |(∑ r ∈ range n, (Bstar n (4 * r + c) : ℝ)) -
+      (∑ r ∈ range n, (Bstar n (4 * r) : ℝ))| ≤
+      4 * ∑ k ∈ range (4 * n), mu n k := by
   by_cases hc0 : c = 0
   · subst hc0
     simp only [add_zero, sub_self, abs_zero]
-    exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => mu_nonneg n _)
-  set E := ∑ k ∈ Finset.range (4 * n), mu n k
+    exact mul_nonneg (by norm_num) (sum_nonneg fun _ _ => mu_nonneg n _)
+  set E := ∑ k ∈ range (4 * n), mu n k
   have hBmu : ∀ k : ℕ, (Bstar n k : ℝ) = ((k + 1 : ℕ) : ℝ) * mu n k := by
     intro k; unfold mu; field_simp
   have hE_split := sum_four_blocks (mu n) n
-  have hE_sub : ∀ d < 4, ∑ r ∈ Finset.range n, mu n (4 * r + d) ≤ E := by
+  have hE_sub : ∀ d < 4, ∑ r ∈ range n, mu n (4 * r + d) ≤ E := by
     intro d hd
-    have h0 : 0 ≤ ∑ r ∈ Finset.range n, mu n (4 * r) := Finset.sum_nonneg fun _ _ => mu_nonneg n _
-    have h1 : 0 ≤ ∑ r ∈ Finset.range n, mu n (4 * r + 1) := Finset.sum_nonneg fun _ _ => mu_nonneg n _
-    have h2 : 0 ≤ ∑ r ∈ Finset.range n, mu n (4 * r + 2) := Finset.sum_nonneg fun _ _ => mu_nonneg n _
-    have h3 : 0 ≤ ∑ r ∈ Finset.range n, mu n (4 * r + 3) := Finset.sum_nonneg fun _ _ => mu_nonneg n _
+    have h0 : 0 ≤ ∑ r ∈ range n, mu n (4 * r) := sum_nonneg fun _ _ => mu_nonneg n _
+    have h1 : 0 ≤ ∑ r ∈ range n, mu n (4 * r + 1) := sum_nonneg fun _ _ => mu_nonneg n _
+    have h2 : 0 ≤ ∑ r ∈ range n, mu n (4 * r + 2) := sum_nonneg fun _ _ => mu_nonneg n _
+    have h3 : 0 ≤ ∑ r ∈ range n, mu n (4 * r + 3) := sum_nonneg fun _ _ => mu_nonneg n _
     interval_cases d
     · simp only [add_zero]; linarith
     · linarith
     · linarith
     · linarith
   have hupper :
-      (∑ r ∈ Finset.range n, (Bstar n (4 * r + c) : ℝ)) ≤
-      (∑ r ∈ Finset.range n, (Bstar n (4 * r) : ℝ)) + 4 * E := by
+      (∑ r ∈ range n, (Bstar n (4 * r + c) : ℝ)) ≤
+      (∑ r ∈ range n, (Bstar n (4 * r) : ℝ)) + 4 * E := by
     have hstep :
-        ∑ r ∈ Finset.range n, (Bstar n (4 * r + c) : ℝ) ≤
-        ∑ r ∈ Finset.range n, ((Bstar n (4 * r) : ℝ) + 4 * mu n (4 * r)) := by
-      refine Finset.sum_le_sum fun r _ => ?_
+        ∑ r ∈ range n, (Bstar n (4 * r + c) : ℝ) ≤
+        ∑ r ∈ range n, ((Bstar n (4 * r) : ℝ) + 4 * mu n (4 * r)) := by
+      refine sum_le_sum fun r _ => ?_
       rw [hBmu (4 * r + c), hBmu (4 * r)]
       have hle : mu n (4 * r + c) ≤ mu n (4 * r) := mu_antitone n (by omega)
       have hnn := mu_nonneg n (4 * r)
       have hcR : (c : ℝ) ≤ 4 := by exact_mod_cast (le_of_lt hc)
       push_cast
       nlinarith
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hstep
+    rw [sum_add_distrib, ← mul_sum] at hstep
     have h0 := hE_sub 0 (by omega)
     simp only [add_zero] at h0
     linarith
   have hlower :
-      (∑ r ∈ Finset.range n, (Bstar n (4 * r) : ℝ)) ≤
-      (∑ r ∈ Finset.range n, (Bstar n (4 * r + c) : ℝ)) + 4 * E := by
+      (∑ r ∈ range n, (Bstar n (4 * r) : ℝ)) ≤
+      (∑ r ∈ range n, (Bstar n (4 * r + c) : ℝ)) + 4 * E := by
     cases n with
     | zero => simp [E]
     | succ m =>
-      rw [Finset.sum_range_succ']
+      rw [sum_range_succ']
       have htail :
-          ∑ s ∈ Finset.range m, (Bstar (m + 1) (4 * (s + 1)) : ℝ) ≤
-          ∑ s ∈ Finset.range m, ((Bstar (m + 1) (4 * s + c) : ℝ) + 4 * mu (m + 1) (4 * s + c)) := by
-        refine Finset.sum_le_sum fun s _ => ?_
+          ∑ s ∈ range m, (Bstar (m + 1) (4 * (s + 1)) : ℝ) ≤
+          ∑ s ∈ range m, ((Bstar (m + 1) (4 * s + c) : ℝ) + 4 * mu (m + 1) (4 * s + c)) := by
+        refine sum_le_sum fun s _ => ?_
         rw [hBmu (4 * (s + 1)), hBmu (4 * s + c)]
         have hle : mu (m + 1) (4 * (s + 1)) ≤ mu (m + 1) (4 * s + c) := mu_antitone (m + 1) (by omega)
         have hnn := mu_nonneg (m + 1) (4 * s + c)
         push_cast
         nlinarith
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum] at htail
+      rw [sum_add_distrib, ← mul_sum] at htail
       have hB0 : (Bstar (m + 1) (4 * 0) : ℝ) = mu (m + 1) 0 := by
         rw [hBmu 0]; norm_num
       have hlast_nn : 0 ≤ (Bstar (m + 1) (4 * m + c) : ℝ) := by positivity
       have hsum_c_le :
-          ∑ s ∈ Finset.range m, (Bstar (m + 1) (4 * s + c) : ℝ) ≤
-          ∑ r ∈ Finset.range (m + 1), (Bstar (m + 1) (4 * r + c) : ℝ) := by
-        rw [Finset.sum_range_succ]; linarith
+          ∑ s ∈ range m, (Bstar (m + 1) (4 * s + c) : ℝ) ≤
+          ∑ r ∈ range (m + 1), (Bstar (m + 1) (4 * r + c) : ℝ) := by
+        rw [sum_range_succ]; linarith
       have hmu_le :
-          mu (m + 1) 0 + 4 * ∑ s ∈ Finset.range m, mu (m + 1) (4 * s + c) ≤ 4 * E := by
-        have h0_le : mu (m + 1) 0 ≤ ∑ r ∈ Finset.range (m + 1), mu (m + 1) (4 * r) := by
-          rw [Finset.sum_range_succ']
-          have hnn : 0 ≤ ∑ s ∈ Finset.range m, mu (m + 1) (4 * (s + 1)) :=
-            Finset.sum_nonneg fun _ _ => mu_nonneg _ _
+          mu (m + 1) 0 + 4 * ∑ s ∈ range m, mu (m + 1) (4 * s + c) ≤ 4 * E := by
+        have h0_le : mu (m + 1) 0 ≤ ∑ r ∈ range (m + 1), mu (m + 1) (4 * r) := by
+          rw [sum_range_succ']
+          have hnn : 0 ≤ ∑ s ∈ range m, mu (m + 1) (4 * (s + 1)) :=
+            sum_nonneg fun _ _ => mu_nonneg _ _
           simpa using hnn
-        have hc_le : ∑ s ∈ Finset.range m, mu (m + 1) (4 * s + c) ≤
-            ∑ r ∈ Finset.range (m + 1), mu (m + 1) (4 * r + c) := by
-          rw [Finset.sum_range_succ]; linarith [mu_nonneg (m + 1) (4 * m + c)]
-        have hnn : ∀ j < 4, 0 ≤ ∑ r ∈ Finset.range (m + 1), mu (m + 1) (4 * r + j) := fun j _ =>
-          Finset.sum_nonneg fun r _ => mu_nonneg _ _
+        have hc_le : ∑ s ∈ range m, mu (m + 1) (4 * s + c) ≤
+            ∑ r ∈ range (m + 1), mu (m + 1) (4 * r + c) := by
+          rw [sum_range_succ]; linarith [mu_nonneg (m + 1) (4 * m + c)]
+        have hnn : ∀ j < 4, 0 ≤ ∑ r ∈ range (m + 1), mu (m + 1) (4 * r + j) := fun j _ =>
+          sum_nonneg fun r _ => mu_nonneg _ _
         have hdisj :
-            (∑ r ∈ Finset.range (m + 1), mu (m + 1) (4 * r)) +
-            (∑ r ∈ Finset.range (m + 1), mu (m + 1) (4 * r + c)) ≤ E := by
+            (∑ r ∈ range (m + 1), mu (m + 1) (4 * r)) +
+            (∑ r ∈ range (m + 1), mu (m + 1) (4 * r + c)) ≤ E := by
           interval_cases c
           · omega
           · linarith [hnn 2 (by omega), hnn 3 (by omega)]
@@ -947,11 +948,11 @@ private lemma main_error_bound (n R : ℕ) (hn : 2 ≤ n) (hR : 1 ≤ R) :
       8 / ((R + 1 : ℕ) : ℝ) + 2 / (pNat n : ℝ) := by
   set c := if n % 2 = 1 then 0 else 2
   have hc : c < 4 := by dsimp only [c]; split_ifs <;> omega
-  set S : ℕ → ℝ := fun j => ∑ r ∈ Finset.range n, (Bstar n (4 * r + j) : ℝ)
-  set E : ℝ := ∑ k ∈ Finset.range (4 * n), mu n k
+  set S : ℕ → ℝ := fun j => ∑ r ∈ range n, (Bstar n (4 * r + j) : ℝ)
+  set E : ℝ := ∑ k ∈ range (4 * n), mu n k
   have hS_sum : S 0 + S 1 + S 2 + S 3 = (pNat n : ℝ) - 1 := by
     have h1 := sum_four_blocks (fun k => (Bstar n k : ℝ)) n
-    have h2 : ∑ k ∈ Finset.range (4 * n), (Bstar n k : ℝ) = ((pNat n - 1 : ℕ) : ℝ) := by
+    have h2 : ∑ k ∈ range (4 * n), (Bstar n k : ℝ) = ((pNat n - 1 : ℕ) : ℝ) := by
       rw [← Nat.cast_sum, sum_Bstar_eq n hn]
     have hpos := pNat_pos n
     rw [Nat.cast_sub hpos, Nat.cast_one] at h2
@@ -980,28 +981,28 @@ private lemma main_error_bound (n R : ℕ) (hn : 2 ≤ n) (hR : 1 ≤ R) :
   have ha_close : |(a n : ℝ) - S c| ≤ 1 := by
     rw [a_eq_sum_residue n hn]
     have hrew :
-        ∑ r ∈ Finset.range n, B n (4 * r + c) =
-        (∑ r ∈ Finset.range n, (Bstar n (4 * r + c) : ℤ)) +
-        (∑ r ∈ Finset.range n,
+        ∑ r ∈ range n, B n (4 * r + c) =
+        (∑ r ∈ range n, (Bstar n (4 * r + c) : ℤ)) +
+        (∑ r ∈ range n,
           if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℤ) else 0) := by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun r _ => B_eq_Bstar_add n (4 * r + c)
+      rw [← sum_add_distrib]
+      exact sum_congr rfl fun r _ => B_eq_Bstar_add n (4 * r + c)
     rw [hrew]
     push_cast
     obtain ⟨hlo, hhi⟩ := sum_ind_residue_le_one n c hc
-    have hloR : (0 : ℝ) ≤ ((∑ r ∈ Finset.range n,
+    have hloR : (0 : ℝ) ≤ ((∑ r ∈ range n,
         if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℤ) else 0 : ℤ) : ℝ) := by
       exact_mod_cast hlo
-    have hhiR : ((∑ r ∈ Finset.range n,
+    have hhiR : ((∑ r ∈ range n,
         if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℤ) else 0 : ℤ) : ℝ) ≤ 1 := by
       exact_mod_cast hhi
     dsimp only [S]
     have hsub :
-        ((∑ r ∈ Finset.range n, (Bstar n (4 * r + c) : ℝ)) +
-          ∑ r ∈ Finset.range n,
+        ((∑ r ∈ range n, (Bstar n (4 * r + c) : ℝ)) +
+          ∑ r ∈ range n,
             if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℝ) else 0) -
-        ∑ r ∈ Finset.range n, (Bstar n (4 * r + c) : ℝ) =
-        ((∑ r ∈ Finset.range n,
+        ∑ r ∈ range n, (Bstar n (4 * r + c) : ℝ) =
+        ((∑ r ∈ range n,
           if tri (4 * r + c) ≤ n ∧ n < tri (4 * r + c + 1) then (1 : ℤ) else 0 : ℤ) : ℝ) := by
       push_cast; ring
     rw [hsub, abs_le]
@@ -1009,44 +1010,44 @@ private lemma main_error_bound (n R : ℕ) (hn : 2 ≤ n) (hR : 1 ≤ R) :
   -- Bound E ≤ R * dNat n + pNat n / (R + 1)
   have hE_bound : E ≤ (R : ℝ) * (dNat n : ℝ) + (pNat n : ℝ) / ((R + 1 : ℕ) : ℝ) := by
     have hsplit : E =
-        (∑ k ∈ (Finset.range (4 * n)).filter (fun k => k < R), mu n k) +
-        (∑ k ∈ (Finset.range (4 * n)).filter (fun k => ¬ k < R), mu n k) := by
-      exact (Finset.sum_filter_add_sum_filter_not (Finset.range (4 * n)) (fun k => k < R) (mu n)).symm
-    have hhead : ∑ k ∈ (Finset.range (4 * n)).filter (fun k => k < R), mu n k ≤
+        (∑ k ∈ (range (4 * n)).filter (fun k => k < R), mu n k) +
+        (∑ k ∈ (range (4 * n)).filter (fun k => ¬ k < R), mu n k) := by
+      exact (sum_filter_add_sum_filter_not (range (4 * n)) (fun k => k < R) (mu n)).symm
+    have hhead : ∑ k ∈ (range (4 * n)).filter (fun k => k < R), mu n k ≤
         (R : ℝ) * (dNat n : ℝ) := by
-      calc ∑ k ∈ (Finset.range (4 * n)).filter (fun k => k < R), mu n k
-          ≤ ∑ _k ∈ (Finset.range (4 * n)).filter (fun k => k < R), mu n 0 :=
-            Finset.sum_le_sum fun k _ => mu_antitone n (Nat.zero_le k)
-        _ = (((Finset.range (4 * n)).filter (fun k => k < R)).card : ℝ) * mu n 0 := by
-            rw [Finset.sum_const, nsmul_eq_mul]
+      calc ∑ k ∈ (range (4 * n)).filter (fun k => k < R), mu n k
+          ≤ ∑ _k ∈ (range (4 * n)).filter (fun k => k < R), mu n 0 :=
+            sum_le_sum fun k _ => mu_antitone n (Nat.zero_le k)
+        _ = (((range (4 * n)).filter (fun k => k < R)).card : ℝ) * mu n 0 := by
+            rw [sum_const, nsmul_eq_mul]
         _ ≤ (R : ℝ) * (dNat n : ℝ) := by
             rw [mu_zero n (by omega)]
             gcongr
-            have hsub : (Finset.range (4 * n)).filter (fun k => k < R) ⊆ Finset.range R :=
-              fun k hk => Finset.mem_range.mpr (Finset.mem_filter.mp hk).2
-            have hcard := Finset.card_le_card hsub
-            rw [Finset.card_range] at hcard
+            have hsub : (range (4 * n)).filter (fun k => k < R) ⊆ range R :=
+              fun k hk => mem_range.mpr (mem_filter.mp hk).2
+            have hcard := card_le_card hsub
+            rw [card_range] at hcard
             exact_mod_cast hcard
-    have htail : ∑ k ∈ (Finset.range (4 * n)).filter (fun k => ¬ k < R), mu n k ≤
+    have htail : ∑ k ∈ (range (4 * n)).filter (fun k => ¬ k < R), mu n k ≤
         (pNat n : ℝ) / ((R + 1 : ℕ) : ℝ) := by
       have h1 :
-          ∑ k ∈ (Finset.range (4 * n)).filter (fun k => ¬ k < R), mu n k ≤
-          ∑ k ∈ (Finset.range (4 * n)).filter (fun k => ¬ k < R),
+          ∑ k ∈ (range (4 * n)).filter (fun k => ¬ k < R), mu n k ≤
+          ∑ k ∈ (range (4 * n)).filter (fun k => ¬ k < R),
             (Bstar n k : ℝ) / ((R + 1 : ℕ) : ℝ) := by
-        refine Finset.sum_le_sum fun k hk => ?_
-        rw [Finset.mem_filter, not_lt] at hk
+        refine sum_le_sum fun k hk => ?_
+        rw [mem_filter, not_lt] at hk
         unfold mu
         gcongr
         exact_mod_cast (show R ≤ k by omega)
       have h2 :
-          ∑ k ∈ (Finset.range (4 * n)).filter (fun k => ¬ k < R),
+          ∑ k ∈ (range (4 * n)).filter (fun k => ¬ k < R),
             (Bstar n k : ℝ) / ((R + 1 : ℕ) : ℝ) ≤
-          ∑ k ∈ Finset.range (4 * n), (Bstar n k : ℝ) / ((R + 1 : ℕ) : ℝ) :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ => by positivity
+          ∑ k ∈ range (4 * n), (Bstar n k : ℝ) / ((R + 1 : ℕ) : ℝ) :=
+        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => by positivity
       have h3 :
-          ∑ k ∈ Finset.range (4 * n), (Bstar n k : ℝ) / ((R + 1 : ℕ) : ℝ) =
+          ∑ k ∈ range (4 * n), (Bstar n k : ℝ) / ((R + 1 : ℕ) : ℝ) =
           ((pNat n - 1 : ℕ) : ℝ) / ((R + 1 : ℕ) : ℝ) := by
-        rw [← Finset.sum_div, ← Nat.cast_sum, sum_Bstar_eq n hn]
+        rw [← sum_div, ← Nat.cast_sum, sum_Bstar_eq n hn]
       have h4 : ((pNat n - 1 : ℕ) : ℝ) / ((R + 1 : ℕ) : ℝ) ≤ (pNat n : ℝ) / ((R + 1 : ℕ) : ℝ) := by
         gcongr
         exact_mod_cast Nat.sub_le (pNat n) 1
