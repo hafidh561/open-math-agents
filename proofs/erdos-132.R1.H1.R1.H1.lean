@@ -3,6 +3,18 @@ import OMAReductions.R_erdos_132_R1_H1_R1
 namespace OMA.AltmanProof
 
 open scoped Classical
+alias ml := Nat.mod_eq_of_lt
+alias psb := PiLp.sub_apply
+alias psm := PiLp.smul_apply
+alias pad := PiLp.add_apply
+alias msm := Nat.mod_eq_sub_mod
+alias spp := Real.sin_pos_of_pos_of_lt_pi
+alias sem := smul_eq_mul
+alias dmd := div_mul_eq_mul_div
+alias eol := eq_or_lt_of_le
+alias lll := lt_of_le_of_lt
+alias dnn := dist_nonneg
+alias nml := Nat.mod_lt
 
 private abbrev Pt := EuclideanSpace ℝ (Fin 2)
 
@@ -10,10 +22,10 @@ private def mkPt (x y : ℝ) : Pt :=
   WithLp.toLp 2 (fun i : Fin 2 => if i = 0 then x else y)
 
 @[simp]
-private lemma mkPt_zero (x y : ℝ) : mkPt x y 0 = x := rfl
+private lemma mz (x y : ℝ) : mkPt x y 0 = x := rfl
 
 @[simp]
-private lemma mkPt_one (x y : ℝ) : mkPt x y 1 = y := rfl
+private lemma mo (x y : ℝ) : mkPt x y 1 = y := rfl
 
 private lemma pt_ext {p q : Pt} (h0 : p 0 = q 0) (h1 : p 1 = q 1) : p = q := by
   ext i
@@ -31,33 +43,33 @@ private lemma dist_sq_eq (p q : Pt) :
 
 private lemma dist_eq_sqrt (p q : Pt) :
     dist p q = Real.sqrt ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) := by
-  rw [← dist_sq_eq, Real.sqrt_sq dist_nonneg]
+  rw [← dist_sq_eq, Real.sqrt_sq dnn]
 
 private lemma cross2_cyclic (a b c : Pt) :
     cross2 (b - a) (c - a) = cross2 (c - b) (a - b) := by
-  simp only [cross2, PiLp.sub_apply]
+  simp only [cross2, psb]
   ring
 
 private lemma cross2_swap_neg (a b c : Pt) :
     cross2 (b - c) (a - c) = -cross2 (b - a) (c - a) := by
-  simp only [cross2, PiLp.sub_apply]
+  simp only [cross2, psb]
   ring
 
 private lemma cross2_sub_origin (o a b c : Pt) :
     cross2 (b - a) (c - a) =
       cross2 (a - o) (b - o) + cross2 (b - o) (c - o) + cross2 (c - o) (a - o) := by
-  simp only [cross2, PiLp.sub_apply]
+  simp only [cross2, psb]
   ring
 
 private lemma cramer2 (u v w : Pt) (h : cross2 u w ≠ 0) :
     v = (cross2 v w / cross2 u w) • u + (cross2 u v / cross2 u w) • w := by
   have hd : u 0 * w 1 - u 1 * w 0 ≠ 0 := h
   apply pt_ext
-  · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, cross2]
-    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, eq_div_iff hd]
+  · simp only [pad, psm, sem, cross2]
+    rw [dmd, dmd, ← add_div, eq_div_iff hd]
     ring
-  · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, cross2]
-    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, eq_div_iff hd]
+  · simp only [pad, psm, sem, cross2]
+    rw [dmd, dmd, ← add_div, eq_div_iff hd]
     ring
 
 private lemma strict_triangle_of_cross2_ne_zero (a b c : Pt)
@@ -72,7 +84,7 @@ private lemma strict_triangle_of_cross2_ne_zero (a b c : Pt)
       have hcr : (b 0 - a 0) * (c 1 - b 1) - (b 1 - a 1) * (c 0 - b 0) ≠ 0 := by
         intro heq
         apply h
-        simp only [cross2, PiLp.sub_apply]
+        simp only [cross2, psb]
         linarith
       have hlag :
           ((b 0 - a 0) * (c 0 - b 0) + (b 1 - a 1) * (c 1 - b 1)) ^ 2 <
@@ -82,15 +94,15 @@ private lemma strict_triangle_of_cross2_ne_zero (a b c : Pt)
         have hprod : (dist a b * dist b c) ^ 2 = dist a b ^ 2 * dist b c ^ 2 := mul_pow _ _ 2
         rw [hprod, hab, hbc]
         nlinarith
-      have hnn : 0 ≤ dist a b * dist b c := mul_nonneg dist_nonneg dist_nonneg
+      have hnn : 0 ≤ dist a b * dist b c := mul_nonneg dnn dnn
       nlinarith
     have hident :
         (a 0 - c 0) ^ 2 + (a 1 - c 1) ^ 2 =
           ((a 0 - b 0) ^ 2 + (a 1 - b 1) ^ 2) + ((b 0 - c 0) ^ 2 + (b 1 - c 1) ^ 2) +
             2 * ((b 0 - a 0) * (c 0 - b 0) + (b 1 - a 1) * (c 1 - b 1)) := by ring
     nlinarith
-  have hnn : 0 ≤ dist a b + dist b c := add_nonneg dist_nonneg dist_nonneg
-  nlinarith [dist_nonneg (x := a) (y := c)]
+  have hnn : 0 ≤ dist a b + dist b c := add_nonneg dnn dnn
+  nlinarith [dnn (x := a) (y := c)]
 
 private lemma dist_add_of_segment (a b : Pt) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     dist a ((1 - t) • a + t • b) + dist ((1 - t) • a + t • b) b = dist a b := by
@@ -123,7 +135,7 @@ private lemma dist_homothety_center (o p : Pt) {lam : ℝ} (hlam : 0 ≤ lam) :
 private noncomputable def centroid (C : Finset Pt) : Pt :=
   ((C.card : ℝ)⁻¹) • ∑ x ∈ C, x
 
-private lemma centroid_combo_ne {C : Finset Pt}
+private lemma ccn {C : Finset Pt}
     (hconv : ∀ c ∈ C, c ∉ convexHull ℝ (↑(C.erase c) : Set Pt))
     (hcard : 2 ≤ C.card) {b a c : Pt} (hb : b ∈ C)
     (ha : a ∈ C.erase b) (hc : c ∈ C.erase b)
@@ -198,12 +210,12 @@ private lemma centroid_combo_ne {C : Finset Pt}
       apply pt_ext
       · have h0 := congrArg (fun p : Pt => p 0) hbeq
         have hc0 := congrArg (fun p : Pt => p 0) hcent
-        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at h0 hc0 ⊢
+        simp only [pad, psm, sem] at h0 hc0 ⊢
         dsimp [denom, r] at h0 hc0 ⊢
         linarith
       · have h1 := congrArg (fun p : Pt => p 1) hbeq
         have hc1 := congrArg (fun p : Pt => p 1) hcent
-        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at h1 hc1 ⊢
+        simp only [pad, psm, sem] at h1 hc1 ⊢
         dsimp [denom, r] at h1 hc1 ⊢
         linarith
     have hdiv_sum : ∑ x ∈ C.erase b, w x • x =
@@ -230,45 +242,45 @@ private lemma centroid_not_mem {C : Finset Pt}
     rw [← Finset.card_pos, Finset.card_erase_of_mem hmem]
     omega
   obtain ⟨a, ha⟩ := hne
-  have := centroid_combo_ne hconv hcard hmem ha ha (s := 0) (t := 0) le_rfl le_rfl (by norm_num)
+  have := ccn hconv hcard hmem ha ha (s := 0) (t := 0) le_rfl le_rfl (by norm_num)
   simp at this
 
-private def toComplex (u : Pt) : ℂ := ⟨u 0, u 1⟩
+private def tc (u : Pt) : ℂ := ⟨u 0, u 1⟩
 
-private noncomputable def polarAngle (o p : Pt) : ℝ := (toComplex (p - o)).arg
+private noncomputable def pa (o p : Pt) : ℝ := (tc (p - o)).arg
 
-private lemma toComplex_ne_zero {u : Pt} (hu : u ≠ 0) : toComplex u ≠ 0 := by
+private lemma toComplex_ne_zero {u : Pt} (hu : u ≠ 0) : tc u ≠ 0 := by
   intro h
   apply hu
   apply pt_ext
-  · simpa [toComplex] using congrArg Complex.re h
-  · simpa [toComplex] using congrArg Complex.im h
+  · simpa [tc] using congrArg Complex.re h
+  · simpa [tc] using congrArg Complex.im h
 
-private lemma pt_coord_polar {u : Pt} (hu : u ≠ 0) :
-    u 0 = ‖toComplex u‖ * Real.cos (toComplex u).arg ∧
-    u 1 = ‖toComplex u‖ * Real.sin (toComplex u).arg := by
-  have hz : toComplex u ≠ 0 := toComplex_ne_zero hu
-  have hnorm : ‖toComplex u‖ ≠ 0 := norm_ne_zero_iff.mpr hz
+private lemma pcp {u : Pt} (hu : u ≠ 0) :
+    u 0 = ‖tc u‖ * Real.cos (tc u).arg ∧
+    u 1 = ‖tc u‖ * Real.sin (tc u).arg := by
+  have hz : tc u ≠ 0 := toComplex_ne_zero hu
+  have hnorm : ‖tc u‖ ≠ 0 := norm_ne_zero_iff.mpr hz
   constructor
   · have hcos := Complex.cos_arg hz
-    change Real.cos (toComplex u).arg = u 0 / ‖toComplex u‖ at hcos
+    change Real.cos (tc u).arg = u 0 / ‖tc u‖ at hcos
     rw [hcos, mul_div_cancel₀ _ hnorm]
-  · have hsin := Complex.sin_arg (toComplex u)
-    change Real.sin (toComplex u).arg = u 1 / ‖toComplex u‖ at hsin
+  · have hsin := Complex.sin_arg (tc u)
+    change Real.sin (tc u).arg = u 1 / ‖tc u‖ at hsin
     rw [hsin, mul_div_cancel₀ _ hnorm]
 
-private lemma cross2_polar {u v : Pt} (hu : u ≠ 0) (hv : v ≠ 0) :
-    cross2 u v = ‖toComplex u‖ * ‖toComplex v‖ *
-      Real.sin ((toComplex v).arg - (toComplex u).arg) := by
-  obtain ⟨hu0, hu1⟩ := pt_coord_polar hu
-  obtain ⟨hv0, hv1⟩ := pt_coord_polar hv
+private lemma cp2 {u v : Pt} (hu : u ≠ 0) (hv : v ≠ 0) :
+    cross2 u v = ‖tc u‖ * ‖tc v‖ *
+      Real.sin ((tc v).arg - (tc u).arg) := by
+  obtain ⟨hu0, hu1⟩ := pcp hu
+  obtain ⟨hv0, hv1⟩ := pcp hv
   rw [cross2, hu0, hu1, hv0, hv1, Real.sin_sub]
   ring
 
 private lemma polarAngle_injOn {C : Finset Pt}
     (hconv : ∀ c ∈ C, c ∉ convexHull ℝ (↑(C.erase c) : Set Pt))
     (hcard : 2 ≤ C.card) :
-    Set.InjOn (polarAngle (centroid C)) (↑C : Set Pt) := by
+    Set.InjOn (pa (centroid C)) (↑C : Set Pt) := by
   intro a ha b hb harg
   by_contra hab
   have haC : a ∈ C := Finset.mem_coe.mp ha
@@ -276,45 +288,45 @@ private lemma polarAngle_injOn {C : Finset Pt}
   have ho : centroid C ∉ C := centroid_not_mem hconv hcard
   have hua : a - centroid C ≠ 0 := sub_ne_zero.mpr (fun h => ho (h ▸ haC))
   have hub : b - centroid C ≠ 0 := sub_ne_zero.mpr (fun h => ho (h ▸ hbC))
-  obtain ⟨ha0, ha1⟩ := pt_coord_polar hua
-  obtain ⟨hb0, hb1⟩ := pt_coord_polar hub
-  set ra := ‖toComplex (a - centroid C)‖
-  set rb := ‖toComplex (b - centroid C)‖
+  obtain ⟨ha0, ha1⟩ := pcp hua
+  obtain ⟨hb0, hb1⟩ := pcp hub
+  set ra := ‖tc (a - centroid C)‖
+  set rb := ‖tc (b - centroid C)‖
   have hra : 0 < ra := norm_pos_iff.mpr (toComplex_ne_zero hua)
   have hrb : 0 < rb := norm_pos_iff.mpr (toComplex_ne_zero hub)
-  unfold polarAngle at harg
+  unfold pa at harg
   rw [← harg] at hb0 hb1
   have hrel0 : rb * (a 0 - centroid C 0) = ra * (b 0 - centroid C 0) := by
-    have ha0' : a 0 - centroid C 0 = ra * Real.cos (toComplex (a - centroid C)).arg := ha0
-    have hb0' : b 0 - centroid C 0 = rb * Real.cos (toComplex (a - centroid C)).arg := hb0
+    have ha0' : a 0 - centroid C 0 = ra * Real.cos (tc (a - centroid C)).arg := ha0
+    have hb0' : b 0 - centroid C 0 = rb * Real.cos (tc (a - centroid C)).arg := hb0
     rw [ha0', hb0']; ring
   have hrel1 : rb * (a 1 - centroid C 1) = ra * (b 1 - centroid C 1) := by
-    have ha1' : a 1 - centroid C 1 = ra * Real.sin (toComplex (a - centroid C)).arg := ha1
-    have hb1' : b 1 - centroid C 1 = rb * Real.sin (toComplex (a - centroid C)).arg := hb1
+    have ha1' : a 1 - centroid C 1 = ra * Real.sin (tc (a - centroid C)).arg := ha1
+    have hb1' : b 1 - centroid C 1 = rb * Real.sin (tc (a - centroid C)).arg := hb1
     rw [ha1', hb1']; ring
   rcases le_total rb ra with hle | hle
   · have ha_erase : a ∈ C.erase b := Finset.mem_erase.mpr ⟨hab, haC⟩
-    have hne := centroid_combo_ne hconv hcard hbC ha_erase ha_erase
+    have hne := ccn hconv hcard hbC ha_erase ha_erase
       (s := rb / ra) (t := 0) (div_nonneg hrb.le hra.le) le_rfl
       (by rw [add_zero]; exact (div_le_one hra).mpr hle)
     apply hne
     apply pt_ext
-    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, zero_mul, add_zero]
+    · simp only [pad, psm, sem, zero_mul, add_zero]
       field_simp [hra.ne']
       linarith
-    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, zero_mul, add_zero]
+    · simp only [pad, psm, sem, zero_mul, add_zero]
       field_simp [hra.ne']
       linarith
   · have hb_erase : b ∈ C.erase a := Finset.mem_erase.mpr ⟨Ne.symm hab, hbC⟩
-    have hne := centroid_combo_ne hconv hcard haC hb_erase hb_erase
+    have hne := ccn hconv hcard haC hb_erase hb_erase
       (s := ra / rb) (t := 0) (div_nonneg hra.le hrb.le) le_rfl
       (by rw [add_zero]; exact (div_le_one hrb).mpr hle)
     apply hne
     apply pt_ext
-    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, zero_mul, add_zero]
+    · simp only [pad, psm, sem, zero_mul, add_zero]
       field_simp [hrb.ne']
       linarith
-    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, zero_mul, add_zero]
+    · simp only [pad, psm, sem, zero_mul, add_zero]
       field_simp [hrb.ne']
       linarith
 
@@ -345,20 +357,20 @@ private lemma ccw_of_pos_sector {C : Finset Pt}
   have hyeq : y = (1 - s - t) • o + s • x + t • z := by
     apply pt_ext
     · have h0 := congrArg (fun p : Pt => p 0) hcr
-      simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at h0 ⊢
+      simp only [psb, pad, psm, sem] at h0 ⊢
       linarith
     · have h1' := congrArg (fun p : Pt => p 1) hcr
-      simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at h1' ⊢
+      simp only [psb, pad, psm, sem] at h1' ⊢
       linarith
-  exact centroid_combo_ne hconv hcard hy
+  exact ccn hconv hcard hy
     (Finset.mem_erase.mpr ⟨hxy, hx⟩) (Finset.mem_erase.mpr ⟨hzy, hz⟩) hs ht hst hyeq
 
 private lemma ccw_of_polarAngle_lt {C : Finset Pt}
     (hconv : ∀ c ∈ C, c ∉ convexHull ℝ (↑(C.erase c) : Set Pt))
     (hcard : 2 ≤ C.card) {a b c : Pt}
     (ha : a ∈ C) (hb : b ∈ C) (hc : c ∈ C)
-    (hab_ang : polarAngle (centroid C) a < polarAngle (centroid C) b)
-    (hbc_ang : polarAngle (centroid C) b < polarAngle (centroid C) c) :
+    (hab_ang : pa (centroid C) a < pa (centroid C) b)
+    (hbc_ang : pa (centroid C) b < pa (centroid C) c) :
     0 < cross2 (b - a) (c - a) := by
   set o := centroid C
   have ho : o ∉ C := centroid_not_mem hconv hcard
@@ -368,15 +380,15 @@ private lemma ccw_of_polarAngle_lt {C : Finset Pt}
   have hua : a - o ≠ 0 := sub_ne_zero.mpr (fun h => ho (h ▸ ha))
   have hub : b - o ≠ 0 := sub_ne_zero.mpr (fun h => ho (h ▸ hb))
   have huc : c - o ≠ 0 := sub_ne_zero.mpr (fun h => ho (h ▸ hc))
-  set ra := ‖toComplex (a - o)‖
-  set rb := ‖toComplex (b - o)‖
-  set rc := ‖toComplex (c - o)‖
+  set ra := ‖tc (a - o)‖
+  set rb := ‖tc (b - o)‖
+  set rc := ‖tc (c - o)‖
   have hra : 0 < ra := norm_pos_iff.mpr (toComplex_ne_zero hua)
   have hrb : 0 < rb := norm_pos_iff.mpr (toComplex_ne_zero hub)
   have hrc : 0 < rc := norm_pos_iff.mpr (toComplex_ne_zero huc)
-  set θa := (toComplex (a - o)).arg
-  set θb := (toComplex (b - o)).arg
-  set θc := (toComplex (c - o)).arg
+  set θa := (tc (a - o)).arg
+  set θb := (tc (b - o)).arg
+  set θc := (tc (c - o)).arg
   have hθa_gt : -Real.pi < θa := Complex.neg_pi_lt_arg _
   have hθc_le : θc ≤ Real.pi := Complex.arg_le_pi _
   set α := θb - θa
@@ -386,44 +398,44 @@ private lemma ccw_of_polarAngle_lt {C : Finset Pt}
   have hβ0 : 0 < β := sub_pos.mpr hbc_ang
   have hγ0 : 0 < γ := by dsimp [γ]; linarith
   have hsum : α + β + γ = 2 * Real.pi := by dsimp [α, β, γ]; ring
-  have hcab : cross2 (a - o) (b - o) = ra * rb * Real.sin α := cross2_polar hua hub
-  have hcbc : cross2 (b - o) (c - o) = rb * rc * Real.sin β := cross2_polar hub huc
+  have hcab : cross2 (a - o) (b - o) = ra * rb * Real.sin α := cp2 hua hub
+  have hcbc : cross2 (b - o) (c - o) = rb * rc * Real.sin β := cp2 hub huc
   have hcca : cross2 (c - o) (a - o) = rc * ra * Real.sin γ := by
-    rw [cross2_polar huc hua]
+    rw [cp2 huc hua]
     have : θa - θc = γ - 2 * Real.pi := by dsimp [γ]; ring
     rw [this, Real.sin_sub_two_pi]
   have hcac : cross2 (a - o) (c - o) = ra * rc * Real.sin (α + β) := by
-    rw [cross2_polar hua huc]
+    rw [cp2 hua huc]
     have : θc - θa = α + β := by dsimp [α, β]; ring
     rw [this]
   have hcba : cross2 (b - o) (a - o) = rb * ra * Real.sin (β + γ) := by
-    rw [cross2_polar hub hua]
+    rw [cp2 hub hua]
     have : θa - θb = (β + γ) - 2 * Real.pi := by dsimp [α, β, γ]; ring
     rw [this, Real.sin_sub_two_pi]
   have hccb : cross2 (c - o) (b - o) = rc * rb * Real.sin (γ + α) := by
-    rw [cross2_polar huc hub]
+    rw [cp2 huc hub]
     have : θb - θc = (γ + α) - 2 * Real.pi := by dsimp [α, β, γ]; ring
     rw [this, Real.sin_sub_two_pi]
   by_cases hγ : Real.pi < γ
   · have hαβ : α + β < Real.pi := by linarith
     exact ccw_of_pos_sector hconv hcard ha hb hc hab (Ne.symm hbc)
-      (by rw [hcab]; exact mul_pos (mul_pos hra hrb) (Real.sin_pos_of_pos_of_lt_pi hα0 (by linarith)))
-      (by rw [hcbc]; exact mul_pos (mul_pos hrb hrc) (Real.sin_pos_of_pos_of_lt_pi hβ0 (by linarith)))
-      (by rw [hcac]; exact mul_pos (mul_pos hra hrc) (Real.sin_pos_of_pos_of_lt_pi (by linarith) hαβ))
+      (by rw [hcab]; exact mul_pos (mul_pos hra hrb) (spp hα0 (by linarith)))
+      (by rw [hcbc]; exact mul_pos (mul_pos hrb hrc) (spp hβ0 (by linarith)))
+      (by rw [hcac]; exact mul_pos (mul_pos hra hrc) (spp (by linarith) hαβ))
   · by_cases hα : Real.pi < α
     · have hβγ : β + γ < Real.pi := by linarith
       rw [cross2_cyclic]
       exact ccw_of_pos_sector hconv hcard hb hc ha hbc hac
-        (by rw [hcbc]; exact mul_pos (mul_pos hrb hrc) (Real.sin_pos_of_pos_of_lt_pi hβ0 (by linarith)))
-        (by rw [hcca]; exact mul_pos (mul_pos hrc hra) (Real.sin_pos_of_pos_of_lt_pi hγ0 (by linarith)))
-        (by rw [hcba]; exact mul_pos (mul_pos hrb hra) (Real.sin_pos_of_pos_of_lt_pi (by linarith) hβγ))
+        (by rw [hcbc]; exact mul_pos (mul_pos hrb hrc) (spp hβ0 (by linarith)))
+        (by rw [hcca]; exact mul_pos (mul_pos hrc hra) (spp hγ0 (by linarith)))
+        (by rw [hcba]; exact mul_pos (mul_pos hrb hra) (spp (by linarith) hβγ))
     · by_cases hβ : Real.pi < β
       · have hγα : γ + α < Real.pi := by linarith
         rw [cross2_cyclic, cross2_cyclic]
         exact ccw_of_pos_sector hconv hcard hc ha hb (Ne.symm hac) (Ne.symm hab)
-          (by rw [hcca]; exact mul_pos (mul_pos hrc hra) (Real.sin_pos_of_pos_of_lt_pi hγ0 (by linarith)))
-          (by rw [hcab]; exact mul_pos (mul_pos hra hrb) (Real.sin_pos_of_pos_of_lt_pi hα0 (by linarith)))
-          (by rw [hccb]; exact mul_pos (mul_pos hrc hrb) (Real.sin_pos_of_pos_of_lt_pi (by linarith) hγα))
+          (by rw [hcca]; exact mul_pos (mul_pos hrc hra) (spp hγ0 (by linarith)))
+          (by rw [hcab]; exact mul_pos (mul_pos hra hrb) (spp hα0 (by linarith)))
+          (by rw [hccb]; exact mul_pos (mul_pos hrc hrb) (spp (by linarith) hγα))
       · push Not at hγ hα hβ
         rw [cross2_sub_origin o, hcab, hcbc, hcca]
         have hsα : 0 ≤ Real.sin α := Real.sin_nonneg_of_nonneg_of_le_pi hα0.le hα
@@ -435,13 +447,13 @@ private lemma ccw_of_polarAngle_lt {C : Finset Pt}
           have hpi : 0 < Real.pi := Real.pi_pos
           linarith
         rcases hlt_one with hlt | hlt | hlt
-        · have hp := Real.sin_pos_of_pos_of_lt_pi hα0 hlt
+        · have hp := spp hα0 hlt
           nlinarith [mul_pos hra hrb, mul_nonneg (mul_pos hrb hrc).le hsβ,
             mul_nonneg (mul_pos hrc hra).le hsγ]
-        · have hp := Real.sin_pos_of_pos_of_lt_pi hβ0 hlt
+        · have hp := spp hβ0 hlt
           nlinarith [mul_pos hrb hrc, mul_nonneg (mul_pos hra hrb).le hsα,
             mul_nonneg (mul_pos hrc hra).le hsγ]
-        · have hp := Real.sin_pos_of_pos_of_lt_pi hγ0 hlt
+        · have hp := spp hγ0 hlt
           nlinarith [mul_pos hrc hra, mul_nonneg (mul_pos hra hrb).le hsα,
             mul_nonneg (mul_pos hrb hrc).le hsβ]
 
@@ -452,16 +464,16 @@ private lemma exists_ccw_enum {C : Finset Pt}
       (∀ i, v i ∈ C) ∧
       Function.Injective v ∧
       (∀ i j k : Fin C.card, i < j → j < k → 0 < cross2 (v j - v i) (v k - v i)) := by
-  let S := C.image (polarAngle (centroid C))
+  let S := C.image (pa (centroid C))
   have hScard : S.card = C.card := Finset.card_image_of_injOn (polarAngle_injOn hconv hcard)
   let emb : Fin C.card ↪o ℝ := S.orderEmbOfFin hScard
-  have hmem : ∀ i : Fin C.card, ∃ p ∈ C, polarAngle (centroid C) p = emb i := by
+  have hmem : ∀ i : Fin C.card, ∃ p ∈ C, pa (centroid C) p = emb i := by
     intro i
     have hi : emb i ∈ S := Finset.orderEmbOfFin_mem S hScard i
     exact Finset.mem_image.mp hi
   let v : Fin C.card → Pt := fun i => Classical.choose (hmem i)
   have hv_mem : ∀ i, v i ∈ C := fun i => (Classical.choose_spec (hmem i)).1
-  have hv_ang : ∀ i, polarAngle (centroid C) (v i) = emb i :=
+  have hv_ang : ∀ i, pa (centroid C) (v i) = emb i :=
     fun i => (Classical.choose_spec (hmem i)).2
   refine ⟨v, hv_mem, ?_, ?_⟩
   · intro i j hij
@@ -479,57 +491,57 @@ private lemma cyclic_shift_ccw {n : ℕ} (v : Fin n → Pt)
     (shift : Fin n) :
     ∀ i j k : Fin n, i < j → j < k →
       let w : Fin n → Pt := fun r =>
-        v ⟨(r.val + shift.val) % n, Nat.mod_lt _ (lt_of_le_of_lt (Nat.zero_le _) shift.isLt)⟩
+        v ⟨(r.val + shift.val) % n, nml _ (lll (Nat.zero_le _) shift.isLt)⟩
       0 < cross2 (w j - w i) (w k - w i) := by
   intro i j k hij hjk
   dsimp only
-  have hn : 0 < n := lt_of_le_of_lt (Nat.zero_le _) shift.isLt
-  let pi : Fin n := ⟨(i.val + shift.val) % n, Nat.mod_lt _ hn⟩
-  let pj : Fin n := ⟨(j.val + shift.val) % n, Nat.mod_lt _ hn⟩
-  let pk : Fin n := ⟨(k.val + shift.val) % n, Nat.mod_lt _ hn⟩
+  have hn : 0 < n := lll (Nat.zero_le _) shift.isLt
+  let pi : Fin n := ⟨(i.val + shift.val) % n, nml _ hn⟩
+  let pj : Fin n := ⟨(j.val + shift.val) % n, nml _ hn⟩
+  let pk : Fin n := ⟨(k.val + shift.val) % n, nml _ hn⟩
   show 0 < cross2 (v pj - v pi) (v pk - v pi)
   have hi_lt : i.val < j.val := hij
   have hj_lt : j.val < k.val := hjk
   have hk_lt : k.val < n := k.isLt
   have hs_lt : shift.val < n := shift.isLt
   by_cases h1 : k.val + shift.val < n
-  · have hpi : pi.val = i.val + shift.val := Nat.mod_eq_of_lt (by omega)
-    have hpj : pj.val = j.val + shift.val := Nat.mod_eq_of_lt (by omega)
-    have hpk : pk.val = k.val + shift.val := Nat.mod_eq_of_lt h1
+  · have hpi : pi.val = i.val + shift.val := ml (by omega)
+    have hpj : pj.val = j.val + shift.val := ml (by omega)
+    have hpk : pk.val = k.val + shift.val := ml h1
     exact hccw pi pj pk (by change pi.val < pj.val; omega) (by change pj.val < pk.val; omega)
   · by_cases h2 : j.val + shift.val < n
-    · have hpi : pi.val = i.val + shift.val := Nat.mod_eq_of_lt (by omega)
-      have hpj : pj.val = j.val + shift.val := Nat.mod_eq_of_lt h2
+    · have hpi : pi.val = i.val + shift.val := ml (by omega)
+      have hpj : pj.val = j.val + shift.val := ml h2
       have hpk : pk.val = k.val + shift.val - n := by
         show (k.val + shift.val) % n = _
-        rw [Nat.mod_eq_sub_mod (by omega)]
-        exact Nat.mod_eq_of_lt (by omega)
+        rw [msm (by omega)]
+        exact ml (by omega)
       rw [cross2_cyclic, cross2_cyclic]
       exact hccw pk pi pj (by change pk.val < pi.val; omega) (by change pi.val < pj.val; omega)
     · by_cases h3 : i.val + shift.val < n
-      · have hpi : pi.val = i.val + shift.val := Nat.mod_eq_of_lt h3
+      · have hpi : pi.val = i.val + shift.val := ml h3
         have hpj : pj.val = j.val + shift.val - n := by
           show (j.val + shift.val) % n = _
-          rw [Nat.mod_eq_sub_mod (by omega)]
-          exact Nat.mod_eq_of_lt (by omega)
+          rw [msm (by omega)]
+          exact ml (by omega)
         have hpk : pk.val = k.val + shift.val - n := by
           show (k.val + shift.val) % n = _
-          rw [Nat.mod_eq_sub_mod (by omega)]
-          exact Nat.mod_eq_of_lt (by omega)
+          rw [msm (by omega)]
+          exact ml (by omega)
         rw [cross2_cyclic]
         exact hccw pj pk pi (by change pj.val < pk.val; omega) (by change pk.val < pi.val; omega)
       · have hpi : pi.val = i.val + shift.val - n := by
           show (i.val + shift.val) % n = _
-          rw [Nat.mod_eq_sub_mod (by omega)]
-          exact Nat.mod_eq_of_lt (by omega)
+          rw [msm (by omega)]
+          exact ml (by omega)
         have hpj : pj.val = j.val + shift.val - n := by
           show (j.val + shift.val) % n = _
-          rw [Nat.mod_eq_sub_mod (by omega)]
-          exact Nat.mod_eq_of_lt (by omega)
+          rw [msm (by omega)]
+          exact ml (by omega)
         have hpk : pk.val = k.val + shift.val - n := by
           show (k.val + shift.val) % n = _
-          rw [Nat.mod_eq_sub_mod (by omega)]
-          exact Nat.mod_eq_of_lt (by omega)
+          rw [msm (by omega)]
+          exact ml (by omega)
         exact hccw pi pj pk (by change pi.val < pj.val; omega) (by change pj.val < pk.val; omega)
 
 -- Referee's 5-point lemma and Altman's Lemma 1
@@ -551,20 +563,20 @@ private lemma referee_five_point_coord {L0 : ℝ} (hL0 : 0 < L0)
   have hα1 : α < 1 := (div_lt_one hden).mpr (by linarith)
   set Q := (1 - α) • A1 + α • At
   have hQ1 : Q 1 = 0 := by
-    simp only [Q, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, α]
+    simp only [Q, pad, psm, sem, α]
     field_simp [hden.ne']
     ring
   have hQ0_pos : 0 < Q 0 := by
-    simp only [cross2, PiLp.sub_apply, Av, mkPt_zero, mkPt_one, sub_zero] at hv1t
-    simp only [Q, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, α]
+    simp only [cross2, psb, Av, mz, mo, sub_zero] at hv1t
+    simp only [Q, pad, psm, sem, α]
     have : (1 - -A1 1 / (At 1 - A1 1)) * A1 0 + -A1 1 / (At 1 - A1 1) * At 0 =
         (A1 0 * At 1 - A1 1 * At 0) / (At 1 - A1 1) := by
       field_simp [hden.ne']; ring
     rw [this]
     exact div_pos hv1t hden
   have hQ0_lt : Q 0 < L0 := by
-    simp only [cross2, PiLp.sub_apply, As, mkPt_zero, mkPt_one, zero_sub] at h1st
-    simp only [Q, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, α]
+    simp only [cross2, psb, As, mz, mo, zero_sub] at h1st
+    simp only [Q, pad, psm, sem, α]
     have : L0 - ((1 - -A1 1 / (At 1 - A1 1)) * A1 0 + -A1 1 / (At 1 - A1 1) * At 0) =
         ((L0 - A1 0) * (At 1 - A1 1) - -A1 1 * (At 0 - A1 0)) / (At 1 - A1 1) := by
       field_simp [hden.ne']; ring
@@ -576,7 +588,7 @@ private lemma referee_five_point_coord {L0 : ℝ} (hL0 : 0 < L0)
   have hβ1 : β ≤ 1 := (div_le_one hden).mpr (by linarith)
   set P := (1 - β) • A1 + β • At
   have hP1 : P 1 = An 1 := by
-    simp only [P, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, β]
+    simp only [P, pad, psm, sem, β]
     field_simp [hden.ne']
     ring
   have hA1At : dist A1 P + dist P At = dist A1 At := dist_add_of_segment A1 At hβ0 hβ1
@@ -585,32 +597,32 @@ private lemma referee_five_point_coord {L0 : ℝ} (hL0 : 0 < L0)
   have hlam0 : 0 < lam := by linarith
   have hP_hom : P = At + lam • (Q - At) := by
     apply pt_ext
-    · simp only [P, Q, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, α, β, lam]
+    · simp only [P, Q, pad, psb, psm, sem, α, β, lam]
       field_simp [hden.ne', hyt.ne']
       ring
-    · simp only [P, Q, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, α, β, lam]
+    · simp only [P, Q, pad, psb, psm, sem, α, β, lam]
       field_simp [hden.ne', hyt.ne']
       ring
   set W := At + lam • (Av - At)
   have hW1 : W 1 = An 1 := by
-    simp only [W, Av, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
-      mkPt_one, lam]
+    simp only [W, Av, pad, psb, psm, sem,
+      mo, lam]
     field_simp [hyt.ne']
     ring
   have hW0_le_An0 : W 0 ≤ An 0 := by
-    simp only [cross2, PiLp.sub_apply, Av, mkPt_zero, mkPt_one, zero_sub] at htvn
+    simp only [cross2, psb, Av, mz, mo, zero_sub] at htvn
     have : An 0 - W 0 = ((-At 0) * (An 1 - At 1) - (-At 1) * (An 0 - At 0)) / At 1 := by
-      simp only [W, Av, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
-        mkPt_zero, lam]
+      simp only [W, Av, pad, psb, psm, sem,
+        mz, lam]
       field_simp [hyt.ne']
       ring
     have hnn : 0 ≤ An 0 - W 0 := by rw [this]; exact div_nonneg htvn hyt.le
     linarith
   have hAn0_le_P0 : An 0 ≤ P 0 := by
-    simp only [cross2, PiLp.sub_apply] at hn1t
+    simp only [cross2, psb] at hn1t
     have : P 0 - An 0 =
         ((A1 0 - An 0) * (At 1 - An 1) - (A1 1 - An 1) * (At 0 - An 0)) / (At 1 - A1 1) := by
-      simp only [P, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, β]
+      simp only [P, pad, psm, sem, β]
       field_simp [hden.ne']
       ring
     have hnn : 0 ≤ P 0 - An 0 := by rw [this]; exact div_nonneg hn1t hden.le
@@ -632,18 +644,18 @@ private lemma referee_five_point_coord {L0 : ℝ} (hL0 : 0 < L0)
     exact le_of_mul_le_mul_left hchain hlam0
   have hdist_AsQ : dist As Q = L0 - Q 0 := by
     rw [dist_eq_sqrt, hQ1]
-    simp only [As, mkPt_zero, mkPt_one, sub_zero, sq, mul_zero, add_zero]
+    simp only [As, mz, mo, sub_zero, sq, mul_zero, add_zero]
     rw [← sq, Real.sqrt_sq (by linarith)]
   have hdist_QAv : dist Q Av = Q 0 := by
     rw [dist_eq_sqrt, hQ1]
-    simp only [Av, mkPt_zero, mkPt_one, sub_zero, sq, mul_zero, add_zero]
+    simp only [Av, mz, mo, sub_zero, sq, mul_zero, add_zero]
     rw [← sq, Real.sqrt_sq hQ0_pos.le]
   have hdist_AsAv : dist As Av = L0 := by
     rw [dist_eq_sqrt]
-    simp only [As, Av, mkPt_zero, mkPt_one, sub_zero, sq, mul_zero, add_zero]
+    simp only [As, Av, mz, mo, sub_zero, sq, mul_zero, add_zero]
     rw [← sq, Real.sqrt_sq hL0.le]
   have hcr_ne : cross2 (Q - As) (At - As) ≠ 0 := by
-    simp only [cross2, PiLp.sub_apply, hQ1, As, mkPt_zero, mkPt_one, sub_zero]
+    simp only [cross2, psb, hQ1, As, mz, mo, sub_zero]
     nlinarith
   have hstrict : dist As At < dist As Q + dist Q At :=
     strict_triangle_of_cross2_ne_zero As Q At hcr_ne
@@ -675,11 +687,11 @@ private lemma referee_five_point {A1 As At Av An : Pt}
     apply pt_ext <;> simp [T]
   have hTAs : T As = mkPt L0 0 := by
     apply pt_ext
-    · simp only [T, mkPt_zero]
+    · simp only [T, mz]
       dsimp [c, s]
-      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, ← sq, ← sq, ← dist_sq_eq, sq]
+      rw [dmd, dmd, ← add_div, ← sq, ← sq, ← dist_sq_eq, sq]
       exact mul_div_cancel_right₀ L0 hL0.ne'
-    · simp only [T, mkPt_one]
+    · simp only [T, mo]
       dsimp [c, s]
       field_simp [hL0.ne']
       ring
@@ -687,7 +699,7 @@ private lemma referee_five_point {A1 As At Av An : Pt}
     intro p q
     rw [dist_eq_sqrt, dist_eq_sqrt]
     congr 1
-    simp only [T, mkPt_zero, mkPt_one]
+    simp only [T, mz, mo]
     have hident :
         ((c * (p 0 - Av 0) + s * (p 1 - Av 1)) - (c * (q 0 - Av 0) + s * (q 1 - Av 1))) ^ 2 +
         ((-s * (p 0 - Av 0) + c * (p 1 - Av 1)) - (-s * (q 0 - Av 0) + c * (q 1 - Av 1))) ^ 2 =
@@ -695,7 +707,7 @@ private lemma referee_five_point {A1 As At Av An : Pt}
     rw [hident, hcs, one_mul]
   have hTcross : ∀ p q r, cross2 (T p - T r) (T q - T r) = cross2 (p - r) (q - r) := by
     intro p q r
-    simp only [cross2, PiLp.sub_apply, T, mkPt_zero, mkPt_one]
+    simp only [cross2, psb, T, mz, mo]
     have hident :
         ((c * (p 0 - Av 0) + s * (p 1 - Av 1)) - (c * (r 0 - Av 0) + s * (r 1 - Av 1))) *
         ((-s * (q 0 - Av 0) + c * (q 1 - Av 1)) - (-s * (r 0 - Av 0) + c * (r 1 - Av 1))) -
@@ -705,7 +717,7 @@ private lemma referee_five_point {A1 As At Av An : Pt}
     rw [hident, hcs, one_mul]
   have hTy : ∀ p, T p 1 = cross2 (As - Av) (p - Av) / L0 := by
     intro p
-    simp only [T, mkPt_one, cross2, PiLp.sub_apply]
+    simp only [T, mo, cross2, psb]
     dsimp [c, s]
     field_simp [hL0.ne']
     ring
@@ -737,7 +749,7 @@ private lemma altman_lemma1_left {L : ℕ} (A : Fin (L + 1) → Pt)
   have hyt : 0 < cross2 (A s - A v) (A t - A v) := by
     have := hccw s t v hst htv
     have heq : cross2 (A s - A v) (A t - A v) = cross2 (A t - A s) (A v - A s) := by
-      simp only [cross2, PiLp.sub_apply]; ring
+      simp only [cross2, psb]; ring
     linarith
   have hy1 : cross2 (A s - A v) (A 0 - A v) < 0 := by
     have := hccw 0 s v h0s (lt_trans hst htv)
@@ -745,12 +757,12 @@ private lemma altman_lemma1_left {L : ℕ} (A : Fin (L + 1) → Pt)
       cross2_swap_neg (A 0) (A s) (A v)
     linarith
   have hyn0 : cross2 (A s - A v) (A (Fin.last L) - A v) ≤ 0 := by
-    rcases eq_or_lt_of_le (Fin.le_last v) with hvL | hvL
+    rcases eol (Fin.le_last v) with hvL | hvL
     · rw [hvL]; simp [cross2]
     · have := hccw s v (Fin.last L) (lt_trans hst htv) hvL
       have heq : cross2 (A s - A v) (A (Fin.last L) - A v) =
           -cross2 (A v - A s) (A (Fin.last L) - A s) := by
-        simp only [cross2, PiLp.sub_apply]; ring
+        simp only [cross2, psb]; ring
       linarith
   have hv1t : 0 < cross2 (A 0 - A v) (A t - A v) := by
     have := hccw 0 t v (lt_trans h0s hst) htv
@@ -758,7 +770,7 @@ private lemma altman_lemma1_left {L : ℕ} (A : Fin (L + 1) → Pt)
     exact this
   have h1st : 0 < cross2 (A s - A 0) (A t - A 0) := hccw 0 s t h0s hst
   have htvn : 0 ≤ cross2 (A v - A t) (A (Fin.last L) - A t) := by
-    rcases eq_or_lt_of_le (Fin.le_last v) with hvL | hvL
+    rcases eol (Fin.le_last v) with hvL | hvL
     · rw [hvL]; simp only [cross2]; rw [mul_comm, sub_self]
     · exact (hccw t v (Fin.last L) htv hvL).le
   have hn1t : 0 ≤ cross2 (A 0 - A (Fin.last L)) (A t - A (Fin.last L)) := by
@@ -780,21 +792,21 @@ private lemma altman_lemma1 {L : ℕ} (A : Fin (L + 1) → Pt)
   rcases le_total (cross2 (A s - A v) (A 0 - A v))
       (cross2 (A s - A v) (A (Fin.last L) - A v)) with hle | hle
   · have h0s : (0 : Fin (L + 1)) < s := by
-      rcases eq_or_lt_of_le (Fin.zero_le s) with hs0 | hs0
+      rcases eol (Fin.zero_le s) with hs0 | hs0
       · exfalso
         have hvL : v < Fin.last L := by
-          rcases eq_or_lt_of_le (Fin.le_last v) with hvL | hvL
+          rcases eol (Fin.le_last v) with hvL | hvL
           · exact False.elim (hne ⟨hs0.symm, hvL⟩)
           · exact hvL
-        have hpos := hccw 0 v (Fin.last L) (lt_of_le_of_lt (Fin.zero_le s) (lt_trans hst htv)) hvL
+        have hpos := hccw 0 v (Fin.last L) (lll (Fin.zero_le s) (lt_trans hst htv)) hvL
         rw [← hs0] at hle
         have hzero : cross2 (A 0 - A v) (A 0 - A v) = 0 := by simp only [cross2]; ring
         have hneg : cross2 (A 0 - A v) (A (Fin.last L) - A v) =
             -cross2 (A v - A 0) (A (Fin.last L) - A 0) := by
-          simp only [cross2, PiLp.sub_apply]; ring
+          simp only [cross2, psb]; ring
         linarith
       · exact hs0
-    exact lt_of_le_of_lt (min_le_left _ _)
+    exact lll (min_le_left _ _)
       (altman_lemma1_left A hccw hst htv h0s hle hdiam_t)
   · let R : Pt → Pt := fun p => mkPt (-p 0) (p 1)
     let B : Fin (L + 1) → Pt := fun i => R (A ⟨L - i.val, by omega⟩)
@@ -802,11 +814,11 @@ private lemma altman_lemma1 {L : ℕ} (A : Fin (L + 1) → Pt)
       intro p q
       rw [dist_eq_sqrt, dist_eq_sqrt]
       congr 1
-      simp only [R, mkPt_zero, mkPt_one]
+      simp only [R, mz, mo]
       ring
     have hRcross : ∀ p q r, cross2 (R p - R r) (R q - R r) = -cross2 (p - r) (q - r) := by
       intro p q r
-      simp only [cross2, PiLp.sub_apply, R, mkPt_zero, mkPt_one]
+      simp only [cross2, psb, R, mz, mo]
       ring
     have hBccw : ∀ i j k : Fin (L + 1), i < j → j < k → 0 < cross2 (B j - B i) (B k - B i) := by
       intro i j k hij hjk
@@ -843,13 +855,13 @@ private lemma altman_lemma1 {L : ℕ} (A : Fin (L + 1) → Pt)
       rw [hBs', hBv', hB0, hBL, hRcross, hRcross]
       have he1 : -cross2 (A v - A s) (A (Fin.last L) - A s) =
           cross2 (A s - A v) (A (Fin.last L) - A v) := by
-        simp only [cross2, PiLp.sub_apply]; ring
+        simp only [cross2, psb]; ring
       have he2 : -cross2 (A v - A s) (A 0 - A s) =
           cross2 (A s - A v) (A 0 - A v) := by
-        simp only [cross2, PiLp.sub_apply]; ring
+        simp only [cross2, psb]; ring
       linarith
     have h0s' : (0 : Fin (L + 1)) < s' := by
-      rcases eq_or_lt_of_le (Fin.zero_le s') with hs0' | hs0'
+      rcases eol (Fin.zero_le s') with hs0' | hs0'
       · exfalso
         have hvL : v = Fin.last L := by
           apply Fin.ext
@@ -857,7 +869,7 @@ private lemma altman_lemma1 {L : ℕ} (A : Fin (L + 1) → Pt)
           dsimp [s', Fin.last] at this ⊢
           omega
         have hs0 : (0 : Fin (L + 1)) < s := by
-          rcases eq_or_lt_of_le (Fin.zero_le s) with hs0 | hs0
+          rcases eol (Fin.zero_le s) with hs0 | hs0
           · exact False.elim (hne ⟨hs0.symm, hvL⟩)
           · exact hs0
         have hpos := hccw 0 s (Fin.last L) hs0 (lt_of_lt_of_le (lt_trans hst htv) (Fin.le_last v))
@@ -874,7 +886,7 @@ private lemma altman_lemma1 {L : ℕ} (A : Fin (L + 1) → Pt)
       exact hdiam_u
     have hres := altman_lemma1_left B hBccw hs't' ht'v' h0s' hy' hdiam'
     rw [hBs', hBt', hBv', hRdist, hRdist, dist_comm (A v) (A u), dist_comm (A v) (A s)] at hres
-    exact lt_of_le_of_lt (min_le_right _ _) hres
+    exact lll (min_le_right _ _) hres
 
 -- Main proof of Altman's Theorem
 
@@ -911,7 +923,7 @@ private lemma altman_main (C : Finset Pt)
         rw [dist_self]
         obtain ⟨⟨x, y⟩, hxy, hxyΔ⟩ := Finset.mem_image.mp hΔmem
         rw [← hxyΔ]
-        exact dist_nonneg
+        exact dnn
       · exact hΔmax _ (Finset.mem_image.mpr ⟨(v i, v j),
           Finset.mem_offDiag.mpr ⟨hv_mem i, hv_mem j, fun h => hij (hv_inj h)⟩, rfl⟩)
     let arcLen : Fin n × Fin n → ℕ := fun p => (p.2.val + n - p.1.val) % n
@@ -953,7 +965,7 @@ private lemma altman_main (C : Finset Pt)
       apply hi0j0
       apply Fin.ext
       omega
-    have hL_lt : L < n := Nat.mod_lt _ hn0
+    have hL_lt : L < n := nml _ hn0
     have hrev_mem : (j0, i0) ∈ diamPairs :=
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi0j0.symm, (dist_comm _ _).trans hdist0⟩
     have hrev_le : arcLen (j0, i0) ≤ L := hp0_max (j0, i0) hrev_mem
@@ -962,19 +974,19 @@ private lemma altman_main (C : Finset Pt)
       rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hi0j0) with hlt | hgt
       · have h1 : (j0.val + n - i0.val) % n = j0.val - i0.val := by
           have : j0.val + n - i0.val = (j0.val - i0.val) + n := by omega
-          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+          rw [this, Nat.add_mod_right, ml (by omega)]
         have h2 : (i0.val + n - j0.val) % n = i0.val + n - j0.val :=
-          Nat.mod_eq_of_lt (by omega)
+          ml (by omega)
         omega
       · have h1 : (j0.val + n - i0.val) % n = j0.val + n - i0.val :=
-          Nat.mod_eq_of_lt (by omega)
+          ml (by omega)
         have h2 : (i0.val + n - j0.val) % n = i0.val - j0.val := by
           have : i0.val + n - j0.val = (i0.val - j0.val) + n := by omega
-          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+          rw [this, Nat.add_mod_right, ml (by omega)]
         omega
     have h2L : n ≤ 2 * L := by omega
     have hL2 : 2 ≤ L := by omega
-    let w : Fin n → Pt := fun r => v ⟨(r.val + i0.val) % n, Nat.mod_lt _ hn0⟩
+    let w : Fin n → Pt := fun r => v ⟨(r.val + i0.val) % n, nml _ hn0⟩
     have hw_ccw : ∀ i j k : Fin n, i < j → j < k → 0 < cross2 (w j - w i) (w k - w i) :=
       cyclic_shift_ccw v hv_ccw i0
     let A : Fin (L + 1) → Pt := fun r => w ⟨r.val, by omega⟩
@@ -984,14 +996,14 @@ private lemma altman_main (C : Finset Pt)
     have hA0 : A 0 = v i0 := by
       dsimp [A, w]
       congr 1; apply Fin.ext; dsimp
-      rw [zero_add, Nat.mod_eq_of_lt i0.isLt]
+      rw [zero_add, ml i0.isLt]
     have hAL : A (Fin.last L) = v j0 := by
       dsimp [A, w]
       congr 1; apply Fin.ext; dsimp [Fin.last, L, arcLen]
       have : ((j0.val + n - i0.val) % n + i0.val) % n = j0.val := by
         rw [Nat.mod_add_mod]
         have hadd : j0.val + n - i0.val + i0.val = j0.val + n := by omega
-        rw [hadd, Nat.add_mod_right, Nat.mod_eq_of_lt j0.isLt]
+        rw [hadd, Nat.add_mod_right, ml j0.isLt]
       exact this
     have hA_diam : ∀ r : Fin (L + 1), dist (A 0) (A r) ≤ dist (A 0) (A (Fin.last L)) ∧
         dist (A r) (A (Fin.last L)) ≤ dist (A 0) (A (Fin.last L)) := by
@@ -1000,20 +1012,20 @@ private lemma altman_main (C : Finset Pt)
       exact ⟨hdist_le_Δ _ _, hdist_le_Δ _ _⟩
     have hA_mem_D : ∀ r s : Fin (L + 1), r ≠ s → dist (A r) (A s) ∈ D := by
       intro r s hrs
-      have hne_idx : (⟨(r.val + i0.val) % n, Nat.mod_lt _ hn0⟩ : Fin n) ≠
-          ⟨(s.val + i0.val) % n, Nat.mod_lt _ hn0⟩ := by
+      have hne_idx : (⟨(r.val + i0.val) % n, nml _ hn0⟩ : Fin n) ≠
+          ⟨(s.val + i0.val) % n, nml _ hn0⟩ := by
         intro heq
         have hval : (r.val + i0.val) % n = (s.val + i0.val) % n := congrArg Fin.val heq
         apply hrs
         apply Fin.ext
         by_cases hr1 : r.val + i0.val < n <;> by_cases hs1 : s.val + i0.val < n
-        · rw [Nat.mod_eq_of_lt hr1, Nat.mod_eq_of_lt hs1] at hval; omega
-        · rw [Nat.mod_eq_of_lt hr1, Nat.mod_eq_sub_mod (by omega),
-              Nat.mod_eq_of_lt (by omega)] at hval; omega
-        · rw [Nat.mod_eq_of_lt hs1, Nat.mod_eq_sub_mod (by omega),
-              Nat.mod_eq_of_lt (by omega)] at hval; omega
-        · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega),
-              Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hval; omega
+        · rw [ml hr1, ml hs1] at hval; omega
+        · rw [ml hr1, msm (by omega),
+              ml (by omega)] at hval; omega
+        · rw [ml hs1, msm (by omega),
+              ml (by omega)] at hval; omega
+        · rw [msm (by omega), ml (by omega),
+              msm (by omega), ml (by omega)] at hval; omega
       exact Finset.mem_image.mpr ⟨(A r, A s),
         Finset.mem_offDiag.mpr ⟨hv_mem _, hv_mem _, fun h => hne_idx (hv_inj h)⟩, rfl⟩
     let spanSet : (k : ℕ) → Finset ℝ := fun k =>
@@ -1089,13 +1101,13 @@ private lemma altman_main (C : Finset Pt)
           apply Fin.ext; dsimp [vv]; omega
         rw [hv_eq] at this
         exact this
-      exact lt_of_le_of_lt (le_min hleft hright) hlem
+      exact lll (le_min hleft hright) hlem
     have hμ_strict : ∀ a b, 1 ≤ a → a < b → b ≤ L - 1 → μ a < μ b := by
       intro a b ha hab hb
       induction b with
       | zero => omega
       | succ b ih =>
-        rcases eq_or_lt_of_le (Nat.lt_succ_iff.mp hab) with rfl | hlt
+        rcases eol (Nat.lt_succ_iff.mp hab) with rfl | hlt
         · exact hμ_step (a + 1) (by omega) hb
         · exact lt_trans (ih hlt (by omega)) (hμ_step (b + 1) (by omega) hb)
     let Mset := (Finset.Icc 1 (L - 1)).image μ
@@ -1132,13 +1144,13 @@ private lemma altman_main (C : Finset Pt)
           rw [hA0]; exact hdist_le_Δ _ _
         have hne_Δ : dist (A 0) (A ⟨L - 1, by omega⟩) ≠ Δ := by
           intro heq
-          let p1 : Fin n := ⟨(L - 1 + i0.val) % n, Nat.mod_lt _ hn0⟩
+          let p1 : Fin n := ⟨(L - 1 + i0.val) % n, nml _ hn0⟩
           have hp1_ne : p1 ≠ i0 := by
             intro h
             have hval : (L - 1 + i0.val) % n = i0.val := congrArg Fin.val h
             by_cases hc : L - 1 + i0.val < n
-            · rw [Nat.mod_eq_of_lt hc] at hval; omega
-            · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hval; omega
+            · rw [ml hc] at hval; omega
+            · rw [msm (by omega), ml (by omega)] at hval; omega
           have hp1_mem : (p1, i0) ∈ diamPairs := by
             refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp1_ne, ?_⟩
             have hAL1 : A ⟨L - 1, by omega⟩ = v p1 := rfl
@@ -1149,22 +1161,22 @@ private lemma altman_main (C : Finset Pt)
             dsimp [arcLen, p1]
             have hval : (i0.val + n - (L - 1 + i0.val) % n) % n = L + 1 := by
               by_cases hc : L - 1 + i0.val < n
-              · rw [Nat.mod_eq_of_lt hc]
+              · rw [ml hc]
                 have : i0.val + n - (L - 1 + i0.val) = L + 1 := by omega
-                rw [this, Nat.mod_eq_of_lt (by omega)]
+                rw [this, ml (by omega)]
               · have hinner : (L - 1 + i0.val) % n = L - 1 + i0.val - n := by
-                  rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+                  rw [msm (by omega), ml (by omega)]
                 rw [hinner]
                 have : i0.val + n - (L - 1 + i0.val - n) = (L + 1) + n := by omega
-                rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+                rw [this, Nat.add_mod_right, ml (by omega)]
             omega
           exact not_le_of_gt harc_gt (hp0_max (p1, i0) hp1_mem)
-        exact lt_of_le_of_lt hle1 (lt_of_le_of_ne hle2 hne_Δ)
+        exact lll hle1 (lt_of_le_of_ne hle2 hne_Δ)
       have hΔ_not_mem : Δ ∉ Mset := by
         intro hmem
         obtain ⟨k, hk, hkeq⟩ := Finset.mem_image.mp hmem
         obtain ⟨hk1, hk2⟩ := Finset.mem_Icc.mp hk
-        rcases eq_or_lt_of_le hk2 with rfl | hlt
+        rcases eol hk2 with rfl | hlt
         · linarith
         · have := hμ_strict k (L - 1) hk1 hlt le_rfl
           linarith
