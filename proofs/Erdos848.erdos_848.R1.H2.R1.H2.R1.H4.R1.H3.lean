@@ -16,15 +16,15 @@ import Mathlib.Tactic.Ring
 namespace M6Squarefree848
 open Finset
 
-theorem large_N {N : Nat} (hN : 2 ^ 2300 ≤ N) : 65550 ^ 2 ≤ N := by
+theorem q47 {N : Nat} (hN : 2 ^ 2300 ≤ N) : 65550 ^ 2 ≤ N := by
   have hsmall : 65550 ^ 2 ≤ 2 ^ 34 := by decide +kernel
   have hpow : (2 : Nat) ^ 34 ≤ 2 ^ 2300 :=
     Nat.pow_le_pow_right (by decide : 0 < 2) (by decide : 34 ≤ 2300)
   exact hsmall.trans (hpow.trans hN)
 
-theorem prime_count_bound {N : Nat} (hN : 2 ^ 2300 ≤ N) :
+theorem q7 {N : Nat} (hN : 2 ^ 2300 ≤ N) :
     (Nat.primeCounting N : ℝ) ≤ (N : ℝ) / 570 := by
-  have hNs : 65550 ^ 2 ≤ N := large_N hN
+  have hNs : 65550 ^ 2 ≤ N := q47 hN
   have hNr : (2 : ℝ) ^ 2300 ≤ (N : ℝ) := by exact_mod_cast hN
   have h0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hN1 : 1 < N := (by decide : 1 < 65550 ^ 2).trans_le hNs
@@ -54,7 +54,7 @@ theorem prime_count_bound {N : Nat} (hN : 2 ^ 2300 ≤ N) :
   simp only [Nat.floor_natCast] at hp
   linarith only [hp, hfirst, hsmall]
 
-theorem one_class_bound {S : Finset Nat} {D N : Nat} (hD : 0 < D)
+theorem q12 {S : Finset Nat} {D N : Nat} (hD : 0 < D)
     (hS : ∀ a ∈ S, a ≤ N)
     (hsame : ∀ a ∈ S, ∀ b ∈ S, Nat.ModEq D a b) :
     (S.card : ℝ) ≤ (N : ℝ) / D + 1 := by
@@ -85,7 +85,7 @@ theorem one_class_bound {S : Finset Nat} {D N : Nat} (hD : 0 < D)
     (S.card : ℝ) ≤ ((N : ℝ) + D) / D := (le_div_iff₀ hDr).2 (by nlinarith)
     _ = (N : ℝ) / D + 1 := by rw [add_div, div_self hDr.ne']
 
-theorem linear_same {p b a c : Nat} (hp : p.Prime)
+theorem q29 {p b a c : Nat} (hp : p.Prime)
     (ha : p ^ 2 ∣ a * b + 1) (hc : p ^ 2 ∣ c * b + 1) :
     Nat.ModEq (p ^ 2) a c := by
   have hnot : ¬ p ∣ b := by
@@ -106,7 +106,7 @@ theorem linear_class_bound {p b M r N : Nat} (hp : p.Prime) (hM : 0 < M)
     (hcop : M.Coprime (p ^ 2)) :
     ((((Finset.Icc 1 N).filter fun a => a % M = r ∧ p ^ 2 ∣ a * b + 1).card : Nat) : ℝ)
       ≤ (N : ℝ) / (M * p ^ 2 : Nat) + 1 := by
-  apply one_class_bound (Nat.mul_pos hM (pow_pos hp.pos 2))
+  apply q12 (Nat.mul_pos hM (pow_pos hp.pos 2))
   · intro a ha
     exact (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).2
   · intro a ha c hc
@@ -116,9 +116,9 @@ theorem linear_class_bound {p b M r N : Nat} (hp : p.Prime) (hM : 0 < M)
     constructor
     · change a % M = c % M
       exact ha'.1.trans hc'.1.symm
-    · exact linear_same hp ha'.2 hc'.2
+    · exact q29 hp ha'.2 hc'.2
 
-theorem roots_sign {p a c : Nat} (hp : p.Prime) (hp2 : p ≠ 2)
+theorem q31 {p a c : Nat} (hp : p.Prime) (hp2 : p ≠ 2)
     (ha : p ^ 2 ∣ a ^ 2 + 1) (hc : p ^ 2 ∣ c ^ 2 + 1) :
     Nat.ModEq (p ^ 2) a c ∨ Nat.ModEq (p ^ 2) (a + c) 0 := by
   have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
@@ -161,7 +161,7 @@ theorem roots_sign {p a c : Nat} (hp : p.Prime) (hp2 : p ≠ 2)
     apply Nat.modEq_zero_iff_dvd.mpr
     exact_mod_cast hd
 
-theorem root_class_bound {p r N : Nat} (hp : p.Prime) (hp2 : p ≠ 2) :
+theorem q9 {p r N : Nat} (hp : p.Prime) (hp2 : p ≠ 2) :
     ((((Finset.Icc 1 N).filter fun a => a % 4 = r ∧ p ^ 2 ∣ a ^ 2 + 1).card : Nat) : ℝ)
       ≤ 2 * ((N : ℝ) / (4 * p ^ 2 : Nat) + 1) := by
   classical
@@ -184,13 +184,13 @@ theorem root_class_bound {p r N : Nat} (hp : p.Prime) (hp2 : p ≠ 2) :
     intro a ha
     have h1 := (Finset.mem_filter.mp ha).2.2
     have h2 := (Finset.mem_filter.mp hc).2.2
-    rcases roots_sign hp hp2 h1 h2 with h | h
+    rcases q31 hp hp2 h1 h2 with h | h
     · exact Finset.mem_union_left V (Finset.mem_filter.mpr ⟨ha, h⟩)
     · exact Finset.mem_union_right U (Finset.mem_filter.mpr ⟨ha, h⟩)
   have hbound (W : Finset Nat) (hW : W ⊆ S)
       (hpair : ∀ a ∈ W, ∀ b ∈ W, Nat.ModEq (p ^ 2) a b) :
       (W.card : ℝ) ≤ (N : ℝ) / (4 * p ^ 2 : Nat) + 1 := by
-    apply one_class_bound (Nat.mul_pos (by decide : 0 < 4) (pow_pos hp.pos 2))
+    apply q12 (Nat.mul_pos (by decide : 0 < 4) (pow_pos hp.pos 2))
     · intro a ha
       exact (Finset.mem_Icc.mp (Finset.mem_filter.mp (hW ha)).1).2
     · intro a ha b hb
@@ -211,10 +211,10 @@ theorem root_class_bound {p r N : Nat} (hp : p.Prime) (hp2 : p ≠ 2) :
   have hcardr : (S.card : ℝ) ≤ (U.card : ℝ) + V.card := by exact_mod_cast hcard
   linarith
 
-def weights (P : Nat → Prop) [DecidablePred P] (K : Nat) : Nat :=
+def q48 (P : Nat → Prop) [DecidablePred P] (K : Nat) : Nat :=
   ((Finset.range (K + 1)).filter P).sum (fun p => 1000000 / p ^ 2 + 1)
 
-theorem round_reciprocal {p : Nat} (hp : 0 < p) :
+theorem q10 {p : Nat} (hp : 0 < p) :
     1 / (p : ℚ) ^ 2 ≤ ((1000000 / p ^ 2 + 1 : Nat) : ℚ) / 1000000 := by
   have hq : 0 < p ^ 2 := pow_pos hp 2
   have hm := Nat.mod_add_div 1000000 (p ^ 2)
@@ -224,56 +224,56 @@ theorem round_reciprocal {p : Nat} (hp : 0 < p) :
     (by norm_num : (0 : ℚ) < 1000000)).2
   exact_mod_cast hn
 
-theorem round_finite (P : Nat → Prop) [DecidablePred P] (K : Nat)
+theorem q24 (P : Nat → Prop) [DecidablePred P] (K : Nat)
     (hp : ∀ p, P p → 0 < p) :
     (∑ p ∈ (Finset.range (K + 1)).filter P, 1 / (p : ℚ) ^ 2) ≤
-      (weights P K : ℚ) / 1000000 := by
+      (q48 P K : ℚ) / 1000000 := by
   calc
     _ ≤ ∑ p ∈ (Finset.range (K + 1)).filter P,
         ((1000000 / p ^ 2 + 1 : Nat) : ℚ) / 1000000 := by
       apply Finset.sum_le_sum
       intro p hp'
-      exact round_reciprocal (hp p (Finset.mem_filter.mp hp').2)
-    _ = (weights P K : ℚ) / 1000000 := by
-      simp only [weights, Nat.cast_sum, div_eq_mul_inv, Finset.sum_mul]
+      exact q10 (hp p (Finset.mem_filter.mp hp').2)
+    _ = (q48 P K : ℚ) / 1000000 := by
+      simp only [q48, Nat.cast_sum, div_eq_mul_inv, Finset.sum_mul]
 
-def sieveB (p : Nat) : Prop :=
+def q52 (p : Nat) : Prop :=
   2 ≤ p ∧ (p = 3 ∨ p = 7 ∨ (p % 2 ≠ 0 ∧ p % 3 ≠ 0 ∧ p % 5 ≠ 0 ∧ p % 7 ≠ 0))
 
-def sieveV (p : Nat) : Prop :=
+def q53 (p : Nat) : Prop :=
   2 ≤ p ∧ p % 4 = 1 ∧ p % 3 ≠ 0 ∧ p % 5 ≠ 0 ∧ p % 7 ≠ 0 ∧ p % 11 ≠ 0
 
-instance (p : Nat) : Decidable (sieveB p) := inferInstanceAs (Decidable
+instance (p : Nat) : Decidable (q52 p) := inferInstanceAs (Decidable
   (2 ≤ p ∧ (p = 3 ∨ p = 7 ∨ (p % 2 ≠ 0 ∧ p % 3 ≠ 0 ∧ p % 5 ≠ 0 ∧ p % 7 ≠ 0))))
 
-instance (p : Nat) : Decidable (sieveV p) := inferInstanceAs (Decidable
+instance (p : Nat) : Decidable (q53 p) := inferInstanceAs (Decidable
   (2 ≤ p ∧ p % 4 = 1 ∧ p % 3 ≠ 0 ∧ p % 5 ≠ 0 ∧ p % 7 ≠ 0 ∧ p % 11 ≠ 0))
 
-theorem prime_mod_ne_zero {p q : Nat} (hp : p.Prime) (hq : 1 < q) (hne : p ≠ q) :
+theorem q8 {p q : Nat} (hp : p.Prime) (hq : 1 < q) (hne : p ≠ q) :
     p % q ≠ 0 := by
   intro h
   rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero h) with h | h
   · omega
   · exact hne h.symm
 
-theorem prime_sieveB {p : Nat} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5) :
-    sieveB p := by
+theorem q25 {p : Nat} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5) :
+    q52 p := by
   refine ⟨hp.two_le, ?_⟩
   by_cases h3 : p = 3
   · exact Or.inl h3
   by_cases h7 : p = 7
   · exact Or.inr (Or.inl h7)
-  exact Or.inr (Or.inr ⟨prime_mod_ne_zero hp (by decide) hp2,
-    prime_mod_ne_zero hp (by decide) h3, prime_mod_ne_zero hp (by decide) hp5,
-    prime_mod_ne_zero hp (by decide) h7⟩)
+  exact Or.inr (Or.inr ⟨q8 hp (by decide) hp2,
+    q8 hp (by decide) h3, q8 hp (by decide) hp5,
+    q8 hp (by decide) h7⟩)
 
-theorem prime_sieveV {p : Nat} (hp : p.Prime) (hp4 : p % 4 = 1) (hp5 : p ≠ 5) :
-    sieveV p := by
-  refine ⟨hp.two_le, hp4, prime_mod_ne_zero hp (by decide) (by omega),
-    prime_mod_ne_zero hp (by decide) hp5, prime_mod_ne_zero hp (by decide) (by omega),
-    prime_mod_ne_zero hp (by decide) (by omega)⟩
+theorem q26 {p : Nat} (hp : p.Prime) (hp4 : p % 4 = 1) (hp5 : p ≠ 5) :
+    q53 p := by
+  refine ⟨hp.two_le, hp4, q8 hp (by decide) (by omega),
+    q8 hp (by decide) hp5, q8 hp (by decide) (by omega),
+    q8 hp (by decide) (by omega)⟩
 
-theorem reciprocal_filter_mono (P Q : Nat → Prop) [DecidablePred P] [DecidablePred Q]
+theorem q1 (P Q : Nat → Prop) [DecidablePred P] [DecidablePred Q]
     (K : Nat) (h : ∀ p, P p → Q p) :
     (∑ p ∈ (Finset.range (K + 1)).filter P, 1 / (p : ℚ) ^ 2) ≤
       (∑ p ∈ (Finset.range (K + 1)).filter Q, 1 / (p : ℚ) ^ 2) := by
@@ -285,61 +285,61 @@ theorem reciprocal_filter_mono (P Q : Nat → Prop) [DecidablePred P] [Decidable
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 1000000 in
-theorem weights_B : weights sieveB 256 + 3907 ≤ 166000 := by
+theorem q35 : q48 q52 256 + 3907 ≤ 166000 := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 1000000 in
-theorem weights_V : weights sieveV 1024 + 977 ≤ 15000 := by
+theorem q36 : q48 q53 1024 + 977 ≤ 15000 := by
   decide +kernel
 
-theorem combine_B {x : ℚ} {w : Nat} (hr : x ≤ (w : ℚ) / 1000000)
+theorem q37 {x : ℚ} {w : Nat} (hr : x ≤ (w : ℚ) / 1000000)
     (hw : w + 3907 ≤ 166000) : x + 1 / 256 ≤ 1 / 6 := by
   have hwq : (w : ℚ) + 3907 ≤ 166000 := by exact_mod_cast hw
   have ht : (1 : ℚ) / 256 ≤ 3907 / 1000000 := by norm_num
   linarith only [hr, hwq, ht]
 
-theorem combine_V {x : ℚ} {w : Nat} (hr : x ≤ (w : ℚ) / 1000000)
+theorem q38 {x : ℚ} {w : Nat} (hr : x ≤ (w : ℚ) / 1000000)
     (hw : w + 977 ≤ 15000) : x + 1 / 1024 ≤ 1 / 66 := by
   have hwq : (w : ℚ) + 977 ≤ 15000 := by exact_mod_cast hw
   have ht : (1 : ℚ) / 1024 ≤ 977 / 1000000 := by norm_num
   linarith only [hr, hwq, ht]
 
-theorem small_B :
+theorem q49 :
     (∑ p ∈ (Finset.range (256 + 1)).filter (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5),
       1 / (p : ℚ) ^ 2) + 1 / 256 ≤ 1 / 6 := by
-  have hs := reciprocal_filter_mono (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5) sieveB 256
-    (fun _ h => prime_sieveB h.1 h.2.1 h.2.2)
+  have hs := q1 (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5) q52 256
+    (fun _ h => q25 h.1 h.2.1 h.2.2)
   calc
-    _ ≤ (∑ p ∈ (Finset.range (256 + 1)).filter sieveB, 1 / (p : ℚ) ^ 2) + 1 / 256 := by
+    _ ≤ (∑ p ∈ (Finset.range (256 + 1)).filter q52, 1 / (p : ℚ) ^ 2) + 1 / 256 := by
       exact add_le_add hs (le_refl (1 / (256 : ℚ)))
-    _ ≤ _ := combine_B (w := weights sieveB 256)
-      (round_finite sieveB 256 (fun _ h => lt_of_lt_of_le (by decide) h.1)) weights_B
+    _ ≤ _ := q37 (w := q48 q52 256)
+      (q24 q52 256 (fun _ h => lt_of_lt_of_le (by decide) h.1)) q35
 
-theorem small_V :
+theorem q50 :
     (∑ p ∈ (Finset.range (1024 + 1)).filter (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5),
       1 / (p : ℚ) ^ 2) + 1 / 1024 ≤ 1 / 66 := by
-  have hs := reciprocal_filter_mono (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5) sieveV 1024
-    (fun _ h => prime_sieveV h.1 h.2.1 h.2.2)
+  have hs := q1 (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5) q53 1024
+    (fun _ h => q26 h.1 h.2.1 h.2.2)
   calc
-    _ ≤ (∑ p ∈ (Finset.range (1024 + 1)).filter sieveV, 1 / (p : ℚ) ^ 2) + 1 / 1024 := by
+    _ ≤ (∑ p ∈ (Finset.range (1024 + 1)).filter q53, 1 / (p : ℚ) ^ 2) + 1 / 1024 := by
       exact add_le_add hs (le_refl (1 / (1024 : ℚ)))
-    _ ≤ _ := combine_V (w := weights sieveV 1024)
-      (round_finite sieveV 1024 (fun _ h => lt_of_lt_of_le (by decide) h.1)) weights_V
+    _ ≤ _ := q38 (w := q48 q53 1024)
+      (q24 q53 1024 (fun _ h => lt_of_lt_of_le (by decide) h.1)) q36
 
-theorem cast_reciprocal (S : Finset Nat) (K q : Nat)
+theorem q13 (S : Finset Nat) (K q : Nat)
     (h : (∑ p ∈ S, 1 / (p : ℚ) ^ 2) + (1 : ℚ) / K ≤ (1 : ℚ) / q) :
     (∑ p ∈ S, 1 / (p : ℝ) ^ 2) + (1 : ℝ) / K ≤ (1 : ℝ) / q := by
   have h' := (Rat.cast_le (K := ℝ)).mpr h
   push_cast at h'
   exact h'
 
-theorem reciprocal_square_tail {K N : Nat} (hK : 0 < K) (hKN : K ≤ N) :
+theorem q2 {K N : Nat} (hK : 0 < K) (hKN : K ≤ N) :
     (∑ n ∈ Finset.Ioc K N, 1 / (n : ℝ) ^ 2) ≤ 1 / (K : ℝ) - 1 / (N : ℝ) := by
   simpa only [one_div] using
     (sum_Ioc_inv_sq_le_sub (α := ℝ) (k := K) (n := N) (Nat.ne_of_gt hK) hKN)
 
-theorem filtered_reciprocal_bound (P : Nat → Prop) [DecidablePred P]
+theorem q0 (P : Nat → Prop) [DecidablePred P]
     {K N : Nat} (hK : 0 < K) :
     (∑ n ∈ (Finset.range (N + 1)).filter P, 1 / (n : ℝ) ^ 2) ≤
       (∑ n ∈ (Finset.range (K + 1)).filter P, 1 / (n : ℝ) ^ 2) + 1 / (K : ℝ) := by
@@ -365,7 +365,7 @@ theorem filtered_reciprocal_bound (P : Nat → Prop) [DecidablePred P]
   rw [Finset.sum_union hdis] at hsum
   have htail : (∑ n ∈ Finset.Ioc K N, 1 / (n : ℝ) ^ 2) ≤ 1 / (K : ℝ) := by
     by_cases hKN : K ≤ N
-    · have ht := reciprocal_square_tail hK hKN
+    · have ht := q2 hK hKN
       have hpos : (0 : ℝ) ≤ 1 / (N : ℝ) := by positivity
       linarith
     · have hempty : Finset.Ioc K N = ∅ := Finset.Ioc_eq_empty (by omega)
@@ -373,68 +373,68 @@ theorem filtered_reciprocal_bound (P : Nat → Prop) [DecidablePred P]
       positivity
   linarith
 
-theorem prime_reciprocal_B (N : Nat) :
+theorem q5 (N : Nat) :
     (∑ p ∈ (Finset.range (N + 1)).filter (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5),
       1 / (p : ℝ) ^ 2) ≤ 1 / 6 := by
   have hsmall :
       (∑ p ∈ (Finset.range (256 + 1)).filter (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5),
         1 / (p : ℝ) ^ 2) + 1 / 256 ≤ 1 / 6 := by
-    exact cast_reciprocal _ 256 6 small_B
-  exact (filtered_reciprocal_bound (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5)
+    exact q13 _ 256 6 q49
+  exact (q0 (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5)
     (N := N) (by decide : 0 < 256)).trans hsmall
 
-theorem prime_reciprocal_V (N : Nat) :
+theorem q6 (N : Nat) :
     (∑ p ∈ (Finset.range (N + 1)).filter (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5),
       1 / (p : ℝ) ^ 2) ≤ 1 / 66 := by
   have hsmall :
       (∑ p ∈ (Finset.range (1024 + 1)).filter (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5),
         1 / (p : ℝ) ^ 2) + 1 / 1024 ≤ 1 / 66 := by
-    exact cast_reciprocal _ 1024 66 small_V
-  exact (filtered_reciprocal_bound (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5)
+    exact q13 _ 1024 66 q50
+  exact (q0 (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5)
     (N := N) (by decide : 0 < 1024)).trans hsmall
 
-abbrev count (N : Nat) (P : Nat → Prop) [DecidablePred P] : Nat :=
+abbrev q55 (N : Nat) (P : Nat → Prop) [DecidablePred P] : Nat :=
   ((Finset.Icc 1 N).filter P).card
 
-abbrev badCount (N : Nat) (P : Nat → Prop) [DecidablePred P] (b : Nat) : Nat :=
-  count N (fun a => P a ∧ ¬ Squarefree (a * b + 1))
+abbrev q45 (N : Nat) (P : Nat → Prop) [DecidablePred P] (b : Nat) : Nat :=
+  q55 N (fun a => P a ∧ ¬ Squarefree (a * b + 1))
 
-abbrev vCount (N : Nat) (P : Nat → Prop) [DecidablePred P] : Nat :=
-  count N (fun a => P a ∧ ¬ Squarefree (a * a + 1))
+abbrev q54 (N : Nat) (P : Nat → Prop) [DecidablePred P] : Nat :=
+  q55 N (fun a => P a ∧ ¬ Squarefree (a * a + 1))
 
 abbrev star (a : Nat) : Prop := a % 25 ≠ 7 ∧ a % 25 ≠ 18
 
 abbrev cell (s r a : Nat) : Prop := a % 25 = s ∧ a % 4 = r
 
-theorem count_mono {N : Nat} {P Q : Nat → Prop} [DecidablePred P] [DecidablePred Q]
-    (h : ∀ a, P a → Q a) : count N P ≤ count N Q := by
+theorem q32 {N : Nat} {P Q : Nat → Prop} [DecidablePred P] [DecidablePred Q]
+    (h : ∀ a, P a → Q a) : q55 N P ≤ q55 N Q := by
   apply Finset.card_le_card
   intro a ha
   exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp ha).1, h a (Finset.mem_filter.mp ha).2⟩
 
-theorem count_or_le (N : Nat) (P Q : Nat → Prop) [DecidablePred P] [DecidablePred Q] :
-    count N (fun a => P a ∨ Q a) ≤ count N P + count N Q := by
-  unfold count
+theorem q30 (N : Nat) (P Q : Nat → Prop) [DecidablePred P] [DecidablePred Q] :
+    q55 N (fun a => P a ∨ Q a) ≤ q55 N P + q55 N Q := by
+  unfold q55
   rw [Finset.filter_or]
   exact Finset.card_union_le _ _
 
-theorem bad_mono {N b : Nat} {P Q : Nat → Prop} [DecidablePred P] [DecidablePred Q]
-    (h : ∀ a, P a → Q a) : badCount N P b ≤ badCount N Q b :=
-  count_mono (fun a ha => ⟨h a ha.1, ha.2⟩)
+theorem q46 {N b : Nat} {P Q : Nat → Prop} [DecidablePred P] [DecidablePred Q]
+    (h : ∀ a, P a → Q a) : q45 N P b ≤ q45 N Q b :=
+  q32 (fun a ha => ⟨h a ha.1, ha.2⟩)
 
-theorem bad_or_le (N b : Nat) (P Q : Nat → Prop) [DecidablePred P] [DecidablePred Q] :
-    badCount N (fun a => P a ∨ Q a) b ≤ badCount N P b + badCount N Q b := by
-  simpa only [badCount, or_and_right] using
-    count_or_le N (fun a => P a ∧ ¬ Squarefree (a * b + 1))
+theorem q39 (N b : Nat) (P Q : Nat → Prop) [DecidablePred P] [DecidablePred Q] :
+    q45 N (fun a => P a ∨ Q a) b ≤ q45 N P b + q45 N Q b := by
+  simpa only [q45, or_and_right] using
+    q30 N (fun a => P a ∧ ¬ Squarefree (a * b + 1))
       (fun a => Q a ∧ ¬ Squarefree (a * b + 1))
 
-theorem nonsquarefree_prime {n : Nat} (hn : ¬ Squarefree n) :
+theorem q4 {n : Nat} (hn : ¬ Squarefree n) :
     ∃ p : Nat, p.Prime ∧ p ^ 2 ∣ n := by
   rw [Nat.squarefree_iff_prime_squarefree] at hn
   push_neg at hn
   simpa only [pow_two] using hn
 
-theorem prime_square_le {p a b N : Nat} (hN : 1 ≤ N) (ha : a ≤ N) (hb : b ≤ N)
+theorem q14 {p a b N : Nat} (hN : 1 ≤ N) (ha : a ≤ N) (hb : b ≤ N)
     (hd : p ^ 2 ∣ a * b + 1) : p ≤ N := by
   have hle := Nat.le_of_dvd (by omega : 0 < a * b + 1) hd
   by_contra hn
@@ -443,7 +443,7 @@ theorem prime_square_le {p a b N : Nat} (hN : 1 ≤ N) (ha : a ≤ N) (hb : b �
   have hab := Nat.mul_le_mul ha hb
   nlinarith
 
-theorem filtered_prime_card_le (N : Nat) (P : Nat → Prop) [DecidablePred P]
+theorem q3 (N : Nat) (P : Nat → Prop) [DecidablePred P]
     (hp : ∀ p, P p → p.Prime) :
     (((Finset.range (N + 1)).filter P).card : ℝ) ≤ Nat.primeCounting N := by
   have hsub : (Finset.range (N + 1)).filter P ⊆ Nat.primesLE N := by
@@ -455,7 +455,7 @@ theorem filtered_prime_card_le (N : Nat) (P : Nat → Prop) [DecidablePred P]
   rw [Nat.primesLE_card_eq_primeCounting] at hc
   exact_mod_cast hc
 
-theorem sum_ratio (S : Finset Nat) (N M : Nat) :
+theorem q40 (S : Finset Nat) (N M : Nat) :
     (∑ p ∈ S, ((N : ℝ) / (M * p ^ 2 : Nat) + 1)) =
       ((N : ℝ) / M) * (∑ p ∈ S, 1 / (p : ℝ) ^ 2) + S.card := by
   simp only [Nat.cast_mul, Nat.cast_pow, div_mul_eq_div_div, div_eq_mul_inv, one_mul]
@@ -464,13 +464,13 @@ theorem sum_ratio (S : Finset Nat) (N M : Nat) :
   rw [← Finset.sum_mul]
   ring
 
-theorem bad_bound {N M b : Nat} (hN : 1 ≤ N) (hb : b ≤ N) (hM : 0 < M)
+theorem q41 {N M b : Nat} (hN : 1 ≤ N) (hb : b ≤ N) (hM : 0 < M)
     (P : Nat → Prop) [DecidablePred P]
     (hsame : ∀ a, P a → ∀ c, P c → Nat.ModEq M a c)
     (hcop : ∀ p : Nat, p.Prime → p ≠ 2 → p ≠ 5 → M.Coprime (p ^ 2))
     (h4 : ∀ a, P a → ¬ 4 ∣ a * b + 1)
     (h25 : ∀ a, P a → ¬ 25 ∣ a * b + 1) :
-    (badCount N P b : ℝ) ≤ (N : ℝ) / (6 * M) + Nat.primeCounting N := by
+    (q45 N P b : ℝ) ≤ (N : ℝ) / (6 * M) + Nat.primeCounting N := by
   classical
   let S := (Finset.range (N + 1)).filter (fun p => p.Prime ∧ p ≠ 2 ∧ p ≠ 5)
   let T (p : Nat) := (Finset.Icc 1 N).filter (fun a => P a ∧ p ^ 2 ∣ a * b + 1)
@@ -478,56 +478,56 @@ theorem bad_bound {N M b : Nat} (hN : 1 ≤ N) (hb : b ≤ N) (hM : 0 < M)
       S.biUnion T := by
     intro a ha
     have ham := Finset.mem_filter.mp ha
-    obtain ⟨p, hp, hd⟩ := nonsquarefree_prime ham.2.2
-    have hpN := prime_square_le hN (Finset.mem_Icc.mp ham.1).2 hb hd
+    obtain ⟨p, hp, hd⟩ := q4 ham.2.2
+    have hpN := q14 hN (Finset.mem_Icc.mp ham.1).2 hb hd
     have hp2 : p ≠ 2 := by intro he; subst p; exact h4 a ham.2.1 (by simpa using hd)
     have hp5 : p ≠ 5 := by intro he; subst p; exact h25 a ham.2.1 (by simpa using hd)
     apply Finset.mem_biUnion.mpr
     refine ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hp, hp2, hp5⟩, ?_⟩
     exact Finset.mem_filter.mpr ⟨ham.1, ham.2.1, hd⟩
-  have hnat : badCount N P b ≤ ∑ p ∈ S, (T p).card :=
+  have hnat : q45 N P b ≤ ∑ p ∈ S, (T p).card :=
     (Finset.card_le_card hsub).trans Finset.card_biUnion_le
-  have hreal : (badCount N P b : ℝ) ≤ ∑ p ∈ S, ((T p).card : ℝ) := by
+  have hreal : (q45 N P b : ℝ) ≤ ∑ p ∈ S, ((T p).card : ℝ) := by
     exact_mod_cast hnat
   have hterm : ∀ p ∈ S, ((T p).card : ℝ) ≤ (N : ℝ) / (M * p ^ 2 : Nat) + 1 := by
     intro p hp'
     have hpm := (Finset.mem_filter.mp hp').2
-    apply one_class_bound (Nat.mul_pos hM (pow_pos hpm.1.pos 2))
+    apply q12 (Nat.mul_pos hM (pow_pos hpm.1.pos 2))
     · intro a ha
       exact (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).2
     · intro a ha c hc
       have ham := (Finset.mem_filter.mp ha).2
       have hcm := (Finset.mem_filter.mp hc).2
       exact (Nat.modEq_and_modEq_iff_modEq_mul (hcop p hpm.1 hpm.2.1 hpm.2.2)).mp
-        ⟨hsame a ham.1 c hcm.1, linear_same hpm.1 ham.2 hcm.2⟩
+        ⟨hsame a ham.1 c hcm.1, q29 hpm.1 ham.2 hcm.2⟩
   have hc : (S.card : ℝ) ≤ Nat.primeCounting N :=
-    filtered_prime_card_le N _ (fun _ h => h.1)
-  have hs : (∑ p ∈ S, 1 / (p : ℝ) ^ 2) ≤ 1 / 6 := prime_reciprocal_B N
+    q3 N _ (fun _ h => h.1)
+  have hs : (∑ p ∈ S, 1 / (p : ℝ) ^ 2) ≤ 1 / 6 := q5 N
   calc
-    (badCount N P b : ℝ) ≤ ∑ p ∈ S, ((T p).card : ℝ) := hreal
+    (q45 N P b : ℝ) ≤ ∑ p ∈ S, ((T p).card : ℝ) := hreal
     _ ≤ ∑ p ∈ S, ((N : ℝ) / (M * p ^ 2 : Nat) + 1) := Finset.sum_le_sum hterm
-    _ = ((N : ℝ) / M) * (∑ p ∈ S, 1 / (p : ℝ) ^ 2) + S.card := sum_ratio S N M
+    _ = ((N : ℝ) / M) * (∑ p ∈ S, 1 / (p : ℝ) ^ 2) + S.card := q40 S N M
     _ ≤ ((N : ℝ) / M) * (1 / 6) + Nat.primeCounting N := by
       exact add_le_add (mul_le_mul_of_nonneg_left hs (by positivity)) hc
     _ = (N : ℝ) / (6 * M) + Nat.primeCounting N := by ring
 
-theorem mod4_same {a b r : Nat} (ha : a % 4 = r) (hb : b % 4 = r)
+theorem q42 {a b r : Nat} (ha : a % 4 = r) (hb : b % 4 = r)
     (hr : r = 1 ∨ r = 3) : ¬ 4 ∣ a * b + 1 := by
   intro hd
   have hz := Nat.mod_eq_zero_of_dvd hd
   rw [Nat.add_mod, Nat.mul_mod, ha, hb] at hz
   rcases hr with rfl | rfl <;> norm_num at hz
 
-theorem mod4_even_left {a b : Nat} (ha : a % 2 = 0) : ¬ 4 ∣ a * b + 1 := by
+theorem q20 {a b : Nat} (ha : a % 2 = 0) : ¬ 4 ∣ a * b + 1 := by
   intro hd
   have hd2 : 2 ∣ a * b + 1 := dvd_trans (by decide : 2 ∣ 4) hd
   have hz := Nat.mod_eq_zero_of_dvd hd2
   simp [Nat.add_mod, Nat.mul_mod, ha] at hz
 
-theorem mod4_even_right {a b : Nat} (hb : b % 2 = 0) : ¬ 4 ∣ a * b + 1 := by
-  simpa [mul_comm] using (mod4_even_left (b := a) hb)
+theorem q15 {a b : Nat} (hb : b % 2 = 0) : ¬ 4 ∣ a * b + 1 := by
+  simpa [mul_comm] using (q20 (b := a) hb)
 
-theorem mod25_square {a : Nat} (ha : star a) : ¬ 25 ∣ a * a + 1 := by
+theorem q27 {a : Nat} (ha : star a) : ¬ 25 ∣ a * a + 1 := by
   have hfinite : ∀ r : Fin 25, (r.val * r.val + 1) % 25 = 0 → r.val = 7 ∨ r.val = 18 := by
     decide +kernel
   intro hd
@@ -536,7 +536,7 @@ theorem mod25_square {a : Nat} (ha : star a) : ¬ 25 ∣ a * a + 1 := by
     hfinite ⟨a % 25, Nat.mod_lt _ (by decide)⟩ (by simpa [Nat.add_mod, Nat.mul_mod] using hz)
   exact hs.elim ha.1 ha.2
 
-theorem mod25_star {a b : Nat} (ha : a % 25 = 7 ∨ a % 25 = 18) (hb : star b) :
+theorem q33 {a b : Nat} (ha : a % 25 = 7 ∨ a % 25 = 18) (hb : star b) :
     ¬ 25 ∣ a * b + 1 := by
   have hfinite : ∀ r s : Fin 25, (r.val = 7 ∨ r.val = 18) →
       (r.val * s.val + 1) % 25 = 0 → s.val = 7 ∨ s.val = 18 := by decide +kernel
@@ -546,7 +546,7 @@ theorem mod25_star {a b : Nat} (ha : a % 25 = 7 ∨ a % 25 = 18) (hb : star b) :
     ⟨b % 25, Nat.mod_lt _ (by decide)⟩ ha (by simpa [Nat.add_mod, Nat.mul_mod] using hz)
   exact hs.elim hb.1 hb.2
 
-theorem mod25_opposite {a b : Nat}
+theorem q21 {a b : Nat}
     (h : (a % 25 = 7 ∧ b % 25 = 18) ∨ (a % 25 = 18 ∧ b % 25 = 7)) :
     ¬ 25 ∣ a * b + 1 := by
   intro hd
@@ -554,7 +554,7 @@ theorem mod25_opposite {a b : Nat}
   rw [Nat.add_mod, Nat.mul_mod] at hz
   rcases h with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] at hz <;> norm_num at hz
 
-theorem root_prime_mod4 {p a : Nat} (hp : p.Prime) (hp2 : p ≠ 2)
+theorem q16 {p a : Nat} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : p ^ 2 ∣ a ^ 2 + 1) : p % 4 = 1 := by
   letI : Fact p.Prime := ⟨hp⟩
   have hdp : p ∣ a ^ 2 + 1 := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hd
@@ -567,8 +567,8 @@ theorem root_prime_mod4 {p a : Nat} (hp : p.Prime) (hp2 : p ≠ 2)
   have hlt := Nat.mod_lt p (by decide : 0 < 4)
   omega
 
-theorem v_bound {N r : Nat} (hN : 1 ≤ N) (hr : r = 1 ∨ r = 3) :
-    (vCount N (fun a => star a ∧ a % 4 = r) : ℝ) ≤
+theorem q51 {N r : Nat} (hN : 1 ≤ N) (hr : r = 1 ∨ r = 3) :
+    (q54 N (fun a => star a ∧ a % 4 = r) : ℝ) ≤
       (N : ℝ) / 132 + 2 * Nat.primeCounting N := by
   classical
   let S := (Finset.range (N + 1)).filter (fun p => p.Prime ∧ p % 4 = 1 ∧ p ≠ 5)
@@ -577,47 +577,47 @@ theorem v_bound {N r : Nat} (hN : 1 ≤ N) (hr : r = 1 ∨ r = 3) :
       (fun a => (star a ∧ a % 4 = r) ∧ ¬ Squarefree (a * a + 1)) ⊆ S.biUnion T := by
     intro a ha
     have ham := Finset.mem_filter.mp ha
-    obtain ⟨p, hp, hd⟩ := nonsquarefree_prime ham.2.2
+    obtain ⟨p, hp, hd⟩ := q4 ham.2.2
     have hdp : p ^ 2 ∣ a ^ 2 + 1 := by simpa [pow_two] using hd
     have haN := (Finset.mem_Icc.mp ham.1).2
-    have hpN := prime_square_le hN haN haN hd
+    have hpN := q14 hN haN haN hd
     have hp2 : p ≠ 2 := by
       intro he
       subst p
-      exact mod4_same ham.2.1.2 ham.2.1.2 hr (by simpa using hd)
+      exact q42 ham.2.1.2 ham.2.1.2 hr (by simpa using hd)
     have hp5 : p ≠ 5 := by
       intro he
       subst p
-      exact mod25_square ham.2.1.1 (by simpa using hd)
-    have hp4 := root_prime_mod4 hp hp2 hdp
+      exact q27 ham.2.1.1 (by simpa using hd)
+    have hp4 := q16 hp hp2 hdp
     apply Finset.mem_biUnion.mpr
     refine ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hp, hp4, hp5⟩, ?_⟩
     exact Finset.mem_filter.mpr ⟨ham.1, ham.2.1.2, hdp⟩
-  have hn : vCount N (fun a => star a ∧ a % 4 = r) ≤ ∑ p ∈ S, (T p).card :=
+  have hn : q54 N (fun a => star a ∧ a % 4 = r) ≤ ∑ p ∈ S, (T p).card :=
     (Finset.card_le_card hsub).trans Finset.card_biUnion_le
-  have hreal : (vCount N (fun a => star a ∧ a % 4 = r) : ℝ) ≤
+  have hreal : (q54 N (fun a => star a ∧ a % 4 = r) : ℝ) ≤
       ∑ p ∈ S, ((T p).card : ℝ) := by exact_mod_cast hn
   have hterm : ∀ p ∈ S, ((T p).card : ℝ) ≤
       2 * ((N : ℝ) / (4 * p ^ 2 : Nat) + 1) := by
     intro p hp'
     have hpm := (Finset.mem_filter.mp hp').2
     have hp2 : p ≠ 2 := by intro he; subst p; norm_num at hpm
-    exact root_class_bound hpm.1 hp2
+    exact q9 hpm.1 hp2
   have hc : (S.card : ℝ) ≤ Nat.primeCounting N :=
-    filtered_prime_card_le N _ (fun _ h => h.1)
-  have hs : (∑ p ∈ S, 1 / (p : ℝ) ^ 2) ≤ 1 / 66 := prime_reciprocal_V N
+    q3 N _ (fun _ h => h.1)
+  have hs : (∑ p ∈ S, 1 / (p : ℝ) ^ 2) ≤ 1 / 66 := q6 N
   calc
-    (vCount N (fun a => star a ∧ a % 4 = r) : ℝ) ≤
+    (q54 N (fun a => star a ∧ a % 4 = r) : ℝ) ≤
         ∑ p ∈ S, ((T p).card : ℝ) := hreal
     _ ≤ ∑ p ∈ S, 2 * ((N : ℝ) / (4 * p ^ 2 : Nat) + 1) := Finset.sum_le_sum hterm
     _ = 2 * (((N : ℝ) / 4) * (∑ p ∈ S, 1 / (p : ℝ) ^ 2) + S.card) := by
-      rw [← Finset.mul_sum, sum_ratio]
+      rw [← Finset.mul_sum, q40]
       norm_num
     _ ≤ 2 * (((N : ℝ) / 4) * (1 / 66) + Nat.primeCounting N) := by
       gcongr
     _ = (N : ℝ) / 132 + 2 * Nat.primeCounting N := by ring
 
-theorem coprime25 {p : Nat} (hp : p.Prime) (hp5 : p ≠ 5) :
+theorem q43 {p : Nat} (hp : p.Prime) (hp5 : p ≠ 5) :
     (25 : Nat).Coprime (p ^ 2) := by
   have hpc : p.Coprime 5 := hp.coprime_iff_not_dvd.mpr (by
     intro hd
@@ -626,7 +626,7 @@ theorem coprime25 {p : Nat} (hp : p.Prime) (hp5 : p ≠ 5) :
     · exact hp5 h)
   simpa using (hpc.symm.pow_left 2).pow_right 2
 
-theorem coprime100 {p : Nat} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5) :
+theorem q34 {p : Nat} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5) :
     (100 : Nat).Coprime (p ^ 2) := by
   have hpc : p.Coprime 2 := hp.coprime_iff_not_dvd.mpr (by
     intro hd
@@ -635,67 +635,67 @@ theorem coprime100 {p : Nat} (hp : p.Prime) (hp2 : p ≠ 2) (hp5 : p ≠ 5) :
     · exact hp2 h)
   have h2 : (4 : Nat).Coprime (p ^ 2) := by
     simpa using (hpc.symm.pow_left 2).pow_right 2
-  simpa using h2.mul (coprime25 hp hp5)
+  simpa using h2.mul (q43 hp hp5)
 
-theorem cell_same {s r a c : Nat} (ha : cell s r a) (hc : cell s r c) :
+theorem q44 {s r a c : Nat} (ha : cell s r a) (hc : cell s r c) :
     Nat.ModEq 100 a c := by
   exact (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 25 4)).mp
     ⟨ha.1.trans hc.1.symm, ha.2.trans hc.2.symm⟩
 
-theorem cell_count_bound (N s r : Nat) :
-    (count N (cell s r) : ℝ) ≤ (N : ℝ) / 100 + 1 := by
-  apply one_class_bound (by decide : 0 < 100)
+theorem q11 (N s r : Nat) :
+    (q55 N (cell s r) : ℝ) ≤ (N : ℝ) / 100 + 1 := by
+  apply q12 (by decide : 0 < 100)
   · intro a ha
     exact (Finset.mem_Icc.mp (Finset.mem_filter.mp ha).1).2
   · intro a ha c hc
-    exact cell_same (Finset.mem_filter.mp ha).2 (Finset.mem_filter.mp hc).2
+    exact q44 (Finset.mem_filter.mp ha).2 (Finset.mem_filter.mp hc).2
 
-theorem cell_bad_bound {N b s c r : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
+theorem q22 {N b s c r : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
     (hstar : star b) (hb4 : b % 4 = r) (hr : r = 1 ∨ r = 3)
     (hs : s = 7 ∨ s = 18) (hc : c = r ∨ c = 0 ∨ c = 2) :
-    (badCount N (cell s c) b : ℝ) ≤ (N : ℝ) / 600 + Nat.primeCounting N := by
+    (q45 N (cell s c) b : ℝ) ≤ (N : ℝ) / 600 + Nat.primeCounting N := by
   have h4 : ∀ a, cell s c a → ¬ 4 ∣ a * b + 1 := by
     intro a ha
     rcases hc with h | h | h
-    · exact mod4_same (ha.2.trans h) hb4 hr
-    · apply mod4_even_left
+    · exact q42 (ha.2.trans h) hb4 hr
+    · apply q20
       have hm := Nat.mod_mod_of_dvd a (by decide : 2 ∣ 4)
       have hac : a % 4 = 0 := ha.2.trans h
       omega
-    · apply mod4_even_left
+    · apply q20
       have hm := Nat.mod_mod_of_dvd a (by decide : 2 ∣ 4)
       have hac : a % 4 = 2 := ha.2.trans h
       omega
   have h25 : ∀ a, cell s c a → ¬ 25 ∣ a * b + 1 := by
     intro a ha
-    apply mod25_star _ hstar
+    apply q33 _ hstar
     rcases hs with h | h
     · exact Or.inl (ha.1.trans h)
     · exact Or.inr (ha.1.trans h)
-  have h := bad_bound hN hb (by decide : 0 < 100) (cell s c)
-    (fun _ ha _ hc => cell_same ha hc) (fun _ hp hp2 hp5 => coprime100 hp hp2 hp5) h4 h25
+  have h := q41 hN hb (by decide : 0 < 100) (cell s c)
+    (fun _ ha _ hc => q44 ha hc) (fun _ hp hp2 hp5 => q34 hp hp2 hp5) h4 h25
   norm_num at h
   exact h
 
-theorem mod25_bad_bound {N b s t : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
+theorem q17 {N b s t : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
     (hb2 : b % 2 = 0) (hb25 : b % 25 = t)
     (hst : (s = 7 ∧ t = 18) ∨ (s = 18 ∧ t = 7)) :
-    (badCount N (fun a => a % 25 = s) b : ℝ) ≤
+    (q45 N (fun a => a % 25 = s) b : ℝ) ≤
       (N : ℝ) / 150 + Nat.primeCounting N := by
   have h25 : ∀ a, a % 25 = s → ¬ 25 ∣ a * b + 1 := by
     intro a ha
-    apply mod25_opposite
+    apply q21
     rcases hst with ⟨hs, ht⟩ | ⟨hs, ht⟩
     · exact Or.inl ⟨ha.trans hs, hb25.trans ht⟩
     · exact Or.inr ⟨ha.trans hs, hb25.trans ht⟩
-  have h := bad_bound hN hb (by decide : 0 < 25) (fun a => a % 25 = s)
-    (fun _ ha _ hc => ha.trans hc.symm) (fun _ hp _ hp5 => coprime25 hp hp5)
-    (fun _ _ => mod4_even_right hb2) h25
+  have h := q41 hN hb (by decide : 0 < 25) (fun a => a % 25 = s)
+    (fun _ ha _ hc => ha.trans hc.symm) (fun _ hp _ hp5 => q43 hp hp5)
+    (fun _ _ => q15 hb2) h25
   norm_num at h
   exact h
 
-theorem class7_lower (N : Nat) :
-    (N : ℝ) / 25 - 1 ≤ (count N (fun a => a % 25 = 7) : ℝ) := by
+theorem q28 (N : Nat) :
+    (N : ℝ) / 25 - 1 ≤ (q55 N (fun a => a % 25 = 7) : ℝ) := by
   let S := (Finset.range (N / 25)).image (fun k => 25 * k + 7)
   have hsub : S ⊆ (Finset.Icc 1 N).filter (fun a => a % 25 = 7) := by
     intro a ha
@@ -710,57 +710,57 @@ theorem class7_lower (N : Nat) :
     intro a b hab
     change 25 * a + 7 = 25 * b + 7 at hab
     omega
-  have hc : N / 25 ≤ count N (fun a => a % 25 = 7) := by
+  have hc : N / 25 ≤ q55 N (fun a => a % 25 = 7) := by
     calc
       N / 25 = S.card := by simp only [S, Finset.card_image_of_injective _ hinj, Finset.card_range]
       _ ≤ _ := Finset.card_le_card hsub
-  have hcr : ((N / 25 : Nat) : ℝ) ≤ (count N (fun a => a % 25 = 7) : ℝ) := by exact_mod_cast hc
+  have hcr : ((N / 25 : Nat) : ℝ) ≤ (q55 N (fun a => a % 25 = 7) : ℝ) := by exact_mod_cast hc
   have he : ((N % 25 : Nat) : ℝ) + 25 * ((N / 25 : Nat) : ℝ) = N := by
     exact_mod_cast Nat.mod_add_div N 25
   have hm : ((N % 25 : Nat) : ℝ) < 25 := by
     exact_mod_cast Nat.mod_lt N (by decide : 0 < 25)
   linarith
 
-theorem two_cells_count (N r : Nat) :
-    (count N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) : ℝ) ≤
+theorem q18 (N r : Nat) :
+    (q55 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) : ℝ) ≤
       (N : ℝ) / 50 + 2 := by
-  have hm : count N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) ≤
-      count N (fun a => cell 7 r a ∨ cell 18 r a) := by
-    apply count_mono
+  have hm : q55 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) ≤
+      q55 N (fun a => cell 7 r a ∨ cell 18 r a) := by
+    apply q32
     intro a ha
     exact ha.1.elim (fun h => Or.inl ⟨h, ha.2⟩) (fun h => Or.inr ⟨h, ha.2⟩)
-  have hc := hm.trans (count_or_le N (cell 7 r) (cell 18 r))
+  have hc := hm.trans (q30 N (cell 7 r) (cell 18 r))
   have hcr :
-      (count N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) : ℝ) ≤
-      (count N (cell 7 r) : ℝ) + count N (cell 18 r) := by exact_mod_cast hc
-  linarith [cell_count_bound N 7 r, cell_count_bound N 18 r]
+      (q55 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) : ℝ) ≤
+      (q55 N (cell 7 r) : ℝ) + q55 N (cell 18 r) := by exact_mod_cast hc
+  linarith [q11 N 7 r, q11 N 18 r]
 
-theorem two_cells_bad {N b r : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
+theorem q23 {N b r : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
     (hstar : star b) (hb4 : b % 4 = r) (hr : r = 1 ∨ r = 3) :
-    (badCount N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b : ℝ) ≤
+    (q45 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b : ℝ) ≤
       (N : ℝ) / 300 + 2 * Nat.primeCounting N := by
-  have hm : badCount N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b ≤
-      badCount N (fun a => cell 7 r a ∨ cell 18 r a) b := by
-    apply bad_mono
+  have hm : q45 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b ≤
+      q45 N (fun a => cell 7 r a ∨ cell 18 r a) b := by
+    apply q46
     intro a ha
     exact ha.1.elim (fun h => Or.inl ⟨h, ha.2⟩) (fun h => Or.inr ⟨h, ha.2⟩)
-  have hc := hm.trans (bad_or_le N b (cell 7 r) (cell 18 r))
+  have hc := hm.trans (q39 N b (cell 7 r) (cell 18 r))
   have hcr :
-      (badCount N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b : ℝ) ≤
-      (badCount N (cell 7 r) b : ℝ) + badCount N (cell 18 r) b := by exact_mod_cast hc
-  have h7 := cell_bad_bound hN hb hstar hb4 hr (s := 7) (c := r)
+      (q45 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b : ℝ) ≤
+      (q45 N (cell 7 r) b : ℝ) + q45 N (cell 18 r) b := by exact_mod_cast hc
+  have h7 := q22 hN hb hstar hb4 hr (s := 7) (c := r)
     (Or.inl rfl) (Or.inl rfl)
-  have h18 := cell_bad_bound hN hb hstar hb4 hr (s := 18) (c := r)
+  have h18 := q22 hN hb hstar hb4 hr (s := 18) (c := r)
     (Or.inr rfl) (Or.inl rfl)
   linarith
 
-theorem three_cells_bad {N b s r : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
+theorem q19 {N b s r : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
     (hstar : star b) (hb4 : b % 4 = r) (hr : r = 1 ∨ r = 3) (hs : s = 7 ∨ s = 18) :
-    (badCount N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b : ℝ) ≤
+    (q45 N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b : ℝ) ≤
       (N : ℝ) / 200 + 3 * Nat.primeCounting N := by
-  have hm : badCount N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b ≤
-      badCount N (fun a => cell s r a ∨ cell s 0 a ∨ cell s 2 a) b := by
-    apply bad_mono
+  have hm : q45 N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b ≤
+      q45 N (fun a => cell s r a ∨ cell s 0 a ∨ cell s 2 a) b := by
+    apply q46
     intro a ha
     rcases ha.2 with h | h
     · exact Or.inl ⟨ha.1, h⟩
@@ -768,32 +768,32 @@ theorem three_cells_bad {N b s r : Nat} (hN : 1 ≤ N) (hb : b ≤ N)
       have hlt := Nat.mod_lt a (by decide : 0 < 4)
       have h02 : a % 4 = 0 ∨ a % 4 = 2 := by omega
       exact Or.inr (h02.elim (fun h => Or.inl ⟨ha.1, h⟩) (fun h => Or.inr ⟨ha.1, h⟩))
-  have h1 := bad_or_le N b (cell s r) (fun a => cell s 0 a ∨ cell s 2 a)
-  have h2 := bad_or_le N b (cell s 0) (cell s 2)
-  have hc : badCount N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b ≤
-      badCount N (cell s r) b + badCount N (cell s 0) b + badCount N (cell s 2) b := by omega
+  have h1 := q39 N b (cell s r) (fun a => cell s 0 a ∨ cell s 2 a)
+  have h2 := q39 N b (cell s 0) (cell s 2)
+  have hc : q45 N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b ≤
+      q45 N (cell s r) b + q45 N (cell s 0) b + q45 N (cell s 2) b := by omega
   have hcr :
-      (badCount N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b : ℝ) ≤
-      (badCount N (cell s r) b : ℝ) + badCount N (cell s 0) b + badCount N (cell s 2) b := by
+      (q45 N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b : ℝ) ≤
+      (q45 N (cell s r) b : ℝ) + q45 N (cell s 0) b + q45 N (cell s 2) b := by
     exact_mod_cast hc
-  have hR := cell_bad_bound hN hb hstar hb4 hr hs (c := r) (Or.inl rfl)
-  have h0 := cell_bad_bound hN hb hstar hb4 hr hs (c := 0) (Or.inr (Or.inl rfl))
-  have h2 := cell_bad_bound hN hb hstar hb4 hr hs (c := 2) (Or.inr (Or.inr rfl))
+  have hR := q22 hN hb hstar hb4 hr hs (c := r) (Or.inl rfl)
+  have h0 := q22 hN hb hstar hb4 hr hs (c := 0) (Or.inr (Or.inl rfl))
+  have h2 := q22 hN hb hstar hb4 hr hs (c := 2) (Or.inr (Or.inr rfl))
   linarith
 
 theorem first_bound {N b r : Nat} (hN : 2 ^ 2300 ≤ N) (hb : b ≤ N)
     (hstar : star b) (hb4 : b % 4 = r) (hr : r = 1 ∨ r = 3) :
-    count N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = 4 - r) +
-    badCount N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b +
-    vCount N (fun a => star a ∧ a % 4 = r) ≤ count N (fun a => a % 25 = 7) := by
-  have hN1 : 1 ≤ N := (by decide : 1 ≤ 65550 ^ 2).trans (large_N hN)
+    q55 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = 4 - r) +
+    q45 N (fun a => (a % 25 = 7 ∨ a % 25 = 18) ∧ a % 4 = r) b +
+    q54 N (fun a => star a ∧ a % 4 = r) ≤ q55 N (fun a => a % 25 = 7) := by
+  have hN1 : 1 ≤ N := (by decide : 1 ≤ 65550 ^ 2).trans (q47 hN)
   have hmin : (10000 : ℝ) ≤ N := by
-    exact_mod_cast ((by decide : 10000 ≤ 65550 ^ 2).trans (large_N hN))
-  have hc := two_cells_count N (4 - r)
-  have hbad := two_cells_bad hN1 hb hstar hb4 hr
-  have hv := v_bound hN1 hr
-  have hlo := class7_lower N
-  have hpi := prime_count_bound hN
+    exact_mod_cast ((by decide : 10000 ≤ 65550 ^ 2).trans (q47 hN))
+  have hc := q18 N (4 - r)
+  have hbad := q23 hN1 hb hstar hb4 hr
+  have hv := q51 hN1 hr
+  have hlo := q28 N
+  have hpi := q7 hN
   apply (Nat.cast_le (α := ℝ)).mp
   push_cast
   linarith only [hc, hbad, hv, hlo, hpi, hmin]
@@ -802,22 +802,22 @@ theorem mixed_bound {N b b' r s t : Nat} (hN : 2 ^ 2300 ≤ N) (hb : b ≤ N) (h
     (hstar : star b) (hb4 : b % 4 = r) (hr : r = 1 ∨ r = 3)
     (hb'25 : b' % 25 = s) (hb'2 : b' % 2 = 0)
     (hst : (s = 7 ∧ t = 18) ∨ (s = 18 ∧ t = 7)) :
-    count N (fun a => a % 25 = s ∧ a % 4 = 4 - r) +
-    badCount N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b +
-    badCount N (fun a => a % 25 = t) b' +
-    vCount N (fun a => star a ∧ a % 4 = r) ≤ count N (fun a => a % 25 = 7) := by
-  have hN1 : 1 ≤ N := (by decide : 1 ≤ 65550 ^ 2).trans (large_N hN)
+    q55 N (fun a => a % 25 = s ∧ a % 4 = 4 - r) +
+    q45 N (fun a => a % 25 = s ∧ (a % 4 = r ∨ a % 2 = 0)) b +
+    q45 N (fun a => a % 25 = t) b' +
+    q54 N (fun a => star a ∧ a % 4 = r) ≤ q55 N (fun a => a % 25 = 7) := by
+  have hN1 : 1 ≤ N := (by decide : 1 ≤ 65550 ^ 2).trans (q47 hN)
   have hmin : (10000 : ℝ) ≤ N := by
-    exact_mod_cast ((by decide : 10000 ≤ 65550 ^ 2).trans (large_N hN))
+    exact_mod_cast ((by decide : 10000 ≤ 65550 ^ 2).trans (q47 hN))
   have hs : s = 7 ∨ s = 18 := hst.elim (fun h => Or.inl h.1) (fun h => Or.inr h.1)
   have hts : (t = 7 ∧ s = 18) ∨ (t = 18 ∧ s = 7) :=
     hst.elim (fun h => Or.inr ⟨h.2, h.1⟩) (fun h => Or.inl ⟨h.2, h.1⟩)
-  have hc := cell_count_bound N s (4 - r)
-  have hbad := three_cells_bad hN1 hb hstar hb4 hr hs
-  have hother := mod25_bad_bound hN1 hb' hb'2 hb'25 hts
-  have hv := v_bound hN1 hr
-  have hlo := class7_lower N
-  have hpi := prime_count_bound hN
+  have hc := q11 N s (4 - r)
+  have hbad := q19 hN1 hb hstar hb4 hr hs
+  have hother := q17 hN1 hb' hb'2 hb'25 hts
+  have hv := q51 hN1 hr
+  have hlo := q28 N
+  have hpi := q7 hN
   apply (Nat.cast_le (α := ℝ)).mp
   push_cast
   linarith only [hc, hbad, hother, hv, hlo, hpi, hmin]
