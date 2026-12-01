@@ -846,14 +846,6 @@ theorem cnt_Y2 (l α β z : ℕ) (hl : 1 ≤ l)
   rw [cX_zero l α β z hX] at *
   omega
 
-/-- Both kinds can reach `z`: degree `≤ 3`. -/
-theorem cnt_YX3 (l α β z : ℕ) (hl : 1 ≤ l) : cnt l α β z ≤ 3 := by
-  have := cnt_le_add l α β z
-  have := cX_le_one l α β z
-  have := cY_le_two l α β z hl
-  omega
-
-
 /-- The design (in units of `j`). -/
 def bandsL (j : ℕ) : List (ℕ × ℕ × ℕ) :=
   [(4, 45000 * j, 45687 * j),
@@ -873,163 +865,173 @@ theorem bandsL_ok (j : ℕ) (hj : 12 ≤ j) :
 theorem bandsL_fib (j : ℕ) (hj : 12 ≤ j) (z : ℕ) :
     ((bandsL j).map (fun p => cnt p.1 p.2.1 p.2.2 z)).sum ≤ 2 := by
   simp only [bandsL, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+  set a := 45000 * j with ha
+  set b := 45687 * j with hb
+  set c := 36550 * j with hc
+  set d := 37499 * j with hd
+  set e := 31250 * j with he
+  set f := 31729 * j with hf
+  set g := 38075 * j with hg
+  set h := 39999 * j with hh
+  set i := 22222 * j with hi
+  set k := 23999 * j with hk
   rcases lt_or_ge z (180000 * j) with h0 | h0
   · -- z below 180000 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (182749 * j) with h1 | h1
   · -- z below 182749 j
-    have c0 := cnt_Y2 4 (45000 * j) (45687 * j) z (by norm_num) (by omega)
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cnt_Y2 4  a   b  z (by norm_num) (by omega)
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (182750 * j) with h2 | h2
   · -- z below 182750 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (187496 * j) with h3 | h3
   · -- z below 187496 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cnt_Y2 5 (36550 * j) (37499 * j) z (by norm_num) (by omega)
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cnt_Y2 5  c   d  z (by norm_num) (by omega)
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (187500 * j) with h4 | h4
   · -- z below 187500 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (190375 * j) with h5 | h5
   · -- z below 190375 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cnt_Y2 6 (31250 * j) (31729 * j) z (by norm_num) (by omega)
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cnt_Y2 6  e   f  z (by norm_num) (by omega)
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (199996 * j) with h6 | h6
   · -- z below 199996 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cnt_Y2 5 (38075 * j) (39999 * j) z (by norm_num) (by omega)
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cnt_Y2 5  g   h  z (by norm_num) (by omega)
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (199998 * j) with h7 | h7
   · -- z below 199998 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (215992 * j) with h8 | h8
   · -- z below 215992 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cnt_Y2 9 (22222 * j) (23999 * j) z (by norm_num) (by omega)
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cnt_Y2 9  i   k  z (by norm_num) (by omega)
     omega
   rcases lt_or_ge z (218750 * j) with h9 | h9
   · -- z below 218750 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (219300 * j) with h10 | h10
   · -- z below 219300 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cnt_X1 6 (31250 * j) (31729 * j) z (by omega)
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cnt_X1 6  e   f  z (by omega)
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (222104 * j) with h11 | h11
   · -- z below 222104 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cnt_X1 5 (36550 * j) (37499 * j) z (by omega)
-    have c2 := cnt_X1 6 (31250 * j) (31729 * j) z (by omega)
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cnt_X1 5  c   d  z (by omega)
+    have c2 := cnt_X1 6  e   f  z (by omega)
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (222220 * j) with h12 | h12
   · -- z below 222220 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cnt_X1 5 (36550 * j) (37499 * j) z (by omega)
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cnt_X1 5  c   d  z (by omega)
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cz 9  i   k  z
     omega
   rcases lt_or_ge z (224995 * j) with h13 | h13
   · -- z below 224995 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cnt_X1 5 (36550 * j) (37499 * j) z (by omega)
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cnt_X1 9 (22222 * j) (23999 * j) z (by omega)
+    have c0 := cz 4  a   b  z
+    have c1 := cnt_X1 5  c   d  z (by omega)
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cnt_X1 9  i   k  z (by omega)
     omega
   rcases lt_or_ge z (225000 * j) with h14 | h14
   · -- z below 225000 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cnt_X1 9 (22222 * j) (23999 * j) z (by omega)
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cnt_X1 9  i   k  z (by omega)
     omega
   rcases lt_or_ge z (228436 * j) with h15 | h15
   · -- z below 228436 j
-    have c0 := cnt_X1 4 (45000 * j) (45687 * j) z (by omega)
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cnt_X1 9 (22222 * j) (23999 * j) z (by omega)
+    have c0 := cnt_X1 4  a   b  z (by omega)
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cnt_X1 9  i   k  z (by omega)
     omega
   rcases lt_or_ge z (228450 * j) with h16 | h16
   · -- z below 228450 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cz 5 (38075 * j) (39999 * j) z
-    have c4 := cnt_X1 9 (22222 * j) (23999 * j) z (by omega)
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cz 5  g   h  z
+    have c4 := cnt_X1 9  i   k  z (by omega)
     omega
   rcases lt_or_ge z (239991 * j) with h17 | h17
   · -- z below 239991 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cnt_X1 5 (38075 * j) (39999 * j) z (by omega)
-    have c4 := cnt_X1 9 (22222 * j) (23999 * j) z (by omega)
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cnt_X1 5  g   h  z (by omega)
+    have c4 := cnt_X1 9  i   k  z (by omega)
     omega
   rcases lt_or_ge z (239995 * j) with h18 | h18
   · -- z below 239995 j
-    have c0 := cz 4 (45000 * j) (45687 * j) z
-    have c1 := cz 5 (36550 * j) (37499 * j) z
-    have c2 := cz 6 (31250 * j) (31729 * j) z
-    have c3 := cnt_X1 5 (38075 * j) (39999 * j) z (by omega)
-    have c4 := cz 9 (22222 * j) (23999 * j) z
+    have c0 := cz 4  a   b  z
+    have c1 := cz 5  c   d  z
+    have c2 := cz 6  e   f  z
+    have c3 := cnt_X1 5  g   h  z (by omega)
+    have c4 := cz 9  i   k  z
     omega
-  have c0 := cz 4 (45000 * j) (45687 * j) z
-  have c1 := cz 5 (36550 * j) (37499 * j) z
-  have c2 := cz 6 (31250 * j) (31729 * j) z
-  have c3 := cz 5 (38075 * j) (39999 * j) z
-  have c4 := cz 9 (22222 * j) (23999 * j) z
+  have c0 := cz 4  a   b  z
+  have c1 := cz 5  c   d  z
+  have c2 := cz 6  e   f  z
+  have c3 := cz 5  g   h  z
+  have c4 := cz 9  i   k  z
   omega
 
 /-- The packing count: `5816 * j ≤ 2 * #holes` for `n' = 360000 * j`. -/
