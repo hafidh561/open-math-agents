@@ -4,14 +4,14 @@ namespace Proof_S_oeis_a277141
 
 open OMA.S_oeis_a277141 (AvoidsGe Avoids43 LexLeast)
 
-def Agrees (w : ℕ → ℕ) (i j r : ℕ) : Prop :=
+def q19 (w : ℕ → ℕ) (i j r : ℕ) : Prop :=
   ∀ t < r, w (i + t) = w (j + t)
 
-def Witness (w : ℕ → ℕ) (k v i p r : ℕ) : Prop :=
-  i + p + r = k + 1 ∧ w (k - p) = v ∧ Agrees w i (i + p) (r - 1)
+def q13 (w : ℕ → ℕ) (k v i p r : ℕ) : Prop :=
+  i + p + r = k + 1 ∧ w (k - p) = v ∧ q19 w i (i + p) (r - 1)
 
-lemma ge_least (w : ℕ → ℕ) (ha : AvoidsGe w)
-    (hw : ∀ k v, v < w k → ∃ i p r, 0 < p ∧ 0 < r ∧ p ≤ 3 * r ∧ Witness w k v i p r) :
+lemma q81 (w : ℕ → ℕ) (ha : AvoidsGe w)
+    (hw : ∀ k v, v < w k → ∃ i p r, 0 < p ∧ 0 < r ∧ p ≤ 3 * r ∧ q13 w k v i p r) :
     LexLeast AvoidsGe w := by
   refine ⟨ha, ?_⟩
   intro h hh ⟨k, he, hl⟩
@@ -27,8 +27,8 @@ lemma ge_least (w : ℕ → ℕ) (ha : AvoidsGe w)
     have h₄ : i + t + p = k := by omega
     rw [h₄, h₁, h₃, hv]
 
-lemma exact_least (w : ℕ → ℕ) (ha : Avoids43 w)
-    (hw : ∀ k v, v < w k → ∃ i r, 0 < r ∧ Witness w k v i (3 * r) r) :
+lemma q66 (w : ℕ → ℕ) (ha : Avoids43 w)
+    (hw : ∀ k v, v < w k → ∃ i r, 0 < r ∧ q13 w k v i (3 * r) r) :
     LexLeast Avoids43 w := by
   refine ⟨ha, ?_⟩
   intro h hh ⟨k, he, hl⟩
@@ -44,7 +44,7 @@ lemma exact_least (w : ℕ → ℕ) (ha : Avoids43 w)
     have h₄ : i + t + 3 * r = k := by omega
     rw [h₄, h₁, h₃, hv]
 
-lemma least_unique {P : (ℕ → ℕ) → Prop} {f g : ℕ → ℕ}
+lemma q31 {P : (ℕ → ℕ) → Prop} {f g : ℕ → ℕ}
     (hf : LexLeast P f) (hg : LexLeast P g) : f = g := by
   funext n
   induction n using Nat.strong_induction_on with
@@ -54,221 +54,221 @@ lemma least_unique {P : (ℕ → ℕ) → Prop} {f g : ℕ → ℕ}
     · exact h
     · exact False.elim (hf.2 g hg.1 ⟨n, fun m hm => (ih m hm).symm, h⟩)
 
-def scan (n : ℕ) (f : ℕ → Bool) : Bool := (List.range n).all f
+def q15 (n : ℕ) (f : ℕ → Bool) : Bool := (List.range n).all f
 
-lemma scan_at {n i : ℕ} {f : ℕ → Bool} (h : scan n f = true) (hi : i < n) :
+lemma q2 {n i : ℕ} {f : ℕ → Bool} (h : q15 n f = true) (hi : i < n) :
     f i = true :=
   List.all_eq_true.mp h i (List.mem_range.mpr hi)
 
-def checkAgreement (w : ℕ → ℕ) (i j r : ℕ) : Bool :=
-  scan r (fun t => w (i + t) == w (j + t))
+def q0 (w : ℕ → ℕ) (i j r : ℕ) : Bool :=
+  q15 r (fun t => w (i + t) == w (j + t))
 
-lemma checkAgreement_true {w : ℕ → ℕ} {i j r : ℕ}
-    (h : checkAgreement w i j r = true) : Agrees w i j r :=
+lemma q25 {w : ℕ → ℕ} {i j r : ℕ}
+    (h : q0 w i j r = true) : q19 w i j r :=
   by
     intro t ht
-    exact beq_iff_eq.mp (scan_at (f := fun u => w (i+u) == w (j+u)) h ht)
+    exact beq_iff_eq.mp (q2 (f := fun u => w (i+u) == w (j+u)) h ht)
 
-lemma checkAgreement_false {w : ℕ → ℕ} {i j r : ℕ}
-    (h : checkAgreement w i j r = false) : ¬ Agrees w i j r := by
+lemma q4 {w : ℕ → ℕ} {i j r : ℕ}
+    (h : q0 w i j r = false) : ¬ q19 w i j r := by
   intro he
-  have ht : checkAgreement w i j r = true :=
+  have ht : q0 w i j r = true :=
     List.all_eq_true.mpr fun t hm => beq_iff_eq.mpr (he t (List.mem_range.mp hm))
   simp [h] at ht
 
-def checkWitness (w : ℕ → ℕ) (k v p r : ℕ) : Bool :=
+def q20 (w : ℕ → ℕ) (k v p r : ℕ) : Bool :=
   decide (0 < p ∧ 0 < r ∧ p + r ≤ k + 1) &&
   (w (k - p) == v) &&
-  checkAgreement w (k + 1 - (p + r)) (k + 1 - r) (r - 1)
+  q0 w (k + 1 - (p + r)) (k + 1 - r) (r - 1)
 
-lemma checkWitness_true {w : ℕ → ℕ} {k v p r : ℕ}
-    (h : checkWitness w k v p r = true) :
-    0 < p ∧ 0 < r ∧ Witness w k v (k + 1 - (p + r)) p r := by
-  simp only [checkWitness, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+lemma q33 {w : ℕ → ℕ} {k v p r : ℕ}
+    (h : q20 w k v p r = true) :
+    0 < p ∧ 0 < r ∧ q13 w k v (k + 1 - (p + r)) p r := by
+  simp only [q20, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨hp, hr, hs⟩, hv⟩, hm⟩ := h
   refine ⟨hp, hr, by omega, hv, ?_⟩
-  convert checkAgreement_true hm using 1
+  convert q25 hm using 1
   omega
 
-def period43 (p : ℕ) : ℕ := (p + 2) / 3
+def q7 (p : ℕ) : ℕ := (p + 2) / 3
 
-def digit (width data n : ℕ) : ℕ := (data >>> (width * n)) % (2 ^ width)
+def q26 (width data n : ℕ) : ℕ := (data >>> (width * n)) % (2 ^ width)
 
-lemma digit_lt (width data n : ℕ) : digit width data n < 2 ^ width :=
+lemma q42 (width data n : ℕ) : q26 width data n < 2 ^ width :=
   Nat.mod_lt _ (Nat.pow_pos (by decide))
 
-lemma agrees_map {w : ℕ → ℕ} (f : ℕ → ℕ) {i j r : ℕ}
-    (h : Agrees w i j r) : Agrees (f ∘ w) i j r :=
+lemma q72 {w : ℕ → ℕ} (f : ℕ → ℕ) {i j r : ℕ}
+    (h : q19 w i j r) : q19 (f ∘ w) i j r :=
   fun t ht => congrArg f (h t ht)
 
-def checkFixed (w : ℕ → ℕ) (cap k v p r : ℕ) : Bool :=
-  checkWitness w k v p r && (v < cap) &&
-  scan (r - 1) (fun t => w (k + 1 - (p + r) + t) < cap)
+def q21 (w : ℕ → ℕ) (cap k v p r : ℕ) : Bool :=
+  q20 w k v p r && (v < cap) &&
+  q15 (r - 1) (fun t => w (k + 1 - (p + r) + t) < cap)
 
-lemma fixedWitness {w w' : ℕ → ℕ} {cap k v p r d : ℕ}
-    (h : checkFixed w cap k v p r = true)
+lemma q32 {w w' : ℕ → ℕ} {cap k v p r d : ℕ}
+    (h : q21 w cap k v p r = true)
     (he : ∀ x, k + 1 - (p + r) ≤ x → x < k → w x < cap → w' (d + x) = w x) :
-    0 < p ∧ 0 < r ∧ Witness w' (d + k) v (d + (k + 1 - (p + r))) p r := by
-  simp only [checkFixed, Bool.and_eq_true, decide_eq_true_eq] at h
+    0 < p ∧ 0 < r ∧ q13 w' (d + k) v (d + (k + 1 - (p + r))) p r := by
+  simp only [q21, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨hb, hcap⟩, ht⟩ := h
-  obtain ⟨hp, hr, hk, hv, hm⟩ := checkWitness_true hb
+  obtain ⟨hp, hr, hk, hv, hm⟩ := q33 hb
   refine ⟨hp, hr, by omega, ?_, ?_⟩
   · rw [show d + k - p = d + (k - p) by omega, he _ (by omega) (by omega) (by rwa [hv]), hv]
   · intro t ht'
-    have hw : w (k + 1 - (p + r) + t) < cap := of_decide_eq_true (scan_at ht ht')
+    have hw : w (k + 1 - (p + r) + t) < cap := of_decide_eq_true (q2 ht ht')
     have hm' := hm t ht'
     rw [show d + (k + 1 - (p + r)) + t = d + (k + 1 - (p + r) + t) by omega,
       show d + (k + 1 - (p + r)) + p + t = d + (k + 1 - (p + r) + p + t) by omega,
       he _ (by omega) (by omega) hw, he _ (by omega) (by omega) (by rwa [← hm']), hm']
 
 /- The 18-letter prefix and 56-letter blocks for exact avoidance come from
-   Pudwell and Rowland, Theorem 7. The block digit 3 marks the recursive position. -/
-def cPrefix (n : ℕ) : ℕ := digit 2 0x805488540 n
-def cCycle (n : ℕ) : ℕ := digit 2 0xc058884448990158844488940589 n
+   Pudwell and Rowland, Theorem 7. The block q26 3 marks the recursive position. -/
+def q53 (n : ℕ) : ℕ := q26 2 0x805488540 n
+def q71 (n : ℕ) : ℕ := q26 2 0xc058884448990158844488940589 n
 
-def cKnown (n : ℕ) : ℕ :=
-  if n < 18 then cPrefix n else cCycle ((n - 18) % 56)
+def q3 (n : ℕ) : ℕ :=
+  if n < 18 then q53 n else q71 ((n - 18) % 56)
 
-def bump (v : ℕ) : ℕ := if v = 0 then 1 else v + 2
+def q57 (v : ℕ) : ℕ := if v = 0 then 1 else v + 2
 
 def c (n : ℕ) : ℕ :=
   if hn : 18 ≤ n then
-    if (n - 18) % 56 = 55 then bump (c ((n - 18) / 56))
-    else cKnown n
-  else cKnown n
+    if (n - 18) % 56 = 55 then q57 (c ((n - 18) / 56))
+    else q3 n
+  else q3 n
 termination_by n
 decreasing_by omega
 
-lemma c_marker (q : ℕ) : c (18 + 56*q + 55) = bump (c q) := by
+lemma q16 (q : ℕ) : c (18 + 56*q + 55) = q57 (c q) := by
   rw [c]
   simp only [show 18 ≤ 18 + 56*q + 55 by omega, dite_true,
     show (18 + 56*q + 55 - 18) % 56 = 55 by omega, if_true,
     show (18 + 56*q + 55 - 18) / 56 = q by omega]
 
-lemma cCycle_check :
-    scan 56 (fun s => (cCycle s == 3) == (s == 55)) = true := by decide
+lemma q54 :
+    q15 56 (fun s => (q71 s == 3) == (s == 55)) = true := by decide
 
-lemma cKnown_lt (n : ℕ) : cKnown n < 4 := by
-  unfold cKnown cPrefix cCycle
-  split <;> exact digit_lt _ _ _
+lemma q37 (n : ℕ) : q3 n < 4 := by
+  unfold q3 q53 q71
+  split <;> exact q42 _ _ _
 
-lemma cPrefix_check : scan 18 (fun n => cPrefix n < 3) = true := by decide
+lemma q44 : q15 18 (fun n => q53 n < 3) = true := by decide
 
-lemma cKnown_marker (n : ℕ) :
-    cKnown n = 3 ↔ 18 ≤ n ∧ (n - 18) % 56 = 55 := by
-  unfold cKnown
+lemma q8 (n : ℕ) :
+    q3 n = 3 ↔ 18 ≤ n ∧ (n - 18) % 56 = 55 := by
+  unfold q3
   split
   · rename_i h
-    have hb := of_decide_eq_true (scan_at cPrefix_check h)
+    have hb := of_decide_eq_true (q2 q44 h)
     omega
   · rename_i h
-    have he := scan_at cCycle_check (Nat.mod_lt (n-18) (by decide : 0 < 56))
+    have he := q2 q54 (Nat.mod_lt (n-18) (by decide : 0 < 56))
     have hf := congrArg (fun b : Bool => b = true) (beq_iff_eq.mp he)
     simp only [beq_iff_eq] at hf
     rw [hf]
     omega
 
-lemma c_fixed {n : ℕ} (h : cKnown n < 3) : c n = cKnown n := by
+lemma q24 {n : ℕ} (h : q3 n < 3) : c n = q3 n := by
   rw [c]
   split
   · rename_i hn
     split
     · rename_i hm
-      have := (cKnown_marker n).2 ⟨hn, hm⟩
+      have := (q8 n).2 ⟨hn, hm⟩
       omega
     · rfl
   · rfl
 
-lemma cKnown_period {i j : ℕ} (hi : 18 ≤ i) (hj : 18 ≤ j)
-    (hm : i % 56 = j % 56) : cKnown i = cKnown j := by
-  unfold cKnown
+lemma q11 {i j : ℕ} (hi : 18 ≤ i) (hj : 18 ≤ j)
+    (hm : i % 56 = j % 56) : q3 i = q3 j := by
+  unfold q3
   rw [if_neg (by omega), if_neg (by omega)]
   congr 1
   omega
 
 /- Both possible forms of a recursive letter project to 1.
    The resulting word is periodic from position 18. -/
-def cClass (v : ℕ) : ℕ := if 3 ≤ v then 1 else v
-def cTag (n : ℕ) : ℕ := cClass (cKnown n)
+def q55 (v : ℕ) : ℕ := if 3 ≤ v then 1 else v
+def q43 (n : ℕ) : ℕ := q55 (q3 n)
 
-lemma c_project (n : ℕ) : cClass (c n) = cTag n := by
-  by_cases h : cKnown n < 3
-  · rw [c_fixed h, cTag]
-  · have hm := (cKnown_marker n).1 (by have := cKnown_lt n; omega)
+lemma q36 (n : ℕ) : q55 (c n) = q43 n := by
+  by_cases h : q3 n < 3
+  · rw [q24 h, q43]
+  · have hm := (q8 n).1 (by have := q37 n; omega)
     have hn : n = 18 + 56*((n-18)/56) + 55 := by omega
-    conv_lhs => rw [hn, c_marker]
-    simp only [cTag, (cKnown_marker n).2 hm, cClass, le_refl, if_true]
-    unfold bump
+    conv_lhs => rw [hn, q16]
+    simp only [q43, (q8 n).2 hm, q55, le_refl, if_true]
+    unfold q57
     split
     · decide
     · rw [if_pos (by omega)]
 
-lemma cTag_period {i j : ℕ} (hi : 18 ≤ i) (hj : 18 ≤ j)
-    (hm : i % 56 = j % 56) : cTag i = cTag j := by
-  simp only [cTag, cKnown_period hi hj hm]
+lemma q10 {i j : ℕ} (hi : 18 ≤ i) (hj : 18 ≤ j)
+    (hm : i % 56 = j % 56) : q43 i = q43 j := by
+  simp only [q43, q11 hi hj hm]
 
-lemma c_tag_agrees {i j r : ℕ} (h : Agrees c i j r) : Agrees cTag i j r := by
+lemma q50 {i j r : ℕ} (h : q19 c i j r) : q19 q43 i j r := by
   intro t ht
-  rw [← c_project, ← c_project, h t ht]
+  rw [← q36, ← q36, h t ht]
 
 set_option maxHeartbeats 20000000 in
-lemma cSmall_check :
-    scan 74 (fun i => scan 14 (fun r =>
-      if 0 < r then !(checkAgreement cTag i (i + 3*r) r) else true)) = true := by
+lemma q52 :
+    q15 74 (fun i => q15 14 (fun r =>
+      if 0 < r then !(q0 q43 i (i + 3*r) r) else true)) = true := by
   decide +kernel
 
 set_option maxHeartbeats 20000000 in
-lemma cBoundary_check :
-    scan 18 (fun i => scan 74 (fun j =>
-      if i < j then !(checkAgreement cTag i j 7) else true)) = true := by
+lemma q39 :
+    q15 18 (fun i => q15 74 (fun j =>
+      if i < j then !(q0 q43 i j 7) else true)) = true := by
   decide +kernel
 
 set_option maxHeartbeats 20000000 in
-lemma cAlign_check :
-    scan 56 (fun i => scan 56 (fun p =>
-      if 0 < p then !(checkAgreement cTag (18+i) (18+i+p) 14) else true)) = true := by
+lemma q56 :
+    q15 56 (fun i => q15 56 (fun p =>
+      if 0 < p then !(q0 q43 (18+i) (18+i+p) 14) else true)) = true := by
   decide +kernel
 
-lemma c_avoids : Avoids43 c := by
+lemma q68 : Avoids43 c := by
   intro ⟨i, r, hr, he⟩
-  replace he : Agrees c i (i + 3*r) r := fun t ht => by
+  replace he : q19 c i (i + 3*r) r := fun t ht => by
     simpa only [Nat.add_right_comm] using he t ht
   induction r using Nat.strong_induction_on generalizing i with
   | h r ih =>
-    have ht := c_tag_agrees he
+    have ht := q50 he
     by_cases hs : r < 14
     · let a := if i < 18 then i else 18 + (i-18)%56
       have ha : a < 74 := by dsimp [a]; split <;> omega
-      have hb := scan_at (scan_at cSmall_check ha) hs
+      have hb := q2 (q2 q52 ha) hs
       simp only [if_pos hr, Bool.not_eq_true'] at hb
-      refine checkAgreement_false hb fun t htr => ?_
+      refine q4 hb fun t htr => ?_
       by_cases hi : i < 18
       · simpa [a, hi] using ht t htr
       · have ha' : 18 ≤ a := by simp [a, hi]
         have hm : a % 56 = i % 56 := by simp only [a, if_neg hi]; omega
-        rw [cTag_period (i := a+t) (j := i+t) (by omega) (by omega) (by omega),
-          cTag_period (i := a+3*r+t) (j := i+3*r+t) (by omega) (by omega) (by omega)]
+        rw [q10 (i := a+t) (j := i+t) (by omega) (by omega) (by omega),
+          q10 (i := a+3*r+t) (j := i+3*r+t) (by omega) (by omega) (by omega)]
         exact ht t htr
     · by_cases hi : i < 18
       · let j := i + 3*r
         let b := 18 + (j-18)%56
         have hb : b < 74 := by dsimp [b]; omega
         have hj : 18 ≤ j := by dsimp [j]; omega
-        have h₁ := scan_at (scan_at cBoundary_check hi) hb
+        have h₁ := q2 (q2 q39 hi) hb
         simp only [if_pos (show i < b by dsimp [b]; omega), Bool.not_eq_true'] at h₁
-        refine checkAgreement_false h₁ fun t htr => ?_
-        rw [cTag_period (i := b+t) (j := j+t) (by dsimp [b]; omega) (by omega) (by dsimp [b]; omega)]
+        refine q4 h₁ fun t htr => ?_
+        rw [q10 (i := b+t) (j := j+t) (by dsimp [b]; omega) (by omega) (by dsimp [b]; omega)]
         exact ht t (by omega)
       · have hd : (3*r)%56 = 0 := by
           by_contra h
           let a := (i-18)%56
           let p := (3*r)%56
-          have h₁ := scan_at (scan_at cAlign_check (i := a) (by dsimp [a]; omega))
+          have h₁ := q2 (q2 q56 (i := a) (by dsimp [a]; omega))
             (i := p) (by dsimp [p]; omega)
           simp only [if_pos (show 0 < p by dsimp [p]; omega), Bool.not_eq_true'] at h₁
-          refine checkAgreement_false h₁ fun t htr => ?_
-          rw [cTag_period (i := 18+a+t) (j := i+t) (by omega) (by omega) (by dsimp [a]; omega),
-            cTag_period (i := 18+a+p+t) (j := i+3*r+t) (by omega) (by omega) (by dsimp [a, p]; omega)]
+          refine q4 h₁ fun t htr => ?_
+          rw [q10 (i := 18+a+t) (j := i+t) (by omega) (by omega) (by dsimp [a]; omega),
+            q10 (i := 18+a+p+t) (j := i+3*r+t) (by omega) (by omega) (by dsimp [a, p]; omega)]
           exact ht t (by omega)
         let s := r / 56
         have hrs : r = 56*s := by dsimp [s]; omega
@@ -280,97 +280,97 @@ lemma c_avoids : Avoids43 c := by
         have hh := he (18 + 56*(q+t) + 55 - i) (by omega)
         rw [show i + (18 + 56*(q+t)+55-i) = 18+56*(q+t)+55 by omega,
           show i + 3*r + (18+56*(q+t)+55-i) = 18+56*(q+t+3*s)+55 by omega,
-          c_marker, c_marker] at hh
+          q16, q16] at hh
         rw [Nat.add_right_comm q t (3*s)] at hh
-        unfold bump at hh
+        unfold q57 at hh
         split at hh <;> split at hh <;> omega
-def cWitnessData : ℕ := 0x60300000000000300c06300006300006300000300000300000300003600003600306300300000000000600300c06300006300000300000300000300006300003600006300300300000000000300c03600006300360300000000000300c06300006300006300000300000300000300003600003600306300300000000000600300c06300006300000300000300000300006300003600006300300300000000000300c036000063003063000000000003006003000063000036000003003003000000000
+def q51 : ℕ := 0x60300000000000300c06300006300006300000300000300000300003600003600306300300000000000600300c06300006300000300000300000300006300003600006300300300000000000300c03600006300360300000000000300c06300006300006300000300000300000300003600003600306300300000000000600300c06300006300000300000300000300006300003600006300300300000000000300c036000063003063000000000003006003000063000036000003003003000000000
 
-def cNeeds (k v : ℕ) : Prop :=
-  if cKnown k = 3 then v = 0 ∨ v = 2 else v < cKnown k
+def q22 (k v : ℕ) : Prop :=
+  if q3 k = 3 then v = 0 ∨ v = 2 else v < q3 k
 
-instance (k v : ℕ) : Decidable (cNeeds k v) := by
-  unfold cNeeds
+instance (k v : ℕ) : Decidable (q22 k v) := by
+  unfold q22
   infer_instance
 
-def cPeriod (k v : ℕ) : ℕ := digit 4 cWitnessData (3*k+v)
+def q75 (k v : ℕ) : ℕ := q26 4 q51 (3*k+v)
 
 set_option maxHeartbeats 20000000 in
-lemma cGreedy_check :
-    scan 130 (fun k => scan 3 (fun v =>
-      if cNeeds k v then
-        let p := cPeriod k v
+lemma q45 :
+    q15 130 (fun k => q15 3 (fun v =>
+      if q22 k v then
+        let p := q75 k v
         (p % 3 == 0) && (k < 74 || 18 + p + p / 3 ≤ k + 1) &&
-          checkFixed cKnown 3 k v p (p / 3)
+          q21 q3 3 k v p (p / 3)
       else true)) = true := by
   decide +kernel
 
-lemma c_local {k v : ℕ} (hv : v < 3) (hn : cNeeds k v) :
-    ∃ i r, 0 < r ∧ Witness c k v i (3*r) r := by
+lemma q74 {k v : ℕ} (hv : v < 3) (hn : q22 k v) :
+    ∃ i r, 0 < r ∧ q13 c k v i (3*r) r := by
   let k₀ := if k < 74 then k else 74 + (k - 74) % 56
   let d := k - k₀
   have hk₀ : k₀ < 130 := by dsimp [k₀]; split <;> omega
   have hk : k = d + k₀ := by dsimp [d, k₀]; split <;> omega
-  have hn₀ : cNeeds k₀ v := by
+  have hn₀ : q22 k₀ v := by
     by_cases h : k < 74
     · simpa [k₀, h] using hn
-    · have he : cKnown k₀ = cKnown k :=
-        cKnown_period (by simp only [k₀, if_neg h]; omega) (by omega) (by simp only [k₀, if_neg h]; omega)
-      simpa only [cNeeds, he] using hn
-  have h := scan_at (scan_at cGreedy_check hk₀) hv
+    · have he : q3 k₀ = q3 k :=
+        q11 (by simp only [k₀, if_neg h]; omega) (by omega) (by simp only [k₀, if_neg h]; omega)
+      simpa only [q22, he] using hn
+  have h := q2 (q2 q45 hk₀) hv
   simp only [if_pos hn₀, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨hp, hb⟩, hw⟩ := h
-  let p := cPeriod k₀ v
+  let p := q75 k₀ v
   let r := p / 3
-  obtain ⟨_, hr, hw'⟩ := fixedWitness (d := d) (w' := c) hw
+  obtain ⟨_, hr, hw'⟩ := q32 (d := d) (w' := c) hw
     (fun x hx _ hl => by
       by_cases hk' : k < 74
       · have hd : d = 0 := by simp [d, k₀, hk']
-        simpa [hd] using c_fixed hl
-      · have hk'' : 74 ≤ k₀ := by simp [k₀, hk']
+        simpa [hd] using q24 hl
+      · have q91 : 74 ≤ k₀ := by simp [k₀, hk']
         have hb' : 18 + p + r ≤ k₀ + 1 := by
           simpa [show ¬ k₀ < 74 by omega, p, r] using hb
         have hx' : 18 ≤ x := by change k₀+1-(p+r) ≤ x at hx; omega
-        have he : cKnown (d+x) = cKnown x :=
-          cKnown_period (by omega) hx' (by simp only [d, k₀, if_neg hk']; omega)
-        rw [c_fixed (by rwa [he]), he])
+        have he : q3 (d+x) = q3 x :=
+          q11 (by omega) hx' (by simp only [d, k₀, if_neg hk']; omega)
+        rw [q24 (by rwa [he]), he])
   have hp' : p = 3*r := by change p%3=0 at hp; dsimp [r]; omega
-  change Witness c (d+k₀) v (d+(k₀+1-(p+r))) p r at hw'
+  change q13 c (d+k₀) v (d+(k₀+1-(p+r))) p r at hw'
   rw [← hk, hp'] at hw'
   exact ⟨_, r, hr, hw'⟩
 
-lemma c_greedy (k v : ℕ) (hv : v < c k) :
-    ∃ i r, 0 < r ∧ Witness c k v i (3*r) r := by
+lemma q67 (k v : ℕ) (hv : v < c k) :
+    ∃ i r, 0 < r ∧ q13 c k v i (3*r) r := by
   induction k using Nat.strong_induction_on generalizing v with
   | h k ih =>
-    by_cases hfixed : cKnown k < 3
-    · have h := c_fixed hfixed
-      exact c_local (by omega) (by simp [cNeeds, show cKnown k ≠ 3 by omega, show v < cKnown k by omega])
-    · have htag : cKnown k = 3 := by have := cKnown_lt k; omega
-      obtain ⟨hk, hmod⟩ := (cKnown_marker k).1 htag
+    by_cases hfixed : q3 k < 3
+    · have h := q24 hfixed
+      exact q74 (by omega) (by simp [q22, show q3 k ≠ 3 by omega, show v < q3 k by omega])
+    · have q89 : q3 k = 3 := by have := q37 k; omega
+      obtain ⟨hk, hmod⟩ := (q8 k).1 q89
       let q := (k-18)/56
       have hq : q < k := by dsimp [q]; omega
       have he : k = 18+56*q+55 := by dsimp [q]; omega
-      have hv' : v < bump (c q) := by rwa [he, c_marker] at hv
+      have hv' : v < q57 (c q) := by rwa [he, q16] at hv
       by_cases hs : v = 0 ∨ v = 2
-      · exact c_local (by omega) (by simpa [cNeeds, htag] using hs)
+      · exact q74 (by omega) (by simpa [q22, q89] using hs)
       · let u := if v = 1 then 0 else v - 2
-        have hu : u < c q ∧ bump u = v := by
-          unfold bump at hv'
+        have hu : u < c q ∧ q57 u = v := by
+          unfold q57 at hv'
           split at hv'
           · omega
           · rename_i hq'
             have hv0 : v ≠ 0 := fun h => hs (Or.inl h)
             have hv2 : v ≠ 2 := fun h => hs (Or.inr h)
             by_cases hv1 : v = 1
-            · simp [u, hv1, bump, Nat.pos_of_ne_zero hq']
+            · simp [u, hv1, q57, Nat.pos_of_ne_zero hq']
             · have hu0 : v-2 ≠ 0 := by omega
-              simp [u, hv1, bump, hu0]
+              simp [u, hv1, q57, hu0]
               omega
         obtain ⟨i, r, hr, hi, hi', hmatch⟩ := ih q hq u hu.1
         refine ⟨18+56*i, 56*r, by omega, ?_, ?_, ?_⟩
         · omega
-        · rw [show k - 3*(56*r) = 18+56*(q-3*r)+55 by omega, c_marker, hi', hu.2]
+        · rw [show k - 3*(56*r) = 18+56*(q-3*r)+55 by omega, q16, hi', hu.2]
         · intro t ht
           have h₁ : 18 ≤ 18+56*i+t := by omega
           have h₂ : 18 ≤ 18+56*i+3*(56*r)+t := by omega
@@ -378,182 +378,182 @@ lemma c_greedy (k v : ℕ) (hv : v < c k) :
           · have htr : t/56 < r-1 := by omega
             rw [show 18+56*i+t = 18+56*(i+t/56)+55 by omega,
               show 18+56*i+3*(56*r)+t = 18+56*(i+3*r+t/56)+55 by omega,
-              c_marker, c_marker, hmatch _ htr]
-          · have hf₁ : cKnown (18+56*i+t) < 3 := by
-              have := cKnown_lt (18+56*i+t)
-              have he' := (cKnown_marker (18+56*i+t)).1
+              q16, q16, hmatch _ htr]
+          · have hf₁ : q3 (18+56*i+t) < 3 := by
+              have := q37 (18+56*i+t)
+              have he' := (q8 (18+56*i+t)).1
               by_contra h
               obtain ⟨_, hb⟩ := he' (by omega)
               omega
-            have hf := cKnown_period h₁ h₂ (by omega)
-            rw [c_fixed hf₁, c_fixed (by rwa [← hf]), hf]
+            have hf := q11 h₁ h₂ (by omega)
+            rw [q24 hf₁, q24 (by rwa [← hf]), hf]
 
-lemma c_least : LexLeast Avoids43 c := exact_least c c_avoids c_greedy
+lemma q84 : LexLeast Avoids43 c := q66 c q68 q67
 
 /- The tail starts one position before the first block containing a letter of c.
    Every sixth position holds a letter of c increased by four. -/
 /- The initial word is stored as three-bit letters,
-   beginning with the least significant digit. -/
-def aPrefixData : ℕ :=
+   beginning with the least significant q26. -/
+def q70 : ℕ :=
   0x19161522234264546054868d0a11516152223828434684c888b0a119181322a2c2a4446850868c09911161422b3034444cd08c0ca10b08d0d42133034444c52842c23032852c444350b08d10a60c6842c54c888b0a10d1813223468660458850668460a508584686a109981a2226684606508584688990a162221a80a6216818c284388b0a911a30264445850868c14b08d10b40c4c42852c23032842c54c888b0a10d1813223468660458850668460a508584688990a162222a60a81a222629421611a1a842660688899a11819421611a226428588886a029885a06308d0ca14c0d11542c23435084cc0d111314a10b08d0ca14c09911a3032862c284388b10d08c0ca10b08d0d42133034444cd08c0ca14b08d10b40c4c42833022c44c854c0ca14b0a10e22c43423032842c23435484cc0d11133423032852c23435084cc0d1159421611a19501710660458a50708519421611a1aa426606888982a066205aa19421611a1a842660688899a11819421611c232838888d0a58850668463053811621429813223460650a58508711621a11819421611a1aa42660688899a11819429611a1a842660688b0b08d1132142c44435014c42d03185087116152226684606508584688990a162222a60a81a222629421611a1a842660688899a11819421611a232838888d0a58850668463053811621429813223460650a58508711621a11819421611a1a842660688899a11819429611a216818988506604588990a981942962221a85846065085aa0a81a22260aa21611a1aa42660688899a11819421611a1a842660688
-def aSkeleton (n : ℕ) : ℕ := digit 3 0x3a2c2e434784c8 (n % 18)
+def q6 (n : ℕ) : ℕ := q26 3 0x3a2c2e434784c8 (n % 18)
 
-def aKnown (n : ℕ) : ℕ :=
-  if n < 1559 then digit 3 aPrefixData n else aSkeleton (n - 1559)
+def q1 (n : ℕ) : ℕ :=
+  if n < 1559 then q26 3 q70 n else q6 (n - 1559)
 
 def a (n : ℕ) : ℕ :=
-  if 1559 ≤ n ∧ (n-1559)%6 = 5 then c ((n-1559)/6) + 4 else aKnown n
+  if 1559 ≤ n ∧ (n-1559)%6 = 5 then c ((n-1559)/6) + 4 else q1 n
 
-lemma a_marker (q : ℕ) : a (1559 + 6*q + 5) = c q + 4 := by
+lemma q17 (q : ℕ) : a (1559 + 6*q + 5) = c q + 4 := by
   simp only [a, if_pos (show 1559 ≤ 1559+6*q+5 ∧ (1559+6*q+5-1559)%6=5 by omega),
     show (1559+6*q+5-1559)/6=q by omega]
 
-lemma aSkeleton_check :
-    scan 18 (fun s => (aSkeleton s == 7) == (s % 6 == 5)) = true := by decide
+lemma q40 :
+    q15 18 (fun s => (q6 s == 7) == (s % 6 == 5)) = true := by decide
 
-lemma aSkeleton_marker (n : ℕ) : aSkeleton n = 7 ↔ n % 6 = 5 := by
-  have h := scan_at aSkeleton_check (Nat.mod_lt n (by decide : 0 < 18))
+lemma q5 (n : ℕ) : q6 n = 7 ↔ n % 6 = 5 := by
+  have h := q2 q40 (Nat.mod_lt n (by decide : 0 < 18))
   have he := congrArg (fun b : Bool => b = true) (beq_iff_eq.mp h)
   simp only [beq_iff_eq] at he
-  have hm : aSkeleton (n%18) = aSkeleton n := by simp [aSkeleton]
+  have hm : q6 (n%18) = q6 n := by simp [q6]
   rw [hm] at he
   rw [he, show n%18%6=n%6 by omega]
 
-lemma aKnown_lt (n : ℕ) : aKnown n < 8 := by
-  unfold aKnown
+lemma q80 (n : ℕ) : q1 n < 8 := by
+  unfold q1
   split
-  · exact digit_lt _ _ _
-  · exact digit_lt _ _ _
+  · exact q42 _ _ _
+  · exact q42 _ _ _
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 40000000 in
-lemma aPrefix_check : scan 1559 (fun n => aKnown n < 7) = true := by
+lemma q47 : q15 1559 (fun n => q1 n < 7) = true := by
   decide +kernel
 
-lemma aKnown_fixed {n : ℕ} (hh : ¬ (1559 ≤ n ∧ (n-1559)%6=5)) : aKnown n < 7 := by
+lemma q63 {n : ℕ} (hh : ¬ (1559 ≤ n ∧ (n-1559)%6=5)) : q1 n < 7 := by
   by_cases h : n < 1559
-  · exact of_decide_eq_true (scan_at aPrefix_check h)
-  · have hb : aKnown n ≠ 7 := by
-      rw [aKnown, if_neg h]
+  · exact of_decide_eq_true (q2 q47 h)
+  · have hb : q1 n ≠ 7 := by
+      rw [q1, if_neg h]
       intro he
-      exact hh ⟨by omega, (aSkeleton_marker _).1 he⟩
-    have hb' := aKnown_lt n
+      exact hh ⟨by omega, (q5 _).1 he⟩
+    have hb' := q80 n
     omega
 
-lemma a_fixed {n : ℕ} (h : aKnown n < 7) : a n = aKnown n := by
+lemma q77 {n : ℕ} (h : q1 n < 7) : a n = q1 n := by
   unfold a
   split
   · rename_i hm
-    have hh : aKnown n = 7 := by
-      simp [aKnown, not_lt.mpr hm.1, (aSkeleton_marker _).mpr hm.2]
+    have hh : q1 n = 7 := by
+      simp [q1, not_lt.mpr hm.1, (q5 _).mpr hm.2]
     omega
   · rfl
 
-lemma aKnown_period {i j : ℕ} (hi : 1559 ≤ i) (hj : 1559 ≤ j)
-    (hm : i % 18 = j % 18) : aKnown i = aKnown j := by
-  simp only [aKnown, if_neg (not_lt.mpr hi), if_neg (not_lt.mpr hj), aSkeleton,
+lemma q12 {i j : ℕ} (hi : 1559 ≤ i) (hj : 1559 ≤ j)
+    (hm : i % 18 = j % 18) : q1 i = q1 j := by
+  simp only [q1, if_neg (not_lt.mpr hi), if_neg (not_lt.mpr hj), q6,
     show (i-1559)%18=(j-1559)%18 by omega]
 
-def aClass (v : ℕ) : ℕ := if 7 ≤ v then 5 else v
+def q64 (v : ℕ) : ℕ := if 7 ≤ v then 5 else v
 
-def aTag (n : ℕ) : ℕ :=
-  if 1559 ≤ n ∧ (n-1559)%6 = 5 then cTag ((n-1559)/6) + 4 else aClass (aKnown n)
+def q29 (n : ℕ) : ℕ :=
+  if 1559 ≤ n ∧ (n-1559)%6 = 5 then q43 ((n-1559)/6) + 4 else q64 (q1 n)
 
-lemma a_project (n : ℕ) : aClass (a n) = aTag n := by
-  unfold a aTag
+lemma q79 (n : ℕ) : q64 (a n) = q29 n := by
+  unfold a q29
   split
-  · rw [← c_project]
-    unfold aClass cClass
+  · rw [← q36]
+    unfold q64 q55
     by_cases h : 3 ≤ c ((n-1559)/6)
     · rw [if_pos (by omega), if_pos h]
     · rw [if_neg (by omega), if_neg h]
   · rfl
 
-lemma aTag_period {i j : ℕ} (hi : 1667 ≤ i) (hj : 1667 ≤ j)
-    (hm : i % 1008 = j % 1008) : aTag i = aTag j := by
+lemma q69 {i j : ℕ} (hi : 1667 ≤ i) (hj : 1667 ≤ j)
+    (hm : i % 1008 = j % 1008) : q29 i = q29 j := by
   have h₁ : (i-1559)%6=(j-1559)%6 := by omega
-  unfold aTag
+  unfold q29
   by_cases hh : (i-1559)%6=5
   · rw [if_pos ⟨by omega, hh⟩, if_pos ⟨by omega, h₁ ▸ hh⟩,
-        cTag_period (i := (i-1559)/6) (j := (j-1559)/6)
+        q10 (i := (i-1559)/6) (j := (j-1559)/6)
           (by omega) (by omega) (by omega)]
   · rw [if_neg (show ¬ (1559 ≤ i ∧ (i-1559)%6=5) by omega),
         if_neg (show ¬ (1559 ≤ j ∧ (j-1559)%6=5) by omega),
-        aKnown_period (i := i) (j := j) (by omega) (by omega) (by omega)]
+        q12 (i := i) (j := j) (by omega) (by omega) (by omega)]
 
-def aLow (n : ℕ) : ℕ := min (aSkeleton n) 4
+def q73 (n : ℕ) : ℕ := min (q6 n) 4
 
-lemma aLow_project {n : ℕ} (hn : 1559 ≤ n) : min (a n) 4 = aLow (n-1559) := by
-  unfold a aLow
+lemma q34 {n : ℕ} (hn : 1559 ≤ n) : min (a n) 4 = q73 (n-1559) := by
+  unfold a q73
   split
   · rename_i hm
-    rw [(aSkeleton_marker _).mpr hm.2]
+    rw [(q5 _).mpr hm.2]
     omega
-  · simp [aKnown, not_lt.mpr hn]
+  · simp [q1, not_lt.mpr hn]
 
-lemma aLow_period {i j : ℕ} (hm : i%18=j%18) : aLow i = aLow j := by
-  simp [aLow, aSkeleton, hm]
+lemma q38 {i j : ℕ} (hm : i%18=j%18) : q73 i = q73 j := by
+  simp [q73, q6, hm]
 
 set_option maxHeartbeats 12000000 in
-lemma aAlign_check :
-    scan 18 (fun i => scan 18 (fun p =>
-      if 0 < p then !(checkAgreement aLow i (i+p) (min 3 (period43 p))) else true)) = true := by
+lemma q65 :
+    q15 18 (fun i => q15 18 (fun p =>
+      if 0 < p then !(q0 q73 i (i+p) (min 3 (q7 p))) else true)) = true := by
   decide +kernel
 
-lemma a_tail {i p r : ℕ} (hi : 1559 ≤ i) (hp : 0 < p) (hr : p ≤ 3*r)
-    (h : Agrees a i (i+p) r) : False := by
+lemma q87 {i p r : ℕ} (hi : 1559 ≤ i) (hp : 0 < p) (hr : p ≤ 3*r)
+    (h : q19 a i (i+p) r) : False := by
   have hmod : p%18=0 := by
     by_contra hne
     let x := (i-1559)%18
     let y := p%18
     let row := fun u v => if 0 < v then
-      !(checkAgreement aLow u (u+v) (min 3 (period43 v))) else true
+      !(q0 q73 u (u+v) (min 3 (q7 v))) else true
     have hx₀ : x < 18 := Nat.mod_lt _ (by decide)
     have hy₀ : y < 18 := Nat.mod_lt _ (by decide)
-    have h₀ : scan 18 (row x) = true :=
-      scan_at (f := fun u => scan 18 (row u)) aAlign_check hx₀
-    have h₁ : row x y = true := scan_at (f := row x) h₀ hy₀
+    have h₀ : q15 18 (row x) = true :=
+      q2 (f := fun u => q15 18 (row u)) q65 hx₀
+    have h₁ : row x y = true := q2 (f := row x) h₀ hy₀
     dsimp only [row] at h₁
     simp only [if_pos (show 0 < y by dsimp [y]; omega), Bool.not_eq_true'] at h₁
-    refine checkAgreement_false h₁ fun t ht => ?_
+    refine q4 h₁ fun t ht => ?_
     have hx : (x+t)%18 = (i+t-1559)%18 := by dsimp [x]; omega
     have hy : (x+y+t)%18 = (i+p+t-1559)%18 := by dsimp [x, y]; omega
-    have hh := h t (by unfold period43 at ht; dsimp [y] at ht; omega)
-    rw [aLow_period hx, aLow_period hy,
-      ← aLow_project (n := i+t) (by omega), ← aLow_project (n := i+p+t) (by omega), hh]
+    have hh := h t (by unfold q7 at ht; dsimp [y] at ht; omega)
+    rw [q38 hx, q38 hy,
+      ← q34 (n := i+t) (by omega), ← q34 (n := i+p+t) (by omega), hh]
   let s := p/18
   let q := (i-1559)/6
   have hp' : p = 18*s := by dsimp [s]; omega
   have hs : 0 < s := by omega
   have hq : i ≤ 1559+6*q+5 := by dsimp [q]; omega
   have hq' : 1559+6*q+5 < i+6 := by dsimp [q]; omega
-  refine c_avoids ⟨q, s, hs, ?_⟩
+  refine q68 ⟨q, s, hs, ?_⟩
   intro t ht
   have hh := h (1559+6*(q+t)+5-i) (by omega)
   rw [show i + (1559+6*(q+t)+5-i) = 1559+6*(q+t)+5 by omega,
       show i+p+(1559+6*(q+t)+5-i) = 1559+6*(q+t+3*s)+5 by omega,
-      a_marker, a_marker] at hh
+      q17, q17] at hh
   omega
 
 
 /- Shift and combine mismatch bits. A set bit in the result certifies a
    mismatch at some offset smaller than the proposed overlap length. -/
-def spread (x : ℕ) : ℕ → ℕ → ℕ
+def q35 (x : ℕ) : ℕ → ℕ → ℕ
   | 0, r => if r = 0 then 0 else x
   | fuel+1, r =>
     let h := r / 2
-    let u := spread x fuel h
+    let u := q35 x fuel h
     (u ||| (u >>> h)) ||| (if r % 2 = 0 then 0 else x >>> (2*h))
 
-lemma spread_sound (x fuel r i : ℕ) (h : (spread x fuel r).testBit i = true) :
+lemma q49 (x fuel r i : ℕ) (h : (q35 x fuel r).testBit i = true) :
     ∃ t < r, x.testBit (i+t) = true := by
   induction fuel generalizing r i with
   | zero =>
     by_cases hr : r = 0
-    · simp [spread, hr] at h
-    · exact ⟨0, by omega, by simpa [spread, hr] using h⟩
+    · simp [q35, hr] at h
+    · exact ⟨0, by omega, by simpa [q35, hr] using h⟩
   | succ fuel ih =>
-    simp only [spread, Nat.testBit_or, Nat.testBit_shiftRight, Bool.or_eq_true] at h
+    simp only [q35, Nat.testBit_or, Nat.testBit_shiftRight, Bool.or_eq_true] at h
     rcases h with (h | h) | h
     · obtain ⟨t, ht, he⟩ := ih _ _ h
       exact ⟨t, by omega, he⟩
@@ -564,196 +564,196 @@ lemma spread_sound (x fuel r i : ℕ) (h : (spread x fuel r).testBit i = true) :
       · exact ⟨2*(r/2), by omega, by simpa [Nat.add_comm] using h⟩
 /- The three bit planes encode the projected letters used in the finite
    prefix check. The equality with the projected word is checked below. -/
-def aPlane0 : ℕ :=
+def q61 : ℕ :=
   0xcc66a318a8d62b318a8d66b318a8c66a358acc62a318a8d66a318acd62a319acc62a359a8c62a318acc66a358a8c62b319a8c62b359a8c62a358acc66a318a8c62b358a8c66b318a8d66a318acd62a318a8c66a358acc62a319a8d62a319acd62a318acc66a358a8c62a319acc62a359a8c62b358a8c66b318a8c62a358acc66a318a8d62b318a8d66b318a8c66a358acc62a318a8d66a318acd62a319acc62a359a8c62a318acc66a358a8c62b319a8c62b359a8c62a358acc66a318a8c62b358a8c66b318a8d66a318acd62a318a8c66a358acc62a319a8d62a319acd62a318acc66a358a8c62a319acc62a359a8c62b318a8c66b358a8c62a359acc62a3198cd46b159885663111acc62a318b9472633499458c99c5332a8d6315196c64e4c669328e4c66318a299453328c62a733249c98d6315196c64e4c66318aa28b19a4ca393198c628a6536654cd2651633663298c533263349947267332498c666714cc98cd6651c99cd265719b18c6ca319acca28c6b19a4ca393191924e4e55193194ce2999319acca39339a4cab318c514ca2998e4c66318aa28b19a4ca393199924e4e55193194ce2999319a4ca393399924c633338a64c6a28a99acca39319a4ca
-def aPlane1 : ℕ :=
+def q60 : ℕ :=
   0x18a8c66a358acc62a318a8c66a358a8c62a318acc66a358a8c62a318acc66a318a8c62a358acc66a318a8c62a358acc66a318a8c62a358acc62a318a8c66a358acc62a318a8c66a358a8c62a318acc66a358a8c62a318acc66a358a8c62a318acc66a318a8c62a358acc66a318a8c62a358acc62a318a8c66a358acc62a318a8c66a358acc62a318a8c66a358a8c62a318acc66a358a8c62a318acc66a318a8c62a358acc66a318a8c62a358acc66a318a8c62a358acc62a318a8c66a358acc62a318a8c66a358a8c62a318acc66a358a8c62a318acc66a358a8c62a318acc66a318a8c62a358acc66a318a8c62a358acc66a318a8c62a358acc62a318a8c66a11888c42a1518c546315088c62a118c45146318c4514499418c4c5463188a288228c63188a28649318c5154318a8c1418c45144c5463188a288228649193188a318c6228a1924c63145062518c63114506315515045146318c451418c514c851454114518c63114518c628a28a8a28a8a318c649328a318c6228a954622893288318a28a8228a318c6228a318c1432498c628aa188a28649193188a318c6228a154622893288318a28a8228a318c6228a0c628a64289328a313190a318c6228a318c
-def aPlane2 : ℕ :=
+def q59 : ℕ :=
   0x4104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104124124124124820824820924104124111041104111041104141110820822208228822082220828220820888244104141411104110820822208228828222082220882088820a08820821050504410444105044108851041104111041411041050422144104410444104410420844208442088208220820882088820a088882208228220844288208820888208820c1411041044412220828222082220882088820a08888220822822084428820882088820a0882082822082088820a08820888208820
 
 def mismatch (p : ℕ) : ℕ :=
-  (aPlane0 ^^^ (aPlane0 >>> p)) ||| (aPlane1 ^^^ (aPlane1 >>> p)) |||
-    (aPlane2 ^^^ (aPlane2 >>> p))
+  (q61 ^^^ (q61 >>> p)) ||| (q60 ^^^ (q60 >>> p)) |||
+    (q59 ^^^ (q59 >>> p))
 
-def aBoundaryPeriod (p : ℕ) : Bool :=
-  let mask := 2 ^ min 1559 (2675-p) - 1
-  (spread (mismatch p) 10 (period43 p) &&& mask) == mask
+def q9 (p : ℕ) : Bool :=
+  let q88 := 2 ^ min 1559 (2675-p) - 1
+  (q35 (mismatch p) 10 (q7 p) &&& q88) == q88
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 200000000 in
-lemma aBoundary_check : scan 2674 (fun u => aBoundaryPeriod (u+1)) = true := by
+lemma q41 : q15 2674 (fun u => q9 (u+1)) = true := by
   decide +kernel
 
-def bitLetter (u v w : Bool) : ℕ := u.toNat + 2*v.toNat + 4*w.toNat
+def q14 (u v w : Bool) : ℕ := u.toNat + 2*v.toNat + 4*w.toNat
 
-lemma bitLetter_inj {u v w u' v' w' : Bool}
-    (h : bitLetter u v w = bitLetter u' v' w') : u = u' ∧ v = v' ∧ w = w' := by
+lemma q46 {u v w u' v' w' : Bool}
+    (h : q14 u v w = q14 u' v' w') : u = u' ∧ v = v' ∧ w = w' := by
   cases u <;> cases v <;> cases w <;> cases u' <;> cases v' <;> cases w' <;>
-    simp_all [bitLetter]
+    simp_all [q14]
 
-def aPlaneWord (n : ℕ) : ℕ :=
-  bitLetter (aPlane0.testBit n) (aPlane1.testBit n) (aPlane2.testBit n)
+def q18 (n : ℕ) : ℕ :=
+  q14 (q61.testBit n) (q60.testBit n) (q59.testBit n)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 60000000 in
-lemma aPlanes_check : scan 3600 (fun n => aPlaneWord n == aTag n) = true := by
+lemma q27 : q15 3600 (fun n => q18 n == q29 n) = true := by
   decide +kernel
 
-lemma mismatch_eq_false {p i : ℕ} (hi : i < 3600) (hj : i+p < 3600)
-    (he : aTag i = aTag (i+p)) : (mismatch p).testBit i = false := by
-  have hw₁ : aPlaneWord i = aTag i :=
-    beq_iff_eq.mp (scan_at (f := fun n => aPlaneWord n == aTag n) aPlanes_check hi)
-  have hw₂ : aPlaneWord (i+p) = aTag (i+p) :=
-    beq_iff_eq.mp (scan_at (f := fun n => aPlaneWord n == aTag n) aPlanes_check hj)
+lemma q30 {p i : ℕ} (hi : i < 3600) (hj : i+p < 3600)
+    (he : q29 i = q29 (i+p)) : (mismatch p).testBit i = false := by
+  have hw₁ : q18 i = q29 i :=
+    beq_iff_eq.mp (q2 (f := fun n => q18 n == q29 n) q27 hi)
+  have hw₂ : q18 (i+p) = q29 (i+p) :=
+    beq_iff_eq.mp (q2 (f := fun n => q18 n == q29 n) q27 hj)
   rw [← hw₁, ← hw₂] at he
-  obtain ⟨h₀, h₁, h₂⟩ := bitLetter_inj (show bitLetter _ _ _ = bitLetter _ _ _ from he)
+  obtain ⟨h₀, h₁, h₂⟩ := q46 (show q14 _ _ _ = q14 _ _ _ from he)
   simp only [mismatch, Nat.testBit_or, Nat.testBit_xor, Nat.testBit_shiftRight, Nat.add_comm p i,
     h₀, h₁, h₂, Bool.xor_self, Bool.or_self]
 
-lemma a_boundary_bounded {i p : ℕ} (hi : i < 1559) (hp : 0 < p)
-    (hj : i+p < 2675) (h : Agrees aTag i (i+p) (period43 p)) : False := by
-  have hc : aBoundaryPeriod (p-1+1) = true :=
-    scan_at (f := fun u => aBoundaryPeriod (u+1)) aBoundary_check (i := p-1) (by omega)
+lemma q28 {i p : ℕ} (hi : i < 1559) (hp : 0 < p)
+    (hj : i+p < 2675) (h : q19 q29 i (i+p) (q7 p)) : False := by
+  have hc : q9 (p-1+1) = true :=
+    q2 (f := fun u => q9 (u+1)) q41 (i := p-1) (by omega)
   rw [show p-1+1=p by omega] at hc
-  unfold aBoundaryPeriod at hc
+  unfold q9 at hc
   have hh := beq_iff_eq.mp hc
   have hm := congrArg (fun x : ℕ => x.testBit i) hh
   have hi' : i < min 1559 (2675-p) := by omega
   simp only [Nat.testBit_and, Nat.testBit_two_pow_sub_one, decide_eq_true hi',
     Bool.and_true] at hm
-  obtain ⟨t, ht, hd⟩ := spread_sound _ _ _ _ hm
+  obtain ⟨t, ht, hd⟩ := q49 _ _ _ _ hm
   have ht' := h t ht
-  have he' : aTag (i+t) = aTag (i+t+p) := by simpa [Nat.add_right_comm] using ht'
-  unfold period43 at ht
-  have hf := mismatch_eq_false (by omega) (by omega) he'
+  have he' : q29 (i+t) = q29 (i+t+p) := by simpa [Nat.add_right_comm] using ht'
+  unfold q7 at ht
+  have hf := q30 (by omega) (by omega) he'
   simp [hd] at hf
 
-lemma a_avoids : AvoidsGe a := by
+lemma q83 : AvoidsGe a := by
   intro ⟨i, p, r, hp, _, hr, he⟩
-  have h : Agrees a i (i+p) r := fun t ht => by
+  have h : q19 a i (i+p) r := fun t ht => by
     simpa [Nat.add_right_comm] using he t ht
   by_cases hi : 1559 ≤ i
-  · exact a_tail hi hp hr h
+  · exact q87 hi hp hr h
   · let j := i+p
     let j₀ := if j < 1667 then j else 1667+(j-1667)%1008
     let p₀ := j₀-i
     have hj₀ : j₀ < 2675 ∧ i < j₀ ∧ j₀ ≤ j := by
       dsimp [j₀, j]
       split <;> omega
-    apply a_boundary_bounded (i := i) (p := p₀) (by omega) (by dsimp [p₀]; omega)
+    apply q28 (i := i) (p := p₀) (by omega) (by dsimp [p₀]; omega)
       (by dsimp [p₀]; omega)
     intro t ht
-    have ht' : t < r := by unfold period43 at ht; dsimp [p₀, j] at *; omega
-    have hh := agrees_map aClass h t ht'
-    simp only [Function.comp_apply, a_project] at hh
+    have ht' : t < r := by unfold q7 at ht; dsimp [p₀, j] at *; omega
+    have hh := q72 q64 h t ht'
+    simp only [Function.comp_apply, q79] at hh
     rw [show i+p₀+t = j₀+t by dsimp [p₀]; omega]
     by_cases hj : j < 1667
     · simpa [j₀, hj, j] using hh
-    · rw [aTag_period (i := j₀+t) (j := j+t) (by simp [j₀, hj]; omega) (by omega)
+    · rw [q69 (i := j₀+t) (j := j+t) (by simp [j₀, hj]; omega) (by omega)
         (by simp only [j₀, if_neg hj]; omega)]
       exact hh
 
 /- Periods witnessing that each smaller fixed letter would create a repetition.
    Each entry is validated against the corresponding letters below. -/
-def aWitnessData : ℕ :=
+def q58 : ℕ :=
   0x611100000001180000000200000110200000000000000021800019022000000002000000000000002220000000230000000040000622040000000000000004300000204400000000400000000000018444000000046000000008000004408000000000000000860000640880000000080000000000000088800000008c0000000100001888100000000000000010c00000811000000001000000000099c6111000000011800000002000001102000000000000000218003390220000000020000000000002c222000000023000000004001c6220400000000000000043000002044000000004000000000003384440000000460000000080002c440800000000000000086001c640880000000080000000000000088800000008c0000000100033888100000000000000010c0005c811000000001000000000001c6111000000011800000002000001102000000000000000218003590220000000020000000000001c222000000023000000004038d6220400000000000000043000032044000000004000000000000004440000000460000000080058c4408000000000000000860000040880000000080000000000003088800000008c0000000100000088100000000000000010c0001c811000000001000000000038e2111000000011800000002000031102000000000000000218000010220000000020000000000038c222000000023000000004000002204000000000000000430006b204400000000400000000000038444000000046000000008001ac4408000000000000000860000640880000000080000000000000088800000008c0000000100001888100000000000000010c000008110000000010000000000000611100000001180000000200000110200000000000000021800021c2200000000200000000000186622000001423000000004000043204000000000000004430000000440000000040000000000001046500000008c00000408c0000000100044886100000000000000008c0000000100001106100000000000000208c0000000100000006100000000000004408c0000000100000086100000000000000008c00000001000810ca100000000000000119000000021800020c220000000020000000000000002200000142300000000400004320400000000000000443000000044000000004000000000000104a30000001840000041840000000000044882300000000400000018400000000000011023000000004000002184000000000000000230000000040000441840000000000000082300000000400000018400000000000811423000000004000003204000000000000204430000000440000000040000000000000046500000008c00004408c0000000100000086100000000000000008c0000000100022a06100000000000006209000000001800000062000002882000000000000000020000088a3000000ec4000000184000000000000120230000000040000032840000000000051046b0000000860000040880000000080000000000003088800000008c0000000100000088100000000000000010c0000c8110000000010000000000000011100000001180000000200003110200000000000000021800001422000000002000000000000044328000004460000000460000000080020923080000000000000204600000000800010430800000000000000046000000008000008308000000000000410460000000080000003080000000000000204600000000800224430800000000000000046000000008000708308000000000009310460000000080000003080000000000002204600000000800000430800000000000000046000000008004086508000000000000008c800000010c0001061100000000100000000000000011000000a11800000002000021902000000000000002218000000220000000020000000000000823280000004600000204600000000800224430800000000000000046000000008000088308000000000000010460000000080000003080000000000002204600000000800000430800000000000000046000000008001206508000000000000208c800000010c0000061100000000100000000000000011000008a118000000020000019020000000000001022180000002200000000200000000000000241800000062000041882000000000000000018000000820000028c2000000000000086120000000030000008c400000010400000000000000003000011a04000002204000000000000000430000328440000000040000000000000086c00003088800000008c0000000100000088100000000000000010c001a0a110000000010000000000000221ac000002220000000230000000040000622040000000000000004300000204400000000400000000000018444000000046000000008000004408000000000000000860000640880000000080000000000000088c00000008c0000000100002346100000000000184408c0000000100000086100000000000000008c0000000100024146100000000000004309000000001800000462000000082000000000000000020000104a300000018400000418400000000000048823000000004000000184000000000009110230000000040000021840000000000000002300000000400004418400000000000000823000000004000000184000000000000120230000000040000032840000000000051046b0000000860000040880000000080000000000003088800000008c0000000100000088100000000000000010c0000c8110000000010000000000000011100000001180000000200003110200000000000000021800001422000000002000000000000044328000004460000000460000000080020923080000000000000204600000000800010430800000000000000046000000008000008308000000000000410460000000080000003080000000000000204600000000800224430800000000000000046000000008000548308000000000009910460000000080000003080000000000002204600000000800000430800000000000000046000000008001206508000000000000208c800000010c0000061100000000100000000000000011000008a1180000000200000190200000000000024221800000022000000002000000000004882418000000620000018820000000000000000180000024200002190200000000000000221800000022000000002000000000000082518000000c20000020c20000000000024c4118000000020000000c2000000000000088118000000020000010c200000000000000011800000002001021942000000000000002320000000430000418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000000208ca000000118000008118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000000088118000000020000010c200000000000000011800000002000481942000000000000082320000000430000018440000000040000000000000004400002284600000000800000640800000000000040886000000088000000008000000000000009060000001880001062080000000000000000600000020800000a3080000000000002184800000000c0000023100000004100000000000000000c000046d100000086100000000000000008c0000000100061106100000000000000208c000000010000000610000000000009e508c00000001000010c8100000000000000110c000000110000000010000000000009011940000002900001102300000000400000218400000000000000023000000004002043284000000000000004640000000860000830880000000080000000000000008800000508c00000001000010c8100000000000000110c0000001100000000100000000000004128c0000006100000106100000000000112208c0000000100000006100000000000004408c0000000100000086100000000000000008c00000001000b1106100000000000000208c000000010000000610000000000008a808c0000000100001888100000000000000010c00000a11000000001000000000000022194000002280000000230000000040000441840000000000000082300000000400000018400000000034512023000000004000002204000000000000000430000328440000000040000000000000086500003088c00000008c0000000100000246100000000000026408c0000000100044886100000000000000008c0000000100001106100000000000000208c0000000100000006100000000000004408c0000000100000086100000000000000008c00000001000810ca100000000000000119000000021800020c2200000000200000000000000022000001423000000004000043204000000000000004430000000440000000040000000000001046500000008c00000408c0000000100044886100000000000000008c0000000100001106100000000000000208c0000000100000006100000000000184408c0000000100000086100000000000000008c0000000100024146100000000000004309000000001800000462000000082000000000000000020000104a3000000244000004184000000000000208230000000040000001840000000000000102300000000400008218400000000000000023000000004000003284000000000000104640000000860000030880000000080000000000000008c00089d08c0000000100001106100000000000000208c0000000100000006100000000000144808c0000000100000088100000000000000010c0000ca110000000010000000000000021940000c223000000023000000004000009184000000000000990230000000040011221840000000000000002300000000400004418400000000000000823000000004000000184000000000000110230000000040000021840000000000000002300000000400204328400000000000000464000000086004c830880000000080000000000000008800000508c00000001000010c8100000000000000110c000000110000000010000000000000411940000002300000102300000000400112218400000000000000023000000004000044184000000000000008230000000040000001840000000000111102300000000400000218400000000000000023000000004002043284000000000000004640000000860000830880000000080000000000000008800000508c00000001000010c8100000000000000110c00000011000000001000000000005023124000004118000000020000000c2000000000000088118000000020000010c200000000000000011800000002000a240c2000000000000004120000000030000000c400006510400000000000000004000001146000061488000000308000000000000020460000000080001043080000000000000004600000000800000830800000000000a81046000000008000000408000000000000020860000a3088000000008000000000000000ca000023158000004118000000020000000c2000000000000088118000000020000010c20000000000000001180000000200102194200000000000000232000000043002c418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000000209060000001880000062080000000000000000600000020800008a3080000000000000184800000000c00010231000000041000000000000000010000002518000001220026220c2000000000000004118000000020000000c2000000000000088118000000020000010c200000000000000011800000002001021942000000000000002320000000430000418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000000208ca000000118000008118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000000088118000000020000010c200000000000000011800000002078432a020000000000000462200000082300000000400000028400000000000000864000050886000000088000000008000000000000111460000013080000003080000000000082684600000000800000830800000000000041046000000008000000308000000000000020460000000080041443080000000000000004800000000c00004831000000c4100000000000000001000000051800000d220000410c2000000000000000118000000020000020c20000000000002c4118000000020000000c20000000000011501180000000200003110200000000000000021800001422000000002000000000000044328000004500000000460000000080000883080000000000000104600000000800000030800000000000a2404600000000800000440800000000000000086000065088000000008000000000000010ca000061118000000118000000020000048c20000000000004c8118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000000088118000000020000010c200000000000000011800000002001021942000000000000002320000000430026418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000000208ca000000118000008118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000007088118000000020000010c200000000000000011800000002001021942000000000000002320000000430000418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000002350b000004408c0000000100000086100000000000000008c00000001000240ca100000000000004119000000021800000c220000000020000000000000002200001142300000000400000320400000000000020443000000044000000004000000000000004830000000c40000831040000000000000000300000010400000518400000000000010c240000000060000011880000002080000000000000000600002340800000440800000000000000086000065088000000008000000000000010ce000061110000000118000000020000011020000000000000002180032e4220000000020000000000000823280000004600000204600000000800224430800000000000000046000000008000088308000000000000010460000000080000003080000000000002204600000000800000430800000000000000046000000008001206508000000000000208c800000010c0000061100000000100000000000000011000008a1180000000200000190200000000000024221800000022000000002000000000004882418000000620000018820000000000000000180000024200002190200000000000000221800000022000000002000000000000082518000000c20000020c20000000000024c4118000000020000000c2000000000000088118000000020000010c200000000000000011800000002001021942000000000000002320000000430000418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000000208ca000000118000008118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000000088118000000020000010c200000000000000011800000002000432a020000000000000462200000082300000000400000028400000000000000864000050886000000088000000008000000000000111460000013080000003080000000000082684600000000800000830800000000000041046000000008000000308000000000000020460000000080041443080000000000000004800000000c00004831000000c4100000000000000001000000051800000d220000410c2000000000000000118000000020000020c20000000000002c4118000000020000000c20000000000011501180000000200003110200000000000000021800001422000000002000000000000044328000004500000000460000000080000883080000000000000104600000000800000030800000000000a2404600000000800000440800000000000000086000065088000000008000000000000010ca000061118000000118000000020000048c20000000000004c8118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000000088118000000020000010c200000000000000011800000002001021942000000000000002320000000430000418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000000208ca000000118000008118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000003088118000000020000010c2000000000000000118000000020004828c2000000000000086120000000030000008c400000010400000000000000004000020946000000488000008308000000000000410460000000080000003080000000000000204600000000800010430800000000000000046000000008000006508000000000000208c800000010c0000061100000000100000000000000011800111a118000000020000220c2000000000000004118000000020000000c200000000000408a11800000002000001902000000000000102218000000220000000020000000000000023280000004900002204600000000800000430800000000000000046000000008000088308000000000000010460000000080000003080000000000002184a00000001800000241800000062000891882000000000000000018000002420000219020000000000000022180000002200000000200000000000008241800000062000001882000000000000000018000000c20004498c2000000000000088118000000020000010c200000000000000011800000002001021942000000000000002320000000430026418440000000040000000000000004400000284600000000800008640800000000000000886000000088000000008000000000000208ca000000118000008118000000020008910c2000000000000000118000000020000220c2000000000000004118000000020000000c2000000000000088118000000020000010c20000000000000001180000000200102194200000000000000232000000043000041844000000004000000000000000440000028460000000080000864080000000000000088600000008800000000800000000
 
-def aPeriodTable : ℕ := 0x4b22ef6661a89c43168b0542812078361a0c05c2c1309038180a048200a04018080200
+def q62 : ℕ := 0x4b22ef6661a89c43168b0542812078361a0c05c2c1309038180a048200a04018080200
 
-def aNeeds (k v : ℕ) : Prop :=
-  if aKnown k = 7 then v < 4 else v < aKnown k
+def q23 (k v : ℕ) : Prop :=
+  if q1 k = 7 then v < 4 else v < q1 k
 
-instance (k v : ℕ) : Decidable (aNeeds k v) := by
-  unfold aNeeds
+instance (k v : ℕ) : Decidable (q23 k v) := by
+  unfold q23
   infer_instance
 
-def aPeriod (k v : ℕ) : ℕ :=
-  digit 9 aPeriodTable (digit 5 aWitnessData (7*k+v))
+def q78 (k v : ℕ) : ℕ :=
+  q26 9 q62 (q26 5 q58 (7*k+v))
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 200000000 in
-lemma aGreedy_check :
-    scan 1595 (fun k => scan 7 (fun v =>
-      if aNeeds k v then
-        let p := aPeriod k v
-        let r := period43 p
-        (k < 1577 || 1559 + p + r ≤ k + 1) && checkFixed aKnown 7 k v p r
+lemma q48 :
+    q15 1595 (fun k => q15 7 (fun v =>
+      if q23 k v then
+        let p := q78 k v
+        let r := q7 p
+        (k < 1577 || 1559 + p + r ≤ k + 1) && q21 q1 7 k v p r
       else true)) = true := by
   decide +kernel
 
-lemma a_local {k v : ℕ} (hv : v < 7) (hn : aNeeds k v) :
-    ∃ i p r, 0 < p ∧ 0 < r ∧ p ≤ 3*r ∧ Witness a k v i p r := by
+lemma q76 {k v : ℕ} (hv : v < 7) (hn : q23 k v) :
+    ∃ i p r, 0 < p ∧ 0 < r ∧ p ≤ 3*r ∧ q13 a k v i p r := by
   let k₀ := if k < 1577 then k else 1577 + (k-1577)%18
   let d := k-k₀
   have hk₀ : k₀ < 1595 := by dsimp [k₀]; split <;> omega
   have hk : k = d+k₀ := by dsimp [d, k₀]; split <;> omega
-  have hn₀ : aNeeds k₀ v := by
+  have hn₀ : q23 k₀ v := by
     by_cases h : k < 1577
     · simpa [k₀, h] using hn
-    · have he : aKnown k₀ = aKnown k :=
-        aKnown_period (by simp [k₀, h]; omega) (by omega)
+    · have he : q1 k₀ = q1 k :=
+        q12 (by simp [k₀, h]; omega) (by omega)
           (by simp only [k₀, if_neg h]; omega)
-      simpa only [aNeeds, he] using hn
-  have h := scan_at (scan_at aGreedy_check hk₀) hv
+      simpa only [q23, he] using hn
+  have h := q2 (q2 q48 hk₀) hv
   simp only [if_pos hn₀, Bool.and_eq_true] at h
   obtain ⟨hb, hw⟩ := h
-  let p := aPeriod k₀ v
-  let r := period43 p
-  obtain ⟨hp, hr, hw'⟩ := fixedWitness (d := d) (w' := a) hw
+  let p := q78 k₀ v
+  let r := q7 p
+  obtain ⟨hp, hr, hw'⟩ := q32 (d := d) (w' := a) hw
     (fun x hx _ hl => by
       by_cases hk' : k < 1577
       · have hd : d = 0 := by simp [d, k₀, hk']
-        simpa [hd] using a_fixed hl
-      · have hk'' : 1577 ≤ k₀ := by simp [k₀, hk']
+        simpa [hd] using q77 hl
+      · have q91 : 1577 ≤ k₀ := by simp [k₀, hk']
         have hb' : 1559 + p + r ≤ k₀ + 1 := by
           simpa [show ¬ k₀ < 1577 by omega, p, r] using hb
         have hx' : 1559 ≤ x := by change k₀+1-(p+r) ≤ x at hx; omega
-        have he : aKnown (d+x) = aKnown x :=
-          aKnown_period (by omega) hx' (by simp only [d, k₀, if_neg hk']; omega)
-        rw [a_fixed (by rwa [he]), he])
+        have he : q1 (d+x) = q1 x :=
+          q12 (by omega) hx' (by simp only [d, k₀, if_neg hk']; omega)
+        rw [q77 (by rwa [he]), he])
   rw [← hk] at hw'
-  exact ⟨_, p, r, hp, hr, by dsimp [r, period43]; omega, hw'⟩
+  exact ⟨_, p, r, hp, hr, by dsimp [r, q7]; omega, hw'⟩
 
-lemma a_greedy (k v : ℕ) (hv : v < a k) :
-    ∃ i p r, 0 < p ∧ 0 < r ∧ p ≤ 3*r ∧ Witness a k v i p r := by
+lemma q82 (k v : ℕ) (hv : v < a k) :
+    ∃ i p r, 0 < p ∧ 0 < r ∧ p ≤ 3*r ∧ q13 a k v i p r := by
   by_cases hmark : 1559 ≤ k ∧ (k-1559)%6=5
-  · have hknown : aKnown k = 7 := by
-      simp [aKnown, not_lt.mpr hmark.1, (aSkeleton_marker _).mpr hmark.2]
+  · have q86 : q1 k = 7 := by
+      simp [q1, not_lt.mpr hmark.1, (q5 _).mpr hmark.2]
     by_cases hv' : v < 4
-    · exact a_local (by omega) (by simpa [aNeeds, hknown] using hv')
+    · exact q76 (by omega) (by simpa [q23, q86] using hv')
     · let q := (k-1559)/6
       have hk : k = 1559+6*q+5 := by dsimp [q]; omega
-      have hv'' : v-4 < c q := by rw [hk, a_marker] at hv; omega
-      obtain ⟨i, r, hr, hi, he, hm⟩ := c_greedy q (v-4) hv''
+      have q90 : v-4 < c q := by rw [hk, q17] at hv; omega
+      obtain ⟨i, r, hr, hi, he, hm⟩ := q67 q (v-4) q90
       refine ⟨1559+6*i, 18*r, 6*r, by omega, by omega, by omega, ?_, ?_, ?_⟩
       · omega
-      · rw [show k-18*r=1559+6*(q-3*r)+5 by omega, a_marker, he]
+      · rw [show k-18*r=1559+6*(q-3*r)+5 by omega, q17, he]
         omega
       · intro t ht
         by_cases h : t%6=5
         · have ht' : t/6 < r-1 := by omega
           rw [show 1559+6*i+t=1559+6*(i+t/6)+5 by omega,
             show 1559+6*i+18*r+t=1559+6*(i+3*r+t/6)+5 by omega,
-            a_marker, a_marker, hm _ ht']
-        · have he' := aKnown_period (i := 1559+6*i+t) (j := 1559+6*i+18*r+t)
+            q17, q17, hm _ ht']
+        · have he' := q12 (i := 1559+6*i+t) (j := 1559+6*i+18*r+t)
             (by omega) (by omega) (by omega)
           simp only [a, if_neg (show ¬ (1559 ≤ 1559+6*i+t ∧
               (1559+6*i+t-1559)%6=5) by omega),
             if_neg (show ¬ (1559 ≤ 1559+6*i+18*r+t ∧
               (1559+6*i+18*r+t-1559)%6=5) by omega)]
           exact he'
-  · have he : a k = aKnown k := by simp [a, hmark]
-    have hlt : aKnown k < 7 := aKnown_fixed hmark
-    have hv' : v < aKnown k := by omega
-    exact a_local (by omega) (by unfold aNeeds; split <;> omega)
+  · have he : a k = q1 k := by simp [a, hmark]
+    have hlt : q1 k < 7 := q63 hmark
+    have hv' : v < q1 k := by omega
+    exact q76 (by omega) (by unfold q23; split <;> omega)
 
-lemma a_least : LexLeast AvoidsGe a := ge_least a a_avoids a_greedy
+lemma q85 : LexLeast AvoidsGe a := q81 a q83 q82
 
 end Proof_S_oeis_a277141
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a277141.main := by
   intro f g hf hg n
-  rw [Proof_S_oeis_a277141.least_unique hf Proof_S_oeis_a277141.a_least,
-    Proof_S_oeis_a277141.least_unique hg Proof_S_oeis_a277141.c_least,
+  rw [Proof_S_oeis_a277141.q31 hf Proof_S_oeis_a277141.q85,
+    Proof_S_oeis_a277141.q31 hg Proof_S_oeis_a277141.q84,
     show 336*n+1666 = 1559+6*(56*n+17)+5 by omega,
-    Proof_S_oeis_a277141.a_marker]
+    Proof_S_oeis_a277141.q17]
