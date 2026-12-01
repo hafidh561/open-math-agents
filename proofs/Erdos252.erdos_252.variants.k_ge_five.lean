@@ -80,24 +80,24 @@ theorem tendsto_sqrt_div_nat : Tendsto (fun n : ℕ => √(n : ℝ) / (n : ℝ))
       (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
 
 /-- The reciprocal product centered at its largest factor. -/
-def descRecip (h : ℕ) (x : ℝ) : ℝ := 1 / ∏ j ∈ Finset.range h, (x - (j : ℝ))
+def q19 (h : ℕ) (x : ℝ) : ℝ := 1 / ∏ j ∈ Finset.range h, (x - (j : ℝ))
 
 /-- The Stirling expansion of the `j+1` factor product through reciprocal degree `L`. -/
-def stirlingPoly (j L : ℕ) (x : ℝ) : ℝ :=
+def q12 (j L : ℕ) (x : ℝ) : ℝ :=
   ∑ i ∈ Finset.range L, (Nat.stirlingSecond i j : ℝ) / x ^ (i + 1)
 
 /-- The exact remainder after the finite Stirling expansion. -/
-def stirlingErr (j L : ℕ) (x : ℝ) : ℝ := descRecip (j + 1) x - stirlingPoly j L x
+def q9 (j L : ℕ) (x : ℝ) : ℝ := q19 (j + 1) x - q12 j L x
 
-theorem descRecip_succ (h : ℕ) (x : ℝ) : descRecip (h + 1) x = descRecip h x / (x - (h : ℝ)) := by
-  simp only [descRecip, Finset.prod_range_succ, div_div]
+theorem descRecip_succ (h : ℕ) (x : ℝ) : q19 (h + 1) x = q19 h x / (x - (h : ℝ)) := by
+  simp only [q19, Finset.prod_range_succ, div_div]
 
-theorem descRecip_one (x : ℝ) : descRecip 1 x = 1 / x := by simp [descRecip]
+theorem descRecip_one (x : ℝ) : q19 1 x = 1 / x := by simp [q19]
 
 /-- The finite coefficient recurrence holds at every truncation order. -/
-theorem stirlingPoly_recurrence (j L : ℕ) (x : ℝ) : stirlingPoly (j + 1) (L + 1) x =
-      (stirlingPoly j L x + ((j : ℝ) + 1) * stirlingPoly (j + 1) L x) / x := by
-  simp only [stirlingPoly, Finset.sum_range_succ', Nat.stirlingSecond_zero_succ, Nat.cast_zero,
+theorem stirlingPoly_recurrence (j L : ℕ) (x : ℝ) : q12 (j + 1) (L + 1) x =
+      (q12 j L x + ((j : ℝ) + 1) * q12 (j + 1) L x) / x := by
+  simp only [q12, Finset.sum_range_succ', Nat.stirlingSecond_zero_succ, Nat.cast_zero,
     zero_div, add_zero, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
   refine Finset.sum_congr rfl fun i _ => ?_
   push_cast [Nat.stirlingSecond_succ_succ]
@@ -105,16 +105,16 @@ theorem stirlingPoly_recurrence (j L : ℕ) (x : ℝ) : stirlingPoly (j + 1) (L 
 
 /-- Consequently the exact errors obey a positive finite recurrence. -/
 theorem stirlingErr_recurrence (j L : ℕ) (x : ℝ) (hx : x ≠ 0) (hxj : x - ((j : ℝ) + 1) ≠ 0) :
-    stirlingErr (j + 1) (L + 1) x =
-      (stirlingErr j L x + ((j : ℝ) + 1) * stirlingErr (j + 1) L x) / x := by
-  simp only [stirlingErr, stirlingPoly_recurrence, descRecip_succ (j + 1), Nat.cast_succ]
+    q9 (j + 1) (L + 1) x =
+      (q9 j L x + ((j : ℝ) + 1) * q9 (j + 1) L x) / x := by
+  simp only [q9, stirlingPoly_recurrence, descRecip_succ (j + 1), Nat.cast_succ]
   field_simp
   ring
 
 /-- A centered descending product is positive and its reciprocal is at most
 `1/x` once all its factors other than `x` are at least one. -/
 theorem descRecip_bounds (h H : ℕ) (x : ℝ) (hh : 1 ≤ h) (hH : h ≤ H) (hx : (H : ℝ) ≤ x) :
-    0 < descRecip h x ∧ descRecip h x ≤ 1 / x := by
+    0 < q19 h x ∧ q19 h x ≤ 1 / x := by
   induction h, hh using Nat.le_induction with
   | base => rw [descRecip_one]; exact
     ⟨one_div_pos.mpr (lt_of_lt_of_le one_pos ((Nat.one_le_cast.mpr hH).trans hx)), le_rfl⟩
@@ -127,15 +127,15 @@ theorem descRecip_bounds (h H : ℕ) (x : ℝ) (hh : 1 ≤ h) (hH : h ≤ H) (hx
 /-- The finite error bound is uniform over all product lengths `1..H`.
 No convergence theorem or unproved asymptotic hypothesis is used. -/
 theorem stirlingErr_bounds (H L : ℕ) (x : ℝ) (hx : (H : ℝ) ≤ x) (j : ℕ) (hH : j + 1 ≤ H) :
-    0 ≤ stirlingErr j L x ∧ stirlingErr j L x ≤ (H : ℝ) ^ L / x ^ (L + 1) := by
+    0 ≤ q9 j L x ∧ q9 j L x ≤ (H : ℝ) ^ L / x ^ (L + 1) := by
   have hxpos : 0 < x := lt_of_lt_of_le (by exact_mod_cast (show 0 < H by omega)) hx
   induction L generalizing j with
   | zero =>
     have h := descRecip_bounds (j + 1) H x j.succ_pos hH hx
-    simpa [stirlingErr, stirlingPoly] using And.intro h.1.le h.2
+    simpa [q9, q12] using And.intro h.1.le h.2
   | succ L ih =>
     obtain _ | j := j
-    · simp [stirlingErr, descRecip_one, stirlingPoly, Finset.sum_range_succ', Nat.stirlingSecond]
+    · simp [q9, descRecip_one, q12, Finset.sum_range_succ', Nat.stirlingSecond]
       positivity
     have hjR : (j : ℝ) + 2 ≤ H := by exact_mod_cast hH
     have hprev := ih j (by omega)
@@ -150,8 +150,8 @@ theorem stirlingErr_bounds (H L : ℕ) (x : ℝ) (hx : (H : ℝ) ≤ x) (j : ℕ
 /-- The generic descending product is exactly the actual ascending-factorial
 denominator when centered at its largest factor. -/
 theorem descRecip_centered (n h : ℕ) :
-    descRecip h ((n + h : ℕ) : ℝ) = 1 / ((n + 1).ascFactorial h : ℝ) := by
-  rw [descRecip, ← Nat.add_descFactorial_eq_ascFactorial,
+    q19 h ((n + h : ℕ) : ℝ) = 1 / ((n + 1).ascFactorial h : ℝ) := by
+  rw [q19, ← Nat.add_descFactorial_eq_ascFactorial,
     Nat.descFactorial_eq_prod_range, Nat.cast_prod]
   exact congrArg (fun y : ℝ => 1 / y) (Finset.prod_congr rfl fun j hj =>
     (Nat.cast_sub (by have := Finset.mem_range.mp hj; omega)).symm)
@@ -164,24 +164,24 @@ def seriesPrefix (k n : ℕ) : ℝ :=
   ∑ m ∈ Finset.range n, (σ k m : ℝ) / (m.factorial : ℝ)
 
 /-- The actual factorial tail starting at `n`, scaled by `(n-1)!`. -/
-def scaledTail (k n : ℕ) : ℝ := ((n - 1).factorial : ℝ) * (alpha k - seriesPrefix k n)
+def q17 (k n : ℕ) : ℝ := ((n - 1).factorial : ℝ) * (alpha k - seriesPrefix k n)
 
 /-- One actual ascending-factorial term in the scaled tail. -/
-def blockTerm (k n j : ℕ) : ℝ := (σ k (n + j) : ℝ) / (n.ascFactorial (j + 1) : ℝ)
+def q20 (k n j : ℕ) : ℝ := (σ k (n + j) : ℝ) / (n.ascFactorial (j + 1) : ℝ)
 
 /-- The generic finite Stirling expansion, in the `n!` indexing convention. -/
 def tailMain (k n : ℕ) : ℝ := ∑ j ∈ Finset.range (k + 1),
-    (σ k (n + (j + 1)) : ℝ) * stirlingPoly j (k + 1) ((n + (j + 1) : ℕ) : ℝ)
+    (σ k (n + (j + 1)) : ℝ) * q12 j (k + 1) ((n + (j + 1) : ℕ) : ℝ)
 
 /-- The exact error between the actual generic tail and its finite expansion. -/
-def tailErr (k n : ℕ) : ℝ := scaledTail k (n + 1) - tailMain k n
+def tailErr (k n : ℕ) : ℝ := q17 k (n + 1) - tailMain k n
 
 /-- The omitted actual tail after `H` ascending-factorial terms. -/
-def omittedTail (k n H : ℕ) : ℝ := ∑' r : ℕ, blockTerm k (n + 1) (r + H)
+def omittedTail (k n H : ℕ) : ℝ := ∑' r : ℕ, q20 k (n + 1) (r + H)
 
 /-- The finite part of the actual expansion error. -/
 def finiteErr (k n : ℕ) : ℝ := ∑ j ∈ Finset.range (k + 1),
-    (σ k (n + (j + 1)) : ℝ) * stirlingErr j (k + 1) ((n + (j + 1) : ℕ) : ℝ)
+    (σ k (n + (j + 1)) : ℝ) * q9 j (k + 1) ((n + (j + 1) : ℕ) : ℝ)
 
 /-- The factorial-scaled actual prefix is integral for every exponent. -/
 theorem seriesPrefix_integral (k n : ℕ) :
@@ -194,29 +194,29 @@ theorem seriesPrefix_integral (k n : ℕ) :
 
 /-- Rationality makes every sufficiently late actual scaled tail integral. -/
 theorem eventually_scaledTail_integral (k : ℕ) (hx : ¬ Irrational (alpha k)) :
-    ∀ᶠ n : ℕ in atTop, ∃ z : ℤ, scaledTail k n = z := by
+    ∀ᶠ n : ℕ in atTop, ∃ z : ℤ, q17 k n = z := by
   obtain ⟨r, hr⟩ := exists_rat_of_not_irrational hx
   filter_upwards [eventually_ge_atTop (r.den + 1)] with n hn
   obtain ⟨c, hc⟩ := Nat.dvd_factorial r.pos (by omega : r.den ≤ n - 1)
   obtain ⟨zp, hzp⟩ := seriesPrefix_integral k n
   refine ⟨(c : ℤ) * r.num - zp, ?_⟩
-  rw [scaledTail, mul_sub, hzp, hr, Rat.cast_def, hc]
+  rw [q17, mul_sub, hzp, hr, Rat.cast_def, hc]
   push_cast
   field_simp
 
 private theorem scaled_summand_eq_blockTerm (k n j : ℕ) (hn : 0 < n) :
-    ((n - 1).factorial : ℝ) * ((σ k (j + n) : ℝ) / ((j + n).factorial : ℝ)) = blockTerm k n j := by
-  rw [Nat.add_comm j n, blockTerm, mul_div_left_comm, show n + j = n + (j + 1) - 1 by omega,
+    ((n - 1).factorial : ℝ) * ((σ k (j + n) : ℝ) / ((j + n).factorial : ℝ)) = q20 k n j := by
+  rw [Nat.add_comm j n, q20, mul_div_left_comm, show n + j = n + (j + 1) - 1 by omega,
     ← Nat.factorial_mul_ascFactorial' n (j + 1) hn, Nat.cast_mul, div_mul_eq_div_div,
     div_self (by positivity), mul_one_div]
 
-theorem hasSum_blockTerm (k n : ℕ) (hn : 0 < n) : HasSum (blockTerm k n) (scaledTail k n) := by
-  rw [scaledTail, alpha, seriesPrefix, ← (summable_sigma_factorial k).sum_add_tsum_nat_add n,
+theorem hasSum_blockTerm (k n : ℕ) (hn : 0 < n) : HasSum (q20 k n) (q17 k n) := by
+  rw [q17, alpha, seriesPrefix, ← (summable_sigma_factorial k).sum_add_tsum_nat_add n,
     add_sub_cancel_left]
   exact (((summable_nat_add_iff n).2 (summable_sigma_factorial k)).hasSum.mul_left _).congr_fun
     fun j => (scaled_summand_eq_blockTerm k n j hn).symm
 
-theorem blockTerm_nonneg (k n j : ℕ) : 0 ≤ blockTerm k n j :=
+theorem blockTerm_nonneg (k n j : ℕ) : 0 ≤ q20 k n j :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
 theorem omittedTail_nonneg (k n H : ℕ) : 0 ≤ omittedTail k n H :=
@@ -225,21 +225,21 @@ theorem omittedTail_nonneg (k n H : ℕ) : 0 ≤ omittedTail k n H :=
 /-- Exact decomposition of the generic actual expansion error into the
 omitted infinite tail and the finite denominator remainders. -/
 theorem tailErr_eq (k n : ℕ) : tailErr k n = omittedTail k n (k + 1) + finiteErr k n := by
-  unfold tailErr tailMain finiteErr omittedTail stirlingErr
+  unfold tailErr tailMain finiteErr omittedTail q9
   rw [← (hasSum_blockTerm k (n + 1) (by omega)).tsum_eq,
     ← (hasSum_blockTerm k (n + 1) (by omega)).summable.sum_add_tsum_nat_add (k + 1)]
   simp_rw [descRecip_centered, mul_sub, Finset.sum_sub_distrib]
-  simp only [blockTerm, Nat.add_right_comm n 1, Nat.add_assoc, mul_one_div]
+  simp only [q20, Nat.add_right_comm n 1, Nat.add_assoc, mul_one_div]
   ring
 
-theorem scaledTail_expansion (k n : ℕ) : scaledTail k (n + 1) = tailMain k n + tailErr k n :=
+theorem scaledTail_expansion (k n : ℕ) : q17 k (n + 1) = tailMain k n + tailErr k n :=
   (add_sub_cancel _ _).symm
 
 /-- The finite main term with both indices in the zero-based convention. -/
 theorem tailMain_eq_range (k n : ℕ) : tailMain k n =
       ∑ j ∈ Finset.range (k + 1), ∑ i ∈ Finset.range (k + 1), (Nat.stirlingSecond i j : ℝ) *
           (σ k (n + (j + 1)) : ℝ) / ((n + (j + 1) : ℕ) : ℝ) ^ (i + 1) := by
-  simp only [tailMain, stirlingPoly, Finset.mul_sum, div_eq_mul_inv, mul_comm, mul_assoc,
+  simp only [tailMain, q12, Finset.mul_sum, div_eq_mul_inv, mul_comm, mul_assoc,
     mul_left_comm]
 
 theorem poly_ascending_bound (d n r : ℕ) (hd : 0 < d) :
@@ -268,9 +268,9 @@ theorem sigma_le_pow_succ_div_sqrt (k n m : ℕ) (hnm : n + 1 ≤ m) :
     _ ≤ _ := by gcongr; exact_mod_cast hnm
 
 /-- Every omitted actual term obeys a fixed geometric majorant. -/
-theorem omittedTerm_le (k n r : ℕ) : blockTerm k (n + 1) (r + (k + 1)) ≤
+theorem omittedTerm_le (k n r : ℕ) : q20 k (n + 1) (r + (k + 1)) ≤
       (64 / √((n : ℝ) + 1)) * ((k + 1 : ℕ) : ℝ) ^ (k + 1) / ((n : ℝ) + 1) ^ (r + 1) := by
-  unfold blockTerm
+  unfold q20
   refine (div_le_div_of_nonneg_right
     (sigma_le_pow_succ_div_sqrt k n _ (by omega)) (Nat.cast_nonneg _)).trans ?_
   simpa only [mul_div_assoc] using mul_le_mul_of_nonneg_left (poly_block_le (k + 1) n r (by omega))
@@ -287,7 +287,7 @@ theorem hasSum_geometric_recip (C : ℝ) (n : ℕ) (hn : 0 < n) :
 
 theorem omittedTail_le (k n : ℕ) (hn : 0 < n) : omittedTail k n (k + 1) ≤
       ((64 / √((n : ℝ) + 1)) * ((k + 1 : ℕ) : ℝ) ^ (k + 1)) / (n : ℝ) := by
-  have hs : Summable (fun r : ℕ => blockTerm k (n + 1) (r + (k + 1))) :=
+  have hs : Summable (fun r : ℕ => q20 k (n + 1) (r + (k + 1))) :=
     (summable_nat_add_iff (k + 1)).2 (hasSum_blockTerm k (n + 1) (by omega)).summable
   simpa only [omittedTail, (hasSum_geometric_recip _ n hn).tsum_eq] using
     hs.tsum_le_tsum (omittedTerm_le k n) (hasSum_geometric_recip _ n hn).summable
@@ -305,7 +305,7 @@ theorem omittedTail_scaled_le (k n : ℕ) (hn : 0 < n) : ((n : ℝ) + 1) * omitt
 /-- Each scaled finite remainder is bounded by the same vanishing square-root majorant. -/
 theorem finiteErr_term_bound (k n j : ℕ) (hn : k + 1 ≤ n) (hj : j < k + 1) :
     ‖((n : ℝ) + 1) * (σ k (n + (j + 1)) : ℝ) *
-      stirlingErr j (k + 1) ((n + (j + 1) : ℕ) : ℝ)‖ ≤
+      q9 j (k + 1) ((n + (j + 1) : ℕ) : ℝ)‖ ≤
         (64 * ((k : ℝ) + 1) ^ (k + 1)) / √((n : ℝ) + 1) := by
   have hx : (0 : ℝ) < ((n + (j + 1) : ℕ) : ℝ) := by positivity
   have he := stirlingErr_bounds (k + 1) (k + 1) ((n + (j + 1) : ℕ) : ℝ)
@@ -373,10 +373,10 @@ def phase (k n : ℕ) : ℝ := (σ k n : ℝ) / (n : ℝ) ^ k
 def divTerm (k d n : ℕ) : ℝ := if d ∣ n then 1 / (d : ℝ) ^ k else 0
 
 /-- The exact progression mean of one reciprocal-divisor term. -/
-def meanTerm (k Q A d : ℕ) : ℝ :=
+def q7 (k Q A d : ℕ) : ℝ :=
   if Nat.gcd d Q ∣ A then (Nat.gcd d Q : ℝ) / (d : ℝ) ^ (k + 1) else 0
 
-def progMean (k Q A : ℕ) : ℝ := ∑' d : ℕ, meanTerm k Q A d
+def progMean (k Q A : ℕ) : ℝ := ∑' d : ℕ, q7 k Q A d
 
 /-- The phase is the finite sum of its reciprocal divisor powers. -/
 theorem hasSum_divTerm (k : ℕ) {n : ℕ} (hn : 0 < n) :
@@ -416,8 +416,8 @@ private theorem tendsto_count_modEq_div {r : ℕ} (hr : 0 < r) (v : ℕ) :
 /-- Each reciprocal-divisor term has the exact local gcd mean. -/
 theorem divTerm_cesaro {k : ℕ} (hk : 0 < k) (Q A d : ℕ) :
     Tendsto (fun N : ℕ => (∑ n ∈ Finset.range N, divTerm k d (Q * n + A)) / (N : ℝ)) atTop
-      (𝓝 (meanTerm k Q A d)) := by
-  simp_rw [divTerm_sum_eq_count, meanTerm]
+      (𝓝 (q7 k Q A d)) := by
+  simp_rw [divTerm_sum_eq_count, q7]
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp [zero_pow hk.ne', zero_pow (Nat.succ_ne_zero k)]
   by_cases hcompat : Nat.gcd d Q ∣ A
@@ -469,12 +469,12 @@ theorem divTerm_cesaro_bound {k Q A : ℕ} (hk : 0 < k) (hQ : 0 < Q) (hA : 0 < A
   nlinarith [mul_le_mul_of_nonneg_left hmul (pow_nonneg hdR.le k)]
 
 theorem meanTerm_bounds {k Q : ℕ} (hQ : 0 < Q) (A d : ℕ) :
-    0 ≤ meanTerm k Q A d ∧ meanTerm k Q A d ≤ (Q : ℝ) / (d : ℝ) ^ (k + 1) := by
-  unfold meanTerm
+    0 ≤ q7 k Q A d ∧ q7 k Q A d ≤ (Q : ℝ) / (d : ℝ) ^ (k + 1) := by
+  unfold q7
   split_ifs <;> refine ⟨by positivity, ?_⟩ <;>
     first | positivity | (gcongr; exact_mod_cast Nat.gcd_le_right d hQ)
 
-theorem summable_meanTerm {k Q : ℕ} (hk : 0 < k) (hQ : 0 < Q) (A : ℕ) : Summable (meanTerm k Q A) :=
+theorem summable_meanTerm {k Q : ℕ} (hk : 0 < k) (hQ : 0 < Q) (A : ℕ) : Summable (q7 k Q A) :=
   .of_nonneg_of_le (fun d => (meanTerm_bounds hQ A d).1) (fun d => (meanTerm_bounds hQ A d).2)
     (by simpa only [mul_one_div] using
       (Real.summable_one_div_nat_pow.mpr (by omega : 1 < k + 1)).mul_left (Q : ℝ))
@@ -523,16 +523,16 @@ theorem gcd_eq_prime_or_one {ell : ℕ} (hp : ell.Prime) (d : ℕ) :
   · simpa [h] using (hp.coprime_iff_not_dvd.mpr h).symm.gcd_eq_one
 
 theorem progMean_multiples (k : ℕ) {Q ell : ℕ} (hell : 0 < ell) (hc : ell.Coprime Q) (A : ℕ) :
-    (∑' d : ℕ, if ell ∣ d then meanTerm k Q A d else 0) = progMean k Q A / (ell : ℝ) ^ (k + 1) := by
-  have hs : Function.support (fun d : ℕ => if ell ∣ d then meanTerm k Q A d else 0) ⊆
+    (∑' d : ℕ, if ell ∣ d then q7 k Q A d else 0) = progMean k Q A / (ell : ℝ) ^ (k + 1) := by
+  have hs : Function.support (fun d : ℕ => if ell ∣ d then q7 k Q A d else 0) ⊆
       Set.range (ell * ·) := by simp [Set.mem_range, dvd_def, eq_comm]
-  simpa [meanTerm, hc.gcd_mul_left_cancel, mul_pow, ite_div, div_div, mul_comm, progMean,
+  simpa [q7, hc.gcd_mul_left_cancel, mul_pow, ite_div, div_div, mul_comm, progMean,
     ← tsum_div_const] using ((mul_right_injective₀ hell.ne').tsum_eq hs).symm
 
 theorem meanTerm_refine (k : ℕ) {Q ell : ℕ} (hp : ell.Prime) (hc : ell.Coprime Q) (B d : ℕ) :
-    meanTerm k (Q * ell) B d = meanTerm k Q B d +
-        (if ell ∣ B then (ell : ℝ) - 1 else -1) * (if ell ∣ d then meanTerm k Q B d else 0) := by
-  simp only [meanTerm, hc.symm.gcd_mul, gcd_eq_prime_or_one hp]
+    q7 k (Q * ell) B d = q7 k Q B d +
+        (if ell ∣ B then (ell : ℝ) - 1 else -1) * (if ell ∣ d then q7 k Q B d else 0) := by
+  simp only [q7, hc.symm.gcd_mul, gcd_eq_prime_or_one hp]
   have hprod : Nat.gcd d Q * ell ∣ B ↔ Nat.gcd d Q ∣ B ∧ ell ∣ B :=
     ⟨fun h => ⟨dvd_of_mul_right_dvd h, dvd_of_mul_left_dvd h⟩,
       fun h => (hc.symm.gcd_left d).mul_dvd_of_dvd_of_dvd h.1 h.2⟩
@@ -544,11 +544,11 @@ theorem progMean_refine {k Q A B ell : ℕ} (hk : 0 < k) (hQ : 0 < Q)
     progMean k (Q * ell) B = progMean k Q A *
         (1 - 1 / (ell : ℝ) ^ (k + 1) + if ell ∣ B then 1 / (ell : ℝ) ^ k else 0) := by
   have hs := summable_meanTerm hk hQ B
-  have hm : Summable (fun d => if ell ∣ d then meanTerm k Q B d else 0) :=
+  have hm : Summable (fun d => if ell ∣ d then q7 k Q B d else 0) :=
     hs.summable_of_eq_zero_or_self (fun d => by by_cases h : ell ∣ d <;> simp [h])
   rw [← (show progMean k Q B = progMean k Q A from
-    tsum_congr fun d => by simp only [meanTerm, hAB.dvd_iff (Nat.gcd_dvd_right d Q)])]
-  change (∑' d, meanTerm k (Q * ell) B d) = _
+    tsum_congr fun d => by simp only [q7, hAB.dvd_iff (Nat.gcd_dvd_right d Q)])]
+  change (∑' d, q7 k (Q * ell) B d) = _
   simp_rw [meanTerm_refine k hp hc B]
   rw [hs.tsum_add (hm.mul_left _), tsum_mul_left, progMean_multiples k hp.pos hc]
   change progMean k Q B + _ = _
@@ -587,7 +587,7 @@ theorem isolated_shift_not_tendsto_zero {k : ℕ} (hk : 0 < k)
   have hdiff : c i₀ * progMean k Q (A + r i₀) * (1 / (L : ℝ) ^ k) = 0 := by
     simpa [mul_assoc] using h₁
   refine (mul_ne_zero (mul_ne_zero hc (lt_of_lt_of_le one_pos ?_).ne') (by positivity)) hdiff
-  simpa [progMean, meanTerm] using
+  simpa [progMean, q7] using
     (summable_meanTerm hk hQ (A + r i₀)).le_tsum 1 fun d _ => (meanTerm_bounds hQ _ d).1
 
 /-!
@@ -640,130 +640,130 @@ theorem cube_core {order ell : ℕ} (hell : ell < order) {n : ℕ}
     simp only [hc, zero_mul, zero_add, Finset.sum_mul, cubeWeight] at hm ⊢
     exact (Finset.sum_congr rfl fun a _ => by ring).trans hm
 
-abbrev GridVertex (k : ℕ) := Fin k → Fin (k + 2)
+abbrev q1 (k : ℕ) := Fin k → Fin (k + 2)
 
 def gridBound (k : ℕ) : ℕ := (k + 2) ^ k - 1
 
-def gridSpacing (k : ℕ) : ℕ := (gridBound k).factorial
+def q4 (k : ℕ) : ℕ := (gridBound k).factorial
 
-def gridBase (k : ℕ) : ℕ := 1 + k * gridSpacing k * gridBound k
+def q18 (k : ℕ) : ℕ := 1 + k * q4 k * gridBound k
 
-def gridIndex (k : ℕ) (e : GridVertex k) : ℕ := ∑ j : Fin k, (e j).val * (k + 2) ^ j.val
+def q8 (k : ℕ) (e : q1 k) : ℕ := ∑ j : Fin k, (e j).val * (k + 2) ^ j.val
 
-def gridWeightedIndex (k : ℕ) (e : GridVertex k) : ℕ :=
+def q16 (k : ℕ) (e : q1 k) : ℕ :=
   ∑ j : Fin k, (j.val + 1) * (e j).val * (k + 2) ^ j.val
 
-def gridMult (k : ℕ) (e : GridVertex k) : ℕ := gridBase k + gridSpacing k * gridIndex k e
+def q2 (k : ℕ) (e : q1 k) : ℕ := q18 k + q4 k * q8 k e
 
-def gridOffset (k : ℕ) (e : GridVertex k) : ℕ := gridSpacing k * gridWeightedIndex k e
+def q5 (k : ℕ) (e : q1 k) : ℕ := q4 k * q16 k e
 
-def gridShift (k : ℕ) (e : GridVertex k) (j : ℕ) : ℕ := (j + 1) * gridMult k e - gridOffset k e
+def q3 (k : ℕ) (e : q1 k) (j : ℕ) : ℕ := (j + 1) * q2 k e - q5 k e
 
-def gridZero (k : ℕ) : GridVertex k := fun _ => 0
+def gridZero (k : ℕ) : q1 k := fun _ => 0
 
-def gridModulus (k : ℕ) : ℕ := ∏ e : GridVertex k, (gridMult k e) ^ 2
+def q6 (k : ℕ) : ℕ := ∏ e : q1 k, (q2 k e) ^ 2
 
 /-- Every symbolic radix index lies in the prescribed finite interval. -/
-theorem gridIndex_le (k : ℕ) (e : GridVertex k) : gridIndex k e ≤ gridBound k :=
+theorem gridIndex_le (k : ℕ) (e : q1 k) : q8 k e ≤ gridBound k :=
   Nat.le_sub_one_of_lt (finFunctionFinEquiv e).isLt
 
 /-- Fixed-length radix encodings distinguish all vertices. -/
-theorem gridIndex_injective (k : ℕ) : Function.Injective (gridIndex k) :=
+theorem gridIndex_injective (k : ℕ) : Function.Injective (q8 k) :=
   fun _ _ h => finFunctionFinEquiv.injective (Fin.ext h)
 
-theorem gridIndex_zero (k : ℕ) : gridIndex k (gridZero k) = 0 := by simp [gridIndex, gridZero]
+theorem gridIndex_zero (k : ℕ) : q8 k (gridZero k) = 0 := by simp [q8, gridZero]
 
 /-- The coordinate-weighted index is at most the dimension times the index. -/
-theorem gridWeightedIndex_le (k : ℕ) (e : GridVertex k) :
-    gridWeightedIndex k e ≤ k * gridIndex k e := by
-  simp only [gridWeightedIndex, gridIndex, Finset.mul_sum]
+theorem gridWeightedIndex_le (k : ℕ) (e : q1 k) :
+    q16 k e ≤ k * q8 k e := by
+  simp only [q16, q8, Finset.mul_sum]
   refine Finset.sum_le_sum fun j _ => ?_
   simpa only [mul_assoc] using Nat.mul_le_mul_right ((e j).val * (k + 2) ^ j.val) j.isLt
 
-theorem gridMult_pos (k : ℕ) (e : GridVertex k) : 0 < gridMult k e :=
+theorem gridMult_pos (k : ℕ) (e : q1 k) : 0 < q2 k e :=
   Nat.add_pos_left (Nat.add_pos_left Nat.one_pos _) _
 
 /-- Each multiplier is one modulo the factorial spacing. -/
-theorem gridMult_coprime_spacing (k : ℕ) (e : GridVertex k) :
-    Nat.Coprime (gridMult k e) (gridSpacing k) := by
-  simp only [gridMult, gridBase, Nat.coprime_add_mul_left_left, Nat.coprime_add_mul_right_left,
-    Nat.mul_right_comm k (gridSpacing k) (gridBound k), Nat.coprime_one_left_eq_true]
+theorem gridMult_coprime_spacing (k : ℕ) (e : q1 k) :
+    Nat.Coprime (q2 k e) (q4 k) := by
+  simp only [q2, q18, Nat.coprime_add_mul_left_left, Nat.coprime_add_mul_right_left,
+    Nat.mul_right_comm k (q4 k) (gridBound k), Nat.coprime_one_left_eq_true]
 
-private theorem multipliers_coprime_of_index_lt {k : ℕ} {e f : GridVertex k}
-    (hef : gridIndex k e < gridIndex k f) : Nat.Coprime (gridMult k e) (gridMult k f) := by
+private theorem multipliers_coprime_of_index_lt {k : ℕ} {e f : q1 k}
+    (hef : q8 k e < q8 k f) : Nat.Coprime (q2 k e) (q2 k f) := by
   apply Nat.coprime_of_dvd
   intro l hl hle hlf
-  have hlD : Nat.Coprime l (gridSpacing k) := (gridMult_coprime_spacing k e).coprime_dvd_left hle
+  have hlD : Nat.Coprime l (q4 k) := (gridMult_coprime_spacing k e).coprime_dvd_left hle
   have hd := Nat.dvd_sub hlf hle
-  simp only [gridMult, Nat.add_sub_add_left, ← Nat.mul_sub_left_distrib] at hd
-  have hdiff : l ∣ gridIndex k f - gridIndex k e := hlD.dvd_mul_left.mp hd
+  simp only [q2, Nat.add_sub_add_left, ← Nat.mul_sub_left_distrib] at hd
+  have hdiff : l ∣ q8 k f - q8 k e := hlD.dvd_mul_left.mp hd
   have hlF : l ≤ gridBound k := (Nat.le_of_dvd (Nat.sub_pos_of_lt hef) hdiff).trans
       ((Nat.sub_le _ _).trans (gridIndex_le k f))
   exact (hl.coprime_iff_not_dvd.mp hlD) (Nat.dvd_factorial hl.pos hlF)
 
 /-- The complete symbolic-dimensional grid has pairwise coprime multipliers. -/
 theorem gridMult_pairwise_coprime (k : ℕ) :
-    Pairwise (fun e f : GridVertex k => Nat.Coprime (gridMult k e) (gridMult k f)) :=
+    Pairwise (fun e f : q1 k => Nat.Coprime (q2 k e) (q2 k f)) :=
   fun _ _ hef => (lt_or_gt_of_ne fun h => hef (gridIndex_injective k h)).elim
     multipliers_coprime_of_index_lt fun h => (multipliers_coprime_of_index_lt h).symm
 
 /-- Every offset is smaller than the base multiplier. -/
-theorem gridOffset_lt_base (k : ℕ) (e : GridVertex k) : gridOffset k e < gridBase k := by
-  have hDW := Nat.mul_le_mul_left (gridSpacing k) (gridWeightedIndex_le k e)
-  have hDI := Nat.mul_le_mul_left (gridSpacing k * k) (gridIndex_le k e)
-  unfold gridOffset gridBase
+theorem gridOffset_lt_base (k : ℕ) (e : q1 k) : q5 k e < q18 k := by
+  have hDW := Nat.mul_le_mul_left (q4 k) (gridWeightedIndex_le k e)
+  have hDI := Nat.mul_le_mul_left (q4 k * k) (gridIndex_le k e)
+  unfold q5 q18
   nlinarith
 
-theorem gridShift_pos (k : ℕ) (e : GridVertex k) (j : ℕ) : 0 < gridShift k e j :=
+theorem gridShift_pos (k : ℕ) (e : q1 k) (j : ℕ) : 0 < q3 k e j :=
   Nat.sub_pos_of_lt ((gridOffset_lt_base k e).trans_le
     ((Nat.le_add_right _ _).trans (Nat.le_mul_of_pos_left _ j.succ_pos)))
 
 /-- Natural subtraction in the shift expression is exact. -/
-theorem gridShift_add_offset (k : ℕ) (e : GridVertex k) (j : ℕ) :
-    gridShift k e j + gridOffset k e = (j + 1) * gridMult k e :=
+theorem gridShift_add_offset (k : ℕ) (e : q1 k) (j : ℕ) :
+    q3 k e j + q5 k e = (j + 1) * q2 k e :=
   Nat.sub_add_cancel (Nat.lt_of_sub_pos (gridShift_pos k e j)).le
 
 /-- Among all vertices and all orders at most `k`, the distinguished shift
 `(k+1) * base` occurs exactly once: at the zero vertex and the final order. -/
-theorem gridShift_eq_succ_base_iff {k : ℕ} (e : GridVertex k) {j : ℕ} (hj : j ≤ k) :
-    gridShift k e j = (k + 1) * gridBase k ↔ e = gridZero k ∧ j = k := by
+theorem gridShift_eq_succ_base_iff {k : ℕ} (e : q1 k) {j : ℕ} (hj : j ≤ k) :
+    q3 k e j = (k + 1) * q18 k ↔ e = gridZero k ∧ j = k := by
   have hs := gridShift_add_offset k e j
-  have hW := Nat.mul_le_mul_left (gridSpacing k) (gridWeightedIndex_le k e)
-  have hI := Nat.mul_le_mul_left (gridSpacing k * k) (gridIndex_le k e)
+  have hW := Nat.mul_le_mul_left (q4 k) (gridWeightedIndex_le k e)
+  have hI := Nat.mul_le_mul_left (q4 k * k) (gridIndex_le k e)
   constructor
   · intro he
     rw [he] at hs
-    unfold gridOffset gridMult gridBase at hs
+    unfold q5 q2 q18 at hs
     have hjk : j = k := by
       by_contra hne
       nlinarith [Nat.mul_le_mul_right
-        (1 + k * gridSpacing k * gridBound k + gridSpacing k * gridIndex k e)
+        (1 + k * q4 k * gridBound k + q4 k * q8 k e)
         (by omega : j + 1 ≤ k)]
     rw [hjk] at hs
     refine ⟨gridIndex_injective k (.trans ?_ (gridIndex_zero k).symm), hjk⟩
     exact (Nat.mul_eq_zero.mp
-      (by nlinarith : gridSpacing k * gridIndex k e = 0)).resolve_left (Nat.factorial_ne_zero _)
+      (by nlinarith : q4 k * q8 k e = 0)).resolve_left (Nat.factorial_ne_zero _)
   · rintro ⟨rfl, rfl⟩
-    simp [gridShift, gridMult, gridOffset, gridIndex, gridWeightedIndex, gridZero]
+    simp [q3, q2, q5, q8, q16, gridZero]
 
-theorem gridModulus_pos (k : ℕ) : 0 < gridModulus k :=
+theorem q15 (k : ℕ) : 0 < q6 k :=
   Finset.prod_pos (fun e _ => pow_pos (gridMult_pos k e) 2)
 
-def gridWeight (k : ℕ) (e : GridVertex k) : ℤ := cubeWeight (k + 1) e
+def q14 (k : ℕ) (e : q1 k) : ℤ := cubeWeight (k + 1) e
 
-theorem gridMult_real_eq_cube (k : ℕ) (e : GridVertex k) : (gridMult k e : ℝ) = (gridBase k : ℝ) +
-      ∑ i : Fin k, (gridSpacing k : ℝ) * ((k : ℝ) + 2) ^ i.val * (e i).val := by
-  simp only [gridMult, gridIndex, Finset.mul_sum, mul_comm, mul_left_comm]
+theorem gridMult_real_eq_cube (k : ℕ) (e : q1 k) : (q2 k e : ℝ) = (q18 k : ℝ) +
+      ∑ i : Fin k, (q4 k : ℝ) * ((k : ℝ) + 2) ^ i.val * (e i).val := by
+  simp only [q2, q8, Finset.mul_sum, mul_comm, mul_left_comm]
   push_cast
   refine congrArg _ (Finset.sum_congr rfl fun x _ => ?_)
   ring
 
-theorem gridShift_real_eq_cube (k : ℕ) (e : GridVertex k) (j : ℕ) :
-    (gridShift k e j : ℝ) = ((j : ℝ) + 1) * gridBase k + ∑ i : Fin k, ((j : ℝ) - i.val) *
-        ((gridSpacing k : ℝ) * ((k : ℝ) + 2) ^ i.val) * (e i).val := by
-  rw [show (gridShift k e j : ℝ) = ((j : ℝ) + 1) * gridMult k e - gridOffset k e from
+theorem gridShift_real_eq_cube (k : ℕ) (e : q1 k) (j : ℕ) :
+    (q3 k e j : ℝ) = ((j : ℝ) + 1) * q18 k + ∑ i : Fin k, ((j : ℝ) - i.val) *
+        ((q4 k : ℝ) * ((k : ℝ) + 2) ^ i.val) * (e i).val := by
+  rw [show (q3 k e j : ℝ) = ((j : ℝ) + 1) * q2 k e - q5 k e from
     eq_sub_of_add_eq (by exact_mod_cast gridShift_add_offset k e j), gridMult_real_eq_cube]
-  unfold gridOffset gridWeightedIndex
+  unfold q5 q16
   push_cast
   simp only [mul_add, Finset.mul_sum, add_sub_assoc, ← Finset.sum_sub_distrib]
   congr 1
@@ -771,38 +771,38 @@ theorem gridShift_real_eq_cube (k : ℕ) (e : GridVertex k) (j : ℕ) :
 
 /-- Actual integer weights cancel every real-valued shifted core through degree `k`. -/
 theorem grid_core_cancel {k j ell : ℕ} (hj : j < k) (hell : ell ≤ k) (g : ℕ → ℝ) :
-    (∑ e : GridVertex k, (gridWeight k e : ℝ) *
-      ((gridMult k e : ℝ) ^ ell * g (gridShift k e j))) = 0 := by
+    (∑ e : q1 k, (q14 k e : ℝ) *
+      ((q2 k e : ℝ) ^ ell * g (q3 k e j))) = 0 := by
   simpa only [← gridMult_real_eq_cube, ← gridShift_real_eq_cube, Nat.floor_natCast,
-    gridWeight] using
+    q14] using
     cube_core (Nat.lt_succ_of_le hell)
-      (fun i : Fin k => (gridSpacing k : ℝ) * ((k : ℝ) + 2) ^ i.val)
+      (fun i : Fin k => (q4 k : ℝ) * ((k : ℝ) + 2) ^ i.val)
       (fun i : Fin k => ((j : ℝ) - i.val) *
-        ((gridSpacing k : ℝ) * ((k : ℝ) + 2) ^ i.val))
-      ⟨j, hj⟩ (by simp) (fun z => g ⌊z⌋₊) (gridBase k) (((j : ℝ) + 1) * gridBase k)
+        ((q4 k : ℝ) * ((k : ℝ) + 2) ^ i.val))
+      ⟨j, hj⟩ (by simp) (fun z => g ⌊z⌋₊) (q18 k) (((j : ℝ) + 1) * q18 k)
 
-def gridCoeff (k : ℕ) (e : GridVertex k) (j : ℕ) : ℝ :=
-  (gridWeight k e : ℝ) * (gridMult k e : ℝ) ^ (k + 1) * (Nat.stirlingSecond k j : ℝ)
+def gridCoeff (k : ℕ) (e : q1 k) (j : ℕ) : ℝ :=
+  (q14 k e : ℝ) * (q2 k e : ℝ) ^ (k + 1) * (Nat.stirlingSecond k j : ℝ)
 
-def survivingMain (k N : ℕ) : ℝ := ∑ e : GridVertex k, ∑ j ∈ Finset.range (k + 1),
-    gridCoeff k e j * phase k (N + gridShift k e j) / ((N + gridShift k e j : ℕ) : ℝ)
+def q13 (k N : ℕ) : ℝ := ∑ e : q1 k, ∑ j ∈ Finset.range (k + 1),
+    gridCoeff k e j * phase k (N + q3 k e j) / ((N + q3 k e j : ℕ) : ℝ)
 
 def survivor (k N : ℕ) : ℝ :=
-  ∑ e : GridVertex k, ∑ j ∈ Finset.range (k + 1), gridCoeff k e j * phase k (N + gridShift k e j)
+  ∑ e : q1 k, ∑ j ∈ Finset.range (k + 1), gridCoeff k e j * phase k (N + q3 k e j)
 
 /-- Direct cancellation of the expanded vertex sum leaves only the top denominator order. -/
 theorem grid_expansion_eq_surviving (k N : ℕ) :
-    (∑ e : GridVertex k, (gridWeight k e : ℝ) *
+    (∑ e : q1 k, (q14 k e : ℝ) *
       (∑ j ∈ Finset.range (k + 1), ∑ i ∈ Finset.range (k + 1),
-        (Nat.stirlingSecond i j : ℝ) * (gridMult k e : ℝ) ^ (i + 1) *
-          (σ k (N + gridShift k e j) : ℝ) / ((N + gridShift k e j : ℕ) : ℝ) ^ (i + 1))) =
-      survivingMain k N := by
+        (Nat.stirlingSecond i j : ℝ) * (q2 k e : ℝ) ^ (i + 1) *
+          (σ k (N + q3 k e j) : ℝ) / ((N + q3 k e j : ℕ) : ℝ) ^ (i + 1))) =
+      q13 k N := by
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   conv_lhs => arg 2; ext j; rw [Finset.sum_comm]
   rw [Finset.sum_comm, Finset.sum_eq_single_of_mem k (by simp)]
   · rw [Finset.sum_comm]
-    simp only [survivingMain, gridCoeff, phase, pow_succ, div_eq_mul_inv,
+    simp only [q13, gridCoeff, phase, pow_succ, div_eq_mul_inv,
       mul_inv_rev, mul_assoc, mul_comm, mul_left_comm]
   · intro i hi hne
     refine Finset.sum_eq_zero fun j hj => ?_
@@ -828,30 +828,30 @@ theorem tendsto_phase_div_nat (k : ℕ) :
     div_le_div_of_nonneg_right hs (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
 
 /-- Every fixed coefficient and shift preserves the vanishing ratio limit. -/
-theorem grid_main_term_tendsto_zero (k : ℕ) (e : GridVertex k) (h : ℕ) :
-    Tendsto (fun N : ℕ => gridCoeff k e h * phase k (N + gridShift k e h) /
-        ((N + gridShift k e h : ℕ) : ℝ)) atTop (𝓝 0) := by
+theorem grid_main_term_tendsto_zero (k : ℕ) (e : q1 k) (h : ℕ) :
+    Tendsto (fun N : ℕ => gridCoeff k e h * phase k (N + q3 k e h) /
+        ((N + q3 k e h : ℕ) : ℝ)) atTop (𝓝 0) := by
   simpa only [mul_zero, mul_div_assoc, Function.comp_apply] using ((tendsto_phase_div_nat k).comp
-      (tendsto_add_atTop_nat (gridShift k e h))).const_mul (gridCoeff k e h)
+      (tendsto_add_atTop_nat (q3 k e h))).const_mul (gridCoeff k e h)
 
 /-- The complete actual surviving main term tends to zero. -/
-theorem tendsto_survivingMain (k : ℕ) : Tendsto (survivingMain k) atTop (𝓝 0) := by
-  unfold survivingMain
+theorem tendsto_survivingMain (k : ℕ) : Tendsto (q13 k) atTop (𝓝 0) := by
+  unfold q13
   simpa only [Finset.sum_const_zero] using tendsto_finsetSum Finset.univ fun e _ =>
     tendsto_finsetSum (Finset.range (k + 1)) fun h _ => grid_main_term_tendsto_zero k e h
 
 /-- Multiplying the main expression by `N` differs from the survivor by a
 finite sum of vanishing terms. -/
 theorem tendsto_survivor_rescaling (k : ℕ) :
-    Tendsto (fun N : ℕ => (N : ℝ) * survivingMain k N - survivor k N) atTop (𝓝 0) := by
+    Tendsto (fun N : ℕ => (N : ℝ) * q13 k N - survivor k N) atTop (𝓝 0) := by
   have hh := tendsto_finsetSum Finset.univ fun e _ => tendsto_finsetSum (Finset.range (k + 1))
-    fun h _ => (grid_main_term_tendsto_zero k e h).neg.mul_const (gridShift k e h : ℝ)
+    fun h _ => (grid_main_term_tendsto_zero k e h).neg.mul_const (q3 k e h : ℝ)
   simp only [neg_zero, zero_mul, Finset.sum_const_zero] at hh
   refine hh.congr fun N => ?_
-  unfold survivingMain survivor
+  unfold q13 survivor
   simp_rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun h hh => ?_
-  have hx : ((N + gridShift k e h : ℕ) : ℝ) ≠ 0 := by have := gridShift_pos k e h; positivity
+  have hx : ((N + q3 k e h : ℕ) : ℝ) ≠ 0 := by have := gridShift_pos k e h; positivity
   field_simp
   push_cast
   ring
@@ -860,32 +860,32 @@ theorem tendsto_affine_atTop (Q A : ℕ) (hQ : 0 < Q) :
     Tendsto (fun t : ℕ => A + Q * t) atTop atTop :=
   tendsto_atTop_mono (fun _ => Nat.le_add_left _ _) (tendsto_id.const_mul_atTop' hQ)
 
-def tailIndex (k N : ℕ) (e : GridVertex k) : ℕ := (N - gridOffset k e) / gridMult k e
+def q10 (k N : ℕ) (e : q1 k) : ℕ := (N - q5 k e) / q2 k e
 
-def GridCongruences (k N : ℕ) : Prop :=
-  ∀ e : GridVertex k, N ≡ gridOffset k e [MOD (gridMult k e) ^ 2]
+def q11 (k N : ℕ) : Prop :=
+  ∀ e : q1 k, N ≡ q5 k e [MOD (q2 k e) ^ 2]
 
 /-- Exact conversion of a shifted quotient into the common shifted argument. -/
-theorem tailIndex_factorization (k N : ℕ) (e : GridVertex k) (hN : gridOffset k e ≤ N)
-    (hcong : N ≡ gridOffset k e [MOD (gridMult k e) ^ 2]) (j : ℕ) :
-    gridMult k e * (tailIndex k N e + (j + 1)) = N + gridShift k e j := by
-  have hindex : gridMult k e * tailIndex k N e + gridOffset k e = N := by
-    rw [tailIndex, Nat.mul_comm, Nat.div_mul_cancel ((dvd_pow_self _ two_ne_zero).trans
+theorem tailIndex_factorization (k N : ℕ) (e : q1 k) (hN : q5 k e ≤ N)
+    (hcong : N ≡ q5 k e [MOD (q2 k e) ^ 2]) (j : ℕ) :
+    q2 k e * (q10 k N e + (j + 1)) = N + q3 k e j := by
+  have hindex : q2 k e * q10 k N e + q5 k e = N := by
+    rw [q10, Nat.mul_comm, Nat.div_mul_cancel ((dvd_pow_self _ two_ne_zero).trans
       hcong.symm.dvd'), Nat.sub_add_cancel hN]
   have hshift := gridShift_add_offset k e j
   nlinarith
 
 /-- Exact numerator and denominator rescaling for every denominator exponent. -/
-theorem tailIndex_term_rescale {k : ℕ} (hk : 0 < k) (N : ℕ) (e : GridVertex k)
-    (hN : gridOffset k e ≤ N) (hcong : N ≡ gridOffset k e [MOD (gridMult k e) ^ 2])
+theorem tailIndex_term_rescale {k : ℕ} (hk : 0 < k) (N : ℕ) (e : q1 k)
+    (hN : q5 k e ≤ N) (hcong : N ≡ q5 k e [MOD (q2 k e) ^ 2])
     {j : ℕ} (hj : j ≤ k) (i : ℕ) :
-    (σ k (gridMult k e) : ℝ) * ((σ k (tailIndex k N e + (j + 1)) : ℝ) /
-          ((tailIndex k N e + (j + 1) : ℕ) : ℝ) ^ (i + 1)) =
-      (gridMult k e : ℝ) ^ (i + 1) * (σ k (N + gridShift k e j) : ℝ) /
-          ((N + gridShift k e j : ℕ) : ℝ) ^ (i + 1) := by
-  have hp : (gridMult k e : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (gridMult_pos k e).ne'
-  have hcop : Nat.Coprime (gridMult k e) (tailIndex k N e + (j + 1)) := by
-    rw [Nat.coprime_add_iff_right (show gridMult k e ∣ tailIndex k N e from
+    (σ k (q2 k e) : ℝ) * ((σ k (q10 k N e + (j + 1)) : ℝ) /
+          ((q10 k N e + (j + 1) : ℕ) : ℝ) ^ (i + 1)) =
+      (q2 k e : ℝ) ^ (i + 1) * (σ k (N + q3 k e j) : ℝ) /
+          ((N + q3 k e j : ℕ) : ℝ) ^ (i + 1) := by
+  have hp : (q2 k e : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (gridMult_pos k e).ne'
+  have hcop : Nat.Coprime (q2 k e) (q10 k N e + (j + 1)) := by
+    rw [Nat.coprime_add_iff_right (show q2 k e ∣ q10 k N e from
       Nat.dvd_div_of_mul_dvd (by simpa only [pow_two] using hcong.symm.dvd'))]
     exact (gridMult_coprime_spacing k e).coprime_dvd_right (Nat.dvd_factorial j.succ_pos
       ((by omega : j + 1 ≤ k + 1).trans (Nat.le_sub_one_of_lt
@@ -896,49 +896,49 @@ theorem tailIndex_term_rescale {k : ℕ} (hk : 0 < k) (N : ℕ) (e : GridVertex 
   rw [mul_pow, mul_div_mul_left _ _ (pow_ne_zero (i + 1) hp), mul_div_assoc]
 
 /-- The congruences persist along the entire CRT progression. -/
-theorem gridCongruences_add_modulus_mul (k N0 t : ℕ) (hN0 : GridCongruences k N0) :
-    GridCongruences k (N0 + gridModulus k * t) := by
+theorem gridCongruences_add_modulus_mul (k N0 t : ℕ) (hN0 : q11 k N0) :
+    q11 k (N0 + q6 k * t) := by
   intro e
   simpa only [Nat.add_zero] using (hN0 e).add
-      ((dvd_mul_of_dvd_left (show (gridMult k e) ^ 2 ∣ gridModulus k from
-        Finset.dvd_prod_of_mem (fun f : GridVertex k => (gridMult k f) ^ 2)
+      ((dvd_mul_of_dvd_left (show (q2 k e) ^ 2 ∣ q6 k from
+        Finset.dvd_prod_of_mem (fun f : q1 k => (q2 k f) ^ 2)
           (Finset.mem_univ e)) t).modEq_zero_nat)
 
-def weightedTail (k N : ℕ) : ℝ := ∑ e : GridVertex k, (gridWeight k e : ℝ) *
-    (σ k (gridMult k e) : ℝ) * scaledTail k (tailIndex k N e + 1)
+def weightedTail (k N : ℕ) : ℝ := ∑ e : q1 k, (q14 k e : ℝ) *
+    (σ k (q2 k e) : ℝ) * q17 k (q10 k N e + 1)
 
-def weightedMain (k N : ℕ) : ℝ := ∑ e : GridVertex k, (gridWeight k e : ℝ) *
-    (σ k (gridMult k e) : ℝ) * tailMain k (tailIndex k N e)
+def weightedMain (k N : ℕ) : ℝ := ∑ e : q1 k, (q14 k e : ℝ) *
+    (σ k (q2 k e) : ℝ) * tailMain k (q10 k N e)
 
-def weightedError (k N : ℕ) : ℝ := ∑ e : GridVertex k, (gridWeight k e : ℝ) *
-    (σ k (gridMult k e) : ℝ) * tailErr k (tailIndex k N e)
+def weightedError (k N : ℕ) : ℝ := ∑ e : q1 k, (q14 k e : ℝ) *
+    (σ k (q2 k e) : ℝ) * tailErr k (q10 k N e)
 
 theorem weightedTail_split (k N : ℕ) : weightedTail k N = weightedMain k N + weightedError k N := by
   unfold weightedTail weightedMain weightedError
   simp_rw [scaledTail_expansion, mul_add, Finset.sum_add_distrib]
 
 /-- Every actual quotient index tends to infinity on a positive-step progression. -/
-theorem tendsto_tailIndex (k Q A : ℕ) (hQ : 0 < Q) (e : GridVertex k) :
-    Tendsto (fun t : ℕ => tailIndex k (A + Q * t) e) atTop atTop :=
+theorem tendsto_tailIndex (k Q A : ℕ) (hQ : 0 < Q) (e : q1 k) :
+    Tendsto (fun t : ℕ => q10 k (A + Q * t) e) atTop atTop :=
   (Nat.tendsto_div_const_atTop (gridMult_pos k e).ne').comp
-    ((tendsto_sub_atTop_nat (gridOffset k e)).comp (tendsto_affine_atTop Q A hQ))
+    ((tendsto_sub_atTop_nat (q5 k e)).comp (tendsto_affine_atTop Q A hQ))
 
 theorem eventually_weightedTail_integral_prog (k : ℕ) (hx : ¬ Irrational (alpha k)) (A : ℕ) :
-    ∀ᶠ t : ℕ in atTop, ∃ z : ℤ, weightedTail k (A + gridModulus k * t) = z := by
+    ∀ᶠ t : ℕ in atTop, ∃ z : ℤ, weightedTail k (A + q6 k * t) = z := by
   classical
-  have hint := eventually_all.mpr fun e : GridVertex k =>
-    ((tendsto_add_atTop_nat 1).comp (tendsto_tailIndex k _ A (gridModulus_pos k) e)).eventually
+  have hint := eventually_all.mpr fun e : q1 k =>
+    ((tendsto_add_atTop_nat 1).comp (tendsto_tailIndex k _ A (q15 k) e)).eventually
       (eventually_scaledTail_integral k hx)
   filter_upwards [hint] with t ht
   choose z hz using ht
   simp only [Function.comp_apply] at hz
-  exact ⟨∑ e : GridVertex k, gridWeight k e * (σ k (gridMult k e) : ℤ) * z e,
+  exact ⟨∑ e : q1 k, q14 k e * (σ k (q2 k e) : ℤ) * z e,
     by simp only [weightedTail, hz, Int.cast_sum, Int.cast_mul, Int.cast_natCast]⟩
 
 /-- Cancellation identifies the actual weighted main term with the actual survivor main term. -/
 theorem weightedMain_eq_surviving {k : ℕ} (hk : 0 < k) (N : ℕ)
-    (hN : gridBase k ≤ N) (hcong : GridCongruences k N) :
-    weightedMain k N = survivingMain k N := by
+    (hN : q18 k ≤ N) (hcong : q11 k N) :
+    weightedMain k N = q13 k N := by
   rw [← grid_expansion_eq_surviving]
   unfold weightedMain
   refine Finset.sum_congr rfl fun e _ => ?_
@@ -952,48 +952,48 @@ theorem weightedMain_eq_surviving {k : ℕ} (hk : 0 < k) (N : ℕ)
 
 /-- The actual error at one CRT index stays negligible after multiplication
 by the common progression argument. -/
-theorem tendsto_grid_vertex_error_mul (k A : ℕ) (hA : GridCongruences k A) (e : GridVertex k) :
-    Tendsto (fun t : ℕ => ((A + gridModulus k * t : ℕ) : ℝ) *
-      tailErr k (tailIndex k (A + gridModulus k * t) e)) atTop (𝓝 0) := by
-  have hindex := tendsto_tailIndex k (gridModulus k) A (gridModulus_pos k) e
-  have hlim := (((tendsto_tailErr_mul k).comp hindex).const_mul (gridMult k e : ℝ)).sub
-    (((tendsto_tailErr k).comp hindex).const_mul (gridShift k e 0 : ℝ))
+theorem tendsto_grid_vertex_error_mul (k A : ℕ) (hA : q11 k A) (e : q1 k) :
+    Tendsto (fun t : ℕ => ((A + q6 k * t : ℕ) : ℝ) *
+      tailErr k (q10 k (A + q6 k * t) e)) atTop (𝓝 0) := by
+  have hindex := tendsto_tailIndex k (q6 k) A (q15 k) e
+  have hlim := (((tendsto_tailErr_mul k).comp hindex).const_mul (q2 k e : ℝ)).sub
+    (((tendsto_tailErr k).comp hindex).const_mul (q3 k e 0 : ℝ))
   simp only [mul_zero, sub_zero, Function.comp_apply] at hlim
   refine hlim.congr' ?_
-  filter_upwards [(tendsto_affine_atTop _ A (gridModulus_pos k)).eventually
-    (eventually_ge_atTop (gridOffset k e))] with t hN
-  have h : (gridMult k e : ℝ) * ((tailIndex k (A + gridModulus k * t) e : ℝ) + 1) =
-      ((A + gridModulus k * t : ℕ) : ℝ) + gridShift k e 0 := by
+  filter_upwards [(tendsto_affine_atTop _ A (q15 k)).eventually
+    (eventually_ge_atTop (q5 k e))] with t hN
+  have h : (q2 k e : ℝ) * ((q10 k (A + q6 k * t) e : ℝ) + 1) =
+      ((A + q6 k * t : ℕ) : ℝ) + q3 k e 0 := by
     exact_mod_cast tailIndex_factorization k _ e hN (gridCongruences_add_modulus_mul k A t hA e) 0
   rw [← mul_assoc, h]; ring
 
 /-- Fixed signed weights preserve the vanishing scaled-error limit. -/
-theorem tendsto_weightedError_mul (k A : ℕ) (hA : GridCongruences k A) :
-    Tendsto (fun t : ℕ => ((A + gridModulus k * t : ℕ) : ℝ) *
-      weightedError k (A + gridModulus k * t)) atTop (𝓝 0) := by
+theorem tendsto_weightedError_mul (k A : ℕ) (hA : q11 k A) :
+    Tendsto (fun t : ℕ => ((A + q6 k * t : ℕ) : ℝ) *
+      weightedError k (A + q6 k * t)) atTop (𝓝 0) := by
   simpa only [weightedError, Finset.mul_sum,
     mul_left_comm, mul_assoc, mul_zero, Finset.sum_const_zero] using
     tendsto_finsetSum Finset.univ fun e _ => (tendsto_grid_vertex_error_mul k A hA e).const_mul
-      ((gridWeight k e : ℝ) * (σ k (gridMult k e) : ℝ))
+      ((q14 k e : ℝ) * (σ k (q2 k e) : ℝ))
 
 /-- Rationality forces a zero limit for the actual survivor on a CRT progression. -/
 theorem tendsto_survivor_of_rational {k : ℕ} (hk : 0 < k)
-    (hx : ¬ Irrational (alpha k)) (A : ℕ) (hA : GridCongruences k A) :
-    Tendsto (fun t : ℕ => survivor k (A + gridModulus k * t)) atTop (𝓝 0) := by
-  have hP := tendsto_affine_atTop _ A (gridModulus_pos k)
-  have heq := (hP.eventually (eventually_ge_atTop (gridBase k))).mono fun t ht =>
+    (hx : ¬ Irrational (alpha k)) (A : ℕ) (hA : q11 k A) :
+    Tendsto (fun t : ℕ => survivor k (A + q6 k * t)) atTop (𝓝 0) := by
+  have hP := tendsto_affine_atTop _ A (q15 k)
+  have heq := (hP.eventually (eventually_ge_atTop (q18 k))).mono fun t ht =>
     weightedMain_eq_surviving hk _ ht (gridCongruences_add_modulus_mul k A t hA)
-  have hE : Tendsto (fun t : ℕ => weightedError k (A + gridModulus k * t)) atTop (𝓝 0) := by
+  have hE : Tendsto (fun t : ℕ => weightedError k (A + q6 k * t)) atTop (𝓝 0) := by
     simpa only [weightedError, Function.comp_apply, mul_zero, Finset.sum_const_zero] using
       tendsto_finsetSum Finset.univ (fun e _ =>
-        ((tendsto_tailErr k).comp (tendsto_tailIndex k _ A (gridModulus_pos k) e)).const_mul
-          ((gridWeight k e : ℝ) * (σ k (gridMult k e) : ℝ)))
-  have hT : Tendsto (fun t : ℕ => weightedTail k (A + gridModulus k * t)) atTop (𝓝 0) := by
+        ((tendsto_tailErr k).comp (tendsto_tailIndex k _ A (q15 k) e)).const_mul
+          ((q14 k e : ℝ) * (σ k (q2 k e) : ℝ)))
+  have hT : Tendsto (fun t : ℕ => weightedTail k (A + q6 k * t)) atTop (𝓝 0) := by
     simpa only [← weightedTail_split, add_zero] using
       (((tendsto_survivingMain k).comp hP).congr' (EventuallyEq.symm heq)).add hE
   have hz := eventually_zero_of_int hT (eventually_weightedTail_integral_prog k hx A)
-  have hmain : Tendsto (fun t : ℕ => ((A + gridModulus k * t : ℕ) : ℝ) *
-      survivingMain k (A + gridModulus k * t)) atTop (𝓝 0) := by
+  have hmain : Tendsto (fun t : ℕ => ((A + q6 k * t : ℕ) : ℝ) *
+      q13 k (A + q6 k * t)) atTop (𝓝 0) := by
     rw [← neg_zero]
     refine (tendsto_weightedError_mul k A hA).neg.congr' ?_
     filter_upwards [hz, heq] with t ht heq
@@ -1009,33 +1009,33 @@ so rationality would force the actual fixed-grid survivor to tend to zero.
 The unconditional arithmetic-progression mean theorem forbids that limit.
 -/
 
-abbrev GridTerm (k : ℕ) := GridVertex k × Fin (k + 1)
+abbrev GridTerm (k : ℕ) := q1 k × Fin (k + 1)
 
 /-- The exact final-order survivor has no zero limit along any positive-step
 arithmetic progression in any positive divisor-power degree. -/
 theorem survivor_not_tendsto_zero {k : ℕ} (hk : 0 < k) (Q A : ℕ) (hQ : 0 < Q) :
     ¬ Tendsto (fun n : ℕ => survivor k (Q * n + A)) atTop (𝓝 0) := by
   let i₀ : GridTerm k := ⟨gridZero k, Fin.last k⟩
-  have hunique (i : GridTerm k) (hi : gridShift k i.1 i.2 = gridShift k i₀.1 i₀.2) : i = i₀ := by
+  have hunique (i : GridTerm k) (hi : q3 k i.1 i.2 = q3 k i₀.1 i₀.2) : i = i₀ := by
     obtain ⟨he, hj⟩ := (gridShift_eq_succ_base_iff i.1 (Nat.lt_succ_iff.mp i.2.isLt)).mp
       (hi.trans ((gridShift_eq_succ_base_iff i₀.1 le_rfl).mpr ⟨rfl, rfl⟩))
     exact Prod.ext he (Fin.ext hj)
   simpa only [Fintype.sum_prod_type, survivor, ← Fin.sum_univ_eq_sum_range] using
     isolated_shift_not_tendsto_zero hk
-    (fun i : GridTerm k => gridShift k i.1 i.2) (fun i : GridTerm k => gridCoeff k i.1 i.2)
+    (fun i : GridTerm k => q3 k i.1 i.2) (fun i : GridTerm k => gridCoeff k i.1 i.2)
     i₀ Q A hQ (fun i => gridShift_pos k i.1 i.2) hunique (by
-      simp [i₀, gridCoeff, gridWeight, gridZero, cubeWeight, diffWeight,
+      simp [i₀, gridCoeff, q14, gridZero, cubeWeight, diffWeight,
         Nat.stirlingSecond_self, (gridMult_pos k (gridZero k)).ne'])
 
 theorem irrational_alpha_pos {k : ℕ} (hk : 0 < k) : Irrational (alpha k) := by
   classical
   by_contra hx
-  obtain ⟨A, hA⟩ : ∃ N0, GridCongruences k N0 := ⟨_, fun e =>
-    (Nat.chineseRemainderOfFinset (gridOffset k) (fun e => (gridMult k e) ^ 2) Finset.univ
+  obtain ⟨A, hA⟩ : ∃ N0, q11 k N0 := ⟨_, fun e =>
+    (Nat.chineseRemainderOfFinset (q5 k) (fun e => (q2 k e) ^ 2) Finset.univ
       (fun e _ => (pow_pos (gridMult_pos k e) 2).ne')
       (fun e _ f _ hef => ((gridMult_pairwise_coprime k hef).pow_left 2).pow_right 2)).property e
       (Finset.mem_univ e)⟩
-  exact survivor_not_tendsto_zero hk _ A (gridModulus_pos k)
+  exact survivor_not_tendsto_zero hk _ A (q15 k)
     (by simpa only [Nat.add_comm] using tendsto_survivor_of_rational hk hx A hA)
 
 /-!
@@ -1046,14 +1046,14 @@ factorial tail. No progression-mean assertion at degree zero is used.
 -/
 
 /-- Every positive-index actual scaled tail has a positive first term. -/
-theorem scaledTail_pos_of_pos (k n : ℕ) (hn : 0 < n) : 0 < scaledTail k n :=
+theorem scaledTail_pos_of_pos (k n : ℕ) (hn : 0 < n) : 0 < q17 k n :=
   hasSum_lt (f := fun _ => 0) (blockTerm_nonneg k n) (i := 0) (by
-    simp only [blockTerm, Nat.ascFactorial_zero, Nat.ascFactorial_succ, Nat.add_zero, Nat.mul_one]
+    simp only [q20, Nat.ascFactorial_zero, Nat.ascFactorial_succ, Nat.add_zero, Nat.mul_one]
     exact div_pos (Nat.cast_pos.mpr (ArithmeticFunction.sigma_pos k n hn.ne')) (by positivity))
     hasSum_zero (hasSum_blockTerm k n hn)
 
 /-- The actual zero-degree scaled factorial tail tends to zero. -/
-theorem tendsto_scaledTail_zero : Tendsto (scaledTail 0) atTop (𝓝 0) := by
+theorem tendsto_scaledTail_zero : Tendsto (q17 0) atTop (𝓝 0) := by
   refine (tendsto_add_atTop_iff_nat 1).mp ?_
   have hmain : Tendsto (fun n => tailMain 0 n) atTop (𝓝 0) := by
     simpa [tailMain_eq_range, phase, Function.comp_def] using
