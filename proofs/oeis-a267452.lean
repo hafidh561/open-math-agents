@@ -11,12 +11,12 @@ def cell : ℕ → ℤ → Bool
   | n + 1, i => ruleOut (cell n (i - 1)) (cell n i) (cell n (i + 1))
 
 
-def rowOn (t : ℕ) : ℤ :=
+def R (t : ℕ) : ℤ :=
   ∑ j ∈ Finset.range (2 * t + 1), if cell t ((j : ℤ) - t) then 1 else 0
 
 
 def a (n : ℕ) : ℤ :=
-  ∑ t ∈ Finset.range (n + 1), rowOn t
+  ∑ t ∈ Finset.range (n + 1), R t
 
 end Ours_oeis_a267452
 
@@ -25,22 +25,22 @@ namespace ProofA267452
 open Ours_oeis_a267452
 open PowerSeries
 
-def s12 (z : ℤ) : Prop :=
+def S (z : ℤ) : Prop :=
   z % 12 = 0 ∨ z % 12 = 3 ∨ z % 12 = 4 ∨ z % 12 = 5 ∨ z % 12 = 10
 
-def liveBulk (n i : ℤ) : Prop :=
+def B (n i : ℤ) : Prop :=
   i < -n ∨ n < i ∨
     (n - 2 ≤ i ∧ i < n ∧ n % 2 = 0) ∨
     (-n ≤ i ∧ i ≤ 0 ∧ i < n - 2 ∧ (n + i) % 3 = 0) ∨
-    (1 ≤ i ∧ i < n - 2 ∧ s12 (8 * n + i))
+    (1 ≤ i ∧ i < n - 2 ∧ S (8 * n + i))
 
-def live : ℕ → ℤ → Prop
+def L : ℕ → ℤ → Prop
   | 0, i => i = 0
   | 1, i => i ≠ 0 ∧ i ≠ 1
   | 2, i => i ≠ -1 ∧ i ≠ 0 ∧ i ≠ 2
-  | m + 3, i => liveBulk ((m : ℤ) + 3) i
+  | m + 3, i => B ((m : ℤ) + 3) i
 
-def liveDec : ℕ → ℤ → Bool
+def D : ℕ → ℤ → Bool
   | 0, i => decide (i = 0)
   | 1, i => decide (i ≠ 0 ∧ i ≠ 1)
   | 2, i => decide (i ≠ -1 ∧ i ≠ 0 ∧ i ≠ 2)
@@ -53,10 +53,10 @@ def liveDec : ℕ → ℤ → Bool
         ((8 * n + i) % 12 = 0 ∨ (8 * n + i) % 12 = 3 ∨
          (8 * n + i) % 12 = 4 ∨ (8 * n + i) % 12 = 5 ∨ (8 * n + i) % 12 = 10)))
 
-lemma liveDec_iff (n : ℕ) (i : ℤ) : liveDec n i = true ↔ live n i := by
+lemma liveDec_iff (n : ℕ) (i : ℤ) : D n i = true ↔ L n i := by
   match n with
-  | 0 | 1 | 2 => simp [liveDec, live]
-  | m + 3 => simp [liveDec, live, liveBulk, s12]
+  | 0 | 1 | 2 => simp [D, L]
+  | m + 3 => simp [D, L, B, S]
 
 lemma rule131_table (l c r : Bool) :
     ruleOut l c r = true ↔
@@ -64,30 +64,30 @@ lemma rule131_table (l c r : Bool) :
   cases l <;> cases c <;> cases r <;> decide
 
 lemma liveBulk_lt (K x : ℤ) (_hK : 3 ≤ K) (hx : x < -K) :
-    liveBulk K x ↔ True := by
-  simp [liveBulk, hx]
+    B K x ↔ True := by
+  simp [B, hx]
 
 lemma liveBulk_neg (K x : ℤ) (hK : 3 ≤ K) (hx1 : -K ≤ x) (hx2 : x ≤ 0) :
-    liveBulk K x ↔ (K + x) % 3 = 0 := by
-  unfold liveBulk
+    B K x ↔ (K + x) % 3 = 0 := by
+  unfold B
   simp [show ¬(x < -K) by omega, show ¬(K < x) by omega, show ¬(K - 2 ≤ x) by omega,
         hx1, hx2, show x < K - 2 by omega, show ¬(1 ≤ x) by omega]
 
 lemma liveBulk_pos (K x : ℤ) (hK : 3 ≤ K) (hx1 : 1 ≤ x) (hx2 : x < K - 2) :
-    liveBulk K x ↔ s12 (8 * K + x) := by
-  unfold liveBulk
+    B K x ↔ S (8 * K + x) := by
+  unfold B
   simp [show ¬(x < -K) by omega, show ¬(K < x) by omega, show ¬(K - 2 ≤ x) by omega,
         show ¬(x ≤ 0) by omega, hx1, hx2]
 
 lemma liveBulk_tip (K x : ℤ) (hK : 3 ≤ K) (hx1 : K - 2 ≤ x) (hx2 : x < K) :
-    liveBulk K x ↔ K % 2 = 0 := by
-  unfold liveBulk
+    B K x ↔ K % 2 = 0 := by
+  unfold B
   simp [show ¬(x < -K) by omega, show ¬(K < x) by omega, hx1, hx2,
         show ¬(x < K - 2) by omega]
 
 lemma liveBulk_gt (K x : ℤ) (hK : 3 ≤ K) (_hx : K ≤ x) :
-    liveBulk K x ↔ K < x := by
-  unfold liveBulk
+    B K x ↔ K < x := by
+  unfold B
   simp [show ¬(x < -K) by omega, show ¬(x < K) by omega, show ¬(x < K - 2) by omega]
 
 lemma mod3_step (z : ℤ) :
@@ -97,28 +97,28 @@ lemma mod3_step (z : ℤ) :
   omega
 
 lemma s12_step (z : ℤ) :
-    (((¬s12 (z - 1)) ∧ (¬s12 z)) ∨
-      (s12 (z - 1) ∧ s12 z ∧ s12 (z + 1))) ↔ s12 (z + 8) := by
+    (((¬S (z - 1)) ∧ (¬S z)) ∨
+      (S (z - 1) ∧ S z ∧ S (z + 1))) ↔ S (z + 8) := by
   rcases (show z % 12 = 0 ∨ z % 12 = 1 ∨ z % 12 = 2 ∨ z % 12 = 3 ∨
       z % 12 = 4 ∨ z % 12 = 5 ∨ z % 12 = 6 ∨ z % 12 = 7 ∨
       z % 12 = 8 ∨ z % 12 = 9 ∨ z % 12 = 10 ∨ z % 12 = 11 by omega) with
     h | h | h | h | h | h | h | h | h | h | h | h <;>
-    (dsimp [s12]; omega)
+    (dsimp [S]; omega)
 
 lemma live_step (n : ℕ) (i : ℤ) :
-    (((¬live n (i - 1)) ∧ (¬live n i)) ∨
-      (live n (i - 1) ∧ live n i ∧ live n (i + 1))) ↔ live (n + 1) i := by
+    (((¬L n (i - 1)) ∧ (¬L n i)) ∨
+      (L n (i - 1) ∧ L n i ∧ L n (i + 1))) ↔ L (n + 1) i := by
   match n with
-  | 0 | 1 => dsimp [live]; omega
-  | 2 => change _ ↔ live (0 + 3) i; dsimp [live, liveBulk, s12]; omega
+  | 0 | 1 => dsimp [L]; omega
+  | 2 => change _ ↔ L (0 + 3) i; dsimp [L, B, S]; omega
   | 3 =>
     by_cases hi1 : i ≤ -5
-    · change _ ↔ live (1 + 3) i; dsimp [live]
+    · change _ ↔ L (1 + 3) i; dsimp [L]
       rw [liveBulk_lt _ (i - 1) (by omega) (by omega), liveBulk_lt _ i (by omega) (by omega),
           liveBulk_lt _ (i + 1) (by omega) (by omega), liveBulk_lt _ i (by omega) (by omega)]
       simp
     · by_cases hi2 : 5 ≤ i
-      · change _ ↔ live (1 + 3) i; dsimp [live]
+      · change _ ↔ L (1 + 3) i; dsimp [L]
         rw [liveBulk_gt _ (i - 1) (by omega) (by omega), liveBulk_gt _ i (by omega) (by omega),
             liveBulk_gt _ (i + 1) (by omega) (by omega), liveBulk_gt _ i (by omega) (by omega)]
         omega
@@ -127,12 +127,12 @@ lemma live_step (n : ℕ) (i : ℤ) :
           (simp only [← liveDec_iff]; decide)
   | 4 =>
     by_cases hi1 : i ≤ -6
-    · change _ ↔ live (2 + 3) i; dsimp [live]
+    · change _ ↔ L (2 + 3) i; dsimp [L]
       rw [liveBulk_lt _ (i - 1) (by omega) (by omega), liveBulk_lt _ i (by omega) (by omega),
           liveBulk_lt _ (i + 1) (by omega) (by omega), liveBulk_lt _ i (by omega) (by omega)]
       simp
     · by_cases hi2 : 6 ≤ i
-      · change _ ↔ live (2 + 3) i; dsimp [live]
+      · change _ ↔ L (2 + 3) i; dsimp [L]
         rw [liveBulk_gt _ (i - 1) (by omega) (by omega), liveBulk_gt _ i (by omega) (by omega),
             liveBulk_gt _ (i + 1) (by omega) (by omega), liveBulk_gt _ i (by omega) (by omega)]
         omega
@@ -140,10 +140,10 @@ lemma live_step (n : ℕ) (i : ℤ) :
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           (simp only [← liveDec_iff]; decide)
   | m + 5 =>
-    change (((¬liveBulk (((m + 2 : ℕ) : ℤ) + 3) (i - 1)) ∧ (¬liveBulk (((m + 2 : ℕ) : ℤ) + 3) i)) ∨
-      (liveBulk (((m + 2 : ℕ) : ℤ) + 3) (i - 1) ∧ liveBulk (((m + 2 : ℕ) : ℤ) + 3) i ∧
-       liveBulk (((m + 2 : ℕ) : ℤ) + 3) (i + 1))) ↔
-      liveBulk (((m + 3 : ℕ) : ℤ) + 3) i
+    change (((¬B (((m + 2 : ℕ) : ℤ) + 3) (i - 1)) ∧ (¬B (((m + 2 : ℕ) : ℤ) + 3) i)) ∨
+      (B (((m + 2 : ℕ) : ℤ) + 3) (i - 1) ∧ B (((m + 2 : ℕ) : ℤ) + 3) i ∧
+       B (((m + 2 : ℕ) : ℤ) + 3) (i + 1))) ↔
+      B (((m + 3 : ℕ) : ℤ) + 3) i
     have hA : (((m + 2 : ℕ) : ℤ) + 3) = (m : ℤ) + 5 := by omega
     have hB : (((m + 3 : ℕ) : ℤ) + 3) = ((m : ℤ) + 5) + 1 := by omega
     rw [hA, hB]
@@ -179,20 +179,14 @@ lemma live_step (n : ℕ) (i : ℤ) :
                   liveBulk_pos N (i + 1) (by omega) (by omega) (by omega),
                   liveBulk_neg (N + 1) i (by omega) (by omega) (by omega)]
               subst c5
-              rcases (show N % 12 = 0 ∨ N % 12 = 1 ∨ N % 12 = 2 ∨ N % 12 = 3 ∨
-                  N % 12 = 4 ∨ N % 12 = 5 ∨ N % 12 = 6 ∨ N % 12 = 7 ∨
-                  N % 12 = 8 ∨ N % 12 = 9 ∨ N % 12 = 10 ∨ N % 12 = 11 by omega) with
-                h | h | h | h | h | h | h | h | h | h | h | h <;> (dsimp [s12]; omega)
+              dsimp [S]; omega
             · by_cases c6 : i = 1
               · rw [liveBulk_neg N (i - 1) (by omega) (by omega) (by omega),
                     liveBulk_pos N i (by omega) (by omega) (by omega),
                     liveBulk_pos N (i + 1) (by omega) (by omega) (by omega),
                     liveBulk_pos (N + 1) i (by omega) (by omega) (by omega)]
                 subst c6
-                rcases (show N % 12 = 0 ∨ N % 12 = 1 ∨ N % 12 = 2 ∨ N % 12 = 3 ∨
-                    N % 12 = 4 ∨ N % 12 = 5 ∨ N % 12 = 6 ∨ N % 12 = 7 ∨
-                    N % 12 = 8 ∨ N % 12 = 9 ∨ N % 12 = 10 ∨ N % 12 = 11 by omega) with
-                  h | h | h | h | h | h | h | h | h | h | h | h <;> (dsimp [s12]; omega)
+                dsimp [S]; omega
               · by_cases c7 : i ≤ N - 4
                 · rw [liveBulk_pos N (i - 1) (by omega) (by omega) (by omega),
                       liveBulk_pos N i (by omega) (by omega) (by omega),
@@ -207,20 +201,14 @@ lemma live_step (n : ℕ) (i : ℤ) :
                         liveBulk_tip N (i + 1) (by omega) (by omega) (by omega),
                         liveBulk_pos (N + 1) i (by omega) (by omega) (by omega)]
                     subst c8
-                    rcases (show N % 12 = 0 ∨ N % 12 = 1 ∨ N % 12 = 2 ∨ N % 12 = 3 ∨
-                        N % 12 = 4 ∨ N % 12 = 5 ∨ N % 12 = 6 ∨ N % 12 = 7 ∨
-                        N % 12 = 8 ∨ N % 12 = 9 ∨ N % 12 = 10 ∨ N % 12 = 11 by omega) with
-                      h | h | h | h | h | h | h | h | h | h | h | h <;> (dsimp [s12]; omega)
+                    dsimp [S]; omega
                   · by_cases c9 : i = N - 2
                     · rw [liveBulk_pos N (i - 1) (by omega) (by omega) (by omega),
                           liveBulk_tip N i (by omega) (by omega) (by omega),
                           liveBulk_tip N (i + 1) (by omega) (by omega) (by omega),
                           liveBulk_pos (N + 1) i (by omega) (by omega) (by omega)]
                       subst c9
-                      rcases (show N % 12 = 0 ∨ N % 12 = 1 ∨ N % 12 = 2 ∨ N % 12 = 3 ∨
-                          N % 12 = 4 ∨ N % 12 = 5 ∨ N % 12 = 6 ∨ N % 12 = 7 ∨
-                          N % 12 = 8 ∨ N % 12 = 9 ∨ N % 12 = 10 ∨ N % 12 = 11 by omega) with
-                        h | h | h | h | h | h | h | h | h | h | h | h <;> (dsimp [s12]; omega)
+                      dsimp [S]; omega
                     · by_cases c10 : i = N - 1
                       · rw [liveBulk_tip N (i - 1) (by omega) (by omega) (by omega),
                             liveBulk_tip N i (by omega) (by omega) (by omega),
@@ -245,123 +233,123 @@ lemma live_step (n : ℕ) (i : ℤ) :
                                 liveBulk_gt (N + 1) i (by omega) (by omega)]
                             omega
 
-lemma cell_iff_live (n : ℕ) (i : ℤ) : cell n i = true ↔ live n i := by
+lemma cell_iff_live (n : ℕ) (i : ℤ) : cell n i = true ↔ L n i := by
   induction n generalizing i with
-  | zero => simp [cell, live]
+  | zero => simp [cell, L]
   | succ n ih =>
     rw [cell, rule131_table, ih, ih, ih]
     exact live_step n i
 
-lemma cell_eq_liveDec (n : ℕ) (i : ℤ) : cell n i = liveDec n i :=
+lemma cell_eq_liveDec (n : ℕ) (i : ℤ) : cell n i = D n i :=
   Bool.eq_iff_iff.mpr ((cell_iff_live n i).trans (liveDec_iff n i).symm)
 
-def fastRowOn (n : ℕ) : ℤ :=
-  ∑ j ∈ Finset.range (2 * n + 1), if liveDec n ((j : ℤ) - n) then 1 else 0
+def Q (n : ℕ) : ℤ :=
+  ∑ j ∈ Finset.range (2 * n + 1), if D n ((j : ℤ) - n) then 1 else 0
 
-lemma rowOn_eq_fastRowOn (n : ℕ) : rowOn n = fastRowOn n := by
-  unfold rowOn fastRowOn; simp only [cell_eq_liveDec]
+lemma rowOn_eq_fastRowOn (n : ℕ) : R n = Q n := by
+  unfold R Q; simp only [cell_eq_liveDec]
 
-def stepDelta (r : ℕ) : ℤ :=
+def sd (r : ℕ) : ℤ :=
   if r = 3 then 4 else if r = 1 then 3 else 1
 
-lemma bval_true {k : ℕ} {x : ℤ} (h : live k x) :
-    (if liveDec k x then (1 : ℤ) else 0) = 1 :=
+lemma bt {k : ℕ} {x : ℤ} (h : L k x) :
+    (if D k x then (1 : ℤ) else 0) = 1 :=
   if_pos ((liveDec_iff k x).mpr h)
 
-lemma bval_false {k : ℕ} {x : ℤ} (h : ¬live k x) :
-    (if liveDec k x then (1 : ℤ) else 0) = 0 :=
+lemma bf {k : ℕ} {x : ℤ} (h : ¬L k x) :
+    (if D k x then (1 : ℤ) else 0) = 0 :=
   if_neg fun ht => h ((liveDec_iff k x).mp ht)
 
 lemma fastRowOn_step_three_ge (m : ℕ) :
-    fastRowOn (m + 6) = fastRowOn (m + 3) + stepDelta ((m + 3) % 4) := by
+    Q (m + 6) = Q (m + 3) + sd ((m + 3) % 4) := by
   let n := m + 3
-  change fastRowOn (n + 3) = fastRowOn n + stepDelta (n % 4)
-  unfold fastRowOn
+  change Q (n + 3) = Q n + sd (n % 4)
+  unfold Q
   rw [show 2 * (n + 3) + 1 = (3 + (2 * n - 2)) + 6 by dsimp [n]; omega,
       Finset.sum_range_add, Finset.sum_range_add,
       show 2 * n + 1 = (2 * n - 2) + 3 by dsimp [n]; omega,
       Finset.sum_range_add]
   have hhead : ∑ j ∈ Finset.range 3,
-      (if liveDec (n + 3) ((j : ℤ) - ((n + 3 : ℕ) : ℤ)) then (1 : ℤ) else 0) = 1 := by
+      (if D (n + 3) ((j : ℤ) - ((n + 3 : ℕ) : ℤ)) then (1 : ℤ) else 0) = 1 := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-    rw [bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n]; omega),
-        bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n]; omega),
-        bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n]; omega)]
+    rw [bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n]; omega),
+        bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n]; omega),
+        bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n]; omega)]
     norm_num
   have hmid : ∑ r ∈ Finset.range (2 * n - 2),
-      (if liveDec (n + 3) (((3 + r : ℕ) : ℤ) - ((n + 3 : ℕ) : ℤ)) then (1 : ℤ) else 0) =
-      ∑ r ∈ Finset.range (2 * n - 2), (if liveDec n ((r : ℤ) - n) then 1 else 0) := by
+      (if D (n + 3) (((3 + r : ℕ) : ℤ) - ((n + 3 : ℕ) : ℤ)) then (1 : ℤ) else 0) =
+      ∑ r ∈ Finset.range (2 * n - 2), (if D n ((r : ℤ) - n) then 1 else 0) := by
     apply Finset.sum_congr rfl; intro r hr
     have hr' := Finset.mem_range.mp hr
-    have heq : liveDec (n + 3) (((3 + r : ℕ) : ℤ) - ((n + 3 : ℕ) : ℤ)) = liveDec n ((r : ℤ) - n) := by
+    have heq : D (n + 3) (((3 + r : ℕ) : ℤ) - ((n + 3 : ℕ) : ℤ)) = D n ((r : ℤ) - n) := by
       apply Bool.eq_iff_iff.mpr
       rw [liveDec_iff, liveDec_iff]
-      change live ((m + 3) + 3) _ ↔ live (m + 3) _
-      dsimp [live, liveBulk, s12, n] at hr' ⊢; omega
+      change L ((m + 3) + 3) _ ↔ L (m + 3) _
+      dsimp [L, B, S, n] at hr' ⊢; omega
     rw [heq]
   have hsuf : (∑ s ∈ Finset.range 6,
-      if liveDec (n + 3) ((((3 + (2 * n - 2) + s : ℕ) : ℤ)) - ((n + 3 : ℕ) : ℤ)) then (1 : ℤ) else 0) -
+      if D (n + 3) ((((3 + (2 * n - 2) + s : ℕ) : ℤ)) - ((n + 3 : ℕ) : ℤ)) then (1 : ℤ) else 0) -
       (∑ t ∈ Finset.range 3,
-      if liveDec n ((((2 * n - 2 + t : ℕ) : ℤ)) - n) then (1 : ℤ) else 0) =
-      stepDelta (n % 4) - 1 := by
+      if D n ((((2 * n - 2 + t : ℕ) : ℤ)) - n) then (1 : ℤ) else 0) =
+      sd (n % 4) - 1 := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
         Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
     rcases (show n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 by omega) with h4 | h4 | h4 | h4
-    · rw [h4, show stepDelta 0 = 1 from rfl]
-      rw [bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
+    · rw [h4, show sd 0 = 1 from rfl]
+      rw [bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega)]
       norm_num
-    · rw [h4, show stepDelta 1 = 3 from rfl]
-      rw [bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
+    · rw [h4, show sd 1 = 3 from rfl]
+      rw [bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega)]
       norm_num
-    · rw [h4, show stepDelta 2 = 1 from rfl]
-      rw [bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
+    · rw [h4, show sd 2 = 1 from rfl]
+      rw [bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega)]
       norm_num
-    · rw [h4, show stepDelta 3 = 4 from rfl]
-      rw [bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
+    · rw [h4, show sd 3 = 4 from rfl]
+      rw [bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bt (show L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L ((m + 3) + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega),
+          bf (show ¬L (m + 3) _ by dsimp [L, B, S, n] at h4 ⊢; omega)]
       norm_num
   rw [hhead, hmid]
   linarith [hsuf]
 
-lemma rowOn_step_three (n : ℕ) : rowOn (n + 3) = rowOn n + stepDelta (n % 4) := by
+lemma rowOn_step_three (n : ℕ) : R (n + 3) = R n + sd (n % 4) := by
   simp only [rowOn_eq_fastRowOn]
   match n with
   | 0 | 1 | 2 => decide
   | m + 3 => exact fastRowOn_step_three_ge m
 
-lemma a_succ (n : ℕ) : a (n + 1) = a n + rowOn (n + 1) := by
+lemma a_succ (n : ℕ) : a (n + 1) = a n + R (n + 1) := by
   unfold a; rw [Finset.sum_range_succ]
 
 lemma recurrence (n : ℕ) (hn : 7 < n) :
@@ -384,14 +372,14 @@ lemma recurrence (n : ℕ) (hn : 7 < n) :
 
 lemma initials :
     a 0 = 1 ∧ a 1 = 2 ∧ a 2 = 4 ∧ a 3 = 6 ∧ a 4 = 10 ∧ a 5 = 13 ∧ a 6 = 19 ∧ a 7 = 24 := by
-  have r0 : rowOn 0 = 1 := by rw [rowOn_eq_fastRowOn]; decide
-  have r1 : rowOn 1 = 1 := by rw [rowOn_eq_fastRowOn]; decide
-  have r2 : rowOn 2 = 2 := by rw [rowOn_eq_fastRowOn]; decide
-  have r3 : rowOn 3 = 2 := by rw [rowOn_eq_fastRowOn]; decide
-  have r4 : rowOn 4 = 4 := by rw [rowOn_eq_fastRowOn]; decide
-  have r5 : rowOn 5 = 3 := by rw [rowOn_eq_fastRowOn]; decide
-  have r6 : rowOn 6 = 6 := by rw [rowOn_eq_fastRowOn]; decide
-  have r7 : rowOn 7 = 5 := by rw [rowOn_eq_fastRowOn]; decide
+  have r0 : R 0 = 1 := by rw [rowOn_eq_fastRowOn]; decide
+  have r1 : R 1 = 1 := by rw [rowOn_eq_fastRowOn]; decide
+  have r2 : R 2 = 2 := by rw [rowOn_eq_fastRowOn]; decide
+  have r3 : R 3 = 2 := by rw [rowOn_eq_fastRowOn]; decide
+  have r4 : R 4 = 4 := by rw [rowOn_eq_fastRowOn]; decide
+  have r5 : R 5 = 3 := by rw [rowOn_eq_fastRowOn]; decide
+  have r6 : R 6 = 6 := by rw [rowOn_eq_fastRowOn]; decide
+  have r7 : R 7 = 5 := by rw [rowOn_eq_fastRowOn]; decide
   have h0 : a 0 = 1 := by decide
   have h1 : a 1 = 2 := by rw [a_succ 0, h0, r1]; norm_num
   have h2 : a 2 = 4 := by rw [a_succ 1, h1, r2]; norm_num
@@ -458,7 +446,7 @@ lemma cell_eq (n : ℕ) (i : ℤ) : OMA.S_oeis_a267452.cell 131 n i = cell n i :
   | succ n ih => simp only [OMA.S_oeis_a267452.cell, cell, ih] <;> rfl
 
 lemma sequence_eq (n : ℕ) : OMA.S_oeis_a267452.a n = a n := by
-  simp only [OMA.S_oeis_a267452.a, a, rowOn, OMA.S_oeis_a267452.onCount, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, cell_eq]
+  simp only [OMA.S_oeis_a267452.a, a, R, OMA.S_oeis_a267452.onCount, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, cell_eq]
 
 end Ours_oeis_a267452
 
