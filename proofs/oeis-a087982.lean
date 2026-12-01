@@ -1548,72 +1548,9 @@ section
 
 namespace Kraeuter
 
-set_option maxHeartbeats 6000000 in
-theorem check5_0 : check5 0 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_1 : check5 1 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_2 : check5 2 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_3 : check5 3 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_4 : check5 4 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_5 : check5 5 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_6 : check5 6 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_7 : check5 7 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_8 : check5 8 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_9 : check5 9 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_10 : check5 10 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_11 : check5 11 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_12 : check5 12 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_13 : check5 13 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_14 : check5 14 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check5_15 : check5 15 = true := by decide +kernel
-
+set_option maxHeartbeats 40000000 in
 theorem all_check5 (a : ℕ) (ha : a < 16) : check5 a = true := by
-  interval_cases a
-  · exact check5_0
-  · exact check5_1
-  · exact check5_2
-  · exact check5_3
-  · exact check5_4
-  · exact check5_5
-  · exact check5_6
-  · exact check5_7
-  · exact check5_8
-  · exact check5_9
-  · exact check5_10
-  · exact check5_11
-  · exact check5_12
-  · exact check5_13
-  · exact check5_14
-  · exact check5_15
+  interval_cases a <;> decide +kernel
 
 
 end Kraeuter
@@ -1720,11 +1657,14 @@ section
 
 namespace Kraeuter
 
-set_option maxHeartbeats 6000000 in
-theorem check6_1 : check6 1 = true := by decide +kernel
 
-set_option maxHeartbeats 6000000 in
-theorem check6_2 : check6 2 = true := by decide +kernel
+end Kraeuter
+
+end
+
+section
+
+namespace Kraeuter
 
 
 end Kraeuter
@@ -1735,14 +1675,14 @@ section
 
 namespace Kraeuter
 
-set_option maxHeartbeats 6000000 in
-theorem check6_3 : check6 3 = true := by decide +kernel
 
-set_option maxHeartbeats 6000000 in
-theorem check6_4 : check6 4 = true := by decide +kernel
+end Kraeuter
 
-set_option maxHeartbeats 6000000 in
-theorem check6_5 : check6 5 = true := by decide +kernel
+end
+
+section
+
+namespace Kraeuter
 
 
 end Kraeuter
@@ -1753,119 +1693,9 @@ section
 
 namespace Kraeuter
 
-set_option maxHeartbeats 6000000 in
-theorem check6_6 : check6 6 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_7 : check6 7 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_8 : check6 8 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_9 : check6 9 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_10 : check6 10 = true := by decide +kernel
-
-
-end Kraeuter
-
-end
-
-section
-
-namespace Kraeuter
-
-set_option maxHeartbeats 6000000 in
-theorem check6_11 : check6 11 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_12 : check6 12 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_13 : check6 13 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_14 : check6 14 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_15 : check6 15 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_16 : check6 16 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_17 : check6 17 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_18 : check6 18 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_19 : check6 19 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_20 : check6 20 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_21 : check6 21 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_22 : check6 22 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_23 : check6 23 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_24 : check6 24 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_25 : check6 25 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_26 : check6 26 = true := by decide +kernel
-
-set_option maxHeartbeats 6000000 in
-theorem check6_27 : check6 27 = true := by decide +kernel
-
-
-end Kraeuter
-
-end
-
-section
-
-namespace Kraeuter
-
+set_option maxHeartbeats 40000000 in
 theorem all_check6 (a : ℕ) (lo : 0 < a) (ha : a < 28) : check6 a = true := by
-  interval_cases a
-  · exact check6_1
-  · exact check6_2
-  · exact check6_3
-  · exact check6_4
-  · exact check6_5
-  · exact check6_6
-  · exact check6_7
-  · exact check6_8
-  · exact check6_9
-  · exact check6_10
-  · exact check6_11
-  · exact check6_12
-  · exact check6_13
-  · exact check6_14
-  · exact check6_15
-  · exact check6_16
-  · exact check6_17
-  · exact check6_18
-  · exact check6_19
-  · exact check6_20
-  · exact check6_21
-  · exact check6_22
-  · exact check6_23
-  · exact check6_24
-  · exact check6_25
-  · exact check6_26
-  · exact check6_27
+  interval_cases a <;> decide +kernel
 
 
 end Kraeuter
