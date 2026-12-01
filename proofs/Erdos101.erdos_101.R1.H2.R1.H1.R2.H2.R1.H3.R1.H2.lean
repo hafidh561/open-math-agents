@@ -4,9 +4,9 @@ import OMAReductions.R_Erdos101_erdos_101_R1_H2_R1_H1_R2_H2_R1_H3_R1
 -- Credit: @Jwolf52
 
 /-!
-Elementary incidence bound on plane curves. Cells are products of short arcs of the curve. Seen
+Elementary incidence z12 on plane curves. Cells are products of short arcs of the curve. Seen
 from a fixed point, each arc is an interval of slopes and every slope meets at most `d` arcs, so
-only linearly many pairs of arcs are joined through that point. This is the cell-crossing bound,
+only linearly many pairs of arcs are joined through that point. This is the cell-crossing z12,
 and Cauchy-Schwarz in each cell finishes. Arcs: off boundedly many ordinates (leading coefficient
 or discriminant zero) the real roots are continuous functions.
 -/
@@ -22,38 +22,38 @@ lemma cs (U V : Finset α) (q : α → α → Prop) (M : ℕ)
     (∑ u ∈ U, (V.filter fun v => q u v).card) ^ 2 ≤
       U.card * (M * V.card ^ 2 + M * ∑ u ∈ U, (V.filter fun v => q u v).card) := by
   have hdc : ∑ u ∈ U, (V.filter fun v => q u v).card = ∑ v ∈ V, (U.filter fun u => q u v).card :=
-    Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow q
+    sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow q
   have h2 : ∑ u ∈ U, (V.filter fun v => q u v).card ^ 2 =
       ∑ v ∈ V, ∑ v' ∈ V, (U.filter fun u => q u v ∧ q u v').card := by
     have e : ∀ u ∈ U, (V.filter fun v => q u v).card ^ 2 = ∑ v ∈ V, ∑ v' ∈ V, if q u v ∧ q u v' then 1 else 0 := by
       intro u _
-      rw [sq, Finset.card_filter, Finset.sum_mul_sum]
-      refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun v' _ => ?_
+      rw [sq, card_filter, sum_mul_sum]
+      refine sum_congr rfl fun v _ => sum_congr rfl fun v' _ => ?_
       by_cases a : q u v <;> by_cases b : q u v' <;> simp [a, b]
-    rw [Finset.sum_congr rfl e, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun v _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun v' _ => ?_
-    rw [Finset.card_filter]
+    rw [sum_congr rfl e, sum_comm]
+    refine sum_congr rfl fun v _ => ?_
+    rw [sum_comm]
+    refine sum_congr rfl fun v' _ => ?_
+    rw [card_filter]
   have h3 : ∑ u ∈ U, (V.filter fun v => q u v).card ^ 2 ≤ M * V.card ^ 2 + M * ∑ u ∈ U, (V.filter fun v => q u v).card := by
     rw [h2, hdc]
     have : ∀ v ∈ V, ∑ v' ∈ V, (U.filter fun u => q u v ∧ q u v').card ≤ M * V.card + M * (U.filter fun u => q u v).card := by
       intro v hv
-      rw [← Finset.sum_filter_add_sum_filter_not V (fun v' => M < (U.filter fun u => q u v ∧ q u v').card), add_comm]
+      rw [← sum_filter_add_sum_filter_not V (fun v' => M < (U.filter fun u => q u v ∧ q u v').card), add_comm]
       refine add_le_add ?_ ?_
       · calc _ ≤ ∑ v' ∈ V.filter (fun v' => ¬ M < (U.filter fun u => q u v ∧ q u v').card), M :=
-              Finset.sum_le_sum fun v' hv' => not_lt.1 (Finset.mem_filter.1 hv').2
+              sum_le_sum fun v' hv' => not_lt.1 (mem_filter.1 hv').2
           _ ≤ M * V.card := by
-              rw [Finset.sum_const, smul_eq_mul, mul_comm]
-              exact Nat.mul_le_mul_left _ (Finset.card_filter_le _ _)
+              rw [sum_const, smul_eq_mul, mul_comm]
+              exact Nat.mul_le_mul_left _ (card_filter_le _ _)
       · calc _ ≤ ∑ v' ∈ V.filter (fun v' => M < (U.filter fun u => q u v ∧ q u v').card), (U.filter fun u => q u v).card :=
-              Finset.sum_le_sum fun v' _ => Finset.card_le_card fun u hu => by
-                rw [Finset.mem_filter] at hu ⊢; exact ⟨hu.1, hu.2.1⟩
+              sum_le_sum fun v' _ => card_le_card fun u hu => by
+                rw [mem_filter] at hu ⊢; exact ⟨hu.1, hu.2.1⟩
           _ ≤ _ := by
-              rw [Finset.sum_const, smul_eq_mul]
+              rw [sum_const, smul_eq_mul]
               exact Nat.mul_le_mul_right _ (h v hv)
-    calc _ ≤ ∑ v ∈ V, (M * V.card + M * (U.filter fun u => q u v).card) := Finset.sum_le_sum this
-      _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, ← Finset.mul_sum]; ring
+    calc _ ≤ ∑ v ∈ V, (M * V.card + M * (U.filter fun u => q u v).card) := sum_le_sum this
+      _ = _ := by rw [sum_add_distrib, sum_const, smul_eq_mul, ← mul_sum]; ring
   calc _ ≤ U.card * ∑ u ∈ U, (V.filter fun v => q u v).card ^ 2 := sq_sum_le_card_mul_sum_sq
     _ ≤ _ := Nat.mul_le_mul_left _ h3
 
@@ -82,7 +82,7 @@ lemma solve (I m M k A : ℝ) (hA : 0 < A) (hm : 0 ≤ m) (hM : 0 ≤ M) (hI : 0
   simp at this
 
 set_option maxHeartbeats 2000000 in
-theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) (b : α → Option β)
+theorem z38 (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) (b : α → Option β)
     (w x0 K M L : ℕ) (hL : 0 < L)
     (hR1 : ∀ u z, (S.filter fun v => R u v z).card ≤ 4)
     (hR2 : ∀ u v, (S.filter fun z => R u v z).card ≤ 4)
@@ -108,13 +108,13 @@ theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) 
     refine le_trans ?_ (hP u hu)
     calc (bad u).card * L ≤ ∑ j ∈ bad u, (row u j).card := by
           rw [← smul_eq_mul]
-          exact Finset.card_nsmul_le_sum _ _ _ fun j hj => (Finset.mem_filter.1 hj).2.le
-      _ = ((bad u).sigma fun j => row u j).card := (Finset.card_sigma _ _).symm
+          exact card_nsmul_le_sum _ _ _ fun j hj => (mem_filter.1 hj).2.le
+      _ = ((bad u).sigma fun j => row u j).card := (card_sigma _ _).symm
       _ ≤ (P u).card := by
-          refine Finset.card_le_card_of_injOn (fun x => (x.2, x.1)) ?_ ?_
+          refine card_le_card_of_injOn (fun x => (x.2, x.1)) ?_ ?_
           · rintro ⟨j, i⟩ hx
-            have := (Finset.mem_sigma.1 (Finset.mem_coe.1 hx)).2
-            exact Finset.mem_coe.2 (Finset.mem_filter.1 this).2
+            have := (mem_sigma.1 (mem_coe.1 hx)).2
+            exact mem_coe.2 (mem_filter.1 this).2
           · rintro ⟨j, i⟩ _ ⟨j', i'⟩ _ h
             simp only [Prod.mk.injEq] at h
             obtain ⟨rfl, rfl⟩ := h; rfl
@@ -122,20 +122,20 @@ theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) 
     (Λ.filter fun j => (row u.1 j).card ≤ L ∧ (row u.2 j).card ≤ L).biUnion fun j => row u.1 j ×ˢ row u.2 j
   have hcells : ∀ u, (cells u).card ≤ Λ.card * L ^ 2 := by
     intro u
-    refine Finset.card_biUnion_le.trans ?_
+    refine card_biUnion_le.trans ?_
     calc _ ≤ ∑ j ∈ (Λ.filter fun j => (row u.1 j).card ≤ L ∧ (row u.2 j).card ≤ L), L ^ 2 := by
-          refine Finset.sum_le_sum fun j hj => ?_
-          have := (Finset.mem_filter.1 hj).2
-          rw [Finset.card_product, sq]
+          refine sum_le_sum fun j hj => ?_
+          have := (mem_filter.1 hj).2
+          rw [card_product, sq]
           exact Nat.mul_le_mul this.1 this.2
       _ ≤ _ := by
-          rw [Finset.sum_const, smul_eq_mul]
-          exact Nat.mul_le_mul_right _ (Finset.card_filter_le _ _)
+          rw [sum_const, smul_eq_mul]
+          exact Nat.mul_le_mul_right _ (card_filter_le _ _)
   have hcellsub : ∀ u, cells u ⊆ Λ ×ˢ Λ := by
     intro u c hc
-    obtain ⟨j, _, hj⟩ := Finset.mem_biUnion.1 hc
-    rw [Finset.mem_product] at hj ⊢
-    exact ⟨(Finset.mem_filter.1 hj.1).1, (Finset.mem_filter.1 hj.2).1⟩
+    obtain ⟨j, _, hj⟩ := mem_biUnion.1 hc
+    rw [mem_product] at hj ⊢
+    exact ⟨(mem_filter.1 hj.1).1, (mem_filter.1 hj.2).1⟩
   -- sets of bad points
   set Zb : α × α → Finset α := fun u => S.filter (fun z => b z = none) ∪ S.filter (fun z => b z = b u.1 ∧ b z ≠ none) ∪
     S.filter (fun z => b z = b u.2 ∧ b z ≠ none) ∪ (bad u.1 ∪ bad u.2).biUnion fun j => S.filter fun z => b z = some j
@@ -145,23 +145,23 @@ theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) 
     cases hbu : b u with
     | none => simp
     | some l =>
-      refine le_trans (Finset.card_le_card fun z hz => ?_) (hw l)
-      rw [Finset.mem_filter] at hz ⊢
+      refine le_trans (card_le_card fun z hz => ?_) (hw l)
+      rw [mem_filter] at hz ⊢
       exact ⟨hz.1, hz.2.1⟩
   have hVb : ∀ u, (Vb u).card ≤ x0 + w := fun u =>
-    (Finset.card_union_le _ _).trans (add_le_add hx (hself u))
+    (card_union_le _ _).trans (add_le_add hx (hself u))
   have hZb : ∀ u ∈ S ×ˢ S, ((Zb u).card : ℝ) ≤ x0 + 2 * w + 2 * K * Λ.card * w / L := by
     intro u hu
-    rw [Finset.mem_product] at hu
+    rw [mem_product] at hu
     have h1 : (Zb u).card ≤ x0 + w + w + ((bad u.1).card + (bad u.2).card) * w := by
-      refine (Finset.card_union_le _ _).trans (add_le_add ?_ ?_)
-      · refine (Finset.card_union_le _ _).trans (add_le_add ?_ (hself u.2))
-        exact (Finset.card_union_le _ _).trans (add_le_add hx (hself u.1))
-      · refine Finset.card_biUnion_le.trans ?_
-        calc _ ≤ ∑ j ∈ bad u.1 ∪ bad u.2, w := Finset.sum_le_sum fun j _ => hw j
+      refine (card_union_le _ _).trans (add_le_add ?_ ?_)
+      · refine (card_union_le _ _).trans (add_le_add ?_ (hself u.2))
+        exact (card_union_le _ _).trans (add_le_add hx (hself u.1))
+      · refine card_biUnion_le.trans ?_
+        calc _ ≤ ∑ j ∈ bad u.1 ∪ bad u.2, w := sum_le_sum fun j _ => hw j
           _ ≤ _ := by
-            rw [Finset.sum_const, smul_eq_mul]
-            exact Nat.mul_le_mul_right _ (Finset.card_union_le _ _)
+            rw [sum_const, smul_eq_mul]
+            exact Nat.mul_le_mul_right _ (card_union_le _ _)
     have h2 : ((Zb u).card : ℝ) ≤ x0 + w + w + ((bad u.1).card + (bad u.2).card) * w := by exact_mod_cast h1
     have hL' : (0:ℝ) < L := by exact_mod_cast hL
     have b1 : ((bad u.1).card : ℝ) ≤ K * Λ.card / L := by
@@ -175,75 +175,75 @@ theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) 
   set kept : α × α → Finset (α × α) := fun u => Good.filter fun v => q u v ∧ ∃ c ∈ cells u, b v.1 = some c.1 ∧ b v.2 = some c.2
   have hlost : ∀ u ∈ S ×ˢ S, ((Good.filter fun v => q u v).card : ℝ) ≤ (kept u).card + 16 * (3 * x0 + 4 * w + 2 * K * Λ.card * w / L) := by
     intro u hu
-    have hu' := Finset.mem_product.1 hu
+    have hu' := mem_product.1 hu
     have sub : (Good.filter fun v => q u v) ⊆ kept u ∪
         (((Zb u).biUnion fun z => (S.filter fun v => R u.1 v z) ×ˢ (S.filter fun v => R u.2 v z)) ∪
         (((Vb u.1).biUnion fun v1 => (S.filter fun z => R u.1 v1 z).biUnion fun z => {v1} ×ˢ (S.filter fun v => R u.2 v z)) ∪
         ((Vb u.2).biUnion fun v2 => (S.filter fun z => R u.2 v2 z).biUnion fun z => (S.filter fun v => R u.1 v z) ×ˢ {v2}))) := by
       intro v hv
-      obtain ⟨hvG, hqv⟩ := Finset.mem_filter.1 hv
+      obtain ⟨hvG, hqv⟩ := mem_filter.1 hv
       obtain ⟨z, hz, hz1, hz2⟩ := hq u v hqv
-      have hvS := Finset.mem_product.1 (hG hvG)
+      have hvS := mem_product.1 (hG hvG)
       by_cases c1 : z ∈ Zb u
-      · refine Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨z, c1, ?_⟩))
-        exact Finset.mem_product.2 ⟨Finset.mem_filter.2 ⟨hvS.1, hz1⟩, Finset.mem_filter.2 ⟨hvS.2, hz2⟩⟩
+      · refine mem_union_right _ (mem_union_left _ (mem_biUnion.2 ⟨z, c1, ?_⟩))
+        exact mem_product.2 ⟨mem_filter.2 ⟨hvS.1, hz1⟩, mem_filter.2 ⟨hvS.2, hz2⟩⟩
       by_cases c2 : v.1 ∈ Vb u.1
-      · refine Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨v.1, c2, ?_⟩)))
-        refine Finset.mem_biUnion.2 ⟨z, Finset.mem_filter.2 ⟨hz, hz1⟩, ?_⟩
-        exact Finset.mem_product.2 ⟨Finset.mem_singleton_self _, Finset.mem_filter.2 ⟨hvS.2, hz2⟩⟩
+      · refine mem_union_right _ (mem_union_right _ (mem_union_left _ (mem_biUnion.2 ⟨v.1, c2, ?_⟩)))
+        refine mem_biUnion.2 ⟨z, mem_filter.2 ⟨hz, hz1⟩, ?_⟩
+        exact mem_product.2 ⟨mem_singleton_self _, mem_filter.2 ⟨hvS.2, hz2⟩⟩
       by_cases c3 : v.2 ∈ Vb u.2
-      · refine Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨v.2, c3, ?_⟩)))
-        refine Finset.mem_biUnion.2 ⟨z, Finset.mem_filter.2 ⟨hz, hz2⟩, ?_⟩
-        exact Finset.mem_product.2 ⟨Finset.mem_filter.2 ⟨hvS.1, hz1⟩, Finset.mem_singleton_self _⟩
-      refine Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hvG, hqv, ?_⟩)
+      · refine mem_union_right _ (mem_union_right _ (mem_union_right _ (mem_biUnion.2 ⟨v.2, c3, ?_⟩)))
+        refine mem_biUnion.2 ⟨z, mem_filter.2 ⟨hz, hz2⟩, ?_⟩
+        exact mem_product.2 ⟨mem_filter.2 ⟨hvS.1, hz1⟩, mem_singleton_self _⟩
+      refine mem_union_left _ (mem_filter.2 ⟨hvG, hqv, ?_⟩)
       have vb : ∀ (y : α) (v : α), v ∈ S → v ∉ Vb y → ∃ i, b v = some i ∧ b y ≠ some i := by
         intro y v hv hn
         cases hbv : b v with
-        | none => exact absurd (Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hv, hbv⟩)) hn
+        | none => exact absurd (mem_union_left _ (mem_filter.2 ⟨hv, hbv⟩)) hn
         | some i =>
-          refine ⟨i, rfl, fun hy => hn (Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hv, ?_, ?_⟩))⟩
+          refine ⟨i, rfl, fun hy => hn (mem_union_right _ (mem_filter.2 ⟨hv, ?_, ?_⟩))⟩
           · rw [hbv, hy]
           · simp [hbv]
       obtain ⟨i, hi, hiu⟩ := vb u.1 v.1 hvS.1 c2
       obtain ⟨i', hi', hiu'⟩ := vb u.2 v.2 hvS.2 c3
       cases hbz : b z with
       | none =>
-        exact absurd (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hz, hbz⟩)))) c1
+        exact absurd (mem_union_left _ (mem_union_left _ (mem_union_left _ (mem_filter.2 ⟨hz, hbz⟩)))) c1
       | some j =>
-        have hj1 : b u.1 ≠ some j := fun h => c1 (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
-          (Finset.mem_filter.2 ⟨hz, by rw [hbz, h], by simp [hbz]⟩))))
-        have hj2 : b u.2 ≠ some j := fun h => c1 (Finset.mem_union_left _ (Finset.mem_union_right _
-          (Finset.mem_filter.2 ⟨hz, by rw [hbz, h], by simp [hbz]⟩)))
-        have hjb : j ∉ bad u.1 ∪ bad u.2 := fun h => c1 (Finset.mem_union_right _
-          (Finset.mem_biUnion.2 ⟨j, h, Finset.mem_filter.2 ⟨hz, hbz⟩⟩))
+        have hj1 : b u.1 ≠ some j := fun h => c1 (mem_union_left _ (mem_union_left _ (mem_union_right _
+          (mem_filter.2 ⟨hz, by rw [hbz, h], by simp [hbz]⟩))))
+        have hj2 : b u.2 ≠ some j := fun h => c1 (mem_union_left _ (mem_union_right _
+          (mem_filter.2 ⟨hz, by rw [hbz, h], by simp [hbz]⟩)))
+        have hjb : j ∉ bad u.1 ∪ bad u.2 := fun h => c1 (mem_union_right _
+          (mem_biUnion.2 ⟨j, h, mem_filter.2 ⟨hz, hbz⟩⟩))
         have hjΛ := hΛ z hz j hbz
         have hiΛ := hΛ _ hvS.1 i hi
         have hiΛ' := hΛ _ hvS.2 i' hi'
-        rw [Finset.mem_union, not_or] at hjb
+        rw [mem_union, not_or] at hjb
         have g1 : (row u.1 j).card ≤ L := by
-          by_contra hh; exact hjb.1 (Finset.mem_filter.2 ⟨hjΛ, not_le.1 hh⟩)
+          by_contra hh; exact hjb.1 (mem_filter.2 ⟨hjΛ, not_le.1 hh⟩)
         have g2 : (row u.2 j).card ≤ L := by
-          by_contra hh; exact hjb.2 (Finset.mem_filter.2 ⟨hjΛ, not_le.1 hh⟩)
-        refine ⟨(i, i'), Finset.mem_biUnion.2 ⟨j, Finset.mem_filter.2 ⟨hjΛ, g1, g2⟩, Finset.mem_product.2 ⟨?_, ?_⟩⟩, hi, hi'⟩
-        · exact Finset.mem_filter.2 ⟨hiΛ, Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hiΛ, hjΛ⟩, v.1, hvS.1, z, hz, hi, hbz, hz1, hiu, hj1⟩⟩
-        · exact Finset.mem_filter.2 ⟨hiΛ', Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hiΛ', hjΛ⟩, v.2, hvS.2, z, hz, hi', hbz, hz2, hiu', hj2⟩⟩
+          by_contra hh; exact hjb.2 (mem_filter.2 ⟨hjΛ, not_le.1 hh⟩)
+        refine ⟨(i, i'), mem_biUnion.2 ⟨j, mem_filter.2 ⟨hjΛ, g1, g2⟩, mem_product.2 ⟨?_, ?_⟩⟩, hi, hi'⟩
+        · exact mem_filter.2 ⟨hiΛ, mem_filter.2 ⟨mem_product.2 ⟨hiΛ, hjΛ⟩, v.1, hvS.1, z, hz, hi, hbz, hz1, hiu, hj1⟩⟩
+        · exact mem_filter.2 ⟨hiΛ', mem_filter.2 ⟨mem_product.2 ⟨hiΛ', hjΛ⟩, v.2, hvS.2, z, hz, hi', hbz, hz2, hiu', hj2⟩⟩
     have n1 : ((Zb u).biUnion fun z => (S.filter fun v => R u.1 v z) ×ˢ (S.filter fun v => R u.2 v z)).card ≤ (Zb u).card * 16 := by
-      refine Finset.card_biUnion_le_card_mul _ _ _ fun z _ => ?_
-      rw [Finset.card_product]
+      refine card_biUnion_le_card_mul _ _ _ fun z _ => ?_
+      rw [card_product]
       exact Nat.mul_le_mul (hR1 u.1 z) (hR1 u.2 z)
     have n2 : ((Vb u.1).biUnion fun v1 => (S.filter fun z => R u.1 v1 z).biUnion fun z => {v1} ×ˢ (S.filter fun v => R u.2 v z)).card ≤ (Vb u.1).card * 16 := by
-      refine Finset.card_biUnion_le_card_mul _ _ _ fun v1 _ => ?_
-      refine (Finset.card_biUnion_le_card_mul _ _ 4 fun z _ => ?_).trans (Nat.mul_le_mul_right 4 (hR2 u.1 v1))
-      rw [Finset.card_product, Finset.card_singleton, one_mul]
+      refine card_biUnion_le_card_mul _ _ _ fun v1 _ => ?_
+      refine (card_biUnion_le_card_mul _ _ 4 fun z _ => ?_).trans (Nat.mul_le_mul_right 4 (hR2 u.1 v1))
+      rw [card_product, card_singleton, one_mul]
       exact hR1 u.2 z
     have n3 : ((Vb u.2).biUnion fun v2 => (S.filter fun z => R u.2 v2 z).biUnion fun z => (S.filter fun v => R u.1 v z) ×ˢ {v2}).card ≤ (Vb u.2).card * 16 := by
-      refine Finset.card_biUnion_le_card_mul _ _ _ fun v2 _ => ?_
-      refine (Finset.card_biUnion_le_card_mul _ _ 4 fun z _ => ?_).trans (Nat.mul_le_mul_right 4 (hR2 u.2 v2))
-      rw [Finset.card_product, Finset.card_singleton, mul_one]
+      refine card_biUnion_le_card_mul _ _ _ fun v2 _ => ?_
+      refine (card_biUnion_le_card_mul _ _ 4 fun z _ => ?_).trans (Nat.mul_le_mul_right 4 (hR2 u.2 v2))
+      rw [card_product, card_singleton, mul_one]
       exact hR1 u.1 z
     have tot : (Good.filter fun v => q u v).card ≤ (kept u).card + ((Zb u).card * 16 + ((Vb u.1).card * 16 + (Vb u.2).card * 16)) :=
-      (Finset.card_le_card sub).trans ((Finset.card_union_le _ _).trans (add_le_add le_rfl
-        ((Finset.card_union_le _ _).trans (add_le_add n1 ((Finset.card_union_le _ _).trans (add_le_add n2 n3))))))
+      (card_le_card sub).trans ((card_union_le _ _).trans (add_le_add le_rfl
+        ((card_union_le _ _).trans (add_le_add n1 ((card_union_le _ _).trans (add_le_add n2 n3))))))
     have tot' : ((Good.filter fun v => q u v).card : ℝ) ≤ (kept u).card + ((Zb u).card * 16 + ((Vb u.1).card * 16 + (Vb u.2).card * 16)) := by exact_mod_cast tot
     have v1 : ((Vb u.1).card : ℝ) ≤ x0 + w := by exact_mod_cast hVb u.1
     have v2 : ((Vb u.2).card : ℝ) ≤ x0 + w := by exact_mod_cast hVb u.2
@@ -255,38 +255,38 @@ theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) 
   set I : β × β → ℕ := fun c => ∑ u ∈ Uc c, ((Vc c).filter fun v => q u v).card
   have hkept : ∑ u ∈ S ×ˢ S, (kept u).card ≤ ∑ c ∈ Λ ×ˢ Λ, I c := by
     have e : ∑ c ∈ Λ ×ˢ Λ, I c = ∑ u ∈ S ×ˢ S, ∑ c ∈ cells u, ((Vc c).filter fun v => q u v).card := by
-      simp only [I, Uc, Finset.sum_filter]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun u _ => ?_
-      rw [← Finset.sum_filter]
-      refine Finset.sum_congr ?_ fun _ _ => rfl
+      simp only [I, Uc, sum_filter]
+      rw [sum_comm]
+      refine sum_congr rfl fun u _ => ?_
+      rw [← sum_filter]
+      refine sum_congr ?_ fun _ _ => rfl
       ext c
-      rw [Finset.mem_filter]
+      rw [mem_filter]
       exact ⟨fun h => h.2, fun h => ⟨hcellsub u h, h⟩⟩
     rw [e]
-    refine Finset.sum_le_sum fun u _ => ?_
-    refine le_trans (Finset.card_le_card fun v hv => ?_) (Finset.card_biUnion_le (s := cells u) (t := fun c => (Vc c).filter fun v => q u v))
-    obtain ⟨h1, h2, c, hc, h3⟩ := Finset.mem_filter.1 hv
-    exact Finset.mem_biUnion.2 ⟨c, hc, Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨h1, h3⟩, h2⟩⟩
+    refine sum_le_sum fun u _ => ?_
+    refine le_trans (card_le_card fun v hv => ?_) (card_biUnion_le (s := cells u) (t := fun c => (Vc c).filter fun v => q u v))
+    obtain ⟨h1, h2, c, hc, h3⟩ := mem_filter.1 hv
+    exact mem_biUnion.2 ⟨c, hc, mem_filter.2 ⟨mem_filter.2 ⟨h1, h3⟩, h2⟩⟩
   have hVc : ∀ c, (Vc c).card ≤ w ^ 2 := by
     intro c
     have : Vc c ⊆ (S.filter fun p => b p = some c.1) ×ˢ (S.filter fun p => b p = some c.2) := by
       intro v hv
-      obtain ⟨h1, h2, h3⟩ := Finset.mem_filter.1 hv
-      have := Finset.mem_product.1 (hG h1)
-      exact Finset.mem_product.2 ⟨Finset.mem_filter.2 ⟨this.1, h2⟩, Finset.mem_filter.2 ⟨this.2, h3⟩⟩
-    refine (Finset.card_le_card this).trans ?_
-    rw [Finset.card_product, sq]
+      obtain ⟨h1, h2, h3⟩ := mem_filter.1 hv
+      have := mem_product.1 (hG h1)
+      exact mem_product.2 ⟨mem_filter.2 ⟨this.1, h2⟩, mem_filter.2 ⟨this.2, h3⟩⟩
+    refine (card_le_card this).trans ?_
+    rw [card_product, sq]
     exact Nat.mul_le_mul (hw _) (hw _)
   have hI : ∀ c, (I c : ℝ) ≤ (A + M) * (Uc c).card + M * ((w : ℝ) ^ 2) ^ 2 / A := by
     intro c
     have h1 := cs (Uc c) (Vc c) q M (by
       intro v hv
-      refine le_trans (Finset.card_le_card fun v' hv' => ?_) (hov v (Finset.mem_filter.1 hv).1)
-      rw [Finset.mem_filter] at hv' ⊢
-      refine ⟨(Finset.mem_filter.1 hv'.1).1, lt_of_lt_of_le hv'.2 (Finset.card_le_card fun u hu => ?_)⟩
-      rw [Finset.mem_filter] at hu ⊢
-      exact ⟨(Finset.mem_filter.1 hu.1).1, hu.2⟩)
+      refine le_trans (card_le_card fun v' hv' => ?_) (hov v (mem_filter.1 hv).1)
+      rw [mem_filter] at hv' ⊢
+      refine ⟨(mem_filter.1 hv'.1).1, lt_of_lt_of_le hv'.2 (card_le_card fun u hu => ?_)⟩
+      rw [mem_filter] at hu ⊢
+      exact ⟨(mem_filter.1 hu.1).1, hu.2⟩)
     have h2 : ((I c : ℕ) : ℝ) ^ 2 ≤ (Uc c).card * (M * ((Vc c).card : ℝ) ^ 2 + M * I c) := by exact_mod_cast h1
     have h3 : ((Vc c).card : ℝ) ≤ (w : ℝ) ^ 2 := by exact_mod_cast hVc c
     refine solve (I c) (Uc c).card M ((w : ℝ) ^ 2) A hA (Nat.cast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) (h2.trans ?_)
@@ -296,26 +296,26 @@ theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) 
     exact mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left h4 hMn) le_rfl) (Nat.cast_nonneg _)
   have hUc : ∑ c ∈ Λ ×ˢ Λ, (Uc c).card ≤ S.card ^ 2 * (Λ.card * L ^ 2) := by
     have : ∑ c ∈ Λ ×ˢ Λ, (Uc c).card = ∑ u ∈ S ×ˢ S, ((Λ ×ˢ Λ).filter fun c => c ∈ cells u).card :=
-      Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun c u => c ∈ cells u)
+      sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun c u => c ∈ cells u)
     rw [this]
-    calc _ ≤ ∑ u ∈ S ×ˢ S, Λ.card * L ^ 2 := Finset.sum_le_sum fun u _ =>
-          (Finset.card_le_card fun c hc => (Finset.mem_filter.1 hc).2).trans (hcells u)
-      _ = _ := by rw [Finset.sum_const, smul_eq_mul, Finset.card_product]; ring
+    calc _ ≤ ∑ u ∈ S ×ˢ S, Λ.card * L ^ 2 := sum_le_sum fun u _ =>
+          (card_le_card fun c hc => (mem_filter.1 hc).2).trans (hcells u)
+      _ = _ := by rw [sum_const, smul_eq_mul, card_product]; ring
   have hUc' : ∑ c ∈ Λ ×ˢ Λ, ((Uc c).card : ℝ) ≤ (S.card : ℝ) ^ 2 * (Λ.card * L ^ 2) := by exact_mod_cast hUc
   have hswap : ∑ v ∈ Good, ((S ×ˢ S).filter fun u => q u v).card = ∑ u ∈ S ×ˢ S, (Good.filter fun v => q u v).card :=
-    (Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow q).symm
+    (sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow q).symm
   rw [hswap]
   push_cast
   calc ∑ u ∈ S ×ˢ S, ((Good.filter fun v => q u v).card : ℝ)
-      ≤ ∑ u ∈ S ×ˢ S, (((kept u).card : ℝ) + 16 * (3 * x0 + 4 * w + 2 * K * Λ.card * w / L)) := Finset.sum_le_sum hlost
+      ≤ ∑ u ∈ S ×ˢ S, (((kept u).card : ℝ) + 16 * (3 * x0 + 4 * w + 2 * K * Λ.card * w / L)) := sum_le_sum hlost
     _ = ∑ u ∈ S ×ˢ S, ((kept u).card : ℝ) + (S.card : ℝ) ^ 2 * (16 * (3 * x0 + 4 * w + 2 * K * Λ.card * w / L)) := by
-        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_product, nsmul_eq_mul]; push_cast; ring
+        rw [sum_add_distrib, sum_const, card_product, nsmul_eq_mul]; push_cast; ring
     _ ≤ ∑ c ∈ Λ ×ˢ Λ, (I c : ℝ) + (S.card : ℝ) ^ 2 * (16 * (3 * x0 + 4 * w + 2 * K * Λ.card * w / L)) := by
         gcongr; exact_mod_cast hkept
     _ ≤ ∑ c ∈ Λ ×ˢ Λ, ((A + M) * (Uc c).card + M * ((w : ℝ) ^ 2) ^ 2 / A) + (S.card : ℝ) ^ 2 * (16 * (3 * x0 + 4 * w + 2 * K * Λ.card * w / L)) := by
         gcongr with c _; exact hI c
     _ = (A + M) * ∑ c ∈ Λ ×ˢ Λ, ((Uc c).card : ℝ) + (Λ.card : ℝ) ^ 2 * (M * ((w : ℝ) ^ 2) ^ 2 / A) + (S.card : ℝ) ^ 2 * (16 * (3 * x0 + 4 * w + 2 * K * Λ.card * w / L)) := by
-        rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_product, nsmul_eq_mul]; push_cast; ring
+        rw [sum_add_distrib, ← mul_sum, sum_const, card_product, nsmul_eq_mul]; push_cast; ring
     _ ≤ _ := by
         have : (A + M) * ∑ c ∈ Λ ×ˢ Λ, ((Uc c).card : ℝ) ≤ (A + M) * ((S.card : ℝ) ^ 2 * (Λ.card * L ^ 2)) := by gcongr
         linarith
@@ -324,8 +324,8 @@ theorem engine (S : Finset α) (R : α → α → α → Prop) (Λ : Finset β) 
 /-- slope of `(r,s)` seen from `(a0,a1)`, as `dr/ds` -/
 noncomputable def sl (a : ℝ × ℝ) (f : ℝ → ℝ) (s : ℝ) : ℝ := (f s - a.1) / (s - a.2)
 
-/-- pencil overlap -/
-theorem pencil {β : Type*} (Λ : Finset β) (f : β → ℝ → ℝ) (lo hi : β → ℝ) (B : β → Finset ℝ)
+/-- z19 overlap -/
+theorem z19 {β : Type*} (Λ : Finset β) (f : β → ℝ → ℝ) (lo hi : β → ℝ) (B : β → Finset ℝ)
     (hB : ∀ l ∈ Λ, ∀ s ∈ B l, s ∈ Set.Icc (lo l) (hi l))
     (hf : ∀ l ∈ Λ, ContinuousOn (f l) (Set.Icc (lo l) (hi l)))
     (a : ℝ × ℝ) (d : ℕ) (Λ' : Finset β) (hΛ' : Λ' ⊆ Λ)
@@ -343,53 +343,53 @@ theorem pencil {β : Type*} (Λ : Finset β) (f : β → ℝ → ℝ) (lo hi : �
     have hni : (B i).Nonempty := ⟨s, hs⟩
     have m1 : mn i ≤ sl a (f i) s := by
       simp only [mn, hni, dif_pos]
-      exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ hs)
+      exact min'_le _ _ (mem_image_of_mem _ hs)
     obtain ⟨t0, ht0, hm0⟩ : ∃ t0 ∈ B j, sl a (f j) t0 = mn j := by
-      have := Finset.min'_mem ((B j).image (sl a (f j))) (hne.image _)
-      obtain ⟨t0, h1, h2⟩ := Finset.mem_image.1 this
+      have := min'_mem ((B j).image (sl a (f j))) (hne.image _)
+      obtain ⟨t0, h1, h2⟩ := mem_image.1 this
       exact ⟨t0, h1, by simp only [mn, hne, dif_pos]; exact h2⟩
-    have hna : ∀ s ∈ Set.Icc (lo j) (hi j), s ≠ a.2 := fun s hs h => hjH (Finset.mem_filter.2 ⟨hj, h ▸ hs⟩)
+    have hna : ∀ s ∈ Set.Icc (lo j) (hi j), s ≠ a.2 := fun s hs h => hjH (mem_filter.2 ⟨hj, h ▸ hs⟩)
     have hcont : ContinuousOn (sl a (f j)) (Set.Icc (lo j) (hi j)) := by
       unfold sl
       exact ((hf j (hΛ' hj)).sub continuousOn_const).div (continuousOn_id.sub continuousOn_const)
         (fun s hs => sub_ne_zero.2 (hna s hs))
     have hmem : mn i ∈ Set.Icc (sl a (f j) t0) (sl a (f j) t) := ⟨by rw [hm0]; exact hm, by rw [← hst]; exact m1⟩
     obtain ⟨r, hr, hr'⟩ := (isPreconnected_Icc (a := lo j) (b := hi j)).intermediate_value (hB j (hΛ' hj) t0 ht0) (hB j (hΛ' hj) t ht) hcont hmem
-    exact Finset.mem_filter.2 ⟨hj, r, hr, hna r hr, hr'⟩
+    exact mem_filter.2 ⟨hj, r, hr, hna r hr, hr'⟩
   have sub : ((Λ' ×ˢ Λ').filter fun ij => ∃ s ∈ B ij.1, ∃ t ∈ B ij.2,
       (s = a.2 ∧ t = a.2) ∨ (s ≠ a.2 ∧ t ≠ a.2 ∧ sl a (f ij.1) s = sl a (f ij.2) t)) ⊆
       (H ×ˢ Λ' ∪ Λ' ×ˢ H) ∪ ((Λ'.biUnion fun i => {i} ×ˢ N i) ∪ (Λ'.biUnion fun j => N j ×ˢ {j})) := by
     rintro ⟨i, j⟩ hij
-    obtain ⟨h1, s, hs, t, ht, h⟩ := Finset.mem_filter.1 hij
-    obtain ⟨hi', hj⟩ := Finset.mem_product.1 h1
+    obtain ⟨h1, s, hs, t, ht, h⟩ := mem_filter.1 hij
+    obtain ⟨hi', hj⟩ := mem_product.1 h1
     by_cases c1 : i ∈ H
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_product.2 ⟨c1, hj⟩))
+    · exact mem_union_left _ (mem_union_left _ (mem_product.2 ⟨c1, hj⟩))
     by_cases c2 : j ∈ H
-    · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_product.2 ⟨hi', c2⟩))
+    · exact mem_union_left _ (mem_union_right _ (mem_product.2 ⟨hi', c2⟩))
     rcases h with ⟨h, _⟩ | ⟨_, _, hst⟩
-    · exact absurd (Finset.mem_filter.2 ⟨hi', h ▸ hB i (hΛ' hi') s hs⟩) c1
+    · exact absurd (mem_filter.2 ⟨hi', h ▸ hB i (hΛ' hi') s hs⟩) c1
     · rcases le_total (mn j) (mn i) with hm | hm
-      · refine Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_biUnion.2 ⟨i, hi', ?_⟩))
-        exact Finset.mem_product.2 ⟨Finset.mem_singleton_self _, key i hi' j hj c1 c2 s hs t ht hst hm⟩
-      · refine Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨j, hj, ?_⟩))
-        exact Finset.mem_product.2 ⟨key j hj i hi' c2 c1 t ht s hs hst.symm hm, Finset.mem_singleton_self _⟩
-  have hc := Finset.card_le_card hΛ'
+      · refine mem_union_right _ (mem_union_left _ (mem_biUnion.2 ⟨i, hi', ?_⟩))
+        exact mem_product.2 ⟨mem_singleton_self _, key i hi' j hj c1 c2 s hs t ht hst hm⟩
+      · refine mem_union_right _ (mem_union_right _ (mem_biUnion.2 ⟨j, hj, ?_⟩))
+        exact mem_product.2 ⟨key j hj i hi' c2 c1 t ht s hs hst.symm hm, mem_singleton_self _⟩
+  have hc := card_le_card hΛ'
   have n1 : (H ×ˢ Λ').card ≤ d * Λ.card := by
-    rw [Finset.card_product]; exact Nat.mul_le_mul hh hc
+    rw [card_product]; exact Nat.mul_le_mul hh hc
   have n2 : (Λ' ×ˢ H).card ≤ d * Λ.card := by
-    rw [Finset.card_product, mul_comm]; exact Nat.mul_le_mul hh hc
+    rw [card_product, mul_comm]; exact Nat.mul_le_mul hh hc
   have n3 : (Λ'.biUnion fun i => {i} ×ˢ N i).card ≤ d * Λ.card := by
-    refine (Finset.card_biUnion_le_card_mul _ _ d fun i _ => ?_).trans (by rw [mul_comm]; exact Nat.mul_le_mul_left _ hc)
-    rw [Finset.card_product, Finset.card_singleton, one_mul]
+    refine (card_biUnion_le_card_mul _ _ d fun i _ => ?_).trans (by rw [mul_comm]; exact Nat.mul_le_mul_left _ hc)
+    rw [card_product, card_singleton, one_mul]
     exact hsl _
   have n4 : (Λ'.biUnion fun j => N j ×ˢ {j}).card ≤ d * Λ.card := by
-    refine (Finset.card_biUnion_le_card_mul _ _ d fun i _ => ?_).trans (by rw [mul_comm]; exact Nat.mul_le_mul_left _ hc)
-    rw [Finset.card_product, Finset.card_singleton, mul_one]
+    refine (card_biUnion_le_card_mul _ _ d fun i _ => ?_).trans (by rw [mul_comm]; exact Nat.mul_le_mul_left _ hc)
+    rw [card_product, card_singleton, mul_one]
     exact hsl _
-  calc _ ≤ _ := Finset.card_le_card sub
+  calc _ ≤ _ := card_le_card sub
     _ ≤ (d * Λ.card + d * Λ.card) + (d * Λ.card + d * Λ.card) :=
-      (Finset.card_union_le _ _).trans (add_le_add ((Finset.card_union_le _ _).trans (add_le_add n1 n2))
-        ((Finset.card_union_le _ _).trans (add_le_add n3 n4)))
+      (card_union_le _ _).trans (add_le_add ((card_union_le _ _).trans (add_le_add n1 n2))
+        ((card_union_le _ _).trans (add_le_add n3 n4)))
     _ = _ := by ring
 
 /-! ### Roots of a polynomial with polynomial coefficients -/
@@ -397,16 +397,16 @@ open Polynomial
 
 noncomputable def ev (P : ℝ[X][X]) (s : ℝ) : ℝ[X] := P.map (evalRingHom s)
 
-lemma ev_eval (P : ℝ[X][X]) (s y : ℝ) : (ev P s).eval y = ∑ i ∈ range (P.natDegree + 1), (P.coeff i).eval s * y ^ i := by
+lemma z16 (P : ℝ[X][X]) (s y : ℝ) : (ev P s).eval y = ∑ i ∈ range (P.natDegree + 1), (P.coeff i).eval s * y ^ i := by
   rw [ev, eval_map, eval₂_eq_sum_range]
   simp
 
-lemma ev_cont (P : ℝ[X][X]) : Continuous fun p : ℝ × ℝ => (ev P p.1).eval p.2 := by
-  simp only [ev_eval]
+lemma z3 (P : ℝ[X][X]) : Continuous fun p : ℝ × ℝ => (ev P p.1).eval p.2 := by
+  simp only [z16]
   refine continuous_finset_sum _ fun i _ => ?_
   exact ((P.coeff i).continuous.comp continuous_fst).mul (continuous_snd.pow i)
 
-lemma ev_deriv (P : ℝ[X][X]) (s : ℝ) : derivative (ev P s) = ev (derivative P) s := by
+lemma z8 (P : ℝ[X][X]) (s : ℝ) : derivative (ev P s) = ev (derivative P) s := by
   simp [ev, derivative_map]
 
 /-- good ordinate -/
@@ -421,11 +421,11 @@ lemma ev_ne (P : ℝ[X][X]) (s : ℝ) (h : Gd P s) : ev P s ≠ 0 := by
   rw [ev, coeff_map] at this
   exact h.1 this
 
-lemma mem_rt (P : ℝ[X][X]) (s : ℝ) (h : Gd P s) (y : ℝ) : y ∈ rt P s ↔ (ev P s).eval y = 0 := by
+lemma z1 (P : ℝ[X][X]) (s : ℝ) (h : Gd P s) (y : ℝ) : y ∈ rt P s ↔ (ev P s).eval y = 0 := by
   rw [rt, Multiset.mem_toFinset, mem_roots (ev_ne P s h)]; rfl
 
-/-- near a good ordinate, roots are bounded -/
-lemma rt_bdd (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) :
+/-- z23 a good ordinate, roots are bounded -/
+lemma z34 (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) :
     ∃ Rr : ℝ, ∀ᶠ s in nhds s0, ∀ y, (ev P s).eval y = 0 → |y| ≤ Rr := by
   set φ : ℝ → ℝ := fun s => (∑ i ∈ range P.natDegree, |(P.coeff i).eval s|) / |P.leadingCoeff.eval s|
   have hφ : ContinuousAt φ s0 := by
@@ -440,7 +440,7 @@ lemma rt_bdd (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) :
   push Not at hc
   have y1 : 1 < |y| := lt_of_le_of_lt (le_max_left _ _) hc
   have y2 : φ s < |y| := h1.trans (lt_of_le_of_lt (le_max_right _ _) hc)
-  rw [ev_eval, sum_range_succ] at hy
+  rw [z16, sum_range_succ] at hy
   have e : |P.leadingCoeff.eval s| * |y| ^ P.natDegree ≤ (∑ i ∈ range P.natDegree, |(P.coeff i).eval s|) * |y| ^ (P.natDegree - 1) := by
     have : P.leadingCoeff.eval s * y ^ P.natDegree = - ∑ i ∈ range P.natDegree, (P.coeff i).eval s * y ^ i := by
       rw [leadingCoeff]; linarith
@@ -458,13 +458,13 @@ lemma rt_bdd (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) :
   rw [hp] at e
   nlinarith
 
-/-- local uniqueness: at most one root near any point -/
-lemma loc_unique (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) :
+/-- local uniqueness: at most one root z23 any point -/
+lemma z10 (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) :
     ∃ ε > 0, ∀ᶠ s in nhds s0, ∀ y z, |y - y0| < ε → |z - y0| < ε → (ev P s).eval y = 0 → (ev P s).eval z = 0 →
       (y = z ∧ (ev P s0).eval y0 = 0) := by
   by_cases h0 : (ev P s0).eval y0 = 0
   · have hd := h.2 y0 h0
-    have hc := (ev_cont (derivative P)).continuousAt (x := (s0, y0))
+    have hc := (z3 (derivative P)).continuousAt (x := (s0, y0))
     have hev := hc.eventually_ne hd
     rw [nhds_prod_eq] at hev
     obtain ⟨pa, hpa, pb, hpb, hab⟩ := Filter.eventually_prod_iff.1 hev
@@ -476,7 +476,7 @@ lemma loc_unique (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) :
     have aux : ∀ y z, y < z → |y - y0| < ε → |z - y0| < ε → (ev P s).eval y = 0 → (ev P s).eval z = 0 → False := by
       intro y z hlt hy hz ey ez
       obtain ⟨c, hc, hc'⟩ := exists_deriv_eq_zero (f := fun t => (ev P s).eval t) hlt (ev P s).continuous.continuousOn (by simp only [ey, ez])
-      rw [Polynomial.deriv, ev_deriv] at hc'
+      rw [Polynomial.deriv, z8] at hc'
       refine hab hs (hball (y := c) ?_) hc'
       rw [Real.dist_eq]
       rw [abs_lt] at hy hz ⊢
@@ -484,7 +484,7 @@ lemma loc_unique (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) :
     rcases lt_or_gt_of_ne hne with hl | hl
     · exact aux y z hl hy hz ey ez
     · exact aux z y hl hz hy ez ey
-  · have hev := ((ev_cont P).continuousAt (x := (s0, y0))).eventually_ne h0
+  · have hev := ((z3 P).continuousAt (x := (s0, y0))).eventually_ne h0
     rw [nhds_prod_eq] at hev
     obtain ⟨pa, hpa, pb, hpb, hab⟩ := Filter.eventually_prod_iff.1 hev
     obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 hpb
@@ -492,10 +492,10 @@ lemma loc_unique (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) :
     filter_upwards [hpa] with s hs y z hy hz ey ez
     exact absurd ey (hab hs (hball (by rw [Real.dist_eq]; exact hy)))
 
-lemma card_le (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) :
+lemma z28 (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) :
     ∀ᶠ s in nhds s0, Gd P s → (rt P s).card ≤ (rt P s0).card := by
-  obtain ⟨Rr, hR⟩ := rt_bdd P hD s0 h
-  choose ε hε hu using fun y => loc_unique P s0 y h
+  obtain ⟨Rr, hR⟩ := z34 P hD s0 h
+  choose ε hε hu using fun y => z10 P s0 y h
   obtain ⟨t, ht, hcov⟩ := (isCompact_Icc (a := -Rr) (b := Rr)).elim_nhds_subcover (fun y => Metric.ball y (ε y))
     (fun y _ => Metric.ball_mem_nhds y (hε y))
   have hall : ∀ᶠ s in nhds s0, ∀ y ∈ t, ∀ a b, |a - y| < ε y → |b - y| < ε y → (ev P s).eval a = 0 → (ev P s).eval b = 0 →
@@ -503,23 +503,23 @@ lemma card_le (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) :
   filter_upwards [hR, hall] with s h1 h2 hs
   have hcen : ∀ y ∈ rt P s, ∃ c ∈ t, |y - c| < ε c := by
     intro y hy
-    have := h1 y ((mem_rt P s hs y).1 hy)
+    have := h1 y ((z1 P s hs y).1 hy)
     obtain ⟨c, hc⟩ := Set.mem_iUnion.1 (hcov (abs_le.1 this : y ∈ Set.Icc (-Rr) Rr))
     obtain ⟨hct, hc⟩ := Set.mem_iUnion.1 hc
     exact ⟨c, hct, by rw [← Real.dist_eq]; exact hc⟩
   choose! c hct hc using hcen
-  refine Finset.card_le_card_of_injOn c (fun y hy => ?_) (fun y hy z hz hyz => ?_)
-  · rw [Finset.mem_coe, mem_rt P s0 h]
-    exact (h2 _ (hct y hy) y y (hc y hy) (hc y hy) ((mem_rt P s hs y).1 hy) ((mem_rt P s hs y).1 hy)).2
-  · exact (h2 _ (hct y hy) y z (hc y hy) (by rw [hyz]; exact hc z hz) ((mem_rt P s hs y).1 hy) ((mem_rt P s hs z).1 hz)).1
+  refine card_le_card_of_injOn c (fun y hy => ?_) (fun y hy z hz hyz => ?_)
+  · rw [mem_coe, z1 P s0 h]
+    exact (h2 _ (hct y hy) y y (hc y hy) (hc y hy) ((z1 P s hs y).1 hy) ((z1 P s hs y).1 hy)).2
+  · exact (h2 _ (hct y hy) y z (hc y hy) (by rw [hyz]; exact hc z hz) ((z1 P s hs y).1 hy) ((z1 P s hs z).1 hz)).1
 
 /-- persistence of a root -/
-lemma persist (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) (h0 : (ev P s0).eval y0 = 0) (ε : ℝ) (hε : 0 < ε) :
+lemma z26 (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) (h0 : (ev P s0).eval y0 = 0) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ s in nhds s0, ∃ y, |y - y0| < ε ∧ (ev P s).eval y = 0 := by
   obtain ⟨Q, hQ⟩ := dvd_iff_isRoot.2 h0
   have hq : Q.eval y0 ≠ 0 := by
     have := h.2 y0 h0
-    rw [← ev_deriv, hQ] at this
+    rw [← z8, hQ] at this
     simpa using this
   have hcq : Continuous fun y => Q.eval y * Q.eval y0 := Q.continuous.mul continuous_const
   have hev : ∀ᶠ y in nhds y0, 0 < Q.eval y * Q.eval y0 :=
@@ -544,7 +544,7 @@ lemma persist (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) (h0 : (ev P s0).eval y
     have := mul_pos (mul_pos hη hη) qq
     nlinarith
   have hc : Continuous fun s => (ev P s).eval (y0 + η) * (ev P s).eval (y0 - η) :=
-    ((ev_cont P).comp (continuous_id.prodMk continuous_const)).mul ((ev_cont P).comp (continuous_id.prodMk continuous_const))
+    ((z3 P).comp (continuous_id.prodMk continuous_const)).mul ((z3 P).comp (continuous_id.prodMk continuous_const))
   have hev2 : ∀ᶠ s in nhds s0, (ev P s).eval (y0 + η) * (ev P s).eval (y0 - η) < 0 :=
     hc.continuousAt.eventually (gt_mem_nhds neg)
   filter_upwards [hev2] with s hs
@@ -562,21 +562,21 @@ lemma persist (P : ℝ[X][X]) (s0 y0 : ℝ) (h : Gd P s0) (h0 : (ev P s0).eval y
 noncomputable def fk (P : ℝ[X][X]) (k : ℕ) (s : ℝ) : ℝ :=
   if h : k < (rt P s).card then (rt P s).orderEmbOfFin rfl ⟨k, h⟩ else 0
 
-lemma fk_mem (P : ℝ[X][X]) (k : ℕ) (s : ℝ) (h : k < (rt P s).card) : fk P k s ∈ rt P s := by
-  rw [fk, dif_pos h]; exact Finset.orderEmbOfFin_mem _ _ _
+lemma z36 (P : ℝ[X][X]) (k : ℕ) (s : ℝ) (h : k < (rt P s).card) : fk P k s ∈ rt P s := by
+  rw [fk, dif_pos h]; exact orderEmbOfFin_mem _ _ _
 
-lemma fk_inj (P : ℝ[X][X]) (k l : ℕ) (s : ℝ) (h : k < (rt P s).card) (h' : l < (rt P s).card)
+lemma z37 (P : ℝ[X][X]) (k l : ℕ) (s : ℝ) (h : k < (rt P s).card) (h' : l < (rt P s).card)
     (e : fk P k s = fk P l s) : k = l := by
   rw [fk, fk, dif_pos h, dif_pos h'] at e
   have := ((rt P s).orderEmbOfFin rfl).injective e
   simpa using this
 
 lemma fk_ex (P : ℝ[X][X]) (s y : ℝ) (h : y ∈ rt P s) : ∃ k, k < (rt P s).card ∧ fk P k s = y := by
-  have : y ∈ Set.range ((rt P s).orderEmbOfFin rfl) := by rw [Finset.range_orderEmbOfFin]; exact h
+  have : y ∈ Set.range ((rt P s).orderEmbOfFin rfl) := by rw [range_orderEmbOfFin]; exact h
   obtain ⟨i, hi⟩ := this
   exact ⟨i, i.2, by rw [fk, dif_pos i.2]; exact hi⟩
 
-lemma near (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) (ε : ℝ) (hε : 0 < ε) :
+lemma z23 (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ s in nhds s0, Gd P s → (rt P s).card = (rt P s0).card ∧ ∀ k < (rt P s0).card, |fk P k s - fk P k s0| < ε := by
   set N := (rt P s0).card
   set e0 := (rt P s0).orderEmbOfFin (rfl : (rt P s0).card = N)
@@ -597,8 +597,8 @@ lemma near (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) (ε :
   have hper : ∀ᶠ s in nhds s0, ∀ i : Fin N, ∃ y, |y - e0 i| < δ ∧ (ev P s).eval y = 0 := by
     rw [Filter.eventually_all]
     intro i
-    exact persist P s0 (e0 i) h ((mem_rt P s0 h _).1 (Finset.orderEmbOfFin_mem _ _ _)) δ hδ
-  filter_upwards [hper, card_le P hD s0 h] with s h1 h2 hs
+    exact z26 P s0 (e0 i) h ((z1 P s0 h _).1 (orderEmbOfFin_mem _ _ _)) δ hδ
+  filter_upwards [hper, z28 P hD s0 h] with s h1 h2 hs
   choose y hy hy0 using h1
   have hmono : StrictMono y := by
     intro i j hij
@@ -606,36 +606,36 @@ lemma near (P : ℝ[X][X]) (hD : 0 < P.natDegree) (s0 : ℝ) (h : Gd P s0) (ε :
     have a2 := (abs_lt.1 (hy j)).1
     have a3 := hgap.2 i j hij
     linarith
-  have hmem : ∀ i, y i ∈ rt P s := fun i => (mem_rt P s hs _).2 (hy0 i)
+  have hmem : ∀ i, y i ∈ rt P s := fun i => (z1 P s hs _).2 (hy0 i)
   have hle : N ≤ (rt P s).card := by
-    have := Finset.card_le_card_of_injOn (s := (univ : Finset (Fin N))) y (fun i _ => Finset.mem_coe.2 (hmem i)) hmono.injective.injOn
+    have := card_le_card_of_injOn (s := (univ : Finset (Fin N))) y (fun i _ => mem_coe.2 (hmem i)) hmono.injective.injOn
     simpa using this
   have hcard : (rt P s).card = N := le_antisymm (h2 hs) hle
   refine ⟨hcard, fun k hk => ?_⟩
-  have hyu := Finset.orderEmbOfFin_unique hcard hmem hmono
+  have hyu := orderEmbOfFin_unique hcard hmem hmono
   have hk' : k < (rt P s).card := by omega
   have e1 : fk P k s = y ⟨k, hk⟩ := by
     rw [fk, dif_pos hk', hyu]
-    exact Finset.orderEmbOfFin_eq_orderEmbOfFin_iff.2 rfl
+    exact orderEmbOfFin_eq_orderEmbOfFin_iff.2 rfl
   have e2 : fk P k s0 = e0 ⟨k, hk⟩ := by rw [fk, dif_pos hk]
   rw [e1, e2]
   exact lt_of_lt_of_le (hy _) hgap.1
 
-lemma card_const (P : ℝ[X][X]) (hD : 0 < P.natDegree) (I : Set ℝ) (hI : IsPreconnected I) (hg : ∀ s ∈ I, Gd P s)
+lemma z11 (P : ℝ[X][X]) (hD : 0 < P.natDegree) (I : Set ℝ) (hI : IsPreconnected I) (hg : ∀ s ∈ I, Gd P s)
     (s t : ℝ) (hs : s ∈ I) (ht : t ∈ I) : (rt P s).card = (rt P t).card := by
   refine hI.constant (f := fun s => (rt P s).card) ?_ hs ht
   intro s0 h0
   refine (tendsto_const_nhds (x := (rt P s0).card)).congr' ?_
-  have := (near P hD s0 (hg s0 h0) 1 one_pos).filter_mono (nhdsWithin_le_nhds (s := I))
+  have := (z23 P hD s0 (hg s0 h0) 1 one_pos).filter_mono (nhdsWithin_le_nhds (s := I))
   filter_upwards [this, self_mem_nhdsWithin] with s h1 h2
   exact (h1 (hg s h2)).1.symm
 
-lemma fk_cont (P : ℝ[X][X]) (hD : 0 < P.natDegree) (I : Set ℝ) (hg : ∀ s ∈ I, Gd P s)
+lemma z27 (P : ℝ[X][X]) (hD : 0 < P.natDegree) (I : Set ℝ) (hg : ∀ s ∈ I, Gd P s)
     (k : ℕ) (hk : ∀ s ∈ I, k < (rt P s).card) : ContinuousOn (fk P k) I := by
   intro s0 h0
   rw [ContinuousWithinAt, Metric.tendsto_nhds]
   intro ε hε
-  have := (near P hD s0 (hg s0 h0) ε hε).filter_mono (nhdsWithin_le_nhds (s := I))
+  have := (z23 P hD s0 (hg s0 h0) ε hε).filter_mono (nhdsWithin_le_nhds (s := I))
   filter_upwards [this, self_mem_nhdsWithin] with s h1 h2
   rw [Real.dist_eq]
   exact (h1 (hg s h2)).2 k (hk s0 h0)
@@ -643,22 +643,22 @@ lemma fk_cont (P : ℝ[X][X]) (hD : 0 < P.natDegree) (I : Set ℝ) (hg : ∀ s �
 /-- number of bad ordinates below -/
 noncomputable def kp (Bd : Finset ℝ) (s : ℝ) : ℕ := (Bd.filter (· < s)).card
 
-lemma kp_mono (Bd : Finset ℝ) {s t : ℝ} (h : s ≤ t) : kp Bd s ≤ kp Bd t :=
-  Finset.card_le_card fun x hx => by
-    rw [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, hx.2.trans_le h⟩
+lemma z15 (Bd : Finset ℝ) {s t : ℝ} (h : s ≤ t) : kp Bd s ≤ kp Bd t :=
+  card_le_card fun x hx => by
+    rw [mem_filter] at hx ⊢; exact ⟨hx.1, hx.2.trans_le h⟩
 
-lemma kp_gap (Bd : Finset ℝ) {s t x : ℝ} (hs : s ∉ Bd) (ht : t ∉ Bd) (h : kp Bd s = kp Bd t) (hx : x ∈ Set.Icc s t) : x ∉ Bd := by
+lemma z35 (Bd : Finset ℝ) {s t x : ℝ} (hs : s ∉ Bd) (ht : t ∉ Bd) (h : kp Bd s = kp Bd t) (hx : x ∈ Set.Icc s t) : x ∉ Bd := by
   intro hb
   have : (Bd.filter (· < s)) ⊂ (Bd.filter (· < t)) := by
     refine ⟨fun y hy => ?_, fun hc => ?_⟩
-    · rw [Finset.mem_filter] at hy ⊢; exact ⟨hy.1, hy.2.trans_le (hx.1.trans hx.2)⟩
+    · rw [mem_filter] at hy ⊢; exact ⟨hy.1, hy.2.trans_le (hx.1.trans hx.2)⟩
     · have hxt : x < t := lt_of_le_of_ne hx.2 fun e => ht (e ▸ hb)
-      have := hc (Finset.mem_filter.2 ⟨hb, hxt⟩)
-      exact absurd (Finset.mem_filter.1 this).2 (not_lt.2 hx.1)
-  exact absurd h (Finset.card_lt_card this).ne
+      have := hc (mem_filter.2 ⟨hb, hxt⟩)
+      exact absurd (mem_filter.1 this).2 (not_lt.2 hx.1)
+  exact absurd h (card_lt_card this).ne
 
 set_option maxHeartbeats 1000000 in
-theorem blocks (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : ∀ s, s ∉ Bd → Gd P s)
+theorem z39 (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : ∀ s, s ∉ Bd → Gd P s)
     (S : Finset (ℝ × ℝ)) (hS : ∀ p ∈ S, (ev P p.2).eval p.1 = 0) (w d : ℕ) (hw0 : 0 < w) (hdD : P.natDegree ≤ d)
     (hl1 : ∀ T : Finset (ℝ × ℝ), (∀ p ∈ T, (ev P p.2).eval p.1 = 0) → (∃ s0, ∀ p ∈ T, p.2 = s0) → T.card ≤ d)
     (hl2 : ∀ T : Finset (ℝ × ℝ), (∀ p ∈ T, (ev P p.2).eval p.1 = 0) → (∃ e m : ℝ, ∀ p ∈ T, p.1 = e + m * p.2) → T.card ≤ d) :
@@ -671,11 +671,11 @@ theorem blocks (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : �
         ((v.2 = u.2 ∧ z.2 = u.2) ∨ (v.2 ≠ u.2 ∧ z.2 ≠ u.2 ∧ (v.1 - u.1) / (v.2 - u.2) = (z.1 - u.1) / (z.2 - u.2)))).card
         ≤ 4 * d * Λ.card := by
   set S' := S.filter fun p => p.2 ∉ Bd
-  have hS'g : ∀ p ∈ S', Gd P p.2 := fun p hp => hBd _ (Finset.mem_filter.1 hp).2
-  have hS'b : ∀ p ∈ S', p.2 ∉ Bd := fun p hp => (Finset.mem_filter.1 hp).2
-  have hS'S : S' ⊆ S := Finset.filter_subset _ _
+  have hS'g : ∀ p ∈ S', Gd P p.2 := fun p hp => hBd _ (mem_filter.1 hp).2
+  have hS'b : ∀ p ∈ S', p.2 ∉ Bd := fun p hp => (mem_filter.1 hp).2
+  have hS'S : S' ⊆ S := filter_subset _ _
   have hidx : ∀ p ∈ S', ∃ k, k < (rt P p.2).card ∧ fk P k p.2 = p.1 := fun p hp =>
-    fk_ex P _ _ ((mem_rt P _ (hS'g p hp) _).2 (hS p (hS'S hp)))
+    fk_ex P _ _ ((z1 P _ (hS'g p hp) _).2 (hS p (hS'S hp)))
   choose! ix hix hfx using hidx
   have hrtd : ∀ s, (rt P s).card ≤ d := fun s => by
     refine (Multiset.toFinset_card_le _).trans ((card_roots' _).trans ((natDegree_map_le).trans hdD))
@@ -688,11 +688,11 @@ theorem blocks (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : �
   set rk : ℝ × ℝ → ℕ := fun p => (S'.filter fun q => arc q = arc p ∧ q.2 < p.2).card
   have rk_lt : ∀ p ∈ S', ∀ q ∈ S', arc p = arc q → p.2 < q.2 → rk p < rk q := by
     intro p hp q hq h1 h2
-    refine Finset.card_lt_card ⟨fun x hx => ?_, fun hc => ?_⟩
-    · rw [Finset.mem_filter] at hx ⊢
+    refine card_lt_card ⟨fun x hx => ?_, fun hc => ?_⟩
+    · rw [mem_filter] at hx ⊢
       exact ⟨hx.1, hx.2.1.trans h1, hx.2.2.trans h2⟩
-    · have := hc (Finset.mem_filter.2 ⟨hp, h1, h2⟩)
-      exact absurd (Finset.mem_filter.1 this).2.2 (lt_irrefl _)
+    · have := hc (mem_filter.2 ⟨hp, h1, h2⟩)
+      exact absurd (mem_filter.1 this).2.2 (lt_irrefl _)
   set lab : ℝ × ℝ → ℕ × ℕ × ℕ := fun p => (kp Bd p.2, ix p, rk p / w)
   have lab_arc : ∀ p q, lab p = lab q → arc p = arc q := by
     intro p q h
@@ -705,19 +705,19 @@ theorem blocks (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : �
     by_cases hB : p.2 ∈ Bd
     · simp [b, hB] at h
     · simp only [b, hB, if_false, Option.some.injEq] at h
-      exact ⟨Finset.mem_filter.2 ⟨hp, hB⟩, h⟩
+      exact ⟨mem_filter.2 ⟨hp, hB⟩, h⟩
   -- fibres
   set Fb : ℕ × ℕ × ℕ → Finset (ℝ × ℝ) := fun l => S'.filter fun p => lab p = l
   have hFb : ∀ l, (Fb l).card ≤ w := by
     intro l
-    have : (Fb l).card ≤ (Finset.Ico (l.2.2 * w) (l.2.2 * w + w)).card := by
-      refine Finset.card_le_card_of_injOn rk (fun p hp => ?_) (fun p hp q hq h => ?_)
-      · have := (Finset.mem_filter.1 (Finset.mem_coe.1 hp)).2
+    have : (Fb l).card ≤ (Ico (l.2.2 * w) (l.2.2 * w + w)).card := by
+      refine card_le_card_of_injOn rk (fun p hp => ?_) (fun p hp q hq h => ?_)
+      · have := (mem_filter.1 (mem_coe.1 hp)).2
         have hc : rk p / w = l.2.2 := by rw [← this]
-        rw [Finset.mem_coe, Finset.mem_Ico, ← hc]
+        rw [mem_coe, mem_Ico, ← hc]
         exact ⟨Nat.div_mul_le_self _ _, by have := Nat.lt_div_mul_add (a := rk p) hw0; omega⟩
-      · obtain ⟨hp1, hp2⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hp)
-        obtain ⟨hq1, hq2⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hq)
+      · obtain ⟨hp1, hp2⟩ := mem_filter.1 (mem_coe.1 hp)
+        obtain ⟨hq1, hq2⟩ := mem_filter.1 (mem_coe.1 hq)
         have ha := lab_arc p q (hp2.trans hq2.symm)
         rcases lt_trichotomy p.2 q.2 with h1 | h1 | h1
         · exact absurd h (rk_lt p hp1 q hq1 ha h1).ne
@@ -729,91 +729,91 @@ theorem blocks (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : �
     have hAr : Ar.card ≤ (Bd.card + 1) * d := by
       have : Ar ⊆ range (Bd.card + 1) ×ˢ range d := by
         intro x hx
-        obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
-        refine Finset.mem_product.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.card_filter_le _ _)), Finset.mem_range.2 ?_⟩
+        obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
+        refine mem_product.2 ⟨mem_range.2 (Nat.lt_succ_of_le (card_filter_le _ _)), mem_range.2 ?_⟩
         exact (hix p hp).trans_le (hrtd _)
-      refine (Finset.card_le_card this).trans (by simp)
+      refine (card_le_card this).trans (by simp)
     have hsub : Λ ⊆ Ar.biUnion fun a => (range ((S'.filter fun p => arc p = a).card / w + 1)).image fun c => (a.1, a.2, c) := by
       intro l hl
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hl
-      refine Finset.mem_biUnion.2 ⟨arc p, Finset.mem_image_of_mem _ hp, Finset.mem_image.2 ⟨rk p / w, ?_, rfl⟩⟩
-      refine Finset.mem_range.2 (Nat.lt_succ_of_le (Nat.div_le_div_right (Finset.card_le_card fun q hq => ?_)))
-      rw [Finset.mem_filter] at hq ⊢
+      obtain ⟨p, hp, rfl⟩ := mem_image.1 hl
+      refine mem_biUnion.2 ⟨arc p, mem_image_of_mem _ hp, mem_image.2 ⟨rk p / w, ?_, rfl⟩⟩
+      refine mem_range.2 (Nat.lt_succ_of_le (Nat.div_le_div_right (card_le_card fun q hq => ?_)))
+      rw [mem_filter] at hq ⊢
       exact ⟨hq.1, hq.2.1⟩
     have hsum : ∑ a ∈ Ar, (S'.filter fun p => arc p = a).card = S'.card :=
-      (Finset.card_eq_sum_card_fiberwise (f := arc) (s := S') (t := Ar) fun p hp => Finset.mem_coe.2 (Finset.mem_image_of_mem _ hp)).symm
-    calc Λ.card ≤ _ := Finset.card_le_card hsub
+      (card_eq_sum_card_fiberwise (f := arc) (s := S') (t := Ar) fun p hp => mem_coe.2 (mem_image_of_mem _ hp)).symm
+    calc Λ.card ≤ _ := card_le_card hsub
       _ ≤ ∑ a ∈ Ar, ((S'.filter fun p => arc p = a).card / w + 1) := by
-          refine Finset.card_biUnion_le.trans (Finset.sum_le_sum fun a _ => ?_)
-          exact Finset.card_image_le.trans (by simp)
+          refine card_biUnion_le.trans (sum_le_sum fun a _ => ?_)
+          exact card_image_le.trans (by simp)
       _ = ∑ a ∈ Ar, ((S'.filter fun p => arc p = a).card / w) + Ar.card := by
-          rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one]
+          rw [sum_add_distrib, sum_const, smul_eq_mul, mul_one]
       _ ≤ S.card / w + (Bd.card + 1) * d := by
           refine add_le_add ?_ hAr
           refine (Nat.le_div_iff_mul_le hw0).2 ?_
-          rw [Finset.sum_mul]
-          calc _ ≤ ∑ a ∈ Ar, (S'.filter fun p => arc p = a).card := Finset.sum_le_sum fun a _ => Nat.div_mul_le_self _ _
+          rw [sum_mul]
+          calc _ ≤ ∑ a ∈ Ar, (S'.filter fun p => arc p = a).card := sum_le_sum fun a _ => Nat.div_mul_le_self _ _
             _ = S'.card := hsum
-            _ ≤ S.card := Finset.card_le_card hS'S
+            _ ≤ S.card := card_le_card hS'S
   refine ⟨Λ, b, hΛcard, ?_, ?_, ?_, ?_⟩
   · intro p hp l h
     obtain ⟨h1, rfl⟩ := hb p hp l h
-    exact Finset.mem_image_of_mem _ h1
+    exact mem_image_of_mem _ h1
   · intro l
-    refine le_trans (Finset.card_le_card fun p hp => ?_) (hFb l)
-    obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hp
+    refine le_trans (card_le_card fun p hp => ?_) (hFb l)
+    obtain ⟨h1, h2⟩ := mem_filter.1 hp
     obtain ⟨h3, h4⟩ := hb p h1 l h2
-    exact Finset.mem_filter.2 ⟨h3, h4⟩
+    exact mem_filter.2 ⟨h3, h4⟩
   · have : (S.filter fun p => b p = none) ⊆ Bd.biUnion fun s => S.filter fun p => p.2 = s := by
       intro p hp
-      obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hp
+      obtain ⟨h1, h2⟩ := mem_filter.1 hp
       by_cases hB : p.2 ∈ Bd
-      · exact Finset.mem_biUnion.2 ⟨p.2, hB, Finset.mem_filter.2 ⟨h1, rfl⟩⟩
+      · exact mem_biUnion.2 ⟨p.2, hB, mem_filter.2 ⟨h1, rfl⟩⟩
       · simp [b, hB] at h2
-    refine (Finset.card_le_card this).trans (Finset.card_biUnion_le_card_mul _ _ _ fun s _ => ?_)
-    exact hl1 _ (fun p hp => hS p (Finset.mem_filter.1 hp).1) ⟨s, fun p hp => (Finset.mem_filter.1 hp).2⟩
+    refine (card_le_card this).trans (card_biUnion_le_card_mul _ _ _ fun s _ => ?_)
+    exact hl1 _ (fun p hp => hS p (mem_filter.1 hp).1) ⟨s, fun p hp => (mem_filter.1 hp).2⟩
   · intro u
     -- interval endpoints
     set B : ℕ × ℕ × ℕ → Finset ℝ := fun l => (Fb l).image Prod.snd
     have hBne : ∀ l ∈ Λ, (B l).Nonempty := by
       intro l hl
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hl
-      exact ⟨p.2, Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hp, rfl⟩)⟩
+      obtain ⟨p, hp, rfl⟩ := mem_image.1 hl
+      exact ⟨p.2, mem_image_of_mem _ (mem_filter.2 ⟨hp, rfl⟩)⟩
     set lo : ℕ × ℕ × ℕ → ℝ := fun l => if h : (B l).Nonempty then (B l).min' h else 0
     set hi : ℕ × ℕ × ℕ → ℝ := fun l => if h : (B l).Nonempty then (B l).max' h else 0
     have hloB : ∀ l ∈ Λ, ∃ p ∈ Fb l, p.2 = lo l := by
       intro l hl
-      have := Finset.min'_mem (B l) (hBne l hl)
-      obtain ⟨p, hp, h⟩ := Finset.mem_image.1 this
+      have := min'_mem (B l) (hBne l hl)
+      obtain ⟨p, hp, h⟩ := mem_image.1 this
       exact ⟨p, hp, by simp only [lo, hBne l hl, dif_pos]; exact h⟩
     have hhiB : ∀ l ∈ Λ, ∃ p ∈ Fb l, p.2 = hi l := by
       intro l hl
-      have := Finset.max'_mem (B l) (hBne l hl)
-      obtain ⟨p, hp, h⟩ := Finset.mem_image.1 this
+      have := max'_mem (B l) (hBne l hl)
+      obtain ⟨p, hp, h⟩ := mem_image.1 this
       exact ⟨p, hp, by simp only [hi, hBne l hl, dif_pos]; exact h⟩
     have hBI : ∀ l ∈ Λ, ∀ s ∈ B l, s ∈ Set.Icc (lo l) (hi l) := by
       intro l hl s hs
       simp only [lo, hi, hBne l hl, dif_pos]
-      exact ⟨Finset.min'_le _ _ hs, Finset.le_max' _ _ hs⟩
+      exact ⟨min'_le _ _ hs, le_max' _ _ hs⟩
     have facts : ∀ l ∈ Λ, ∀ s ∈ Set.Icc (lo l) (hi l), Gd P s ∧ kp Bd s = l.1 ∧ l.2.1 < (rt P s).card := by
       intro l hl
       obtain ⟨p, hp, hpl⟩ := hloB l hl
       obtain ⟨q, hq, hql⟩ := hhiB l hl
-      obtain ⟨hp1, hp2⟩ := Finset.mem_filter.1 hp
-      obtain ⟨hq1, hq2⟩ := Finset.mem_filter.1 hq
+      obtain ⟨hp1, hp2⟩ := mem_filter.1 hp
+      obtain ⟨hq1, hq2⟩ := mem_filter.1 hq
       have kpp : kp Bd p.2 = l.1 := by rw [← hp2]
       have kpq : kp Bd q.2 = l.1 := by rw [← hq2]
       have ixp : ix p = l.2.1 := by rw [← hp2]
       have hgood : ∀ s ∈ Set.Icc (lo l) (hi l), Gd P s := by
         intro s hs
-        refine hBd s (kp_gap Bd (hS'b p hp1) (hS'b q hq1) (kpp.trans kpq.symm) ?_)
+        refine hBd s (z35 Bd (hS'b p hp1) (hS'b q hq1) (kpp.trans kpq.symm) ?_)
         rw [hpl, hql]; exact hs
       intro s hs
       refine ⟨hgood s hs, le_antisymm ?_ ?_, ?_⟩
-      · rw [← kpq, hql]; exact kp_mono Bd hs.2
-      · rw [← kpp, hpl]; exact kp_mono Bd hs.1
+      · rw [← kpq, hql]; exact z15 Bd hs.2
+      · rw [← kpp, hpl]; exact z15 Bd hs.1
       · have hle : lo l ≤ hi l := hs.1.trans hs.2
-        rw [card_const P hD (Set.Icc (lo l) (hi l)) isPreconnected_Icc hgood s (lo l) hs (Set.left_mem_Icc.2 hle), ← hpl, ← ixp]
+        rw [z11 P hD (Set.Icc (lo l) (hi l)) isPreconnected_Icc hgood s (lo l) hs (Set.left_mem_Icc.2 hle), ← hpl, ← ixp]
         exact hix p hp1
     -- graphs are disjoint
     have disj : ∀ l ∈ Λ, ∀ l' ∈ Λ, ∀ s, s ∈ Set.Icc (lo l) (hi l) → s ∈ Set.Icc (lo l') (hi l') →
@@ -823,8 +823,8 @@ theorem blocks (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : �
         intro l hl l' hl' s hs hs' e1 e2 hlt
         obtain ⟨p, hp, hpl⟩ := hhiB l hl
         obtain ⟨q, hq, hql⟩ := hloB l' hl'
-        obtain ⟨hp1, hp2⟩ := Finset.mem_filter.1 hp
-        obtain ⟨hq1, hq2⟩ := Finset.mem_filter.1 hq
+        obtain ⟨hp1, hp2⟩ := mem_filter.1 hp
+        obtain ⟨hq1, hq2⟩ := mem_filter.1 hq
         have ha : arc p = arc q := by
           have a1 : arc p = (l.1, l.2.1) := by rw [← hp2]
           have a2 : arc q = (l'.1, l'.2.1) := by rw [← hq2]
@@ -842,59 +842,59 @@ theorem blocks (P : ℝ[X][X]) (hD : 0 < P.natDegree) (Bd : Finset ℝ) (hBd : �
       obtain ⟨g, k1, i1⟩ := facts l hl s hs
       obtain ⟨_, k2, i2⟩ := facts l' hl' s hs'
       have e1 : l.1 = l'.1 := k1.symm.trans k2
-      have e2 := fk_inj P _ _ s i1 i2 hf
+      have e2 := z37 P _ _ s i1 i2 hf
       have e3 : l.2.2 = l'.2.2 := le_antisymm (not_lt.1 (aux l' hl' l hl s hs' hs e1.symm e2.symm)) (not_lt.1 (aux l hl l' hl' s hs hs' e1 e2))
       exact Prod.ext e1 (Prod.ext e2 e3)
     have onc : ∀ l ∈ Λ, ∀ s ∈ Set.Icc (lo l) (hi l), (ev P s).eval (fk P l.2.1 s) = 0 := fun l hl s hs =>
-      (mem_rt P s (facts l hl s hs).1 _).1 (fk_mem P _ _ (facts l hl s hs).2.2)
-    have pen := pencil Λ (fun l => fk P l.2.1) lo hi B hBI
-      (fun l hl => fk_cont P hD _ (fun s hs => (facts l hl s hs).1) _ (fun s hs => (facts l hl s hs).2.2))
+      (z1 P s (facts l hl s hs).1 _).1 (z36 P _ _ (facts l hl s hs).2.2)
+    have pen := z19 Λ (fun l => fk P l.2.1) lo hi B hBI
+      (fun l hl => z27 P hD _ (fun s hs => (facts l hl s hs).1) _ (fun s hs => (facts l hl s hs).2.2))
       u d Λ subset_rfl ?_ ?_
-    · refine le_trans (Finset.card_le_card fun ij hij => ?_) pen
-      rw [Finset.mem_filter] at hij ⊢
+    · refine le_trans (card_le_card fun ij hij => ?_) pen
+      rw [mem_filter] at hij ⊢
       obtain ⟨h1, v, hv, z, hz, hbv, hbz, h⟩ := hij
       obtain ⟨hv', lv⟩ := hb v hv _ hbv
       obtain ⟨hz', lz⟩ := hb z hz _ hbz
-      refine ⟨h1, v.2, Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hv', lv⟩), z.2, Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hz', lz⟩), ?_⟩
+      refine ⟨h1, v.2, mem_image_of_mem _ (mem_filter.2 ⟨hv', lv⟩), z.2, mem_image_of_mem _ (mem_filter.2 ⟨hz', lz⟩), ?_⟩
       have fv : fk P ij.1.2.1 v.2 = v.1 := by rw [← lv]; exact hfx v hv'
       have fz : fk P ij.2.2.1 z.2 = z.1 := by rw [← lz]; exact hfx z hz'
       simp only [sl, fv, fz]
       exact h
     · have : (Λ.filter fun l => u.2 ∈ Set.Icc (lo l) (hi l)).card =
           ((Λ.filter fun l => u.2 ∈ Set.Icc (lo l) (hi l)).image fun l => (fk P l.2.1 u.2, u.2)).card := by
-        refine (Finset.card_image_of_injOn fun l hl l' hl' h => ?_).symm
-        obtain ⟨a1, a2⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hl)
-        obtain ⟨a3, a4⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hl')
+        refine (card_image_of_injOn fun l hl l' hl' h => ?_).symm
+        obtain ⟨a1, a2⟩ := mem_filter.1 (mem_coe.1 hl)
+        obtain ⟨a3, a4⟩ := mem_filter.1 (mem_coe.1 hl')
         exact disj l a1 l' a3 u.2 a2 a4 (Prod.mk.inj h).1
       rw [this]
       refine hl1 _ (fun p hp => ?_) ⟨u.2, fun p hp => ?_⟩
-      · obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hp
-        exact onc l (Finset.mem_filter.1 hl).1 _ (Finset.mem_filter.1 hl).2
-      · obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hp
+      · obtain ⟨l, hl, rfl⟩ := mem_image.1 hp
+        exact onc l (mem_filter.1 hl).1 _ (mem_filter.1 hl).2
+      · obtain ⟨l, hl, rfl⟩ := mem_image.1 hp
         rfl
     · intro m
       set F := Λ.filter fun l => ∃ s ∈ Set.Icc (lo l) (hi l), s ≠ u.2 ∧ sl u (fk P l.2.1) s = m
-      have hex : ∀ l ∈ F, ∃ s ∈ Set.Icc (lo l) (hi l), s ≠ u.2 ∧ sl u (fk P l.2.1) s = m := fun l hl => (Finset.mem_filter.1 hl).2
+      have hex : ∀ l ∈ F, ∃ s ∈ Set.Icc (lo l) (hi l), s ≠ u.2 ∧ sl u (fk P l.2.1) s = m := fun l hl => (mem_filter.1 hl).2
       choose! st hst hst1 hst2 using hex
       have : F.card = (F.image fun l => (fk P l.2.1 (st l), st l)).card := by
-        refine (Finset.card_image_of_injOn fun l hl l' hl' h => ?_).symm
-        have hl := Finset.mem_coe.1 hl
-        have hl' := Finset.mem_coe.1 hl'
+        refine (card_image_of_injOn fun l hl l' hl' h => ?_).symm
+        have hl := mem_coe.1 hl
+        have hl' := mem_coe.1 hl'
         obtain ⟨h1, h2⟩ := Prod.mk.inj h
-        refine disj l (Finset.mem_filter.1 hl).1 l' (Finset.mem_filter.1 hl').1 (st l) (hst l hl) (h2 ▸ hst l' hl') ?_
+        refine disj l (mem_filter.1 hl).1 l' (mem_filter.1 hl').1 (st l) (hst l hl) (h2 ▸ hst l' hl') ?_
         rw [h1, h2]
       rw [this]
       refine hl2 _ (fun p hp => ?_) ⟨u.1 - m * u.2, m, fun p hp => ?_⟩
-      · obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hp
-        exact onc l (Finset.mem_filter.1 hl).1 _ (hst l hl)
-      · obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hp
+      · obtain ⟨l, hl, rfl⟩ := mem_image.1 hp
+        exact onc l (mem_filter.1 hl).1 _ (hst l hl)
+      · obtain ⟨l, hl, rfl⟩ := mem_image.1 hp
         have h1 := hst2 l hl
         have h2 := sub_ne_zero.2 (hst1 l hl)
         rw [sl, div_eq_iff h2] at h1
         simp only
         linarith
 
-lemma sub_dvd (l : MvPolynomial (Fin 2) ℝ) (g : Fin 2 → MvPolynomial (Fin 2) ℝ) (h : ∀ i, l ∣ MvPolynomial.X i - g i)
+lemma z14 (l : MvPolynomial (Fin 2) ℝ) (g : Fin 2 → MvPolynomial (Fin 2) ℝ) (h : ∀ i, l ∣ MvPolynomial.X i - g i)
     (F : MvPolynomial (Fin 2) ℝ) : l ∣ F - MvPolynomial.aeval g F := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
@@ -907,14 +907,14 @@ lemma sub_dvd (l : MvPolynomial (Fin 2) ℝ) (g : Fin 2 → MvPolynomial (Fin 2)
     have := dvd_add (dvd_mul_of_dvd_left hp (MvPolynomial.X i)) (dvd_mul_of_dvd_right (h i) (MvPolynomial.aeval g p))
     convert this using 1; ring
 
-lemma ev_aeval (F : MvPolynomial (Fin 2) ℝ) (g : Fin 2 → MvPolynomial (Fin 2) ℝ) (v : Fin 2 → ℝ) :
+lemma z9 (F : MvPolynomial (Fin 2) ℝ) (g : Fin 2 → MvPolynomial (Fin 2) ℝ) (v : Fin 2 → ℝ) :
     MvPolynomial.eval v (MvPolynomial.aeval g F) = MvPolynomial.eval (fun i => MvPolynomial.eval v (g i)) F := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => rw [map_add, map_add, map_add, hp, hq]
   | mul_X p i hp => rw [map_mul, map_mul, map_mul, hp, MvPolynomial.aeval_X, MvPolynomial.eval_X]
 
-lemma no_dvd (F l : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (hl : l.totalDegree ≤ 1)
+lemma z20 (F l : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (hl : l.totalDegree ≤ 1)
     (v : Fin 2 → ℝ) (hv : MvPolynomial.eval v l = 0) : ¬ l ∣ F := by
   rintro ⟨q, hq⟩
   rcases hF.isUnit_or_isUnit hq with h | h
@@ -926,21 +926,21 @@ lemma no_dvd (F l : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F
     rw [← hq, h0] at this
     omega
 
-lemma no_line1 (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (e m : ℝ) :
+lemma z22 (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (e m : ℝ) :
     ¬ ∀ t : ℝ, MvPolynomial.eval ![e + m * t, t] F = 0 := by
   intro h
   set g : Fin 2 → MvPolynomial (Fin 2) ℝ := ![MvPolynomial.C e + MvPolynomial.C m * MvPolynomial.X 1, MvPolynomial.X 1]
   have h0 : MvPolynomial.aeval g F = 0 := by
     refine MvPolynomial.funext fun v => ?_
-    rw [ev_aeval, map_zero, ← h (v 1)]
+    rw [z9, map_zero, ← h (v 1)]
     congr 2
     ext i; fin_cases i <;> simp [g]
-  have hd := sub_dvd (MvPolynomial.X 0 - g 0) g (by
+  have hd := z14 (MvPolynomial.X 0 - g 0) g (by
     intro i; fin_cases i
     · exact dvd_rfl
     · simp [g]) F
   rw [h0, sub_zero] at hd
-  refine no_dvd F _ hF h2 ?_ ![e, 0] ?_ hd
+  refine z20 F _ hF h2 ?_ ![e, 0] ?_ hd
   · refine (MvPolynomial.totalDegree_sub _ _).trans (max_le ?_ ?_)
     · simp
     · simp only [g, Matrix.cons_val_zero]
@@ -949,68 +949,68 @@ lemma no_line1 (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F
       simp
   · simp [g]
 
-lemma no_line2 (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (c : ℝ) :
+lemma z7 (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (c : ℝ) :
     ¬ ∀ t : ℝ, MvPolynomial.eval ![t, c] F = 0 := by
   intro h
   set g : Fin 2 → MvPolynomial (Fin 2) ℝ := ![MvPolynomial.X 0, MvPolynomial.C c]
   have h0 : MvPolynomial.aeval g F = 0 := by
     refine MvPolynomial.funext fun v => ?_
-    rw [ev_aeval, map_zero, ← h (v 0)]
+    rw [z9, map_zero, ← h (v 0)]
     congr 2
     ext i; fin_cases i <;> simp [g]
-  have hd := sub_dvd (MvPolynomial.X 1 - MvPolynomial.C c) g (by
+  have hd := z14 (MvPolynomial.X 1 - MvPolynomial.C c) g (by
     intro i; fin_cases i <;> simp [g]) F
   rw [h0, sub_zero] at hd
-  refine no_dvd F _ hF h2 ?_ ![0, c] ?_ hd
+  refine z20 F _ hF h2 ?_ ![0, c] ?_ hd
   · refine (MvPolynomial.totalDegree_sub _ _).trans (max_le (by simp) (by simp))
   · simp
 
-lemma ev_aeval1 (F : MvPolynomial (Fin 2) ℝ) (f : Fin 2 → ℝ[X]) (t : ℝ) :
+lemma z6 (F : MvPolynomial (Fin 2) ℝ) (f : Fin 2 → ℝ[X]) (t : ℝ) :
     (MvPolynomial.aeval f F).eval t = MvPolynomial.eval (fun i => (f i).eval t) F := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
 
-lemma restr_count (F : MvPolynomial (Fin 2) ℝ) (d : ℕ) (hd : F.totalDegree ≤ d) (f : Fin 2 → ℝ[X]) (hf : ∀ i, (f i).natDegree ≤ 1)
+lemma z2 (F : MvPolynomial (Fin 2) ℝ) (d : ℕ) (hd : F.totalDegree ≤ d) (f : Fin 2 → ℝ[X]) (hf : ∀ i, (f i).natDegree ≤ 1)
     (hne : ¬ ∀ t : ℝ, MvPolynomial.eval (fun i => (f i).eval t) F = 0) (T : Finset ℝ)
     (hT : ∀ t ∈ T, MvPolynomial.eval (fun i => (f i).eval t) F = 0) : T.card ≤ d := by
   have hdeg := MvPolynomial.aeval_natDegree_le F hd f hf
   rw [mul_one] at hdeg
-  have h0 : MvPolynomial.aeval f F ≠ 0 := fun h => hne fun t => by rw [← ev_aeval1, h, eval_zero]
+  have h0 : MvPolynomial.aeval f F ≠ 0 := fun h => hne fun t => by rw [← z6, h, eval_zero]
   have : T ⊆ (MvPolynomial.aeval f F).roots.toFinset := fun t ht => by
-    rw [Multiset.mem_toFinset, mem_roots h0, IsRoot, ev_aeval1]; exact hT t ht
+    rw [Multiset.mem_toFinset, mem_roots h0, IsRoot, z6]; exact hT t ht
   exact (card_le_card this).trans ((Multiset.toFinset_card_le _).trans ((card_roots' _).trans hdeg))
 
 /-- `F` as a polynomial in the coordinate `0` over `ℝ[coordinate 1]` -/
-noncomputable def toP (F : MvPolynomial (Fin 2) ℝ) : ℝ[X][X] := MvPolynomial.aeval ![X, C X] F
+noncomputable def z30 (F : MvPolynomial (Fin 2) ℝ) : ℝ[X][X] := MvPolynomial.aeval ![X, C X] F
 
-lemma toP_sum (F : MvPolynomial (Fin 2) ℝ) :
-    toP F = ∑ μ ∈ F.support, C (C (F.coeff μ) * X ^ (μ 1)) * X ^ (μ 0) := by
-  rw [toP, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
-  refine Finset.sum_congr rfl fun μ _ => ?_
+lemma z13 (F : MvPolynomial (Fin 2) ℝ) :
+    z30 F = ∑ μ ∈ F.support, C (C (F.coeff μ) * X ^ (μ 1)) * X ^ (μ 0) := by
+  rw [z30, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
+  refine sum_congr rfl fun μ _ => ?_
   rw [Fin.prod_univ_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, C_mul, C_pow]
   have : (algebraMap ℝ ℝ[X][X]) (F.coeff μ) = C (C (F.coeff μ)) := rfl
   rw [this]; ring
 
-lemma mu_le (F : MvPolynomial (Fin 2) ℝ) (μ : Fin 2 →₀ ℕ) (h : μ ∈ F.support) (i : Fin 2) : μ i ≤ F.totalDegree :=
+lemma z31 (F : MvPolynomial (Fin 2) ℝ) (μ : Fin 2 →₀ ℕ) (h : μ ∈ F.support) (i : Fin 2) : μ i ≤ F.totalDegree :=
   (MvPolynomial.le_degreeOf_of_mem_support i h).trans (MvPolynomial.degreeOf_le_totalDegree F i)
 
-lemma toP_natDegree (F : MvPolynomial (Fin 2) ℝ) : (toP F).natDegree ≤ F.totalDegree := by
-  rw [toP_sum]
+lemma z5 (F : MvPolynomial (Fin 2) ℝ) : (z30 F).natDegree ≤ F.totalDegree := by
+  rw [z13]
   refine natDegree_sum_le_of_forall_le _ _ fun μ hμ => ?_
-  exact (natDegree_C_mul_X_pow_le _ _).trans (mu_le F μ hμ 0)
+  exact (natDegree_C_mul_X_pow_le _ _).trans (z31 F μ hμ 0)
 
-lemma toP_coeff (F : MvPolynomial (Fin 2) ℝ) (k : ℕ) : ((toP F).coeff k).natDegree ≤ F.totalDegree := by
-  rw [toP_sum, finset_sum_coeff]
+lemma z17 (F : MvPolynomial (Fin 2) ℝ) (k : ℕ) : ((z30 F).coeff k).natDegree ≤ F.totalDegree := by
+  rw [z13, finset_sum_coeff]
   refine natDegree_sum_le_of_forall_le _ _ fun μ hμ => ?_
   rw [coeff_C_mul_X_pow]
   split_ifs
-  · exact (natDegree_C_mul_X_pow_le _ _).trans (mu_le F μ hμ 1)
+  · exact (natDegree_C_mul_X_pow_le _ _).trans (z31 F μ hμ 1)
   · simp
 
-lemma toP_ev (F : MvPolynomial (Fin 2) ℝ) (r s : ℝ) : ((toP F).map (evalRingHom s)).eval r = MvPolynomial.eval ![r, s] F := by
+lemma z33 (F : MvPolynomial (Fin 2) ℝ) (r s : ℝ) : ((z30 F).map (evalRingHom s)).eval r = MvPolynomial.eval ![r, s] F := by
   have : ((evalRingHom r).comp (mapRingHom (evalRingHom s))).comp (MvPolynomial.aeval ![X, C X] : MvPolynomial (Fin 2) ℝ →ₐ[ℝ] ℝ[X][X]).toRingHom
       = MvPolynomial.eval ![r, s] := by
     refine MvPolynomial.ringHom_ext (fun c => ?_) (fun i => ?_)
@@ -1018,7 +1018,7 @@ lemma toP_ev (F : MvPolynomial (Fin 2) ℝ) (r s : ℝ) : ((toP F).map (evalRing
     · fin_cases i <;> simp
   exact congrArg (fun φ : MvPolynomial (Fin 2) ℝ →+* ℝ => φ F) this
 
-lemma toP_irr (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) : Irreducible (toP F) := by
+lemma z24 (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) : Irreducible (z30 F) := by
   let E : MvPolynomial (Fin 2) ℝ ≃ₐ[ℝ] ℝ[X][X] :=
     (MvPolynomial.finSuccEquiv ℝ 1).trans (Polynomial.mapAlgEquiv (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)))
   have hE : E.toAlgHom = MvPolynomial.aeval (![X, C X] : Fin 2 → ℝ[X][X]) := by
@@ -1027,11 +1027,11 @@ lemma toP_irr (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) : Irreducible 
     · simp [E, MvPolynomial.finSuccEquiv_X_zero]
     · have : (MvPolynomial.X 1 : MvPolynomial (Fin 2) ℝ) = MvPolynomial.X (Fin.succ 0) := rfl
       simp [E, this, MvPolynomial.finSuccEquiv_X_succ]
-  have : toP F = E F := (congrArg (fun φ : MvPolynomial (Fin 2) ℝ →ₐ[ℝ] ℝ[X][X] => φ F) hE).symm
+  have : z30 F = E F := (congrArg (fun φ : MvPolynomial (Fin 2) ℝ →ₐ[ℝ] ℝ[X][X] => φ F) hE).symm
   rw [this]
   exact (MulEquiv.irreducible_iff E).2 hF
 
-lemma syl_deg (P Q : ℝ[X][X]) (d m n : ℕ) (hP : ∀ k, (P.coeff k).natDegree ≤ d) (hQ : ∀ k, (Q.coeff k).natDegree ≤ d) :
+lemma z25 (P Q : ℝ[X][X]) (d m n : ℕ) (hP : ∀ k, (P.coeff k).natDegree ≤ d) (hQ : ∀ k, (Q.coeff k).natDegree ≤ d) :
     (resultant P Q m n).natDegree ≤ (m + n) * d := by
   rw [resultant, Matrix.det_apply]
   refine natDegree_sum_le_of_forall_le _ _ fun σ _ => ?_
@@ -1046,10 +1046,10 @@ lemma syl_deg (P Q : ℝ[X][X]) (d m n : ℕ) (hP : ∀ k, (P.coeff k).natDegree
     · simp only [Fin.addCases_right]; split_ifs
       · exact hP _
       · simp
-  refine (Finset.sum_le_sum this).trans (by simp)
+  refine (sum_le_sum this).trans (by simp)
 
 /-- uniformly few bad ordinates -/
-theorem bad_set (P : ℝ[X][X]) (hirr : Irreducible P) (hD : 0 < P.natDegree) (d : ℕ) (hd : P.natDegree ≤ d)
+theorem z29 (P : ℝ[X][X]) (hirr : Irreducible P) (hD : 0 < P.natDegree) (d : ℕ) (hd : P.natDegree ≤ d)
     (hc : ∀ k, (P.coeff k).natDegree ≤ d) :
     ∃ Bd : Finset ℝ, Bd.card ≤ d + 2 * d * d ∧ ∀ s, s ∉ Bd → P.leadingCoeff.eval s ≠ 0 ∧
       ∀ y, (P.map (evalRingHom s)).eval y = 0 → ((derivative P).map (evalRingHom s)).eval y ≠ 0 := by
@@ -1082,7 +1082,7 @@ theorem bad_set (P : ℝ[X][X]) (hirr : Irreducible P) (hD : 0 < P.natDegree) (d
   have hl0 : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hirr.ne_zero
   refine ⟨(P.leadingCoeff * Rs).roots.toFinset, ?_, ?_⟩
   · refine (Multiset.toFinset_card_le _).trans ((card_roots' _).trans (natDegree_mul_le.trans (add_le_add (hc _) ?_)))
-    refine (syl_deg P (derivative P) d _ _ hc hdc).trans (Nat.mul_le_mul_right d ?_)
+    refine (z25 P (derivative P) d _ _ hc hdc).trans (Nat.mul_le_mul_right d ?_)
     have := natDegree_derivative_le P
     omega
   · intro s hs
@@ -1096,9 +1096,9 @@ theorem bad_set (P : ℝ[X][X]) (hirr : Irreducible P) (hD : 0 < P.natDegree) (d
 open EuclideanGeometry
 
 lemma mf {γ : Type*} (p : γ → Prop) (inst : DecidablePred p) (s : Finset γ) (x : γ) :
-    x ∈ @Finset.filter γ p inst s ↔ x ∈ s ∧ p x := Finset.mem_filter
+    x ∈ @filter γ p inst s ↔ x ∈ s ∧ p x := mem_filter
 
-lemma mem_line (u v z : ℝ²) (huv : u ≠ v) : z ∈ line[ℝ, u, v] ↔ (v 1 - u 1) * (z 0 - u 0) = (v 0 - u 0) * (z 1 - u 1) := by
+lemma z4 (u v z : ℝ²) (huv : u ≠ v) : z ∈ line[ℝ, u, v] ↔ (v 1 - u 1) * (z 0 - u 0) = (v 0 - u 0) * (z 1 - u 1) := by
   rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
   constructor
   · rintro ⟨r, rfl⟩
@@ -1124,25 +1124,25 @@ lemma mem_line (u v z : ℝ²) (huv : u ≠ v) : z ∈ line[ℝ, u, v] ↔ (v 1 
 lemma four (S : Finset ℝ²) (h : NonCollinearFor 5 (S : Set ℝ²)) (x y : ℝ²) (T : Finset ℝ²) (hT : T ⊆ S)
     (hl : ∀ p ∈ T, p ∈ line[ℝ, x, y]) : T.card ≤ 4 := by
   by_contra hc
-  obtain ⟨A, hA, hA5⟩ := Finset.exists_subset_card_eq (show 5 ≤ T.card by omega)
-  refine h (A : Set ℝ²) (Finset.coe_subset.2 (hA.trans hT)) A.finite_toSet (by rw [Set.ncard_coe_finset]; exact hA5) ?_
-  have hsub : (A : Set ℝ²) ⊆ (line[ℝ, x, y] : Set ℝ²) := fun p hp => hl p (hA (Finset.mem_coe.1 hp))
+  obtain ⟨A, hA, hA5⟩ := exists_subset_card_eq (show 5 ≤ T.card by omega)
+  refine h (A : Set ℝ²) (coe_subset.2 (hA.trans hT)) A.finite_toSet (by rw [Set.ncard_coe_finset]; exact hA5) ?_
+  have hsub : (A : Set ℝ²) ⊆ (line[ℝ, x, y] : Set ℝ²) := fun p hp => hl p (hA (mem_coe.1 hp))
   have hc2 : Collinear ℝ (line[ℝ, x, y] : Set ℝ²) := by
     have h0 := collinear_pair ℝ x y
     rw [Collinear, ← direction_affineSpan] at h0 ⊢
     rwa [AffineSubspace.affineSpan_coe]
   exact hc2.subset hsub
 
-def Rel (u v z : ℝ²) : Prop := u ≠ v ∧ z ≠ u ∧ z ≠ v ∧ z ∈ line[ℝ, u, v]
+def z32 (u v z : ℝ²) : Prop := u ≠ v ∧ z ≠ u ∧ z ≠ v ∧ z ∈ line[ℝ, u, v]
 
-lemma rel_back (u v z : ℝ²) (h : Rel u v z) : v ∈ line[ℝ, u, z] := by
-  rw [mem_line u z v h.2.1.symm]
-  have := (mem_line u v z h.1).1 h.2.2.2
+lemma z21 (u v z : ℝ²) (h : z32 u v z) : v ∈ line[ℝ, u, z] := by
+  rw [z4 u z v h.2.1.symm]
+  have := (z4 u v z h.1).1 h.2.2.2
   linarith
 
-lemma rel_slope (u v z : ℝ²) (h : Rel u v z) : (v 1 = u 1 ∧ z 1 = u 1) ∨
+lemma z18 (u v z : ℝ²) (h : z32 u v z) : (v 1 = u 1 ∧ z 1 = u 1) ∨
     (v 1 ≠ u 1 ∧ z 1 ≠ u 1 ∧ (v 0 - u 0) / (v 1 - u 1) = (z 0 - u 0) / (z 1 - u 1)) := by
-  have e := (mem_line u v z h.1).1 h.2.2.2
+  have e := (z4 u v z h.1).1 h.2.2.2
   have ext2 : ∀ a b : ℝ², a 0 = b 0 → a 1 = b 1 → a = b := fun a b h0 h1 => by
     ext i; fin_cases i
     · exact h0
@@ -1165,11 +1165,11 @@ lemma rel_slope (u v z : ℝ²) (h : Rel u v z) : (v 1 = u 1 ∧ z 1 = u 1) ∨
     rw [div_eq_div_iff (sub_ne_zero.2 h1) (sub_ne_zero.2 hz)]
     linarith
 
-/-- main incidence bound with explicit constants -/
-theorem bound (d M : ℕ) (S : Finset ℝ²) (hcol : NonCollinearFor 5 (S : Set ℝ²))
+/-- main incidence z12 with explicit constants -/
+theorem z12 (d M : ℕ) (S : Finset ℝ²) (hcol : NonCollinearFor 5 (S : Set ℝ²))
     (F : MvPolynomial (Fin 2) ℝ) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (hd : F.totalDegree ≤ d)
     (hS : ∀ p ∈ S, MvPolynomial.eval (fun i => p i) F = 0)
-    (q : ℝ² × ℝ² → ℝ² × ℝ² → Prop) (hq : ∀ u v, q u v → ∃ z ∈ S, Rel u.1 v.1 z ∧ Rel u.2 v.2 z)
+    (q : ℝ² × ℝ² → ℝ² × ℝ² → Prop) (hq : ∀ u v, q u v → ∃ z ∈ S, z32 u.1 v.1 z ∧ z32 u.2 v.2 z)
     (Good : Finset (ℝ² × ℝ²)) (hG : Good ⊆ S ×ˢ S)
     (hov : ∀ v ∈ Good, (Good.filter fun v' => M < ((S ×ˢ S).filter fun u => q u v ∧ q u v').card).card ≤ M)
     (w L : ℕ) (hw : 0 < w) (hL : 0 < L) (A : ℝ) (hA : 0 < A) :
@@ -1179,16 +1179,16 @@ theorem bound (d M : ℕ) (S : Finset ℝ²) (hcol : NonCollinearFor 5 (S : Set 
       (A + M) * ((S.card : ℝ) ^ 2 * (Tn * L ^ 2)) + (Tn : ℝ) ^ 2 * (M * ((w : ℝ) ^ 2) ^ 2 / A) := by
   by_cases hSe : S.Nonempty
   swap
-  · rw [Finset.not_nonempty_iff_eq_empty] at hSe
+  · rw [not_nonempty_iff_eq_empty] at hSe
     subst hSe
     have hGe : Good = ∅ := by simpa using hG
     refine ⟨0, Nat.zero_le _, ?_⟩
     simp [hGe]
-  set P := toP F
-  have evP : ∀ r s, (ev P s).eval r = MvPolynomial.eval ![r, s] F := fun r s => toP_ev F r s
-  have hirr : Irreducible P := toP_irr F hF
-  have hPd : P.natDegree ≤ d := (toP_natDegree F).trans hd
-  have hPc : ∀ k, (P.coeff k).natDegree ≤ d := fun k => (toP_coeff F k).trans hd
+  set P := z30 F
+  have evP : ∀ r s, (ev P s).eval r = MvPolynomial.eval ![r, s] F := fun r s => z33 F r s
+  have hirr : Irreducible P := z24 F hF
+  have hPd : P.natDegree ≤ d := (z5 F).trans hd
+  have hPc : ∀ k, (P.coeff k).natDegree ≤ d := fun k => (z17 F k).trans hd
   set π : ℝ² → ℝ × ℝ := fun p => (p 0, p 1)
   have πinj : Function.Injective π := by
     intro a b h
@@ -1205,65 +1205,65 @@ theorem bound (d M : ℕ) (S : Finset ℝ²) (hcol : NonCollinearFor 5 (S : Set 
     by_contra h0
     obtain ⟨c, hc⟩ := natDegree_eq_zero.1 (Nat.eq_zero_of_not_pos h0)
     obtain ⟨p, hp⟩ := hSe
-    refine no_line2 F hF h2 (p 1) fun t => ?_
+    refine z7 F hF h2 (p 1) fun t => ?_
     have := hon p hp
     rw [← evP]
     simp only [ev, ← hc, map_C, eval_C] at this ⊢
     exact this
-  obtain ⟨Bd, hBdc, hBd⟩ := bad_set P hirr hD d hPd hPc
+  obtain ⟨Bd, hBdc, hBd⟩ := z29 P hirr hD d hPd hPc
   have hl1 : ∀ T : Finset (ℝ × ℝ), (∀ p ∈ T, (ev P p.2).eval p.1 = 0) → (∃ s0, ∀ p ∈ T, p.2 = s0) → T.card ≤ d := by
     rintro T hT ⟨s0, hs⟩
-    have : T.card = (T.image Prod.fst).card := (Finset.card_image_of_injOn fun a ha b hb h =>
+    have : T.card = (T.image Prod.fst).card := (card_image_of_injOn fun a ha b hb h =>
       Prod.ext h ((hs a ha).trans (hs b hb).symm)).symm
     rw [this]
     have fe : ∀ t : ℝ, (fun i => ((![X, C s0] : Fin 2 → ℝ[X]) i).eval t) = ![t, s0] := fun t => by
       ext i; fin_cases i <;> simp
-    refine restr_count F d hd ![X, C s0] (fun i => by fin_cases i <;> simp) (fun h => no_line2 F hF h2 s0 fun t => ?_) _ fun t ht => ?_
+    refine z2 F d hd ![X, C s0] (fun i => by fin_cases i <;> simp) (fun h => z7 F hF h2 s0 fun t => ?_) _ fun t ht => ?_
     · rw [← fe]; exact h t
-    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 ht
+    · obtain ⟨p, hp, rfl⟩ := mem_image.1 ht
       rw [fe, ← evP, ← hs p hp]; exact hT p hp
   have hl2 : ∀ T : Finset (ℝ × ℝ), (∀ p ∈ T, (ev P p.2).eval p.1 = 0) → (∃ e m : ℝ, ∀ p ∈ T, p.1 = e + m * p.2) → T.card ≤ d := by
     rintro T hT ⟨e, m, hs⟩
-    have : T.card = (T.image Prod.snd).card := (Finset.card_image_of_injOn fun a ha b hb h =>
+    have : T.card = (T.image Prod.snd).card := (card_image_of_injOn fun a ha b hb h =>
       Prod.ext (by rw [hs a ha, hs b hb, h]) h).symm
     rw [this]
     have fe : ∀ t : ℝ, (fun i => ((![C e + C m * X, X] : Fin 2 → ℝ[X]) i).eval t) = ![e + m * t, t] := fun t => by
       ext i; fin_cases i <;> simp
-    refine restr_count F d hd ![C e + C m * X, X] (fun i => ?_) (fun h => no_line1 F hF h2 e m fun t => ?_) _ fun t ht => ?_
+    refine z2 F d hd ![C e + C m * X, X] (fun i => ?_) (fun h => z22 F hF h2 e m fun t => ?_) _ fun t ht => ?_
     · fin_cases i
       · simp only [Fin.zero_eta, Matrix.cons_val_zero]; compute_degree
       · simp
     · rw [← fe]; exact h t
-    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 ht
+    · obtain ⟨p, hp, rfl⟩ := mem_image.1 ht
       rw [fe, ← evP, ← hs p hp]; exact hT p hp
-  obtain ⟨Λ, b, hΛ, hb1, hb2, hb3, hb4⟩ := blocks P hD Bd (fun s hs => hBd s hs) (S.image π)
-    (fun p hp => by obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hp; exact hon x hx) w d hw hPd hl1 hl2
-  rw [Finset.card_image_of_injective _ πinj] at hΛ
+  obtain ⟨Λ, b, hΛ, hb1, hb2, hb3, hb4⟩ := z39 P hD Bd (fun s hs => hBd s hs) (S.image π)
+    (fun p hp => by obtain ⟨x, hx, rfl⟩ := mem_image.1 hp; exact hon x hx) w d hw hPd hl1 hl2
+  rw [card_image_of_injective _ πinj] at hΛ
   refine ⟨Λ.card, hΛ.trans (by gcongr), ?_⟩
-  refine engine S Rel Λ (fun p => b (π p)) w ((d + 2 * d * d) * d) (4 * d) M L hL ?_ ?_ ?_ ?_ ?_ ?_ q hq Good hG hov A hA
+  refine z38 S z32 Λ (fun p => b (π p)) w ((d + 2 * d * d) * d) (4 * d) M L hL ?_ ?_ ?_ ?_ ?_ ?_ q hq Good hG hov A hA
   · intro u z
-    exact four S hcol u z _ (Finset.filter_subset _ _) fun v hv => rel_back u v z (Finset.mem_filter.1 hv).2
+    exact four S hcol u z _ (filter_subset _ _) fun v hv => z21 u v z (mem_filter.1 hv).2
   · intro u v
-    exact four S hcol u v _ (Finset.filter_subset _ _) fun z hz => (Finset.mem_filter.1 hz).2.2.2.2
+    exact four S hcol u v _ (filter_subset _ _) fun z hz => (mem_filter.1 hz).2.2.2.2
   · intro p hp l h
-    exact hb1 _ (Finset.mem_image_of_mem _ hp) l h
+    exact hb1 _ (mem_image_of_mem _ hp) l h
   · intro l
-    refine (Finset.card_le_card_of_injOn π (fun p hp => ?_) πinj.injOn).trans (hb2 l)
-    have h := (mf _ _ _ _).1 (Finset.mem_coe.1 hp)
-    exact Finset.mem_coe.2 ((mf _ _ _ _).2 ⟨Finset.mem_image_of_mem _ h.1, h.2⟩)
-  · refine (Finset.card_le_card_of_injOn π (fun p hp => ?_) πinj.injOn).trans (hb3.trans (Nat.mul_le_mul_right d hBdc))
-    have h := (mf _ _ _ _).1 (Finset.mem_coe.1 hp)
-    exact Finset.mem_coe.2 ((mf _ _ _ _).2 ⟨Finset.mem_image_of_mem _ h.1, h.2⟩)
+    refine (card_le_card_of_injOn π (fun p hp => ?_) πinj.injOn).trans (hb2 l)
+    have h := (mf _ _ _ _).1 (mem_coe.1 hp)
+    exact mem_coe.2 ((mf _ _ _ _).2 ⟨mem_image_of_mem _ h.1, h.2⟩)
+  · refine (card_le_card_of_injOn π (fun p hp => ?_) πinj.injOn).trans (hb3.trans (Nat.mul_le_mul_right d hBdc))
+    have h := (mf _ _ _ _).1 (mem_coe.1 hp)
+    exact mem_coe.2 ((mf _ _ _ _).2 ⟨mem_image_of_mem _ h.1, h.2⟩)
   · intro u _
-    refine le_trans (Finset.card_le_card fun ij hij => ?_) (hb4 (π u))
+    refine le_trans (card_le_card fun ij hij => ?_) (hb4 (π u))
     obtain ⟨h1, v, hv, z, hz, hbv, hbz, hR, _⟩ := (mf _ _ _ _).1 hij
-    exact (mf _ _ _ _).2 ⟨h1, π v, Finset.mem_image_of_mem _ hv, π z, Finset.mem_image_of_mem _ hz, hbv, hbz, rel_slope u v z hR⟩
+    exact (mf _ _ _ _).2 ⟨h1, π v, mem_image_of_mem _ hv, π z, mem_image_of_mem _ hz, hbv, hbz, z18 u v z hR⟩
 
 set_option maxHeartbeats 4000000 in
 theorem final (d M : ℕ) (η : ℝ) (hη : 0 < η) : ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ S : Finset ℝ², S.card ≤ n →
     NonCollinearFor 5 (S : Set ℝ²) → ∀ F : MvPolynomial (Fin 2) ℝ, Irreducible F → 2 ≤ F.totalDegree → F.totalDegree ≤ d →
     (∀ p ∈ S, MvPolynomial.eval (fun i => p i) F = 0) →
-    ∀ q : ℝ² × ℝ² → ℝ² × ℝ² → Prop, (∀ u v, q u v → ∃ z ∈ S, Rel u.1 v.1 z ∧ Rel u.2 v.2 z) →
+    ∀ q : ℝ² × ℝ² → ℝ² × ℝ² → Prop, (∀ u v, q u v → ∃ z ∈ S, z32 u.1 v.1 z ∧ z32 u.2 v.2 z) →
     ∀ Good : Finset (ℝ² × ℝ²), Good ⊆ S ×ˢ S →
     (∀ v ∈ Good, (Good.filter fun v' => M < ((S ×ˢ S).filter fun u => q u v ∧ q u v').card).card ≤ M) →
     ((∑ v ∈ Good, ((S ×ˢ S).filter fun u => q u v).card : ℕ) : ℝ) ≤ η * (n : ℝ) ^ 3 := by
@@ -1302,7 +1302,7 @@ theorem final (d M : ℕ) (η : ℝ) (hη : 0 < η) : ∃ N : ℕ, ∀ n : ℕ, 
   set w := n / t + 1
   set a : ℝ := η / (16 * t * L ^ 2)
   have ha : 0 < a := by positivity
-  obtain ⟨T, hT, hb⟩ := bound d M S hcol F hF h2 hdF hS q hq Good hG hov w L (Nat.succ_pos _) (by exact_mod_cast hLp) (a * n) (by positivity)
+  obtain ⟨T, hT, hb⟩ := z12 d M S hcol F hF h2 hdF hS q hq Good hG hov w L (Nat.succ_pos _) (by exact_mod_cast hLp) (a * n) (by positivity)
   have hw : (w:ℝ) ≤ 2 * n / t := by
     have h1 : ((n / t : ℕ) : ℝ) ≤ n / t := Nat.cast_div_le
     have h2 : (1:ℝ) ≤ n / t := by rw [le_div_iff₀ htp]; linarith
