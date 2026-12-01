@@ -11,11 +11,11 @@ interval `[e, t]`.
 1. Flattening at `(i, j)` is a Bruhat-order isomorphism between `{s ∈ S_{M+1} | s i = j}` and
    `S_M`, so it suffices to show `[e, s₀]_i^j` has a maximum element `s_max`.
 2. Avoiding `3412` implies that whenever `s₀ i ≠ j`, either `s₀` is strictly decreasing on the
-   SW quadrant `A = {a ≤ i | j ≤ s₀ a}`, or its reverse-complement `revConj s₀` has the same
-   property at `(Fin.rev i, Fin.rev j)`. Since `revConj` is a Bruhat automorphism, we reduce to
+   SW quadrant `A = {a ≤ i | j ≤ s₀ a}`, or its reverse-complement `q1 s₀` has the same
+   property at `(Fin.rev i, Fin.rev j)`. Since `q1` is a Bruhat automorphism, we reduce to
    the SW-decreasing case.
-3. In the SW-decreasing case, we construct `s_max` in two greedy chain-rotation passes (`slideRight`
-   from `a* = max A` to `i`, then dual `slideRight` via `revConj` from `p = w⁻¹ j` to `i`). Each
+3. In the SW-decreasing case, we construct `s_max` in two greedy chain-rotation passes (`q4`
+   from `a* = max A` to `i`, then dual `q4` via `q1` from `p = w⁻¹ j` to `i`). Each
    pass drops the rank matrix by at most `1` at cells where every `s ∈ [e, s₀]_i^j` is forced to
    drop by at least `1`, proving `s ≤ s_max` for all `s ∈ [e, s₀]_i^j`.
 -/
@@ -23,45 +23,45 @@ interval `[e, t]`.
 namespace OMA_mo_390748_Proof
 
 /-- The Bruhat rank matrix `R_s(i, j) = #{a ≤ i | j ≤ s a}`. -/
-def rankMat {N : ℕ} (s : Equiv.Perm (Fin N)) (i j : Fin N) : ℕ :=
+def q0 {N : ℕ} (s : Equiv.Perm (Fin N)) (i j : Fin N) : ℕ :=
   (Finset.univ.filter (fun a : Fin N => a ≤ i ∧ j ≤ s a)).card
 
 private lemma bruhat_iff {N : ℕ} (s t : Equiv.Perm (Fin N)) :
-    OMA.S_mo_390748.Bruhat s t ↔ ∀ i j : Fin N, rankMat s i j ≤ rankMat t i j :=
+    OMA.S_mo_390748.Bruhat s t ↔ ∀ i j : Fin N, q0 s i j ≤ q0 t i j :=
   Iff.rfl
 
-private lemma bruhat_refl {N : ℕ} (s : Equiv.Perm (Fin N)) :
+private lemma q27 {N : ℕ} (s : Equiv.Perm (Fin N)) :
     OMA.S_mo_390748.Bruhat s s := fun _ _ => le_refl _
 
-private lemma bruhat_trans {N : ℕ} {s t u : Equiv.Perm (Fin N)}
+private lemma q21 {N : ℕ} {s t u : Equiv.Perm (Fin N)}
     (hst : OMA.S_mo_390748.Bruhat s t) (htu : OMA.S_mo_390748.Bruhat t u) :
     OMA.S_mo_390748.Bruhat s u := fun i j => le_trans (hst i j) (htu i j)
 
 /-- Reverse-complement conjugation `a ↦ rev (s (rev a))`. -/
-def revConj {N : ℕ} (s : Equiv.Perm (Fin N)) : Equiv.Perm (Fin N) :=
+def q1 {N : ℕ} (s : Equiv.Perm (Fin N)) : Equiv.Perm (Fin N) :=
   Fin.revPerm.trans (s.trans Fin.revPerm)
 
-private lemma revConj_apply {N : ℕ} (s : Equiv.Perm (Fin N)) (a : Fin N) :
-    revConj s a = Fin.rev (s (Fin.rev a)) := rfl
+private lemma q3 {N : ℕ} (s : Equiv.Perm (Fin N)) (a : Fin N) :
+    q1 s a = Fin.rev (s (Fin.rev a)) := rfl
 
-private lemma revConj_revConj {N : ℕ} (s : Equiv.Perm (Fin N)) :
-    revConj (revConj s) = s := by
+private lemma q9 {N : ℕ} (s : Equiv.Perm (Fin N)) :
+    q1 (q1 s) = s := by
   ext a
-  simp [revConj_apply]
+  simp [q3]
 
-private lemma card_filter_lt {N : ℕ} (x : Fin N) :
+private lemma q29 {N : ℕ} (x : Fin N) :
     (Finset.univ.filter (fun a : Fin N => a < x)).card = x.val := by
   have h : Finset.univ.filter (fun a : Fin N => a < x) = Finset.Iio x := by
     ext a; simp
   rw [h, Fin.card_Iio]
 
-private lemma card_filter_le {N : ℕ} (x : Fin N) :
+private lemma q24 {N : ℕ} (x : Fin N) :
     (Finset.univ.filter (fun a : Fin N => a ≤ x)).card = x.val + 1 := by
   have h : Finset.univ.filter (fun a : Fin N => a ≤ x) = Finset.Iic x := by
     ext a; simp
   rw [h, Fin.card_Iic]
 
-private lemma card_filter_perm_le {N : ℕ} (s : Equiv.Perm (Fin N)) (y : Fin N) :
+private lemma q25 {N : ℕ} (s : Equiv.Perm (Fin N)) (y : Fin N) :
     (Finset.univ.filter (fun a : Fin N => s a ≤ y)).card = y.val + 1 := by
   have hcard :
       (Finset.univ.filter (fun a : Fin N => s a ≤ y)).card =
@@ -70,9 +70,9 @@ private lemma card_filter_perm_le {N : ℕ} (s : Equiv.Perm (Fin N)) (y : Fin N)
     · intro a ha; simp_all
     · intro a1 _ a2 _ h; exact s.injective h
     · intro b hb; exact ⟨s.symm b, by simp_all, by simp⟩
-  rw [hcard, card_filter_le]
+  rw [hcard, q24]
 
-private lemma card_filter_perm_ge {N : ℕ} (s : Equiv.Perm (Fin N)) (y : Fin N) :
+private lemma q26 {N : ℕ} (s : Equiv.Perm (Fin N)) (y : Fin N) :
     (Finset.univ.filter (fun a : Fin N => y ≤ s a)).card = N - y.val := by
   have hcard :
       (Finset.univ.filter (fun a : Fin N => y ≤ s a)).card =
@@ -86,13 +86,13 @@ private lemma card_filter_perm_ge {N : ℕ} (s : Equiv.Perm (Fin N)) (y : Fin N)
     ext b; simp
   rw [h, Fin.card_Ici]
 
-private lemma rankMat_revConj {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) :
-    rankMat (revConj s) (Fin.rev x) (Fin.rev y) =
+private lemma q28 {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) :
+    q0 (q1 s) (Fin.rev x) (Fin.rev y) =
       (Finset.univ.filter (fun a : Fin N => x ≤ a ∧ s a ≤ y)).card := by
-  unfold rankMat
+  unfold q0
   refine Finset.card_bij (fun a _ => Fin.rev a) ?_ ?_ ?_
   · intro a ha
-    have ha' : a ≤ Fin.rev x ∧ Fin.rev y ≤ revConj s a := (Finset.mem_filter.mp ha).2
+    have ha' : a ≤ Fin.rev x ∧ Fin.rev y ≤ q1 s a := (Finset.mem_filter.mp ha).2
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
     · exact Fin.rev_le_rev.mp (by simpa using ha'.1)
     · exact Fin.rev_le_rev.mp ha'.2
@@ -102,12 +102,12 @@ private lemma rankMat_revConj {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) :
     have ha' : x ≤ a ∧ s a ≤ y := (Finset.mem_filter.mp ha).2
     refine ⟨Fin.rev a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩, Fin.rev_rev a⟩
     · exact Fin.rev_le_rev.mpr ha'.1
-    · simpa [revConj_apply] using Fin.rev_le_rev.mpr ha'.2
+    · simpa [q3] using Fin.rev_le_rev.mpr ha'.2
 
-private lemma quadrant_identity {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) :
-    rankMat (revConj s) (Fin.rev x) (Fin.rev y) + x.val =
+private lemma q17 {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) :
+    q0 (q1 s) (Fin.rev x) (Fin.rev y) + x.val =
       (Finset.univ.filter (fun a : Fin N => a < x ∧ y < s a)).card + (y.val + 1) := by
-  rw [rankMat_revConj]
+  rw [q28]
   have h1 :
       (Finset.univ.filter (fun a : Fin N => x ≤ a ∧ s a ≤ y)).card +
         (Finset.univ.filter (fun a : Fin N => a < x ∧ s a ≤ y)).card = y.val + 1 := by
@@ -130,7 +130,7 @@ private lemma quadrant_identity {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N)
         rcases lt_or_ge a x with hlt | hge
         · exact Or.inr ⟨hlt, h⟩
         · exact Or.inl ⟨hge, h⟩
-    rw [hunion, card_filter_perm_le]
+    rw [hunion, q25]
   have h2 :
       (Finset.univ.filter (fun a : Fin N => a < x ∧ s a ≤ y)).card +
         (Finset.univ.filter (fun a : Fin N => a < x ∧ y < s a)).card = x.val := by
@@ -153,15 +153,15 @@ private lemma quadrant_identity {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N)
         rcases le_or_gt (s a) y with hle | hgt
         · exact Or.inl ⟨h, hle⟩
         · exact Or.inr ⟨h, hgt⟩
-    rw [hunion, card_filter_lt]
+    rw [hunion, q29]
   omega
 
-private lemma rankMat_rel_revConj {N : ℕ} (s t : Equiv.Perm (Fin N)) (x' y' : Fin N)
+private lemma q10 {N : ℕ} (s t : Equiv.Perm (Fin N)) (x' y' : Fin N)
     (hx : x'.val + 1 < N) (hy : 0 < y'.val) :
     let x : Fin N := ⟨x'.val + 1, hx⟩
     let y : Fin N := ⟨y'.val - 1, by omega⟩
-    rankMat s x' y' + rankMat (revConj t) (Fin.rev x) (Fin.rev y) =
-      rankMat t x' y' + rankMat (revConj s) (Fin.rev x) (Fin.rev y) := by
+    q0 s x' y' + q0 (q1 t) (Fin.rev x) (Fin.rev y) =
+      q0 t x' y' + q0 (q1 s) (Fin.rev x) (Fin.rev y) := by
   intro x y
   have hfilt : ∀ u : Equiv.Perm (Fin N),
       Finset.univ.filter (fun a : Fin N => a < x ∧ y < u a) =
@@ -170,71 +170,71 @@ private lemma rankMat_rel_revConj {N : ℕ} (s t : Equiv.Perm (Fin N)) (x' y' : 
     ext a
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def, Fin.le_def, x, y]
     omega
-  have hs : rankMat (revConj s) (Fin.rev x) (Fin.rev y) + x.val =
-      rankMat s x' y' + (y.val + 1) := by
-    have h := quadrant_identity s x y
+  have hs : q0 (q1 s) (Fin.rev x) (Fin.rev y) + x.val =
+      q0 s x' y' + (y.val + 1) := by
+    have h := q17 s x y
     rw [hfilt s] at h
     exact h
-  have ht : rankMat (revConj t) (Fin.rev x) (Fin.rev y) + x.val =
-      rankMat t x' y' + (y.val + 1) := by
-    have h := quadrant_identity t x y
+  have ht : q0 (q1 t) (Fin.rev x) (Fin.rev y) + x.val =
+      q0 t x' y' + (y.val + 1) := by
+    have h := q17 t x y
     rw [hfilt t] at h
     exact h
   omega
 
-private lemma rankMat_of_last {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) (hx : x.val + 1 = N) :
-    rankMat s x y = N - y.val := by
-  unfold rankMat
+private lemma q12 {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) (hx : x.val + 1 = N) :
+    q0 s x y = N - y.val := by
+  unfold q0
   have h : Finset.univ.filter (fun a : Fin N => a ≤ x ∧ y ≤ s a) =
       Finset.univ.filter (fun a : Fin N => y ≤ s a) := by
     ext a
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def]
     have ha := a.isLt
     omega
-  rw [h, card_filter_perm_ge]
+  rw [h, q26]
 
-private lemma rankMat_of_zero {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) (hy : y.val = 0) :
-    rankMat s x y = x.val + 1 := by
-  unfold rankMat
+private lemma q6 {N : ℕ} (s : Equiv.Perm (Fin N)) (x y : Fin N) (hy : y.val = 0) :
+    q0 s x y = x.val + 1 := by
+  unfold q0
   have h : Finset.univ.filter (fun a : Fin N => a ≤ x ∧ y ≤ s a) =
       Finset.univ.filter (fun a : Fin N => a ≤ x) := by
     ext a
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def]
     omega
-  rw [h, card_filter_le]
+  rw [h, q24]
 
-private lemma bruhat_of_revConj {N : ℕ} {s t : Equiv.Perm (Fin N)}
-    (h : OMA.S_mo_390748.Bruhat (revConj s) (revConj t)) :
+private lemma q19 {N : ℕ} {s t : Equiv.Perm (Fin N)}
+    (h : OMA.S_mo_390748.Bruhat (q1 s) (q1 t)) :
     OMA.S_mo_390748.Bruhat s t := by
   intro x' y'
   by_cases hx : x'.val + 1 < N
   · by_cases hy : 0 < y'.val
-    · have hrel := rankMat_rel_revConj s t x' y' hx hy
+    · have hrel := q10 s t x' y' hx hy
       have hle := h (Fin.rev ⟨x'.val + 1, hx⟩) (Fin.rev ⟨y'.val - 1, by omega⟩)
-      change rankMat (revConj s) _ _ ≤ rankMat (revConj t) _ _ at hle
-      change rankMat s x' y' ≤ rankMat t x' y'
+      change q0 (q1 s) _ _ ≤ q0 (q1 t) _ _ at hle
+      change q0 s x' y' ≤ q0 t x' y'
       omega
     · have hy0 : y'.val = 0 := by omega
-      change rankMat s x' y' ≤ rankMat t x' y'
-      rw [rankMat_of_zero s x' y' hy0, rankMat_of_zero t x' y' hy0]
+      change q0 s x' y' ≤ q0 t x' y'
+      rw [q6 s x' y' hy0, q6 t x' y' hy0]
   · have hxN : x'.val + 1 = N := by have := x'.isLt; omega
-    change rankMat s x' y' ≤ rankMat t x' y'
-    rw [rankMat_of_last s x' y' hxN, rankMat_of_last t x' y' hxN]
+    change q0 s x' y' ≤ q0 t x' y'
+    rw [q12 s x' y' hxN, q12 t x' y' hxN]
 
-private lemma bruhat_revConj_iff {N : ℕ} (s t : Equiv.Perm (Fin N)) :
-    OMA.S_mo_390748.Bruhat (revConj s) (revConj t) ↔ OMA.S_mo_390748.Bruhat s t :=
-  ⟨bruhat_of_revConj, fun h => by
-    apply bruhat_of_revConj
-    rwa [revConj_revConj, revConj_revConj]⟩
+private lemma q5 {N : ℕ} (s t : Equiv.Perm (Fin N)) :
+    OMA.S_mo_390748.Bruhat (q1 s) (q1 t) ↔ OMA.S_mo_390748.Bruhat s t :=
+  ⟨q19, fun h => by
+    apply q19
+    rwa [q9, q9]⟩
 
 /-- One-swap rank matrix identity for a Bruhat-decreasing transposition `u < m`, `w m < w u`. -/
-private lemma rankMat_swap {N : ℕ} (w : Equiv.Perm (Fin N)) (u m x y : Fin N)
+private lemma q16 {N : ℕ} (w : Equiv.Perm (Fin N)) (u m x y : Fin N)
     (hum : u < m) (hw : w m < w u) :
     let w' := (Equiv.swap u m).trans w
     if u ≤ x ∧ x < m ∧ w m < y ∧ y ≤ w u then
-      rankMat w' x y + 1 = rankMat w x y
+      q0 w' x y + 1 = q0 w x y
     else
-      rankMat w' x y = rankMat w x y := by
+      q0 w' x y = q0 w x y := by
   intro w'
   have hw'_u : w' u = w m := by simp [w']
   have hw'_m : w' m = w u := by simp [w']
@@ -258,11 +258,11 @@ private lemma rankMat_swap {N : ℕ} (w : Equiv.Perm (Fin N)) (u m x y : Fin N)
         · simp [hau, hw'_ne a hau ham]
     have hu_not_mem : u ∉ Finset.univ.filter (fun a : Fin N => a ≤ x ∧ y ≤ w' a) := by
       simp [hw'_u, not_le.mpr hmy]
-    unfold rankMat
+    unfold q0
     rw [hsub, Finset.card_insert_of_notMem hu_not_mem]
   · rw [if_neg hcond]
     by_cases hxm : m ≤ x
-    · unfold rankMat
+    · unfold q0
       refine Finset.card_bij (fun a _ => Equiv.swap u m a) ?_ ?_ ?_
       · intro a ha
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
@@ -287,7 +287,7 @@ private lemma rankMat_swap {N : ℕ} (w : Equiv.Perm (Fin N)) (u m x y : Fin N)
             · simpa [Equiv.swap_apply_of_ne_of_ne hbu hbm] using hb.1
         · simpa [w'] using hb.2
     · push Not at hxm
-      unfold rankMat
+      unfold q0
       congr 1
       ext a
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -310,14 +310,14 @@ private lemma rankMat_swap {N : ℕ} (w : Equiv.Perm (Fin N)) (u m x y : Fin N)
         · simp [hw'_ne a hau ham]
 
 /-- Greedy right-sliding of `w u` to position `v` via right-to-left maxima strictly below `w u`. -/
-noncomputable def slideRight {N : ℕ} (w : Equiv.Perm (Fin N)) (u v : Fin N) :
+noncomputable def q4 {N : ℕ} (w : Equiv.Perm (Fin N)) (u v : Fin N) :
     Equiv.Perm (Fin N) :=
   if h : u < v ∧ w v < w u then
     let S := Finset.univ.filter fun z : Fin N => u < z ∧ z ≤ v ∧ w z < w u
     have hS : S.Nonempty :=
       ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h.1, le_refl v, h.2⟩⟩
     let ex := Finset.exists_max_image S (fun z => w z) hS
-    slideRight ((Equiv.swap u ex.choose).trans w) ex.choose v
+    q4 ((Equiv.swap u ex.choose).trans w) ex.choose v
   else
     w
 termination_by v.val - u.val
@@ -327,17 +327,17 @@ decreasing_by
   have _ : ex.choose.val ≤ v.val := hm.2.1
   omega
 
-private lemma slideRight_spec {N : ℕ} (k : ℕ) :
+private lemma q22 {N : ℕ} (k : ℕ) :
     ∀ (w : Equiv.Perm (Fin N)) (u v : Fin N),
       v.val - u.val = k → u ≤ v → w v ≤ w u →
-      let w' := slideRight w u v
+      let w' := q4 w u v
       w' v = w u ∧
       (∀ z : Fin N, z < u ∨ v < z → w' z = w z) ∧
       OMA.S_mo_390748.Bruhat w' w ∧
-      (∀ x y : Fin N, x < u ∨ v ≤ x → rankMat w' x y = rankMat w x y) ∧
+      (∀ x y : Fin N, x < u ∨ v ≤ x → q0 w' x y = q0 w x y) ∧
       (∀ x y : Fin N,
-        rankMat w' x y = rankMat w x y ∨
-        (rankMat w' x y + 1 = rankMat w x y ∧
+        q0 w' x y = q0 w x y ∨
+        (q0 w' x y + 1 = q0 w x y ∧
           u ≤ x ∧ x < v ∧ y ≤ w u ∧
           ∀ z : Fin N, x < z → z ≤ v → w z < w u → w z < y)) := by
   induction k using Nat.strong_induction_on with
@@ -369,18 +369,18 @@ private lemma slideRight_spec {N : ℕ} (k : ℕ) :
         have h2 : m.val ≤ v.val := hmv
         omega
       have hrec := ih (v.val - m.val) hlt_k w1 m v rfl hmv hw1_v_le
-      have hfold : slideRight w u v = slideRight w1 m v := by
-        rw [slideRight, dif_pos h]
+      have hfold : q4 w u v = q4 w1 m v := by
+        rw [q4, dif_pos h]
       dsimp only at hrec ⊢
       rw [hfold]
       rcases hrec with ⟨hrec_v, hrec_out, hrec_bruhat, hrec_rank_out, hrec_rank_spec⟩
       have hswap_bruhat : OMA.S_mo_390748.Bruhat w1 w := by
         intro x y
-        have hs := rankMat_swap w u m x y hum hwm
+        have hs := q16 w u m x y hum hwm
         change (if u ≤ x ∧ x < m ∧ w m < y ∧ y ≤ w u then
-            rankMat w1 x y + 1 = rankMat w x y
-          else rankMat w1 x y = rankMat w x y) at hs
-        change rankMat w1 x y ≤ rankMat w x y
+            q0 w1 x y + 1 = q0 w x y
+          else q0 w1 x y = q0 w x y) at hs
+        change q0 w1 x y ≤ q0 w x y
         split_ifs at hs <;> omega
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · rw [hrec_v, hw1_m]
@@ -396,11 +396,11 @@ private lemma slideRight_spec {N : ℕ} (k : ℕ) :
           · exact ne_of_lt h1
           · exact ne_of_gt (lt_of_le_of_lt hmv h1)
         simp [w1, Equiv.swap_apply_of_ne_of_ne hzu hzm]
-      · exact bruhat_trans hrec_bruhat hswap_bruhat
+      · exact q21 hrec_bruhat hswap_bruhat
       · intro x y hx
         have hx' : x < m ∨ v ≤ x := hx.imp (fun hxu => lt_trans hxu hum) id
         rw [hrec_rank_out x y hx']
-        have hs := rankMat_swap w u m x y hum hwm
+        have hs := q16 w u m x y hum hwm
         dsimp only at hs
         have hneg : ¬ (u ≤ x ∧ x < m ∧ w m < y ∧ y ≤ w u) := by
           rintro ⟨h1, h2, _, _⟩
@@ -411,7 +411,7 @@ private lemma slideRight_spec {N : ℕ} (k : ℕ) :
       · intro x y
         rcases lt_or_ge x m with hxm | hmx
         · rw [hrec_rank_out x y (Or.inl hxm)]
-          have hs := rankMat_swap w u m x y hum hwm
+          have hs := q16 w u m x y hum hwm
           dsimp only at hs
           by_cases hcond : u ≤ x ∧ x < m ∧ w m < y ∧ y ≤ w u
           · rw [if_pos hcond] at hs
@@ -422,10 +422,10 @@ private lemma slideRight_spec {N : ℕ} (k : ℕ) :
             exact lt_of_le_of_lt (hm_max z hzS) hcond.2.2.1
           · rw [if_neg hcond] at hs
             exact Or.inl hs
-        · have hs := rankMat_swap w u m x y hum hwm
+        · have hs := q16 w u m x y hum hwm
           change (if u ≤ x ∧ x < m ∧ w m < y ∧ y ≤ w u then
-              rankMat w1 x y + 1 = rankMat w x y
-            else rankMat w1 x y = rankMat w x y) at hs
+              q0 w1 x y + 1 = q0 w x y
+            else q0 w1 x y = q0 w x y) at hs
           have hneg : ¬ (u ≤ x ∧ x < m ∧ w m < y ∧ y ≤ w u) := fun hc => not_lt.mpr hmx hc.2.1
           rw [if_neg hneg] at hs
           rcases hrec_rank_spec x y with heq | ⟨hdrop, hmx', hxv, hyw1, hfor⟩
@@ -444,22 +444,22 @@ private lemma slideRight_spec {N : ℕ} (k : ℕ) :
         have hwne : w v ≠ w u := fun heq => hne (w.injective heq).symm
         exact h ⟨hlt, lt_of_le_of_ne hwu hwne⟩
       subst huv_eq
-      have hfold : slideRight w u u = w := by rw [slideRight, dif_neg h]
+      have hfold : q4 w u u = w := by rw [q4, dif_neg h]
       dsimp only
       rw [hfold]
-      exact ⟨rfl, fun _ _ => rfl, bruhat_refl w, fun _ _ _ => rfl, fun _ _ => Or.inl rfl⟩
+      exact ⟨rfl, fun _ _ => rfl, q27 w, fun _ _ _ => rfl, fun _ _ => Or.inl rfl⟩
 
 /-- `s₀` is strictly decreasing on the SW quadrant `{a ≤ i | j ≤ s₀ a}`. -/
-def DecOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : Fin N) : Prop :=
+def q30 {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : Fin N) : Prop :=
   ∀ a b : Fin N, a < b → b ≤ i → j ≤ s₀ a → j ≤ s₀ b → s₀ b < s₀ a
 
-private lemma avoids3412_imp_decOnA_or_rev {N : ℕ} (s₀ : Equiv.Perm (Fin N))
+private lemma q15 {N : ℕ} (s₀ : Equiv.Perm (Fin N))
     (hav : OMA.S_mo_390748.Avoids3412 s₀) (i j : Fin N) (hne : s₀ i ≠ j) :
-    DecOnA s₀ i j ∨ DecOnA (revConj s₀) (Fin.rev i) (Fin.rev j) := by
+    q30 s₀ i j ∨ q30 (q1 s₀) (Fin.rev i) (Fin.rev j) := by
   by_contra hboth
   push Not at hboth
   rcases hboth with ⟨h1, h2⟩
-  unfold DecOnA at h1 h2
+  unfold q30 at h1 h2
   push Not at h1 h2
   rcases h1 with ⟨a, b, hab, hbi, hja, hjb, hba_le⟩
   rcases h2 with ⟨a', b', ha'b', hb'i, hj'a', hj'b', hb'a'_le⟩
@@ -470,13 +470,13 @@ private lemma avoids3412_imp_decOnA_or_rev {N : ℕ} (s₀ : Equiv.Perm (Fin N))
   have hic : i ≤ c := Fin.rev_le_rev.mp (by simpa [c] using hb'i)
   have hsc : s₀ c ≤ j := by
     have := Fin.rev_le_rev.mp hj'b'
-    simpa [revConj_apply, c] using this
+    simpa [q3, c] using this
   have hsd : s₀ d ≤ j := by
     have := Fin.rev_le_rev.mp hj'a'
-    simpa [revConj_apply, d] using this
+    simpa [q3, d] using this
   have hscd_le : s₀ c ≤ s₀ d := by
     have := Fin.rev_le_rev.mp hb'a'_le
-    simpa [revConj_apply, c, d] using this
+    simpa [q3, c, d] using this
   have hscd : s₀ c < s₀ d := lt_of_le_of_ne hscd_le (fun heq => ne_of_lt hcd (s₀.injective heq))
   have hbc : b < c := by
     refine lt_of_le_of_ne (le_trans hbi hic) ?_
@@ -494,9 +494,9 @@ private lemma avoids3412_imp_decOnA_or_rev {N : ℕ} (s₀ : Equiv.Perm (Fin N))
     exact ne_of_lt had hda.symm
   exact hav ⟨a, b, c, d, hab, hbc, hcd, hscd, hsda, hsab⟩
 
-/-- Existence of a unique Bruhat maximum in `[e, s₀]_i^j` when `DecOnA s₀ i j` holds. -/
-private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : Fin N)
-    (hdec : DecOnA s₀ i j) (hne : s₀ i ≠ j)
+/-- Existence of a unique Bruhat maximum in `[e, s₀]_i^j` when `q30 s₀ i j` holds. -/
+private lemma q14 {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : Fin N)
+    (hdec : q30 s₀ i j) (hne : s₀ i ≠ j)
     (hnonempty : ∃ s : Equiv.Perm (Fin N), OMA.S_mo_390748.Bruhat s s₀ ∧ s i = j) :
     ∃ s_max : Equiv.Perm (Fin N),
       OMA.S_mo_390748.Bruhat s_max s₀ ∧ s_max i = j ∧
@@ -505,7 +505,7 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
   set A := Finset.univ.filter fun a : Fin N => a ≤ i ∧ j ≤ s₀ a
   have hA : A.Nonempty := by
     rcases hnonempty with ⟨s, hs_le, hs_i⟩
-    have h1 : 1 ≤ rankMat s i j := by
+    have h1 : 1 ≤ q0 s i j := by
       have hi_mem : i ∈ Finset.univ.filter fun a : Fin N => a ≤ i ∧ j ≤ s a :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, le_refl i, by rw [hs_i]⟩
       exact Finset.card_pos.mpr ⟨i, hi_mem⟩
@@ -535,8 +535,8 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
     · rw [← heq]
     · exact le_trans (le_of_lt (hgt_astar_lt_j i hlt (le_refl i))) hj_le_bstar
   -- Step 1: slide astar right to i
-  set w := slideRight s₀ astar i
-  have hw_spec := slideRight_spec (i.val - astar.val) s₀ astar i rfl hastar_le_i hs0_i_le_bstar
+  set w := q4 s₀ astar i
+  have hw_spec := q22 (i.val - astar.val) s₀ astar i rfl hastar_le_i hs0_i_le_bstar
   dsimp only at hw_spec
   rcases hw_spec with ⟨hw_i, hw_out, hw_bruhat, hw_rank_out, hw_rank_spec⟩
   -- Locate p = w⁻¹ j and show i ≤ p
@@ -559,32 +559,32 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
       rw [hps]
       exact le_of_lt hp0
   have hrev_p_le_i : Fin.rev p ≤ Fin.rev i := Fin.rev_le_rev.mpr hi_le_p
-  have hrev_w_le : revConj w (Fin.rev i) ≤ revConj w (Fin.rev p) := by
-    rw [revConj_apply, revConj_apply, Fin.rev_rev, Fin.rev_rev, hw_i, hwp]
+  have hrev_w_le : q1 w (Fin.rev i) ≤ q1 w (Fin.rev p) := by
+    rw [q3, q3, Fin.rev_rev, Fin.rev_rev, hw_i, hwp]
     exact Fin.rev_le_rev.mpr hj_le_bstar
-  -- Step 2: dual slideLeft via revConj
-  set u_rev := slideRight (revConj w) (Fin.rev p) (Fin.rev i)
+  -- Step 2: dual slideLeft via q1
+  set u_rev := q4 (q1 w) (Fin.rev p) (Fin.rev i)
   have hu_spec :=
-    slideRight_spec ((Fin.rev i).val - (Fin.rev p).val) (revConj w) (Fin.rev p) (Fin.rev i)
+    q22 ((Fin.rev i).val - (Fin.rev p).val) (q1 w) (Fin.rev p) (Fin.rev i)
       rfl hrev_p_le_i hrev_w_le
   dsimp only at hu_spec
   rcases hu_spec with ⟨hu_i, _, hu_bruhat, hu_rank_out, hu_rank_spec⟩
-  set s_max := revConj u_rev
-  have hsmax_rev : revConj s_max = u_rev := revConj_revConj u_rev
+  set s_max := q1 u_rev
+  have hsmax_rev : q1 s_max = u_rev := q9 u_rev
   have hsmax_i : s_max i = j := by
     change Fin.rev (u_rev (Fin.rev i)) = j
-    rw [hu_i, revConj_apply, Fin.rev_rev, Fin.rev_rev, hwp]
+    rw [hu_i, q3, Fin.rev_rev, Fin.rev_rev, hwp]
   have hsmax_bruhat_w : OMA.S_mo_390748.Bruhat s_max w := by
-    rw [← bruhat_revConj_iff, hsmax_rev]
+    rw [← q5, hsmax_rev]
     exact hu_bruhat
   have hsmax_bruhat_s0 : OMA.S_mo_390748.Bruhat s_max s₀ :=
-    bruhat_trans hsmax_bruhat_w hw_bruhat
+    q21 hsmax_bruhat_w hw_bruhat
   refine ⟨s_max, hsmax_bruhat_s0, hsmax_i, ?_⟩
   intro s hs_le hs_i x y
-  change rankMat s x y ≤ rankMat s_max x y
+  change q0 s x y ≤ q0 s_max x y
   rcases lt_or_ge x i with hxi | hix
-  · -- Region x < i: Step 2 preserves rankMat here
-    have hstep2_eq : rankMat s_max x y = rankMat w x y := by
+  · -- Region x < i: Step 2 preserves q0 here
+    have hstep2_eq : q0 s_max x y = q0 w x y := by
       have hx_lt : x.val + 1 < N := by
         have h1 : x.val < i.val := hxi
         have h2 : i.val < N := i.isLt
@@ -598,28 +598,28 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
           omega
         have hrev_i_le : Fin.rev i ≤ Fin.rev x1 := Fin.rev_le_rev.mpr hx1_le_i
         have hreq :
-            rankMat u_rev (Fin.rev x1) (Fin.rev y1) =
-              rankMat (revConj w) (Fin.rev x1) (Fin.rev y1) :=
+            q0 u_rev (Fin.rev x1) (Fin.rev y1) =
+              q0 (q1 w) (Fin.rev x1) (Fin.rev y1) :=
           hu_rank_out (Fin.rev x1) (Fin.rev y1) (Or.inr hrev_i_le)
         have hrel :
-            rankMat s_max x y + rankMat (revConj w) (Fin.rev x1) (Fin.rev y1) =
-              rankMat w x y + rankMat u_rev (Fin.rev x1) (Fin.rev y1) := by
-          have h := rankMat_rel_revConj s_max w x y hx_lt hy
+            q0 s_max x y + q0 (q1 w) (Fin.rev x1) (Fin.rev y1) =
+              q0 w x y + q0 u_rev (Fin.rev x1) (Fin.rev y1) := by
+          have h := q10 s_max w x y hx_lt hy
           dsimp only at h
           rw [hsmax_rev] at h
           exact h
         omega
       · have hy0 : y.val = 0 := by omega
-        rw [rankMat_of_zero s_max x y hy0, rankMat_of_zero w x y hy0]
+        rw [q6 s_max x y hy0, q6 w x y hy0]
     rw [hstep2_eq]
     rcases hw_rank_spec x y with heq | ⟨hdrop, hax, _, hyb, hfor⟩
-    · change rankMat w x y = rankMat s₀ x y at heq
+    · change q0 w x y = q0 s₀ x y at heq
       rw [heq]; exact hs_le x y
-    · change rankMat w x y + 1 = rankMat s₀ x y at hdrop
+    · change q0 w x y + 1 = q0 s₀ x y at hdrop
       by_cases hyj : y ≤ j
       · -- Subcase 1a: y ≤ j
-        have hs0_eq : rankMat s₀ x y = rankMat s₀ i y := by
-          unfold rankMat
+        have hs0_eq : q0 s₀ x y = q0 s₀ i y := by
+          unfold q0
           congr 1
           ext a
           simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -634,8 +634,8 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
             have hs0a_lt_y : s₀ a < y :=
               hfor a hxa hai (lt_of_lt_of_le hs0a_lt_j hj_le_bstar)
             exact not_lt.mpr hya hs0a_lt_y
-        have hs_lt : rankMat s x y + 1 ≤ rankMat s i y := by
-          unfold rankMat
+        have hs_lt : q0 s x y + 1 ≤ q0 s i y := by
+          unfold q0
           have hsub :
               insert i (Finset.univ.filter fun a : Fin N => a ≤ x ∧ y ≤ s a) ⊆
                 Finset.univ.filter fun a : Fin N => a ≤ i ∧ y ≤ s a := by
@@ -650,12 +650,12 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
           rw [Finset.card_insert_of_notMem hi_not] at hcard
           exact hcard
         have hle_iy := hs_le i y
-        change rankMat s i y ≤ rankMat s₀ i y at hle_iy
+        change q0 s i y ≤ q0 s₀ i y at hle_iy
         omega
       · -- Subcase 1b: j < y ≤ bstar
         push Not at hyj
-        have hs0_eq : rankMat s₀ x y = rankMat s₀ i j := by
-          unfold rankMat
+        have hs0_eq : q0 s₀ x y = q0 s₀ i j := by
+          unfold q0
           congr 1
           ext a
           simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -664,8 +664,8 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
           · intro ha
             have haA : a ∈ A := Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha⟩
             exact ⟨le_trans (hA_le_astar a haA) hax, le_trans hyb (hA_bstar_le a haA)⟩
-        have hs_lt : rankMat s x y + 1 ≤ rankMat s i j := by
-          unfold rankMat
+        have hs_lt : q0 s x y + 1 ≤ q0 s i j := by
+          unfold q0
           have hsub :
               insert i (Finset.univ.filter fun a : Fin N => a ≤ x ∧ y ≤ s a) ⊆
                 Finset.univ.filter fun a : Fin N => a ≤ i ∧ j ≤ s a := by
@@ -680,29 +680,29 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
           rw [Finset.card_insert_of_notMem hi_not] at hcard
           exact hcard
         have hle_ij := hs_le i j
-        change rankMat s i j ≤ rankMat s₀ i j at hle_ij
+        change q0 s i j ≤ q0 s₀ i j at hle_ij
         omega
-  · -- Region i ≤ x: Step 1 preserves rankMat here
-    have hstep1_eq : rankMat w x y = rankMat s₀ x y := hw_rank_out x y (Or.inr hix)
+  · -- Region i ≤ x: Step 1 preserves q0 here
+    have hstep1_eq : q0 w x y = q0 s₀ x y := hw_rank_out x y (Or.inr hix)
     by_cases hx_lt : x.val + 1 < N
     · by_cases hy : 0 < y.val
       · set x1 : Fin N := ⟨x.val + 1, hx_lt⟩
         set y1 : Fin N := ⟨y.val - 1, by omega⟩
         have hrel :
-            rankMat s_max x y + rankMat (revConj w) (Fin.rev x1) (Fin.rev y1) =
-              rankMat w x y + rankMat u_rev (Fin.rev x1) (Fin.rev y1) := by
-          have h := rankMat_rel_revConj s_max w x y hx_lt hy
+            q0 s_max x y + q0 (q1 w) (Fin.rev x1) (Fin.rev y1) =
+              q0 w x y + q0 u_rev (Fin.rev x1) (Fin.rev y1) := by
+          have h := q10 s_max w x y hx_lt hy
           dsimp only at h
           rw [hsmax_rev] at h
           exact h
         rcases hu_rank_spec (Fin.rev x1) (Fin.rev y1) with heq | ⟨hdrop, hpx1, hx1i, hy1p, hfor⟩
-        · change rankMat u_rev (Fin.rev x1) (Fin.rev y1) =
-            rankMat (revConj w) (Fin.rev x1) (Fin.rev y1) at heq
-          have hsmax_eq : rankMat s_max x y = rankMat s₀ x y := by omega
+        · change q0 u_rev (Fin.rev x1) (Fin.rev y1) =
+            q0 (q1 w) (Fin.rev x1) (Fin.rev y1) at heq
+          have hsmax_eq : q0 s_max x y = q0 s₀ x y := by omega
           rw [hsmax_eq]; exact hs_le x y
-        · change rankMat u_rev (Fin.rev x1) (Fin.rev y1) + 1 =
-            rankMat (revConj w) (Fin.rev x1) (Fin.rev y1) at hdrop
-          have hsmax_drop : rankMat s_max x y + 1 = rankMat s₀ x y := by omega
+        · change q0 u_rev (Fin.rev x1) (Fin.rev y1) + 1 =
+            q0 (q1 w) (Fin.rev x1) (Fin.rev y1) at hdrop
+          have hsmax_drop : q0 s_max x y + 1 = q0 s₀ x y := by omega
           have hxp : x < p := by
             have hx1p : x1 ≤ p := Fin.rev_le_rev.mp hpx1
             change x.val < p.val
@@ -710,7 +710,7 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
             omega
           have hjy : j < y := by
             have hy1j : j ≤ y1 := by
-              have := Fin.rev_le_rev.mp (by simpa [revConj_apply, hwp] using hy1p)
+              have := Fin.rev_le_rev.mp (by simpa [q3, hwp] using hy1p)
               exact this
             change j.val < y.val
             have : j.val ≤ y.val - 1 := hy1j
@@ -723,11 +723,11 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
               have : u.val ≤ x.val := hux
               omega
             have hrev_u_i : Fin.rev u ≤ Fin.rev i := Fin.rev_le_rev.mpr hiu
-            have hrev_wu : revConj w (Fin.rev u) < revConj w (Fin.rev p) := by
-              simp only [revConj_apply, Fin.rev_rev, hwp]
+            have hrev_wu : q1 w (Fin.rev u) < q1 w (Fin.rev p) := by
+              simp only [q3, Fin.rev_rev, hwp]
               exact Fin.rev_lt_rev.mpr hju
             have hlt := hfor (Fin.rev u) hrev_x1_u hrev_u_i hrev_wu
-            simp only [revConj_apply, Fin.rev_rev] at hlt
+            simp only [q3, Fin.rev_rev] at hlt
             have hy1_lt : y1 < w u := Fin.rev_lt_rev.mp hlt
             change y.val ≤ (w u).val
             have : y.val - 1 < (w u).val := hy1_lt
@@ -742,8 +742,8 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
               exact not_lt.mpr (hpi ▸ hix) hxp
             have := hwu_ge_y i (le_refl i) hix (by rw [hw_i]; exact hbj_lt)
             rwa [hw_i] at this
-          have hs0_eq : rankMat s₀ x y = rankMat s₀ x j := by
-            unfold rankMat
+          have hs0_eq : q0 s₀ x y = q0 s₀ x j := by
+            unfold q0
             congr 1
             ext a
             simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -760,8 +760,8 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
                 have hwa_gt : j < w a := lt_of_le_of_ne (hwa.symm ▸ hja) hwa_ne.symm
                 have := hwu_ge_y a (le_of_lt hia) hax hwa_gt
                 rwa [hwa] at this
-          have hs_lt : rankMat s x y + 1 ≤ rankMat s x j := by
-            unfold rankMat
+          have hs_lt : q0 s x y + 1 ≤ q0 s x j := by
+            unfold q0
             have hsub :
                 insert i (Finset.univ.filter fun a : Fin N => a ≤ x ∧ y ≤ s a) ⊆
                   Finset.univ.filter fun a : Fin N => a ≤ x ∧ j ≤ s a := by
@@ -776,15 +776,15 @@ private lemma exists_max_of_decOnA {N : ℕ} (s₀ : Equiv.Perm (Fin N)) (i j : 
             rw [Finset.card_insert_of_notMem hi_not] at hcard
             exact hcard
           have hle_xj := hs_le x j
-          change rankMat s x j ≤ rankMat s₀ x j at hle_xj
+          change q0 s x j ≤ q0 s₀ x j at hle_xj
           omega
       · have hy0 : y.val = 0 := by omega
-        rw [rankMat_of_zero s x y hy0, rankMat_of_zero s_max x y hy0]
+        rw [q6 s x y hy0, q6 s_max x y hy0]
     · have hxN : x.val + 1 = N := by have := x.isLt; omega
-      rw [rankMat_of_last s x y hxN, rankMat_of_last s_max x y hxN]
+      rw [q12 s x y hxN, q12 s_max x y hxN]
 
 /-- Existence of a Bruhat maximum in `[e, s₀]_i^j` whenever `s₀` avoids `3412`. -/
-private lemma exists_max_of_avoids3412 {N : ℕ} (s₀ : Equiv.Perm (Fin N))
+private lemma q20 {N : ℕ} (s₀ : Equiv.Perm (Fin N))
     (hav : OMA.S_mo_390748.Avoids3412 s₀) (i j : Fin N)
     (hnonempty : ∃ s : Equiv.Perm (Fin N), OMA.S_mo_390748.Bruhat s s₀ ∧ s i = j) :
     ∃ s_max : Equiv.Perm (Fin N),
@@ -792,48 +792,48 @@ private lemma exists_max_of_avoids3412 {N : ℕ} (s₀ : Equiv.Perm (Fin N))
       ∀ s : Equiv.Perm (Fin N), OMA.S_mo_390748.Bruhat s s₀ → s i = j →
         OMA.S_mo_390748.Bruhat s s_max := by
   by_cases hfix : s₀ i = j
-  · exact ⟨s₀, bruhat_refl s₀, hfix, fun _ hs _ => hs⟩
-  · rcases avoids3412_imp_decOnA_or_rev s₀ hav i j hfix with hdecA | hdecB
-    · exact exists_max_of_decOnA s₀ i j hdecA hfix hnonempty
-    · have hne_rev : revConj s₀ (Fin.rev i) ≠ Fin.rev j := by
-        simp only [revConj_apply, Fin.rev_rev]
+  · exact ⟨s₀, q27 s₀, hfix, fun _ hs _ => hs⟩
+  · rcases q15 s₀ hav i j hfix with hdecA | hdecB
+    · exact q14 s₀ i j hdecA hfix hnonempty
+    · have hne_rev : q1 s₀ (Fin.rev i) ≠ Fin.rev j := by
+        simp only [q3, Fin.rev_rev]
         intro heq
         exact hfix (Fin.rev_injective heq)
       have hne_nonempty :
           ∃ s' : Equiv.Perm (Fin N),
-            OMA.S_mo_390748.Bruhat s' (revConj s₀) ∧ s' (Fin.rev i) = Fin.rev j := by
+            OMA.S_mo_390748.Bruhat s' (q1 s₀) ∧ s' (Fin.rev i) = Fin.rev j := by
         rcases hnonempty with ⟨s, hs_le, hs_i⟩
-        refine ⟨revConj s, (bruhat_revConj_iff s s₀).mpr hs_le, ?_⟩
-        simp [revConj_apply, hs_i]
-      rcases exists_max_of_decOnA (revConj s₀) (Fin.rev i) (Fin.rev j) hdecB hne_rev hne_nonempty
+        refine ⟨q1 s, (q5 s s₀).mpr hs_le, ?_⟩
+        simp [q3, hs_i]
+      rcases q14 (q1 s₀) (Fin.rev i) (Fin.rev j) hdecB hne_rev hne_nonempty
         with ⟨u_max, hu_le, hu_i, hu_max⟩
-      refine ⟨revConj u_max, ?_, ?_, ?_⟩
-      · rw [← bruhat_revConj_iff, revConj_revConj]
+      refine ⟨q1 u_max, ?_, ?_, ?_⟩
+      · rw [← q5, q9]
         exact hu_le
-      · simp [revConj_apply, hu_i]
+      · simp [q3, hu_i]
       · intro s hs_le hs_i
-        rw [← bruhat_revConj_iff, revConj_revConj]
-        refine hu_max (revConj s) ((bruhat_revConj_iff s s₀).mpr hs_le) ?_
-        simp [revConj_apply, hs_i]
+        rw [← q5, q9]
+        refine hu_max (q1 s) ((q5 s s₀).mpr hs_le) ?_
+        simp [q3, hs_i]
 
 /-- Unflatten a permutation `r ∈ S_M` by inserting the entry `(i, j)`. -/
-def unflatPerm {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M)) :
+def q2 {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M)) :
     Equiv.Perm (Fin (M + 1)) :=
   (finSuccEquiv' i).trans ((Equiv.optionCongr r).trans (finSuccEquiv' j).symm)
 
-private lemma unflatPerm_at_i {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M)) :
-    unflatPerm i j r i = j := by
-  simp [unflatPerm]
+private lemma q11 {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M)) :
+    q2 i j r i = j := by
+  simp [q2]
 
-private lemma unflatPerm_succAbove {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M))
+private lemma q7 {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M))
     (k : Fin M) :
-    unflatPerm i j r (i.succAbove k) = j.succAbove (r k) := by
-  simp [unflatPerm]
+    q2 i j r (i.succAbove k) = j.succAbove (r k) := by
+  simp [q2]
 
-private lemma flat_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M)) :
-    OMA.S_mo_390748.flat i j (unflatPerm i j r) = fun k => (r k : ℕ) := by
+private lemma q23 {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M)) :
+    OMA.S_mo_390748.flat i j (q2 i j r) = fun k => (r k : ℕ) := by
   funext k
-  simp only [OMA.S_mo_390748.flat, unflatPerm_succAbove]
+  simp only [OMA.S_mo_390748.flat, q7]
   set m := r k
   by_cases h : m.castSucc < j
   · have h1 : j.succAbove m = m.castSucc := Fin.succAbove_of_castSucc_lt j m h
@@ -847,9 +847,9 @@ private lemma flat_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin
     simp [hlt]
 
 /-- Flatten a permutation `s ∈ S_{M+1}` satisfying `s i = j` to `S_M`. -/
-private lemma exists_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (s : Equiv.Perm (Fin (M + 1)))
+private lemma q18 {M : ℕ} (i j : Fin (M + 1)) (s : Equiv.Perm (Fin (M + 1)))
     (hs : s i = j) :
-    ∃ r : Equiv.Perm (Fin M), unflatPerm i j r = s := by
+    ∃ r : Equiv.Perm (Fin M), q2 i j r = s := by
   set e : Equiv.Perm (Option (Fin M)) :=
     (finSuccEquiv' i).symm.trans (s.trans (finSuccEquiv' j))
   have he_none : e none = none := by
@@ -887,31 +887,31 @@ private lemma exists_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (s : Equiv.Perm (F
   refine ⟨r, ?_⟩
   refine Equiv.ext fun a => ?_
   by_cases ha : a = i
-  · subst ha; rw [unflatPerm_at_i, hs]
+  · subst ha; rw [q11, hs]
   · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq ha
-    rw [unflatPerm_succAbove]
+    rw [q7]
     have h1 : some (r k) = e (some k) := Option.some_get (he_some k)
     have h2 : (finSuccEquiv' j).symm (some (r k)) =
         (finSuccEquiv' j).symm (e (some k)) := congrArg _ h1
     simpa [e] using h2
 
-private lemma rankMat_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M))
+private lemma q8 {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (Fin M))
     (x y : Fin (M + 1)) :
-    rankMat (unflatPerm i j r) x y =
+    q0 (q2 i j r) x y =
       (if i ≤ x ∧ y ≤ j then 1 else 0) +
         (Finset.univ.filter fun k : Fin M => i.succAbove k ≤ x ∧ y ≤ j.succAbove (r k)).card := by
-  unfold rankMat
+  unfold q0
   have hdisj :
       Disjoint
-        (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ unflatPerm i j r a)
-        (Finset.univ.filter fun a : Fin (M + 1) => a ≠ i ∧ a ≤ x ∧ y ≤ unflatPerm i j r a) := by
+        (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ q2 i j r a)
+        (Finset.univ.filter fun a : Fin (M + 1) => a ≠ i ∧ a ≤ x ∧ y ≤ q2 i j r a) := by
     rw [Finset.disjoint_filter]
     intro a _ h1 h2
     exact h2.1 h1.1
   have hunion :
-      (Finset.univ.filter fun a : Fin (M + 1) => a ≤ x ∧ y ≤ unflatPerm i j r a) =
-        (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ unflatPerm i j r a) ∪
-          (Finset.univ.filter fun a : Fin (M + 1) => a ≠ i ∧ a ≤ x ∧ y ≤ unflatPerm i j r a) := by
+      (Finset.univ.filter fun a : Fin (M + 1) => a ≤ x ∧ y ≤ q2 i j r a) =
+        (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ q2 i j r a) ∪
+          (Finset.univ.filter fun a : Fin (M + 1) => a ≠ i ∧ a ≤ x ∧ y ≤ q2 i j r a) := by
     ext a
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
     by_cases ha : a = i <;> simp [ha]
@@ -920,22 +920,22 @@ private lemma rankMat_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (
   · by_cases h : i ≤ x ∧ y ≤ j
     · rw [if_pos h]
       have heq :
-          (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ unflatPerm i j r a) =
+          (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ q2 i j r a) =
             {i} := by
         ext a
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
         constructor
         · exact fun ha => ha.1
-        · rintro rfl; exact ⟨rfl, h.1, by rw [unflatPerm_at_i]; exact h.2⟩
+        · rintro rfl; exact ⟨rfl, h.1, by rw [q11]; exact h.2⟩
       rw [heq, Finset.card_singleton]
     · rw [if_neg h]
       have heq :
-          (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ unflatPerm i j r a) =
+          (Finset.univ.filter fun a : Fin (M + 1) => a = i ∧ a ≤ x ∧ y ≤ q2 i j r a) =
             ∅ := by
         ext a
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
         rintro ⟨rfl, h1, h2⟩
-        rw [unflatPerm_at_i] at h2
+        rw [q11] at h2
         exact h ⟨h1, h2⟩
       rw [heq, Finset.card_empty]
   · refine Finset.card_bij (fun a ha => (finSuccEquiv' i a).get ?_) ?_ ?_ ?_
@@ -945,7 +945,7 @@ private lemma rankMat_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (
     · intro a ha
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
       obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq ha.1
-      simpa [unflatPerm_succAbove] using ha.2
+      simpa [q7] using ha.2
     · intro a1 ha1 a2 ha2 heq
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha1 ha2
       obtain ⟨k1, rfl⟩ := Fin.exists_succAbove_eq ha1.1
@@ -955,17 +955,17 @@ private lemma rankMat_unflatPerm {M : ℕ} (i j : Fin (M + 1)) (r : Equiv.Perm (
     · intro k hk
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk
       refine ⟨i.succAbove k, ?_, by simp⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, unflatPerm_succAbove]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, q7]
       exact ⟨Fin.succAbove_ne i k, hk⟩
 
-private lemma bruhat_unflatPerm_iff {M : ℕ} (i j : Fin (M + 1)) (r1 r2 : Equiv.Perm (Fin M)) :
-    OMA.S_mo_390748.Bruhat (unflatPerm i j r1) (unflatPerm i j r2) ↔
+private lemma q13 {M : ℕ} (i j : Fin (M + 1)) (r1 r2 : Equiv.Perm (Fin M)) :
+    OMA.S_mo_390748.Bruhat (q2 i j r1) (q2 i j r2) ↔
       OMA.S_mo_390748.Bruhat r1 r2 := by
   constructor
   · intro h x' y'
     have hxy := h (i.succAbove x') (j.succAbove y')
-    change rankMat (unflatPerm i j r1) _ _ ≤ rankMat (unflatPerm i j r2) _ _ at hxy
-    rw [rankMat_unflatPerm, rankMat_unflatPerm] at hxy
+    change q0 (q2 i j r1) _ _ ≤ q0 (q2 i j r2) _ _ at hxy
+    rw [q8, q8] at hxy
     have hfilt : ∀ r : Equiv.Perm (Fin M),
         (Finset.univ.filter fun k : Fin M =>
           i.succAbove k ≤ i.succAbove x' ∧ j.succAbove y' ≤ j.succAbove (r k)) =
@@ -975,12 +975,12 @@ private lemma bruhat_unflatPerm_iff {M : ℕ} (i j : Fin (M + 1)) (r1 r2 : Equiv
       simp only [Finset.mem_filter, Finset.mem_univ, true_and,
         (Fin.strictMono_succAbove i).le_iff_le, (Fin.strictMono_succAbove j).le_iff_le]
     rw [hfilt r1, hfilt r2] at hxy
-    change rankMat r1 x' y' ≤ rankMat r2 x' y'
-    unfold rankMat
+    change q0 r1 x' y' ≤ q0 r2 x' y'
+    unfold q0
     omega
   · intro h x y
-    change rankMat (unflatPerm i j r1) x y ≤ rankMat (unflatPerm i j r2) x y
-    rw [rankMat_unflatPerm, rankMat_unflatPerm]
+    change q0 (q2 i j r1) x y ≤ q0 (q2 i j r2) x y
+    rw [q8, q8]
     -- Check if either the x-range or y-range in Fin M is empty
     by_cases hx_empty : ∀ k : Fin M, ¬ (i.succAbove k ≤ x)
     · have h0 : ∀ r : Equiv.Perm (Fin M),
@@ -1035,8 +1035,8 @@ private lemma bruhat_unflatPerm_iff {M : ℕ} (i j : Fin (M + 1)) (r1 r2 : Equiv
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, hx'_iff, hy'_iff]
         rw [hfilt r1, hfilt r2]
         have hle := h x' y'
-        change rankMat r1 x' y' ≤ rankMat r2 x' y' at hle
-        unfold rankMat at hle
+        change q0 r1 x' y' ≤ q0 r2 x' y' at hle
+        unfold q0 at hle
         omega
 
 end OMA_mo_390748_Proof
@@ -1044,22 +1044,22 @@ end OMA_mo_390748_Proof
 theorem OMA.solution : type_of% @OMA.S_mo_390748.main := by
   intro M s₀ hav i j hnonempty
   obtain ⟨s_max, hsmax_le, hsmax_i, hsmax_max⟩ :=
-    OMA_mo_390748_Proof.exists_max_of_avoids3412 s₀ hav i j hnonempty
-  obtain ⟨t, ht_eq⟩ := OMA_mo_390748_Proof.exists_unflatPerm i j s_max hsmax_i
+    OMA_mo_390748_Proof.q20 s₀ hav i j hnonempty
+  obtain ⟨t, ht_eq⟩ := OMA_mo_390748_Proof.q18 i j s_max hsmax_i
   refine ⟨t, ?_⟩
   ext g
   constructor
   · rintro ⟨s, hs_le, hs_i, rfl⟩
-    obtain ⟨r, hr_eq⟩ := OMA_mo_390748_Proof.exists_unflatPerm i j s hs_i
+    obtain ⟨r, hr_eq⟩ := OMA_mo_390748_Proof.q18 i j s hs_i
     refine ⟨r, ?_, ?_⟩
-    · rw [← OMA_mo_390748_Proof.bruhat_unflatPerm_iff i j r t, hr_eq, ht_eq]
+    · rw [← OMA_mo_390748_Proof.q13 i j r t, hr_eq, ht_eq]
       exact hsmax_max s hs_le hs_i
-    · rw [← hr_eq, OMA_mo_390748_Proof.flat_unflatPerm]
+    · rw [← hr_eq, OMA_mo_390748_Proof.q23]
   · rintro ⟨r, hr_le, rfl⟩
-    refine ⟨OMA_mo_390748_Proof.unflatPerm i j r, ?_,
-      OMA_mo_390748_Proof.unflatPerm_at_i i j r,
-      (OMA_mo_390748_Proof.flat_unflatPerm i j r).symm⟩
-    have hle_max : OMA.S_mo_390748.Bruhat (OMA_mo_390748_Proof.unflatPerm i j r) s_max := by
-      rw [← ht_eq, OMA_mo_390748_Proof.bruhat_unflatPerm_iff]
+    refine ⟨OMA_mo_390748_Proof.q2 i j r, ?_,
+      OMA_mo_390748_Proof.q11 i j r,
+      (OMA_mo_390748_Proof.q23 i j r).symm⟩
+    have hle_max : OMA.S_mo_390748.Bruhat (OMA_mo_390748_Proof.q2 i j r) s_max := by
+      rw [← ht_eq, OMA_mo_390748_Proof.q13]
       exact hr_le
-    exact OMA_mo_390748_Proof.bruhat_trans hle_max hsmax_le
+    exact OMA_mo_390748_Proof.q21 hle_max hsmax_le
