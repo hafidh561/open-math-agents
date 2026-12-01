@@ -16,16 +16,7 @@ def tgetN (T B k : ℕ) : ℕ := T >>> (B * k) % 2 ^ B
 /-- Field k of the B-bit fields packed in the natural number T, each stored as value + off. -/
 def tget (T B off k : ℕ) : ℤ := (tgetN T B k : ℤ) - (off : ℤ)
 
-def CcT (s : ℕ) : ℕ :=
-  match s with
-  | 0 => 654820477355
-  | 1 => 586406201480
-  | 2 => 659687962505
-  | 3 => 669135623511
-  | 4 => 732988597880
-  | 5 => 664555447911
-  | 6 => 737568773480
-  | _ => 0
+def CcT (s : ℕ) : ℕ := tgetN 1303171222496398937418573648005591127833240241416830562532018456521664991299557099947 40 s
 
 /-- The potential of facet i is Ac i * x + Bc i * y + Cc s i at (x, y, s) (packed tables, which
 the kernel reads in constant time). -/
@@ -50,37 +41,25 @@ theorem Cc_eq (s : Fin 7) (i : Fin 10) : Cc s i = (CcN s.val i.val : ℤ) - 8 :=
 
 
 /-- The potential of facet i at v (facets in angular order around the growth polygon). -/
-def pot (v : V) (i : Fin 10) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
+def pt (v : V) (i : Fin 10) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 
 /-- The largest facet potential at v. -/
-def F (v : V) : ℤ := max (max (max (max (max (max (max (max (max (pot v 0) (pot v 1)) (pot v 2)) (pot v 3)) (pot v 4)) (pot v 5)) (pot v 6)) (pot v 7)) (pot v 8)) (pot v 9)
+def F (v : V) : ℤ := max (max (max (max (max (max (max (max (max (pt v 0) (pt v 1)) (pt v 2)) (pt v 3)) (pt v 4)) (pt v 5)) (pt v 6)) (pt v 7)) (pt v 8)) (pt v 9)
 
-theorem le_F0 (v : V) : pot v 0 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_refl _)))))))))
-theorem le_F1 (v : V) : pot v 1 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))))
-theorem le_F2 (v : V) : pot v 2 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))))
-theorem le_F3 (v : V) : pot v 3 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))))
-theorem le_F4 (v : V) : pot v 4 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))))
-theorem le_F5 (v : V) : pot v 5 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _))))
-theorem le_F6 (v : V) : pot v 6 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))
-theorem le_F7 (v : V) : pot v 7 ≤ F v := le_max_of_le_left (le_max_of_le_left (le_max_right _ _))
-theorem le_F8 (v : V) : pot v 8 ≤ F v := le_max_of_le_left (le_max_right _ _)
-theorem le_F9 (v : V) : pot v 9 ≤ F v := le_max_right _ _
+theorem lF (v : V) (i : Fin 10) : pt v i ≤ F v := by
+  fin_cases i <;> simp only [F] <;> repeat' first | exact le_max_left _ _ | exact le_max_right _ _ | apply le_max_of_le_left
 
-theorem le_F (v : V) (i : Fin 10) : pot v i ≤ F v := by
-  fin_cases i
-  exacts [le_F0 v, le_F1 v, le_F2 v, le_F3 v, le_F4 v, le_F5 v, le_F6 v, le_F7 v, le_F8 v, le_F9 v]
-
-theorem F_le (v : V) (t : ℤ) (h0 : pot v 0 ≤ t) (h1 : pot v 1 ≤ t) (h2 : pot v 2 ≤ t) (h3 : pot v 3 ≤ t) (h4 : pot v 4 ≤ t) (h5 : pot v 5 ≤ t) (h6 : pot v 6 ≤ t) (h7 : pot v 7 ≤ t) (h8 : pot v 8 ≤ t) (h9 : pot v 9 ≤ t) : F v ≤ t :=
+theorem F_le (v : V) (t : ℤ) (h0 : pt v 0 ≤ t) (h1 : pt v 1 ≤ t) (h2 : pt v 2 ≤ t) (h3 : pt v 3 ≤ t) (h4 : pt v 4 ≤ t) (h5 : pt v 5 ≤ t) (h6 : pt v 6 ≤ t) (h7 : pt v 7 ≤ t) (h8 : pt v 8 ≤ t) (h9 : pt v 9 ≤ t) : F v ≤ t :=
   max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (max_le (h0) h1) h2) h3) h4) h5) h6) h7) h8) h9
 
-theorem F_le_all (v : V) (t : ℤ) (h : ∀ i, pot v i ≤ t) : F v ≤ t :=
+theorem F_le_all (v : V) (t : ℤ) (h : ∀ i, pt v i ≤ t) : F v ≤ t :=
   F_le v t (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7) (h 8) (h 9)
 
-theorem max_ex {v : V} {a b : ℤ} (ha : ∃ i, a = pot v i) (hb : ∃ i, b = pot v i) :
-    ∃ i, max a b = pot v i := by
+theorem max_ex {v : V} {a b : ℤ} (ha : ∃ i, a = pt v i) (hb : ∃ i, b = pt v i) :
+    ∃ i, max a b = pt v i := by
   rcases max_choice a b with h | h <;> rw [h] <;> assumption
 
-theorem exists_F (v : V) : ∃ i, F v = pot v i :=
+theorem exists_F (v : V) : ∃ i, F v = pt v i :=
   max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (⟨0, rfl⟩) ⟨1, rfl⟩) ⟨2, rfl⟩) ⟨3, rfl⟩) ⟨4, rfl⟩) ⟨5, rfl⟩) ⟨6, rfl⟩) ⟨7, rfl⟩) ⟨8, rfl⟩) ⟨9, rfl⟩
 
 /-- A statement about every vertex class follows from the statements about each class. -/
@@ -108,8 +87,8 @@ theorem adj_of_mem (e : Fin 7 × Fin 7 × ℤ × ℤ) (he : e ∈ E) (x y : ℤ)
 
 /-- Along an edge e the potential of facet j changes by dl e j. -/
 theorem shift (x y : ℤ) (e : Fin 7 × Fin 7 × ℤ × ℤ) (j : Fin 10) :
-    pot (x + e.2.2.1, y + e.2.2.2, e.2.1) j = pot (x, y, e.1) j + dl e j := by
-  simp only [pot, dl]
+    pt (x + e.2.2.1, y + e.2.2.2, e.2.1) j = pt (x, y, e.1) j + dl e j := by
+  simp only [pt, dl]
   ring
 
 theorem lip (u w : V) (h : G.Adj u w) : F w ≤ F u + 1 := by
@@ -123,7 +102,7 @@ theorem lip (u w : V) (h : G.Adj u w) : F w ≤ F u + 1 := by
     apply F_le_all
     intro j
     have hs := (E_step e he j).1
-    have hu := le_F (x, y, e.1) j
+    have hu := lF (x, y, e.1) j
     rw [shift x y e j]
     omega
   · obtain ⟨e, he, h1, h2, h3, h4⟩ := h
@@ -134,11 +113,11 @@ theorem lip (u w : V) (h : G.Adj u w) : F w ≤ F u + 1 := by
     apply F_le_all
     intro j
     have hs := (E_step e he j).2
-    have hu := le_F (x + e.2.2.1, y + e.2.2.2, e.2.1) j
+    have hu := lF (x + e.2.2.1, y + e.2.2.2, e.2.1) j
     rw [shift x y e j] at hu
     omega
 
-theorem step_down (v w : V) (hadj : G.Adj v w) (h : ∀ j, pot w j ≤ F v - 1) : F w + 1 = F v := by
+theorem step_down (v w : V) (hadj : G.Adj v w) (h : ∀ j, pt w j ≤ F v - 1) : F w + 1 = F v := by
   have hw := F_le_all w (F v - 1) h
   have hl := lip w v hadj.symm
   omega
@@ -149,7 +128,7 @@ theorem bound_of {r f b : ℤ} (hr : r < f) (hf : f = b) : r + 1 ≤ b := by ome
 
 theorem not_pair2 {a b : ℤ} (h : ¬ a ≤ b + (-2)) : b ≤ a + 1 := by omega
 
-/-- Three facts pot a_k ≤ pot b_k + t_k and a bound r ≤ pot i0 at (x, y, s), with multipliers
+/-- Three facts pt a_k ≤ pt b_k + t_k and a bound r ≤ pt i0 at (x, y, s), with multipliers
 whose x and y parts cancel and whose constants add up to a positive number, cannot hold together. -/
 theorem farkas (x y : ℤ) (s : Fin 7) (a1 b1 a2 b2 a3 b3 i0 : Fin 10) (t1 t2 t3 r l1 l2 l3 l0 : ℤ)
     (hc : 0 ≤ l1 ∧ 0 ≤ l2 ∧ 0 ≤ l3 ∧ 0 ≤ l0 ∧
@@ -157,8 +136,8 @@ theorem farkas (x y : ℤ) (s : Fin 7) (a1 b1 a2 b2 a3 b3 i0 : Fin 10) (t1 t2 t3
       l1 * (Bc a1 - Bc b1) + l2 * (Bc a2 - Bc b2) + l3 * (Bc a3 - Bc b3) - l0 * Bc i0 = 0 ∧
       0 < l1 * (Cc s a1 - Cc s b1 - t1) + l2 * (Cc s a2 - Cc s b2 - t2) +
         l3 * (Cc s a3 - Cc s b3 - t3) + l0 * (r - Cc s i0))
-    (h1 : pot (x, y, s) a1 ≤ pot (x, y, s) b1 + t1) (h2 : pot (x, y, s) a2 ≤ pot (x, y, s) b2 + t2)
-    (h3 : pot (x, y, s) a3 ≤ pot (x, y, s) b3 + t3) (h0 : r ≤ pot (x, y, s) i0) : False := by
+    (h1 : pt (x, y, s) a1 ≤ pt (x, y, s) b1 + t1) (h2 : pt (x, y, s) a2 ≤ pt (x, y, s) b2 + t2)
+    (h3 : pt (x, y, s) a3 ≤ pt (x, y, s) b3 + t3) (h0 : r ≤ pt (x, y, s) i0) : False := by
   obtain ⟨hl1, hl2, hl3, hl0, hx, hy, hk⟩ := hc
   have e1 := mul_le_mul_of_nonneg_left h1 hl1
   have e2 := mul_le_mul_of_nonneg_left h2 hl2
@@ -168,12 +147,12 @@ theorem farkas (x y : ℤ) (s : Fin 7) (a1 b1 a2 b2 a3 b3 i0 : Fin 10) (t1 t2 t3
     rw [hx, zero_mul]
   have hy' : (l1 * (Bc a1 - Bc b1) + l2 * (Bc a2 - Bc b2) + l3 * (Bc a3 - Bc b3) - l0 * Bc i0) * y = 0 := by
     rw [hy, zero_mul]
-  simp only [pot] at e1 e2 e3 e0
+  simp only [pt] at e1 e2 e3 e0
   nlinarith [e1, e2, e3, e0, hx', hy', hk]
 
 /-- Certificates of the far facts, the same for every class: for maximal facet i and a facet j not
-adjacent to i, the fields k1, k2, m1, m2, m0, mj of entry i * 10 + j give the facts pot k1 ≤ pot i,
-pot k2 ≤ pot i, 10 ≤ pot i and pot i ≤ pot j + 1 with multipliers m1, m2, m0, mj. -/
+adjacent to i, the fields k1, k2, m1, m2, m0, mj of entry i * 10 + j give the facts pt k1 ≤ pt i,
+pt k2 ≤ pt i, 10 ≤ pt i and pt i ≤ pt j + 1 with multipliers m1, m2, m0, mj. -/
 def fdN (i j f : ℕ) : ℕ := tgetN 235513086027723267489753541506025342562971067279546546380360717162059661108525440235990823066593315655350100666450932262740932867162001546319686652100831805325418800715731462504564159410836828779111327400857224622738365411049017548885184019766905421559723874596353056323742498820791800523885292587522003959324255339231703472325596865411208001400179421985488392479788434746868463649402840045014928711772269129967816778093325336467006389423081777210254458894939646533108924251702106838403802496005598360440714583131397779647174093618973288777764916952140411100395964236855751570984116121303692304089845128164138731433892257375767365662595452162418144369884452597846141875382211605626470173637023170263202662518620059903970822501520237940142650866749935243273962068924009445506081302192071426849911253694104366526548767008359394362499915659183149615920845481338237151208628531170860072960 5 ((i * 10 + j) * 6 + f)
 
 def fd (i j : Fin 10) (f : ℕ) : ℤ := (fdN i.val j.val f : ℤ)
@@ -262,11 +241,11 @@ def farCert (s : Fin 7) (i j : Fin 10) : Prop :=
 
 /-- Beyond F = 9, a facet that is not adjacent to a maximal facet i has slack at least 2. -/
 theorem far (s : Fin 7) (i j : Fin 10) (hc : farCert s i j) (x y : ℤ)
-    (h : F (x, y, s) = pot (x, y, s) i) (hF : 9 < F (x, y, s)) :
-    pot (x, y, s) j ≤ pot (x, y, s) i + (-2) := by
+    (h : F (x, y, s) = pt (x, y, s) i) (hF : 9 < F (x, y, s)) :
+    pt (x, y, s) j ≤ pt (x, y, s) i + (-2) := by
   by_contra hc'
   exact farkas x y s (fk1 i j) i (fk2 i j) i i j i 0 0 1 10 (fm1 i j) (fm2 i j) (fmj i j) (fm0 i j) hc
-    (pair_of (le_F _ _) h) (pair_of (le_F _ _) h) (not_pair2 hc') (bound_of hF h)
+    (pair_of (lF _ _) h) (pair_of (lF _ _) h) (not_pair2 hc') (bound_of hF h)
 
 /-- The slack class of a slack d ≥ 0: 2 when d ≥ 2, else d. -/
 def scl (d : ℤ) : Fin 3 := if 2 ≤ d then 2 else if d = 1 then 1 else 0
@@ -398,14 +377,14 @@ theorem point_contra (x y : ℤ) (s : Fin 7) (i : Fin 10) (c1 c2 : ℤ) (u1 u2 u
     (ha : u1 * (Ac i - Ac (nxt i)) + u2 * (Ac i - Ac (prv i)) = u0 * Ac i)
     (hb : u1 * (Bc i - Bc (nxt i)) + u2 * (Bc i - Bc (prv i)) = u0 * Bc i)
     (hc : u1 * (c1 - (Cc s i - Cc s (nxt i))) + u2 * (c2 - (Cc s i - Cc s (prv i))) + u0 * Cc s i ≤ u0 * 9)
-    (e1 : pot (x, y, s) i - pot (x, y, s) (nxt i) = c1) (e2 : pot (x, y, s) i - pot (x, y, s) (prv i) = c2)
-    (hF : 9 < pot (x, y, s) i) : False := by
-  have m1 : u1 * (pot (x, y, s) i - pot (x, y, s) (nxt i)) = u1 * c1 := by rw [e1]
-  have m2 : u2 * (pot (x, y, s) i - pot (x, y, s) (prv i)) = u2 * c2 := by rw [e2]
+    (e1 : pt (x, y, s) i - pt (x, y, s) (nxt i) = c1) (e2 : pt (x, y, s) i - pt (x, y, s) (prv i) = c2)
+    (hF : 9 < pt (x, y, s) i) : False := by
+  have m1 : u1 * (pt (x, y, s) i - pt (x, y, s) (nxt i)) = u1 * c1 := by rw [e1]
+  have m2 : u2 * (pt (x, y, s) i - pt (x, y, s) (prv i)) = u2 * c2 := by rw [e2]
   have key := mul_lt_mul_of_pos_left hF hu0
   have ha' : (u1 * (Ac i - Ac (nxt i)) + u2 * (Ac i - Ac (prv i))) * x = u0 * Ac i * x := by rw [ha]
   have hb' : (u1 * (Bc i - Bc (nxt i)) + u2 * (Bc i - Bc (prv i))) * y = u0 * Bc i * y := by rw [hb]
-  simp only [pot] at m1 m2 key
+  simp only [pt] at m1 m2 key
   nlinarith [ha', hb', m1, m2, key, hc]
 
 theorem dvd_contra (x y : ℤ) (a b c g : ℤ) (ha : g ∣ a) (hb : g ∣ b) (hc : ¬ g ∣ c) (e : a * x + b * y = c) :
@@ -413,12 +392,12 @@ theorem dvd_contra (x y : ℤ) (a b c g : ℤ) (ha : g ∣ a) (hb : g ∣ b) (hc
   hc (e ▸ dvd_add (dvd_mul_of_dvd_left ha x) (dvd_mul_of_dvd_left hb y))
 
 /-- Beyond F = 9 every vertex has a neighbor where F is one less. -/
-theorem far_step (s : Fin 7) (i : Fin 10) (x y : ℤ) (h : F (x, y, s) = pot (x, y, s) i)
+theorem far_step (s : Fin 7) (i : Fin 10) (x y : ℤ) (h : F (x, y, s) = pt (x, y, s) i)
     (hF : 9 < F (x, y, s)) : ∃ w, G.Adj (x, y, s) w ∧ F w + 1 = F (x, y, s) := by
-  have p1 : 0 ≤ pot (x, y, s) i - pot (x, y, s) (nxt i) := by have := le_F (x, y, s) (nxt i); omega
-  have p2 : 0 ≤ pot (x, y, s) i - pot (x, y, s) (prv i) := by have := le_F (x, y, s) (prv i); omega
-  have hv := tables_ok.2.2.2 s i (scl (pot (x, y, s) i - pot (x, y, s) (nxt i)))
-    (scl (pot (x, y, s) i - pot (x, y, s) (prv i)))
+  have p1 : 0 ≤ pt (x, y, s) i - pt (x, y, s) (nxt i) := by have := lF (x, y, s) (nxt i); omega
+  have p2 : 0 ≤ pt (x, y, s) i - pt (x, y, s) (prv i) := by have := lF (x, y, s) (prv i); omega
+  have hv := tables_ok.2.2.2 s i (scl (pt (x, y, s) i - pt (x, y, s) (nxt i)))
+    (scl (pt (x, y, s) i - pt (x, y, s) (prv i)))
   have q1 := scl_le _ p1
   have q2 := scl_le _ p2
   unfold ruleOK at hv
@@ -430,14 +409,14 @@ theorem far_step (s : Fin 7) (i : Fin 10) (x y : ℤ) (h : F (x, y, s) = pot (x,
     have hdn := dlv_le _ _ _ hdn
     have hdp := dlv_le _ _ _ hdp
     obtain ⟨hs0, hdl⟩ := edge_at _ hlen
-    have hmem : E.getD (re s i (scl (pot (x, y, s) i - pot (x, y, s) (nxt i)))
-        (scl (pot (x, y, s) i - pot (x, y, s) (prv i)))) (0, 0, 0, 0) ∈ E := by
+    have hmem : E.getD (re s i (scl (pt (x, y, s) i - pt (x, y, s) (nxt i)))
+        (scl (pt (x, y, s) i - pt (x, y, s) (prv i)))) (0, 0, 0, 0) ∈ E := by
       rw [List.getD_eq_getElem _ _ hlen]
       exact List.getElem_mem hlen
     rw [hdl] at hdi hdn hdp
     rw [hs0] at hsrc
-    generalize E.getD (re s i (scl (pot (x, y, s) i - pot (x, y, s) (nxt i)))
-        (scl (pot (x, y, s) i - pot (x, y, s) (prv i)))) (0, 0, 0, 0) = e at hmem hsrc hdi hdn hdp
+    generalize E.getD (re s i (scl (pt (x, y, s) i - pt (x, y, s) (nxt i)))
+        (scl (pt (x, y, s) i - pt (x, y, s) (prv i)))) (0, 0, 0, 0) = e at hmem hsrc hdi hdn hdp
     have hs : e.1 = s := Fin.ext hsrc
     have ha := adj_of_mem e hmem x y
     rw [hs] at ha
@@ -446,7 +425,7 @@ theorem far_step (s : Fin 7) (i : Fin 10) (x y : ℤ) (h : F (x, y, s) = pot (x,
     rw [hs] at hsh
     rw [hsh]
     have hst := (E_step e hmem j).1
-    have hj := le_F (x, y, s) j
+    have hj := lF (x, y, s) j
     by_cases hji : j = i
     · subst hji
       omega
@@ -467,15 +446,15 @@ theorem far_step (s : Fin 7) (i : Fin 10) (x y : ℤ) (h : F (x, y, s) = pot (x,
     simp only [decide_eq_true_eq] at hv
     obtain ⟨hc1, ha, hb, hc⟩ := hv
     have e1 := scl_eq _ p1 hc1
-    generalize scl (pot (x, y, s) i - pot (x, y, s) (nxt i)) = c at e1 ha hb hc
-    simp only [pot] at e1
+    generalize scl (pt (x, y, s) i - pt (x, y, s) (nxt i)) = c at e1 ha hb hc
+    simp only [pt] at e1
     exact (dvd_contra x y _ _ _ _ ha hb hc (by linear_combination e1)).elim
   · -- the line of the previous facet has no lattice point
     simp only [decide_eq_true_eq] at hv
     obtain ⟨hc2, ha, hb, hc⟩ := hv
     have e2 := scl_eq _ p2 hc2
-    generalize scl (pot (x, y, s) i - pot (x, y, s) (prv i)) = c at e2 ha hb hc
-    simp only [pot] at e2
+    generalize scl (pt (x, y, s) i - pt (x, y, s) (prv i)) = c at e2 ha hb hc
+    simp only [pt] at e2
     exact (dvd_contra x y _ _ _ _ ha hb hc (by linear_combination e2)).elim
 
 theorem far_desc (v : V) (hF : 9 < F v) : ∃ w, G.Adj v w ∧ F w + 1 = F v := by
@@ -483,15 +462,15 @@ theorem far_desc (v : V) (hF : 9 < F v) : ∃ w, G.Adj v w ∧ F w + 1 = F v := 
   obtain ⟨i, hi⟩ := exists_F (x, y, s)
   exact far_step s i x y hi hF
 
-/-- Three bounds pot a_k ≤ t and one linear fact px x + py y + q ≤ 0 at (x, y, s), with
+/-- Three bounds pt a_k ≤ t and one linear fact px x + py y + q ≤ 0 at (x, y, s), with
 multipliers whose x and y parts cancel and whose constants add up to a positive number, cannot
 hold together. -/
-theorem farkas_ub (x y : ℤ) (s : Fin 7) (a1 a2 a3 : Fin 10) (t l1 l2 l3 px py q lq : ℤ)
+theorem fb (x y : ℤ) (s : Fin 7) (a1 a2 a3 : Fin 10) (t l1 l2 l3 px py q lq : ℤ)
     (hc : 0 ≤ l1 ∧ 0 ≤ l2 ∧ 0 ≤ l3 ∧ 0 ≤ lq ∧
       l1 * Ac a1 + l2 * Ac a2 + l3 * Ac a3 + lq * px = 0 ∧
       l1 * Bc a1 + l2 * Bc a2 + l3 * Bc a3 + lq * py = 0 ∧
       0 < l1 * (Cc s a1 - t) + l2 * (Cc s a2 - t) + l3 * (Cc s a3 - t) + lq * q)
-    (h1 : pot (x, y, s) a1 ≤ t) (h2 : pot (x, y, s) a2 ≤ t) (h3 : pot (x, y, s) a3 ≤ t)
+    (h1 : pt (x, y, s) a1 ≤ t) (h2 : pt (x, y, s) a2 ≤ t) (h3 : pt (x, y, s) a3 ≤ t)
     (h4 : px * x + py * y + q ≤ 0) : False := by
   obtain ⟨hl1, hl2, hl3, hlq, hx, hy, hk⟩ := hc
   have e1 := mul_le_mul_of_nonneg_left h1 hl1
@@ -500,108 +479,67 @@ theorem farkas_ub (x y : ℤ) (s : Fin 7) (a1 a2 a3 : Fin 10) (t l1 l2 l3 px py 
   have e4 := mul_le_mul_of_nonneg_left h4 hlq
   have hx' : (l1 * Ac a1 + l2 * Ac a2 + l3 * Ac a3 + lq * px) * x = 0 := by rw [hx, zero_mul]
   have hy' : (l1 * Bc a1 + l2 * Bc a2 + l3 * Bc a3 + lq * py) * y = 0 := by rw [hy, zero_mul]
-  simp only [pot] at e1 e2 e3
+  simp only [pt] at e1 e2 e3
   nlinarith [e1, e2, e3, e4, hx', hy', hk]
-
-theorem near_box0 (x y : ℤ) (hF : F (x, y, 0) ≤ 9) : -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
-  have u := fun k => (le_F (x, y, 0) k).trans hF
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y 0 3 9 0 9 1 4 0 1 0 6 7 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 0 4 6 0 9 5 1 0 (-1) 0 6 11 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 0 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 0 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-
-theorem F_nonneg0 (x y : ℤ) : 0 ≤ F (x, y, 0) := by
-  by_contra hc
-  have u := fun k => (le_F (x, y, 0) k).trans (show F (x, y, 0) ≤ -1 by omega)
-  exact farkas_ub x y 0 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
-
-theorem near_box1 (x y : ℤ) (hF : F (x, y, 1) ≤ 9) : -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
-  have u := fun k => (le_F (x, y, 1) k).trans hF
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y 1 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 1 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 1 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 1 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-
-theorem F_nonneg1 (x y : ℤ) : 0 ≤ F (x, y, 1) := by
-  by_contra hc
-  have u := fun k => (le_F (x, y, 1) k).trans (show F (x, y, 1) ≤ -1 by omega)
-  exact farkas_ub x y 1 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
-
-theorem near_box2 (x y : ℤ) (hF : F (x, y, 2) ≤ 9) : -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
-  have u := fun k => (le_F (x, y, 2) k).trans hF
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y 2 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 2 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 2 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 2 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-
-theorem F_nonneg2 (x y : ℤ) : 0 ≤ F (x, y, 2) := by
-  by_contra hc
-  have u := fun k => (le_F (x, y, 2) k).trans (show F (x, y, 2) ≤ -1 by omega)
-  exact farkas_ub x y 2 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
-
-theorem near_box3 (x y : ℤ) (hF : F (x, y, 3) ≤ 9) : -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
-  have u := fun k => (le_F (x, y, 3) k).trans hF
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y 3 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 3 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 3 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 3 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-
-theorem F_nonneg3 (x y : ℤ) : 0 ≤ F (x, y, 3) := by
-  by_contra hc
-  have u := fun k => (le_F (x, y, 3) k).trans (show F (x, y, 3) ≤ -1 by omega)
-  exact farkas_ub x y 3 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
-
-theorem near_box4 (x y : ℤ) (hF : F (x, y, 4) ≤ 9) : -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
-  have u := fun k => (le_F (x, y, 4) k).trans hF
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y 4 3 9 0 9 1 4 0 1 0 6 7 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 4 4 6 0 9 5 1 0 (-1) 0 6 11 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 4 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 4 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-
-theorem F_nonneg4 (x y : ℤ) : 0 ≤ F (x, y, 4) := by
-  by_contra hc
-  have u := fun k => (le_F (x, y, 4) k).trans (show F (x, y, 4) ≤ -1 by omega)
-  exact farkas_ub x y 4 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
-
-theorem near_box5 (x y : ℤ) (hF : F (x, y, 5) ≤ 9) : -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
-  have u := fun k => (le_F (x, y, 5) k).trans hF
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y 5 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 5 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 5 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 5 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-
-theorem F_nonneg5 (x y : ℤ) : 0 ≤ F (x, y, 5) := by
-  by_contra hc
-  have u := fun k => (le_F (x, y, 5) k).trans (show F (x, y, 5) ≤ -1 by omega)
-  exact farkas_ub x y 5 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
-
-theorem near_box6 (x y : ℤ) (hF : F (x, y, 6) ≤ 9) : -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
-  have u := fun k => (le_F (x, y, 6) k).trans hF
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
-  · exact farkas_ub x y 6 3 9 0 9 1 4 0 1 0 6 7 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 6 4 6 0 9 5 1 0 (-1) 0 6 11 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 6 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-  · exact farkas_ub x y 6 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
-
-theorem F_nonneg6 (x y : ℤ) : 0 ≤ F (x, y, 6) := by
-  by_contra hc
-  have u := fun k => (le_F (x, y, 6) k).trans (show F (x, y, 6) ≤ -1 by omega)
-  exact farkas_ub x y 6 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
 
 /-- Every vertex with F at most 9 lies in the cells |x| ≤ 5, |y| ≤ 2. -/
 theorem near_box (x y : ℤ) (s : Fin 7) (hF : F (x, y, s) ≤ 9) :
-    -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 :=
-  cls (fun s => F (x, y, s) ≤ 9 → -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2)
-    (near_box0 x y) (near_box1 x y) (near_box2 x y) (near_box3 x y) (near_box4 x y) (near_box5 x y) (near_box6 x y) s hF
+    -5 ≤ x ∧ x ≤ 5 ∧ -2 ≤ y ∧ y ≤ 2 := by
+  have u := fun k => (lF (x, y, s) k).trans hF
+  fin_cases s <;> refine ⟨?_, ?_, ?_, ?_⟩ <;> by_contra hc
+  · exact fb x y 0 3 9 0 9 1 4 0 1 0 6 7 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 0 4 6 0 9 5 1 0 (-1) 0 6 11 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 0 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 0 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 1 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 1 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 1 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 1 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 2 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 2 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 2 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 2 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 3 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 3 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 3 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 3 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 4 3 9 0 9 1 4 0 1 0 6 7 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 4 4 6 0 9 5 1 0 (-1) 0 6 11 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 4 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 4 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 5 2 9 0 9 1 5 0 1 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 5 4 7 0 9 5 1 0 (-1) 0 6 10 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 5 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 5 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 6 3 9 0 9 1 4 0 1 0 6 7 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 6 4 6 0 9 5 1 0 (-1) 0 6 11 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 6 2 0 0 9 1 0 0 0 1 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
+  · exact fb x y 6 7 0 0 9 1 0 0 0 (-1) 3 5 (by decide +kernel) (u _) (u _) (u _) (by omega)
 
-theorem F_nonneg (v : V) : 0 ≤ F v :=
-  cls (fun s => 0 ≤ F (v.1, v.2.1, s)) (F_nonneg0 v.1 v.2.1) (F_nonneg1 v.1 v.2.1) (F_nonneg2 v.1 v.2.1) (F_nonneg3 v.1 v.2.1) (F_nonneg4 v.1 v.2.1) (F_nonneg5 v.1 v.2.1) (F_nonneg6 v.1 v.2.1) v.2.2
+theorem F_nonneg (v : V) : 0 ≤ F v := by
+  obtain ⟨x, y, s⟩ := v
+  fin_cases s <;> by_contra hc
+  · change ¬ (0 ≤ F (x, y, 0)) at hc
+    have u := fun k => (lF (x, y, 0) k).trans (show F (x, y, 0) ≤ -1 by omega)
+    exact fb x y 0 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
+  · change ¬ (0 ≤ F (x, y, 1)) at hc
+    have u := fun k => (lF (x, y, 1) k).trans (show F (x, y, 1) ≤ -1 by omega)
+    exact fb x y 1 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
+  · change ¬ (0 ≤ F (x, y, 2)) at hc
+    have u := fun k => (lF (x, y, 2) k).trans (show F (x, y, 2) ≤ -1 by omega)
+    exact fb x y 2 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
+  · change ¬ (0 ≤ F (x, y, 3)) at hc
+    have u := fun k => (lF (x, y, 3) k).trans (show F (x, y, 3) ≤ -1 by omega)
+    exact fb x y 3 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
+  · change ¬ (0 ≤ F (x, y, 4)) at hc
+    have u := fun k => (lF (x, y, 4) k).trans (show F (x, y, 4) ≤ -1 by omega)
+    exact fb x y 4 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
+  · change ¬ (0 ≤ F (x, y, 5)) at hc
+    have u := fun k => (lF (x, y, 5) k).trans (show F (x, y, 5) ≤ -1 by omega)
+    exact fb x y 5 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
+  · change ¬ (0 ≤ F (x, y, 6)) at hc
+    have u := fun k => (lF (x, y, 6) k).trans (show F (x, y, 6) ≤ -1 by omega)
+    exact fb x y 6 4 9 0 (-1) 2 2 0 0 0 0 0 (by decide +kernel) (u _) (u _) (u _) (by norm_num)
 
 /-- For the cell (a - 5, b - 2) and class s of the box, the position in E of an edge along which
 F descends (0 where none is needed). -/
@@ -620,9 +558,9 @@ theorem fnt_tab : ∀ s : Fin 7, ∀ i : Fin 10, (tgetN 4886639120 4 i.val : ℤ
   decide +kernel
 
 theorem fnt_eq (a b : ℕ) (s : Fin 7) (i : Fin 10) :
-    (fnt a b s.val i : ℤ) = pot ((a : ℤ) - 5, (b : ℤ) - 2, s) i + (19 + 2 * a + 5 * b) := by
+    (fnt a b s.val i : ℤ) = pt ((a : ℤ) - 5, (b : ℤ) - 2, s) i + (19 + 2 * a + 5 * b) := by
   obtain ⟨h1, h2, h3⟩ := fnt_tab s i
-  simp only [fnt, pot]
+  simp only [fnt, pt]
   push_cast
   rw [h1, h2, h3]
   ring
@@ -818,8 +756,8 @@ def par (s : Fin 7) (i : Fin 10) (c u : ℤ) : V :=
   (al i * c + Bp i * u, be i * c - Ap i * u, s)
 
 theorem pot_par (s : Fin 7) (i j : Fin 10) (c u : ℤ) :
-    pot (par s i c u) j = ka i j * c + Dm i j * u + Cc s j := by
-  simp only [pot, par, ka, Dm]
+    pt (par s i c u) j = ka i j * c + Dm i j * u + Cc s j := by
+  simp only [pt, par, ka, Dm]
   ring
 
 theorem par_inv (v : V) (i : Fin 10) :
@@ -831,9 +769,9 @@ theorem par_inv (v : V) (i : Fin 10) :
   · linear_combination (-x) * hb
   · linear_combination (-y) * hb
 
-theorem pot_lev (v : V) (i : Fin 10) : pot v i = gc i * (Ap i * v.1 + Bp i * v.2.1) + Cc v.2.2 i := by
+theorem pot_lev (v : V) (i : Fin 10) : pt v i = gc i * (Ap i * v.1 + Bp i * v.2.1) + Cc v.2.2 i := by
   obtain ⟨h1, h2, -, -⟩ := prim i
-  simp only [pot]
+  simp only [pt]
   rw [h1, h2]
   ring
 
@@ -850,23 +788,23 @@ theorem par_inj (s : Fin 7) (i : Fin 10) (c : ℤ) : Function.Injective (par s i
   linarith
 
 /-- Some facet attains the maximum. -/
-theorem F_attained (v : V) : ∃ k : Fin 10, pot v k = F v := by
+theorem F_attained (v : V) : ∃ k : Fin 10, pt v k = F v := by
   by_contra hne
-  have h : ∀ k, pot v k ≤ F v - 1 := fun k => by
-    have h1 := le_F v k
-    have h2 : pot v k ≠ F v := fun e => hne ⟨k, e⟩
+  have h : ∀ k, pt v k ≤ F v - 1 := fun k => by
+    have h1 := lF v k
+    have h2 : pt v k ≠ F v := fun e => hne ⟨k, e⟩
     omega
   have := F_le v (F v - 1) (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7) (h 8) (h 9)
   omega
 
 /-- The first facet attaining the maximum. -/
-noncomputable def fi (v : V) : Fin 10 := Fin.find (fun k => pot v k = F v) (F_attained v)
+noncomputable def fi (v : V) : Fin 10 := Fin.find (fun k => pt v k = F v) (F_attained v)
 
-theorem fi_spec (v : V) : pot v (fi v) = F v ∧ ∀ j, j < fi v → pot v j < F v :=
+theorem fi_spec (v : V) : pt v (fi v) = F v ∧ ∀ j, j < fi v → pt v j < F v :=
   ⟨Fin.find_spec (F_attained v), fun j hj =>
-    lt_of_le_of_ne (le_F v j) (Fin.find_min (F_attained v) hj)⟩
+    lt_of_le_of_ne (lF v j) (Fin.find_min (F_attained v) hj)⟩
 
-theorem fi_iff (v : V) (i : Fin 10) : fi v = i ↔ pot v i = F v ∧ ∀ j, j < i → pot v j < F v := by
+theorem fi_iff (v : V) (i : Fin 10) : fi v = i ↔ pt v i = F v ∧ ∀ j, j < i → pt v j < F v := by
   constructor
   · rintro rfl
     exact fi_spec v
@@ -883,7 +821,7 @@ theorem ite01 (c : Prop) [Decidable c] : (0 : ℤ) ≤ (if c then 1 else 0) ∧ 
 /-- On the sphere F = n, the first maximal facet is i exactly when potential i is n and every
 potential j is at most n - [j < i]. -/
 theorem piece_iff (v : V) (i : Fin 10) (n : ℤ) :
-    (F v = n ∧ fi v = i) ↔ (pot v i = n ∧ ∀ j, pot v j ≤ n - (if j < i then 1 else 0)) := by
+    (F v = n ∧ fi v = i) ↔ (pt v i = n ∧ ∀ j, pt v j ≤ n - (if j < i then 1 else 0)) := by
   rw [fi_iff]
   constructor
   · rintro ⟨rfl, h1, h2⟩
@@ -891,11 +829,11 @@ theorem piece_iff (v : V) (i : Fin 10) (n : ℤ) :
     split_ifs with hj
     · have := h2 j hj
       omega
-    · have := le_F v j
+    · have := lF v j
       omega
   · rintro ⟨h1, h2⟩
-    have h3 : ∀ j, pot v j ≤ n := fun j => le_trans (h2 j) (sub_le_self n (ite01 _).1)
-    have hF : F v = n := le_antisymm (F_le_all v n h3) (h1 ▸ le_F v i)
+    have h3 : ∀ j, pt v j ≤ n := fun j => le_trans (h2 j) (sub_le_self n (ite01 _).1)
+    have hF : F v = n := le_antisymm (F_le_all v n h3) (h1 ▸ lF v i)
     refine ⟨hF, hF ▸ h1, fun j hj => ?_⟩
     have := h2 j
     rw [if_pos hj] at this
@@ -1019,17 +957,17 @@ theorem farkas4 (v : V) (h i k j : Fin 10) (e1 e2 r l1 l2 l3 l0 : ℤ)
     (hy : l1 * (Bc h - Bc i) + l2 * (Bc k - Bc i) + l3 * (Bc i - Bc j) - l0 * Bc i = 0)
     (hc : 0 < l1 * (Cc v.2.2 h - Cc v.2.2 i + e1) + l2 * (Cc v.2.2 k - Cc v.2.2 i + e2) +
       l3 * (Cc v.2.2 i - Cc v.2.2 j) + l0 * (r - Cc v.2.2 i))
-    (f1 : pot v h ≤ pot v i - e1) (f2 : pot v k ≤ pot v i - e2) (f3 : pot v i ≤ pot v j)
-    (f0 : r ≤ pot v i) : False := by
-  have g1 := mul_nonpos_of_nonneg_of_nonpos hl.1 (show pot v h - pot v i + e1 ≤ 0 by linarith)
-  have g2 := mul_nonpos_of_nonneg_of_nonpos hl.2.1 (show pot v k - pot v i + e2 ≤ 0 by linarith)
-  have g3 := mul_nonpos_of_nonneg_of_nonpos hl.2.2.1 (show pot v i - pot v j ≤ 0 by linarith)
-  have g0 := mul_nonpos_of_nonneg_of_nonpos hl.2.2.2 (show r - pot v i ≤ 0 by linarith)
-  have e : l1 * (pot v h - pot v i + e1) + l2 * (pot v k - pot v i + e2) +
-      l3 * (pot v i - pot v j) + l0 * (r - pot v i) =
+    (f1 : pt v h ≤ pt v i - e1) (f2 : pt v k ≤ pt v i - e2) (f3 : pt v i ≤ pt v j)
+    (f0 : r ≤ pt v i) : False := by
+  have g1 := mul_nonpos_of_nonneg_of_nonpos hl.1 (show pt v h - pt v i + e1 ≤ 0 by linarith)
+  have g2 := mul_nonpos_of_nonneg_of_nonpos hl.2.1 (show pt v k - pt v i + e2 ≤ 0 by linarith)
+  have g3 := mul_nonpos_of_nonneg_of_nonpos hl.2.2.1 (show pt v i - pt v j ≤ 0 by linarith)
+  have g0 := mul_nonpos_of_nonneg_of_nonpos hl.2.2.2 (show r - pt v i ≤ 0 by linarith)
+  have e : l1 * (pt v h - pt v i + e1) + l2 * (pt v k - pt v i + e2) +
+      l3 * (pt v i - pt v j) + l0 * (r - pt v i) =
       l1 * (Cc v.2.2 h - Cc v.2.2 i + e1) + l2 * (Cc v.2.2 k - Cc v.2.2 i + e2) +
         l3 * (Cc v.2.2 i - Cc v.2.2 j) + l0 * (r - Cc v.2.2 i) := by
-    simp only [pot]
+    simp only [pt]
     linear_combination v.1 * hx + v.2.1 * hy
   linarith
 
@@ -1049,7 +987,7 @@ def hi (s : Fin 7) (i : Fin 10) (n : ℤ) : ℤ := Rb s i (i - 1) n / Dm i (i - 
 def lo (s : Fin 7) (i : Fin 10) (n : ℤ) : ℤ := -(Rb s i (i + 1) n / (-Dm i (i + 1)))
 
 theorem pot_le_iff (s : Fin 7) (i j : Fin 10) (n u : ℤ) :
-    pot (par s i (lev s i n) u) j ≤ n - (if j < i then 1 else 0) ↔ Dm i j * u ≤ Rb s i j n := by
+    pt (par s i (lev s i n) u) j ≤ n - (if j < i then 1 else 0) ↔ Dm i j * u ≤ Rb s i j n := by
   rw [pot_par, Rb]
   constructor <;> intro h <;> linarith
 
@@ -1074,14 +1012,14 @@ theorem Dm_self (i : Fin 10) : Dm i i = 0 := by
   ring
 
 theorem pot_par_self (s : Fin 7) (i : Fin 10) (n u : ℤ) (hd : (n - Cc s i) % gc i = 0) :
-    pot (par s i (lev s i n) u) i = n := by
+    pt (par s i (lev s i n) u) i = n := by
   rw [pot_par, ka_self, Dm_self, lev_mul s i n hd]
   ring
 
 /-- From n = 5 on, the points of the interval [lo, hi] are the piece. -/
 theorem par_piece (s : Fin 7) (i : Fin 10) (n u : ℤ) (hn : 5 ≤ n)
     (hd : (n - Cc s i) % gc i = 0) (h1 : lo s i n ≤ u) (h2 : u ≤ hi s i n) :
-    ∀ j, pot (par s i (lev s i n) u) j ≤ n - (if j < i then 1 else 0) := by
+    ∀ j, pt (par s i (lev s i n) u) j ≤ n - (if j < i then 1 else 0) := by
   have hi' := pot_par_self s i n u hd
   have hh := (pot_le_iff s i (i - 1) n u).2 ((le_hi_iff s i n u).1 h2)
   have hk := (pot_le_iff s i (i + 1) n u).2 ((lo_le_iff s i n u).1 h1)
@@ -1096,7 +1034,7 @@ theorem par_piece (s : Fin 7) (i : Fin 10) (n u : ℤ) (hn : 5 ≤ n)
   have cc := certC_ok s i j e1 e2 e3
   simp only [certC, cT_eq] at cc
   by_contra hne
-  have f3 : pot (par s i (lev s i n) u) i ≤ pot (par s i (lev s i n) u) j := by
+  have f3 : pt (par s i (lev s i n) u) i ≤ pt (par s i (lev s i n) u) j := by
     have := (ite01 (j < i)).2
     rw [hi']
     linarith [not_le.1 hne]
@@ -1108,7 +1046,7 @@ noncomputable def Bx (n : ℤ) : Finset V :=
   Finset.Icc (-(1 * n + 4)) (1 * n + 4) ×ˢ
     (Finset.Icc (-(1 * n + 4)) (1 * n + 4) ×ˢ Finset.univ)
 
-theorem Cbound : ∀ s : Fin 7, ∀ j : Fin 10, -4 ≤ Cc s j ∧ Cc s j ≤ 4 := by decide +kernel
+theorem cb : ∀ s : Fin 7, ∀ j : Fin 10, -4 ≤ Cc s j ∧ Cc s j ≤ 4 := by decide +kernel
 
 /-- Weighted pairs of facets whose gradients add up to a multiple of an axis direction. -/
 theorem box_pairs : 3 * Ac 4 + 1 * Ac 5 = 8 ∧ 3 * Bc 4 + 1 * Bc 5 = 0 ∧
@@ -1124,34 +1062,34 @@ theorem coord_le (x y : ℤ) (s : Fin 7) :
     5 * y ≤ 1 * F (x, y, s) + 4 ∧
     5 * (-y) ≤ 1 * F (x, y, s) + 4 := by
   obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8⟩ := box_pairs
-  have e0 : 3 * pot (x, y, s) 4 + 1 * pot (x, y, s) 5 =
+  have e0 : 3 * pt (x, y, s) 4 + 1 * pt (x, y, s) 5 =
       8 * x + 3 * Cc s 4 + 1 * Cc s 5 := by
-    simp only [pot]; linear_combination x * p1 + y * p2
-  have q0 := le_F (x, y, s) 4
-  have r0 := le_F (x, y, s) 5
-  have k0 := Cbound s 4
-  have l0 := Cbound s 5
-  have e1 : 1 * pot (x, y, s) 0 + 3 * pot (x, y, s) 9 =
+    simp only [pt]; linear_combination x * p1 + y * p2
+  have q0 := lF (x, y, s) 4
+  have r0 := lF (x, y, s) 5
+  have k0 := cb s 4
+  have l0 := cb s 5
+  have e1 : 1 * pt (x, y, s) 0 + 3 * pt (x, y, s) 9 =
       8 * (-x) + 1 * Cc s 0 + 3 * Cc s 9 := by
-    simp only [pot]; linear_combination x * p3 + y * p4
-  have q1 := le_F (x, y, s) 0
-  have r1 := le_F (x, y, s) 9
-  have k1 := Cbound s 0
-  have l1 := Cbound s 9
-  have e2 : 1 * pot (x, y, s) 7 + 0 * pot (x, y, s) 7 =
+    simp only [pt]; linear_combination x * p3 + y * p4
+  have q1 := lF (x, y, s) 0
+  have r1 := lF (x, y, s) 9
+  have k1 := cb s 0
+  have l1 := cb s 9
+  have e2 : 1 * pt (x, y, s) 7 + 0 * pt (x, y, s) 7 =
       5 * y + 1 * Cc s 7 + 0 * Cc s 7 := by
-    simp only [pot]; linear_combination x * p5 + y * p6
-  have q2 := le_F (x, y, s) 7
-  have r2 := le_F (x, y, s) 7
-  have k2 := Cbound s 7
-  have l2 := Cbound s 7
-  have e3 : 1 * pot (x, y, s) 2 + 0 * pot (x, y, s) 2 =
+    simp only [pt]; linear_combination x * p5 + y * p6
+  have q2 := lF (x, y, s) 7
+  have r2 := lF (x, y, s) 7
+  have k2 := cb s 7
+  have l2 := cb s 7
+  have e3 : 1 * pt (x, y, s) 2 + 0 * pt (x, y, s) 2 =
       5 * (-y) + 1 * Cc s 2 + 0 * Cc s 2 := by
-    simp only [pot]; linear_combination x * p7 + y * p8
-  have q3 := le_F (x, y, s) 2
-  have r3 := le_F (x, y, s) 2
-  have k3 := Cbound s 2
-  have l3 := Cbound s 2
+    simp only [pt]; linear_combination x * p7 + y * p8
+  have q3 := lF (x, y, s) 2
+  have r3 := lF (x, y, s) 2
+  have k3 := cb s 2
+  have l3 := cb s 2
   refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
 
 theorem mem_Bx (v : V) (n : ℤ) (h : F v ≤ n) : v ∈ Bx n := by
@@ -1585,10 +1523,10 @@ theorem big_pot (a b : ℕ) (s : Fin 7) (h : bigNat a b s.val = true) :
   obtain ⟨i, hi, hb⟩ := List.any_eq_true.1 h
   rw [List.mem_range] at hi
   have hl := (Nat.cast_lt (α := ℤ)).mpr (Nat.blt_eq.mp hb)
-  have hp := le_F ((a : ℤ) - 4, (b : ℤ) - 1, s) ⟨i, hi⟩
+  have hp := lF ((a : ℤ) - 4, (b : ℤ) - 1, s) ⟨i, hi⟩
   obtain ⟨eA, eB⟩ := AB_eq ⟨i, hi⟩
   have e3 := cT_eq s ⟨i, hi⟩
-  simp only [pot] at hp
+  simp only [pt] at hp
   rw [← eA, ← eB, ← e3] at hp
   simp only [AT, BT, ATN, BTN, cT, cTN] at hp
   push_cast at hl hp
