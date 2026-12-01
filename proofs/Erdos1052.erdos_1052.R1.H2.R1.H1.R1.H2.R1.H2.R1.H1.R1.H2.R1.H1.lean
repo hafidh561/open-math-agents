@@ -258,6 +258,9 @@ private theorem cert_252587078442657646537 : Nat.Prime 252587078442657646537 := 
         reduce_mod_char
       exact val ▸ zmod_ne_one (by norm_num)
 
+private lemma pw (e k r : ℕ) (h : e = 200 * k + r) : (2:ℕ) ^ e = (2^200)^k * 2^r := by
+  rw [h, pow_add, ← pow_mul]
+
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R1_H2_R1.H1 := by
   refine ⟨0, ?_⟩
   rintro n h hS he h4 _ _ _ _ _ _ _ _ _ ⟨q, hq, hd⟩
@@ -268,249 +271,249 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_
   simp only [Finset.mem_insert, Finset.mem_singleton] at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · have hdvd := binary (t := 653) (by decide) hd
-    rw [show (2:ℕ)^1306 = (2^200)^6*2^106 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 116673471615955250495594573135811240886324188129761242915544029656699856458302557265416070842833803773721563973361830433807413
-    let y : ℕ := ((2^200)^6*2^106+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^6*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 1306 6 106 (by norm_num)] at hdvd
+    let x := 116673471615955250495594573135811240886324188129761242915544029656699856458302557265416070842833803773721563973361830433807413
+    let y := ((2^200)^6*2^106+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^6*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 683) (by decide) hd
-    rw [show (2:ℕ)^1366 = (2^200)^6*2^166 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 4247404264818657138999305956174050798533446150193040233
-    let y : ℕ := ((2^200)^6*2^166+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^6*2^166+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 1366 6 166 (by norm_num)] at hdvd
+    let x := 4247404264818657138999305956174050798533446150193040233
+    let y := ((2^200)^6*2^166+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^6*2^166+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 821) (by decide) hd
-    rw [show (2:ℕ)^1642 = (2^200)^8*2^42 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 356378849959441965290887469317261822121
-    let y : ℕ := ((2^200)^8*2^42+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^8*2^42+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 1642 8 42 (by norm_num)] at hdvd
+    let x := 356378849959441965290887469317261822121
+    let y := ((2^200)^8*2^42+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^8*2^42+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 977) (by decide) hd
-    rw [show (2:ℕ)^1954 = (2^200)^9*2^154 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 415313933724293297909
-    let y : ℕ := ((2^200)^9*2^154+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^9*2^154+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 1954 9 154 (by norm_num)] at hdvd
+    let x := 415313933724293297909
+    let y := ((2^200)^9*2^154+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^9*2^154+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 983) (by decide) hd
-    rw [show (2:ℕ)^1966 = (2^200)^9*2^166 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 58042290388362682867843450704105989041563718448695272948070108188381449993146029057104148286828648684412927427677660259424677410530229908996508124301790353418194439507243272190945388689581633894090335049216392917
-    let y : ℕ := ((2^200)^9*2^166+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^9*2^166+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 1966 9 166 (by norm_num)] at hdvd
+    let x := 58042290388362682867843450704105989041563718448695272948070108188381449993146029057104148286828648684412927427677660259424677410530229908996508124301790353418194439507243272190945388689581633894090335049216392917
+    let y := ((2^200)^9*2^166+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^9*2^166+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1021) (by decide) hd
-    rw [show (2:ℕ)^2042 = (2^200)^10*2^42 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 2602302719893536465167937651457982266208076221947415075532269423818127857128021332728468925039095416430362814455676928193502636276871592970151602277352322065845053382144208431937683995240898925068693
-    let y : ℕ := ((2^200)^10*2^42+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^10*2^42+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2042 10 42 (by norm_num)] at hdvd
+    let x := 2602302719893536465167937651457982266208076221947415075532269423818127857128021332728468925039095416430362814455676928193502636276871592970151602277352322065845053382144208431937683995240898925068693
+    let y := ((2^200)^10*2^42+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^10*2^42+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1061) (by decide) hd
-    rw [show (2:ℕ)^2122 = (2^200)^10*2^122 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 49459577
-    let y : ℕ := ((2^200)^10*2^122+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^10*2^122+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2122 10 122 (by norm_num)] at hdvd
+    let x := 49459577
+    let y := ((2^200)^10*2^122+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^10*2^122+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1153) (by decide) hd
-    rw [show (2:ℕ)^2306 = (2^200)^11*2^106 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 109361035361
-    let y : ℕ := ((2^200)^11*2^106+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^11*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2306 11 106 (by norm_num)] at hdvd
+    let x := 109361035361
+    let y := ((2^200)^11*2^106+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^11*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1193) (by decide) hd
-    rw [show (2:ℕ)^2386 = (2^200)^11*2^186 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 55665356141
-    let y : ℕ := ((2^200)^11*2^186+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^11*2^186+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2386 11 186 (by norm_num)] at hdvd
+    let x := 55665356141
+    let y := ((2^200)^11*2^186+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^11*2^186+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1213) (by decide) hd
-    rw [show (2:ℕ)^2426 = (2^200)^12*2^26 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 25893760589
-    let y : ℕ := ((2^200)^12*2^26+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^12*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2426 12 26 (by norm_num)] at hdvd
+    let x := 25893760589
+    let y := ((2^200)^12*2^26+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^12*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1277) (by decide) hd
-    rw [show (2:ℕ)^2554 = (2^200)^12*2^154 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 858916543349369
-    let y : ℕ := ((2^200)^12*2^154+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^12*2^154+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2554 12 154 (by norm_num)] at hdvd
+    let x := 858916543349369
+    let y := ((2^200)^12*2^154+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^12*2^154+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1279) (by decide) hd
-    rw [show (2:ℕ)^2558 = (2^200)^12*2^158 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 4290691997
-    let y : ℕ := ((2^200)^12*2^158+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^12*2^158+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2558 12 158 (by norm_num)] at hdvd
+    let x := 4290691997
+    let y := ((2^200)^12*2^158+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^12*2^158+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1291) (by decide) hd
-    rw [show (2:ℕ)^2582 = (2^200)^12*2^182 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 5024694586458429351986046167371826130316951956646312584533
-    let y : ℕ := ((2^200)^12*2^182+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^12*2^182+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2582 12 182 (by norm_num)] at hdvd
+    let x := 5024694586458429351986046167371826130316951956646312584533
+    let y := ((2^200)^12*2^182+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^12*2^182+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1321) (by decide) hd
-    rw [show (2:ℕ)^2642 = (2^200)^13*2^42 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 57179215517
-    let y : ℕ := ((2^200)^13*2^42+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^13*2^42+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2642 13 42 (by norm_num)] at hdvd
+    let x := 57179215517
+    let y := ((2^200)^13*2^42+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^13*2^42+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1373) (by decide) hd
-    rw [show (2:ℕ)^2746 = (2^200)^13*2^146 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 123906905264936191900371461
-    let y : ℕ := ((2^200)^13*2^146+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^13*2^146+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2746 13 146 (by norm_num)] at hdvd
+    let x := 123906905264936191900371461
+    let y := ((2^200)^13*2^146+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^13*2^146+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1423) (by decide) hd
-    rw [show (2:ℕ)^2846 = (2^200)^14*2^46 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 5693
-    let y : ℕ := ((2^200)^14*2^46+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^14*2^46+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2846 14 46 (by norm_num)] at hdvd
+    let x := 5693
+    let y := ((2^200)^14*2^46+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^14*2^46+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1433) (by decide) hd
-    rw [show (2:ℕ)^2866 = (2^200)^14*2^66 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 44461655778705001209464244077
-    let y : ℕ := ((2^200)^14*2^66+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^14*2^66+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2866 14 66 (by norm_num)] at hdvd
+    let x := 44461655778705001209464244077
+    let y := ((2^200)^14*2^66+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^14*2^66+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1447) (by decide) hd
-    rw [show (2:ℕ)^2894 = (2^200)^14*2^94 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 4913817247313447742761
-    let y : ℕ := ((2^200)^14*2^94+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^14*2^94+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2894 14 94 (by norm_num)] at hdvd
+    let x := 4913817247313447742761
+    let y := ((2^200)^14*2^94+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^14*2^94+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1459) (by decide) hd
-    rw [show (2:ℕ)^2918 = (2^200)^14*2^118 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 30277164043193
-    let y : ℕ := ((2^200)^14*2^118+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^14*2^118+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2918 14 118 (by norm_num)] at hdvd
+    let x := 30277164043193
+    let y := ((2^200)^14*2^118+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^14*2^118+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1499) (by decide) hd
-    rw [show (2:ℕ)^2998 = (2^200)^14*2^198 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 36123396542237915182866917
-    let y : ℕ := ((2^200)^14*2^198+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^14*2^198+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 2998 14 198 (by norm_num)] at hdvd
+    let x := 36123396542237915182866917
+    let y := ((2^200)^14*2^198+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^14*2^198+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1523) (by decide) hd
-    rw [show (2:ℕ)^3046 = (2^200)^15*2^46 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 108020109149
-    let y : ℕ := ((2^200)^15*2^46+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^15*2^46+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3046 15 46 (by norm_num)] at hdvd
+    let x := 108020109149
+    let y := ((2^200)^15*2^46+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^15*2^46+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1531) (by decide) hd
-    rw [show (2:ℕ)^3062 = (2^200)^15*2^62 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 108970457
-    let y : ℕ := ((2^200)^15*2^62+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^15*2^62+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3062 15 62 (by norm_num)] at hdvd
+    let x := 108970457
+    let y := ((2^200)^15*2^62+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^15*2^62+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1553) (by decide) hd
-    rw [show (2:ℕ)^3106 = (2^200)^15*2^106 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 16733127737
-    let y : ℕ := ((2^200)^15*2^106+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^15*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3106 15 106 (by norm_num)] at hdvd
+    let x := 16733127737
+    let y := ((2^200)^15*2^106+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^15*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1559) (by decide) hd
-    rw [show (2:ℕ)^3118 = (2^200)^15*2^118 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 34925072803457
-    let y : ℕ := ((2^200)^15*2^118+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^15*2^118+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3118 15 118 (by norm_num)] at hdvd
+    let x := 34925072803457
+    let y := ((2^200)^15*2^118+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^15*2^118+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1613) (by decide) hd
-    rw [show (2:ℕ)^3226 = (2^200)^16*2^26 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 13309353353
-    let y : ℕ := ((2^200)^16*2^26+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^16*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3226 16 26 (by norm_num)] at hdvd
+    let x := 13309353353
+    let y := ((2^200)^16*2^26+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^16*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1637) (by decide) hd
-    rw [show (2:ℕ)^3274 = (2^200)^16*2^74 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 815385398072737702720655993198444443220477127444742407505851066980572555159340053208159643519743914706017891640754129769856404309832668299134735019522351240977129000190401779549496312365916185970230545384942546680901120684449685965156958570117616835563166076569133588765449650996932921824760635129016085487267080424104683158477017241939770732223051634114661586681017721066350068990450367804268293861859794987795638249067777877114534825339004294822616826908517
-    let y : ℕ := ((2^200)^16*2^74+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^16*2^74+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3274 16 74 (by norm_num)] at hdvd
+    let x := 815385398072737702720655993198444443220477127444742407505851066980572555159340053208159643519743914706017891640754129769856404309832668299134735019522351240977129000190401779549496312365916185970230545384942546680901120684449685965156958570117616835563166076569133588765449650996932921824760635129016085487267080424104683158477017241939770732223051634114661586681017721066350068990450367804268293861859794987795638249067777877114534825339004294822616826908517
+    let y := ((2^200)^16*2^74+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^16*2^74+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1669) (by decide) hd
-    rw [show (2:ℕ)^3338 = (2^200)^16*2^138 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 603008777268061313
-    let y : ℕ := ((2^200)^16*2^138+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^16*2^138+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3338 16 138 (by norm_num)] at hdvd
+    let x := 603008777268061313
+    let y := ((2^200)^16*2^138+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^16*2^138+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1723) (by decide) hd
-    rw [show (2:ℕ)^3446 = (2^200)^17*2^46 by rw [← pow_mul, ← pow_add]] at hdvd
+    rw [pw 3446 17 46 (by norm_num)] at hdvd
     obtain ⟨step, seed, _, _, _, square, _⟩ := facts hP (hK5 4) E
     have hp := seed 2099331561841897633 cert_2099331561841897633 (by decide) (by decide) ((by norm_num : 2099331561841897633 ∣ (2^200)^17*2^46+1).trans hdvd)
     have hb := step 17 (by norm_num) (by decide) (by decide) 2099331561841897633 hp (by norm_num)
     exact square 3 Nat.prime_three (by decide) (by decide) 17 hb (by norm_num)
   · have hdvd := binary (t := 1741) (by decide) hd
-    rw [show (2:ℕ)^3482 = (2^200)^17*2^82 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 171393333624397704393043468680497
-    let y : ℕ := ((2^200)^17*2^82+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^17*2^82+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3482 17 82 (by norm_num)] at hdvd
+    let x := 171393333624397704393043468680497
+    let y := ((2^200)^17*2^82+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^17*2^82+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1759) (by decide) hd
-    rw [show (2:ℕ)^3518 = (2^200)^17*2^118 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 1259804876441
-    let y : ℕ := ((2^200)^17*2^118+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^17*2^118+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3518 17 118 (by norm_num)] at hdvd
+    let x := 1259804876441
+    let y := ((2^200)^17*2^118+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^17*2^118+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1787) (by decide) hd
-    rw [show (2:ℕ)^3574 = (2^200)^17*2^174 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 264375929
-    let y : ℕ := ((2^200)^17*2^174+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^17*2^174+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3574 17 174 (by norm_num)] at hdvd
+    let x := 264375929
+    let y := ((2^200)^17*2^174+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^17*2^174+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1801) (by decide) hd
-    rw [show (2:ℕ)^3602 = (2^200)^18*2^2 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 23233706849
-    let y : ℕ := ((2^200)^18*2^2+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^18*2^2+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3602 18 2 (by norm_num)] at hdvd
+    let x := 23233706849
+    let y := ((2^200)^18*2^2+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^18*2^2+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1871) (by decide) hd
-    rw [show (2:ℕ)^3742 = (2^200)^18*2^142 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 1502718062508964750742788380740008792272513900926961080265393963047862962920160864992552187410634642159268960885477834671665680369888434492512891170489925820674101878337939746725200314632726420570943709684044617374275810103424991150000296297495571082871669451978346234173411587843159053647839832160176924389218562002820238941633040712770875541928964466255641716852072950625930557339926179211630429578339821114255238744456182837688437783773230355223349473736561795802475569024325609576437384521936609779813356280187253812222533657807661203797728265041720156089
-    let y : ℕ := ((2^200)^18*2^142+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^18*2^142+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3742 18 142 (by norm_num)] at hdvd
+    let x := 1502718062508964750742788380740008792272513900926961080265393963047862962920160864992552187410634642159268960885477834671665680369888434492512891170489925820674101878337939746725200314632726420570943709684044617374275810103424991150000296297495571082871669451978346234173411587843159053647839832160176924389218562002820238941633040712770875541928964466255641716852072950625930557339926179211630429578339821114255238744456182837688437783773230355223349473736561795802475569024325609576437384521936609779813356280187253812222533657807661203797728265041720156089
+    let y := ((2^200)^18*2^142+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^18*2^142+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1877) (by decide) hd
-    rw [show (2:ℕ)^3754 = (2^200)^18*2^154 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 3210412279966649
-    let y : ℕ := ((2^200)^18*2^154+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^18*2^154+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3754 18 154 (by norm_num)] at hdvd
+    let x := 3210412279966649
+    let y := ((2^200)^18*2^154+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^18*2^154+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1901) (by decide) hd
-    rw [show (2:ℕ)^3802 = (2^200)^19*2^2 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 141266106162590159669461269109571715955677696190832232721168719067483352014697925609033044953977310370211418712701623126380205453025868261460450873147229341738695351604026243894844245546694124923805921281761299950983861859021843240160034544744168651461804526194219495998717302929568664520430321649891569509880799942190916029046218645285588630407177815019959872913509676007499461472584270247378684253852310676830989036238539588696909817354531185344820996273075472689162349148373607898292891268672129624820701110806620390091297
-    let y : ℕ := ((2^200)^19*2^2+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^19*2^2+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3802 19 2 (by norm_num)] at hdvd
+    let x := 141266106162590159669461269109571715955677696190832232721168719067483352014697925609033044953977310370211418712701623126380205453025868261460450873147229341738695351604026243894844245546694124923805921281761299950983861859021843240160034544744168651461804526194219495998717302929568664520430321649891569509880799942190916029046218645285588630407177815019959872913509676007499461472584270247378684253852310676830989036238539588696909817354531185344820996273075472689162349148373607898292891268672129624820701110806620390091297
+    let y := ((2^200)^19*2^2+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^19*2^2+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1907) (by decide) hd
-    rw [show (2:ℕ)^3814 = (2^200)^19*2^14 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 948679334770882116578007929
-    let y : ℕ := ((2^200)^19*2^14+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^19*2^14+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3814 19 14 (by norm_num)] at hdvd
+    let x := 948679334770882116578007929
+    let y := ((2^200)^19*2^14+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^19*2^14+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1913) (by decide) hd
-    rw [show (2:ℕ)^3826 = (2^200)^19*2^26 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 1591150987961
-    let y : ℕ := ((2^200)^19*2^26+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^19*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3826 19 26 (by norm_num)] at hdvd
+    let x := 1591150987961
+    let y := ((2^200)^19*2^26+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^19*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1973) (by decide) hd
-    rw [show (2:ℕ)^3946 = (2^200)^19*2^146 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 6314120873
-    let y : ℕ := ((2^200)^19*2^146+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^19*2^146+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3946 19 146 (by norm_num)] at hdvd
+    let x := 6314120873
+    let y := ((2^200)^19*2^146+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^19*2^146+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1979) (by decide) hd
-    rw [show (2:ℕ)^3958 = (2^200)^19*2^158 by rw [← pow_mul, ← pow_add]] at hdvd
+    rw [pw 3958 19 158 (by norm_num)] at hdvd
     obtain ⟨step, seed, _, _, _, square, _⟩ := facts hP (hK5 4) E
     have hp := seed 252587078442657646537 cert_252587078442657646537 (by decide) (by decide) ((by norm_num : 252587078442657646537 ∣ (2^200)^19*2^158+1).trans hdvd)
     have hb := step 197 (by norm_num) (by decide) (by decide) 252587078442657646537 hp (by norm_num)
     exact square 3 Nat.prime_three (by decide) (by decide) 197 hb (by norm_num)
   · have hdvd := binary (t := 1997) (by decide) hd
-    rw [show (2:ℕ)^3994 = (2^200)^19*2^194 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 3276805409
-    let y : ℕ := ((2^200)^19*2^194+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^19*2^194+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3994 19 194 (by norm_num)] at hdvd
+    let x := 3276805409
+    let y := ((2^200)^19*2^194+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^19*2^194+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 1999) (by decide) hd
-    rw [show (2:ℕ)^3998 = (2^200)^19*2^198 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 189513197
-    let y : ℕ := ((2^200)^19*2^198+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^19*2^198+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 3998 19 198 (by norm_num)] at hdvd
+    let x := 189513197
+    let y := ((2^200)^19*2^198+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^19*2^198+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2003) (by decide) hd
-    rw [show (2:ℕ)^4006 = (2^200)^20*2^6 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 250739578049
-    let y : ℕ := ((2^200)^20*2^6+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^20*2^6+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4006 20 6 (by norm_num)] at hdvd
+    let x := 250739578049
+    let y := ((2^200)^20*2^6+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^20*2^6+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2053) (by decide) hd
-    rw [show (2:ℕ)^4106 = (2^200)^20*2^106 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 45092093
-    let y : ℕ := ((2^200)^20*2^106+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^20*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4106 20 106 (by norm_num)] at hdvd
+    let x := 45092093
+    let y := ((2^200)^20*2^106+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^20*2^106+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2087) (by decide) hd
-    rw [show (2:ℕ)^4174 = (2^200)^20*2^174 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 92053397
-    let y : ℕ := ((2^200)^20*2^174+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^20*2^174+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4174 20 174 (by norm_num)] at hdvd
+    let x := 92053397
+    let y := ((2^200)^20*2^174+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^20*2^174+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2113) (by decide) hd
-    rw [show (2:ℕ)^4226 = (2^200)^21*2^26 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 1216494706859915129
-    let y : ℕ := ((2^200)^21*2^26+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^21*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4226 21 26 (by norm_num)] at hdvd
+    let x := 1216494706859915129
+    let y := ((2^200)^21*2^26+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^21*2^26+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2129) (by decide) hd
-    rw [show (2:ℕ)^4258 = (2^200)^21*2^58 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 451991976928000319496195197770521473
-    let y : ℕ := ((2^200)^21*2^58+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^21*2^58+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4258 21 58 (by norm_num)] at hdvd
+    let x := 451991976928000319496195197770521473
+    let y := ((2^200)^21*2^58+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^21*2^58+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2161) (by decide) hd
-    rw [show (2:ℕ)^4322 = (2^200)^21*2^122 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 14170964957
-    let y : ℕ := ((2^200)^21*2^122+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^21*2^122+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4322 21 122 (by norm_num)] at hdvd
+    let x := 14170964957
+    let y := ((2^200)^21*2^122+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^21*2^122+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2179) (by decide) hd
-    rw [show (2:ℕ)^4358 = (2^200)^21*2^158 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 409199473997
-    let y : ℕ := ((2^200)^21*2^158+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^21*2^158+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4358 21 158 (by norm_num)] at hdvd
+    let x := 409199473997
+    let y := ((2^200)^21*2^158+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^21*2^158+1 by norm_num [x,y]).trans hdvd) <;> norm_num
   · have hdvd := binary (t := 2203) (by decide) hd
-    rw [show (2:ℕ)^4406 = (2^200)^22*2^6 by rw [← pow_mul, ← pow_add]] at hdvd
-    let x : ℕ := 379808347181
-    let y : ℕ := ((2^200)^22*2^6+1)/(5*x)
-    apply collision hP E ((show x*y ∣ (2^200)^22*2^6+1 by norm_num [x,y]).trans hdvd) <;> norm_num [x,y]
+    rw [pw 4406 22 6 (by norm_num)] at hdvd
+    let x := 379808347181
+    let y := ((2^200)^22*2^6+1)/(5*x)
+    apply collision hP E ((show x*y ∣ (2^200)^22*2^6+1 by norm_num [x,y]).trans hdvd) <;> norm_num
