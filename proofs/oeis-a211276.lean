@@ -8,74 +8,74 @@ open PowerSeries
 
 /-! ### Part 1: Combinatorial recurrence for words classified by last letter and `#(11) - #(12)` -/
 
-private def diffSub {n : ℕ} (w : Fin n → Fin 3) : ℤ :=
+private def q0 {n : ℕ} (w : Fin n → Fin 3) : ℤ :=
   (countSub w 0 0 : ℤ) - (countSub w 0 1 : ℤ)
 
-private def cntEnd (n : ℕ) (c : Fin 3) (k : ℤ) : ℕ :=
+private def q1 (n : ℕ) (c : Fin 3) (k : ℤ) : ℕ :=
   (Finset.univ.filter (fun w : Fin n → Fin 3 =>
-    ∃ h : 0 < n, w ⟨n - 1, Nat.sub_lt h one_pos⟩ = c ∧ diffSub w = k)).card
+    ∃ h : 0 < n, w ⟨n - 1, Nat.sub_lt h one_pos⟩ = c ∧ q0 w = k)).card
 
-private def cntA (n : ℕ) (k : ℤ) : ℕ := cntEnd n 0 k
-private def cntB (n : ℕ) (k : ℤ) : ℕ := cntEnd n 1 k + cntEnd n 2 k
+private def cntA (n : ℕ) (k : ℤ) : ℕ := q1 n 0 k
+private def cntB (n : ℕ) (k : ℤ) : ℕ := q1 n 1 k + q1 n 2 k
 
-private lemma cntEnd_zero (c : Fin 3) (k : ℤ) : cntEnd 0 c k = 0 := by
-  unfold cntEnd
+private lemma q2 (c : Fin 3) (k : ℤ) : q1 0 c k = 0 := by
+  unfold q1
   rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   rintro w _ ⟨h, _, _⟩
   omega
 
-private lemma cntA_zero (k : ℤ) : cntA 0 k = 0 := cntEnd_zero 0 k
-private lemma cntB_zero (k : ℤ) : cntB 0 k = 0 := by simp [cntB, cntEnd_zero]
+private lemma q3 (k : ℤ) : cntA 0 k = 0 := q2 0 k
+private lemma q4 (k : ℤ) : cntB 0 k = 0 := by simp [cntB, q2]
 
-private lemma a211276_zero : a211276 0 = 1 := by
+private lemma q5 : a211276 0 = 1 := by
   unfold a211276 countSub
   decide
 
-private lemma countSub_one (w : Fin 1 → Fin 3) (a b : Fin 3) : countSub w a b = 0 := by
+private lemma q6 (w : Fin 1 → Fin 3) (a b : Fin 3) : countSub w a b = 0 := by
   unfold countSub; simp
 
-private lemma diffSub_one (w : Fin 1 → Fin 3) : diffSub w = 0 := by
-  simp [diffSub, countSub_one]
+private lemma q7 (w : Fin 1 → Fin 3) : q0 w = 0 := by
+  simp [q0, q6]
 
-private lemma cntEnd_one (c : Fin 3) (k : ℤ) : cntEnd 1 c k = if k = 0 then 1 else 0 := by
-  unfold cntEnd
+private lemma q8 (c : Fin 3) (k : ℤ) : q1 1 c k = if k = 0 then 1 else 0 := by
+  unfold q1
   by_cases hk : k = 0
   · subst hk
     rw [if_pos rfl]
     have heq : Finset.univ.filter (fun w : Fin 1 → Fin 3 =>
-        ∃ h : 0 < 1, w ⟨1 - 1, Nat.sub_lt h one_pos⟩ = c ∧ diffSub w = 0) = {fun _ => c} := by
+        ∃ h : 0 < 1, w ⟨1 - 1, Nat.sub_lt h one_pos⟩ = c ∧ q0 w = 0) = {fun _ => c} := by
       ext w
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, diffSub_one]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, q7]
       constructor
       · rintro ⟨_, hw, _⟩; funext i; fin_cases i; exact hw
       · rintro rfl; exact ⟨by omega, rfl, trivial⟩
     rw [heq, Finset.card_singleton]
   · rw [if_neg hk, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro w _ ⟨_, _, h⟩
-    rw [diffSub_one] at h; exact hk h.symm
+    rw [q7] at h; exact hk h.symm
 
-private lemma cntA_one (k : ℤ) : cntA 1 k = if k = 0 then 1 else 0 := cntEnd_one 0 k
+private lemma q9 (k : ℤ) : cntA 1 k = if k = 0 then 1 else 0 := q8 0 k
 
-private lemma cntB_one (k : ℤ) : cntB 1 k = if k = 0 then 2 else 0 := by
+private lemma q10 (k : ℤ) : cntB 1 k = if k = 0 then 2 else 0 := by
   unfold cntB
-  rw [cntEnd_one, cntEnd_one]
+  rw [q8, q8]
   split_ifs <;> rfl
 
-private lemma a211276_succ (n : ℕ) : a211276 (n + 1) = cntA (n + 1) 0 + cntB (n + 1) 0 := by
-  unfold a211276 cntA cntB cntEnd
-  have hdiff0 : ∀ w : Fin (n + 1) → Fin 3, (countSub w 0 0 = countSub w 0 1) ↔ diffSub w = 0 := by
-    intro w; unfold diffSub; omega
+private lemma q11 (n : ℕ) : a211276 (n + 1) = cntA (n + 1) 0 + cntB (n + 1) 0 := by
+  unfold a211276 cntA cntB q1
+  have hdiff0 : ∀ w : Fin (n + 1) → Fin 3, (countSub w 0 0 = countSub w 0 1) ↔ q0 w = 0 := by
+    intro w; unfold q0; omega
   have hdisj01 : Disjoint
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 0 ∧ diffSub w = 0))
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 1 ∧ diffSub w = 0)) := by
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 0 ∧ q0 w = 0))
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 1 ∧ q0 w = 0)) := by
     rw [Finset.disjoint_left]; intro w h1 h2
     simp only [Finset.mem_filter] at h1 h2
     rcases h1.2 with ⟨_, hw1, _⟩; rcases h2.2 with ⟨_, hw2, _⟩
     rw [hw1] at hw2; exact absurd hw2 (by decide)
   have hdisj01_2 : Disjoint
-      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 0 ∧ diffSub w = 0)) ∪
-       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 1 ∧ diffSub w = 0)))
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 2 ∧ diffSub w = 0)) := by
+      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 0 ∧ q0 w = 0)) ∪
+       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 1 ∧ q0 w = 0)))
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 2 ∧ q0 w = 0)) := by
     rw [Finset.disjoint_left]; intro w h1 h2
     simp only [Finset.mem_union, Finset.mem_filter] at h1 h2
     rcases h2.2 with ⟨_, hw2, _⟩
@@ -83,9 +83,9 @@ private lemma a211276_succ (n : ℕ) : a211276 (n + 1) = cntA (n + 1) 0 + cntB (
     · rcases h1.2 with ⟨_, hw1, _⟩; rw [hw1] at hw2; exact absurd hw2 (by decide)
     · rcases h1.2 with ⟨_, hw1, _⟩; rw [hw1] at hw2; exact absurd hw2 (by decide)
   have hunion :
-      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 0 ∧ diffSub w = 0)) ∪
-       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 1 ∧ diffSub w = 0))) ∪
-       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 2 ∧ diffSub w = 0)) =
+      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 0 ∧ q0 w = 0)) ∪
+       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 1 ∧ q0 w = 0))) ∪
+       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n + 1 - 1, Nat.sub_lt h one_pos⟩ = 2 ∧ q0 w = 0)) =
       Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => countSub w 0 0 = countSub w 0 1) := by
     ext w
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, hdiff0]
@@ -102,30 +102,30 @@ private lemma a211276_succ (n : ℕ) : a211276 (n + 1) = cntA (n + 1) 0 + cntB (
   omega
 
 /-- Extend a word `w : Fin (n + 1) → Fin 3` by appending `c : Fin 3` at the end. -/
-private def snocWord {n : ℕ} (w : Fin (n + 1) → Fin 3) (c : Fin 3) : Fin (n + 2) → Fin 3 :=
+private def q12 {n : ℕ} (w : Fin (n + 1) → Fin 3) (c : Fin 3) : Fin (n + 2) → Fin 3 :=
   fun i => if h : i.1 < n + 1 then w ⟨i.1, h⟩ else c
 
-private def initWord {n : ℕ} (w : Fin (n + 2) → Fin 3) : Fin (n + 1) → Fin 3 :=
+private def q13 {n : ℕ} (w : Fin (n + 2) → Fin 3) : Fin (n + 1) → Fin 3 :=
   fun i => w ⟨i.1, by omega⟩
 
-private lemma initWord_snocWord {n : ℕ} (w : Fin (n + 1) → Fin 3) (c : Fin 3) :
-    initWord (snocWord w c) = w := by
-  funext i; simp [initWord, snocWord, i.2]
+private lemma q14 {n : ℕ} (w : Fin (n + 1) → Fin 3) (c : Fin 3) :
+    q13 (q12 w c) = w := by
+  funext i; simp [q13, q12, i.2]
 
-private lemma snocWord_initWord {n : ℕ} (w : Fin (n + 2) → Fin 3) :
-    snocWord (initWord w) (w ⟨n + 1, by omega⟩) = w := by
+private lemma q15 {n : ℕ} (w : Fin (n + 2) → Fin 3) :
+    q12 (q13 w) (w ⟨n + 1, by omega⟩) = w := by
   funext i
-  unfold snocWord initWord
+  unfold q12 q13
   split_ifs with h
   · rfl
   · congr 1; exact Fin.ext (by have := i.2; dsimp; omega)
 
-private lemma countSub_snocWord {n : ℕ} (w : Fin (n + 1) → Fin 3) (c a b : Fin 3) :
-    countSub (snocWord w c) a b =
+private lemma q16 {n : ℕ} (w : Fin (n + 1) → Fin 3) (c a b : Fin 3) :
+    countSub (q12 w c) a b =
       countSub w a b + if w ⟨n, by omega⟩ = a ∧ c = b then 1 else 0 := by
   unfold countSub
   change (Finset.univ.filter (fun i : Fin (n + 1) =>
-      snocWord w c ⟨i.1, by omega⟩ = a ∧ snocWord w c ⟨i.1 + 1, by omega⟩ = b)).card =
+      q12 w c ⟨i.1, by omega⟩ = a ∧ q12 w c ⟨i.1 + 1, by omega⟩ = b)).card =
     (Finset.univ.filter (fun i : Fin n =>
       w ⟨i.1, by omega⟩ = a ∧ w ⟨i.1 + 1, by omega⟩ = b)).card +
     if w ⟨n, by omega⟩ = a ∧ c = b then 1 else 0
@@ -139,55 +139,55 @@ private lemma countSub_snocWord {n : ℕ} (w : Fin (n + 1) → Fin 3) (c a b : F
   rw [huniv, Finset.filter_insert]
   have hnotmem : (⟨n, by omega⟩ : Fin (n + 1)) ∉
       ((Finset.univ : Finset (Fin n)).image (fun i : Fin n => (⟨i.1, by omega⟩ : Fin (n + 1)))).filter
-        (fun i => snocWord w c ⟨i.1, by omega⟩ = a ∧ snocWord w c ⟨i.1 + 1, by omega⟩ = b) := by
+        (fun i => q12 w c ⟨i.1, by omega⟩ = a ∧ q12 w c ⟨i.1 + 1, by omega⟩ = b) := by
     simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and, not_and]
     rintro ⟨i, hi⟩ _; have := congrArg Fin.val hi; dsimp at this; omega
   have hinj : Function.Injective (fun i : Fin n => (⟨i.1, by omega⟩ : Fin (n + 1))) :=
     fun x y h => Fin.ext (by simpa using congrArg Fin.val h)
   have himg : (((Finset.univ : Finset (Fin n)).image (fun i : Fin n => (⟨i.1, by omega⟩ : Fin (n + 1)))).filter
-        (fun i => snocWord w c ⟨i.1, by omega⟩ = a ∧ snocWord w c ⟨i.1 + 1, by omega⟩ = b)).card =
+        (fun i => q12 w c ⟨i.1, by omega⟩ = a ∧ q12 w c ⟨i.1 + 1, by omega⟩ = b)).card =
       (Finset.univ.filter (fun i : Fin n => w ⟨i.1, by omega⟩ = a ∧ w ⟨i.1 + 1, by omega⟩ = b)).card := by
     rw [Finset.filter_image, Finset.card_image_of_injective _ hinj]
     congr 1; ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, snocWord]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, q12]
     rw [dif_pos (by have := i.2; omega), dif_pos (by have := i.2; omega)]
-  have hlast : (snocWord w c ⟨n, by omega⟩ = a ∧ snocWord w c ⟨n + 1, by omega⟩ = b) ↔
+  have hlast : (q12 w c ⟨n, by omega⟩ = a ∧ q12 w c ⟨n + 1, by omega⟩ = b) ↔
       (w ⟨n, by omega⟩ = a ∧ c = b) := by
-    simp [snocWord]
+    simp [q12]
   by_cases h : w ⟨n, by omega⟩ = a ∧ c = b
   · rw [if_pos (hlast.mpr h), if_pos h, Finset.card_insert_of_notMem hnotmem, himg]
   · rw [if_neg (fun h' => h (hlast.mp h')), if_neg h, himg, add_zero]
 
-private lemma diffSub_snocWord {n : ℕ} (w : Fin (n + 1) → Fin 3) (c : Fin 3) :
-    diffSub (snocWord w c) = diffSub w +
+private lemma q17 {n : ℕ} (w : Fin (n + 1) → Fin 3) (c : Fin 3) :
+    q0 (q12 w c) = q0 w +
       if w ⟨n, by omega⟩ = 0 then (if c = 0 then 1 else if c = 1 then -1 else 0) else 0 := by
-  unfold diffSub
-  rw [countSub_snocWord w c 0 0, countSub_snocWord w c 0 1]
+  unfold q0
+  rw [q16 w c 0 0, q16 w c 0 1]
   have hfin3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
   rcases hfin3 (w ⟨n, by omega⟩) with h | h | h <;> rcases hfin3 c with rfl | rfl | rfl <;>
     simp [h] <;> omega
 
-private lemma cntEnd_succ_succ (n : ℕ) (c : Fin 3) (k : ℤ) :
-    cntEnd (n + 2) c k =
-      cntEnd (n + 1) 0 (k - (if c = 0 then 1 else if c = 1 then -1 else 0)) +
-      cntEnd (n + 1) 1 k + cntEnd (n + 1) 2 k := by
+private lemma q18 (n : ℕ) (c : Fin 3) (k : ℤ) :
+    q1 (n + 2) c k =
+      q1 (n + 1) 0 (k - (if c = 0 then 1 else if c = 1 then -1 else 0)) +
+      q1 (n + 1) 1 k + q1 (n + 1) 2 k := by
   let δ : ℤ := if c = 0 then 1 else if c = 1 then -1 else 0
-  have hbij : cntEnd (n + 2) c k =
+  have hbij : q1 (n + 2) c k =
       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 =>
-        (w ⟨n, by omega⟩ = 0 ∧ diffSub w = k - δ) ∨
-        (w ⟨n, by omega⟩ = 1 ∧ diffSub w = k) ∨
-        (w ⟨n, by omega⟩ = 2 ∧ diffSub w = k))).card := by
-    unfold cntEnd
-    refine Finset.card_bij (fun w _ => initWord w) ?_ ?_ ?_
+        (w ⟨n, by omega⟩ = 0 ∧ q0 w = k - δ) ∨
+        (w ⟨n, by omega⟩ = 1 ∧ q0 w = k) ∨
+        (w ⟨n, by omega⟩ = 2 ∧ q0 w = k))).card := by
+    unfold q1
+    refine Finset.card_bij (fun w _ => q13 w) ?_ ?_ ?_
     · intro w hw
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
       rcases hw with ⟨_, hw_last, hdiff⟩
-      have hsnoc : snocWord (initWord w) c = w := by
-        rw [← hw_last]; exact snocWord_initWord w
-      have hd := diffSub_snocWord (initWord w) c
+      have hsnoc : q12 (q13 w) c = w := by
+        rw [← hw_last]; exact q15 w
+      have hd := q17 (q13 w) c
       rw [hsnoc, hdiff] at hd
       have hfin3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
-      rcases hfin3 (initWord w ⟨n, by omega⟩) with h0 | h0 | h0
+      rcases hfin3 (q13 w ⟨n, by omega⟩) with h0 | h0 | h0
       · left; exact ⟨h0, by simp only [h0, ↓reduceIte] at hd; dsimp only [δ]; omega⟩
       · right; left; exact ⟨h0, by simp only [h0, show (1 : Fin 3) ≠ 0 by decide, ↓reduceIte, add_zero] at hd; exact hd.symm⟩
       · right; right; exact ⟨h0, by simp only [h0, show (2 : Fin 3) ≠ 0 by decide, ↓reduceIte, add_zero] at hd; exact hd.symm⟩
@@ -196,29 +196,29 @@ private lemma cntEnd_succ_succ (n : ℕ) (c : Fin 3) (k : ℤ) :
       rcases hw₁ with ⟨_, h1, _⟩; rcases hw₂ with ⟨_, h2, _⟩
       have h1' : w₁ ⟨n + 1, by omega⟩ = c := by simpa using h1
       have h2' : w₂ ⟨n + 1, by omega⟩ = c := by simpa using h2
-      rw [← snocWord_initWord w₁, ← snocWord_initWord w₂, heq, h1', h2']
+      rw [← q15 w₁, ← q15 w₂, heq, h1', h2']
     · intro u hu
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
-      refine ⟨snocWord u c, ?_, initWord_snocWord u c⟩
+      refine ⟨q12 u c, ?_, q14 u c⟩
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨by omega, by simp [snocWord], ?_⟩
-      rw [diffSub_snocWord]
+      refine ⟨by omega, by simp [q12], ?_⟩
+      rw [q17]
       rcases hu with ⟨h0, hd⟩ | ⟨h1, hd⟩ | ⟨h2, hd⟩
       · simp only [h0, ↓reduceIte]; dsimp only [δ] at hd; omega
       · simp only [h1, show (1 : Fin 3) ≠ 0 by decide, ↓reduceIte, add_zero]; exact hd
       · simp only [h2, show (2 : Fin 3) ≠ 0 by decide, ↓reduceIte, add_zero]; exact hd
   rw [hbij]
-  unfold cntEnd
+  unfold q1
   simp only [Nat.add_sub_cancel]
   have h1 : Disjoint
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 0 ∧ diffSub w = k - δ))
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 1 ∧ diffSub w = k)) := by
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 0 ∧ q0 w = k - δ))
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 1 ∧ q0 w = k)) := by
     rw [Finset.disjoint_left]; intro w ha hb
     simp only [Finset.mem_filter] at ha hb; rw [ha.2.1] at hb; exact absurd hb.2.1 (by decide)
   have h2 : Disjoint
-      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 0 ∧ diffSub w = k - δ)) ∪
-       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 1 ∧ diffSub w = k)))
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 2 ∧ diffSub w = k)) := by
+      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 0 ∧ q0 w = k - δ)) ∪
+       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 1 ∧ q0 w = k)))
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 2 ∧ q0 w = k)) := by
     rw [Finset.disjoint_left]; intro w ha hb
     simp only [Finset.mem_union, Finset.mem_filter] at ha hb
     rcases ha with ha | ha
@@ -226,32 +226,32 @@ private lemma cntEnd_succ_succ (n : ℕ) (c : Fin 3) (k : ℤ) :
     · rw [ha.2.1] at hb; exact absurd hb.2.1 (by decide)
   have hu :
       Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 =>
-        (w ⟨n, by omega⟩ = 0 ∧ diffSub w = k - δ) ∨
-        (w ⟨n, by omega⟩ = 1 ∧ diffSub w = k) ∨
-        (w ⟨n, by omega⟩ = 2 ∧ diffSub w = k)) =
-      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 0 ∧ diffSub w = k - δ)) ∪
-       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 1 ∧ diffSub w = k))) ∪
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 2 ∧ diffSub w = k)) := by
+        (w ⟨n, by omega⟩ = 0 ∧ q0 w = k - δ) ∨
+        (w ⟨n, by omega⟩ = 1 ∧ q0 w = k) ∨
+        (w ⟨n, by omega⟩ = 2 ∧ q0 w = k)) =
+      ((Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 0 ∧ q0 w = k - δ)) ∪
+       (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 1 ∧ q0 w = k))) ∪
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = 2 ∧ q0 w = k)) := by
     ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]; tauto
   rw [hu, Finset.card_union_of_disjoint h2, Finset.card_union_of_disjoint h1]
   have hsimp : ∀ (d : Fin 3) (m : ℤ),
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = d ∧ diffSub w = m)).card =
-      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n, Nat.sub_lt h one_pos⟩ = d ∧ diffSub w = m)).card := by
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => w ⟨n, by omega⟩ = d ∧ q0 w = m)).card =
+      (Finset.univ.filter (fun w : Fin (n + 1) → Fin 3 => ∃ h : 0 < n + 1, w ⟨n, Nat.sub_lt h one_pos⟩ = d ∧ q0 w = m)).card := by
     intro d m; congr 1; ext w
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨fun h => ⟨by omega, h⟩, fun ⟨_, h⟩ => h⟩
   rw [hsimp 0 (k - δ), hsimp 1 k, hsimp 2 k]
 
-private lemma cntA_succ_succ (n : ℕ) (k : ℤ) :
+private lemma q19 (n : ℕ) (k : ℤ) :
     cntA (n + 2) k = cntA (n + 1) (k - 1) + cntB (n + 1) k := by
   unfold cntA cntB
-  rw [cntEnd_succ_succ n 0 k]
+  rw [q18 n 0 k]
   simp [add_assoc]
 
-private lemma cntB_succ_succ (n : ℕ) (k : ℤ) :
+private lemma q20 (n : ℕ) (k : ℤ) :
     cntB (n + 2) k = cntA (n + 1) (k + 1) + cntA (n + 1) k + 2 * cntB (n + 1) k := by
   unfold cntA cntB
-  rw [cntEnd_succ_succ n 1 k, cntEnd_succ_succ n 2 k]
+  rw [q18 n 1 k, q18 n 2 k]
   simp only [show (1 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 0 by decide,
     show (2 : Fin 3) ≠ 1 by decide, ↓reduceIte, sub_neg_eq_add, sub_zero]
   ring
@@ -270,15 +270,15 @@ private noncomputable def Q : PowerSeries ℚ := 1 - 4 * X + 2 * X ^ 2 + 9 * X ^
 private lemma Q_eq : Q = U ^ 2 - 4 * V * W := by
   unfold Q U V W; ring
 
-private lemma coeff_X_mul_eq (f : PowerSeries ℚ) (n : ℕ) :
+private lemma q21 (f : PowerSeries ℚ) (n : ℕ) :
     coeff n (X * f) = if n = 0 then 0 else coeff (n - 1) f := by
   cases n with
   | zero => simp
   | succ m => simp [PowerSeries.coeff_succ_X_mul]
 
-private lemma coeff_X_sq_mul_eq (f : PowerSeries ℚ) (n : ℕ) :
+private lemma q22 (f : PowerSeries ℚ) (n : ℕ) :
     coeff n (X ^ 2 * f) = if n < 2 then 0 else coeff (n - 2) f := by
-  rw [pow_two, mul_assoc, coeff_X_mul_eq]
+  rw [pow_two, mul_assoc, q21]
   cases n with
   | zero => simp
   | succ m =>
@@ -286,34 +286,34 @@ private lemma coeff_X_sq_mul_eq (f : PowerSeries ℚ) (n : ℕ) :
     | zero => simp
     | succ k => simp [PowerSeries.coeff_succ_X_mul]
 
-private lemma F0_eq : F0 = 1 + FA 0 + FB 0 := by
+private lemma q23 : F0 = 1 + FA 0 + FB 0 := by
   ext n
   cases n with
   | zero =>
-    simp [F0, FA, FB, a211276_zero, cntA_zero, cntB_zero]
+    simp [F0, FA, FB, q5, q3, q4]
   | succ m =>
-    simp [F0, FA, FB, a211276_succ]
+    simp [F0, FA, FB, q11]
 
-private lemma FA_eq (k : ℤ) :
+private lemma q24 (k : ℤ) :
     FA k = (if k = 0 then X else 0) + X * FA (k - 1) + X * FB k := by
   ext n
   cases n with
   | zero =>
-    simp only [map_add, FA, coeff_mk, cntA_zero, Nat.cast_zero, coeff_zero_X_mul, add_zero]
+    simp only [map_add, FA, coeff_mk, q3, Nat.cast_zero, coeff_zero_X_mul, add_zero]
     split_ifs <;> simp
   | succ m =>
     cases m with
     | zero =>
-      simp only [Nat.zero_add, map_add, FA, FB, coeff_mk, cntA_one, PowerSeries.coeff_succ_X_mul,
-        cntA_zero, cntB_zero, Nat.cast_zero, add_zero]
+      simp only [Nat.zero_add, map_add, FA, FB, coeff_mk, q9, PowerSeries.coeff_succ_X_mul,
+        q3, q4, Nat.cast_zero, add_zero]
       split_ifs <;> simp
     | succ r =>
-      simp only [map_add, FA, FB, coeff_mk, PowerSeries.coeff_succ_X_mul, cntA_succ_succ, Nat.cast_add]
+      simp only [map_add, FA, FB, coeff_mk, PowerSeries.coeff_succ_X_mul, q19, Nat.cast_add]
       have hX : coeff (r + 2) (if k = 0 then (X : PowerSeries ℚ) else 0) = 0 := by
         split_ifs <;> simp [PowerSeries.coeff_X]
       rw [hX, zero_add]
 
-private lemma FB_eq (k : ℤ) :
+private lemma q25 (k : ℤ) :
     (1 - 2 * X) * FB k = (if k = 0 then 2 * X else 0) + X * FA (k + 1) + X * FA k := by
   ext n
   have h1m2 : coeff n ((1 - 2 * X) * FB k) = coeff n (FB k) - 2 * coeff n (X * FB k) := by
@@ -321,19 +321,19 @@ private lemma FB_eq (k : ℤ) :
   rw [h1m2]
   cases n with
   | zero =>
-    simp only [map_add, FA, FB, coeff_mk, cntB_zero, Nat.cast_zero, coeff_zero_X_mul, mul_zero,
+    simp only [map_add, FA, FB, coeff_mk, q4, Nat.cast_zero, coeff_zero_X_mul, mul_zero,
       sub_zero, add_zero]
     split_ifs <;> simp
   | succ m =>
     cases m with
     | zero =>
-      simp only [Nat.zero_add, map_add, FA, FB, coeff_mk, cntB_one, PowerSeries.coeff_succ_X_mul,
-        cntA_zero, cntB_zero, Nat.cast_zero, mul_zero, sub_zero, add_zero]
+      simp only [Nat.zero_add, map_add, FA, FB, coeff_mk, q10, PowerSeries.coeff_succ_X_mul,
+        q3, q4, Nat.cast_zero, mul_zero, sub_zero, add_zero]
       split_ifs with hk
       · simp [show (2 * X : PowerSeries ℚ) = C 2 * X from rfl]
       · simp
     | succ r =>
-      simp only [map_add, FA, FB, coeff_mk, PowerSeries.coeff_succ_X_mul, cntB_succ_succ,
+      simp only [map_add, FA, FB, coeff_mk, PowerSeries.coeff_succ_X_mul, q20,
         Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
       have hX : coeff (r + 2) (if k = 0 then (2 * X : PowerSeries ℚ) else 0) = 0 := by
         split_ifs
@@ -343,10 +343,10 @@ private lemma FB_eq (k : ℤ) :
       rw [hX, zero_add]
       ring
 
-private lemma FA_rec (k : ℤ) :
+private lemma q26 (k : ℤ) :
     U * FA k - V * FA (k - 1) - W * FA (k + 1) = if k = 0 then X else 0 := by
-  have hA := FA_eq k
-  have hB := FB_eq k
+  have hA := q24 k
+  have hB := q25 k
   have hmul : (1 - 2 * X) * FA k =
       (1 - 2 * X) * (if k = 0 then X else 0) + (1 - 2 * X) * (X * FA (k - 1)) + X * ((1 - 2 * X) * FB k) := by
     calc (1 - 2 * X) * FA k
@@ -360,53 +360,53 @@ private lemma FA_rec (k : ℤ) :
 /-! ### Part 3: Explicit square root `S` of `Q = 1 - 4*X + 2*X^2 + 9*X^4` and uniqueness -/
 
 /-- Coefficients of the unique formal power series `S` with `S(0) = 1` and `S^2 = Q`. -/
-private noncomputable def sCoeff : ℕ → ℚ
+private noncomputable def q27 : ℕ → ℚ
   | 0 => 1
   | n + 1 =>
     (coeff (n + 1) Q -
-      ∑ i ∈ (Finset.Ioo 0 (n + 1)).attach, sCoeff i.1 * sCoeff (n + 1 - i.1)) / 2
+      ∑ i ∈ (Finset.Ioo 0 (n + 1)).attach, q27 i.1 * q27 (n + 1 - i.1)) / 2
 termination_by n => n
 decreasing_by
   all_goals
     have hi := Finset.mem_Ioo.mp i.2
     omega
 
-private noncomputable def S_ps : PowerSeries ℚ := PowerSeries.mk sCoeff
+private noncomputable def S_ps : PowerSeries ℚ := PowerSeries.mk q27
 
-private lemma sCoeff_zero : sCoeff 0 = 1 := by simp [sCoeff]
+private lemma q28 : q27 0 = 1 := by simp [q27]
 
-private lemma sCoeff_succ (n : ℕ) :
-    sCoeff (n + 1) = (coeff (n + 1) Q - ∑ i ∈ Finset.Ioo 0 (n + 1), sCoeff i * sCoeff (n + 1 - i)) / 2 := by
-  conv_lhs => rw [sCoeff]
+private lemma q29 (n : ℕ) :
+    q27 (n + 1) = (coeff (n + 1) Q - ∑ i ∈ Finset.Ioo 0 (n + 1), q27 i * q27 (n + 1 - i)) / 2 := by
+  conv_lhs => rw [q27]
   congr 2
-  exact Finset.sum_attach (Finset.Ioo 0 (n + 1)) (fun i => sCoeff i * sCoeff (n + 1 - i))
+  exact Finset.sum_attach (Finset.Ioo 0 (n + 1)) (fun i => q27 i * q27 (n + 1 - i))
 
-private lemma S_ps_sq : S_ps * S_ps = Q := by
+private lemma q30 : S_ps * S_ps = Q := by
   ext n
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i S_ps * coeff j S_ps)]
   simp only [S_ps, coeff_mk]
   cases n with
   | zero =>
-    simp [sCoeff_zero, Q]
+    simp [q28, Q]
   | succ m =>
     rw [Finset.sum_range_succ, Finset.sum_range_succ', Nat.sub_zero, Nat.sub_self,
-      sCoeff_zero, one_mul, mul_one]
-    have hIoo : ∑ k ∈ Finset.range m, sCoeff (k + 1) * sCoeff (m + 1 - (k + 1)) =
-        ∑ i ∈ Finset.Ioo 0 (m + 1), sCoeff i * sCoeff (m + 1 - i) := by
+      q28, one_mul, mul_one]
+    have hIoo : ∑ k ∈ Finset.range m, q27 (k + 1) * q27 (m + 1 - (k + 1)) =
+        ∑ i ∈ Finset.Ioo 0 (m + 1), q27 i * q27 (m + 1 - i) := by
       refine Finset.sum_bij (fun k _ => k + 1) ?_ ?_ ?_ ?_
       · intro k hk; exact Finset.mem_Ioo.mpr ⟨by omega, by have := Finset.mem_range.mp hk; omega⟩
       · intro a _ b _ h; omega
       · intro i hi; refine ⟨i - 1, Finset.mem_range.mpr (by have := Finset.mem_Ioo.mp hi; omega),
           by have := Finset.mem_Ioo.mp hi; omega⟩
       · intro k _; rfl
-    rw [hIoo, sCoeff_succ m]
+    rw [hIoo, q29 m]
     ring
 
-private lemma coeff_S_0 : coeff 0 S_ps = 1 := by simp [S_ps, sCoeff_zero]
+private lemma q31 : coeff 0 S_ps = 1 := by simp [S_ps, q28]
 
-private lemma coeff_S_1 : coeff 1 S_ps = -2 := by
-  have h : coeff 1 S_ps = sCoeff 1 := by simp [S_ps]
-  rw [h, sCoeff_succ 0]
+private lemma q32 : coeff 1 S_ps = -2 := by
+  have h : coeff 1 S_ps = q27 1 := by simp [S_ps]
+  rw [h, q29 0]
   have hQ1 : coeff 1 Q = -4 := by
     unfold Q
     have : (1 - 4 * X + 2 * X ^ 2 + 9 * X ^ 4 : PowerSeries ℚ) =
@@ -418,9 +418,9 @@ private lemma coeff_S_1 : coeff 1 S_ps = -2 := by
   rw [hQ1, show Finset.Ioo 0 1 = ∅ by decide]
   norm_num
 
-private lemma coeff_S_2 : coeff 2 S_ps = -1 := by
-  have h : coeff 2 S_ps = sCoeff 2 := by simp [S_ps]
-  rw [h, sCoeff_succ 1]
+private lemma q33 : coeff 2 S_ps = -1 := by
+  have h : coeff 2 S_ps = q27 2 := by simp [S_ps]
+  rw [h, q29 1]
   have hQ2 : coeff 2 Q = 2 := by
     unfold Q
     have : (1 - 4 * X + 2 * X ^ 2 + 9 * X ^ 4 : PowerSeries ℚ) =
@@ -429,46 +429,46 @@ private lemma coeff_S_2 : coeff 2 S_ps = -1 := by
         show (C 9 : PowerSeries ℚ) = 9 from rfl]
     rw [this, map_add, map_add, map_sub, coeff_C_mul, coeff_C_mul, coeff_C_mul]
     simp [PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
-  have hs1 : sCoeff 1 = -2 := by simpa [S_ps] using coeff_S_1
+  have hs1 : q27 1 = -2 := by simpa [S_ps] using q32
   rw [hQ2, show Finset.Ioo 0 2 = {1} by decide, Finset.sum_singleton, hs1]
   norm_num
 
 private noncomputable def divX (f : PowerSeries ℚ) : PowerSeries ℚ :=
   PowerSeries.mk fun n => coeff (n + 1) f
 
-private lemma X_mul_divX {f : PowerSeries ℚ} (h0 : coeff 0 f = 0) : X * divX f = f := by
+private lemma q34 {f : PowerSeries ℚ} (h0 : coeff 0 f = 0) : X * divX f = f := by
   ext n
   cases n with
   | zero => simpa using h0.symm
   | succ m => simp [divX, PowerSeries.coeff_succ_X_mul]
 
-private lemma U_sub_S_val3 :
+private lemma q35 :
     ∃ D3 : PowerSeries ℚ, X ^ 3 * D3 = U - S_ps := by
   have hUrew : U = 1 - C 2 * X - X ^ 2 := by
     unfold U; simp only [show (C 2 : PowerSeries ℚ) = 2 from rfl]
   have h0 : coeff 0 (U - S_ps) = 0 := by
-    rw [map_sub, coeff_S_0, hUrew, map_sub, map_sub, coeff_C_mul]
+    rw [map_sub, q31, hUrew, map_sub, map_sub, coeff_C_mul]
     simp [PowerSeries.coeff_X_pow]
   have h1 : coeff 1 (U - S_ps) = 0 := by
-    rw [map_sub, coeff_S_1, hUrew, map_sub, map_sub, coeff_C_mul]
+    rw [map_sub, q32, hUrew, map_sub, map_sub, coeff_C_mul]
     simp [PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
   have h2 : coeff 2 (U - S_ps) = 0 := by
-    rw [map_sub, coeff_S_2, hUrew, map_sub, map_sub, coeff_C_mul]
+    rw [map_sub, q33, hUrew, map_sub, map_sub, coeff_C_mul]
     simp [PowerSeries.coeff_X, PowerSeries.coeff_X_pow]
   let D1 := divX (U - S_ps)
-  have hD1 : X * D1 = U - S_ps := X_mul_divX h0
+  have hD1 : X * D1 = U - S_ps := q34 h0
   have hD1_0 : coeff 0 D1 = 0 := by simpa [D1, divX] using h1
   let D2 := divX D1
-  have hD2 : X * D2 = D1 := X_mul_divX hD1_0
+  have hD2 : X * D2 = D1 := q34 hD1_0
   have hD2_0 : coeff 0 D2 = 0 := by simpa [D2, D1, divX] using h2
   let D3 := divX D2
-  have hD3 : X * D3 = D2 := X_mul_divX hD2_0
+  have hD3 : X * D3 = D2 := q34 hD2_0
   refine ⟨D3, ?_⟩
   calc X ^ 3 * D3 = X * (X * (X * D3)) := by ring
     _ = U - S_ps := by rw [hD3, hD2, hD1]
 
 /-- Uniqueness of the bi-infinite formal power series recurrence `U * H k - V * H (k-1) - W * H (k+1) = 0`. -/
-private lemma rec_unique (H : ℤ → PowerSeries ℚ)
+private lemma q36 (H : ℤ → PowerSeries ℚ)
     (hrec : ∀ k : ℤ, U * H k - V * H (k - 1) - W * H (k + 1) = 0) :
     ∀ k : ℤ, H k = 0 := by
   have hcoeff : ∀ n : ℕ, ∀ k : ℤ, coeff n (H k) = 0 := by
@@ -484,16 +484,16 @@ private lemma rec_unique (H : ℤ → PowerSeries ℚ)
         unfold U
         have : (1 - 2 * X - X ^ 2) * H k = H k - C 2 * (X * H k) - X ^ 2 * H k := by
           simp only [show (C 2 : PowerSeries ℚ) = 2 from rfl]; ring
-        rw [this, map_sub, map_sub, coeff_C_mul, coeff_X_mul_eq, coeff_X_sq_mul_eq]
+        rw [this, map_sub, map_sub, coeff_C_mul, q21, q22]
       have hV : coeff n (V * H (k - 1)) =
           (if n = 0 then 0 else coeff (n - 1) (H (k - 1))) -
           2 * (if n < 2 then 0 else coeff (n - 2) (H (k - 1))) := by
         unfold V
         have : X * (1 - 2 * X) * H (k - 1) = X * H (k - 1) - C 2 * (X ^ 2 * H (k - 1)) := by
           simp only [show (C 2 : PowerSeries ℚ) = 2 from rfl]; ring
-        rw [this, map_sub, coeff_C_mul, coeff_X_mul_eq, coeff_X_sq_mul_eq]
+        rw [this, map_sub, coeff_C_mul, q21, q22]
       have hW : coeff n (W * H (k + 1)) = if n < 2 then 0 else coeff (n - 2) (H (k + 1)) := by
-        unfold W; exact coeff_X_sq_mul_eq _ n
+        unfold W; exact q22 _ n
       rw [hU, hV, hW] at h0
       have h1 : ∀ m : ℤ, (if n = 0 then 0 else coeff (n - 1) (H m)) = 0 := fun m => by
         split_ifs with hn
@@ -511,15 +511,15 @@ private lemma rec_unique (H : ℤ → PowerSeries ℚ)
 
 /-- Key algebraic equation for `F0 = ∑ a211276(n) X^n`:
 `2 * (1 - 2 * X) * F0 - 1 = (1 - 3 * X ^ 2) * G` where `Q * G^2 = 1`. -/
-private lemma F0_algebraic :
+private lemma q37 :
     ∃ G : PowerSeries ℚ, Q * G ^ 2 = 1 ∧ 2 * (1 - 2 * X) * F0 - 1 = (1 - 3 * X ^ 2) * G := by
   have hS_unit : IsUnit S_ps := PowerSeries.isUnit_iff_constantCoeff.mpr (by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_S_0]; exact isUnit_one)
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff, q31]; exact isUnit_one)
   rcases hS_unit with ⟨uS, huS⟩
   let G : PowerSeries ℚ := (uS⁻¹ : (PowerSeries ℚ)ˣ)
   have hSG : S_ps * G = 1 := by rw [← huS]; exact Units.mul_inv uS
   have hQG2 : Q * G ^ 2 = 1 := by
-    calc Q * G ^ 2 = (S_ps * S_ps) * (G * G) := by rw [S_ps_sq, pow_two]
+    calc Q * G ^ 2 = (S_ps * S_ps) * (G * G) := by rw [q30, pow_two]
       _ = (S_ps * G) * (S_ps * G) := by ring
       _ = 1 := by rw [hSG, one_mul]
   have h1m2_unit : IsUnit (1 - 2 * X : PowerSeries ℚ) := PowerSeries.isUnit_iff_constantCoeff.mpr (by
@@ -527,7 +527,7 @@ private lemma F0_algebraic :
   rcases h1m2_unit with ⟨u12, hu12⟩
   let inv12 : PowerSeries ℚ := (u12⁻¹ : (PowerSeries ℚ)ˣ)
   have h12_inv : (1 - 2 * X) * inv12 = 1 := by rw [← hu12]; exact Units.mul_inv u12
-  obtain ⟨D3, hD3⟩ := U_sub_S_val3
+  obtain ⟨D3, hD3⟩ := q35
   let α : PowerSeries ℚ := C (1 / 2 : ℚ) * X ^ 2 * inv12 * D3
   let β : PowerSeries ℚ := C (1 / 2 : ℚ) * X * D3
   have h2Va : 2 * V * α = U - S_ps := by
@@ -561,7 +561,7 @@ private lemma F0_algebraic :
         = 2 * U * (2 * W * β) - 4 * V * W - (2 * W * β) ^ 2 := by ring
       _ = 2 * U * (U - S_ps) - 4 * V * W - (U - S_ps) ^ 2 := by rw [h2Wb]
       _ = (U ^ 2 - 4 * V * W) - S_ps * S_ps := by ring
-      _ = 0 := by rw [← Q_eq, S_ps_sq, sub_self]
+      _ = 0 := by rw [← Q_eq, q30, sub_self]
   have hquad_a : U * α - W - V * α ^ 2 = 0 := by
     have h4V_ne : (4 : PowerSeries ℚ) * V ≠ 0 := mul_ne_zero h4_ne hV_ne
     apply (mul_eq_zero.mp ?_).resolve_left h4V_ne
@@ -569,7 +569,7 @@ private lemma F0_algebraic :
         = 2 * U * (2 * V * α) - 4 * V * W - (2 * V * α) ^ 2 := by ring
       _ = 2 * U * (U - S_ps) - 4 * V * W - (U - S_ps) ^ 2 := by rw [h2Va]
       _ = (U ^ 2 - 4 * V * W) - S_ps * S_ps := by ring
-      _ = 0 := by rw [← Q_eq, S_ps_sq, sub_self]
+      _ = 0 := by rw [← Q_eq, q30, sub_self]
   let g : ℤ → PowerSeries ℚ := fun k =>
     if 0 ≤ k then G * β ^ k.toNat else G * α ^ (-k).toNat
   have hg_rec : ∀ k : ℤ, U * g k - V * g (k - 1) - W * g (k + 1) = if k = 0 then 1 else 0 := by
@@ -631,13 +631,13 @@ private lemma F0_algebraic :
     have hdiff : ∀ j : ℤ, U * (FA j - X * g j) - V * (FA (j - 1) - X * g (j - 1)) -
         W * (FA (j + 1) - X * g (j + 1)) = 0 := by
       intro j
-      have h1 := FA_rec j
+      have h1 := q26 j
       have h2 := hg_rec j
       calc U * (FA j - X * g j) - V * (FA (j - 1) - X * g (j - 1)) - W * (FA (j + 1) - X * g (j + 1))
           = (U * FA j - V * FA (j - 1) - W * FA (j + 1)) - X * (U * g j - V * g (j - 1) - W * g (j + 1)) := by ring
         _ = (if j = 0 then X else 0) - X * (if j = 0 then 1 else 0) := by rw [h1, h2]
         _ = 0 := by split_ifs <;> ring
-    exact sub_eq_zero.mp (rec_unique (fun j => FA j - X * g j) hdiff k)
+    exact sub_eq_zero.mp (q36 (fun j => FA j - X * g j) hdiff k)
   have hFA0 : FA 0 = X * G := by
     rw [hFA_eq 0]; simp [g]
   have h2X_FA1 : 2 * X * FA 1 = U * G - 1 := by
@@ -653,10 +653,10 @@ private lemma F0_algebraic :
         _ = 0 := by rw [hSG]; ring
     exact sub_eq_zero.mp ((mul_eq_zero.mp hXmul).resolve_left hX_ne)
   refine ⟨G, hQG2, ?_⟩
-  have hFB0 := FB_eq 0
+  have hFB0 := q25 0
   simp only [↓reduceIte, zero_add] at hFB0
   calc 2 * (1 - 2 * X) * F0 - 1
-      = 2 * (1 - 2 * X) * (1 + FA 0 + FB 0) - 1 := by rw [F0_eq]
+      = 2 * (1 - 2 * X) * (1 + FA 0 + FB 0) - 1 := by rw [q23]
     _ = 2 * (1 - 2 * X) + 2 * (1 - 2 * X) * FA 0 + 2 * ((1 - 2 * X) * FB 0) - 1 := by ring
     _ = 2 * (1 - 2 * X) + 2 * (1 - 2 * X) * FA 0 + 2 * (2 * X + X * FA 1 + X * FA 0) - 1 := by rw [hFB0]
     _ = 1 + 2 * (1 - X) * FA 0 + (2 * X * FA 1) := by ring
@@ -665,7 +665,7 @@ private lemma F0_algebraic :
 
 /-! ### Part 4: Differentiating the algebraic equation to get R. J. Mathar's recurrence -/
 
-private lemma deriv_X_pow_nat (m : ℕ) :
+private lemma q38 (m : ℕ) :
     derivative ℚ ((X : PowerSeries ℚ) ^ (m + 1)) = C ((m + 1 : ℕ) : ℚ) * X ^ m := by
   induction m with
   | zero => simp
@@ -674,12 +674,12 @@ private lemma deriv_X_pow_nat (m : ℕ) :
     simp only [smul_eq_mul, Nat.cast_add, Nat.cast_one, map_add, map_one]
     ring
 
-private lemma F0_ode :
+private lemma q39 :
     (1 - 6 * X + 7 * X ^ 2 + 14 * X ^ 3 - 21 * X ^ 4 - 6 * X ^ 5 - 27 * X ^ 6 + 54 * X ^ 7) *
       derivative ℚ F0 +
     (-4 + 20 * X - 32 * X ^ 2 + 36 * X ^ 3 - 54 * X ^ 4 + 54 * X ^ 6) * F0 +
     (1 - 4 * X + 9 * X ^ 2 - 12 * X ^ 3) = 0 := by
-  obtain ⟨G, hQG2, halg⟩ := F0_algebraic
+  obtain ⟨G, hQG2, halg⟩ := q37
   let A : PowerSeries ℚ := 1 - 3 * X ^ 2
   let B : PowerSeries ℚ := 2 * (1 - 2 * X)
   have hconst : ∀ (c : ℚ) (f : PowerSeries ℚ), derivative ℚ (C c * f) = C c * derivative ℚ f := by
@@ -688,9 +688,9 @@ private lemma F0_ode :
   have hQ' : derivative ℚ Q = -4 + 4 * X + 36 * X ^ 3 := by
     unfold Q
     have dX2 : derivative ℚ ((X : PowerSeries ℚ) ^ 2) = 2 * X := by
-      simpa [show (C 2 : PowerSeries ℚ) = 2 from rfl] using deriv_X_pow_nat 1
+      simpa [show (C 2 : PowerSeries ℚ) = 2 from rfl] using q38 1
     have dX4 : derivative ℚ ((X : PowerSeries ℚ) ^ 4) = 4 * X ^ 3 := by
-      simpa [show (C 4 : PowerSeries ℚ) = 4 from rfl] using deriv_X_pow_nat 3
+      simpa [show (C 4 : PowerSeries ℚ) = 4 from rfl] using q38 3
     have hQrew : (1 - 4 * X + 2 * X ^ 2 + 9 * X ^ 4 : PowerSeries ℚ) =
         1 - C 4 * X + C 2 * X ^ 2 + C 9 * X ^ 4 := by
       simp only [show (C 4 : PowerSeries ℚ) = 4 from rfl, show (C 2 : PowerSeries ℚ) = 2 from rfl,
@@ -702,7 +702,7 @@ private lemma F0_ode :
   have hA' : derivative ℚ A = -6 * X := by
     dsimp only [A]
     have dX2 : derivative ℚ ((X : PowerSeries ℚ) ^ 2) = 2 * X := by
-      simpa [show (C 2 : PowerSeries ℚ) = 2 from rfl] using deriv_X_pow_nat 1
+      simpa [show (C 2 : PowerSeries ℚ) = 2 from rfl] using q38 1
     have : (1 - 3 * X ^ 2 : PowerSeries ℚ) = 1 - C 3 * X ^ 2 := by
       simp only [show (C 3 : PowerSeries ℚ) = 3 from rfl]
     rw [this, map_sub, derivative_one, hconst, dX2]
@@ -751,12 +751,12 @@ private lemma F0_ode :
     norm_num at this
   exact (mul_eq_zero.mp hcomb).resolve_left h4_ne
 
-private lemma coeff_X_pow_mul_eq (k n : ℕ) (f : PowerSeries ℚ) :
+private lemma q40 (k n : ℕ) (f : PowerSeries ℚ) :
     coeff n (X ^ k * f) = if k ≤ n then coeff (n - k) f else 0 := by
   induction k generalizing n with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', mul_assoc, coeff_X_mul_eq]
+    rw [pow_succ', mul_assoc, q21]
     cases n with
     | zero => simp
     | succ m =>
@@ -766,12 +766,12 @@ private lemma coeff_X_pow_mul_eq (k n : ℕ) (f : PowerSeries ℚ) :
       · rw [if_pos h, if_pos (by omega), show m + 1 - (k + 1) = m - k by omega]
       · rw [if_neg h, if_neg (by omega)]
 
-private lemma coeff_X_pow_mul_deriv (k n : ℕ) (hk : k ≤ n) (hn : 1 ≤ n) :
+private lemma q41 (k n : ℕ) (hk : k ≤ n) (hn : 1 ≤ n) :
     coeff (n - 1) (X ^ k * derivative ℚ F0) = ((n - k : ℕ) : ℚ) * (a211276 (n - k) : ℚ) := by
   by_cases hkn : k = n
   · subst hkn
-    rw [coeff_X_pow_mul_eq, if_neg (by omega), Nat.sub_self, Nat.cast_zero, zero_mul]
-  · rw [coeff_X_pow_mul_eq, if_pos (by omega)]
+    rw [q40, if_neg (by omega), Nat.sub_self, Nat.cast_zero, zero_mul]
+  · rw [q40, if_pos (by omega)]
     rw [PowerSeries.coeff_derivative]
     simp only [F0, coeff_mk]
     have hidx : n - 1 - k + 1 = n - k := by omega
@@ -779,13 +779,13 @@ private lemma coeff_X_pow_mul_deriv (k n : ℕ) (hk : k ≤ n) (hn : 1 ≤ n) :
     have hcast : ((n - 1 - k : ℕ) : ℚ) + 1 = ((n - k : ℕ) : ℚ) := by exact_mod_cast hidx
     rw [hcast, mul_comm]
 
-private lemma coeff_X_pow_mul_F0 (k n : ℕ) (hk : k + 1 ≤ n) :
+private lemma q42 (k n : ℕ) (hk : k + 1 ≤ n) :
     coeff (n - 1) (X ^ k * F0) = (a211276 (n - (k + 1)) : ℚ) := by
-  rw [coeff_X_pow_mul_eq, if_pos (by omega)]
+  rw [q40, if_pos (by omega)]
   simp only [F0, coeff_mk]
   congr 2; omega
 
-theorem solve :
+theorem q43 :
     ∀ n : ℕ, 7 ≤ n →
       (n : ℤ) * (a211276 n : ℤ) +
       2 * (-3 * (n : ℤ) + 1) * (a211276 (n - 1) : ℤ) +
@@ -804,9 +804,9 @@ theorem solve :
       6 * (-(n : ℚ) - 4) * (a211276 (n - 5) : ℚ) +
       27 * (-(n : ℚ) + 6) * (a211276 (n - 6) : ℚ) +
       54 * ((n : ℚ) - 6) * (a211276 (n - 7) : ℚ)) = 0 := by
-    have h0 := congrArg (coeff (n - 1)) F0_ode
+    have h0 := congrArg (coeff (n - 1)) q39
     rw [map_zero] at h0
-    -- Rewrite F0_ode explicitly as linear combination of X^k * derivative ℚ F0 and X^k * F0
+    -- Rewrite q39 explicitly as linear combination of X^k * derivative ℚ F0 and X^k * F0
     have hexp :
         (1 - 6 * X + 7 * X ^ 2 + 14 * X ^ 3 - 21 * X ^ 4 - 6 * X ^ 5 - 27 * X ^ 6 + 54 * X ^ 7) *
           derivative ℚ F0 +
@@ -836,20 +836,20 @@ theorem solve :
       simp [PowerSeries.coeff_one, PowerSeries.coeff_X, PowerSeries.coeff_X_pow,
         show n - 1 ≠ 0 by omega, show n - 1 ≠ 1 by omega,
         show n - 1 ≠ 2 by omega, show n - 1 ≠ 3 by omega]
-    rw [coeff_X_pow_mul_deriv 0 n (by omega) (by omega),
-        coeff_X_pow_mul_deriv 1 n (by omega) (by omega),
-        coeff_X_pow_mul_deriv 2 n (by omega) (by omega),
-        coeff_X_pow_mul_deriv 3 n (by omega) (by omega),
-        coeff_X_pow_mul_deriv 4 n (by omega) (by omega),
-        coeff_X_pow_mul_deriv 5 n (by omega) (by omega),
-        coeff_X_pow_mul_deriv 6 n (by omega) (by omega),
-        coeff_X_pow_mul_deriv 7 n (by omega) (by omega),
-        coeff_X_pow_mul_F0 0 n (by omega),
-        coeff_X_pow_mul_F0 1 n (by omega),
-        coeff_X_pow_mul_F0 2 n (by omega),
-        coeff_X_pow_mul_F0 3 n (by omega),
-        coeff_X_pow_mul_F0 4 n (by omega),
-        coeff_X_pow_mul_F0 6 n (by omega)] at h0
+    rw [q41 0 n (by omega) (by omega),
+        q41 1 n (by omega) (by omega),
+        q41 2 n (by omega) (by omega),
+        q41 3 n (by omega) (by omega),
+        q41 4 n (by omega) (by omega),
+        q41 5 n (by omega) (by omega),
+        q41 6 n (by omega) (by omega),
+        q41 7 n (by omega) (by omega),
+        q42 0 n (by omega),
+        q42 1 n (by omega),
+        q42 2 n (by omega),
+        q42 3 n (by omega),
+        q42 4 n (by omega),
+        q42 6 n (by omega)] at h0
     simp only [Nat.sub_zero, Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_sub (show 2 ≤ n by omega),
       Nat.cast_sub (show 3 ≤ n by omega), Nat.cast_sub (show 4 ≤ n by omega),
       Nat.cast_sub (show 5 ≤ n by omega), Nat.cast_sub (show 6 ≤ n by omega),
@@ -860,4 +860,4 @@ theorem solve :
 end OMA.A211276Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a211276.main :=
-  OMA.A211276Proof.solve
+  OMA.A211276Proof.q43
