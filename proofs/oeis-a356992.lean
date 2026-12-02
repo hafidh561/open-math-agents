@@ -1,8 +1,4 @@
 import OMAStatements.S_oeis_a356992
-import Mathlib.Data.Nat.Fib.Basic
-import Mathlib.Data.Nat.Find
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.IntervalCases
 
 /-!
 Proof of all five registered A356992 plateau assertions.
@@ -22,6 +18,32 @@ Notes on A356988, September 27, 2022, https://oeis.org/A356988/a356988.pdf.
 We formalize the known base theorem for applications to the open derived
 sequence claims A356995 and A356992.
 -/
+
+private lemma fib2 (k : ℕ) : Nat.fib (k+2) = Nat.fib k + Nat.fib (k+1) :=
+  Nat.fib_add_two
+private lemma fib3 (k : ℕ) : Nat.fib (k+3) = Nat.fib k + 2*Nat.fib (k+1) := by
+  have f2 := fib2 k
+  rw [show k+3=(k+1)+2 by omega,Nat.fib_add_two]
+  simp only [show k+1+1=k+2 by omega,f2]
+  omega
+private lemma fib4 (k : ℕ) : Nat.fib (k+4) = 2*Nat.fib k + 3*Nat.fib (k+1) := by
+  have f2 := fib2 k
+  have f3 := fib3 k
+  rw [show k+4=(k+2)+2 by omega,Nat.fib_add_two]
+  simp only [show k+2+1=k+3 by omega,f2,f3]
+  omega
+private lemma fib5 (k : ℕ) : Nat.fib (k+5) = 3*Nat.fib k + 5*Nat.fib (k+1) := by
+  have f3 := fib3 k
+  have f4 := fib4 k
+  rw [show k+5=(k+3)+2 by omega,Nat.fib_add_two]
+  simp only [show k+3+1=k+4 by omega,f3,f4]
+  omega
+private lemma fib6 (k : ℕ) : Nat.fib (k+6) = 5*Nat.fib k + 8*Nat.fib (k+1) := by
+  have f4 := fib4 k
+  have f5 := fib5 k
+  rw [show k+6=(k+4)+2 by omega,Nat.fib_add_two]
+  simp only [show k+4+1=k+5 by omega,f4,f5]
+  omega
 
 namespace A356988Base
 
@@ -155,23 +177,11 @@ lemma intervals (h1 : b 1 = 1) (k : ℕ) : Plateau b k ∧ Ramp b k := by
       change b (5+j) = 3+j
       interval_cases j <;> norm_num [h5,h6,h7]
   | more k ih0 ih1 =>
-    have f2 : Nat.fib (k+2) = Nat.fib k + Nat.fib (k+1) := Nat.fib_add_two
-    have f3 : Nat.fib (k+3) = Nat.fib k + 2*Nat.fib (k+1) := by
-      rw [show k+3 = (k+1)+2 by omega, Nat.fib_add_two]
-      simp only [show k+1+1 = k+2 by omega, f2]
-      omega
-    have f4 : Nat.fib (k+4) = 2*Nat.fib k + 3*Nat.fib (k+1) := by
-      rw [show k+4 = (k+2)+2 by omega, Nat.fib_add_two]
-      simp only [show k+2+1 = k+3 by omega, f2, f3]
-      omega
-    have f5 : Nat.fib (k+5) = 3*Nat.fib k + 5*Nat.fib (k+1) := by
-      rw [show k+5 = (k+3)+2 by omega, Nat.fib_add_two]
-      simp only [show k+3+1 = k+4 by omega, f3, f4]
-      omega
-    have f6 : Nat.fib (k+6) = 5*Nat.fib k + 8*Nat.fib (k+1) := by
-      rw [show k+6 = (k+4)+2 by omega, Nat.fib_add_two]
-      simp only [show k+4+1 = k+5 by omega, f4, f5]
-      omega
+    have f2 := fib2 k
+    have f3 := fib3 k
+    have f4 := fib4 k
+    have f5 := fib5 k
+    have f6 := fib6 k
     have hv : 1 ≤ Nat.fib (k+1) := Nat.fib_pos.mpr (by omega)
     have r0 : ∀ j, j ≤ Nat.fib k+Nat.fib (k+1) →
         b (2*Nat.fib k+3*Nat.fib (k+1)+j) = Nat.fib k+2*Nat.fib (k+1)+j := by
@@ -209,10 +219,6 @@ lemma early_ramp (h1 : b 1 = 1) {k : ℕ} (hk : 1 ≤ k) (j : ℕ)
     | succ k =>
       have h := (intervals b rec h1 k).2 j
       simpa only [Ramp,Nat.succ_eq_add_one,Nat.add_assoc] using h hj
-
-lemma fib_value (h1 : b 1 = 1) {k : ℕ} (hk : 1 ≤ k) :
-    b (Nat.fib (k+2)) = Nat.fib (k+1) := by
-  simpa using early_ramp b rec h1 hk 0 (Nat.zero_le _)
 
 end A356988Base
 
@@ -335,9 +341,7 @@ lemma E_eq_a013655 (k : ℕ) : E k = a013655 (k+3) := by
   omega
 
 lemma S_zero : S 0 = 5 := by decide
-lemma E_zero : E 0 = 7 := by decide
 lemma H_zero : H 0 = 4 := by decide
-lemma D_zero : D 0 = 3 := by decide
 
 lemma S_succ (k : ℕ) : S (k+1) = H (k+1) + D k := by
   have hf : Nat.fib (k+5) = Nat.fib (k+3) + Nat.fib (k+4) := by
@@ -404,41 +408,41 @@ def complement (f : ℕ → ℕ) (n : ℕ) : ℕ := n-f n
 section Shape
 
 variable (f : ℕ → ℕ)
-  (small : ∀ n, 2 ≤ n → n ≤ 5 → f n = n-1)
-  (plateau : ∀ k n, S k ≤ n → n ≤ E k → f n = H k)
-  (ramp : ∀ k n, E k ≤ n → n ≤ S (k+1) → f n = n-D k)
+  (sm : ∀ n, 2 ≤ n → n ≤ 5 → f n = n-1)
+  (pl : ∀ k n, S k ≤ n → n ≤ E k → f n = H k)
+  (rp : ∀ k n, E k ≤ n → n ≤ S (k+1) → f n = n-D k)
 
-include small plateau ramp
+include sm pl rp
 
 lemma f_le (n : ℕ) (hn : 2 ≤ n) : f n ≤ n := by
   by_cases hsmall : n ≤ 5
-  · rw [small n hn hsmall]; omega
+  · rw [sm n hn hsmall]; omega
   · obtain ⟨k,hk,hk'⟩ := exists_region n (by omega)
     by_cases he : n ≤ E k
-    · rw [plateau k n hk he]
+    · rw [pl k n hk he]
       exact (H_le_S k).trans hk
-    · rw [ramp k n (by omega) (by omega)]
+    · rw [rp k n (by omega) (by omega)]
       omega
 
 lemma f_slow (n : ℕ) (hn : 2 ≤ n) : f (n+1) = f n ∨ f (n+1) = f n + 1 := by
   by_cases hs : n < 5
   · right
-    rw [small n hn (by omega), small (n+1) (by omega) (by omega)]
+    rw [sm n hn (by omega), sm (n+1) (by omega) (by omega)]
     omega
   · obtain ⟨k,hk,hk'⟩ := exists_region n (by omega)
     by_cases he : n < E k
     · left
-      rw [plateau k n hk (by omega), plateau k (n+1) (by omega) (by omega)]
+      rw [pl k n hk (by omega), pl k (n+1) (by omega) (by omega)]
     · right
       have hE : D k ≤ E k := by dsimp [E]; omega
-      rw [ramp k n (by omega) (by omega), ramp k (n+1) (by omega) (by omega)]
+      rw [rp k n (by omega) (by omega), rp k (n+1) (by omega) (by omega)]
       omega
 
 lemma f_mono {x y : ℕ} (hx : 2 ≤ x) (hxy : x ≤ y) : f x ≤ f y := by
   induction y, hxy using Nat.le_induction with
   | base => exact le_rfl
   | succ y hxy ih =>
-    have hs := f_slow f small plateau ramp y (by omega)
+    have hs := f_slow f sm pl rp y (by omega)
     omega
 
 lemma f_before (k : ℕ) : f (S k-1)+1 = H k := by
@@ -446,12 +450,12 @@ lemma f_before (k : ℕ) : f (S k-1)+1 = H k := by
   | zero =>
     rw [S_zero, H_zero]
     change f 4+1=4
-    have := small 4 (by omega) (by omega)
+    have := sm 4 (by omega) (by omega)
     omega
   | succ k =>
     have he := E_lt_S_succ k
     have hb : E k ≤ S (k+1)-1 := by omega
-    have hv := ramp k (S (k+1)-1) hb (by omega)
+    have hv := rp k (S (k+1)-1) hb (by omega)
     have hS := S_succ k
     have hpos : 0 < H (k+1) := by
       have := H_strict k
@@ -460,21 +464,21 @@ lemma f_before (k : ℕ) : f (S k-1)+1 = H k := by
 
 lemma f_after (k : ℕ) : f (E k+1) = H k+1 := by
   have he := E_lt_S_succ k
-  have hv := ramp k (E k+1) (by omega) (by omega)
+  have hv := rp k (E k+1) (by omega) (by omega)
   have hE : E k=H k+D k := rfl
   omega
 
 lemma plateau_of_k (k : ℕ) : IsPlateau f 2 (S k) (E k) := by
   have hS := S_ge_five k
   have hSE := S_lt_E k
-  have hval := plateau k (S k) le_rfl hSE.le
+  have hval := pl k (S k) le_rfl hSE.le
   refine ⟨by omega, hSE, ?_, ?_, ?_⟩
   · intro i hi hi'
-    rw [plateau k i hi hi', hval]
+    rw [pl k i hi hi', hval]
   · intro _
-    have hb := f_before f small plateau ramp k
+    have hb := f_before f sm pl rp k
     omega
-  · have ha := f_after f small plateau ramp k
+  · have ha := f_after f sm pl rp k
     omega
 
 lemma plateau_classification {s e : ℕ} (hp : IsPlateau f 2 s e) :
@@ -483,29 +487,29 @@ lemma plateau_classification {s e : ℕ} (hp : IsPlateau f 2 s e) :
   have hnext := hconst (s+1) (by omega) (by omega)
   have hs5 : 5 ≤ s := by
     by_contra h
-    have h0 := small s hs (by omega)
-    have h1 := small (s+1) (by omega) (by omega)
+    have h0 := sm s hs (by omega)
+    have h1 := sm (s+1) (by omega) (by omega)
     omega
   obtain ⟨k,hk,hk'⟩ := exists_region s hs5
   have he : s < E k := by
     by_contra h
-    have h0 := ramp k s (by omega) hk'.le
-    have h1 := ramp k (s+1) (by omega) (by omega)
+    have h0 := rp k s (by omega) hk'.le
+    have h1 := rp k (s+1) (by omega) (by omega)
     have hD : D k ≤ E k := by dsimp [E]; omega
     omega
-  have hval := plateau k s hk he.le
+  have hval := pl k s hk he.le
   have hsEq : s=S k := by
     by_contra h
-    have hprev := plateau k (s-1) (by omega) (by omega)
+    have hprev := pl k (s-1) (by omega) (by omega)
     have hleft' := hleft (by omega)
     omega
   have heEq : e=E k := by
     by_cases hlt : e < E k
-    · have h1 := plateau k (e+1) (by omega) (by omega)
+    · have h1 := pl k (e+1) (by omega) (by omega)
       omega
     · by_contra h
-      have h1 := f_after f small plateau ramp k
-      have h2 := f_mono f small plateau ramp (show 2 ≤ E k+1 by omega) (show E k+1 ≤ e by omega)
+      have h1 := f_after f sm pl rp k
+      have h2 := f_mono f sm pl rp (show 2 ≤ E k+1 by omega) (show E k+1 ≤ e by omega)
       have h3 := hconst e (by omega) le_rfl
       omega
   exact ⟨k,hsEq,heEq⟩
@@ -513,18 +517,18 @@ lemma plateau_classification {s e : ℕ} (hp : IsPlateau f 2 s e) :
 
 lemma complement_on_plateau (k n : ℕ) (hn : S k ≤ n) (hn' : n ≤ E k) :
     complement f n = n-H k := by
-  simp only [complement, plateau k n hn hn']
+  simp only [complement, pl k n hn hn']
 
 lemma complement_on_ramp (k n : ℕ) (hn : E k ≤ n) (hn' : n ≤ S (k+1)) :
     complement f n = D k := by
   have hD : D k ≤ E k := by dsimp [E]; omega
-  simp only [complement, ramp k n hn hn']
+  simp only [complement, rp k n hn hn']
   omega
 
 lemma complement_slow (n : ℕ) (hn : 2 ≤ n) :
     complement f (n+1) = complement f n ∨ complement f (n+1) = complement f n+1 := by
-  have h0 := f_le f small plateau ramp n hn
-  have h1 := f_slow f small plateau ramp n hn
+  have h0 := f_le f sm pl rp n hn
+  have h1 := f_slow f sm pl rp n hn
   dsimp [complement]
   omega
 
@@ -533,19 +537,19 @@ lemma complement_mono {x y : ℕ} (hx : 2 ≤ x) (hxy : x ≤ y) :
   induction y, hxy using Nat.le_induction with
   | base => exact le_rfl
   | succ y hxy ih =>
-    have hs := complement_slow f small plateau ramp y (by omega)
+    have hs := complement_slow f sm pl rp y (by omega)
     omega
 
 lemma complement_before (k : ℕ) : complement f (E k-1)+1 = D k := by
   have hSE := S_lt_E k
-  have hval := complement_on_plateau f small plateau ramp k (E k-1) (by omega) (by omega)
+  have hval := complement_on_plateau f sm pl rp k (E k-1) (by omega) (by omega)
   have hD : 0 < D k := Nat.fib_pos.mpr (by omega)
   have hE : E k=H k+D k := rfl
   omega
 
 lemma complement_after (k : ℕ) : complement f (S (k+1)+1) = D k+1 := by
   have hSE := S_lt_E (k+1)
-  have hval := complement_on_plateau f small plateau ramp (k+1) (S (k+1)+1) (by omega) (by omega)
+  have hval := complement_on_plateau f sm pl rp (k+1) (S (k+1)+1) (by omega) (by omega)
   have hS := S_succ k
   omega
 
@@ -554,14 +558,14 @@ lemma complement_plateau_of_k (k : ℕ) :
   have hS := S_ge_five k
   have hSE := S_lt_E k
   have hES := E_lt_S_succ k
-  have hval := complement_on_ramp f small plateau ramp k (E k) le_rfl hES.le
+  have hval := complement_on_ramp f sm pl rp k (E k) le_rfl hES.le
   refine ⟨by omega, hES, ?_, ?_, ?_⟩
   · intro i hi hi'
-    rw [complement_on_ramp f small plateau ramp k i hi hi', hval]
+    rw [complement_on_ramp f sm pl rp k i hi hi', hval]
   · intro _
-    have hb := complement_before f small plateau ramp k
+    have hb := complement_before f sm pl rp k
     omega
-  · have ha := complement_after f small plateau ramp k
+  · have ha := complement_after f sm pl rp k
     omega
 
 lemma complement_plateau_classification {s e : ℕ} (hs2 : 2 < s)
@@ -570,31 +574,31 @@ lemma complement_plateau_classification {s e : ℕ} (hs2 : 2 < s)
   have hnext := hconst (s+1) (by omega) (by omega)
   have hs5 : 5 < s := by
     by_contra h
-    have h0 := small s hs (by omega)
-    have h1 := small (s-1) (by omega) (by omega)
+    have h0 := sm s hs (by omega)
+    have h1 := sm (s-1) (by omega) (by omega)
     have hh := hleft hs2
     dsimp [complement] at hh
     omega
   obtain ⟨k,hk,hk'⟩ := exists_region s (by omega)
   have he : E k ≤ s := by
     by_contra h
-    have h0 := complement_on_plateau f small plateau ramp k s hk (by omega)
-    have h1 := complement_on_plateau f small plateau ramp k (s+1) (by omega) (by omega)
+    have h0 := complement_on_plateau f sm pl rp k s hk (by omega)
+    have h1 := complement_on_plateau f sm pl rp k (s+1) (by omega) (by omega)
     have hHS := H_le_S k
     omega
-  have hval := complement_on_ramp f small plateau ramp k s he hk'.le
+  have hval := complement_on_ramp f sm pl rp k s he hk'.le
   have hsEq : s=E k := by
     by_contra h
-    have hprev := complement_on_ramp f small plateau ramp k (s-1) (by omega) (by omega)
+    have hprev := complement_on_ramp f sm pl rp k (s-1) (by omega) (by omega)
     have hleft' := hleft hs2
     omega
   have heEq : e=S (k+1) := by
     by_cases hlt : e < S (k+1)
-    · have h1 := complement_on_ramp f small plateau ramp k (e+1) (by omega) (by omega)
+    · have h1 := complement_on_ramp f sm pl rp k (e+1) (by omega) (by omega)
       omega
     · by_contra h
-      have h1 := complement_after f small plateau ramp k
-      have h2 := complement_mono f small plateau ramp
+      have h1 := complement_after f sm pl rp k
+      have h2 := complement_mono f sm pl rp
         (show 2 ≤ S (k+1)+1 by have := S_ge_five (k+1); omega)
         (show S (k+1)+1 ≤ e by omega)
       have h3 := hconst e (by omega) le_rfl
@@ -608,50 +612,50 @@ lemma consequences :
     {s | ∃ e, IsPlateau f 2 s e} = {s | s=5 ∨ ∃ k, 5 ≤ k ∧ s=2*Nat.fib k} ∧
     {h | ∃ s e, 2<s ∧ IsPlateau (fun n => n-f n) 2 s e ∧ s-f s=h} =
       {h | ∃ k, 4 ≤ k ∧ h=Nat.fib k} := by
-  refine ⟨f_slow f small plateau ramp, ?_, ?_, ?_, ?_⟩
+  refine ⟨f_slow f sm pl rp, ?_, ?_, ?_, ?_⟩
   · ext h
     constructor
     · rintro ⟨s,e,hp,hv⟩
-      obtain ⟨k,rfl,rfl⟩ := plateau_classification f small plateau ramp hp
-      have hf := plateau k (S k) le_rfl (S_lt_E k).le
+      obtain ⟨k,rfl,rfl⟩ := plateau_classification f sm pl rp hp
+      have hf := pl k (S k) le_rfl (S_lt_E k).le
       exact ⟨k+3,by omega, by rw [← hv,hf,H_eq_lucas]⟩
     · rintro ⟨k,hk,rfl⟩
       have heq : k-3+3=k := by omega
-      refine ⟨S (k-3),E (k-3),plateau_of_k f small plateau ramp (k-3),?_⟩
-      rw [plateau (k-3) (S (k-3)) le_rfl (S_lt_E (k-3)).le, H_eq_lucas, heq]
+      refine ⟨S (k-3),E (k-3),plateau_of_k f sm pl rp (k-3),?_⟩
+      rw [pl (k-3) (S (k-3)) le_rfl (S_lt_E (k-3)).le, H_eq_lucas, heq]
   · ext e
     constructor
     · rintro ⟨s,hp⟩
-      obtain ⟨k,rfl,rfl⟩ := plateau_classification f small plateau ramp hp
+      obtain ⟨k,rfl,rfl⟩ := plateau_classification f sm pl rp hp
       exact ⟨k+3,by omega,E_eq_a013655 k⟩
     · rintro ⟨k,hk,rfl⟩
       have heq : k-3+3=k := by omega
       have hE : E (k-3)=a013655 k := by rw [E_eq_a013655,heq]
-      exact ⟨S (k-3),hE ▸ plateau_of_k f small plateau ramp (k-3)⟩
+      exact ⟨S (k-3),hE ▸ plateau_of_k f sm pl rp (k-3)⟩
   · ext s
     constructor
     · rintro ⟨e,hp⟩
-      obtain ⟨k,rfl,rfl⟩ := plateau_classification f small plateau ramp hp
+      obtain ⟨k,rfl,rfl⟩ := plateau_classification f sm pl rp hp
       by_cases hk : k=0
       · left; subst k; exact S_zero
       · exact Or.inr ⟨k+4,by omega,by simp only [S,hk,↓reduceIte]⟩
     · rintro (rfl | ⟨k,hk,rfl⟩)
-      · exact ⟨E 0,S_zero ▸ plateau_of_k f small plateau ramp 0⟩
+      · exact ⟨E 0,S_zero ▸ plateau_of_k f sm pl rp 0⟩
       · have hS : S (k-4)=2*Nat.fib k := by
           simp only [S,show k-4 ≠ 0 by omega,↓reduceIte,show k-4+4=k by omega]
-        exact ⟨E (k-4),hS ▸ plateau_of_k f small plateau ramp (k-4)⟩
+        exact ⟨E (k-4),hS ▸ plateau_of_k f sm pl rp (k-4)⟩
   · ext h
     constructor
     · rintro ⟨s,e,hs,hp,hv⟩
-      obtain ⟨k,rfl,rfl⟩ := complement_plateau_classification f small plateau ramp hs hp
-      have hf := complement_on_ramp f small plateau ramp k (E k) le_rfl (E_lt_S_succ k).le
+      obtain ⟨k,rfl,rfl⟩ := complement_plateau_classification f sm pl rp hs hp
+      have hf := complement_on_ramp f sm pl rp k (E k) le_rfl (E_lt_S_succ k).le
       exact ⟨k+4,by omega,by simpa only [complement,D,hv] using hf⟩
     · rintro ⟨k,hk,rfl⟩
       have hE := S_lt_E (k-4)
       have hS := S_ge_five (k-4)
       refine ⟨E (k-4),S (k-4+1),by omega,
-        complement_plateau_of_k f small plateau ramp (k-4),?_⟩
-      have hf := complement_on_ramp f small plateau ramp (k-4) (E (k-4)) le_rfl (E_lt_S_succ (k-4)).le
+        complement_plateau_of_k f sm pl rp (k-4),?_⟩
+      have hf := complement_on_ramp f sm pl rp (k-4) (E (k-4)) le_rfl (E_lt_S_succ (k-4)).le
       simpa only [complement,D,show k-4+4=k by omega] using hf
 
 end Shape
@@ -674,24 +678,11 @@ lemma linear_shapes (k : ℕ) :
       a b n = n-2*Nat.fib k-3*Nat.fib (k+1)) := by
   let u := Nat.fib k
   let v := Nat.fib (k+1)
-  have f2 : Nat.fib (k+2) = u+v := Nat.fib_add_two
-  have f3 : Nat.fib (k+3) = u+2*v := by
-    rw [show k+3=(k+1)+2 by omega,Nat.fib_add_two]
-    simp only [show k+1+1=k+2 by omega,f2]
-    dsimp [v]
-    omega
-  have f4 : Nat.fib (k+4) = 2*u+3*v := by
-    rw [show k+4=(k+2)+2 by omega,Nat.fib_add_two]
-    simp only [show k+2+1=k+3 by omega,f2,f3]
-    omega
-  have f5 : Nat.fib (k+5) = 3*u+5*v := by
-    rw [show k+5=(k+3)+2 by omega,Nat.fib_add_two]
-    simp only [show k+3+1=k+4 by omega,f3,f4]
-    omega
-  have f6 : Nat.fib (k+6) = 5*u+8*v := by
-    rw [show k+6=(k+4)+2 by omega,Nat.fib_add_two]
-    simp only [show k+4+1=k+5 by omega,f4,f5]
-    omega
+  have f2 : Nat.fib (k+2) = u+v := fib2 k
+  have f3 : Nat.fib (k+3) = u+2*v := fib3 k
+  have f4 : Nat.fib (k+4) = 2*u+3*v := fib4 k
+  have f5 : Nat.fib (k+5) = 3*u+5*v := fib5 k
+  have f6 : Nat.fib (k+6) = 5*u+8*v := fib6 k
   have huv : u ≤ v := Nat.fib_le_fib_succ
   have rm : ∀ x, u+2*v ≤ x → x ≤ u+3*v → b x = x-v := by
     intro x hx hx'
@@ -769,19 +760,10 @@ lemma sequence_shapes :
       (∀ n, E k ≤ n → n ≤ S (k+1) → a b n=n-D k) := by
     intro k
     have hlin := linear_shapes b rec h1 k
-    have f2 : Nat.fib (k+2)=Nat.fib k+Nat.fib (k+1) := Nat.fib_add_two
-    have f3 : Nat.fib (k+3)=Nat.fib k+2*Nat.fib (k+1) := by
-      rw [show k+3=(k+1)+2 by omega,Nat.fib_add_two]
-      simp only [show k+1+1=k+2 by omega,f2]
-      omega
-    have f4 : Nat.fib (k+4)=2*Nat.fib k+3*Nat.fib (k+1) := by
-      rw [show k+4=(k+2)+2 by omega,Nat.fib_add_two]
-      simp only [show k+2+1=k+3 by omega,f2,f3]
-      omega
-    have f5 : Nat.fib (k+5)=3*Nat.fib k+5*Nat.fib (k+1) := by
-      rw [show k+5=(k+3)+2 by omega,Nat.fib_add_two]
-      simp only [show k+3+1=k+4 by omega,f3,f4]
-      omega
+    have f2 := fib2 k
+    have f3 := fib3 k
+    have f4 := fib4 k
+    have f5 := fib5 k
     constructor
     · intro n hn hn'
       have he : E k=5*Nat.fib k+7*Nat.fib (k+1) := by simp only [E,H,D,f2,f4]; omega
