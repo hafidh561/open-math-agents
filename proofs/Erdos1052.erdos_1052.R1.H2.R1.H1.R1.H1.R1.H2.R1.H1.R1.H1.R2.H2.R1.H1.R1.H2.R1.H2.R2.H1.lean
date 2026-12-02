@@ -787,36 +787,6 @@ theorem root_carrier {p k : ℕ} {T : Finset ℕ} (hT : ∀ r ∈ T, r.Prime ∧
 
 -- ===== from E2.lean =====
 
-set_option maxHeartbeats 1000000 in
-theorem small_members4 (T : Finset ℕ)
-    (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
-    (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
-    (h11 : 11 ∉ T) :
-    ∀ r ∈ T, r ≤ 127 → r ∈ ({5, 19, 23, 29, 31, 37, 47, 53, 59, 61, 71, 73, 79, 89, 107, 113, 127} : Finset ℕ) := by
-  -- primes excluded by hT
-  have n7 : 7 ∉ T := fun h => (hT 7 h).2.2 (by simp)
-  have n17 : 17 ∉ T := fun h => (hT 17 h).2.2 (by simp)
-  have n67 : 67 ∉ T := fun h => (hT 67 h).2.2 (by simp)
-  have n83 : 83 ∉ T := fun h => (hT 83 h).2.2 (by simp)
-  -- primes excluded by closure: a prime above 3 dividing r + 1 would be a member
-  have n13 : 13 ∉ T := fun h => n7 (hcl 13 h 7 (by norm_num) (by norm_num) (by norm_num))
-  have n41 : 41 ∉ T := fun h => n7 (hcl 41 h 7 (by norm_num) (by norm_num) (by norm_num))
-  have n43 : 43 ∉ T := fun h => h11 (hcl 43 h 11 (by norm_num) (by norm_num) (by norm_num))
-  have n97 : 97 ∉ T := fun h => n7 (hcl 97 h 7 (by norm_num) (by norm_num) (by norm_num))
-  have n101 : 101 ∉ T := fun h => n17 (hcl 101 h 17 (by norm_num) (by norm_num) (by norm_num))
-  have n103 : 103 ∉ T := fun h => n13 (hcl 103 h 13 (by norm_num) (by norm_num) (by norm_num))
-  have n109 : 109 ∉ T := fun h => h11 (hcl 109 h 11 (by norm_num) (by norm_num) (by norm_num))
-  intro r hr hle
-  have hp := (hT r hr).1
-  have h3 := (hT r hr).2.1
-  -- 124 cases: excluded prime, or not a prime, or one of the seventeen listed values
-  interval_cases r <;> first | contradiction | (norm_num at hp; done) | simp
-
--- The seventeen ncparent4 lemmas share one pattern: write l + 1 = c * m, assume l is below the
--- bound, and go through the short range of m. Each case ends in one of three ways:
--- 3 ∣ l + 1 (omega), l is not a prime (norm_num), or closure puts 7 or 11 in T.
--- For c = 19, 53, 79 the range of m has at most one value and no case split is needed.
-
 theorem ncparent4_5 (T : Finset ℕ)
     (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
     (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
@@ -837,37 +807,6 @@ theorem ncparent4_5 (T : Finset ℕ)
     | omega
     | (norm_num at hp; done)
     | exact n7 (hcl _ hl 7 (by norm_num) (by norm_num) (by omega))
-
-theorem ncparent4_19 (T : Finset ℕ)
-    (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
-    (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
-    (h11 : 11 ∉ T) :
-    ∀ l ∈ T, 127 < l → 19 ∣ l + 1 → ¬ 3 ∣ l + 1 → 151 ≤ l := by
-  intro l hl h127 hd h3
-  have _ := hcl -- not needed: the only candidate below the bound is not a prime
-  have _ := h11
-  have hp := (hT l hl).1
-  by_contra hlt
-  obtain ⟨m, hm⟩ := hd
-  -- 128 < 19 * m ≤ 151 forces m = 7, and l = 132 is not a prime
-  obtain rfl : l = 132 := by omega
-  norm_num at hp
-
-theorem ncparent4_23 (T : Finset ℕ)
-    (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
-    (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
-    (h11 : 11 ∉ T) :
-    ∀ l ∈ T, 127 < l → 23 ∣ l + 1 → ¬ 3 ∣ l + 1 → 229 ≤ l := by
-  intro l hl h127 hd h3
-  have _ := hcl -- not needed: no candidate below the bound is a prime
-  have _ := h11
-  have hp := (hT l hl).1
-  by_contra hlt
-  obtain ⟨m, hm⟩ := hd
-  obtain rfl : l = 23 * m - 1 := by omega
-  have hm1 : 6 ≤ m := by omega
-  have hm2 : m ≤ 9 := by omega
-  interval_cases m <;> first | omega | exact absurd hp (by norm_num)
 
 theorem ncparent4_29 (T : Finset ℕ)
     (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
@@ -905,22 +844,6 @@ theorem ncparent4_31 (T : Finset ℕ)
     | omega
     | (norm_num at hp; done)
     | exact n7 (hcl _ hl 7 (by norm_num) (by norm_num) (by omega))
-
-theorem ncparent4_37 (T : Finset ℕ)
-    (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
-    (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
-    (h11 : 11 ∉ T) :
-    ∀ l ∈ T, 127 < l → 37 ∣ l + 1 → ¬ 3 ∣ l + 1 → 739 ≤ l := by
-  intro l hl h127 hd h3
-  have _ := hcl -- not needed: no candidate below the bound is a prime
-  have _ := h11
-  have hp := (hT l hl).1
-  by_contra hlt
-  obtain ⟨m, hm⟩ := hd
-  obtain rfl : l = 37 * m - 1 := by omega
-  have hm1 : 4 ≤ m := by omega
-  have hm2 : m ≤ 19 := by omega
-  interval_cases m <;> first | omega | exact absurd hp (by norm_num)
 
 theorem ncparent4_47 (T : Finset ℕ)
     (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
@@ -1003,27 +926,6 @@ theorem ncparent4_71 (T : Finset ℕ)
   have hm2 : m ≤ 3 := by omega
   interval_cases m <;> first | omega | exact absurd hp (by norm_num)
 
-theorem ncparent4_73 (T : Finset ℕ)
-    (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
-    (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
-    (h11 : 11 ∉ T) :
-    ∀ l ∈ T, 127 < l → 73 ∣ l + 1 → ¬ 3 ∣ l + 1 → 1459 ≤ l := by
-  intro l hl h127 hd h3
-  have _ := h11
-  have n7 : 7 ∉ T := fun h => (hT 7 h).2.2 (by simp)
-  have hp := (hT l hl).1
-  by_contra hlt
-  obtain ⟨m, hm⟩ := hd
-  obtain rfl : l = 73 * m - 1 := by omega
-  have hm1 : 2 ≤ m := by omega
-  have hm2 : m ≤ 19 := by omega
-  -- m = 14 gives the prime 1021, and 1022 = 7 * 146 puts 7 in T
-  interval_cases m <;>
-    first
-    | omega
-    | (norm_num at hp; done)
-    | exact n7 (hcl _ hl 7 (by norm_num) (by norm_num) (by omega))
-
 theorem ncparent4_79 (T : Finset ℕ)
     (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
     (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
@@ -1066,22 +968,6 @@ theorem ncparent4_107 (T : Finset ℕ)
   by_contra hlt
   obtain ⟨m, hm⟩ := hd
   obtain rfl : l = 107 * m - 1 := by omega
-  have hm1 : 2 ≤ m := by omega
-  have hm2 : m ≤ 9 := by omega
-  interval_cases m <;> first | omega | exact absurd hp (by norm_num)
-
-theorem ncparent4_113 (T : Finset ℕ)
-    (hT : ∀ r ∈ T, r.Prime ∧ 3 < r ∧ r ∉ ({7,17,67,83,331,661} : Finset ℕ))
-    (hcl : ∀ r ∈ T, ∀ s : ℕ, s.Prime → 3 < s → s ∣ r + 1 → s ∈ T)
-    (h11 : 11 ∉ T) :
-    ∀ l ∈ T, 127 < l → 113 ∣ l + 1 → ¬ 3 ∣ l + 1 → 1129 ≤ l := by
-  intro l hl h127 hd h3
-  have _ := hcl -- not needed: no candidate below the bound is a prime
-  have _ := h11
-  have hp := (hT l hl).1
-  by_contra hlt
-  obtain ⟨m, hm⟩ := hd
-  obtain rfl : l = 113 * m - 1 := by omega
   have hm1 : 2 ≤ m := by omega
   have hm2 : m ≤ 9 := by omega
   interval_cases m <;> first | omega | exact absurd hp (by norm_num)
@@ -1403,22 +1289,6 @@ lemma e3_key (S : Finset ℕ)
     (e3_groupF (19 ∈ S) (29 ∈ S) (37 ∈ S) (59 ∈ S) (73 ∈ S) (79 ∈ S) (89 ∈ S) (113 ∈ S)
       g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 hpar19) (by omega)
 
-theorem final_num4 (p m : ℕ) (S : Finset ℕ)
-    (hS : S ⊆ ({5, 19, 23, 29, 31, 37, 47, 53, 59, 61, 71, 73, 79, 89, 107, 113, 127} : Finset ℕ))
-    (h5 : 5 ∈ S)
-    (hpar5 : ∀ a ∈ ({19, 29, 59, 79, 89} : Finset ℕ), ∀ b ∈ ({19, 29, 59, 79, 89} : Finset ℕ),
-      a ∈ S → b ∈ S → a = b)
-    (hpar19 : ¬ (37 ∈ S ∧ 113 ∈ S))
-    (hp : 400 < p) (hb : (∑ c ∈ S, bud4 c) + m ≤ 6) :
-    (2048 / 2047 : ℚ) * (804 / 802) * (∏ c ∈ S, (((c : ℚ) + 1) / c * pen4 S c)) * (132 / 130) ^ m
-        * ((2 : ℚ) ^ p + 1) * 8 ^ 4 < 9 ^ 4 * 2 ^ p := by
-  have hx : (2 : ℚ) ^ 12 ≤ 2 ^ p := pow_le_pow_right₀ (by norm_num) (by omega)
-  have hx1 : (0 : ℚ) ≤ 2 ^ p + 1 := by positivity
-  linarith [mul_le_mul_of_nonneg_right (e3_key S hS h5 hpar5 hpar19 m hb) hx1]
-
--- ===== from E4.lean =====
-
-/-- Two odd primes: if `r ∣ p + 1` then `p + 1` is an even multiple of `r`, so `2 * r ≤ p + 1`. -/
 lemma q4_tail_bound_two_mul_le {p r : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hr : r.Prime) (hr3 : 3 < r)
     (hd : r ∣ p + 1) : 2 * r ≤ p + 1 := by
   obtain ⟨k, hk⟩ := hd
