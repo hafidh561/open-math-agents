@@ -11,45 +11,45 @@ Proves both parts of `OMA.S_mo_407702.main`:
    even subinterval via the mean-value inequality, and applying Lagrange interpolation.
 -/
 
-open MeasureTheory
+open MeasureTheory Finset Real Polynomial
 
-private lemma part1 (n : ℕ) (_hn : 2 ≤ n) (A : ℝ) (hA : 0 < A) :
+lemma part1 (n : ℕ) (_hn : 2 ≤ n) (A : ℝ) (hA : 0 < A) :
     ∃ (E : Set ℝ), MeasurableSet E ∧ E ⊆ Set.Icc (0 : ℝ) 1 ∧
       0 < (volume E).toReal ∧
       ((A * 1 / (volume E).toReal) ^ (2 * (n - 1))) *
-        ∫ t in E, ‖(Polynomial.X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2 <
+        ∫ t in E, ‖(X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2 <
         ∫ t in Set.Icc (0 : ℝ) 1,
-          ‖(Polynomial.X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2 := by
+          ‖(X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2 := by
   let k := 2 * (n - 1)
   have hAk : 0 < A ^ k := pow_pos hA k
   let ε : ℝ := min (1 / 2) ((2 * A ^ k)⁻¹)
-  have hε_pos : 0 < ε := lt_min (by norm_num) (inv_pos.mpr (by positivity))
+  have z1 : 0 < ε := lt_min (by norm_num) (inv_pos.mpr (by positivity))
   have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
   have hε_le_inv : ε ≤ (2 * A ^ k)⁻¹ := min_le_right _ _
   refine ⟨Set.Icc 0 ε, measurableSet_Icc, Set.Icc_subset_Icc_right (by linarith), ?_, ?_⟩
-  · simp [Real.volume_Icc, ENNReal.toReal_ofReal hε_pos.le, hε_pos]
+  · simp [volume_Icc, ENNReal.toReal_ofReal z1.le, z1]
   · have heval : ∀ t : ℝ, 0 ≤ t →
-        ‖(Polynomial.X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2 = t ^ k := by
+        ‖(X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2 = t ^ k := by
       intro t ht
-      simp only [Polynomial.eval_pow, Polynomial.eval_X, norm_pow, Complex.norm_real,
-        Real.norm_eq_abs, abs_of_nonneg ht]
+      simp only [eval_pow, eval_X, norm_pow, Complex.norm_real,
+        norm_eq_abs, abs_of_nonneg ht]
       rw [← pow_mul, mul_comm (n - 1) 2]
     have hint : ∀ c : ℝ, 0 ≤ c →
-        (∫ t in Set.Icc 0 c, ‖(Polynomial.X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2) =
+        (∫ t in Set.Icc 0 c, ‖(X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2) =
           c ^ (k + 1) / (k + 1) := by
       intro c hc
       rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hc]
-      have hcongr : Set.EqOn (fun t : ℝ => ‖(Polynomial.X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2)
+      have z2 : Set.EqOn (fun t : ℝ => ‖(X ^ (n - 1) : Polynomial ℂ).eval (t : ℂ)‖ ^ 2)
           (fun t : ℝ => t ^ k) (Set.uIcc 0 c) := by
         intro t ht
         rw [Set.uIcc_of_le hc] at ht
         exact heval t ht.1
-      rw [intervalIntegral.integral_congr hcongr, integral_pow]
+      rw [intervalIntegral.integral_congr z2, integral_pow]
       simp
-    rw [Real.volume_Icc, sub_zero, ENNReal.toReal_ofReal hε_pos.le, hint ε hε_pos.le, hint 1 zero_le_one]
+    rw [volume_Icc, sub_zero, ENNReal.toReal_ofReal z1.le, hint ε z1.le, hint 1 zero_le_one]
     have hpow : (A * 1 / ε) ^ k * (ε ^ (k + 1) / (k + 1)) = A ^ k * ε / (k + 1) := by
       rw [mul_one, div_pow, pow_succ ε k]
-      field_simp [hε_pos.ne']
+      field_simp [z1.ne']
     rw [hpow, one_pow]
     have hlt : A ^ k * ε < 1 := by
       calc A ^ k * ε ≤ A ^ k * (2 * A ^ k)⁻¹ := by gcongr
@@ -57,7 +57,7 @@ private lemma part1 (n : ℕ) (_hn : 2 ≤ n) (A : ℝ) (hA : 0 < A) :
         _ < 1 := by norm_num
     exact div_lt_div_of_pos_right hlt (by positivity)
 
-private lemma partition_exists {a b : ℝ} (hab : a < b) {E : Set ℝ}
+lemma q0 {a b : ℝ} (hab : a < b) {E : Set ℝ}
     (hEsub : E ⊆ Set.Icc a b) (N : ℕ) (hN : 1 ≤ N) :
     ∃ t : ℕ → ℝ, t 0 = a ∧ t N = b ∧ (∀ m ≤ N, t m ∈ Set.Icc a b) ∧
       (∀ m < N, t m ≤ t (m + 1)) ∧
@@ -68,28 +68,28 @@ private lemma partition_exists {a b : ℝ} (hab : a < b) {E : Set ℝ}
   have hflip : LipschitzWith 1 f := by
     rw [lipschitzWith_iff_dist_le_mul]
     intro x y
-    simp only [NNReal.coe_one, one_mul, dist_eq_norm, Real.norm_eq_abs]
+    simp only [NNReal.coe_one, one_mul, dist_eq_norm, norm_eq_abs]
     wlog hxy : x ≤ y generalizing x y
     · rw [abs_sub_comm, abs_sub_comm x y]
       exact this y x (le_of_not_ge hxy)
-    have hmono : f x ≤ f y := ENNReal.toReal_mono (hfin y)
+    have z5 : f x ≤ f y := ENNReal.toReal_mono (hfin y)
       (measure_mono (Set.inter_subset_inter_right E (Set.Icc_subset_Icc_right hxy)))
     rw [abs_sub_comm (f x) (f y), abs_sub_comm x y,
-      abs_of_nonneg (sub_nonneg.mpr hmono), abs_of_nonneg (sub_nonneg.mpr hxy)]
-    have hunion : E ∩ Set.Icc a y ⊆ (E ∩ Set.Icc a x) ∪ (E ∩ Set.Ioc x y) := by
+      abs_of_nonneg (sub_nonneg.mpr z5), abs_of_nonneg (sub_nonneg.mpr hxy)]
+    have z7 : E ∩ Set.Icc a y ⊆ (E ∩ Set.Icc a x) ∪ (E ∩ Set.Ioc x y) := by
       intro z ⟨hzE, hza, hzy⟩
       by_cases hzx : z ≤ x
       · exact Or.inl ⟨hzE, hza, hzx⟩
       · exact Or.inr ⟨hzE, lt_of_not_ge hzx, hzy⟩
     have hmeas : volume (E ∩ Set.Icc a y) ≤ volume (E ∩ Set.Icc a x) + volume (Set.Ioc x y) := by
       calc volume (E ∩ Set.Icc a y)
-          ≤ volume ((E ∩ Set.Icc a x) ∪ (E ∩ Set.Ioc x y)) := measure_mono hunion
+          ≤ volume ((E ∩ Set.Icc a x) ∪ (E ∩ Set.Ioc x y)) := measure_mono z7
         _ ≤ volume (E ∩ Set.Icc a x) + volume (E ∩ Set.Ioc x y) := measure_union_le _ _
         _ ≤ volume (E ∩ Set.Icc a x) + volume (Set.Ioc x y) := by
             gcongr; exact Set.inter_subset_right
-    have htoReal := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin x, measure_Ioc_lt_top.ne⟩) hmeas
-    rw [ENNReal.toReal_add (hfin x) measure_Ioc_lt_top.ne, Real.volume_Ioc,
-      ENNReal.toReal_ofReal (sub_nonneg.mpr hxy)] at htoReal
+    have z0 := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin x, measure_Ioc_lt_top.ne⟩) hmeas
+    rw [ENNReal.toReal_add (hfin x) measure_Ioc_lt_top.ne, volume_Ioc,
+      ENNReal.toReal_ofReal (sub_nonneg.mpr hxy)] at z0
     linarith
   have hf_cont : Continuous f := hflip.continuous
   have hfa : f a = 0 := by
@@ -112,7 +112,7 @@ private lemma partition_exists {a b : ℝ} (hab : a < b) {E : Set ℝ}
       refine ⟨⟨le_rfl, hab.le⟩, ?_⟩
       simpa [hj0] using hfa
     | succ m ih =>
-      obtain ⟨t, ht0, htj, hmono⟩ := ih (Nat.lt_of_succ_lt hm)
+      obtain ⟨t, ht0, htj, z5⟩ := ih (Nat.lt_of_succ_lt hm)
       have hlast : t (Fin.last m) ≤ b := (htj (Fin.last m)).1.2
       have hflast : f (t (Fin.last m)) = (m : ℝ) / N * (volume E).toReal := by
         simpa using (htj (Fin.last m)).2
@@ -147,7 +147,7 @@ private lemma partition_exists {a b : ℝ} (hab : a < b) {E : Set ℝ}
             show (j'.castSucc : Fin (m + 1)).succ = (j'.succ : Fin (m + 1)).castSucc from
               Fin.ext rfl,
             Fin.snoc_castSucc]
-          exact hmono j'
+          exact z5 j'
   by_cases hN1 : N = 1
   · subst hN1
     refine ⟨fun m => if m = 0 then a else b, rfl, rfl, ?_, ?_, ?_⟩
@@ -160,7 +160,7 @@ private lemma partition_exists {a b : ℝ} (hab : a < b) {E : Set ℝ}
       · simp only [↓reduceIte, Nat.cast_zero, Nat.cast_one, zero_div, zero_mul]
         exact hfa
       · simpa using hfb
-  · obtain ⟨t, ht0, htj, hmono⟩ := hstep (N - 1) (by omega)
+  · obtain ⟨t, ht0, htj, z5⟩ := hstep (N - 1) (by omega)
     refine ⟨fun m => if hm : m < N then t ⟨m, by omega⟩ else b, ?_, ?_, ?_, ?_, ?_⟩
     · simp [show (0 : ℕ) < N by omega, ht0]
     · simp
@@ -172,7 +172,7 @@ private lemma partition_exists {a b : ℝ} (hab : a < b) {E : Set ℝ}
     · intro m hm
       by_cases hm1 : m + 1 < N
       · simp only [hm, ↓reduceDIte, hm1]
-        exact hmono ⟨m, by omega⟩
+        exact z5 ⟨m, by omega⟩
       · have hm_eq : m = N - 1 := by omega
         simp only [hm, ↓reduceDIte, hm1]
         exact (htj ⟨m, by omega⟩).1.2
@@ -185,7 +185,7 @@ private lemma partition_exists {a b : ℝ} (hab : a < b) {E : Set ℝ}
         rw [this, div_self (by positivity), one_mul]
         exact hfb
 
-private lemma factorial_pow_bound (m : ℕ) (hm : 1 ≤ m) :
+lemma q1 (m : ℕ) (hm : 1 ≤ m) :
     (m : ℝ) ^ m / (m.factorial : ℝ) ≤ 3 ^ (m - 1) := by
   induction m, hm using Nat.le_induction with
   | base => norm_num
@@ -198,25 +198,25 @@ private lemma factorial_pow_bound (m : ℕ) (hm : 1 ≤ m) :
       field_simp [hk0.ne', (Nat.cast_pos.mpr (Nat.factorial_pos k)).ne']
     have hratio : ((k + 1 : ℝ) / k) ^ k ≤ 3 := by
       have h1 : (k + 1 : ℝ) / k = (1 : ℝ) / k + 1 := by field_simp [hk0.ne']; ring
-      have h2 : ((1 : ℝ) / k + 1) ^ k ≤ Real.exp 1 := by
-        calc ((1 : ℝ) / k + 1) ^ k ≤ (Real.exp ((1 : ℝ) / k)) ^ k := by
-              gcongr; exact Real.add_one_le_exp _
-          _ = Real.exp ((k : ℕ) * ((1 : ℝ) / k)) := by rw [← Real.exp_nat_mul]
-          _ = Real.exp 1 := by congr 1; field_simp [hk0.ne']
+      have h2 : ((1 : ℝ) / k + 1) ^ k ≤ exp 1 := by
+        calc ((1 : ℝ) / k + 1) ^ k ≤ (exp ((1 : ℝ) / k)) ^ k := by
+              gcongr; exact add_one_le_exp _
+          _ = exp ((k : ℕ) * ((1 : ℝ) / k)) := by rw [← exp_nat_mul]
+          _ = exp 1 := by congr 1; field_simp [hk0.ne']
       rw [h1]
-      exact h2.trans (Real.exp_one_lt_d9.le.trans (by norm_num))
+      exact h2.trans (exp_one_lt_d9.le.trans (by norm_num))
     rw [hstep, Nat.add_sub_cancel]
     calc ((k + 1 : ℝ) / k) ^ k * ((k : ℝ) ^ k / (k.factorial : ℝ))
         ≤ 3 * 3 ^ (k - 1) := by gcongr
       _ = 3 ^ ((k - 1) + 1) := by rw [pow_succ']
       _ = 3 ^ k := by congr 1; omega
 
-private lemma sum_inv_factorial_mul (n : ℕ) (hn : 1 ≤ n) :
+lemma q2 (n : ℕ) (hn : 1 ≤ n) :
     ∑ j : Fin n, (1 : ℝ) / ((j.1.factorial * (n - 1 - j.1).factorial : ℕ) : ℝ) =
       2 ^ (n - 1) / ((n - 1).factorial : ℝ) := by
   have hfac : ((n - 1).factorial : ℝ) ≠ 0 := (Nat.cast_pos.mpr (Nat.factorial_pos _)).ne'
   apply mul_right_cancel₀ hfac
-  rw [Finset.sum_mul, div_mul_cancel₀ _ hfac]
+  rw [sum_mul, div_mul_cancel₀ _ hfac]
   have hterm : ∀ j : Fin n,
       (1 : ℝ) / ((j.1.factorial * (n - 1 - j.1).factorial : ℕ) : ℝ) * ((n - 1).factorial : ℝ) =
         ((n - 1).choose j.1 : ℝ) := by
@@ -230,7 +230,7 @@ private lemma sum_inv_factorial_mul (n : ℕ) (hn : 1 ≤ n) :
   conv_lhs => rw [hn1]
   exact Nat.sum_range_choose (n - 1)
 
-private lemma const_bound (n : ℕ) (hn : 2 ≤ n) :
+lemma q3 (n : ℕ) (hn : 2 ≤ n) :
     (2 * n - 1 : ℝ) * ((2 ^ (n - 1) * (2 * n - 1 : ℝ) ^ (n - 1)) / ((n - 1).factorial : ℝ)) ^ 2 ≤
       24 ^ (2 * n - 1) := by
   let m := n - 1
@@ -250,7 +250,7 @@ private lemma const_bound (n : ℕ) (hn : 2 ≤ n) :
     calc 2 ^ m * (2 * m + 1 : ℝ) ^ m / (m.factorial : ℝ)
         ≤ 2 ^ m * (3 * m : ℝ) ^ m / (m.factorial : ℝ) := by gcongr
       _ = 2 ^ m * 3 ^ m * ((m : ℝ) ^ m / (m.factorial : ℝ)) := by rw [mul_pow]; ring
-      _ ≤ 2 ^ m * 3 ^ m * 3 ^ (m - 1) := by gcongr; exact factorial_pow_bound m hm
+      _ ≤ 2 ^ m * 3 ^ m * 3 ^ (m - 1) := by gcongr; exact q1 m hm
       _ ≤ 2 ^ m * 3 ^ m * 3 ^ m := by gcongr; norm_num; omega
       _ = (2 * 3 * 3 : ℝ) ^ m := by rw [mul_pow, mul_pow]
       _ = 18 ^ m := by norm_num
@@ -268,7 +268,7 @@ private lemma const_bound (n : ℕ) (hn : 2 ≤ n) :
     _ = 24 * ((4 / 3 : ℝ) * 18) ^ (2 * m) := by rw [← mul_pow]
     _ = 24 ^ (2 * m + 1) := by norm_num; rw [← pow_succ']
 
-private lemma exists_le_avg {a b : ℝ} {S : Set ℝ} (hSm : MeasurableSet S)
+lemma q4 {a b : ℝ} {S : Set ℝ} (hSm : MeasurableSet S)
     (hSsub : S ⊆ Set.Icc a b) (hSpos : 0 < (volume S).toReal)
     {g : ℝ → ℝ} (hg : Continuous g) :
     ∃ x ∈ S, g x ≤ (∫ t in S, g t) / (volume S).toReal := by
@@ -301,79 +301,79 @@ private lemma exists_le_avg {a b : ℝ} {S : Set ℝ} (hSm : MeasurableSet S)
       div_mul_cancel₀ _ hSpos.ne', sub_self]
   linarith
 
-private lemma prod_erase_dist_ge (n : ℕ) (j : Fin n) :
-    ∏ k ∈ Finset.univ.erase j, (if j.1 < k.1 then k.1 - j.1 else j.1 - k.1) =
+lemma q5 (n : ℕ) (j : Fin n) :
+    ∏ k ∈ univ.erase j, (if j.1 < k.1 then k.1 - j.1 else j.1 - k.1) =
       j.1.factorial * (n - 1 - j.1).factorial := by
-  have huniv : Finset.univ.erase j =
-      (Finset.univ.filter fun k : Fin n => k.1 < j.1) ∪
-      (Finset.univ.filter fun k : Fin n => j.1 < k.1) := by
+  have huniv : univ.erase j =
+      (univ.filter fun k : Fin n => k.1 < j.1) ∪
+      (univ.filter fun k : Fin n => j.1 < k.1) := by
     ext k
-    simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.mem_union, Finset.mem_filter,
+    simp only [mem_erase, mem_univ, and_true, mem_union, mem_filter,
       true_and]
     omega
-  have hdisj : Disjoint (Finset.univ.filter fun k : Fin n => k.1 < j.1)
-      (Finset.univ.filter fun k : Fin n => j.1 < k.1) := by
-    rw [Finset.disjoint_filter]
+  have hdisj : Disjoint (univ.filter fun k : Fin n => k.1 < j.1)
+      (univ.filter fun k : Fin n => j.1 < k.1) := by
+    rw [disjoint_filter]
     intro k _ h1 h2; omega
-  rw [huniv, Finset.prod_union hdisj]
-  have hleft : ∏ k ∈ Finset.univ.filter (fun k : Fin n => k.1 < j.1),
+  rw [huniv, prod_union hdisj]
+  have hleft : ∏ k ∈ univ.filter (fun k : Fin n => k.1 < j.1),
       (if j.1 < k.1 then k.1 - j.1 else j.1 - k.1) = j.1.factorial := by
-    have hcongr : ∀ k ∈ Finset.univ.filter (fun k : Fin n => k.1 < j.1),
+    have z2 : ∀ k ∈ univ.filter (fun k : Fin n => k.1 < j.1),
         (if j.1 < k.1 then k.1 - j.1 else j.1 - k.1) = j.1 - k.1 := by
       intro k hk
-      rw [Finset.mem_filter] at hk
+      rw [mem_filter] at hk
       rw [if_neg (by omega)]
-    rw [Finset.prod_congr rfl hcongr]
-    rw [← Finset.prod_Ico_id_eq_factorial j.1]
-    refine Finset.prod_bij (fun k _ => j.1 - k.1) ?_ ?_ ?_ (fun _ _ => rfl)
+    rw [prod_congr rfl z2]
+    rw [← prod_Ico_id_eq_factorial j.1]
+    refine prod_bij (fun k _ => j.1 - k.1) ?_ ?_ ?_ (fun _ _ => rfl)
     · intro k hk
-      rw [Finset.mem_filter] at hk
-      rw [Finset.mem_Ico]
+      rw [mem_filter] at hk
+      rw [mem_Ico]
       omega
     · intro k₁ hk₁ k₂ hk₂ h
-      rw [Finset.mem_filter] at hk₁ hk₂
+      rw [mem_filter] at hk₁ hk₂
       ext; omega
     · intro m hm
-      rw [Finset.mem_Ico] at hm
-      refine ⟨⟨j.1 - m, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩,
+      rw [mem_Ico] at hm
+      refine ⟨⟨j.1 - m, by omega⟩, mem_filter.mpr ⟨mem_univ _, by dsimp; omega⟩,
         by dsimp; omega⟩
-  have hright : ∏ k ∈ Finset.univ.filter (fun k : Fin n => j.1 < k.1),
+  have hright : ∏ k ∈ univ.filter (fun k : Fin n => j.1 < k.1),
       (if j.1 < k.1 then k.1 - j.1 else j.1 - k.1) = (n - 1 - j.1).factorial := by
-    have hcongr : ∀ k ∈ Finset.univ.filter (fun k : Fin n => j.1 < k.1),
+    have z2 : ∀ k ∈ univ.filter (fun k : Fin n => j.1 < k.1),
         (if j.1 < k.1 then k.1 - j.1 else j.1 - k.1) = k.1 - j.1 := by
       intro k hk
-      rw [Finset.mem_filter] at hk
+      rw [mem_filter] at hk
       rw [if_pos hk.2]
-    rw [Finset.prod_congr rfl hcongr]
-    rw [← Finset.prod_Ico_id_eq_factorial (n - 1 - j.1)]
-    refine Finset.prod_bij (fun k _ => k.1 - j.1) ?_ ?_ ?_ (fun _ _ => rfl)
+    rw [prod_congr rfl z2]
+    rw [← prod_Ico_id_eq_factorial (n - 1 - j.1)]
+    refine prod_bij (fun k _ => k.1 - j.1) ?_ ?_ ?_ (fun _ _ => rfl)
     · intro k hk
-      rw [Finset.mem_filter] at hk
-      rw [Finset.mem_Ico]
+      rw [mem_filter] at hk
+      rw [mem_Ico]
       omega
     · intro k₁ hk₁ k₂ hk₂ h
-      rw [Finset.mem_filter] at hk₁ hk₂
+      rw [mem_filter] at hk₁ hk₂
       ext; omega
     · intro m hm
-      rw [Finset.mem_Ico] at hm
-      refine ⟨⟨j.1 + m, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩,
+      rw [mem_Ico] at hm
+      refine ⟨⟨j.1 + m, by omega⟩, mem_filter.mpr ⟨mem_univ _, by dsimp; omega⟩,
         by dsimp; omega⟩
   rw [hleft, hright]
 
-private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natDegree < n)
+lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natDegree < n)
     (a b : ℝ) (hab : a < b) (E : Set ℝ) (hEm : MeasurableSet E) (hEsub : E ⊆ Set.Icc a b)
     (hEpos : 0 < (volume E).toReal) :
     ∫ t in Set.Icc a b, ‖P.eval (t : ℂ)‖ ^ 2 ≤
       (24 * (b - a) / (volume E).toReal) ^ (2 * n - 1) *
         ∫ t in E, ‖P.eval (t : ℂ)‖ ^ 2 := by
-  have hg_cont : Continuous (fun t : ℝ => ‖P.eval (t : ℂ)‖ ^ 2) := by fun_prop
+  have z4 : Continuous (fun t : ℝ => ‖P.eval (t : ℂ)‖ ^ 2) := by fun_prop
   by_cases hn1 : n = 1
   · subst hn1
     have hdeg0 : P.natDegree = 0 := by omega
-    obtain ⟨c, rfl⟩ := Polynomial.natDegree_eq_zero.mp hdeg0
-    simp only [Polynomial.eval_C, setIntegral_const, smul_eq_mul]
+    obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp hdeg0
+    simp only [eval_C, setIntegral_const, smul_eq_mul]
     have hvol_eq : (volume.real (Set.Icc a b)) = b - a := by
-      simp [Measure.real_def, Real.volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr hab.le)]
+      simp [Measure.real_def, volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr hab.le)]
     have hvolE_eq : (volume.real E) = (volume E).toReal := rfl
     rw [hvol_eq, hvolE_eq]
     have hba : b - a ≤ (24 * (b - a) / (volume E).toReal) * (volume E).toReal := by
@@ -387,7 +387,7 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
     let N := 2 * n - 1
     have hN : 1 ≤ N := by omega
     have hN0 : (0 : ℝ) < N := by positivity
-    obtain ⟨t, ht0, htN, htIcc, htmono, htm⟩ := partition_exists hab hEsub N hN
+    obtain ⟨t, ht0, htN, htIcc, htmono, htm⟩ := q0 hab hEsub N hN
     have hchunk : ∀ m < N, (volume (E ∩ Set.Icc (t m) (t (m + 1)))).toReal = (volume E).toReal / N := by
       intro m hm
       let A := E ∩ Set.Icc a (t m)
@@ -396,7 +396,7 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
       have hB_fin : volume B ≠ ⊤ := ne_top_of_le_ne_top measure_Icc_lt_top.ne (measure_mono Set.inter_subset_right)
       have hAm : MeasurableSet A := hEm.inter measurableSet_Icc
       have hBm : MeasurableSet B := hEm.inter measurableSet_Icc
-      have hunion : A ∪ B = E ∩ Set.Icc a (t (m + 1)) := by
+      have z7 : A ∪ B = E ∩ Set.Icc a (t (m + 1)) := by
         ext z
         simp only [A, B, Set.mem_union, Set.mem_inter_iff, Set.mem_Icc]
         constructor
@@ -412,11 +412,11 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
         simp [le_antisymm h1 h2]
       have hvol_inter : volume (A ∩ B) = 0 := measure_mono_null hinter (by simp)
       have hadd := measure_union_add_inter (μ := volume) A hBm
-      rw [hunion, hvol_inter, add_zero] at hadd
-      have htoReal := congrArg ENNReal.toReal hadd
-      rw [ENNReal.toReal_add hA_fin hB_fin, htm m hm.le, htm (m + 1) hm] at htoReal
+      rw [z7, hvol_inter, add_zero] at hadd
+      have z0 := congrArg ENNReal.toReal hadd
+      rw [ENNReal.toReal_add hA_fin hB_fin, htm m hm.le, htm (m + 1) hm] at z0
       change ((m + 1 : ℕ) : ℝ) / N * (volume E).toReal =
-        (m : ℝ) / N * (volume E).toReal + (volume B).toReal at htoReal
+        (m : ℝ) / N * (volume E).toReal + (volume B).toReal at z0
       have hdiv : ((m + 1 : ℕ) : ℝ) / N * (volume E).toReal =
           (m : ℝ) / N * (volume E).toReal + (volume E).toReal / N := by
         push_cast; ring
@@ -426,25 +426,25 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
       intro m hm
       have hle : volume (E ∩ Set.Icc (t m) (t (m + 1))) ≤ volume (Set.Icc (t m) (t (m + 1))) :=
         measure_mono Set.inter_subset_right
-      have htoReal := ENNReal.toReal_mono measure_Icc_lt_top.ne hle
-      rw [hchunk m hm, Real.volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr (htmono m hm))] at htoReal
-      exact htoReal
+      have z0 := ENNReal.toReal_mono measure_Icc_lt_top.ne hle
+      rw [hchunk m hm, volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr (htmono m hm))] at z0
+      exact z0
     have hx_ex : ∀ j : Fin n, ∃ x ∈ E ∩ Set.Icc (t (2 * j.1)) (t (2 * j.1 + 1)),
         ‖P.eval (x : ℂ)‖ ^ 2 ≤
           (∫ s in E ∩ Set.Icc (t (2 * j.1)) (t (2 * j.1 + 1)), ‖P.eval (s : ℂ)‖ ^ 2) /
             (volume (E ∩ Set.Icc (t (2 * j.1)) (t (2 * j.1 + 1)))).toReal := by
       intro j
       have hj : 2 * j.1 < N := by omega
-      refine exists_le_avg (a := a) (b := b) (hEm.inter measurableSet_Icc) ?_ ?_ hg_cont
+      refine q4 (a := a) (b := b) (hEm.inter measurableSet_Icc) ?_ ?_ z4
       · exact Set.inter_subset_left.trans hEsub
       · rw [hchunk (2 * j.1) hj]
         exact div_pos hEpos hN0
     choose x hx_mem hx_le using hx_ex
-    let M := Real.sqrt ((N / (volume E).toReal) * ∫ s in E, ‖P.eval (s : ℂ)‖ ^ 2)
-    have hM_nonneg : 0 ≤ M := Real.sqrt_nonneg _
+    let M := sqrt ((N / (volume E).toReal) * ∫ s in E, ‖P.eval (s : ℂ)‖ ^ 2)
+    have hM_nonneg : 0 ≤ M := sqrt_nonneg _
     have hEfin : volume E ≠ ⊤ := ne_top_of_le_ne_top measure_Icc_lt_top.ne (measure_mono hEsub)
     have hintE : IntegrableOn (fun s : ℝ => ‖P.eval (s : ℂ)‖ ^ 2) E :=
-      hg_cont.continuousOn.integrableOn_Icc.mono_set hEsub
+      z4.continuousOn.integrableOn_Icc.mono_set hEsub
     have hx_bound : ∀ j : Fin n, ‖P.eval (x j : ℂ)‖ ≤ M := by
       intro j
       have hj : 2 * j.1 < N := by omega
@@ -463,27 +463,27 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
               rw [hchunk (2 * j.1) hj]; field_simp [hEpos.ne', hN0.ne']
           _ ≤ (N / (volume E).toReal) * ∫ s in E, ‖P.eval (s : ℂ)‖ ^ 2 := by
               gcongr
-      rw [← Real.sqrt_sq (norm_nonneg _)]
-      exact Real.sqrt_le_sqrt hsq
+      rw [← sqrt_sq (norm_nonneg _)]
+      exact sqrt_le_sqrt hsq
     have hsep : ∀ j k : Fin n, j ≠ k →
         ((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ) * ((volume E).toReal / N) ≤
           ‖(x j : ℂ) - (x k : ℂ)‖ := by
       intro j k hjk
-      rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-      have hsum_gap : ∀ p q : ℕ, p ≤ q → q ≤ N →
+      rw [← Complex.ofReal_sub, Complex.norm_real, norm_eq_abs]
+      have z6 : ∀ p q : ℕ, p ≤ q → q ≤ N →
           ((q - p : ℕ) : ℝ) * ((volume E).toReal / N) ≤ t q - t p := by
         intro p q hpq hqN
-        have htel : t q - t p = ∑ m ∈ Finset.Ico p q, (t (m + 1) - t m) := by
+        have htel : t q - t p = ∑ m ∈ Ico p q, (t (m + 1) - t m) := by
           induction q, hpq using Nat.le_induction with
           | base => simp
-          | succ k hk ih => rw [Finset.sum_Ico_succ_top hk, ← ih (by omega)]; ring
+          | succ k hk ih => rw [sum_Ico_succ_top hk, ← ih (by omega)]; ring
         rw [htel]
         calc ((q - p : ℕ) : ℝ) * ((volume E).toReal / N)
-            = ∑ _m ∈ Finset.Ico p q, ((volume E).toReal / N) := by
-              simp [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
-          _ ≤ ∑ m ∈ Finset.Ico p q, (t (m + 1) - t m) := by
-              refine Finset.sum_le_sum fun m hm => hgap m ?_
-              rw [Finset.mem_Ico] at hm; omega
+            = ∑ _m ∈ Ico p q, ((volume E).toReal / N) := by
+              simp [sum_const, Nat.card_Ico, nsmul_eq_mul]
+          _ ≤ ∑ m ∈ Ico p q, (t (m + 1) - t m) := by
+              refine sum_le_sum fun m hm => hgap m ?_
+              rw [mem_Ico] at hm; omega
       by_cases hlt : j.1 < k.1
       · rw [if_pos hlt, abs_sub_comm]
         have hxj : x j ≤ t (2 * j.1 + 1) := (hx_mem j).2.2
@@ -493,7 +493,7 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
         have hpos_step : 0 ≤ (volume E).toReal / N := div_nonneg ENNReal.toReal_nonneg hN0.le
         calc ((k.1 - j.1 : ℕ) : ℝ) * ((volume E).toReal / N)
             ≤ ((2 * k.1 - (2 * j.1 + 1) : ℕ) : ℝ) * ((volume E).toReal / N) := by gcongr
-          _ ≤ t (2 * k.1) - t (2 * j.1 + 1) := hsum_gap _ _ (by omega) (by omega)
+          _ ≤ t (2 * k.1) - t (2 * j.1 + 1) := z6 _ _ (by omega) (by omega)
           _ ≤ x k - x j := by linarith
           _ ≤ |x k - x j| := le_abs_self _
       · have hgt : k.1 < j.1 := by omega
@@ -505,10 +505,10 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
         have hpos_step : 0 ≤ (volume E).toReal / N := div_nonneg ENNReal.toReal_nonneg hN0.le
         calc ((j.1 - k.1 : ℕ) : ℝ) * ((volume E).toReal / N)
             ≤ ((2 * j.1 - (2 * k.1 + 1) : ℕ) : ℝ) * ((volume E).toReal / N) := by gcongr
-          _ ≤ t (2 * j.1) - t (2 * k.1 + 1) := hsum_gap _ _ (by omega) (by omega)
+          _ ≤ t (2 * j.1) - t (2 * k.1 + 1) := z6 _ _ (by omega) (by omega)
           _ ≤ x j - x k := by linarith
           _ ≤ |x j - x k| := le_abs_self _
-    have hinj : Set.InjOn (fun j : Fin n => (x j : ℂ)) (Finset.univ : Finset (Fin n)) := by
+    have hinj : Set.InjOn (fun j : Fin n => (x j : ℂ)) (univ : Finset (Fin n)) := by
       intro j _ k _ hjk
       by_contra hne
       have hpos : 0 < ‖(x j : ℂ) - (x k : ℂ)‖ := by
@@ -518,9 +518,9 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
             ((volume E).toReal / N) := mul_pos (by exact_mod_cast h1) (div_pos hEpos hN0)
         linarith [hsep j k hne]
       simp [hjk] at hpos
-    have hdeg' : P.degree < ((Finset.univ : Finset (Fin n)).card : WithBot ℕ) := by
-      rw [Finset.card_univ, Fintype.card_fin]
-      exact (Polynomial.degree_le_natDegree).trans_lt (Nat.cast_lt.mpr hdeg)
+    have hdeg' : P.degree < ((univ : Finset (Fin n)).card : WithBot ℕ) := by
+      rw [card_univ, Fintype.card_fin]
+      exact (degree_le_natDegree).trans_lt (Nat.cast_lt.mpr hdeg)
     have hinterp := Lagrange.eq_interpolate hinj hdeg'
     have hpt : ∀ u ∈ Set.Icc a b,
         ‖P.eval (u : ℂ)‖ ≤
@@ -528,33 +528,33 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
             (2 ^ (n - 1) / ((n - 1).factorial : ℝ)) := by
       intro u hu
       conv_lhs => rw [hinterp, Lagrange.interpolate_apply]
-      rw [Polynomial.eval_finsetSum]
+      rw [eval_finsetSum]
       calc ‖∑ j : Fin n, (Polynomial.C (P.eval (x j : ℂ)) *
-              Lagrange.basis Finset.univ (fun k => (x k : ℂ)) j).eval (u : ℂ)‖
+              Lagrange.basis univ (fun k => (x k : ℂ)) j).eval (u : ℂ)‖
           ≤ ∑ j : Fin n, ‖(Polynomial.C (P.eval (x j : ℂ)) *
-              Lagrange.basis Finset.univ (fun k => (x k : ℂ)) j).eval (u : ℂ)‖ :=
+              Lagrange.basis univ (fun k => (x k : ℂ)) j).eval (u : ℂ)‖ :=
             norm_sum_le _ _
         _ = ∑ j : Fin n, ‖P.eval (x j : ℂ)‖ *
-              ∏ k ∈ Finset.univ.erase j, (‖(x j : ℂ) - (x k : ℂ)‖⁻¹ * ‖(u : ℂ) - (x k : ℂ)‖) := by
-            refine Finset.sum_congr rfl fun j _ => ?_
-            simp only [Polynomial.eval_mul, Polynomial.eval_C, norm_mul, Lagrange.basis,
-              Polynomial.eval_prod, norm_prod, Lagrange.basisDivisor, Polynomial.eval_sub,
-              Polynomial.eval_X, norm_inv]
+              ∏ k ∈ univ.erase j, (‖(x j : ℂ) - (x k : ℂ)‖⁻¹ * ‖(u : ℂ) - (x k : ℂ)‖) := by
+            refine sum_congr rfl fun j _ => ?_
+            simp only [eval_mul, eval_C, norm_mul, Lagrange.basis,
+              eval_prod, norm_prod, Lagrange.basisDivisor, eval_sub,
+              eval_X, norm_inv]
         _ ≤ ∑ j : Fin n, M *
-              ∏ k ∈ Finset.univ.erase j,
+              ∏ k ∈ univ.erase j,
                 ((((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ) *
                   ((volume E).toReal / N))⁻¹ * (b - a)) := by
-            refine Finset.sum_le_sum fun j _ => ?_
-            refine mul_le_mul (hx_bound j) ?_ (Finset.prod_nonneg fun _ _ => by positivity) hM_nonneg
-            refine Finset.prod_le_prod (fun _ _ => by positivity) fun k hk => ?_
-            have hjk : j ≠ k := (Finset.mem_erase.mp hk).1.symm
+            refine sum_le_sum fun j _ => ?_
+            refine mul_le_mul (hx_bound j) ?_ (prod_nonneg fun _ _ => by positivity) hM_nonneg
+            refine prod_le_prod (fun _ _ => by positivity) fun k hk => ?_
+            have hjk : j ≠ k := (mem_erase.mp hk).1.symm
             have hne0 : 0 < ((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ) *
                 ((volume E).toReal / N) := by
               have h1 : 1 ≤ if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 := by
                 by_cases hlt : j.1 < k.1 <;> simp [hlt] <;> omega
               exact mul_pos (by exact_mod_cast h1) (div_pos hEpos hN0)
             have hnum : ‖(u : ℂ) - (x k : ℂ)‖ ≤ b - a := by
-              rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+              rw [← Complex.ofReal_sub, Complex.norm_real, norm_eq_abs]
               have hxkIcc : x k ∈ Set.Icc a b := hEsub (hx_mem k).1
               rw [abs_sub_le_iff]
               constructor <;> linarith [hu.1, hu.2, hxkIcc.1, hxkIcc.2]
@@ -562,42 +562,42 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
             exact inv_anti₀ hne0 (hsep j k hjk)
         _ = ∑ j : Fin n, M * ((N * (b - a) / (volume E).toReal) ^ (n - 1) *
               (1 / ((j.1.factorial * (n - 1 - j.1).factorial : ℕ) : ℝ))) := by
-            refine Finset.sum_congr rfl fun j _ => ?_
+            refine sum_congr rfl fun j _ => ?_
             congr 1
-            rw [Finset.prod_mul_distrib]
-            have hcard : (Finset.univ.erase j : Finset (Fin n)).card = n - 1 := by
-              rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
-            have hnum : ∏ _k ∈ Finset.univ.erase j, (b - a) = (b - a) ^ (n - 1) := by
-              rw [Finset.prod_const, hcard]
-            have hden : ∏ k ∈ Finset.univ.erase j,
+            rw [prod_mul_distrib]
+            have hcard : (univ.erase j : Finset (Fin n)).card = n - 1 := by
+              rw [card_erase_of_mem (mem_univ j), card_univ, Fintype.card_fin]
+            have hnum : ∏ _k ∈ univ.erase j, (b - a) = (b - a) ^ (n - 1) := by
+              rw [prod_const, hcard]
+            have hden : ∏ k ∈ univ.erase j,
                   (((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ) *
                     ((volume E).toReal / N))⁻¹ =
                 (N / (volume E).toReal) ^ (n - 1) *
                   (1 / ((j.1.factorial * (n - 1 - j.1).factorial : ℕ) : ℝ)) := by
-              have hprod : ∏ k ∈ Finset.univ.erase j,
+              have hprod : ∏ k ∈ univ.erase j,
                     (((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ) *
                       ((volume E).toReal / N))⁻¹ =
-                  (∏ k ∈ Finset.univ.erase j,
+                  (∏ k ∈ univ.erase j,
                     (((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ))⁻¹) *
-                  (∏ _k ∈ Finset.univ.erase j, ((volume E).toReal / N)⁻¹) := by
-                rw [← Finset.prod_mul_distrib]
-                refine Finset.prod_congr rfl fun k _ => mul_inv _ _
-              have hinv : (∏ k ∈ Finset.univ.erase j,
+                  (∏ _k ∈ univ.erase j, ((volume E).toReal / N)⁻¹) := by
+                rw [← prod_mul_distrib]
+                refine prod_congr rfl fun k _ => mul_inv _ _
+              have hinv : (∏ k ∈ univ.erase j,
                     (((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ))⁻¹) =
-                  (∏ k ∈ Finset.univ.erase j,
+                  (∏ k ∈ univ.erase j,
                     ((if j.1 < k.1 then k.1 - j.1 else j.1 - k.1 : ℕ) : ℝ))⁻¹ := by
-                rw [Finset.prod_inv_distrib]
-              rw [hprod, Finset.prod_const, hcard, inv_div, hinv, mul_comm]
+                rw [prod_inv_distrib]
+              rw [hprod, prod_const, hcard, inv_div, hinv, mul_comm]
               congr 1
               rw [one_div]
               congr 1
               norm_cast
-              exact prod_erase_dist_ge n j
+              exact q5 n j
             rw [hnum, hden, mul_div_right_comm (N : ℝ) (b - a), mul_pow]
             ring
         _ = M * (N * (b - a) / (volume E).toReal) ^ (n - 1) *
               (2 ^ (n - 1) / ((n - 1).factorial : ℝ)) := by
-            rw [← Finset.mul_sum, ← Finset.mul_sum, sum_inv_factorial_mul n hn]
+            rw [← mul_sum, ← mul_sum, q2 n hn]
             ring
     let C := M * (N * (b - a) / (volume E).toReal) ^ (n - 1) *
       (2 ^ (n - 1) / ((n - 1).factorial : ℝ))
@@ -607,17 +607,17 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
       have h2 := norm_nonneg (P.eval (u : ℂ))
       nlinarith [sq_nonneg (C - ‖P.eval (u : ℂ)‖)]
     have hint_Icc : IntegrableOn (fun u : ℝ => ‖P.eval (u : ℂ)‖ ^ 2) (Set.Icc a b) :=
-      hg_cont.continuousOn.integrableOn_Icc
+      z4.continuousOn.integrableOn_Icc
     have hint_C : IntegrableOn (fun _ : ℝ => C ^ 2) (Set.Icc a b) :=
       integrableOn_const measure_Icc_lt_top.ne
-    have hint_le : ∫ u in Set.Icc a b, ‖P.eval (u : ℂ)‖ ^ 2 ≤ ∫ _u in Set.Icc a b, C ^ 2 :=
+    have z3 : ∫ u in Set.Icc a b, ‖P.eval (u : ℂ)‖ ^ 2 ≤ ∫ _u in Set.Icc a b, C ^ 2 :=
       setIntegral_mono_on hint_Icc hint_C measurableSet_Icc hsq_bound
-    rw [setIntegral_const, smul_eq_mul] at hint_le
+    rw [setIntegral_const, smul_eq_mul] at z3
     have hvol_Icc : volume.real (Set.Icc a b) = b - a := by
-      simp [Measure.real_def, Real.volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr hab.le)]
-    rw [hvol_Icc] at hint_le
+      simp [Measure.real_def, volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr hab.le)]
+    rw [hvol_Icc] at z3
     have hM_sq : M ^ 2 = (N / (volume E).toReal) * ∫ s in E, ‖P.eval (s : ℂ)‖ ^ 2 := by
-      refine Real.sq_sqrt (mul_nonneg (div_nonneg hN0.le ENNReal.toReal_nonneg) ?_)
+      refine sq_sqrt (mul_nonneg (div_nonneg hN0.le ENNReal.toReal_nonneg) ?_)
       exact integral_nonneg fun _ => sq_nonneg _
     have hC_eq : (b - a) * C ^ 2 =
         ((N : ℝ) * (2 ^ (n - 1) * (N : ℝ) ^ (n - 1) / ((n - 1).factorial : ℝ)) ^ 2) *
@@ -653,13 +653,13 @@ private lemma part2 (n : ℕ) (hn : 1 ≤ n) (P : Polynomial ℂ) (hdeg : P.natD
         change ((2 * n - 1 : ℕ) : ℝ) = 2 * (n : ℝ) - 1
         rw [Nat.cast_sub h2n]; push_cast; rfl
       rw [hN_cast]
-      exact const_bound n hn2
+      exact q3 n hn2
     have hintE_nonneg : 0 ≤ ∫ s in E, ‖P.eval (s : ℂ)‖ ^ 2 :=
       integral_nonneg fun _ => sq_nonneg _
     have hratio_nonneg : 0 ≤ ((b - a) / (volume E).toReal) ^ (2 * n - 1) :=
       pow_nonneg (div_nonneg (sub_nonneg.mpr hab.le) ENNReal.toReal_nonneg) _
     calc ∫ u in Set.Icc a b, ‖P.eval (u : ℂ)‖ ^ 2
-        ≤ (b - a) * C ^ 2 := hint_le
+        ≤ (b - a) * C ^ 2 := z3
       _ = ((N : ℝ) * (2 ^ (n - 1) * (N : ℝ) ^ (n - 1) / ((n - 1).factorial : ℝ)) ^ 2) *
             ((b - a) / (volume E).toReal) ^ (2 * n - 1) *
             ∫ s in E, ‖P.eval (s : ℂ)‖ ^ 2 := hC_eq
