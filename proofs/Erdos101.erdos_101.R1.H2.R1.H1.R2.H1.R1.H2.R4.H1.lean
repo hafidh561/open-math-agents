@@ -17,22 +17,33 @@ namespace E101Uq
 variable {k : Type*} [Field k] [Infinite k]
 open MvPolynomial
 
-lemma ev_aev (F : MvPolynomial (Fin 2) k) (g : Fin 2 → MvPolynomial (Fin 2) k) (v : Fin 2 → k) :
+abbrev M2 (k : Type*) [Field k] := MvPolynomial (Fin 2) k
+abbrev V (k : Type*) := Fin 2 → k
+abbrev M1 (k : Type*) [Field k] := MvPolynomial (Fin 1) k
+abbrev Pk (k : Type*) [Field k] := Polynomial k
+abbrev F2 := Fin 2
+abbrev F4 := Fin 4
+abbrev M2R := MvPolynomial (Fin 2) ℝ
+abbrev M2Seq := MvPolynomial (Fin 2) (ℕ → ℝ)
+abbrev Seq := ℕ → Fin 2 → ℝ
+abbrev VR := Fin 2 → ℝ
+
+lemma ev_aev (F : M2 k) (g : F2 → M2 k) (v : V k) :
     eval v (aeval g F) = eval (fun i => eval v (g i)) F := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => rw [map_add, map_add, map_add, hp, hq]
   | mul_X p i hp => rw [map_mul, map_mul, map_mul, hp, aeval_X, eval_X]
 
-lemma ev_aev1 (F : MvPolynomial (Fin 2) k) (f : Fin 2 → Polynomial k) (t : k) :
+lemma ev_aev1 (F : M2 k) (f : F2 → Pk k) (t : k) :
     (aeval f F).eval t = eval (fun i => (f i).eval t) F := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
 
-lemma sub_dvd (l : MvPolynomial (Fin 2) k) (g : Fin 2 → MvPolynomial (Fin 2) k) (h : ∀ i, l ∣ X i - g i)
-    (F : MvPolynomial (Fin 2) k) : l ∣ F - aeval g F := by
+lemma sub_dvd (l : M2 k) (g : F2 → M2 k) (h : ∀ i, l ∣ X i - g i)
+    (F : M2 k) : l ∣ F - aeval g F := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq =>
@@ -44,8 +55,8 @@ lemma sub_dvd (l : MvPolynomial (Fin 2) k) (g : Fin 2 → MvPolynomial (Fin 2) k
     have := dvd_add (dvd_mul_of_dvd_left hp (X i)) (dvd_mul_of_dvd_right (h i) (aeval g p))
     convert this using 1; ring
 
-lemma no_dvd (F l : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (hl : l.totalDegree ≤ 1)
-    (v : Fin 2 → k) (hv : eval v l = 0) : ¬ l ∣ F := by
+lemma no_dvd (F l : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (hl : l.totalDegree ≤ 1)
+    (v : V k) (hv : eval v l = 0) : ¬ l ∣ F := by
   rintro ⟨q, hq⟩
   rcases hF.isUnit_or_isUnit hq with h | h
   · have := h.map (eval v)
@@ -56,10 +67,10 @@ lemma no_dvd (F l : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.t
     rw [← hq, h0] at this
     omega
 
-lemma no_line1 (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (e m : k) :
+lemma no_line1 (F : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (e m : k) :
     ¬ ∀ t : k, eval ![e + m * t, t] F = 0 := by
   intro h
-  set g : Fin 2 → MvPolynomial (Fin 2) k := ![C e + C m * X 1, X 1]
+  set g : F2 → M2 k := ![C e + C m * X 1, X 1]
   have h0 : aeval g F = 0 := by
     refine MvPolynomial.funext fun v => ?_
     rw [ev_aev, map_zero, ← h (v 1)]
@@ -79,10 +90,10 @@ lemma no_line1 (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.t
       simp
   · simp [g]
 
-lemma no_line2 (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (c : k) :
+lemma no_line2 (F : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (c : k) :
     ¬ ∀ t : k, eval ![t, c] F = 0 := by
   intro h
-  set g : Fin 2 → MvPolynomial (Fin 2) k := ![X 0, C c]
+  set g : F2 → M2 k := ![X 0, C c]
   have h0 : aeval g F = 0 := by
     refine MvPolynomial.funext fun v => ?_
     rw [ev_aev, map_zero, ← h (v 0)]
@@ -96,9 +107,9 @@ lemma no_line2 (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.t
   · simp
 
 /-- point at parameter `c` on the line `ab` -/
-def pt (a b : Fin 2 → k) (c : k) : Fin 2 → k := fun i => a i + c * (b i - a i)
+def pt (a b : V k) (c : k) : V k := fun i => a i + c * (b i - a i)
 
-lemma no_line (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (a b : Fin 2 → k) (hab : a ≠ b) :
+lemma no_line (F : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (a b : V k) (hab : a ≠ b) :
     ¬ ∀ c : k, eval (pt a b c) F = 0 := by
   intro h
   by_cases h1 : b 1 - a 1 = 0
@@ -119,10 +130,10 @@ lemma no_line (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.to
     · simp [pt]; field_simp; ring
     · simp [pt]; field_simp; ring
 
-def det (a b c : Fin 2 → k) : k := (b 0 - a 0) * (c 1 - a 1) - (b 1 - a 1) * (c 0 - a 0)
+def det (a b c : V k) : k := (b 0 - a 0) * (c 1 - a 1) - (b 1 - a 1) * (c 0 - a 0)
 
 omit [Infinite k] in
-lemma det_pt (a b c : Fin 2 → k) (hab : a ≠ b) (h : det a b c = 0) : ∃ t, c = pt a b t := by
+lemma det_pt (a b c : V k) (hab : a ≠ b) (h : det a b c = 0) : ∃ t, c = pt a b t := by
   unfold det at h
   by_cases h0 : b 0 - a 0 = 0
   · have h1 : b 1 - a 1 ≠ 0 := fun h1 => hab (by
@@ -140,9 +151,9 @@ lemma det_pt (a b c : Fin 2 → k) (hab : a ≠ b) (h : det a b c = 0) : ∃ t, 
     · simp [pt]; field_simp; ring
     · simp [pt]; field_simp; linear_combination h
 
-lemma line_finite (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (a b : Fin 2 → k) (hab : a ≠ b) :
-    {c : Fin 2 → k | det a b c = 0 ∧ eval c F = 0}.Finite := by
-  set f : Fin 2 → Polynomial k := fun i => Polynomial.C (a i) + Polynomial.X * Polynomial.C (b i - a i)
+lemma line_finite (F : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (a b : V k) (hab : a ≠ b) :
+    {c : V k | det a b c = 0 ∧ eval c F = 0}.Finite := by
+  set f : F2 → Pk k := fun i => Polynomial.C (a i) + Polynomial.X * Polynomial.C (b i - a i)
   have fe : ∀ t, (fun i => (f i).eval t) = pt a b t := fun t => by ext i; simp [f, pt]
   have h0 : aeval f F ≠ 0 := fun h => no_line F hF h2 a b hab fun c => by
     rw [← fe, ← ev_aev1, h, Polynomial.eval_zero]
@@ -154,10 +165,10 @@ lemma line_finite (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ 
   rw [ev_aev1, fe]; exact hc'
 
 /- weak Bezout (after Salofe's proof of R1.H2.R1.H1.R3.H1) -/
-lemma ev_split (f : MvPolynomial (Fin 2) k) (v : Fin 2 → k) :
+lemma ev_split (f : M2 k) (v : V k) :
     eval v f = eval (fun _ : Fin 1 => v 1) (Polynomial.eval (C (v 0)) (finSuccEquiv k 1 f)) := by
   rw [eval_polynomial_eval_finSuccEquiv]
-  have hv : (Fin.cases (eval (fun _ : Fin 1 => v 1) (C (v 0))) (fun _ : Fin 1 => v 1) : Fin 2 → k) = v := by
+  have hv : (Fin.cases (eval (fun _ : Fin 1 => v 1) (C (v 0))) (fun _ : Fin 1 => v 1) : V k) = v := by
     funext i
     refine Fin.cases ?_ (fun j => ?_) i
     · simp
@@ -165,8 +176,8 @@ lemma ev_split (f : MvPolynomial (Fin 2) k) (v : Fin 2 → k) :
       rfl
   rw [hv]
 
-lemma bez (Fp Pp : Polynomial (MvPolynomial (Fin 1) k)) (hirr : Irreducible Fp) (hnd : ¬ Fp ∣ Pp) :
-    ∃ r : MvPolynomial (Fin 1) k, r ≠ 0 ∧ ∃ a b, Fp * a + Pp * b = Polynomial.C r := by
+lemma bez (Fp Pp : Polynomial (M1 k)) (hirr : Irreducible Fp) (hnd : ¬ Fp ∣ Pp) :
+    ∃ r : M1 k, r ≠ 0 ∧ ∃ a b, Fp * a + Pp * b = Polynomial.C r := by
   by_cases hdeg : Fp.natDegree = 0
   · refine ⟨Fp.coeff 0, ?_, 1, 0, ?_⟩
     · intro h0
@@ -174,8 +185,8 @@ lemma bez (Fp Pp : Polynomial (MvPolynomial (Fin 1) k)) (hirr : Irreducible Fp) 
       rw [Polynomial.eq_C_of_natDegree_eq_zero hdeg, h0, map_zero]
     · rw [mul_one, mul_zero, add_zero]
       exact Polynomial.eq_C_of_natDegree_eq_zero hdeg
-  · let K := FractionRing (MvPolynomial (Fin 1) k)
-    let φ := algebraMap (MvPolynomial (Fin 1) k) K
+  · let K := FractionRing (M1 k)
+    let φ := algebraMap (M1 k) K
     have hinj : Function.Injective φ := IsFractionRing.injective _ K
     have hprim : Fp.IsPrimitive := hirr.isPrimitive hdeg
     have hirrK : Irreducible (Fp.map φ) := (hprim.irreducible_iff_irreducible_map_fraction_map (K := K)).mp hirr
@@ -187,17 +198,17 @@ lemma bez (Fp Pp : Polynomial (MvPolynomial (Fin 1) k)) (hirr : Irreducible Fp) 
     obtain ⟨a, b, -, -, hab⟩ := Polynomial.exists_mul_add_mul_eq_C_resultant Fp Pp le_rfl le_rfl (Or.inl hdeg)
     exact ⟨a, b, hab⟩
 
-lemma ord_finite (F P : MvPolynomial (Fin 2) k) (hF : Irreducible F) (hnd : ¬ F ∣ P) :
-    {t : k | ∃ v : Fin 2 → k, v 1 = t ∧ eval v F = 0 ∧ eval v P = 0}.Finite := by
+lemma ord_finite (F P : M2 k) (hF : Irreducible F) (hnd : ¬ F ∣ P) :
+    {t : k | ∃ v : V k, v 1 = t ∧ eval v F = 0 ∧ eval v P = 0}.Finite := by
   obtain ⟨r, hr, a, b, hab⟩ := bez (finSuccEquiv k 1 F) (finSuccEquiv k 1 P)
     ((MulEquiv.irreducible_iff (finSuccEquiv k 1)).mpr hF)
     (fun h => hnd ((map_dvd_iff (finSuccEquiv k 1)).mp h))
-  have hr' : aeval (fun _ : Fin 1 => (Polynomial.X : Polynomial k)) r ≠ 0 := fun h => hr (by
+  have hr' : aeval (fun _ : Fin 1 => (Polynomial.X : Pk k)) r ≠ 0 := fun h => hr (by
     refine MvPolynomial.funext fun v => ?_
     have := congrArg (Polynomial.eval (v 0)) h
     rw [Polynomial.eval_zero] at this
     rw [map_zero, ← this]
-    have e : ∀ r : MvPolynomial (Fin 1) k, (aeval (fun _ : Fin 1 => (Polynomial.X : Polynomial k)) r).eval (v 0) = eval v r := by
+    have e : ∀ r : M1 k, (aeval (fun _ : Fin 1 => (Polynomial.X : Pk k)) r).eval (v 0) = eval v r := by
       intro r
       induction r using MvPolynomial.induction_on with
       | C a => simp
@@ -206,7 +217,7 @@ lemma ord_finite (F P : MvPolynomial (Fin 2) k) (hF : Irreducible F) (hnd : ¬ F
     exact (e r).symm)
   refine (Polynomial.finite_setOf_isRoot hr').subset ?_
   rintro t ⟨v, rfl, h1, h2⟩
-  have e : ∀ r : MvPolynomial (Fin 1) k, (aeval (fun _ : Fin 1 => (Polynomial.X : Polynomial k)) r).eval (v 1) = eval (fun _ => v 1) r := by
+  have e : ∀ r : M1 k, (aeval (fun _ : Fin 1 => (Polynomial.X : Pk k)) r).eval (v 1) = eval (fun _ => v 1) r := by
     intro r
     induction r using MvPolynomial.induction_on with
     | C a => simp
@@ -219,10 +230,10 @@ lemma ord_finite (F P : MvPolynomial (Fin 2) k) (hF : Irreducible F) (hnd : ¬ F
   rw [← ev_split F v, ← ev_split P v, h1, h2, zero_mul, zero_mul, add_zero] at key
   exact key.symm
 
-lemma weak_bezout (F P : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (hnd : ¬ F ∣ P) :
-    {v : Fin 2 → k | eval v F = 0 ∧ eval v P = 0}.Finite := by
+lemma weak_bezout (F P : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (hnd : ¬ F ∣ P) :
+    {v : V k | eval v F = 0 ∧ eval v P = 0}.Finite := by
   have hfin := ord_finite F P hF hnd
-  refine (hfin.biUnion (t := fun t => {c : Fin 2 → k | det ![0, t] ![1, t] c = 0 ∧ eval c F = 0}) fun t _ =>
+  refine (hfin.biUnion (t := fun t => {c : V k | det ![0, t] ![1, t] c = 0 ∧ eval c F = 0}) fun t _ =>
     line_finite F hF h2 _ _ (fun h => by have := congrFun h 0; simp at this)).subset ?_
   rintro v ⟨h1, h3⟩
   refine Set.mem_biUnion (x := v 1) ⟨v, rfl, h1, h3⟩ ⟨?_, h1⟩
@@ -266,21 +277,22 @@ lemma prime_exists {σ : Type*} [Finite σ] (t : ℕ → σ → k) : ∃ (J : Se
     rw [map_mul, mul_eq_zero] at this
     exact this.imp (fun h => ⟨hj, h⟩) fun h => ⟨hj, h⟩
 
-abbrev Sg := Fin 4 × Fin 2
+abbrev Sg := F4 × F2
+abbrev MS (k : Type*) [Field k] := MvPolynomial Sg k
 /-- the polynomial `ρ` in the `m`-th point -/
-noncomputable def at' (m : Fin 4) (ρ : MvPolynomial (Fin 2) k) : MvPolynomial Sg k := rename (fun i => (m, i)) ρ
+noncomputable def at' (m : F4) (ρ : M2 k) : MS k := rename (fun i => (m, i)) ρ
 /-- value of `F` at parameter `c` on the line through `a` and the `m`-th point -/
-noncomputable def lnF (F : MvPolynomial (Fin 2) k) (a : Fin 2 → k) (m : Fin 4) (c : k) : MvPolynomial Sg k :=
+noncomputable def lnF (F : M2 k) (a : V k) (m : F4) (c : k) : MS k :=
   aeval (fun i => C (a i) + C c * (X (m, i) - C (a i))) F
 /-- determinant polynomial of a fixed point and the `m`-th and `n`-th points -/
-noncomputable def dtP (a : Fin 2 → k) (m n : Fin 4) : MvPolynomial Sg k :=
+noncomputable def dtP (a : V k) (m n : F4) : MS k :=
   (X (m, 0) - C (a 0)) * (X (n, 1) - C (a 1)) - (X (m, 1) - C (a 1)) * (X (n, 0) - C (a 0))
 
 set_option maxHeartbeats 1000000 in
 omit [Infinite k] in
 /-- one algebraic step along a line -/
-lemma alg_step {L : Type*} [Field L] [Algebra k L] (F : MvPolynomial (Fin 2) k) (R : Subalgebra k L)
-    (a b g : Fin 2 → L) (ha : ∀ i, IsAlgebraic R (a i)) (hb : ∀ i, IsAlgebraic R (b i)) (hab : a ≠ b)
+lemma alg_step {L : Type*} [Field L] [Algebra k L] (F : M2 k) (R : Subalgebra k L)
+    (a b g : F2 → L) (ha : ∀ i, IsAlgebraic R (a i)) (hb : ∀ i, IsAlgebraic R (b i)) (hab : a ≠ b)
     (hdet : det a b g = 0) (hg : aeval g F = 0) (c : k) (hc : aeval (pt a b (algebraMap k L c)) F ≠ 0) :
     ∀ i, IsAlgebraic R (g i) := by
   obtain ⟨τ, rfl⟩ := det_pt a b g hab hdet
@@ -291,19 +303,19 @@ lemma alg_step {L : Type*} [Field L] [Algebra k L] (F : MvPolynomial (Fin 2) k) 
     refine ⟨p, hp, Subtype.ext ?_⟩
     have e : ((Polynomial.aeval s p : S) : L) = Polynomial.aeval (s : L) p := (Polynomial.aeval_algHom_apply S.val s p).symm
     rw [e, hp']; rfl⟩
-  let a' : Fin 2 → S := fun i => ⟨a i, ha i⟩
-  let b' : Fin 2 → S := fun i => ⟨b i, hb i⟩
+  let a' : F2 → S := fun i => ⟨a i, ha i⟩
+  let b' : F2 → S := fun i => ⟨b i, hb i⟩
   let κ : k →+* S := (algebraMap R S).comp (algebraMap k R)
   let Φ : Polynomial S := eval₂Hom (Polynomial.C.comp κ) (fun i => Polynomial.C (a' i) + Polynomial.X * Polynomial.C (b' i - a' i)) F
   have hΦ : ∀ t : L, Polynomial.aeval t Φ = aeval (pt a b t) F := by
     intro t
     have : ((Polynomial.aeval t : Polynomial S →ₐ[S] L) : Polynomial S →+* L).comp
         (eval₂Hom (Polynomial.C.comp κ) (fun i => Polynomial.C (a' i) + Polynomial.X * Polynomial.C (b' i - a' i)))
-        = (aeval (pt a b t) : MvPolynomial (Fin 2) k →ₐ[k] L).toRingHom := by
+        = (aeval (pt a b t) : M2 k →ₐ[k] L).toRingHom := by
       refine MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_)
       · simp [κ]
       · simp [pt, a', b']
-    exact congrArg (fun φ : MvPolynomial (Fin 2) k →+* L => φ F) this
+    exact congrArg (fun φ : M2 k →+* L => φ F) this
   have hΦ0 : Φ ≠ 0 := fun h => hc (by rw [← hΦ, h, map_zero])
   have hτS : IsAlgebraic S τ := ⟨Φ, hΦ0, by rw [hΦ]; exact hg⟩
   have hτ : IsAlgebraic R τ := hτS.restrictScalars R
@@ -311,52 +323,52 @@ lemma alg_step {L : Type*} [Field L] [Algebra k L] (F : MvPolynomial (Fin 2) k) 
   exact (ha i).add (hτ.mul ((hb i).sub (ha i)))
 
 omit [Infinite k] in
-lemma incomp (F : MvPolynomial (Fin 2) k) (y y' w : Fin 2 → k) (Q P : Ideal (MvPolynomial Sg k)) (hQ : Q.IsPrime) (hQP : Q ≤ P)
+lemma incomp (F : M2 k) (y y' w : V k) (Q P : Ideal (MS k)) (hQ : Q.IsPrime) (hQP : Q ≤ P)
     (hF : ∀ m, at' m F ∈ Q) (h1 : dtP y 0 1 ∈ Q) (h2 : dtP y' 0 2 ∈ Q) (h3 : dtP w 1 3 ∈ Q)
     (n1 : ∃ c, lnF F y 0 c ∉ Q) (n2 : ∃ c, lnF F y' 0 c ∉ Q) (n3 : ∃ c, lnF F w 1 c ∉ Q)
-    (d1 : ∃ i, (X (0, i) - C (y i) : MvPolynomial Sg k) ∉ Q) (d2 : ∃ i, (X (0, i) - C (y' i) : MvPolynomial Sg k) ∉ Q)
-    (d3 : ∃ i, (X (1, i) - C (w i) : MvPolynomial Sg k) ∉ Q)
+    (d1 : ∃ i, (X (0, i) - C (y i) : MS k) ∉ Q) (d2 : ∃ i, (X (0, i) - C (y' i) : MS k) ∉ Q)
+    (d3 : ∃ i, (X (1, i) - C (w i) : MS k) ∉ Q)
     (hz : ∀ ρ, at' 0 ρ ∈ P → F ∣ ρ) : P ≤ Q := by
   intro f hf
   by_contra hfQ
-  let L := FractionRing (MvPolynomial Sg k ⧸ Q)
-  let π : MvPolynomial Sg k →ₐ[k] L := (IsScalarTower.toAlgHom k (MvPolynomial Sg k ⧸ Q) L).comp (Ideal.Quotient.mkₐ k Q)
+  let L := FractionRing (MS k ⧸ Q)
+  let π : MS k →ₐ[k] L := (IsScalarTower.toAlgHom k (MS k ⧸ Q) L).comp (Ideal.Quotient.mkₐ k Q)
   have hπ : ∀ f, π f = 0 ↔ f ∈ Q := by
     intro f
-    change algebraMap (MvPolynomial Sg k ⧸ Q) L (Ideal.Quotient.mk Q f) = 0 ↔ _
+    change algebraMap (MS k ⧸ Q) L (Ideal.Quotient.mk Q f) = 0 ↔ _
     rw [map_eq_zero_iff _ (IsFractionRing.injective _ L), Ideal.Quotient.eq_zero_iff_mem]
-  let x : Fin 4 → Fin 2 → L := fun m i => π (X (m, i))
+  let x : F4 → F2 → L := fun m i => π (X (m, i))
   have hC : ∀ c : k, π (C c) = algebraMap k L c := fun c => π.commutes c
   have hat : ∀ m ρ, π (at' m ρ) = aeval (x m) ρ := by
     intro m ρ
     have : π.comp (rename (fun i => ((m, i) : Sg))) = aeval (x m) := by
       refine MvPolynomial.algHom_ext fun i => ?_
       simp [x]
-    exact congrArg (fun φ : MvPolynomial (Fin 2) k →ₐ[k] L => φ ρ) this
-  have hln : ∀ (a : Fin 2 → k) (m : Fin 4) (c : k), π (lnF F a m c) = aeval (pt (fun i => algebraMap k L (a i)) (x m) (algebraMap k L c)) F := by
+    exact congrArg (fun φ : M2 k →ₐ[k] L => φ ρ) this
+  have hln : ∀ (a : V k) (m : F4) (c : k), π (lnF F a m c) = aeval (pt (fun i => algebraMap k L (a i)) (x m) (algebraMap k L c)) F := by
     intro a m c
-    have : π.comp (aeval (fun i => C (a i) + C c * (X (m, i) - C (a i))) : MvPolynomial (Fin 2) k →ₐ[k] MvPolynomial Sg k)
+    have : π.comp (aeval (fun i => C (a i) + C c * (X (m, i) - C (a i))) : M2 k →ₐ[k] MS k)
         = aeval (pt (fun i => algebraMap k L (a i)) (x m) (algebraMap k L c)) := by
       refine MvPolynomial.algHom_ext fun i => ?_
       simp [x, pt, hC]
-    exact congrArg (fun φ : MvPolynomial (Fin 2) k →ₐ[k] L => φ F) this
-  have hdt : ∀ (a : Fin 2 → k) (m n : Fin 4), π (dtP a m n) = det (fun i => algebraMap k L (a i)) (x m) (x n) := by
+    exact congrArg (fun φ : M2 k →ₐ[k] L => φ F) this
+  have hdt : ∀ (a : V k) (m n : F4), π (dtP a m n) = det (fun i => algebraMap k L (a i)) (x m) (x n) := by
     intro a m n
     simp [dtP, det, x, hC]
-  have hne : ∀ (a : Fin 2 → k) (m : Fin 4), (∃ i, (X (m, i) - C (a i) : MvPolynomial Sg k) ∉ Q) → (fun i => algebraMap k L (a i)) ≠ x m := by
+  have hne : ∀ (a : V k) (m : F4), (∃ i, (X (m, i) - C (a i) : MS k) ∉ Q) → (fun i => algebraMap k L (a i)) ≠ x m := by
     rintro a m ⟨i, hi⟩ h
     apply hi
     rw [← hπ, map_sub, hC]
     have := congrFun h i
     rw [this]; exact sub_self _
-  let R : Subalgebra k L := (aeval (x 0) : MvPolynomial (Fin 2) k →ₐ[k] L).range
+  let R : Subalgebra k L := (aeval (x 0) : M2 k →ₐ[k] L).range
   have hconst : ∀ a : k, IsAlgebraic R (algebraMap k L a) := fun a => by
     have := isAlgebraic_algebraMap (R := R) (A := L) (algebraMap k R a)
     exact this
   have a0 : ∀ i, IsAlgebraic R (x 0 i) := fun i => by
     have := isAlgebraic_algebraMap (R := R) (A := L) ⟨x 0 i, ⟨X i, by simp⟩⟩
     exact this
-  have step : ∀ (a : Fin 2 → k) (m n : Fin 4), (∀ i, IsAlgebraic R (x m i)) → (∃ i, (X (m, i) - C (a i) : MvPolynomial Sg k) ∉ Q) →
+  have step : ∀ (a : V k) (m n : F4), (∀ i, IsAlgebraic R (x m i)) → (∃ i, (X (m, i) - C (a i) : MS k) ∉ Q) →
       dtP a m n ∈ Q → (∃ c, lnF F a m c ∉ Q) → ∀ i, IsAlgebraic R (x n i) := by
     intro a m n hm hd hdet hl
     obtain ⟨c, hc⟩ := hl
@@ -381,9 +393,9 @@ lemma incomp (F : MvPolynomial (Fin 2) k) (y y' w : Fin 2 → k) (Q P : Ideal (M
     | mul_X p i hp => rw [map_mul]; exact hp.mul (aall i.1 i.2)
   have hf0 : π f ≠ 0 := fun h => hfQ ((hπ f).1 h)
   obtain ⟨q, hq0, hq⟩ := (aP f).exists_nonzero_coeff_and_aeval_eq_zero (mem_nonZeroDivisors_of_ne_zero hf0)
-  have hlift : ∀ i, ∃ ρ : MvPolynomial (Fin 2) k, aeval (x 0) ρ = ((q.coeff i : R) : L) := fun i => (q.coeff i).2
+  have hlift : ∀ i, ∃ ρ : M2 k, aeval (x 0) ρ = ((q.coeff i : R) : L) := fun i => (q.coeff i).2
   choose ρ hρ using hlift
-  let G : MvPolynomial Sg k := ∑ i ∈ Finset.range (q.natDegree + 1), at' 0 (ρ i) * f ^ i
+  let G : MS k := ∑ i ∈ Finset.range (q.natDegree + 1), at' 0 (ρ i) * f ^ i
   have hG : G ∈ Q := by
     rw [← hπ, map_sum, ← hq, Polynomial.aeval_eq_sum_range]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -405,28 +417,28 @@ lemma incomp (F : MvPolynomial (Fin 2) k) (y y' w : Fin 2 → k) (Q P : Ideal (M
   rfl
 
 /-- tuple of four points -/
-def tup (z p q z' : Fin 2 → k) : Sg → k := fun s => (![z, p, q, z'] s.1) s.2
+def tup (z p q z' : V k) : Sg → k := fun s => (![z, p, q, z'] s.1) s.2
 
 omit [Infinite k] in
-lemma ev_at (t : Sg → k) (m : Fin 4) (ρ : MvPolynomial (Fin 2) k) : eval t (at' m ρ) = eval (fun i => t (m, i)) ρ := by
+lemma ev_at (t : Sg → k) (m : F4) (ρ : M2 k) : eval t (at' m ρ) = eval (fun i => t (m, i)) ρ := by
   rw [at', eval_rename]; rfl
 
 omit [Infinite k] in
-lemma ev_ln (t : Sg → k) (F : MvPolynomial (Fin 2) k) (a : Fin 2 → k) (m : Fin 4) (c : k) :
+lemma ev_ln (t : Sg → k) (F : M2 k) (a : V k) (m : F4) (c : k) :
     eval t (lnF F a m c) = eval (pt a (fun i => t (m, i)) c) F := by
-  have : (eval t).comp (aeval (fun i => C (a i) + C c * (X (m, i) - C (a i))) : MvPolynomial (Fin 2) k →ₐ[k] MvPolynomial Sg k).toRingHom
+  have : (eval t).comp (aeval (fun i => C (a i) + C c * (X (m, i) - C (a i))) : M2 k →ₐ[k] MS k).toRingHom
       = eval (pt a (fun i => t (m, i)) c) := by
     refine MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_)
     · simp
     · simp [pt]
-  exact congrArg (fun φ : MvPolynomial (Fin 2) k →+* k => φ F) this
+  exact congrArg (fun φ : M2 k →+* k => φ F) this
 
 omit [Infinite k] in
-lemma ev_dt (t : Sg → k) (a : Fin 2 → k) (m n : Fin 4) : eval t (dtP a m n) = det a (fun i => t (m, i)) (fun i => t (n, i)) := by
+lemma ev_dt (t : Sg → k) (a : V k) (m n : F4) : eval t (dtP a m n) = det a (fun i => t (m, i)) (fun i => t (n, i)) := by
   simp [dtP, det]
 
 /-- the closing conditions -/
-structure Cl (F : MvPolynomial (Fin 2) k) (y y' w w' z p q z' : Fin 2 → k) : Prop where
+structure Cl (F : M2 k) (y y' w w' z p q z' : V k) : Prop where
   Fz : eval z F = 0
   Fp : eval p F = 0
   Fq : eval q F = 0
@@ -443,17 +455,17 @@ structure Cl (F : MvPolynomial (Fin 2) k) (y y' w w' z p q z' : Fin 2 → k) : P
   z'q : z' ≠ q
 
 omit [Infinite k] in
-lemma det_swap (a b c : Fin 2 → k) : det a c b = - det a b c := by unfold det; ring
+lemma det_swap (a b c : V k) : det a c b = - det a b c := by unfold det; ring
 
 omit [Infinite k] in
-lemma coll (z q a b : Fin 2 → k) (hzq : z ≠ q) (h1 : det z q a = 0) (h2 : det z q b = 0) : det a b z = 0 := by
+lemma coll (z q a b : V k) (hzq : z ≠ q) (h1 : det z q a = 0) (h2 : det z q b = 0) : det a b z = 0 := by
   obtain ⟨s, rfl⟩ := det_pt z q a hzq h1
   obtain ⟨t, rfl⟩ := det_pt z q b hzq h2
   simp only [det, pt]; ring
 
 /-- a family of closing tuples with infinitely many `(p,q)` has infinitely many of each vertex -/
-lemma inf_fib (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (y y' w w' : Fin 2 → k)
-    (z p q z' : ℕ → Fin 2 → k) (J : Set ℕ) (hJ : J.Infinite) (h : ∀ j ∈ J, Cl F y y' w w' (z j) (p j) (q j) (z' j))
+lemma inf_fib (F : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (y y' w w' : V k)
+    (z p q z' : ℕ → V k) (J : Set ℕ) (hJ : J.Infinite) (h : ∀ j ∈ J, Cl F y y' w w' (z j) (p j) (q j) (z' j))
     (inj : Function.Injective fun j => (p j, q j)) :
     (∀ c, (J ∩ {j | z j = c}).Finite) ∧ (∀ c, (J ∩ {j | p j = c}).Finite) ∧ (∀ c, (J ∩ {j | z' j = c}).Finite) := by
   have hz : ∀ c, (J ∩ {j | z j = c}).Finite := by
@@ -490,8 +502,8 @@ lemma inf_fib (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.to
     refine Set.mem_biUnion (x := p j) ⟨?_, (h j hj).Fp⟩ ⟨hj, rfl⟩
     rw [← hjc, det_swap, (h j hj).d3, neg_zero]
 
-theorem uniq_field (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (y y' w : Fin 2 → k)
-    (w' : ℕ → Fin 2 → k) (hw' : Function.Injective w') (z p q z' : ℕ → ℕ → Fin 2 → k)
+theorem uniq_field (F : M2 k) (hF : Irreducible F) (h2 : 2 ≤ F.totalDegree) (y y' w : V k)
+    (w' : ℕ → V k) (hw' : Function.Injective w') (z p q z' : ℕ → ℕ → V k)
     (h : ∀ i j, Cl F y y' w (w' i) (z i j) (p i j) (q i j) (z' i j))
     (inj : ∀ i, Function.Injective fun j => (p i j, q i j)) : False := by
   let T : ℕ → ℕ → Sg → k := fun i j => tup (z i j) (p i j) (q i j) (z' i j)
@@ -502,7 +514,7 @@ theorem uniq_field (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤
   choose J P hJ hPp hP hbig using fun i => prime_exists (T i)
   have fib := fun i => inf_fib F hF h2 y y' w (w' i) (z i) (p i) (q i) (z' i) (J i) (hJ i) (fun j _ => h i j) (inj i)
   -- traces on the z coordinate
-  have inf_of : ∀ i (g : ℕ → Fin 2 → k), (∀ c, (J i ∩ {j | g j = c}).Finite) → (g '' (J i)).Infinite := by
+  have inf_of : ∀ i (g : ℕ → V k), (∀ c, (J i ∩ {j | g j = c}).Finite) → (g '' (J i)).Infinite := by
     intro i g hg hfin
     refine hJ i ((hfin.biUnion (t := fun c => J i ∩ {j | g j = c}) fun c _ => hg c).subset fun j hj => ?_)
     exact Set.mem_biUnion (x := g j) ⟨j, hj, rfl⟩ ⟨hj, rfl⟩
@@ -527,7 +539,7 @@ theorem uniq_field (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤
   have e1 : ∀ i, dtP y 0 1 ∈ P i := fun i => (hP i _).2 fun j _ => by rw [ev_dt]; exact (h i j).d1
   have e2 : ∀ i, dtP y' 0 2 ∈ P i := fun i => (hP i _).2 fun j _ => by rw [ev_dt]; exact (h i j).d2
   have e3 : ∀ i, dtP w 1 3 ∈ P i := fun i => (hP i _).2 fun j _ => by rw [ev_dt]; exact (h i j).d3
-  have nl : ∀ i (a : Fin 2 → k) (m : Fin 4) (g : ℕ → Fin 2 → k), (∀ j, (fun s => T i j (m, s)) = g j) → (∀ j, g j ≠ a) →
+  have nl : ∀ i (a : V k) (m : F4) (g : ℕ → V k), (∀ j, (fun s => T i j (m, s)) = g j) → (∀ j, g j ≠ a) →
       ∃ c, lnF F a m c ∉ P i := by
     intro i a m g hg hne
     by_contra hc
@@ -536,8 +548,8 @@ theorem uniq_field (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤
     refine no_line F hF h2 a (g j) (hne j).symm fun c => ?_
     have := (hP i _).1 (hc c) j hj
     rwa [ev_ln, hg] at this
-  have nd : ∀ i (a : Fin 2 → k) (m : Fin 4) (g : ℕ → Fin 2 → k), (∀ j, (fun s => T i j (m, s)) = g j) → (∀ j, g j ≠ a) →
-      ∃ s, (X (m, s) - C (a s) : MvPolynomial Sg k) ∉ P i := by
+  have nd : ∀ i (a : V k) (m : F4) (g : ℕ → V k), (∀ j, (fun s => T i j (m, s)) = g j) → (∀ j, g j ≠ a) →
+      ∃ s, (X (m, s) - C (a s) : MS k) ∉ P i := by
     intro i a m g hg hne
     by_contra hc
     push Not at hc
@@ -549,7 +561,7 @@ theorem uniq_field (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤
     rw [← hg j]
     exact sub_eq_zero.1 this
   -- minimal primes
-  let I : Ideal (MvPolynomial Sg k) := ⨅ i, P i
+  let I : Ideal (MS k) := ⨅ i, P i
   have hmin : ∀ i, P i ∈ I.minimalPrimes := by
     intro i
     have := hPp i
@@ -576,7 +588,7 @@ theorem uniq_field (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤
     intro i j hj
     by_cases hi : i = a ∨ i = b
     · left
-      let D4 : MvPolynomial Sg k := (X (2, 0) - X (3, 0)) * (C (w' i 1) - X (3, 1)) - (X (2, 1) - X (3, 1)) * (C (w' i 0) - X (3, 0))
+      let D4 : MS k := (X (2, 0) - X (3, 0)) * (C (w' i 1) - X (3, 1)) - (X (2, 1) - X (3, 1)) * (C (w' i 0) - X (3, 0))
       have hD : ∀ l m, eval (T l m) D4 = det (z' l m) (q l m) (w' i) := by
         intro l m
         simp [D4, det, T, tup]
@@ -598,23 +610,25 @@ theorem uniq_field (F : MvPolynomial (Fin 2) k) (hF : Irreducible F) (h2 : 2 ≤
 
 /- ### Ultraproduct -/
 noncomputable abbrev UF : Ultrafilter ℕ := Filter.hyperfilter ℕ
-abbrev K : Type := Filter.Germ (UF : Filter ℕ) ℝ
+noncomputable abbrev U : Filter ℕ := UF
+abbrev K : Type := Filter.Germ U ℝ
 
 instance : Infinite K := Infinite.of_injective (fun r : ℝ => ((r : ℝ) : K)) fun _ _ h => Filter.Germ.const_inj.1 h
 
-noncomputable def cc : (ℕ → ℝ) →+* K := Filter.Germ.coeRingHom (UF : Filter ℕ)
+noncomputable def cc : (ℕ → ℝ) →+* K := Filter.Germ.coeRingHom U
+noncomputable abbrev mc : M2Seq →+* MvPolynomial (Fin 2) K := MvPolynomial.map cc
 
-lemma cc_eq (f g : ℕ → ℝ) : cc f = cc g ↔ ∀ᶠ M in (UF : Filter ℕ), f M = g M := Filter.Germ.coe_eq
+lemma cc_eq (f g : ℕ → ℝ) : cc f = cc g ↔ ∀ᶠ M in U, f M = g M := Filter.Germ.coe_eq
 
-lemma cc_zero (f : ℕ → ℝ) : cc f = 0 ↔ ∀ᶠ M in (UF : Filter ℕ), f M = 0 := by
+lemma cc_zero (f : ℕ → ℝ) : cc f = 0 ↔ ∀ᶠ M in U, f M = 0 := by
   rw [← map_zero cc, cc_eq]; rfl
 
 lemma cc_surj : Function.Surjective cc := fun x => Filter.Germ.inductionOn x fun f => ⟨f, rfl⟩
 
 /-- germ of a sequence of points -/
-noncomputable def gp (x : ℕ → Fin 2 → ℝ) : Fin 2 → K := fun i => cc fun M => x M i
+noncomputable def gp (x : Seq) : F2 → K := fun i => cc fun M => x M i
 
-lemma gp_eq (x y : ℕ → Fin 2 → ℝ) : gp x = gp y ↔ ∀ᶠ M in (UF : Filter ℕ), x M = y M := by
+lemma gp_eq (x y : Seq) : gp x = gp y ↔ ∀ᶠ M in U, x M = y M := by
   constructor
   · intro h
     have h0 := (cc_eq _ _).1 (congrFun h 0)
@@ -629,16 +643,16 @@ lemma gp_eq (x y : ℕ → Fin 2 → ℝ) : gp x = gp y ↔ ∀ᶠ M in (UF : Fi
     filter_upwards [h] with M a
     rw [a]
 
-lemma gp_ne (x y : ℕ → Fin 2 → ℝ) (h : ∀ᶠ M in (UF : Filter ℕ), x M ≠ y M) : gp x ≠ gp y := by
+lemma gp_ne (x y : Seq) (h : ∀ᶠ M in U, x M ≠ y M) : gp x ≠ gp y := by
   intro he
   obtain ⟨M, h1, h2⟩ := (h.and ((gp_eq x y).1 he)).exists
   exact h1 h2
 
 /-- specialization at an index -/
-noncomputable def sp (M : ℕ) : MvPolynomial (Fin 2) (ℕ → ℝ) →+* MvPolynomial (Fin 2) ℝ := MvPolynomial.map (Pi.evalRingHom (fun _ => ℝ) M)
+noncomputable def sp (M : ℕ) : M2Seq →+* M2R := MvPolynomial.map (Pi.evalRingHom (fun _ => ℝ) M)
 
-lemma map_zero_iff (D : MvPolynomial (Fin 2) (ℕ → ℝ)) (h : MvPolynomial.map cc D = 0) : ∀ᶠ M in (UF : Filter ℕ), sp M D = 0 := by
-  have : ∀ᶠ M in (UF : Filter ℕ), ∀ m ∈ D.support, coeff m D M = 0 := by
+lemma map_zero_iff (D : M2Seq) (h : mc D = 0) : ∀ᶠ M in U, sp M D = 0 := by
+  have : ∀ᶠ M in U, ∀ m ∈ D.support, coeff m D M = 0 := by
     rw [Filter.eventually_all_finset]
     intro m _
     have := congrArg (coeff m) h
@@ -651,8 +665,8 @@ lemma map_zero_iff (D : MvPolynomial (Fin 2) (ℕ → ℝ)) (h : MvPolynomial.ma
   · exact hM m hm
   · rw [notMem_support_iff.1 hm, map_zero]
 
-lemma eval_gp (D : MvPolynomial (Fin 2) (ℕ → ℝ)) (x : ℕ → Fin 2 → ℝ) :
-    eval (gp x) (MvPolynomial.map cc D) = cc fun M => eval (x M) (sp M D) := by
+lemma eval_gp (D : M2Seq) (x : Seq) :
+    eval (gp x) (mc D) = cc fun M => eval (x M) (sp M D) := by
   induction D using MvPolynomial.induction_on with
   | C a => simp [sp]
   | add p q hp hq =>
@@ -666,15 +680,15 @@ lemma eval_gp (D : MvPolynomial (Fin 2) (ℕ → ℝ)) (x : ℕ → Fin 2 → �
     ext M
     simp [sp]
 
-lemma det_gp (a b c : ℕ → Fin 2 → ℝ) : det (gp a) (gp b) (gp c) = cc fun M => det (a M) (b M) (c M) := by
+lemma det_gp (a b c : Seq) : det (gp a) (gp b) (gp c) = cc fun M => det (a M) (b M) (c M) := by
   simp only [det, gp, ← map_sub, ← map_mul]
   rfl
 
 /-- a sequence of polynomials of bounded degree -/
-noncomputable def lft (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) : MvPolynomial (Fin 2) (ℕ → ℝ) :=
-  ∑ m ∈ Finset.Icc (0 : Fin 2 →₀ ℕ) (Finsupp.equivFunOnFinite.symm fun _ => d), monomial m fun M => coeff m (F M)
+noncomputable def lft (d : ℕ) (F : ℕ → M2R) : M2Seq :=
+  ∑ m ∈ Finset.Icc (0 : F2 →₀ ℕ) (Finsupp.equivFunOnFinite.symm fun _ => d), monomial m fun M => coeff m (F M)
 
-lemma sp_lft (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (M : ℕ) (h : (F M).totalDegree ≤ d) : sp M (lft d F) = F M := by
+lemma sp_lft (d : ℕ) (F : ℕ → M2R) (M : ℕ) (h : (F M).totalDegree ≤ d) : sp M (lft d F) = F M := by
   ext m
   rw [lft, map_sum, coeff_sum]
   simp only [sp, map_monomial, coeff_monomial]
@@ -687,15 +701,15 @@ lemma sp_lft (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (M : ℕ) (h : (F 
     refine hm (Finset.mem_Icc.2 ⟨zero_le, fun i => ?_⟩)
     exact (le_degreeOf_of_mem_support i hs).trans ((degreeOf_le_totalDegree _ i).trans h)
 
-lemma irr_germ (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (hF : ∀ M, Irreducible (F M)) (h2 : ∀ M, 2 ≤ (F M).totalDegree)
+lemma irr_germ (d : ℕ) (F : ℕ → M2R) (hF : ∀ M, Irreducible (F M)) (h2 : ∀ M, 2 ≤ (F M).totalDegree)
     (hd : ∀ M, (F M).totalDegree ≤ d) :
-    Irreducible (MvPolynomial.map cc (lft d F)) ∧ 2 ≤ (MvPolynomial.map cc (lft d F)).totalDegree := by
-  set Fs := MvPolynomial.map cc (lft d F)
+    Irreducible (mc (lft d F)) ∧ 2 ≤ (mc (lft d F)).totalDegree := by
+  set Fs := mc (lft d F)
   have hsp : ∀ M, sp M (lft d F) = F M := fun M => sp_lft d F M (hd M)
   have hdeg : 2 ≤ Fs.totalDegree := by
     by_contra hlt
     push Not at hlt
-    have hc : ∀ m ∈ (lft d F).support, 2 ≤ m.sum (fun _ e => e) → ∀ᶠ M in (UF : Filter ℕ), coeff m (lft d F) M = 0 := by
+    have hc : ∀ m ∈ (lft d F).support, 2 ≤ m.sum (fun _ e => e) → ∀ᶠ M in U, coeff m (lft d F) M = 0 := by
       intro m _ hm
       have : coeff m Fs = 0 := by
         rw [← notMem_support_iff]
@@ -704,7 +718,7 @@ lemma irr_germ (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (hF : ∀ M, Irr
         omega
       rw [coeff_map] at this
       exact (cc_zero _).1 this
-    have hc' : ∀ᶠ M in (UF : Filter ℕ), ∀ m ∈ (lft d F).support, 2 ≤ m.sum (fun _ e => e) → coeff m (lft d F) M = 0 := by
+    have hc' : ∀ᶠ M in U, ∀ m ∈ (lft d F).support, 2 ≤ m.sum (fun _ e => e) → coeff m (lft d F) M = 0 := by
       rw [Filter.eventually_all_finset]
       intro m hm
       by_cases h : 2 ≤ m.sum (fun _ e => e)
@@ -729,11 +743,11 @@ lemma irr_germ (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (hF : ∀ M, Irr
   · intro G H hGH
     obtain ⟨G', rfl⟩ := MvPolynomial.map_surjective cc cc_surj G
     obtain ⟨H', rfl⟩ := MvPolynomial.map_surjective cc cc_surj H
-    have hev : ∀ᶠ M in (UF : Filter ℕ), sp M (lft d F - G' * H') = 0 :=
+    have hev : ∀ᶠ M in U, sp M (lft d F - G' * H') = 0 :=
       map_zero_iff _ (by rw [map_sub, map_mul, ← hGH, sub_self])
-    have key : ∀ G' : MvPolynomial (Fin 2) (ℕ → ℝ), MvPolynomial.map cc G' ≠ 0 → (∀ᶠ M in (UF : Filter ℕ), IsUnit (sp M G')) → IsUnit (MvPolynomial.map cc G') := by
+    have key : ∀ G' : M2Seq, mc G' ≠ 0 → (∀ᶠ M in U, IsUnit (sp M G')) → IsUnit (mc G') := by
       intro G' h0 hu
-      have hcoef : ∀ m ≠ 0, coeff m (MvPolynomial.map cc G') = 0 := by
+      have hcoef : ∀ m ≠ 0, coeff m (mc G') = 0 := by
         intro m hm
         rw [coeff_map, cc_zero]
         filter_upwards [hu] with M hM
@@ -741,7 +755,7 @@ lemma irr_germ (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (hF : ∀ M, Irr
         have := congrArg (coeff m) hr
         rw [sp, coeff_map, coeff_C, if_neg (Ne.symm hm)] at this
         exact this
-      have : MvPolynomial.map cc G' = C (coeff 0 (MvPolynomial.map cc G')) := by
+      have : mc G' = C (coeff 0 (mc G')) := by
         ext m
         rw [coeff_C]
         split_ifs with h
@@ -752,7 +766,7 @@ lemma irr_germ (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (hF : ∀ M, Irr
       rw [this, h, map_zero]
     have hFs0 : Fs ≠ 0 := by
       intro h; rw [h] at hdeg; simp at hdeg
-    have hor : ∀ᶠ M in (UF : Filter ℕ), IsUnit (sp M G') ∨ IsUnit (sp M H') := by
+    have hor : ∀ᶠ M in U, IsUnit (sp M G') ∨ IsUnit (sp M H') := by
       filter_upwards [hev] with M hM
       rw [map_sub, map_mul, hsp, sub_eq_zero] at hM
       exact (hF M).isUnit_or_isUnit hM
@@ -760,39 +774,40 @@ lemma irr_germ (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (hF : ∀ M, Irr
     · exact Or.inl (key G' (fun h0 => hFs0 (by rw [hGH, h0, zero_mul])) h)
     · exact Or.inr (key H' (fun h0 => hFs0 (by rw [hGH, h0, mul_zero])) h)
 
-lemma large (i : ℕ) : ∀ᶠ M in (UF : Filter ℕ), i ≤ M :=
+lemma large (i : ℕ) : ∀ᶠ M in U, i ≤ M :=
   Filter.hyperfilter_le_cofinite (by rw [Nat.cofinite_eq_atTop]; exact Filter.eventually_ge_atTop i)
 
 /-- uniform uniqueness, sequence form -/
-theorem uniq_seq (d : ℕ) (F : ℕ → MvPolynomial (Fin 2) ℝ) (hF : ∀ M, Irreducible (F M)) (h2 : ∀ M, 2 ≤ (F M).totalDegree)
-    (hd : ∀ M, (F M).totalDegree ≤ d) (y y' w : ℕ → Fin 2 → ℝ) (w' : ℕ → ℕ → Fin 2 → ℝ) (z p q z' : ℕ → ℕ → ℕ → Fin 2 → ℝ)
+theorem uniq_seq (d : ℕ) (F : ℕ → M2R) (hF : ∀ M, Irreducible (F M)) (h2 : ∀ M, 2 ≤ (F M).totalDegree)
+    (hd : ∀ M, (F M).totalDegree ≤ d) (y y' w : Seq) (w' : ℕ → Seq) (z p q z' : ℕ → ℕ → Seq)
     (hw : ∀ M, ∀ i ≤ M, ∀ j ≤ M, w' M i = w' M j → i = j)
     (hcl : ∀ M, ∀ i ≤ M, ∀ j ≤ M, Cl (F M) (y M) (y' M) (w M) (w' M i) (z M i j) (p M i j) (q M i j) (z' M i j))
     (hinj : ∀ M, ∀ i ≤ M, ∀ j ≤ M, ∀ l ≤ M, p M i j = p M i l → q M i j = q M i l → j = l) : False := by
   obtain ⟨hirr, hdeg⟩ := irr_germ d F hF h2 hd
   have hsp : ∀ M, sp M (lft d F) = F M := fun M => sp_lft d F M (hd M)
-  have hev : ∀ x : ℕ → Fin 2 → ℝ, (∀ᶠ M in (UF : Filter ℕ), eval (x M) (F M) = 0) → eval (gp x) (MvPolynomial.map cc (lft d F)) = 0 := by
+  have hev : ∀ x : Seq, (∀ᶠ M in U, eval (x M) (F M) = 0) → eval (gp x) (mc (lft d F)) = 0 := by
     intro x hx
     rw [eval_gp, cc_zero]
     filter_upwards [hx] with M hM
     rw [hsp]; exact hM
-  have hdt : ∀ a b c : ℕ → Fin 2 → ℝ, (∀ᶠ M in (UF : Filter ℕ), det (a M) (b M) (c M) = 0) → det (gp a) (gp b) (gp c) = 0 := by
+  have hdt : ∀ a b c : Seq, (∀ᶠ M in U, det (a M) (b M) (c M) = 0) → det (gp a) (gp b) (gp c) = 0 := by
     intro a b c h
     rw [det_gp, cc_zero]; exact h
-  have C0 : ∀ i j, ∀ᶠ M in (UF : Filter ℕ), Cl (F M) (y M) (y' M) (w M) (w' M i) (z M i j) (p M i j) (q M i j) (z' M i j) := by
+  have C0 : ∀ i j, ∀ᶠ M in U, Cl (F M) (y M) (y' M) (w M) (w' M i) (z M i j) (p M i j) (q M i j) (z' M i j) := by
     intro i j
     filter_upwards [large i, large j] with M hi hj using hcl M i hi j hj
-  refine uniq_field (MvPolynomial.map cc (lft d F)) hirr hdeg (gp y) (gp y') (gp w) (fun i => gp fun M => w' M i) ?_
+  refine uniq_field (mc (lft d F)) hirr hdeg (gp y) (gp y') (gp w) (fun i => gp fun M => w' M i) ?_
     (fun i j => gp fun M => z M i j) (fun i j => gp fun M => p M i j) (fun i j => gp fun M => q M i j) (fun i j => gp fun M => z' M i j) ?_ ?_
   · intro i j hij
     obtain ⟨M, h1, h3, h4⟩ := (((gp_eq _ _).1 hij).and ((large i).and (large j))).exists
     exact hw M i h3 j h4 h1
   · intro i j
-    exact ⟨hev _ ((C0 i j).mono fun M h => h.Fz), hev _ ((C0 i j).mono fun M h => h.Fp), hev _ ((C0 i j).mono fun M h => h.Fq),
-      hev _ ((C0 i j).mono fun M h => h.Fz'), hdt _ _ _ ((C0 i j).mono fun M h => h.d1), hdt _ _ _ ((C0 i j).mono fun M h => h.d2),
-      hdt _ _ _ ((C0 i j).mono fun M h => h.d3), hdt _ _ _ ((C0 i j).mono fun M h => h.d4), gp_ne _ _ ((C0 i j).mono fun M h => h.zy),
-      gp_ne _ _ ((C0 i j).mono fun M h => h.zy'), gp_ne _ _ ((C0 i j).mono fun M h => h.py), gp_ne _ _ ((C0 i j).mono fun M h => h.pw),
-      gp_ne _ _ ((C0 i j).mono fun M h => h.z'w), gp_ne _ _ ((C0 i j).mono fun M h => h.z'q)⟩
+    have C1 := C0 i j
+    exact ⟨hev _ (C1.mono fun M h => h.Fz), hev _ (C1.mono fun M h => h.Fp), hev _ (C1.mono fun M h => h.Fq),
+      hev _ (C1.mono fun M h => h.Fz'), hdt _ _ _ (C1.mono fun M h => h.d1), hdt _ _ _ (C1.mono fun M h => h.d2),
+      hdt _ _ _ (C1.mono fun M h => h.d3), hdt _ _ _ (C1.mono fun M h => h.d4), gp_ne _ _ (C1.mono fun M h => h.zy),
+      gp_ne _ _ (C1.mono fun M h => h.zy'), gp_ne _ _ (C1.mono fun M h => h.py), gp_ne _ _ (C1.mono fun M h => h.pw),
+      gp_ne _ _ (C1.mono fun M h => h.z'w), gp_ne _ _ (C1.mono fun M h => h.z'q)⟩
   · intro i j l hjl
     obtain ⟨e1, e2⟩ := Prod.mk.inj hjl
     obtain ⟨M, h1, h3, h4, h5, h6⟩ := (((gp_eq _ _).1 e1).and (((gp_eq _ _).1 e2).and ((large i).and ((large j).and (large l))))).exists
@@ -817,13 +832,13 @@ lemma lineDet (u v z : ℝ²) (huv : u ≠ v) (hz : z ∈ line[ℝ, u, v]) : (v 
   simp [AffineMap.lineMap_apply]; ring
 
 /-- coordinates -/
-def co (p : ℝ²) : Fin 2 → ℝ := fun i => p i
+def co (p : ℝ²) : VR := fun i => p i
 
 lemma co_inj {p q : ℝ²} (h : co p = co q) : p = q := by
   ext i; exact congrFun h i
 
 theorem uniq_main (d : ℕ) : ∃ M : ℕ, ∀ S : Finset ℝ²,
-    ∀ F : MvPolynomial (Fin 2) ℝ, Irreducible F → 2 ≤ F.totalDegree → F.totalDegree ≤ d →
+    ∀ F : M2R, Irreducible F → 2 ≤ F.totalDegree → F.totalDegree ≤ d →
       (∀ p ∈ S, eval (fun i => p i) F = 0) → ∀ v : ℝ² × ℝ², ∀ w : ℝ²,
       ∀ W : Finset ℝ², (∀ w' ∈ W, ∃ U : Finset (ℝ² × ℝ²), M < U.card ∧ ∀ u ∈ U, u.1 ∈ S ∧ u.2 ∈ S ∧
         (∃ z ∈ S, u.1 ≠ v.1 ∧ u.2 ≠ v.2 ∧ z ≠ u.1 ∧ z ≠ v.1 ∧ z ≠ u.2 ∧ z ≠ v.2 ∧
@@ -833,13 +848,13 @@ theorem uniq_main (d : ℕ) : ∃ M : ℕ, ∀ S : Finset ℝ²,
   by_contra hcon
   push Not at hcon
   choose S F hF h2 hd hS v w W hW hWc using hcon
-  have hdata : ∀ M, ∃ (w' : ℕ → Fin 2 → ℝ) (z p q z' : ℕ → ℕ → Fin 2 → ℝ),
+  have hdata : ∀ M, ∃ (w' : Seq) (z p q z' : ℕ → Seq),
       (∀ i ≤ M, ∀ j ≤ M, w' i = w' j → i = j) ∧
       (∀ i ≤ M, ∀ j ≤ M, Cl (F M) (co (v M).1) (co (v M).2) (co (w M)) (w' i) (z i j) (p i j) (q i j) (z' i j)) ∧
       ∀ i ≤ M, ∀ j ≤ M, ∀ l ≤ M, p i j = p i l → q i j = q i l → j = l := by
     intro M
     obtain ⟨g, hg, hginj⟩ := enum (W M) M (hWc M)
-    have hi : ∀ i, ∃ z p q z' : ℕ → Fin 2 → ℝ, i ≤ M →
+    have hi : ∀ i, ∃ z p q z' : Seq, i ≤ M →
         (∀ j ≤ M, Cl (F M) (co (v M).1) (co (v M).2) (co (w M)) (co (g i)) (z j) (p j) (q j) (z' j)) ∧
         ∀ j ≤ M, ∀ l ≤ M, p j = p l → q j = q l → j = l := by
       intro i
@@ -857,13 +872,13 @@ theorem uniq_main (d : ℕ) : ∃ M : ℕ, ∀ S : Finset ℝ²,
         refine ⟨z, z', fun _ => ⟨hS M z hz, hS M _ hp, hS M _ hq, hS M z' hz', ?_, ?_, ?_, ?_, fun h => a4 (co_inj h), fun h => a6 (co_inj h),
           fun h => a1 (co_inj h), fun h => b1 (co_inj h), fun h => b4 (co_inj h), fun h => b5 (co_inj h)⟩⟩
         · have := lineDet _ _ _ a1 a7
-          simp only [det, co]; first | linear_combination this | linear_combination (-1) * this
+          simp only [det, co]; linear_combination (-1) * this
         · have := lineDet _ _ _ a2 a8
-          simp only [det, co]; first | linear_combination this | linear_combination (-1) * this
+          simp only [det, co]; linear_combination (-1) * this
         · have := lineDet _ _ _ b1 b7
-          simp only [det, co]; first | linear_combination this | linear_combination (-1) * this
+          simp only [det, co]; linear_combination this
         · have := lineDet _ _ _ b2 b8
-          simp only [det, co]; first | linear_combination this | linear_combination (-1) * this
+          simp only [det, co]; linear_combination (-1) * this
       choose z z' hzz using hz
       refine ⟨fun j => co (z j), fun j => co (u j).1, fun j => co (u j).2, fun j => co (z' j), fun _ => ⟨fun j hj => hzz j hj, fun j hj l hl e1 e2 => ?_⟩⟩
       exact huinj j hj l hl (Prod.ext (co_inj e1) (co_inj e2))
