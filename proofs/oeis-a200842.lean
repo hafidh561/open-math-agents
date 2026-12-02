@@ -321,71 +321,28 @@ lemma win_inv : ∀ f : ℕ → ℕ, StrictMono f → ∀ y : Fin 7 → ℕ, Win
 def bc (q : ℕ) : ℕ :=
   ((univ : Finset (Fin 7 → Fin q)).filter (fun x => Win Rel (fun i => (x i : ℕ)))).card
 
-/-- Transfer table over Fin 1: entry m, u, v counts the arrays of length m + 2 starting
-u, v. -/
-def T1 : Fin 6 → Fin 1 → Fin 1 → ℕ :=
-  ![![![1]], ![![1]], ![![1]], ![![1]], ![![1]], ![![1]]]
+/-- The transfer table over Fin q: entry m, u, v counts the arrays of length m + 2 starting
+u, v, built level by level from the recurrence. -/
+def T (q : ℕ) : ℕ → Fin q → Fin q → ℕ
+  | 0 => fun _ _ => 1
+  | m + 1 => fun u v => ∑ w : Fin q, if Rel u v w then T q m v w else 0
 
-/-- Transfer table over Fin 2: entry m, u, v counts the arrays of length m + 2 starting
-u, v. -/
-def T2 : Fin 6 → Fin 2 → Fin 2 → ℕ :=
-  ![![![1, 1], ![1, 1]], ![![2, 2], ![2, 2]], ![![4, 4], ![4, 4]], ![![8, 8], ![8, 8]], ![![16, 16], ![16, 16]], ![![32, 32], ![32, 32]]]
-
-/-- Transfer table over Fin 3: entry m, u, v counts the arrays of length m + 2 starting
-u, v. -/
-def T3 : Fin 6 → Fin 3 → Fin 3 → ℕ :=
-  ![![![1, 1, 1], ![1, 1, 1], ![1, 1, 1]], ![![3, 2, 3], ![3, 3, 3], ![3, 2, 3]], ![![8, 6, 8], ![8, 9, 8], ![8, 6, 8]], ![![22, 17, 22], ![22, 25, 22], ![22, 17, 22]], ![![61, 47, 61], ![61, 69, 61], ![61, 47, 61]], ![![169, 130, 169], ![169, 191, 169], ![169, 130, 169]]]
-
-/-- Transfer table over Fin 4: entry m, u, v counts the arrays of length m + 2 starting
-u, v. -/
-def T4 : Fin 6 → Fin 4 → Fin 4 → ℕ :=
-  ![![![1, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1], ![1, 1, 1, 1]], ![![4, 2, 3, 4], ![4, 4, 3, 4], ![4, 3, 4, 4], ![4, 3, 2, 4]], ![![13, 8, 11, 13], ![13, 15, 11, 13], ![13, 11, 15, 13], ![13, 11, 8, 13]], ![![45, 28, 39, 45], ![45, 52, 39, 45], ![45, 39, 52, 45], ![45, 39, 28, 45]], ![![157, 97, 136, 157], ![157, 181, 136, 157], ![157, 136, 181, 157], ![157, 136, 97, 157]], ![![547, 338, 474, 547], ![547, 631, 474, 547], ![547, 474, 631, 547], ![547, 474, 338, 547]]]
-
-/-- Transfer table over Fin 5: entry m, u, v counts the arrays of length m + 2 starting
-u, v. -/
-def T5 : Fin 6 → Fin 5 → Fin 5 → ℕ :=
-  ![![![1, 1, 1, 1, 1], ![1, 1, 1, 1, 1], ![1, 1, 1, 1, 1], ![1, 1, 1, 1, 1], ![1, 1, 1, 1, 1]], ![![5, 2, 3, 4, 5], ![5, 5, 3, 4, 5], ![5, 4, 5, 4, 5], ![5, 4, 3, 5, 5], ![5, 4, 3, 2, 5]], ![![19, 10, 14, 17, 19], ![19, 22, 14, 17, 19], ![19, 17, 23, 17, 19], ![19, 17, 14, 22, 19], ![19, 17, 14, 10, 19]], ![![79, 41, 59, 72, 79], ![79, 91, 59, 72, 79], ![79, 72, 95, 72, 79], ![79, 72, 59, 91, 79], ![79, 72, 59, 41, 79]], ![![330, 170, 246, 301, 330], ![330, 380, 246, 301, 330], ![330, 301, 397, 301, 330], ![330, 301, 246, 380, 330], ![330, 301, 246, 170, 330]], ![![1377, 710, 1028, 1257, 1377], ![1377, 1587, 1028, 1257, 1377], ![1377, 1257, 1659, 1257, 1377], ![1377, 1257, 1028, 1587, 1377], ![1377, 1257, 1028, 710, 1377]]]
-
-/-- Transfer table over Fin 6: entry m, u, v counts the arrays of length m + 2 starting
-u, v. -/
-def T6 : Fin 6 → Fin 6 → Fin 6 → ℕ :=
-  ![![![1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1]], ![![6, 2, 3, 4, 5, 6], ![6, 6, 3, 4, 5, 6], ![6, 5, 6, 4, 5, 6], ![6, 5, 4, 6, 5, 6], ![6, 5, 4, 3, 6, 6], ![6, 5, 4, 3, 2, 6]], ![![26, 12, 17, 21, 24, 26], ![26, 30, 17, 21, 24, 26], ![26, 24, 32, 21, 24, 26], ![26, 24, 21, 32, 24, 26], ![26, 24, 21, 17, 30, 26], ![26, 24, 21, 17, 12, 26]], ![![126, 56, 82, 103, 118, 126], ![126, 144, 82, 103, 118, 126], ![126, 118, 153, 103, 118, 126], ![126, 118, 103, 153, 118, 126], ![126, 118, 103, 82, 144, 126], ![126, 118, 103, 82, 56, 126]], ![![611, 270, 397, 500, 573, 611], ![611, 699, 397, 500, 573, 611], ![611, 573, 744, 500, 573, 611], ![611, 573, 500, 744, 573, 611], ![611, 573, 500, 397, 699, 611], ![611, 573, 500, 397, 270, 611]], ![![2962, 1310, 1928, 2428, 2780, 2962], ![2962, 3391, 1928, 2428, 2780, 2962], ![2962, 2780, 3612, 2428, 2780, 2962], ![2962, 2780, 2428, 3612, 2780, 2962], ![2962, 2780, 2428, 1928, 3391, 2962], ![2962, 2780, 2428, 1928, 1310, 2962]]]
-
-/-- Transfer table over Fin 7: entry m, u, v counts the arrays of length m + 2 starting
-u, v. -/
-def T7 : Fin 6 → Fin 7 → Fin 7 → ℕ :=
-  ![![![1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1, 1], ![1, 1, 1, 1, 1, 1, 1]], ![![7, 2, 3, 4, 5, 6, 7], ![7, 7, 3, 4, 5, 6, 7], ![7, 6, 7, 4, 5, 6, 7], ![7, 6, 5, 7, 5, 6, 7], ![7, 6, 5, 4, 7, 6, 7], ![7, 6, 5, 4, 3, 7, 7], ![7, 6, 5, 4, 3, 2, 7]], ![![34, 14, 20, 25, 29, 32, 34], ![34, 39, 20, 25, 29, 32, 34], ![34, 32, 42, 25, 29, 32, 34], ![34, 32, 29, 43, 29, 32, 34], ![34, 32, 29, 25, 42, 32, 34], ![34, 32, 29, 25, 20, 39, 34], ![34, 32, 29, 25, 20, 14, 34]], ![![188, 73, 108, 138, 162, 179, 188], ![188, 213, 108, 138, 162, 179, 188], ![188, 179, 228, 138, 162, 179, 188], ![188, 179, 162, 233, 162, 179, 188], ![188, 179, 162, 138, 228, 179, 188], ![188, 179, 162, 138, 108, 213, 188], ![188, 179, 162, 138, 108, 73, 188]], ![![1036, 401, 595, 762, 895, 988, 1036], ![1036, 1176, 595, 762, 895, 988, 1036], ![1036, 988, 1262, 762, 895, 988, 1036], ![1036, 988, 895, 1291, 895, 988, 1036], ![1036, 988, 895, 762, 1262, 988, 1036], ![1036, 988, 895, 762, 595, 1176, 1036], ![1036, 988, 895, 762, 595, 401, 1036]], ![![5713, 2212, 3286, 4210, 4943, 5452, 5713], ![5713, 6488, 3286, 4210, 4943, 5452, 5713], ![5713, 5452, 6967, 4210, 4943, 5452, 5713], ![5713, 5452, 4943, 7129, 4943, 5452, 5713], ![5713, 5452, 4943, 4210, 6967, 5452, 5713], ![5713, 5452, 4943, 4210, 3286, 6488, 5713], ![5713, 5452, 4943, 4210, 3286, 2212, 5713]]]
+/-- The transfer table as a function of the level index. -/
+def Tq (q : ℕ) : Fin 6 → Fin q → Fin q → ℕ := fun m => T q m.val
 
 theorem check_all :
-    ((∀ u v : Fin 1, T1 0 u v = 1) ∧
-      (∀ m : Fin 5, ∀ u v : Fin 1, T1 m.succ u v =
-        ∑ w : Fin 1, if Rel u v w then T1 m.castSucc v w else 0) ∧
-      ∑ u : Fin 1, ∑ v : Fin 1, T1 (Fin.last 5) u v = 1) ∧
-    ((∀ u v : Fin 2, T2 0 u v = 1) ∧
-      (∀ m : Fin 5, ∀ u v : Fin 2, T2 m.succ u v =
-        ∑ w : Fin 2, if Rel u v w then T2 m.castSucc v w else 0) ∧
-      ∑ u : Fin 2, ∑ v : Fin 2, T2 (Fin.last 5) u v = 128) ∧
-    ((∀ u v : Fin 3, T3 0 u v = 1) ∧
-      (∀ m : Fin 5, ∀ u v : Fin 3, T3 m.succ u v =
-        ∑ w : Fin 3, if Rel u v w then T3 m.castSucc v w else 0) ∧
-      ∑ u : Fin 3, ∑ v : Fin 3, T3 (Fin.last 5) u v = 1465) ∧
-    ((∀ u v : Fin 4, T4 0 u v = 1) ∧
-      (∀ m : Fin 5, ∀ u v : Fin 4, T4 m.succ u v =
-        ∑ w : Fin 4, if Rel u v w then T4 m.castSucc v w else 0) ∧
-      ∑ u : Fin 4, ∑ v : Fin 4, T4 (Fin.last 5) u v = 8210) ∧
-    ((∀ u v : Fin 5, T5 0 u v = 1) ∧
-      (∀ m : Fin 5, ∀ u v : Fin 5, T5 m.succ u v =
-        ∑ w : Fin 5, if Rel u v w then T5 m.castSucc v w else 0) ∧
-      ∑ u : Fin 5, ∑ v : Fin 5, T5 (Fin.last 5) u v = 31677) ∧
-    ((∀ u v : Fin 6, T6 0 u v = 1) ∧
-      (∀ m : Fin 5, ∀ u v : Fin 6, T6 m.succ u v =
-        ∑ w : Fin 6, if Rel u v w then T6 m.castSucc v w else 0) ∧
-      ∑ u : Fin 6, ∑ v : Fin 6, T6 (Fin.last 5) u v = 96690) ∧
-    ((∀ u v : Fin 7, T7 0 u v = 1) ∧
-      (∀ m : Fin 5, ∀ u v : Fin 7, T7 m.succ u v =
-        ∑ w : Fin 7, if Rel u v w then T7 m.castSucc v w else 0) ∧
-      ∑ u : Fin 7, ∑ v : Fin 7, T7 (Fin.last 5) u v = 250913) := by
+    (∑ u : Fin 1, ∑ v : Fin 1, Tq 1 (Fin.last 5) u v = 1) ∧
+    (∑ u : Fin 2, ∑ v : Fin 2, Tq 2 (Fin.last 5) u v = 128) ∧
+    (∑ u : Fin 3, ∑ v : Fin 3, Tq 3 (Fin.last 5) u v = 1465) ∧
+    (∑ u : Fin 4, ∑ v : Fin 4, Tq 4 (Fin.last 5) u v = 8210) ∧
+    (∑ u : Fin 5, ∑ v : Fin 5, Tq 5 (Fin.last 5) u v = 31677) ∧
+    (∑ u : Fin 6, ∑ v : Fin 6, Tq 6 (Fin.last 5) u v = 96690) ∧
+    (∑ u : Fin 7, ∑ v : Fin 7, Tq 7 (Fin.last 5) u v = 250913) := by
   decide +kernel
+
+lemma b_val_Tq (q : ℕ) :
+    bc q = ∑ u : Fin q, ∑ v : Fin q, Tq q (Fin.last 5) u v :=
+  b_val (R := Rel) (K := 5) (T := Tq q) (by intro u v; rfl) (by intro m u v; rfl)
 
 /-- The triangular system for the c_j, over an arbitrary function (kept apart from surjCount, whose
 values the kernel would otherwise compute when it compares terms). -/
@@ -411,27 +368,13 @@ lemma solve (s : ℕ → ℕ)
   omega
 
 lemma c_vals : surjCount (Win Rel (L := 7)) 0 = 0 ∧ surjCount (Win Rel (L := 7)) 1 = 1 ∧ surjCount (Win Rel (L := 7)) 2 = 126 ∧ surjCount (Win Rel (L := 7)) 3 = 1084 ∧ surjCount (Win Rel (L := 7)) 4 = 3114 ∧ surjCount (Win Rel (L := 7)) 5 = 4002 ∧ surjCount (Win Rel (L := 7)) 6 = 2392 ∧ surjCount (Win Rel (L := 7)) 7 = 544 := by
-  have hb1 : bc 1 = 1 := by
-    have h := check_all.1
-    exact (b_val Rel T1 h.1 h.2.1).trans h.2.2
-  have hb2 : bc 2 = 128 := by
-    have h := check_all.2.1
-    exact (b_val Rel T2 h.1 h.2.1).trans h.2.2
-  have hb3 : bc 3 = 1465 := by
-    have h := check_all.2.2.1
-    exact (b_val Rel T3 h.1 h.2.1).trans h.2.2
-  have hb4 : bc 4 = 8210 := by
-    have h := check_all.2.2.2.1
-    exact (b_val Rel T4 h.1 h.2.1).trans h.2.2
-  have hb5 : bc 5 = 31677 := by
-    have h := check_all.2.2.2.2.1
-    exact (b_val Rel T5 h.1 h.2.1).trans h.2.2
-  have hb6 : bc 6 = 96690 := by
-    have h := check_all.2.2.2.2.2.1
-    exact (b_val Rel T6 h.1 h.2.1).trans h.2.2
-  have hb7 : bc 7 = 250913 := by
-    have h := check_all.2.2.2.2.2.2
-    exact (b_val Rel T7 h.1 h.2.1).trans h.2.2
+  have hb1 : bc 1 = 1 := (b_val_Tq 1).trans check_all.1
+  have hb2 : bc 2 = 128 := (b_val_Tq 2).trans check_all.2.1
+  have hb3 : bc 3 = 1465 := (b_val_Tq 3).trans check_all.2.2.1
+  have hb4 : bc 4 = 8210 := (b_val_Tq 4).trans check_all.2.2.2.1
+  have hb5 : bc 5 = 31677 := (b_val_Tq 5).trans check_all.2.2.2.2.1
+  have hb6 : bc 6 = 96690 := (b_val_Tq 6).trans check_all.2.2.2.2.2.1
+  have hb7 : bc 7 = 250913 := (b_val_Tq 7).trans check_all.2.2.2.2.2.2
   have e0 : bc 0 = ∑ j ∈ range 8, (0 : ℕ).choose j * surjCount (Win Rel (L := 7)) j :=
     rank_decomp (Win Rel (L := 7)) win_inv 0
   have e1 : bc 1 = ∑ j ∈ range 8, (1 : ℕ).choose j * surjCount (Win Rel (L := 7)) j :=
