@@ -285,47 +285,6 @@ lemma controls : ∀ n, n < 41 → a n =
   rw [a_eq]
   exact small n hn
 
-lemma v0 : a 0 = 0 := by rw [controls 0 (by norm_num)]; rfl
-lemma v1 : a 1 = 0 := by rw [controls 1 (by norm_num)]; rfl
-lemma v2 : a 2 = 0 := by rw [controls 2 (by norm_num)]; rfl
-lemma v3 : a 3 = 0 := by rw [controls 3 (by norm_num)]; rfl
-lemma v4 : a 4 = 0 := by rw [controls 4 (by norm_num)]; rfl
-lemma v5 : a 5 = 0 := by rw [controls 5 (by norm_num)]; rfl
-lemma v6 : a 6 = 0 := by rw [controls 6 (by norm_num)]; rfl
-lemma v7 : a 7 = 0 := by rw [controls 7 (by norm_num)]; rfl
-lemma v8 : a 8 = 0 := by rw [controls 8 (by norm_num)]; rfl
-lemma v9 : a 9 = 0 := by rw [controls 9 (by norm_num)]; rfl
-lemma v10 : a 10 = 0 := by rw [controls 10 (by norm_num)]; rfl
-lemma v11 : a 11 = 0 := by rw [controls 11 (by norm_num)]; rfl
-lemma v12 : a 12 = 0 := by rw [controls 12 (by norm_num)]; rfl
-lemma v13 : a 13 = 0 := by rw [controls 13 (by norm_num)]; rfl
-lemma v14 : a 14 = 0 := by rw [controls 14 (by norm_num)]; rfl
-lemma v15 : a 15 = 0 := by rw [controls 15 (by norm_num)]; rfl
-lemma v16 : a 16 = 0 := by rw [controls 16 (by norm_num)]; rfl
-lemma v17 : a 17 = 0 := by rw [controls 17 (by norm_num)]; rfl
-lemma v18 : a 18 = 0 := by rw [controls 18 (by norm_num)]; rfl
-lemma v19 : a 19 = 0 := by rw [controls 19 (by norm_num)]; rfl
-lemma v20 : a 20 = 1 := by rw [controls 20 (by norm_num)]; rfl
-lemma v21 : a 21 = 5 := by rw [controls 21 (by norm_num)]; rfl
-lemma v22 : a 22 = 11 := by rw [controls 22 (by norm_num)]; rfl
-lemma v23 : a 23 = 19 := by rw [controls 23 (by norm_num)]; rfl
-lemma v24 : a 24 = 29 := by rw [controls 24 (by norm_num)]; rfl
-lemma v25 : a 25 = 39 := by rw [controls 25 (by norm_num)]; rfl
-lemma v26 : a 26 = 53 := by rw [controls 26 (by norm_num)]; rfl
-lemma v27 : a 27 = 67 := by rw [controls 27 (by norm_num)]; rfl
-lemma v28 : a 28 = 84 := by rw [controls 28 (by norm_num)]; rfl
-lemma v29 : a 29 = 103 := by rw [controls 29 (by norm_num)]; rfl
-lemma v30 : a 30 = 126 := by rw [controls 30 (by norm_num)]; rfl
-lemma v31 : a 31 = 150 := by rw [controls 31 (by norm_num)]; rfl
-lemma v32 : a 32 = 179 := by rw [controls 32 (by norm_num)]; rfl
-lemma v33 : a 33 = 210 := by rw [controls 33 (by norm_num)]; rfl
-lemma v34 : a 34 = 246 := by rw [controls 34 (by norm_num)]; rfl
-lemma v35 : a 35 = 285 := by rw [controls 35 (by norm_num)]; rfl
-lemma v36 : a 36 = 329 := by rw [controls 36 (by norm_num)]; rfl
-lemma v37 : a 37 = 376 := by rw [controls 37 (by norm_num)]; rfl
-lemma v38 : a 38 = 430 := by rw [controls 38 (by norm_num)]; rfl
-lemma v39 : a 39 = 487 := by rw [controls 39 (by norm_num)]; rfl
-lemma v40 : a 40 = 551 := by rw [controls 40 (by norm_num)]; rfl
 
 /-- the denominator of the g.f. times a series, expanded -/
 noncomputable def L (s : PowerSeries ℚ) : PowerSeries ℚ :=
@@ -357,41 +316,18 @@ lemma hR : (PowerSeries.X : PowerSeries ℚ) ^ 20 * (-PowerSeries.X ^ 20 + 2 * P
   unfold R
   ring
 
-lemma c0 (n : ℕ) (h1 : 0 ≤ n) (h2 : n < 20) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19]
-
-lemma c1 (n : ℕ) (h1 : 20 ≤ n) (h2 : n < 27) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23,
-    v24, v25, v26]
-
-lemma c2 (n : ℕ) (h1 : 27 ≤ n) (h2 : n < 34) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29,
-    v30, v31, v32, v33]
-
-lemma c3 (n : ℕ) (h1 : 34 ≤ n) (h2 : n < 41) :
-    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
-  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
-  simp only [nsmul_eq_mul]
-  interval_cases n <;> norm_num [v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36,
-    v37, v38, v39, v40]
-
 lemma hrec (m : ℕ) : (a (m + 41) : ℤ) = a (m + 40) + a (m + 39) - a (m + 36) - a (m + 35) -
     a (m + 34) + a (m + 33) + a (m + 32) + a (m + 31) - a (m + 28) - a (m + 27) +
     a (m + 26) := by
   simp only [a_eq]; exact rec_T m
+
+set_option maxHeartbeats 1200000 in
+lemma csmall (n : ℕ) (h : n < 41) :
+    PowerSeries.coeff n (L (PowerSeries.mk (fun n => (a n : ℚ)))) = PowerSeries.coeff n R := by
+  simp only [L, R, map_sub, map_add, map_neg, map_nsmul, PowerSeries.coeff_mul_X_pow',
+    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
+  simp only [nsmul_eq_mul]
+  interval_cases n <;> norm_num [controls]
 
 lemma c4 (m : ℕ) : PowerSeries.coeff (m + 41) (L (PowerSeries.mk (fun n => (a n : ℚ)))) =
     PowerSeries.coeff (m + 41) R := by
@@ -443,15 +379,9 @@ theorem prove_main : (∀ n : ℕ, 41 ≤ n → (a n : ℤ) = a (n - 1) + a (n -
     exact hrec m
   · rw [hL, hR]
     ext n
-    rcases lt_or_ge n 20 with h | h
-    · exact c0 n (Nat.zero_le n) h
-    rcases lt_or_ge n 27 with h' | h'
-    · exact c1 n h h'
-    rcases lt_or_ge n 34 with h'' | h''
-    · exact c2 n h' h''
-    rcases lt_or_ge n 41 with h3 | h3
-    · exact c3 n h'' h3
-    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h3
+    by_cases h : n < 41
+    · exact csmall n h
+    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 41 ≤ n)
       exact c4 m
 
 end OMA.P_oeis_a244241
