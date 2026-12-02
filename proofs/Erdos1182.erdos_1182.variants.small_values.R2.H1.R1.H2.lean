@@ -1,7 +1,4 @@
 import OMAReductions.R_Erdos1182_erdos_1182_variants_small_values_R2_H1_R1
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.EquivFin
 
 -- Proof method and certificates: @Medrov (merged proof of small_values.R1.H1.R1.H1.R1.H4); restated here for the 11-vertex half.
 
@@ -15,7 +12,7 @@ def literal {α : Type} (n : Nat) (f : Nat → α) : α :=
   | 0 => f 0
   | m+1 => f (m+1)
 
-theorem literal_eq {α : Type} (n : Nat) (f : Nat → α) : literal n f = f n := by
+lemma literal_eq {α : Type} (n : Nat) (f : Nat → α) : literal n f = f n := by
   cases n <;> rfl
 
 def upper (N : Nat) : Nat := if N=11 then 32 else 43
@@ -45,11 +42,10 @@ def mask (N : Nat) (kind : Fin (count N)) : Nat :=
 def core (N : Nat) (kind : Fin (count N)) (i j : Fin (order N kind)) :=
   (mask N kind).testBit ((min i j).val*N+(max i j).val)
 
-def label (n code i : Nat) : Fin (n+1) := Fin.ofNat (n+1) ((code >>> (4*i)) %16)
 def weight (n h : Nat) := (Finset.univ.filter (fun i : Fin n => h.testBit i.val)).card
 
-theorem pair_symm (N t i j) : pair N t i j = pair N t j i := by simp [pair,min_comm i j,max_comm i j,(eq_comm : i=j ↔ j=i)]
-theorem aug_symm (N n t h i j) : augment N n t h i j = augment N n t h j i := by
+lemma pair_symm (N t i j) : pair N t i j = pair N t j i := by simp [pair,min_comm i j,max_comm i j,(eq_comm : i=j ↔ j=i)]
+lemma aug_symm (N n t h i j) : augment N n t h i j = augment N n t h j i := by
   simp only [augment, min_comm i j, max_comm i j,pair_symm N t i j,(eq_comm : i=j ↔ j=i)]
 
 abbrev Shape := Nat × Nat
@@ -67,11 +63,11 @@ def row (N k : Nat) (s : Shape) (next : Shape → Prop) : Prop :=
     (∃ t : Nat, next (t,s.2+weight k h.val) ∧ ∃ e : Equiv.Perm (Fin (k+1)),
       ∀ i j, pair N t i.val j.val = augment N k s.1 h.val (e i).val (e j).val)
 
-theorem dropBound (N : Nat) (ok : N=11 ∨ N=12) : ∀ n : Fin N, ∀ m d : Fin (upper N+1),
+lemma dropBound (N : Nat) (ok : N=11 ∨ N=12) : ∀ n : Fin N, ∀ m d : Fin (upper N+1),
     threshold N (n.val+1) ≤ m.val → (n.val+1)*d.val ≤ 2*m.val → threshold N n.val ≤ m.val-d.val := by
   rcases ok with rfl | rfl <;> decide +kernel
 
-theorem encode (f : Nat → Bool) (n : Nat) :
+lemma encode (f : Nat → Bool) (n : Nat) :
     ∃ h < 2^n, ∀ i<n, h.testBit i = f i := by
   induction n with
   | zero => exact ⟨0,by decide,by simp⟩
@@ -106,14 +102,14 @@ def Classified (N : Nat) {X : Type} [Fintype X] [DecidableEq X] (G : SimpleGraph
     (n : Nat) (shapes : Shape → Prop) :=
   HasCore N G ∨ ∃ s, shapes s ∧ G.edgeFinset.card=s.2 ∧ Represents N G n s.1
 
-theorem aug_old {N n t h i j} (hi : i<n) (hj : j<n) : augment N n t h i j = pair N t i j := by
+lemma aug_old {N n t h i j} (hi : i<n) (hj : j<n) : augment N n t h i j = pair N t i j := by
   by_cases he : i=j
   · simp [augment,pair,he]
   · simp [augment,he,(max_lt hi hj).ne]
-theorem aug_last {N n t h i} (hi : i<n) : augment N n t h n i = h.testBit i := by
+lemma aug_last {N n t h i} (hi : i<n) : augment N n t h n i = h.testBit i := by
   simp [augment,Nat.ne_of_gt hi,max_eq_left hi.le,min_eq_right hi.le]
 
-theorem extendStage {N : Nat} {X : Type} [Fintype X] [DecidableEq X] (G : SimpleGraph X) [DecidableRel G.Adj]
+lemma extendStage {N : Nat} {X : Type} [Fintype X] [DecidableEq X] (G : SimpleGraph X) [DecidableRel G.Adj]
     (v : X) (minimal : ∀ x, G.degree v ≤ G.degree x) {n : Nat} (cardX : Fintype.card X=n+1) (s : Shape) (next : Shape → Prop)
     (bound : threshold N (n+1) ≤ G.edgeFinset.card) (ceiling : G.edgeFinset.card ≤ upper N)
     (reach : upper N ≤ G.edgeFinset.card+growth (N-(n+1)) (G.degree v))
@@ -201,16 +197,16 @@ end Astra1182.Large
 namespace Astra1182.Large
 open SimpleGraph
 
-theorem growth_succ (r d : Nat) : growth (r+1) d = (d+1)+growth r (d+1) := by
+lemma growth_succ (r d : Nat) : growth (r+1) d = (d+1)+growth r (d+1) := by
   unfold growth
   have hm : (r+1)*(r+1+1) = r*(r+1)+2*(r+1) := by ring
   rw [hm, Nat.succ_mul r d, Nat.mul_succ r d]
   omega
 
-theorem growth_mono {x y : Nat} (h : x ≤ y) (r : Nat) : growth r x ≤ growth r y :=
+lemma growth_mono {x y : Nat} (h : x ≤ y) (r : Nat) : growth r x ≤ growth r y :=
   Nat.add_le_add_right (Nat.mul_le_mul_left _ h) _
 
-theorem degree_before_delete {X : Type} [Fintype X] [DecidableEq X] (G : SimpleGraph X)
+lemma degree_before_delete {X : Type} [Fintype X] [DecidableEq X] (G : SimpleGraph X)
     [DecidableRel G.Adj] (v : X) (x : ↥({v}ᶜ : Set X)) :
     G.degree x.val ≤ (G.induce {v}ᶜ).degree x+1 := by
   classical
@@ -223,7 +219,7 @@ theorem degree_before_delete {X : Type} [Fintype X] [DecidableEq X] (G : SimpleG
   have h := (Finset.card_le_card sub).trans (Finset.card_insert_le _ _)
   simpa using h
 
-theorem classify (N : Nat) (ok : N=11 ∨ N=12) (stages : Nat → Shape → Prop) (base : stages 1 (0,0))
+lemma classify (N : Nat) (ok : N=11 ∨ N=12) (stages : Nat → Shape → Prop) (base : stages 1 (0,0))
     (rows : ∀ n : Fin N, 0<n.val → ∀ s, stages n.val s → row N n.val s (stages (n.val+1))) :
     ∀ k < N, ∀ (X : Type) [Fintype X] [DecidableEq X] (G : SimpleGraph X) [DecidableRel G.Adj],
       Fintype.card X=k+1 → threshold N (k+1) ≤ G.edgeFinset.card → G.edgeFinset.card ≤ upper N →
@@ -282,14 +278,14 @@ end Astra1182.Large
 namespace Astra1182.Large
 open SimpleGraph
 
-theorem order_le {N : Nat} (valid : N=11 ∨ N=12) (kind : Fin (count N)) : order N kind ≤ N := by
+lemma order_le {N : Nat} (valid : N=11 ∨ N=12) (kind : Fin (count N)) : order N kind ≤ N := by
   rcases valid with rfl | rfl <;> revert kind <;> decide
 
 def incl {N : Nat} (valid : N=11 ∨ N=12) (kind : Fin (count N)) := Fin.castLEEmb (order_le valid kind)
 def target (N : Nat) (kind : Fin (count N)) (u v : Fin N) :=
   (mask N kind).testBit ((min u v).val*N+(max u v).val)
 
-theorem active {N : Nat} (valid : N=11 ∨ N=12) :
+lemma active {N : Nat} (valid : N=11 ∨ N=12) :
     ∀ kind : Fin (count N), ∀ u v : Fin N, target N kind u v=true →
     ∃ i j : Fin (order N kind), incl valid kind i=u ∧ incl valid kind j=v ∧ core N kind i j=true := by
   rcases valid with rfl | rfl <;> decide +kernel
@@ -299,7 +295,7 @@ def finalCuts (N : Nat) (last : Shape → Prop) : Prop :=
     ∀ i j : Fin N, c.testBit i.val ≠ c.testBit j.val → pair N s.1 i.val j.val=true
 
 def lastEleven : List Nat := [24056546462113487,1099511098383,528900119576575,549489475583,1099245027327,4294967295,12817793023,8522825727]
-theorem elevenCuts (last : Shape → Prop) (h : ∀ s, last s → s.1 ∈ lastEleven) : finalCuts 11 last := by
+lemma elevenCuts (last : Shape → Prop) (h : ∀ s, last s → s.1 ∈ lastEleven) : finalCuts 11 last := by
   have known : ∀ t ∈ lastEleven, ∃ c ∈ ([611,12,1] : List Nat),
       ∃ x y : Fin 11, c.testBit x.val ≠ c.testBit y.val ∧
       ∀ i j : Fin 11, c.testBit i.val ≠ c.testBit j.val → pair 11 t i.val j.val=true := by decide +kernel
@@ -307,10 +303,8 @@ theorem elevenCuts (last : Shape → Prop) (h : ∀ s, last s → s.1 ∈ lastEl
   obtain ⟨c,_,hc⟩ := known _ (h _ hs)
   exact ⟨c,hc⟩
 
-theorem twelveCuts (last : Shape → Prop) (h : ∀ s, ¬last s) : finalCuts 12 last :=
-  fun s hs => (h s hs).elim
 
-theorem finish (N : Nat) (valid : N=11 ∨ N=12) (stages : Nat → Shape → Prop)
+lemma finish (N : Nat) (valid : N=11 ∨ N=12) (stages : Nat → Shape → Prop)
     (base : stages 1 (0,0))
     (rows : ∀ n : Fin N, 0<n.val → ∀ s, stages n.val s → row N n.val s (stages (n.val+1)))
     (cuts : finalCuts N (stages N))
@@ -363,7 +357,7 @@ structure Certificate (N : Nat) where
   rows : ∀ n : Fin N, 0<n.val → ∀ s, stages n.val s → row N n.val s (stages (n.val+1))
   cuts : finalCuts N (stages N)
 
-theorem complete (cert : Certificate 11) :
+lemma complete (cert : Certificate 11) :
     OMA.R_Erdos1182_erdos_1182_variants_small_values_R2_H1_R1.H2 := by
   intro G conn size
   obtain ⟨kind,e,valid⟩ := finish 11 (Or.inl rfl) cert.stages cert.base cert.rows cert.cuts G conn size
@@ -380,7 +374,7 @@ def every (f : Nat → Bool) : Nat → Bool
   | 0 => true
   | n+1 => every f n && f n
 
-theorem every_at {f : Nat → Bool} {n : Nat} (h : every f n = true) {i : Nat} (hi : i<n) :
+lemma every_at {f : Nat → Bool} {n : Nat} (h : every f n = true) {i : Nat} (hi : i<n) :
     f i = true := by
   induction n with
   | zero => omega
@@ -394,7 +388,7 @@ def unionBits (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n+1 => unionBits f n ||| f n
 
-theorem mem_union (f : Nat → Nat) (n h : Nat) :
+lemma mem_union (f : Nat → Nat) (n h : Nat) :
     (unionBits f n).testBit h = true ↔ ∃ i<n, (f i).testBit h = true := by
   induction n with
   | zero => simp [unionBits]
@@ -413,7 +407,7 @@ def cone (col : Nat → Nat) (full r : Nat) : Nat → Nat
   | 0 => full
   | j+1 => if r.testBit j then cone col full r j &&& col j else cone col full r j
 
-theorem mem_cone (col : Nat → Nat) (full r k h : Nat) :
+lemma mem_cone (col : Nat → Nat) (full r k h : Nat) :
     (cone col full r k).testBit h = true ↔
       full.testBit h = true ∧ ∀ i<k, r.testBit i = true → (col i).testBit h = true := by
   induction k with
@@ -442,7 +436,7 @@ def numTrue (f : Nat → Bool) : Nat → Nat
   | 0 => 0
   | n+1 => numTrue f n + if f n then 1 else 0
 
-theorem numTrue_eq (f : Nat → Bool) (n : Nat) :
+lemma numTrue_eq (f : Nat → Bool) (n : Nat) :
     numTrue f n = (Finset.univ.filter (fun i : Fin n => f i.val)).card := by
   have sum (m : Nat) : numTrue f m = ∑ i : Fin m, if f i.val then (1 : Nat) else 0 := by
     induction m with
@@ -452,7 +446,7 @@ theorem numTrue_eq (f : Nat → Bool) (n : Nat) :
 
 def oldDegree (N k t i : Nat) := literal t fun t => literal i fun i => numTrue (pair N t i) k
 
-theorem aug_degree (N k t h : Nat) (i : Fin k) :
+lemma aug_degree (N k t h : Nat) (i : Fin k) :
     augmentedDegree N k t h i.val = oldDegree N k t i.val + if h.testBit i.val then 1 else 0 := by
   simp only [augmentedDegree,oldDegree,literal_eq]
   rw [← numTrue_eq, numTrue]
@@ -470,7 +464,7 @@ theorem aug_degree (N k t h : Nat) (i : Fin k) :
 
 def subsetBits (a b : Nat) := a &&& b == a
 
-theorem subset_at {a b : Nat} (incl : subsetBits a b = true) {j : Nat} (hit : a.testBit j=true) :
+lemma subset_at {a b : Nat} (incl : subsetBits a b = true) {j : Nat} (hit : a.testBit j=true) :
     b.testBit j=true := by
   have t := congrArg (fun z : Nat => z.testBit j) (beq_iff_eq.mp incl)
   simpa [Nat.testBit_and,hit] using t
@@ -494,7 +488,7 @@ def minOK (N k t md vertex lows : Nat) :=
   decide (vertex<k) && (oldDegree N k t vertex == md) &&
     every (fun i => !lows.testBit i || oldDegree N k t i == md) k
 
-theorem candidate_hit {N k t edges md vertex lows : Nat} {coord : Coordinates k}
+lemma candidate_hit {N k t edges md vertex lows : Nat} {coord : Coordinates k}
     (ok : minOK N k t md vertex lows = true) (h : Fin (2^k))
     (lower : threshold N (k+1) ≤ edges+weight k h.val) (upperE : edges+weight k h.val ≤ upper N)
     (mins : ∀ j : Fin k, weight k h.val ≤ augmentedDegree N k t h.val j.val)
@@ -549,7 +543,7 @@ def listBits {α : Type} (f : α → Nat) : List α → Nat
   | [] => 0
   | x::xs => f x ||| listBits f xs
 
-theorem mem_listBits {α : Type} (f : α → Nat) (xs : List α) (h : Nat) :
+lemma mem_listBits {α : Type} (f : α → Nat) (xs : List α) (h : Nat) :
     (listBits f xs).testBit h = true ↔ ∃ x ∈ xs, (f x).testBit h = true := by
   induction xs with
   | nil => simp [listBits]
@@ -569,7 +563,7 @@ def scan (k code : Nat) : Nat → Nat → Bool
     let x := digit code r
     decide (x≤k) && !used.testBit x && scan k code r (used ||| 2^x)
 
-theorem scan_sound {k code r used} (ok : scan k code r used=true) :
+lemma scan_sound {k code r used} (ok : scan k code r used=true) :
     (∀ i<r, digit code i ≤ k ∧ used.testBit (digit code i)=false) ∧
     (∀ i<r, ∀ j<r, digit code i=digit code j → i=j) := by
   induction r generalizing used with
@@ -610,7 +604,7 @@ def positive : Nat → Nat → List (Nat × Nat)
   | 12, 3 => [(0,1),(0,2),(1,2),(1,3),(2,3),(0,4),(2,4),(3,4),(1,5),(4,5),(1,6),(4,6),(2,7),(6,7),(6,8),(8,9),(6,10),(3,11)]
   | _, _ => []
 
-theorem positive_complete (N : Nat) (valid : N=11 ∨ N=12) :
+lemma positive_complete (N : Nat) (valid : N=11 ∨ N=12) :
     ∀ k : Fin (count N), ∀ i j : Fin (order N k), core N k i j=true →
       (i.val,j.val)∈positive N k.val ∨ (j.val,i.val)∈positive N k.val := by
   rcases valid with rfl | rfl <;> decide +kernel
@@ -622,7 +616,7 @@ def copyOK (N k kind code old req : Nat) : Bool :=
       (positive N kind).all (fun p => augment N k old req (digit code p.1) (digit code p.2))
   else false
 
-theorem aug_mono {N k old req t h i j : Nat} (oldSub : old &&& t=old)
+lemma aug_mono {N k old req t h i j : Nat} (oldSub : old &&& t=old)
     (hood : ∀ u<k, req.testBit u=true → h.testBit u=true) (hi : i≤k) (hj : j≤k)
     (hit : augment N k old req i j=true) : augment N k t h i j=true := by
   by_cases same : i=j
@@ -636,7 +630,7 @@ theorem aug_mono {N k old req t h i j : Nat} (oldSub : old &&& t=old)
     have m : t.testBit q=true := by simpa [Nat.testBit_and,b] using eb
     simpa [q,augment,same,last,pair] using m
 
-theorem copy_sound {N k kind code old req t h} (ok : copyOK N k kind code old req = true)
+lemma copy_sound {N k kind code old req t h} (ok : copyOK N k kind code old req = true)
     (sub : old &&& t=old) (hood : ∀ i<k, req.testBit i=true → h.testBit i=true) :
     ∃ kind : Fin (count N), ∃ f : Fin (order N kind) ↪ Fin (k+1),
       ∀ i j, core N kind i j=true → augment N k t h (f i).val (f j).val=true := by
@@ -659,7 +653,7 @@ def allLt (f : Nat → Bool) : Nat → Bool
   | 0 => true
   | n+1 => f n && allLt f n
 
-theorem allLt_sound {f n} (ok : allLt f n=true) : ∀ i<n, f i=true := by
+lemma allLt_sound {f n} (ok : allLt f n=true) : ∀ i<n, f i=true := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -674,7 +668,7 @@ def isoOK (N k t h child code : Nat) : Bool :=
   scan k code (k+1) 0 && allLt (fun j => allLt (fun i =>
     pair N child i j == augment N k t h (digit code i) (digit code j)) j) (k+1)
 
-theorem iso_sound {N k t h child code} (ok : isoOK N k t h child code=true) :
+lemma iso_sound {N k t h child code} (ok : isoOK N k t h child code=true) :
     ∃ e : Equiv.Perm (Fin (k+1)), ∀ i j,
       pair N child i.val j.val = augment N k t h (e i).val (e j).val := by
   simp only [isoOK,literal_eq] at ok
@@ -747,7 +741,7 @@ def testRow (N k : Nat) (coord : Coordinates k) (L : Layer) (parents children : 
     a.isos.all (isoChecked N k s children) &&
     subsetBits (candidates N k s.2 md a.lows coord) (C ||| I)
 
-theorem testRow_sound {N k : Nat} {coord : Coordinates k} {L : Layer} {parents children : ShapeTable}
+lemma testRow_sound {N k : Nat} {coord : Coordinates k} {L : Layer} {parents children : ShapeTable}
     (checked : ∀ j<L.entries, dictOK N k L j = true) {i : Nat}
     (ok : testRow N k coord L parents children i = true) :
     row N k (parents.entry i) children.contains := by
@@ -949,19 +943,11 @@ def column11 (i : Nat) :=
     (full 11 / (block+1))*block
   else 0
 
-def lowWeight11 : Nat → Nat
-  | 0 => 0x1
-  | 1 => 0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000100000000000000010000000100010116
-  | 2 => 0x1000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000001000000000000000100000001000101160000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000010000000000000001000000010001011600000000000000000000000000000001000000000000000100000001000101160000000000000001000000010001011600000001000101160001011601161668
-  | 3 => 0x10000000000000000000000000000000100000000000000010000000100010116000000000000000000000000000000010000000000000001000000010001011600000000000000010000000100010116000000010001011600010116011616680000000000000000000000000000000100000000000000010000000100010116000000000000000100000001000101160000000100010116000101160116166800000000000000010000000100010116000000010001011600010116011616680000000100010116000101160116166800010116011616680116166816686880
-  | 4 => 0x1000000000000000100000001000101160000000000000001000000010001011600000001000101160001011601161668000000000000000100000001000101160000000100010116000101160116166800000001000101160001011601161668000101160116166801161668166868800000000000000001000000010001011600000001000101160001011601161668000000010001011600010116011616680001011601161668011616681668688000000001000101160001011601161668000101160116166801161668166868800001011601161668011616681668688001161668166868801668688068808000
-  | 5 => 0x10000000100010116000000010001011600010116011616680000000100010116000101160116166800010116011616680116166816686880000000010001011600010116011616680001011601161668011616681668688000010116011616680116166816686880011616681668688016686880688080000000000100010116000101160116166800010116011616680116166816686880000101160116166801161668166868800116166816686880166868806880800000010116011616680116166816686880011616681668688016686880688080000116166816686880166868806880800016686880688080006880800080000000
-  | 6 => 0x1000101160001011601161668000101160116166801161668166868800001011601161668011616681668688001161668166868801668688068808000000101160116166801161668166868800116166816686880166868806880800001161668166868801668688068808000166868806880800068808000800000000001011601161668011616681668688001161668166868801668688068808000011616681668688016686880688080001668688068808000688080008000000001161668166868801668688068808000166868806880800068808000800000001668688068808000688080008000000068808000800000008000000000000000
-  | 7 => 0x10116011616680116166816686880011616681668688016686880688080000116166816686880166868806880800016686880688080006880800080000000011616681668688016686880688080001668688068808000688080008000000016686880688080006880800080000000688080008000000080000000000000000116166816686880166868806880800016686880688080006880800080000000166868806880800068808000800000006880800080000000800000000000000016686880688080006880800080000000688080008000000080000000000000006880800080000000800000000000000080000000000000000000000000000000
-  | 8 => 0x1161668166868801668688068808000166868806880800068808000800000001668688068808000688080008000000068808000800000008000000000000000166868806880800068808000800000006880800080000000800000000000000068808000800000008000000000000000800000000000000000000000000000001668688068808000688080008000000068808000800000008000000000000000688080008000000080000000000000008000000000000000000000000000000068808000800000008000000000000000800000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000
-  | _ => 0
-
-
+private def cubeTab : Nat → Nat → Nat
+  | 0, 0 => 1
+  | 0, _+1 => 0
+  | n+1, 0 => cubeTab n 0
+  | n+1, d+1 => cubeTab n (d+1) ||| (cubeTab n d <<< 2^n)
 def flipColumns : Nat → Nat → Nat
   | 0, value => value
   | i+1, value =>
@@ -970,33 +956,33 @@ def flipColumns : Nat → Nat → Nat
     ((lower &&& mask) >>> (2^i)) ||| ((lower <<< (2^i)) &&& mask)
 
 def weight11 (d : Nat) :=
-  if d≤8 then lowWeight11 d else if d≤11 then flipColumns 11 (lowWeight11 (11-d)) else 0
+  if d≤8 then cubeTab 11 d else if d≤11 then flipColumns 11 (cubeTab 11 (11-d)) else 0
 
 def col (k i : Nat) := column11 i &&& full k
 def size (k d : Nat) := weight11 d &&& full k
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 12000000 in
-theorem coords_ok : ∀ k : Fin 12, coordOK k.val (col k.val) (size k.val)=true := by decide +kernel
+lemma coords_ok : ∀ k : Fin 12, coordOK k.val (col k.val) (size k.val)=true := by decide +kernel
 
 def coords (k : Nat) (hk : k≤11) : Coordinates k :=
   coordinates k (col k) (size k) (coords_ok ⟨k,Nat.lt_succ_of_le hk⟩)
 
 def slice (f : Nat → Bool) (lo len : Nat) : Bool := every (fun j => f (lo+j)) len
 
-theorem slice_at {f lo len i} (ok : slice f lo len=true) (lower : lo ≤ i) (upper : i<lo+len) :
+lemma slice_at {f lo len i} (ok : slice f lo len=true) (lower : lo ≤ i) (upper : i<lo+len) :
     f i=true := by
   have := every_at (f := fun j => f (lo+j)) ok (i := i-lo) (by omega)
   simpa only [Nat.add_sub_of_le lower] using this
 
-theorem slice_of_all {f lo len} (ok : ∀ i, lo ≤ i → i<lo+len → f i=true) : slice f lo len=true := by
+lemma slice_of_all {f lo len} (ok : ∀ i, lo ≤ i → i<lo+len → f i=true) : slice f lo len=true := by
   induction len with
   | zero => rfl
   | succ len ih =>
     change (every (fun j => f (lo+j)) len && f (lo+len))=true
     exact Bool.and_eq_true_iff.mpr ⟨ih (fun i h₁ h₂ => ok i h₁ (by omega)),ok _ (by omega) (by omega)⟩
 
-theorem slice_add {f lo a b} (first : slice f lo a=true) (second : slice f (lo+a) b=true) :
+lemma slice_add {f lo a b} (first : slice f lo a=true) (second : slice f (lo+a) b=true) :
     slice f lo (a+b)=true := by
   apply slice_of_all
   intro i lower upper
@@ -1019,7 +1005,6 @@ def baseTest (N : Nat) (S : Nat → ShapePages) :=
 def lastTest11 (S : Nat → ShapePages) :=
   every (fun i => decide (((stageTable 11 S 11).entry i).1 ∈ lastEleven)) (S 11).length
 
-def lastTest12 (S : Nat → ShapePages) := (S 12).length == 0
 
 def DictRows (N : Nat) (S : Nat → ShapePages) (L : Nat → Layout) :=
   ∀ k : Fin N, 0<k.val → ∀ i<(L k.val).dictLen, dictTest N S L k.val i=true
@@ -1027,11 +1012,11 @@ def DictRows (N : Nat) (S : Nat → ShapePages) (L : Nat → Layout) :=
 def ShapeRows (N : Nat) (S : Nat → ShapePages) (L : Nat → Layout) :=
   ∀ k : Fin N, 0<k.val → ∀ hk : k.val≤11, ∀ i<(S k.val).length, rowTest N S L k.val hk i=true
 
-theorem base_good {N S} (ok : baseTest N S=true) : (stageTable N S 1).contains (0,0) := by
+lemma base_good {N S} (ok : baseTest N S=true) : (stageTable N S 1).contains (0,0) := by
   obtain ⟨len,root⟩ := Bool.and_eq_true_iff.mp ok
   exact ⟨0,of_decide_eq_true len,beq_iff_eq.mp root⟩
 
-theorem rows_good {N S L} (valid : N=11 ∨ N=12) (ds : DictRows N S L) (rs : ShapeRows N S L) :
+lemma rows_good {N S L} (valid : N=11 ∨ N=12) (ds : DictRows N S L) (rs : ShapeRows N S L) :
     ∀ k : Fin N, 0<k.val → ∀ s, (stageTable N S k.val).contains s →
       row N k.val s (stageTable N S (k.val+1)).contains := by
   intro k pos s hs
@@ -1050,23 +1035,10 @@ def certificate11 (S : Nat → ShapePages) (L : Nat → Layout)
     obtain ⟨i,hi,rfl⟩ := hs
     exact of_decide_eq_true (every_at last hi))
 
-def certificate12 (S : Nat → ShapePages) (L : Nat → Layout)
-    (base : baseTest 12 S=true) (ds : DictRows 12 S L) (rs : ShapeRows 12 S L)
-    (last : lastTest12 S=true) : Certificate 12 where
-  stages k := (stageTable 12 S k).contains
-  base := base_good base
-  rows := rows_good (Or.inr rfl) ds rs
-  cuts := twelveCuts _ (by
-    intro s hs
-    obtain ⟨i,hi,_⟩ := hs
-    change i<(S 12).length at hi
-    have hz : (S 12).length=0 := beq_iff_eq.mp last
-    omega)
-
 end Astra1182.Large.Board
 namespace Astra1182.Large.Board
 
-theorem slice_split {f : Nat → Bool} {lo len : Nat}
+lemma slice_split {f : Nat → Bool} {lo len : Nat}
     (a : slice f lo (len/2)=true)
     (b : slice f (lo+len/2) (len-len/2)=true) : slice f lo len=true := by
   have le : len/2 ≤ len := Nat.div_le_self len 2
@@ -1155,145 +1127,53 @@ end Astra1182.Packed11
 
 namespace Astra1182.Packed11
 open Astra1182.Large Astra1182.Large.Board
-
 set_option maxRecDepth 65536 in
+section
 set_option maxHeartbeats 200000000 in
-theorem d1 : slice (dictTest 11 shapes layout 1) 0 0=true := by
+section
+
+lemma d1 : slice (dictTest 11 shapes layout 1) 0 0=true := rfl
+lemma r1 : slice (rowTest 11 shapes layout 1 (by decide)) 0 1=true := by
   all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r1 : slice (rowTest 11 shapes layout 1 (by decide)) 0 1=true := by
+lemma d2 : slice (dictTest 11 shapes layout 2) 0 0=true := rfl
+lemma r2 : slice (rowTest 11 shapes layout 2 (by decide)) 0 1=true := by
   all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d2 : slice (dictTest 11 shapes layout 2) 0 0=true := by
+lemma d3 : slice (dictTest 11 shapes layout 3) 0 0=true := rfl
+lemma r3 : slice (rowTest 11 shapes layout 3 (by decide)) 0 1=true := by
   all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r2 : slice (rowTest 11 shapes layout 2 (by decide)) 0 1=true := by
+lemma d4 : slice (dictTest 11 shapes layout 4) 0 0=true := rfl
+lemma r4 : slice (rowTest 11 shapes layout 4 (by decide)) 0 2=true := by
   all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d3 : slice (dictTest 11 shapes layout 3) 0 0=true := by
+lemma d5 : slice (dictTest 11 shapes layout 5) 0 0=true := rfl
+lemma r5 : slice (rowTest 11 shapes layout 5 (by decide)) 0 8=true := by
   all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r3 : slice (rowTest 11 shapes layout 3 (by decide)) 0 1=true := by
-  all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d4 : slice (dictTest 11 shapes layout 4) 0 0=true := by
-  all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r4 : slice (rowTest 11 shapes layout 4 (by decide)) 0 2=true := by
-  all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d5 : slice (dictTest 11 shapes layout 5) 0 0=true := by
-  all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r5 : slice (rowTest 11 shapes layout 5 (by decide)) 0 8=true := by
-  all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d6 : slice (dictTest 11 shapes layout 6) 0 0=true := by
-  all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r6 : slice (rowTest 11 shapes layout 6 (by decide)) 0 29=true := by
+lemma d6 : slice (dictTest 11 shapes layout 6) 0 0=true := rfl
+lemma r6 : slice (rowTest 11 shapes layout 6 (by decide)) 0 29=true := by
   iterate 1 (all_goals apply slice_split)
   all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d7 : slice (dictTest 11 shapes layout 7) 0 0=true := by
-  all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r7 : slice (rowTest 11 shapes layout 7 (by decide)) 0 136=true := by
+lemma d7 : slice (dictTest 11 shapes layout 7) 0 0=true := rfl
+lemma r7 : slice (rowTest 11 shapes layout 7 (by decide)) 0 136=true := by
   iterate 4 (all_goals apply slice_split)
   all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d8 : slice (dictTest 11 shapes layout 8) 0 2178=true := by
+lemma d8 : slice (dictTest 11 shapes layout 8) 0 2178=true := by
   iterate 8 (all_goals apply slice_split)
   all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r8 : slice (rowTest 11 shapes layout 8 (by decide)) 0 1174=true := by
+lemma r8 : slice (rowTest 11 shapes layout 8 (by decide)) 0 1174=true := by
   iterate 7 (all_goals apply slice_split)
   all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d9 : slice (dictTest 11 shapes layout 9) 0 609=true := by
+lemma d9 : slice (dictTest 11 shapes layout 9) 0 609=true := by
   iterate 6 (all_goals apply slice_split)
   all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r9 : slice (rowTest 11 shapes layout 9 (by decide)) 0 158=true := by
+lemma r9 : slice (rowTest 11 shapes layout 9 (by decide)) 0 158=true := by
   iterate 4 (all_goals apply slice_split)
   all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem d10 : slice (dictTest 11 shapes layout 10) 0 72=true := by
+lemma d10 : slice (dictTest 11 shapes layout 10) 0 72=true := by
   iterate 3 (all_goals apply slice_split)
   all_goals decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 200000000 in
-theorem r10 : slice (rowTest 11 shapes layout 10 (by decide)) 0 18=true := by
+lemma r10 : slice (rowTest 11 shapes layout 10 (by decide)) 0 18=true := by
   iterate 1 (all_goals apply slice_split)
   all_goals decide +kernel
-end Astra1182.Packed11
-namespace Astra1182.Packed11
-open Astra1182.Large Astra1182.Large.Board
-theorem dictionaries : DictRows 11 shapes layout := by
+lemma dictionaries : DictRows 11 shapes layout := by
   intro k pos
   fin_cases k
   · exact (Nat.lt_irrefl _ pos).elim
@@ -1317,7 +1197,7 @@ theorem dictionaries : DictRows 11 shapes layout := by
     exact slice_at d9 (Nat.zero_le _) hi
   · intro i hi
     exact slice_at d10 (Nat.zero_le _) hi
-theorem rows : ShapeRows 11 shapes layout := by
+lemma rows : ShapeRows 11 shapes layout := by
   intro k pos
   fin_cases k
   · exact (Nat.lt_irrefl _ pos).elim
@@ -1342,6 +1222,9 @@ theorem rows : ShapeRows 11 shapes layout := by
   · intro _ i hi
     exact slice_at r10 (Nat.zero_le _) hi
 def cert : Certificate 11 := certificate11 shapes layout (by decide +kernel) dictionaries rows (by decide +kernel)
+
+end
+end
 end Astra1182.Packed11
 
 theorem OMA.solution : OMA.R_Erdos1182_erdos_1182_variants_small_values_R2_H1_R1.H2 :=

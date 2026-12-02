@@ -17,12 +17,12 @@ open scoped ENNReal
 
 -- Step 1: Integrals and tail probabilities of expMeasure
 
-lemma expMeasure_Iio_zero {r : ℝ} (_hr : 0 < r) :
+lemma q1 {r : ℝ} (_hr : 0 < r) :
     expMeasure r (Set.Iio 0) = 0 := by
   rw [expMeasure, gammaMeasure, withDensity_apply _ measurableSet_Iio,
     lintegral_gammaPDF_of_nonpos le_rfl]
 
-lemma expMeasure_Ioi {r : ℝ} (hr : 0 < r) {t : ℝ} (ht : 0 ≤ t) :
+lemma q2 {r : ℝ} (hr : 0 < r) {t : ℝ} (ht : 0 ≤ t) :
     (expMeasure r).real (Set.Ioi t) = Real.exp (-(r * t)) := by
   have : IsProbabilityMeasure (expMeasure r) := isProbabilityMeasure_expMeasure hr
   rw [show Set.Ioi t = (Set.Iic t)ᶜ from Set.compl_Iic.symm,
@@ -30,7 +30,39 @@ lemma expMeasure_Ioi {r : ℝ} (hr : 0 < r) {t : ℝ} (ht : 0 ≤ t) :
     ← cdf_eq_real, cdf_expMeasure_eq hr t, if_pos ht]
   ring
 
-lemma integral_exp_mul_expMeasure {r u : ℝ} (hr : 0 < r) (hu : u < r) :
+private lemma q12 {r : ℝ} (hr : 0 < r) {f : ℝ → ℝ}
+    (hfm : Measurable f) (hf : ∀ x, 0 ≤ x → 0 ≤ f x) {A : ℝ≥0∞}
+    (hint : ∫⁻ x in Set.Ici (0 : ℝ),
+      ENNReal.ofReal (r * (Real.exp (-(r * x)) * f x)) = A) :
+    ∫⁻ x, ENNReal.ofReal (f x) ∂(expMeasure r) = A := by
+  rw [expMeasure, gammaMeasure,
+    show gammaPDF 1 r = fun x => ENNReal.ofReal (gammaPDFReal 1 r x) from rfl,
+    lintegral_withDensity_eq_lintegral_mul₀
+      (measurable_gammaPDFReal 1 r).ennreal_ofReal.aemeasurable hfm.ennreal_ofReal.aemeasurable]
+  have hfun : ∀ x : ℝ,
+      ((fun x : ℝ => ENNReal.ofReal (gammaPDFReal 1 r x)) *
+        fun x : ℝ => ENNReal.ofReal (f x)) x =
+      ENNReal.ofReal (if 0 ≤ x then r * (Real.exp (-(r * x)) * f x) else 0) := by
+    intro x
+    change gammaPDF 1 r x * ENNReal.ofReal (f x) = _
+    by_cases hx : 0 ≤ x
+    · rw [gammaPDF_of_nonneg hx, if_pos hx, rpow_one, Gamma_one, div_one, sub_self,
+        rpow_zero, mul_one, ← ENNReal.ofReal_mul (by positivity),
+        show r * Real.exp (-(r * x)) * f x = r * (Real.exp (-(r * x)) * f x) by ring]
+    · rw [gammaPDF_of_neg (not_le.mp hx), if_neg hx, ENNReal.ofReal_zero, zero_mul]
+  rw [lintegral_congr hfun, ← lintegral_add_compl _ measurableSet_Ici]
+  rw [setLIntegral_congr_fun measurableSet_Ici
+      (g := fun x => ENNReal.ofReal (r * (Real.exp (-(r * x)) * f x)))
+      (fun x hx => by rw [if_pos (Set.mem_Ici.mp hx)])]
+  have hleft : ∫⁻ x in (Set.Ici (0 : ℝ))ᶜ,
+      ENNReal.ofReal (if 0 ≤ x then r * (Real.exp (-(r * x)) * f x) else 0) = 0 := by
+    rw [setLIntegral_congr_fun measurableSet_Ici.compl (g := fun _ => (0 : ℝ≥0∞))]
+    · simp
+    · intro x hx
+      have hnot : ¬ 0 ≤ x := by simpa [Set.mem_compl_iff, Set.mem_Ici] using hx
+      simp [hnot]
+  rw [hint, hleft, add_zero]
+lemma q3 {r u : ℝ} (hr : 0 < r) (hu : u < r) :
     Integrable (fun x : ℝ => Real.exp (u * x)) (expMeasure r) ∧
       ∫ x : ℝ, Real.exp (u * x) ∂(expMeasure r) = r / (r - u) := by
   have hru : 0 < r - u := sub_pos.mpr hu
@@ -45,40 +77,13 @@ lemma integral_exp_mul_expMeasure {r u : ℝ} (hr : 0 < r) (hu : u < r) :
     rw [integral_Ici_eq_integral_Ioi, integral_const_mul, hint_pos, mul_one_div]
   have hlint : ∫⁻ x : ℝ, ENNReal.ofReal (Real.exp (u * x)) ∂(expMeasure r) =
       ENNReal.ofReal (r / (r - u)) := by
-    rw [expMeasure, gammaMeasure,
-      show gammaPDF 1 r = fun x => ENNReal.ofReal (gammaPDFReal 1 r x) from rfl,
-      lintegral_withDensity_eq_lintegral_mul₀
-        (measurable_gammaPDFReal 1 r).ennreal_ofReal.aemeasurable
-        ((measurable_const_mul u).exp.ennreal_ofReal).aemeasurable]
-    have hfun : ∀ x : ℝ,
-        ((fun x : ℝ => ENNReal.ofReal (gammaPDFReal 1 r x)) *
-          fun x : ℝ => ENNReal.ofReal (Real.exp (u * x))) x =
-        ENNReal.ofReal (if 0 ≤ x then r * Real.exp (-((r - u) * x)) else 0) := by
-      intro x
-      change gammaPDF 1 r x * ENNReal.ofReal (Real.exp (u * x)) = _
-      by_cases hx : 0 ≤ x
-      · rw [gammaPDF_of_nonneg hx, if_pos hx, rpow_one, Gamma_one, div_one, sub_self,
-          rpow_zero, mul_one, ← ENNReal.ofReal_mul (by positivity),
-          mul_assoc, ← Real.exp_add]
-        congr 2
-        ring
-      · rw [gammaPDF_of_neg (not_le.mp hx), if_neg hx, ENNReal.ofReal_zero, zero_mul]
-    rw [lintegral_congr hfun, ← lintegral_add_compl _ measurableSet_Ici]
-    have hleft : ∫⁻ x in (Set.Ici (0 : ℝ))ᶜ,
-        ENNReal.ofReal (if 0 ≤ x then r * Real.exp (-((r - u) * x)) else 0) = 0 := by
-      rw [setLIntegral_congr_fun measurableSet_Ici.compl (g := fun _ => (0 : ℝ≥0∞))]
-      · simp
-      · intro x hx
-        have hnot : ¬ 0 ≤ x := by simpa [Set.mem_compl_iff, Set.mem_Ici] using hx
-        simp [hnot]
-    have hright : ∫⁻ x in Set.Ici (0 : ℝ),
-        ENNReal.ofReal (if 0 ≤ x then r * Real.exp (-((r - u) * x)) else 0) =
-        ENNReal.ofReal (r / (r - u)) := by
-      rw [setLIntegral_congr_fun measurableSet_Ici (g := fun x => ENNReal.ofReal (r * Real.exp (-((r - u) * x))))
-        (fun x hx => by simp [Set.mem_Ici.mp hx])]
-      rw [← ofReal_integral_eq_lintegral_ofReal hintOn_Ici
-        (ae_of_all _ fun x => by positivity), hint_Ici]
-    rw [hright, hleft, add_zero]
+    refine q12 hr ((measurable_const_mul u).exp)
+      (fun x _ => (Real.exp_pos _).le) ?_
+    rw [setLIntegral_congr_fun measurableSet_Ici
+      (g := fun x => ENNReal.ofReal (r * Real.exp (-((r - u) * x))))
+      (fun x _ => by rw [← Real.exp_add, show -(r * x) + u * x = -((r - u) * x) by ring])]
+    rw [← ofReal_integral_eq_lintegral_ofReal hintOn_Ici (ae_of_all _ fun x => by positivity),
+      hint_Ici]
   have hmeas : AEStronglyMeasurable (fun x : ℝ => Real.exp (u * x)) (expMeasure r) :=
     (measurable_const_mul u).exp.aestronglyMeasurable
   have hfin : HasFiniteIntegral (fun x : ℝ => Real.exp (u * x)) (expMeasure r) := by
@@ -88,7 +93,7 @@ lemma integral_exp_mul_expMeasure {r u : ℝ} (hr : 0 < r) (hu : u < r) :
   rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun x => (Real.exp_pos _).le) hmeas,
     hlint, ENNReal.toReal_ofReal (by positivity)]
 
-lemma integral_id_expMeasure {r : ℝ} (hr : 0 < r) :
+lemma q4 {r : ℝ} (hr : 0 < r) :
     Integrable (fun x : ℝ => x) (expMeasure r) ∧
       ∫ x : ℝ, x ∂(expMeasure r) = 1 / r := by
   have hint_pos := integral_rpow_mul_exp_neg_mul_Ioi (a := (2 : ℝ)) (r := r) (by norm_num) hr
@@ -105,45 +110,22 @@ lemma integral_id_expMeasure {r : ℝ} (hr : 0 < r) :
     rw [integral_Ici_eq_integral_Ioi, integral_const_mul, hint_pos]
     field_simp
   have hlint : ∫⁻ x : ℝ, ENNReal.ofReal (max x 0) ∂(expMeasure r) = ENNReal.ofReal (1 / r) := by
-    rw [expMeasure, gammaMeasure,
-      show gammaPDF 1 r = fun x => ENNReal.ofReal (gammaPDFReal 1 r x) from rfl,
-      lintegral_withDensity_eq_lintegral_mul₀
-        (measurable_gammaPDFReal 1 r).ennreal_ofReal.aemeasurable
-        ((measurable_id'.max (measurable_const (a := (0 : ℝ)))).ennreal_ofReal).aemeasurable]
-    have hfun : ∀ x : ℝ,
-        ((fun x : ℝ => ENNReal.ofReal (gammaPDFReal 1 r x)) *
-          fun x : ℝ => ENNReal.ofReal (max x (0 : ℝ))) x =
-        ENNReal.ofReal (if 0 ≤ x then r * (x * Real.exp (-(r * x))) else 0) := by
-      intro x
-      change gammaPDF 1 r x * ENNReal.ofReal (max x 0) = _
-      by_cases hx : 0 ≤ x
-      · rw [gammaPDF_of_nonneg hx, if_pos hx, max_eq_left hx, rpow_one, Gamma_one, div_one,
-          sub_self, rpow_zero, mul_one, ← ENNReal.ofReal_mul (by positivity)]
-        congr 1; ring
-      · rw [gammaPDF_of_neg (not_le.mp hx), if_neg hx, ENNReal.ofReal_zero, zero_mul]
-    rw [lintegral_congr hfun, ← lintegral_add_compl _ measurableSet_Ici]
-    have hleft : ∫⁻ x in (Set.Ici (0 : ℝ))ᶜ,
-        ENNReal.ofReal (if 0 ≤ x then r * (x * Real.exp (-(r * x))) else 0) = 0 := by
-      rw [setLIntegral_congr_fun measurableSet_Ici.compl (g := fun _ => (0 : ℝ≥0∞))]
-      · simp
-      · intro x hx
-        have hnot : ¬ 0 ≤ x := by simpa [Set.mem_compl_iff, Set.mem_Ici] using hx
-        simp [hnot]
-    have hright : ∫⁻ x in Set.Ici (0 : ℝ),
-        ENNReal.ofReal (if 0 ≤ x then r * (x * Real.exp (-(r * x))) else 0) =
-        ENNReal.ofReal (1 / r) := by
-      rw [setLIntegral_congr_fun measurableSet_Ici
-        (g := fun x => ENNReal.ofReal (r * (x * Real.exp (-(r * x)))))
-        (fun x hx => by simp [Set.mem_Ici.mp hx])]
-      have hnn : ∀ᵐ x ∂(volume.restrict (Set.Ici (0 : ℝ))), 0 ≤ r * (x * Real.exp (-(r * x))) := by
-        filter_upwards [ae_restrict_mem measurableSet_Ici] with x hx
-        exact mul_nonneg hr.le (mul_nonneg (Set.mem_Ici.mp hx) (Real.exp_nonneg _))
-      rw [← ofReal_integral_eq_lintegral_ofReal hintOn_Ici hnn, hint_Ici]
-    rw [hright, hleft, add_zero]
+    refine q12 hr (measurable_id'.max measurable_const)
+      (fun x _ => le_max_right _ _) ?_
+    rw [setLIntegral_congr_fun measurableSet_Ici
+      (g := fun x => ENNReal.ofReal (r * (x * Real.exp (-(r * x)))))
+      (fun x hx => by
+        rw [max_eq_left (Set.mem_Ici.mp hx),
+          show Real.exp (-(r * x)) * x = x * Real.exp (-(r * x)) by ring])]
+    have hnn : ∀ᵐ x ∂(volume.restrict (Set.Ici (0 : ℝ))),
+        0 ≤ r * (x * Real.exp (-(r * x))) := by
+      filter_upwards [ae_restrict_mem measurableSet_Ici] with x hx
+      exact mul_nonneg hr.le (mul_nonneg (Set.mem_Ici.mp hx) (Real.exp_nonneg _))
+    rw [← ofReal_integral_eq_lintegral_ofReal hintOn_Ici hnn, hint_Ici]
   have hae_nonneg : ∀ᵐ x ∂(expMeasure r), 0 ≤ x := by
     have h_eq : {a : ℝ | ¬ (0 : ℝ) ≤ a} = Set.Iio 0 := by ext a; simp
     rw [ae_iff, h_eq]
-    exact expMeasure_Iio_zero hr
+    exact q1 hr
   have hae_max : (fun x : ℝ => x) =ᵐ[expMeasure r] fun x : ℝ => max x (0 : ℝ) := by
     filter_upwards [hae_nonneg] with x hx
     exact (max_eq_left hx).symm
@@ -161,7 +143,7 @@ lemma integral_id_expMeasure {r : ℝ} (hr : 0 < r) :
 
 -- Step 2: Transfer via HasLaw to random variables on (Ω, μ)
 
-lemma ae_nonneg_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+lemma q5 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {Y : Ω → ℝ} {r : ℝ} (hr : 0 < r) (hY : HasLaw Y (expMeasure r) μ) :
     ∀ᵐ ω ∂μ, 0 ≤ Y ω := by
   have hp : MeasurableSet {x : ℝ | ¬ (0 : ℝ) ≤ x} := by
@@ -169,12 +151,12 @@ lemma ae_nonneg_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     exact measurableSet_Iio
   have h_eq : {x : ℝ | ¬ (0 : ℝ) ≤ x} = Set.Iio (0 : ℝ) := by ext x; simp
   rw [ae_iff, hY.measure_eq hp, h_eq]
-  exact expMeasure_Iio_zero hr
+  exact q1 hr
 
-lemma integrable_and_integral_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+lemma q6 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {Y : Ω → ℝ} (hYm : Measurable Y) {r : ℝ} (hr : 0 < r) (hY : HasLaw Y (expMeasure r) μ) :
     Integrable Y μ ∧ ∫ ω, Y ω ∂μ = 1 / r := by
-  obtain ⟨hint, heq⟩ := integral_id_expMeasure hr
+  obtain ⟨hint, heq⟩ := q4 hr
   have hmap : Integrable (fun x : ℝ => x) (μ.map Y) := by rwa [hY.map_eq]
   refine ⟨(integrable_map_measure aestronglyMeasurable_id hYm.aemeasurable).mp hmap, ?_⟩
   have hid : ∫ ω, id (Y ω) ∂μ = 1 / r := by
@@ -182,11 +164,11 @@ lemma integrable_and_integral_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : 
     exact heq
   exact hid
 
-lemma integrable_and_mgf_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+lemma q7 {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {Y : Ω → ℝ} (hYm : Measurable Y) {r u : ℝ} (hr : 0 < r) (hu : u < r)
     (hY : HasLaw Y (expMeasure r) μ) :
     Integrable (fun ω => Real.exp (u * Y ω)) μ ∧ mgf Y μ u = r / (r - u) := by
-  obtain ⟨hint, heq⟩ := integral_exp_mul_expMeasure hr hu
+  obtain ⟨hint, heq⟩ := q3 hr hu
   have hmap : Integrable (fun x : ℝ => Real.exp (u * x)) (μ.map Y) := by rwa [hY.map_eq]
   have hcomp : Integrable (fun ω => Real.exp (u * Y ω)) μ :=
     (integrable_map_measure ((measurable_const_mul u).exp.aestronglyMeasurable)
@@ -198,22 +180,22 @@ lemma integrable_and_mgf_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
 
 -- Step 3: Infinite series S, summability, integrability, mean, MGF, and Chernoff bound
 
-lemma summable_inv_rpow {α : ℝ} (hα : 0 < α) (R : ℕ) :
+lemma q8 {α : ℝ} (hα : 0 < α) (R : ℕ) :
     Summable (fun k : ℕ => (1 : ℝ) / ((R + k : ℕ) : ℝ) ^ (1 + α)) := by
   have h1 : Summable (fun n : ℕ => ((n : ℝ) ^ (1 + α))⁻¹) :=
     Real.summable_nat_rpow_inv.mpr (by linarith)
   have h2 := (summable_nat_add_iff R).mpr h1
   simpa [one_div, Nat.add_comm] using h2
 
-lemma tail_mean_pos {α : ℝ} (hα : 0 < α) {R : ℕ} (hR : 1 ≤ R) :
+lemma q9 {α : ℝ} (hα : 0 < α) {R : ℕ} (hR : 1 ≤ R) :
     0 < ∑' k : ℕ, (1 : ℝ) / ((R + k : ℕ) : ℝ) ^ (1 + α) := by
-  have hs := summable_inv_rpow hα R
+  have hs := q8 hα R
   have h0 : 0 < (1 : ℝ) / ((R + 0 : ℕ) : ℝ) ^ (1 + α) := by
     have hRp : (0 : ℝ) < ((R + 0 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < R + 0)
     positivity
   exact lt_of_lt_of_le h0 (hs.le_tsum 0 fun k _ => by positivity)
 
-lemma tail_sum_integrable_and_mean
+lemma q10
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {α : ℝ} (hα : 0 < α) {R : ℕ} (hR : 1 ≤ R)
     {X : ℕ → Ω → ℝ} (h_meas : ∀ j, Measurable (X j))
@@ -228,13 +210,13 @@ lemma tail_sum_integrable_and_mean
     have : (0 : ℝ) < ((R + k : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < R + k)
     positivity
   have h_nn_k : ∀ k : ℕ, ∀ᵐ ω ∂μ, 0 ≤ X (R + k) ω := fun k =>
-    ae_nonneg_of_hasLaw (hπ_pos k) (h_law (R + k) (by omega))
+    q5 (hπ_pos k) (h_law (R + k) (by omega))
   have h_nn : ∀ᵐ ω ∂μ, ∀ k : ℕ, 0 ≤ X (R + k) ω := ae_all_iff.mpr h_nn_k
   have h_int_k : ∀ k : ℕ, Integrable (X (R + k)) μ ∧
       ∫ ω, X (R + k) ω ∂μ = 1 / ((R + k : ℕ) : ℝ) ^ (1 + α) := fun k =>
-    integrable_and_integral_of_hasLaw (h_meas (R + k)) (hπ_pos k) (h_law (R + k) (by omega))
+    q6 (h_meas (R + k)) (hπ_pos k) (h_law (R + k) (by omega))
   have h_sum_means : Summable (fun k : ℕ => (1 : ℝ) / ((R + k : ℕ) : ℝ) ^ (1 + α)) :=
-    summable_inv_rpow hα R
+    q8 hα R
   have h_enorm_k : ∀ k : ℕ, ∫⁻ ω, ‖X (R + k) ω‖ₑ ∂μ =
       ENNReal.ofReal ((1 : ℝ) / ((R + k : ℕ) : ℝ) ^ (1 + α)) := by
     intro k
@@ -277,7 +259,7 @@ lemma tail_sum_integrable_and_mean
     refine tsum_congr fun k => (h_int_k k).2
   exact ⟨h_nn, h_summable, ⟨h_S_meas, h_S_fin⟩, h_int_eq⟩
 
-lemma exp_mgf_bound_of_sum
+lemma q11
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {α : ℝ} (hα : 0 < α) {R : ℕ} (hR : 1 ≤ R)
     {X : ℕ → Ω → ℝ} (h_meas : ∀ j, Measurable (X j)) (h_indep : iIndepFun X μ)
@@ -287,7 +269,7 @@ lemma exp_mgf_bound_of_sum
     let m : ℝ := ∑' k : ℕ, (1 : ℝ) / ((R + k : ℕ) : ℝ) ^ (1 + α)
     μ.real {ω | t < S ω} ≤ Real.exp (-((R : ℝ) ^ (1 + α)) * (Real.sqrt t - Real.sqrt m) ^ 2) := by
   intro S m
-  have hm_pos : 0 < m := tail_mean_pos hα hR
+  have hm_pos : 0 < m := q9 hα hR
   have ht_pos : 0 < t := lt_trans hm_pos ht
   set πR : ℝ := (R : ℝ) ^ (1 + α)
   have hπR_pos : 0 < πR := by
@@ -307,9 +289,9 @@ lemma exp_mgf_bound_of_sum
     dsimp [πR]
     gcongr
     exact_mod_cast (by omega : R ≤ R + k)
-  obtain ⟨h_nn, h_summable, _, _⟩ := tail_sum_integrable_and_mean μ hα hR h_meas h_law
+  obtain ⟨h_nn, h_summable, _, _⟩ := q10 μ hα hR h_meas h_law
   have h_sum_means : Summable (fun k : ℕ => (1 : ℝ) / ((R + k : ℕ) : ℝ) ^ (1 + α)) :=
-    summable_inv_rpow hα R
+    q8 hα R
   let SN : ℕ → Ω → ℝ := fun N ω => ∑ k ∈ Finset.range N, X (R + k) ω
   have h_mgf_SN : ∀ N : ℕ,
       mgf (SN N) μ lam ≤ Real.exp ((lam / (1 - lam / πR)) * m) := by
@@ -331,7 +313,7 @@ lemma exp_mgf_bound_of_sum
         have hk := hπ_ge (j - R)
         rwa [Nat.add_sub_cancel' hjR] at hk
       have hlam_j : lam < (j : ℝ) ^ (1 + α) := lt_of_lt_of_le hlam_lt hπj_ge
-      rw [(integrable_and_mgf_of_hasLaw (h_meas j) hπj_pos hlam_j (h_law j hjR)).2]
+      rw [(q7 (h_meas j) hπj_pos hlam_j (h_law j hjR)).2]
       set πj : ℝ := (j : ℝ) ^ (1 + α)
       set u : ℝ := lam / πj
       have hu_nonneg : 0 ≤ u := div_nonneg hlam_nonneg hπj_pos.le
@@ -389,7 +371,7 @@ lemma exp_mgf_bound_of_sum
         refine lt_of_lt_of_le hlam_lt ?_
         have := hπ_ge (j - R)
         rwa [Nat.add_sub_cancel' hjR] at this
-      exact (integrable_and_mgf_of_hasLaw (h_meas j) hπj_pos hlam_j (h_law j hjR)).1
+      exact (q7 (h_meas j) hπj_pos hlam_j (h_law j hjR)).1
     rw [← ofReal_integral_eq_lintegral_ofReal h_int_SN (ae_of_all _ fun _ => (Real.exp_pos _).le)]
     exact ENNReal.ofReal_le_ofReal (h_mgf_SN N)
   have h_lim_exp : ∀ᵐ ω ∂μ, Tendsto (fun N : ℕ => ENNReal.ofReal (Real.exp (lam * SN N ω)))
@@ -463,16 +445,16 @@ end OMA.P104900
 theorem OMA.solution : type_of% @OMA.S_mo_104900.main := by
   intro Ω _ μ _ α hα R hR X h_meas h_indep h_law S
   obtain ⟨h_nn, h_summable, hS_int, hS_mean⟩ :=
-    OMA.P104900.tail_sum_integrable_and_mean μ hα hR h_meas h_law
+    OMA.P104900.q10 μ hα hR h_meas h_law
   have hm_pos : 0 < ∫ ω, S ω ∂μ := by
     rw [hS_mean]
-    exact OMA.P104900.tail_mean_pos hα hR
+    exact OMA.P104900.q9 hα hR
   have h_sharp : ∀ t : ℝ, ∫ ω, S ω ∂μ < t →
       μ.real {ω | t < S ω} ≤
         Real.exp (-((R : ℝ) ^ (1 + α)) * (Real.sqrt t - Real.sqrt (∫ ω, S ω ∂μ)) ^ 2) := by
     intro t ht
     rw [hS_mean] at ht ⊢
-    exact OMA.P104900.exp_mgf_bound_of_sum μ hα hR h_meas h_indep h_law ht
+    exact OMA.P104900.q11 μ hα hR h_meas h_indep h_law ht
   have h_delta : ∀ δ ∈ Set.Ioo (0 : ℝ) 1, ∀ t : ℝ, 4 * (∫ ω, S ω ∂μ) ≤ δ ^ 2 * t →
       μ.real {ω | t < S ω} ≤ Real.exp (-(1 - δ) * ((R : ℝ) ^ (1 + α)) * t) := by
     intro δ hδ t ht
@@ -512,7 +494,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_104900.main := by
     have h_exp_R : μ.real {ω | t < X R ω} = Real.exp (-((R : ℝ) ^ (1 + α)) * t) := by
       have heq : {ω | t < X R ω} = {ω | X R ω ∈ Set.Ioi t} := rfl
       rw [h_law_R]
-      exact (OMA.P104900.expMeasure_Ioi hπR_pos ht).trans (by ring_nf)
+      exact (OMA.P104900.q2 hπR_pos ht).trans (by ring_nf)
     rw [← h_exp_R, MeasureTheory.measureReal_def, MeasureTheory.measureReal_def]
     refine ENNReal.toReal_mono (MeasureTheory.measure_ne_top μ _) (MeasureTheory.measure_mono_ae ?_)
     filter_upwards [h_nn, h_summable] with ω hnn hsum hlt

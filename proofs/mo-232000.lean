@@ -7,7 +7,7 @@ namespace OMA.P_mo_232000
 
 section Part1
 
-private lemma solidTriangle_subset_closedBall : solidTriangle ⊆ Metric.closedBall (0 : ℂ) 1 := by
+private lemma q1 : solidTriangle ⊆ Metric.closedBall (0 : ℂ) 1 := by
   intro z hz
   rcases hz with ⟨hre0, hre1, him⟩
   simp only [Metric.mem_closedBall, dist_zero_right]
@@ -21,7 +21,7 @@ private lemma solidTriangle_subset_closedBall : solidTriangle ⊆ Metric.closedB
     nlinarith
   nlinarith [norm_nonneg z]
 
-private lemma solidTriangle_inter_sphere : solidTriangle ∩ Metric.sphere (0 : ℂ) 1 = {1} := by
+private lemma q2 : solidTriangle ∩ Metric.sphere (0 : ℂ) 1 = {1} := by
   ext z
   simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, Set.mem_singleton_iff]
   constructor
@@ -41,7 +41,7 @@ private lemma solidTriangle_inter_sphere : solidTriangle ∩ Metric.sphere (0 : 
   · rintro rfl
     refine ⟨⟨by norm_num, le_rfl, by norm_num⟩, by norm_num⟩
 
-private lemma isClosed_solidTriangle : IsClosed solidTriangle := by
+private lemma q3 : IsClosed solidTriangle := by
   have h1 : IsClosed {z : ℂ | 0 ≤ z.re} := isClosed_le continuous_const Complex.continuous_re
   have h2 : IsClosed {z : ℂ | z.re ≤ 1} := isClosed_le Complex.continuous_re continuous_const
   have h3 : IsClosed {z : ℂ | |z.im| ≤ (3 / 5 : ℝ) * (1 - z.re)} :=
@@ -49,21 +49,21 @@ private lemma isClosed_solidTriangle : IsClosed solidTriangle := by
       (continuous_const.mul (continuous_const.sub Complex.continuous_re))
   exact h1.inter (h2.inter h3)
 
-private lemma isOpen_E0 : IsOpen (unitDisk \ solidTriangle) :=
-  Metric.isOpen_ball.sdiff isClosed_solidTriangle
+private lemma q4 : IsOpen (unitDisk \ solidTriangle) :=
+  Metric.isOpen_ball.sdiff q3
 
-private noncomputable def fSeq (n : ℕ) (z : ℂ) : ℂ :=
+private noncomputable def q18 (n : ℕ) (z : ℂ) : ℂ :=
   ((1 / Real.sqrt Real.pi : ℝ) : ℂ) * Complex.exp ((n : ℂ) * (((1 - z) ^ 3)⁻¹ - 10))
 
-private lemma fSeq_differentiableOn (n : ℕ) : DifferentiableOn ℂ (fSeq n) unitDisk := by
+private lemma q5 (n : ℕ) : DifferentiableOn ℂ (q18 n) unitDisk := by
   intro z hz
   have hne : 1 - z ≠ 0 := by
     intro h0
     have hz1 : z = 1 := (sub_eq_zero.mp h0).symm
     simp only [unitDisk, Metric.mem_ball, dist_zero_right, hz1, norm_one, lt_self_iff_false] at hz
   have hpow_ne : (1 - z) ^ 3 ≠ 0 := pow_ne_zero 3 hne
-  have hd : DifferentiableAt ℂ (fSeq n) z := by
-    unfold fSeq
+  have hd : DifferentiableAt ℂ (q18 n) z := by
+    unfold q18
     refine DifferentiableAt.const_mul ?_ _
     refine DifferentiableAt.cexp ?_
     refine DifferentiableAt.const_mul ?_ _
@@ -72,7 +72,7 @@ private lemma fSeq_differentiableOn (n : ℕ) : DifferentiableOn ℂ (fSeq n) un
     exact ((differentiableAt_const (1 : ℂ)).sub differentiableAt_id).pow 3
   exact hd.differentiableWithinAt
 
-private lemma re_inv_cube_sub_ten_le_zero {z : ℂ} (hz : z ∈ unitDisk \ solidTriangle) :
+private lemma q6 {z : ℂ} (hz : z ∈ unitDisk \ solidTriangle) :
     (((1 - z) ^ 3)⁻¹ - 10).re ≤ 0 := by
   rcases hz with ⟨hzD, hzT⟩
   simp only [unitDisk, Metric.mem_ball, dist_zero_right] at hzD
@@ -125,77 +125,77 @@ private lemma re_inv_cube_sub_ten_le_zero {z : ℂ} (hz : z ∈ unitDisk \ solid
       div_neg_of_neg_of_pos hnum_neg hden_pos
     linarith
 
-private lemma fSeq_norm_sq_le (n : ℕ) {z : ℂ} (hz : z ∈ unitDisk \ solidTriangle) :
-    ‖fSeq n z‖ ^ 2 ≤ 1 / Real.pi := by
+private lemma q7 (n : ℕ) {z : ℂ} (hz : z ∈ unitDisk \ solidTriangle) :
+    ‖q18 n z‖ ^ 2 ≤ 1 / Real.pi := by
   have hre : ((n : ℂ) * (((1 - z) ^ 3)⁻¹ - 10)).re ≤ 0 := by
     rw [Complex.mul_re]
     simp only [Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
-    exact mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) (re_inv_cube_sub_ten_le_zero hz)
+    exact mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) (q6 hz)
   have hexp : ‖Complex.exp ((n : ℂ) * (((1 - z) ^ 3)⁻¹ - 10))‖ ≤ 1 := by
     rw [Complex.norm_exp]
     exact Real.exp_le_one_iff.mpr hre
-  have hnorm : ‖fSeq n z‖ ≤ 1 / Real.sqrt Real.pi := by
-    unfold fSeq
+  have hnorm : ‖q18 n z‖ ≤ 1 / Real.sqrt Real.pi := by
+    unfold q18
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     calc
       1 / Real.sqrt Real.pi * ‖Complex.exp ((n : ℂ) * (((1 - z) ^ 3)⁻¹ - 10))‖
           ≤ 1 / Real.sqrt Real.pi * 1 :=
         mul_le_mul_of_nonneg_left hexp (by positivity)
       _ = 1 / Real.sqrt Real.pi := mul_one _
-  have hsq : ‖fSeq n z‖ ^ 2 ≤ (1 / Real.sqrt Real.pi) ^ 2 :=
+  have hsq : ‖q18 n z‖ ^ 2 ≤ (1 / Real.sqrt Real.pi) ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) hnorm 2
   rw [div_pow, one_pow, Real.sq_sqrt (le_of_lt Real.pi_pos)] at hsq
   exact hsq
 
-private lemma volume_unitDisk : volume unitDisk = ENNReal.ofReal Real.pi := by
+private lemma q8 : volume unitDisk = ENNReal.ofReal Real.pi := by
   simp only [unitDisk, Complex.volume_ball, ENNReal.ofReal_one, one_pow, one_mul]
   rw [← ENNReal.ofReal_coe_nnreal, NNReal.coe_real_pi]
 
-private lemma volume_E0_lt_top : volume (unitDisk \ solidTriangle) < ⊤ := by
+private lemma q9 : volume (unitDisk \ solidTriangle) < ⊤ := by
   calc
     volume (unitDisk \ solidTriangle) ≤ volume unitDisk := measure_mono Set.sdiff_subset
-    _ = ENNReal.ofReal Real.pi := volume_unitDisk
+    _ = ENNReal.ofReal Real.pi := q8
     _ < ⊤ := ENNReal.ofReal_lt_top
 
-private lemma fSeq_integrableOn (n : ℕ) :
-    IntegrableOn (fun z => ‖fSeq n z‖ ^ 2) (unitDisk \ solidTriangle) volume := by
-  have hcont : ContinuousOn (fun z => ‖fSeq n z‖ ^ 2) (unitDisk \ solidTriangle) :=
-    ((fSeq_differentiableOn n).continuousOn.mono Set.sdiff_subset).norm.pow 2
-  have hmeas : AEStronglyMeasurable (fun z => ‖fSeq n z‖ ^ 2)
+private lemma q10 (n : ℕ) :
+    IntegrableOn (fun z => ‖q18 n z‖ ^ 2) (unitDisk \ solidTriangle) volume := by
+  have hcont : ContinuousOn (fun z => ‖q18 n z‖ ^ 2) (unitDisk \ solidTriangle) :=
+    ((q5 n).continuousOn.mono Set.sdiff_subset).norm.pow 2
+  have hmeas : AEStronglyMeasurable (fun z => ‖q18 n z‖ ^ 2)
       (volume.restrict (unitDisk \ solidTriangle)) :=
-    hcont.aestronglyMeasurable isOpen_E0.measurableSet
+    hcont.aestronglyMeasurable q4.measurableSet
   have hconst : IntegrableOn (fun _ : ℂ => (1 / Real.pi : ℝ)) (unitDisk \ solidTriangle) volume :=
-    integrableOn_const volume_E0_lt_top.ne
+    integrableOn_const q9.ne
   refine hconst.mono' hmeas ?_
-  filter_upwards [ae_restrict_mem isOpen_E0.measurableSet] with z hz
+  filter_upwards [ae_restrict_mem q4.measurableSet] with z hz
   rw [Real.norm_of_nonneg (sq_nonneg _)]
-  exact fSeq_norm_sq_le n hz
+  exact q7 n hz
 
-private lemma fSeq_integral_le_one (n : ℕ) :
-    ∫ z in (unitDisk \ solidTriangle), ‖fSeq n z‖ ^ 2 ≤ 1 := by
+private lemma q11 (n : ℕ) :
+    ∫ z in (unitDisk \ solidTriangle), ‖q18 n z‖ ^ 2 ≤ 1 := by
   have hconst : IntegrableOn (fun _ : ℂ => (1 / Real.pi : ℝ)) (unitDisk \ solidTriangle) volume :=
-    integrableOn_const volume_E0_lt_top.ne
+    integrableOn_const q9.ne
   calc
-    ∫ z in (unitDisk \ solidTriangle), ‖fSeq n z‖ ^ 2
+    ∫ z in (unitDisk \ solidTriangle), ‖q18 n z‖ ^ 2
         ≤ ∫ _z in (unitDisk \ solidTriangle), (1 / Real.pi : ℝ) := by
-      refine setIntegral_mono_on (fSeq_integrableOn n) hconst isOpen_E0.measurableSet ?_
+      refine setIntegral_mono_on (q10 n) hconst q4.measurableSet ?_
       intro z hz
-      exact fSeq_norm_sq_le n hz
+      exact q7 n hz
     _ = (volume (unitDisk \ solidTriangle)).toReal * (1 / Real.pi) := by
       rw [setIntegral_const, smul_eq_mul, Measure.real]
     _ ≤ (volume unitDisk).toReal * (1 / Real.pi) := by
       refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-      exact ENNReal.toReal_mono (by rw [volume_unitDisk]; exact ENNReal.ofReal_ne_top)
+      exact ENNReal.toReal_mono (by rw [q8]; exact ENNReal.ofReal_ne_top)
         (measure_mono Set.sdiff_subset)
     _ = Real.pi * (1 / Real.pi) := by
-      rw [volume_unitDisk, ENNReal.toReal_ofReal (le_of_lt Real.pi_pos)]
+      rw [q8, ENNReal.toReal_ofReal (le_of_lt Real.pi_pos)]
     _ = 1 := by field_simp
 
-private lemma fSeq_tendsto_atTop :
-    Filter.Tendsto (fun n => ‖fSeq n (9 / 10 : ℂ)‖) Filter.atTop Filter.atTop := by
-  have hval : ∀ n : ℕ, ‖fSeq n (9 / 10 : ℂ)‖ = (1 / Real.sqrt Real.pi) * Real.exp (990 * (n : ℝ)) := by
+private lemma q12 :
+    Filter.Tendsto (fun n => ‖q18 n (9 / 10 : ℂ)‖) Filter.atTop Filter.atTop := by
+  have hval : ∀ n : ℕ, ‖q18 n (9 / 10 : ℂ)‖ = (1 / Real.sqrt Real.pi) * Real.exp (990 * (n : ℝ)) := by
     intro n
-    unfold fSeq
+    unfold q18
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), Complex.norm_exp]
     congr 1
     have hcalc : ((1 - (9 / 10 : ℂ)) ^ 3)⁻¹ - 10 = (990 : ℂ) := by norm_num
@@ -213,7 +213,7 @@ private lemma fSeq_tendsto_atTop :
     Real.tendsto_exp_atTop.comp h1
   exact Filter.Tendsto.const_mul_atTop (by positivity) h2
 
-private lemma part1 :
+private lemma q13 :
     solidTriangle ⊆ Metric.closedBall (0 : ℂ) 1 ∧
       solidTriangle ∩ Metric.sphere (0 : ℂ) 1 = {1} ∧
       IsOpen (unitDisk \ solidTriangle) ∧
@@ -223,34 +223,27 @@ private lemma part1 :
         (∀ n, IntegrableOn (fun z => ‖f n z‖ ^ 2) (unitDisk \ solidTriangle) volume) ∧
         (∀ n, ∫ z in (unitDisk \ solidTriangle), ‖f n z‖ ^ 2 ≤ 1) ∧
         Filter.Tendsto (fun n => ‖f n z₀‖) Filter.atTop Filter.atTop := by
-  refine ⟨solidTriangle_subset_closedBall, solidTriangle_inter_sphere, isOpen_E0,
-    fSeq, (9 / 10 : ℂ), ?_, fSeq_differentiableOn, fSeq_integrableOn, fSeq_integral_le_one,
-    fSeq_tendsto_atTop⟩
-  refine ⟨?_, ?_⟩
-  · simp only [unitDisk, Metric.mem_ball, dist_zero_right]
-    norm_num
-  · intro h
-    apply h.2
-    refine ⟨?_, ?_, ?_⟩
-    · have : ((9 / 10 : ℂ)).re = 9 / 10 := by norm_num
-      linarith
-    · have : ((9 / 10 : ℂ)).re = 9 / 10 := by norm_num
-      linarith
-    · have hre : ((9 / 10 : ℂ)).re = 9 / 10 := by norm_num
-      have him : ((9 / 10 : ℂ)).im = 0 := by norm_num
-      rw [hre, him]
-      norm_num
+  refine ⟨q1, q2, q4,
+    q18, (9 / 10 : ℂ), ?_, q5, q10, q11,
+    q12⟩
+  refine ⟨by simp only [unitDisk, Metric.mem_ball, dist_zero_right]; norm_num, ?_⟩
+  intro h
+  have hre : ((9 / 10 : ℂ)).re = 9 / 10 := by norm_num
+  have him : ((9 / 10 : ℂ)).im = 0 := by norm_num
+  refine h.2 ⟨by linarith, by linarith, ?_⟩
+  rw [hre, him]
+  norm_num
 
 end Part1
 
 section Part2
 
-private lemma circleMap_eq_polarCoord_symm (ρ θ : ℝ) :
+private lemma q14 (ρ θ : ℝ) :
     circleMap (0 : ℂ) ρ θ = Complex.polarCoord.symm (ρ, θ) := by
   rw [circleMap, zero_add, Complex.polarCoord_symm_apply, Complex.exp_mul_I]
   simp [Complex.ofReal_cos, Complex.ofReal_sin]
 
-private lemma cauchy_circle_bound {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f unitDisk)
+private lemma q15 {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f unitDisk)
     {r ρ : ℝ} (hr0 : 0 ≤ r) (hrρ : r < ρ) (hρ1 : ρ < 1)
     {z₀ : ℂ} (hz₀ : z₀ ∈ Metric.closedBall (0 : ℂ) r) :
     2 * Real.pi * (ρ - r) * ‖f z₀‖ ≤
@@ -280,37 +273,26 @@ private lemma cauchy_circle_bound {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f
         ‖deriv (circleMap (0 : ℂ) ρ) θ • ((circleMap (0 : ℂ) ρ θ - z₀)⁻¹ • f (circleMap (0 : ℂ) ρ θ))‖ := by
     rw [← hnorm_lhs, ← hcauchy, circleIntegral]
     exact intervalIntegral.norm_integral_le_integral_norm (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
-  have hcont_fcirc : Continuous (fun θ : ℝ => ‖f (circleMap (0 : ℂ) ρ θ)‖) := by
-    have hcirc_cont : Continuous (circleMap (0 : ℂ) ρ) := continuous_circleMap 0 ρ
-    have hmaps : Set.MapsTo (circleMap (0 : ℂ) ρ) Set.univ unitDisk := by
-      intro θ _
-      simp only [unitDisk, Metric.mem_ball, dist_zero_right, circleMap, zero_add, norm_mul,
-        Complex.norm_real, Real.norm_of_nonneg (le_of_lt hρ_pos), Complex.norm_exp_ofReal_mul_I,
-        mul_one]
-      exact hρ1
-    exact (continuousOn_univ.mp (hf.continuousOn.comp hcirc_cont.continuousOn hmaps)).norm
+  have hcirc_cont : Continuous (circleMap (0 : ℂ) ρ) := continuous_circleMap 0 ρ
+  have hmaps : Set.MapsTo (circleMap (0 : ℂ) ρ) Set.univ unitDisk := by
+    intro θ _
+    simpa only [unitDisk, Metric.mem_ball, dist_zero_right, norm_circleMap_zero, abs_of_pos hρ_pos]
+      using hρ1
+  have hf_cont : Continuous (fun θ : ℝ => f (circleMap (0 : ℂ) ρ θ)) :=
+    continuousOn_univ.mp (hf.continuousOn.comp hcirc_cont.continuousOn hmaps)
+  have hcont_fcirc : Continuous (fun θ : ℝ => ‖f (circleMap (0 : ℂ) ρ θ)‖) := hf_cont.norm
   have hcont_integrand : Continuous (fun θ : ℝ =>
       ‖deriv (circleMap (0 : ℂ) ρ) θ •
         ((circleMap (0 : ℂ) ρ θ - z₀)⁻¹ • f (circleMap (0 : ℂ) ρ θ))‖) := by
     have hsub_ne : ∀ θ : ℝ, circleMap (0 : ℂ) ρ θ - z₀ ≠ 0 := by
       intro θ h0
       have heq : circleMap (0 : ℂ) ρ θ = z₀ := sub_eq_zero.mp h0
-      have h1 : ‖circleMap (0 : ℂ) ρ θ‖ = ρ := by
-        simp [circleMap, Real.norm_of_nonneg (le_of_lt hρ_pos)]
+      have h1 : ‖circleMap (0 : ℂ) ρ θ‖ = ρ := by rw [norm_circleMap_zero, abs_of_pos hρ_pos]
       rw [heq] at h1
       linarith
-    have hcirc_cont : Continuous (circleMap (0 : ℂ) ρ) := continuous_circleMap 0 ρ
     have hderiv_cont : Continuous (fun θ : ℝ => deriv (circleMap (0 : ℂ) ρ) θ) := by
       simp_rw [deriv_circleMap]
       exact hcirc_cont.mul continuous_const
-    have hf_cont : Continuous (fun θ : ℝ => f (circleMap (0 : ℂ) ρ θ)) := by
-      have hmaps : Set.MapsTo (circleMap (0 : ℂ) ρ) Set.univ unitDisk := by
-        intro θ _
-        simp only [unitDisk, Metric.mem_ball, dist_zero_right, circleMap, zero_add, norm_mul,
-          Complex.norm_real, Real.norm_of_nonneg (le_of_lt hρ_pos), Complex.norm_exp_ofReal_mul_I,
-          mul_one]
-        exact hρ1
-      exact continuousOn_univ.mp (hf.continuousOn.comp hcirc_cont.continuousOn hmaps)
     exact (hderiv_cont.smul (((hcirc_cont.sub continuous_const).inv₀ hsub_ne).smul hf_cont)).norm
   have hpt : ∀ θ : ℝ,
       ‖deriv (circleMap (0 : ℂ) ρ) θ •
@@ -319,8 +301,7 @@ private lemma cauchy_circle_bound {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f
     intro θ
     rw [deriv_circleMap, smul_eq_mul, smul_eq_mul, norm_mul, norm_mul, norm_mul,
       Complex.norm_I, mul_one, norm_inv]
-    have hcnorm : ‖circleMap (0 : ℂ) ρ θ‖ = ρ := by
-      simp [circleMap, Real.norm_of_nonneg (le_of_lt hρ_pos)]
+    have hcnorm : ‖circleMap (0 : ℂ) ρ θ‖ = ρ := by rw [norm_circleMap_zero, abs_of_pos hρ_pos]
     rw [hcnorm]
     have hdist : ρ - r ≤ ‖circleMap (0 : ℂ) ρ θ - z₀‖ := by
       have h1 : ‖circleMap (0 : ℂ) ρ θ‖ - ‖z₀‖ ≤ ‖circleMap (0 : ℂ) ρ θ - z₀‖ :=
@@ -356,7 +337,7 @@ private lemma cauchy_circle_bound {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f
       MeasureTheory.integral_Ioc_eq_integral_Ioo]
     congr 1
     ext θ
-    rw [circleMap_eq_polarCoord_symm]
+    rw [q14]
   have hcomb : 2 * Real.pi * ‖f z₀‖ ≤
       (ρ / (ρ - r)) * ∫ θ in Set.Ioo (-Real.pi) Real.pi, ‖f (Complex.polarCoord.symm (ρ, θ))‖ := by
     rw [← hshift]
@@ -369,7 +350,7 @@ private lemma cauchy_circle_bound {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f
     field_simp
   linarith
 
-private lemma cauchy_schwarz_polar {Q : Set (ℝ × ℝ)} {h : ℝ × ℝ → ℝ}
+private lemma q16 {Q : Set (ℝ × ℝ)} {h : ℝ × ℝ → ℝ}
     (hQ_meas : MeasurableSet Q)
     (hp_pos : ∀ p ∈ Q, 0 ≤ p.1)
     (hh_nonneg : ∀ p ∈ Q, 0 ≤ h p)
@@ -419,7 +400,7 @@ private lemma cauchy_schwarz_polar {Q : Set (ℝ × ℝ)} {h : ℝ × ℝ → �
     have hmul := (div_le_iff₀ hI₂_pos).mp hdiv
     linarith
 
-private lemma part2 :
+private lemma q17 :
     ∀ (E : Set ℂ), IsOpen E → E ⊆ unitDisk →
       (∃ ε : ℝ, 0 < ε ∧ ε < 1 ∧ unitDisk \ Metric.closedBall (0 : ℂ) (1 - ε) ⊆ E) →
       ∀ r : ℝ, 0 ≤ r → r < 1 →
@@ -507,7 +488,7 @@ private lemma part2 :
     (continuous_fst.continuousOn.integrableOn_compact hcomp_Q).mono_set hQ_sub_cc
   have hCS : (∫ p in Q, p.1 * ‖f (Complex.polarCoord.symm p)‖) ^ 2 ≤
       M * (∫ p in Q, p.1 * ‖f (Complex.polarCoord.symm p)‖ ^ 2) :=
-    cauchy_schwarz_polar hQ_meas (fun p hp => le_of_lt (hr₁_pos.trans hp.1.1))
+    q16 hQ_meas (fun p hp => le_of_lt (hr₁_pos.trans hp.1.1))
       (fun p _ => norm_nonneg _) hint1 hint2 hintM hM_pos
   have hI₁_lb : K * ‖f z₀‖ ≤ ∫ p in Q, p.1 * ‖f (Complex.polarCoord.symm p)‖ := by
     rw [Measure.volume_eq_prod,
@@ -541,7 +522,7 @@ private lemma part2 :
     refine setIntegral_mono_on hconst_int hinner_int measurableSet_Ioo ?_
     intro ρ hρ
     rw [integral_const_mul]
-    have hc := cauchy_circle_bound hf hr0 (hr_lt_r₁.trans hρ.1) (hρ.2.trans hr₂_lt_1) hz₀
+    have hc := q15 hf hr0 (hr_lt_r₁.trans hρ.1) (hρ.2.trans hr₂_lt_1) hz₀
     have hmono : 2 * Real.pi * (r₁ - r) * ‖f z₀‖ ≤ 2 * Real.pi * (ρ - r) * ‖f z₀‖ := by
       have h1 : 0 ≤ 2 * Real.pi * ‖f z₀‖ := by positivity
       nlinarith [hρ.1]
@@ -598,4 +579,4 @@ end Part2
 end OMA.P_mo_232000
 
 theorem OMA.solution : type_of% @OMA.S_mo_232000.main :=
-  ⟨OMA.P_mo_232000.part1, OMA.P_mo_232000.part2⟩
+  ⟨OMA.P_mo_232000.q13, OMA.P_mo_232000.q17⟩
