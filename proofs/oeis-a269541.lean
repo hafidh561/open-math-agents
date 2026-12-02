@@ -617,19 +617,14 @@ lemma W2 (n : ℕ) : ∑ w : Fin (n + 1), E n 2 w = 2 * cnt n 1 + 2 * cnt n 2 :=
   simp only [sum_fun_succ, Fintype.sum_unique, hi, lo, Fin.cons_zero, Fin.tail_cons, stp0,
     stp1] <;> (try norm_num) <;> ring
 
-/-- The exact count. -/
-lemma a_form (n : ℕ) : (a n : ℤ) = ((n : ℤ) + 1) * (n : ℤ) ^ 6 + (n : ℤ) ^ 0 * (((n : ℤ) ^ 5) * (∑ w : Fin (n + 1), E n 0 w) + (-1 + 2 * (n : ℤ) - 3 * (n : ℤ) ^ 2 + 4 * (n : ℤ) ^ 3) * (∑ w : Fin (n + 1), E n 1 w) + (-2 + 3 * (n : ℤ)) * (∑ w : Fin (n + 1), E n 2 w)) + (n : ℤ) ^ 1 * (((n : ℤ) ^ 4) * (∑ w : Fin (n + 1), E n 0 w) + (1 - 2 * (n : ℤ) + 3 * (n : ℤ) ^ 2) * (∑ w : Fin (n + 1), E n 1 w) + (1) * (∑ w : Fin (n + 1), E n 2 w)) + (n : ℤ) ^ 2 * (((n : ℤ) ^ 3) * (∑ w : Fin (n + 1), E n 0 w) + (-1 + 2 * (n : ℤ)) * (∑ w : Fin (n + 1), E n 1 w)) + (n : ℤ) ^ 3 * (((n : ℤ) ^ 2) * (∑ w : Fin (n + 1), E n 0 w) + (1) * (∑ w : Fin (n + 1), E n 1 w)) + (n : ℤ) ^ 4 * (((n : ℤ)) * (∑ w : Fin (n + 1), E n 0 w)) + (n : ℤ) ^ 5 * ((1) * (∑ w : Fin (n + 1), E n 0 w)) := by
-  rw [a_eq]
-  push_cast
-  rw [a_sum]
-  simp only [sum_range_succ, sum_range_zero, zero_add, show 6 - 1 - 0 = 5 from rfl, show 6 - 1 - 1 = 4 from rfl, show 6 - 1 - 2 = 3 from rfl, show 6 - 1 - 3 = 2 from rfl, show 6 - 1 - 4 = 1 from rfl, show 6 - 1 - 5 = 0 from rfl]
-  simp only [H0 n, H1 n, H2 n, H3 n, H4 n, H5 n, Finset.sum_add_distrib, ← Finset.mul_sum]
-  ring
-
 /-- a(n) as a polynomial in n, for n >= 1. -/
 lemma a_poly (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = 4 - 18 * (n : ℚ) + 22 * (n : ℚ) ^ 2 - 12 * (n : ℚ) ^ 3 + 20 * (n : ℚ) ^ 4 + 6 * (n : ℚ) ^ 5 + 7 * (n : ℚ) ^ 6 + (n : ℚ) ^ 7 := by
   have h : (a n : ℤ) = 4 - 18 * (n : ℤ) + 22 * (n : ℤ) ^ 2 - 12 * (n : ℤ) ^ 3 + 20 * (n : ℤ) ^ 4 + 6 * (n : ℤ) ^ 5 + 7 * (n : ℤ) ^ 6 + (n : ℤ) ^ 7 := by
-    rw [a_form]
+    rw [a_eq]
+    push_cast
+    rw [a_sum]
+    simp only [sum_range_succ, sum_range_zero, zero_add, show 6 - 1 - 0 = 5 from rfl, show 6 - 1 - 1 = 4 from rfl, show 6 - 1 - 2 = 3 from rfl, show 6 - 1 - 3 = 2 from rfl, show 6 - 1 - 4 = 1 from rfl, show 6 - 1 - 5 = 0 from rfl]
+    simp only [H0 n, H1 n, H2 n, H3 n, H4 n, H5 n, Finset.sum_add_distrib, ← Finset.mul_sum]
     simp only [W0, W1, W2]
     rcases Nat.lt_or_ge n 1 with hs | hb
     · omega
@@ -661,36 +656,9 @@ theorem gf :
   ext n
   simp only [map_sub, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, hA, coeff_mk,
     coeff_C_mul]
-  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | m
-  · simp
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7, v8]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7, v8, v9]
-    all_goals norm_num
-  · simp only [show ¬ (m + 10 = 0) by omega,
+  by_cases hn : 10 ≤ n
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 10 := ⟨n - 10, by omega⟩
+    simp only [show ¬ (m + 10 = 0) by omega,
       show 1 ≤ m + 10 by omega,
       show m + 10 - 1 = m + 9 by omega,
       show ¬ (m + 9 = 0) by omega,
@@ -727,6 +695,7 @@ theorem gf :
     push_cast
     ring
 
+  · interval_cases n <;> simp only [Nat.reduceLeDiff, Nat.reduceSub, Nat.reduceEqDiff, if_true, if_false, v1, v2, v3, v4, v5, v6, v7, v8, v9] <;> norm_num
 /-- Barker's recurrence. -/
 theorem recur : ∀ n : ℕ, 8 < n → (a n : ℤ) = 8 * a (n - 1) - 28 * a (n - 2) + 56 * a (n - 3) - 70 * a (n - 4) + 56 * a (n - 5) - 28 * a (n - 6) + 8 * a (n - 7) - a (n - 8) := by
   intro n hn
