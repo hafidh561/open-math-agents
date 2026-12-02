@@ -6,54 +6,54 @@ namespace OMA_oeis_a306516_Proof
 
 /-! ### Part 1: Binary digit-list arithmetic helpers -/
 
-private def valLSB (l : List ℕ) : ℕ := Nat.ofDigits 2 l
-private def valMSB (l : List ℕ) : ℕ := Nat.ofDigits 2 l.reverse
+def vL (l : List ℕ) : ℕ := Nat.ofDigits 2 l
+def vM (l : List ℕ) : ℕ := Nat.ofDigits 2 l.reverse
 
-private lemma valLSB_nil : valLSB [] = 0 := rfl
+lemma vL_nil : vL [] = 0 := rfl
 
-private lemma valLSB_cons (d : ℕ) (l : List ℕ) : valLSB (d :: l) = d + 2 * valLSB l := by
-  simp [valLSB, Nat.ofDigits]
+lemma vL_cons (d : ℕ) (l : List ℕ) : vL (d :: l) = d + 2 * vL l := by
+  simp [vL, Nat.ofDigits]
 
-private lemma valLSB_append (l₁ l₂ : List ℕ) :
-    valLSB (l₁ ++ l₂) = valLSB l₁ + 2 ^ l₁.length * valLSB l₂ := by
+lemma vL_append (l₁ l₂ : List ℕ) :
+    vL (l₁ ++ l₂) = vL l₁ + 2 ^ l₁.length * vL l₂ := by
   induction l₁ with
-  | nil => simp [valLSB_nil]
+  | nil => simp [vL_nil]
   | cons d t ih =>
-    simp only [List.cons_append, valLSB_cons, ih, List.length_cons, pow_succ]
+    simp only [List.cons_append, vL_cons, ih, List.length_cons, pow_succ]
     ring
 
-private lemma valMSB_nil : valMSB [] = 0 := rfl
+lemma vM_nil : vM [] = 0 := rfl
 
-private lemma valMSB_append (l₁ l₂ : List ℕ) :
-    valMSB (l₁ ++ l₂) = valMSB l₁ * 2 ^ l₂.length + valMSB l₂ := by
-  simp only [valMSB, List.reverse_append]
-  have := valLSB_append l₂.reverse l₁.reverse
-  simp only [valLSB, List.length_reverse] at this
+lemma vM_append (l₁ l₂ : List ℕ) :
+    vM (l₁ ++ l₂) = vM l₁ * 2 ^ l₂.length + vM l₂ := by
+  simp only [vM, List.reverse_append]
+  have := vL_append l₂.reverse l₁.reverse
+  simp only [vL, List.length_reverse] at this
   rw [this]
   ring
 
-private lemma valLSB_replicate_zero (n : ℕ) : valLSB (List.replicate n 0) = 0 := by
+lemma vL_replicate_zero (n : ℕ) : vL (List.replicate n 0) = 0 := by
   induction n with
   | zero => rfl
-  | succ n ih => simp [List.replicate_succ, valLSB_cons, ih]
+  | succ n ih => simp [List.replicate_succ, vL_cons, ih]
 
-private lemma valLSB_replicate_one (n : ℕ) : valLSB (List.replicate n 1) = 2 ^ n - 1 := by
+lemma vL_replicate_one (n : ℕ) : vL (List.replicate n 1) = 2 ^ n - 1 := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [List.replicate_succ, valLSB_cons, ih, pow_succ]
+    rw [List.replicate_succ, vL_cons, ih, pow_succ]
     have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     omega
 
-private lemma valMSB_replicate_zero (n : ℕ) : valMSB (List.replicate n 0) = 0 := by
-  simpa [valMSB, valLSB] using valLSB_replicate_zero n
+lemma vM_replicate_zero (n : ℕ) : vM (List.replicate n 0) = 0 := by
+  simpa [vM, vL] using vL_replicate_zero n
 
-private lemma valMSB_replicate_one (n : ℕ) : valMSB (List.replicate n 1) = 2 ^ n - 1 := by
-  simpa [valMSB, valLSB] using valLSB_replicate_one n
+lemma vM_replicate_one (n : ℕ) : vM (List.replicate n 1) = 2 ^ n - 1 := by
+  simpa [vM, vL] using vL_replicate_one n
 
-private lemma digits_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
-    Nat.digits 2 (valMSB l) = l.reverse := by
-  rw [valMSB]
+lemma digits_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
+    Nat.digits 2 (vM l) = l.reverse := by
+  rw [vM]
   apply Nat.digits_ofDigits 2 (by omega) l.reverse
   · intro d hd
     exact hbits d (List.mem_reverse.1 hd)
@@ -65,19 +65,19 @@ private lemma digits_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : �
       subst hhead
       simp
 
-private lemma binDigits_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
-    binDigits (valMSB l) = l := by
+lemma binDigits_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
+    binDigits (vM l) = l := by
   simp [binDigits, digits_valMSB hhead hbits]
 
-private lemma rev2_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
-    rev2 (valMSB l) = valLSB l := by
-  simp [rev2, valLSB, digits_valMSB hhead hbits]
+lemma rev2_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
+    rev2 (vM l) = vL l := by
+  simp [rev2, vL, digits_valMSB hhead hbits]
 
-private lemma radd_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
-    radd (valMSB l) = valMSB l + valLSB l := by
+lemma radd_valMSB {l : List ℕ} (hhead : l.head? = some 1) (hbits : ∀ d ∈ l, d < 2) :
+    radd (vM l) = vM l + vL l := by
   simp [radd, rev2_valMSB hhead hbits]
 
-private lemma not_pal_of_10_00 {n : ℕ} {s : List ℕ}
+lemma not_pal_of_10_00 {n : ℕ} {s : List ℕ}
     (h : binDigits n = [1, 0] ++ s ++ [0, 0]) : ¬ IsBinPalindrome n := by
   intro hpal
   have heq : binDigits n = (binDigits n).reverse := by
@@ -87,7 +87,7 @@ private lemma not_pal_of_10_00 {n : ℕ} {s : List ℕ}
   have hhd := congrArg List.head? heq
   simp at hhd
 
-private lemma not_pal_of_11_01 {n : ℕ} {s : List ℕ}
+lemma not_pal_of_11_01 {n : ℕ} {s : List ℕ}
     (h : binDigits n = [1, 1] ++ s ++ [0, 1]) : ¬ IsBinPalindrome n := by
   intro hpal
   have heq : binDigits n = (binDigits n).reverse := by
@@ -97,7 +97,7 @@ private lemma not_pal_of_11_01 {n : ℕ} {s : List ℕ}
   have h1 := congrArg (fun l => (l.drop 1).head?) heq
   simp at h1
 
-private lemma not_pal_of_10_11 {n : ℕ} {s : List ℕ}
+lemma not_pal_of_10_11 {n : ℕ} {s : List ℕ}
     (h : binDigits n = [1, 0] ++ s ++ [1, 1]) : ¬ IsBinPalindrome n := by
   intro hpal
   have heq : binDigits n = (binDigits n).reverse := by
@@ -107,7 +107,7 @@ private lemma not_pal_of_10_11 {n : ℕ} {s : List ℕ}
   have h1 := congrArg (fun l => (l.drop 1).head?) heq
   simp at h1
 
-private lemma even_of_hasStructure10s00 {n : ℕ} (h : HasStructure10s00 n) : n % 2 = 0 := by
+lemma even_of_hasStructure10s00 {n : ℕ} (h : HasStructure10s00 n) : n % 2 = 0 := by
   obtain ⟨s, hs⟩ := h
   have hdig : Nat.digits 2 n = 0 :: 0 :: (s.reverse ++ [0, 1]) := by
     have := congrArg List.reverse hs
@@ -119,146 +119,146 @@ private lemma even_of_hasStructure10s00 {n : ℕ} (h : HasStructure10s00 n) : n 
 
 /-! ### Part 2: Explicit period-4 cycles for even and odd `k ≥ 11` -/
 
-private def evenS (a : ℕ) : List ℕ :=
+def evenS (a : ℕ) : List ℕ :=
   [1, 0, 0, 0, 1] ++ List.replicate a 0 ++ [0, 0, 1, 0] ++ List.replicate (a + 1) 1 ++
     [1, 0, 0, 0, 1]
 
-private def evenX0 (a m : ℕ) : List ℕ :=
+def e0 (a m : ℕ) : List ℕ :=
   [1, 0] ++ List.replicate m 1 ++ evenS a ++ List.replicate m 0 ++ [0, 0]
 
-private def evenX1 (a m : ℕ) : List ℕ :=
+def e1 (a m : ℕ) : List ℕ :=
   [1, 1] ++ List.replicate m 0 ++ [0, 0, 0, 1, 0, 1] ++ List.replicate (a + 1) 1 ++
     [0, 1, 0, 0] ++ List.replicate a 0 ++ [0, 0, 1, 0] ++ List.replicate m 1 ++ [0, 1]
 
-private def evenX2 (a m : ℕ) : List ℕ :=
+def e2 (a m : ℕ) : List ℕ :=
   [1, 0] ++ List.replicate m 1 ++ [1, 0, 1, 0, 1, 1] ++ List.replicate a 0 ++
     [0, 0, 1, 0, 1] ++ List.replicate a 1 ++ [0, 1, 0, 1, 1] ++ List.replicate m 0 ++ [0, 0]
 
-private def evenX3 (a m : ℕ) : List ℕ :=
+def e3 (a m : ℕ) : List ℕ :=
   [1, 1] ++ List.replicate m 0 ++ [1, 0, 0, 0, 0, 0] ++ List.replicate a 1 ++
     [0, 1, 1, 1] ++ List.replicate a 0 ++ [1, 0, 0, 0, 0, 0] ++ List.replicate m 1 ++ [0, 1]
 
-private def oddS (a : ℕ) : List ℕ :=
+def oddS (a : ℕ) : List ℕ :=
   [1, 0, 0, 0, 1] ++ List.replicate a 0 ++ [0, 0, 1, 0] ++ List.replicate a 1 ++
     [1, 0, 0, 0, 1]
 
-private def oddX0 (a m : ℕ) : List ℕ :=
+def o0 (a m : ℕ) : List ℕ :=
   [1, 0] ++ List.replicate m 1 ++ oddS a ++ List.replicate m 0 ++ [0, 0]
 
-private def oddX1 (a m : ℕ) : List ℕ :=
+def o1 (a m : ℕ) : List ℕ :=
   [1, 1] ++ List.replicate m 0 ++ [0, 0, 0, 1, 0] ++ List.replicate a 1 ++
     [0, 1, 1, 1] ++ List.replicate a 0 ++ [0, 0, 0, 1, 0] ++ List.replicate m 1 ++ [0, 1]
 
-private def oddX2 (a m : ℕ) : List ℕ :=
+def o2 (a m : ℕ) : List ℕ :=
   [1, 0] ++ List.replicate m 1 ++ [1, 0, 1, 0, 1, 1] ++ List.replicate a 0 ++
     [0, 1, 0, 1] ++ List.replicate a 1 ++ [0, 1, 0, 1, 1] ++ List.replicate m 0 ++ [0, 0]
 
-private def oddX3 (a m : ℕ) : List ℕ :=
+def o3 (a m : ℕ) : List ℕ :=
   [1, 1] ++ List.replicate m 0 ++ [1, 0, 0, 0, 0, 0, 1] ++ List.replicate a 1 ++
     [0, 1] ++ List.replicate a 0 ++ [1, 0, 0, 0, 0, 0] ++ List.replicate m 1 ++ [0, 1]
 
-private def evenSeed (a : ℕ) : List ℕ :=
+def eS (a : ℕ) : List ℕ :=
   [1, 0, 0, 0, 0, 0] ++ List.replicate (a + 2) 0 ++ List.replicate (a + 4) 1 ++
     [0, 0, 0, 0, 1, 1]
 
-private lemma bits_lt_two_evenX0 (a m : ℕ) : ∀ d ∈ evenX0 a m, d < 2 := by
+lemma bits_lt_two_evenX0 (a m : ℕ) : ∀ d ∈ e0 a m, d < 2 := by
   intro d hd
-  simp only [evenX0, evenS, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [e0, evenS, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with (((((h | h) | (((((h | h) | h) | h) | h))) | h) | h)) <;> omega
 
-private lemma bits_lt_two_evenX1 (a m : ℕ) : ∀ d ∈ evenX1 a m, d < 2 := by
+lemma bits_lt_two_evenX1 (a m : ℕ) : ∀ d ∈ e1 a m, d < 2 := by
   intro d hd
-  simp only [evenX1, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [e1, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h) <;> omega
 
-private lemma bits_lt_two_evenX2 (a m : ℕ) : ∀ d ∈ evenX2 a m, d < 2 := by
+lemma bits_lt_two_evenX2 (a m : ℕ) : ∀ d ∈ e2 a m, d < 2 := by
   intro d hd
-  simp only [evenX2, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [e2, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h) <;> omega
 
-private lemma bits_lt_two_evenX3 (a m : ℕ) : ∀ d ∈ evenX3 a m, d < 2 := by
+lemma bits_lt_two_evenX3 (a m : ℕ) : ∀ d ∈ e3 a m, d < 2 := by
   intro d hd
-  simp only [evenX3, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [e3, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h) <;> omega
 
-private lemma bits_lt_two_oddX0 (a m : ℕ) : ∀ d ∈ oddX0 a m, d < 2 := by
+lemma bits_lt_two_oddX0 (a m : ℕ) : ∀ d ∈ o0 a m, d < 2 := by
   intro d hd
-  simp only [oddX0, oddS, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [o0, oddS, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with (((((h | h) | (((((h | h) | h) | h) | h))) | h) | h)) <;> omega
 
-private lemma bits_lt_two_oddX1 (a m : ℕ) : ∀ d ∈ oddX1 a m, d < 2 := by
+lemma bits_lt_two_oddX1 (a m : ℕ) : ∀ d ∈ o1 a m, d < 2 := by
   intro d hd
-  simp only [oddX1, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [o1, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h) <;> omega
 
-private lemma bits_lt_two_oddX2 (a m : ℕ) : ∀ d ∈ oddX2 a m, d < 2 := by
+lemma bits_lt_two_oddX2 (a m : ℕ) : ∀ d ∈ o2 a m, d < 2 := by
   intro d hd
-  simp only [oddX2, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [o2, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h) <;> omega
 
-private lemma bits_lt_two_oddX3 (a m : ℕ) : ∀ d ∈ oddX3 a m, d < 2 := by
+lemma bits_lt_two_oddX3 (a m : ℕ) : ∀ d ∈ o3 a m, d < 2 := by
   intro d hd
-  simp only [oddX3, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [o3, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h) <;> omega
 
-private lemma bits_lt_two_evenSeed (a : ℕ) : ∀ d ∈ evenSeed a, d < 2 := by
+lemma bits_lt_two_evenSeed (a : ℕ) : ∀ d ∈ eS a, d < 2 := by
   intro d hd
-  simp only [evenSeed, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+  simp only [eS, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_replicate] at hd
   rcases hd with (((h | h) | h) | h) <;> omega
 
-private lemma valMSB_evenX0_zero (a : ℕ) : valMSB (evenX0 a 0) = lower (2 * a + 12) := by
+lemma vM_evenX0_zero (a : ℕ) : vM (e0 a 0) = lower (2 * a + 12) := by
   have h1 : (2 * a + 12 + 6) / 2 = a + 9 := by omega
   have h2 : (2 * a + 12 - 8) / 2 = a + 2 := by omega
-  simp only [evenX0, evenS, lower, h1, h2, valMSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, List.length_append, List.length_replicate, List.length_cons,
+  simp only [e0, evenS, lower, h1, h2, vM_append, vM_replicate_zero,
+    vM_replicate_one, List.length_append, List.length_replicate, List.length_cons,
     List.length_nil]
-  simp only [valMSB, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+  simp only [vM, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
     Nat.ofDigits]
   have hpow1 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
   have hpow2 : 1 ≤ 2 ^ (a + 2) := Nat.one_le_two_pow
   zify [hpow1, hpow2]
   ring
 
-private lemma valMSB_oddX0_zero (a : ℕ) : valMSB (oddX0 a 0) = lower (2 * a + 11) := by
+lemma vM_oddX0_zero (a : ℕ) : vM (o0 a 0) = lower (2 * a + 11) := by
   have h1 : (2 * a + 11 + 6) / 2 = a + 8 := by omega
   have h2 : (2 * a + 11 - 8) / 2 = a + 1 := by omega
-  simp only [oddX0, oddS, lower, h1, h2, valMSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, List.length_append, List.length_replicate, List.length_cons,
+  simp only [o0, oddS, lower, h1, h2, vM_append, vM_replicate_zero,
+    vM_replicate_one, List.length_append, List.length_replicate, List.length_cons,
     List.length_nil]
-  simp only [valMSB, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+  simp only [vM, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
     Nat.ofDigits]
   have hpow1 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
   have hpow2 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
   zify [hpow1, hpow2]
   ring
 
-private lemma radd_evenX0 (a m : ℕ) : radd (valMSB (evenX0 a m)) = valMSB (evenX1 a m) := by
-  rw [radd_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 a m)]
-  simp only [evenX0, evenS, evenX1, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_evenX0 (a m : ℕ) : radd (vM (e0 a m)) = vM (e1 a m) := by
+  rw [radd_valMSB (by simp [e0]) (bits_lt_two_evenX0 a m)]
+  simp only [e0, evenS, e1, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
   zify [hp1, hp2]
   ring
 
-private lemma radd_evenX1 (a m : ℕ) : radd (valMSB (evenX1 a m)) = valMSB (evenX2 a m) := by
-  rw [radd_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 a m)]
-  simp only [evenX1, evenX2, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_evenX1 (a m : ℕ) : radd (vM (e1 a m)) = vM (e2 a m) := by
+  rw [radd_valMSB (by simp [e1]) (bits_lt_two_evenX1 a m)]
+  simp only [e1, e2, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
@@ -266,24 +266,24 @@ private lemma radd_evenX1 (a m : ℕ) : radd (valMSB (evenX1 a m)) = valMSB (eve
   zify [hp1, hp2, hp3]
   ring
 
-private lemma radd_evenX2 (a m : ℕ) : radd (valMSB (evenX2 a m)) = valMSB (evenX3 a m) := by
-  rw [radd_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 a m)]
-  simp only [evenX2, evenX3, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_evenX2 (a m : ℕ) : radd (vM (e2 a m)) = vM (e3 a m) := by
+  rw [radd_valMSB (by simp [e2]) (bits_lt_two_evenX2 a m)]
+  simp only [e2, e3, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
   zify [hp1, hp2]
   ring
 
-private lemma radd_evenX3 (a m : ℕ) : radd (valMSB (evenX3 a m)) = valMSB (evenX0 a (m + 1)) := by
-  rw [radd_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 a m)]
-  simp only [evenX3, evenX0, evenS, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_evenX3 (a m : ℕ) : radd (vM (e3 a m)) = vM (e0 a (m + 1)) := by
+  rw [radd_valMSB (by simp [e3]) (bits_lt_two_evenX3 a m)]
+  simp only [e3, e0, evenS, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ (m + 1) := Nat.one_le_two_pow
@@ -292,48 +292,48 @@ private lemma radd_evenX3 (a m : ℕ) : radd (valMSB (evenX3 a m)) = valMSB (eve
   zify [hp1, hp2, hp3, hp4]
   ring
 
-private lemma radd_oddX0 (a m : ℕ) : radd (valMSB (oddX0 a m)) = valMSB (oddX1 a m) := by
-  rw [radd_valMSB (by simp [oddX0]) (bits_lt_two_oddX0 a m)]
-  simp only [oddX0, oddS, oddX1, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_oddX0 (a m : ℕ) : radd (vM (o0 a m)) = vM (o1 a m) := by
+  rw [radd_valMSB (by simp [o0]) (bits_lt_two_oddX0 a m)]
+  simp only [o0, oddS, o1, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
   zify [hp1, hp2]
   ring
 
-private lemma radd_oddX1 (a m : ℕ) : radd (valMSB (oddX1 a m)) = valMSB (oddX2 a m) := by
-  rw [radd_valMSB (by simp [oddX1]) (bits_lt_two_oddX1 a m)]
-  simp only [oddX1, oddX2, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_oddX1 (a m : ℕ) : radd (vM (o1 a m)) = vM (o2 a m) := by
+  rw [radd_valMSB (by simp [o1]) (bits_lt_two_oddX1 a m)]
+  simp only [o1, o2, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
   zify [hp1, hp2]
   ring
 
-private lemma radd_oddX2 (a m : ℕ) : radd (valMSB (oddX2 a m)) = valMSB (oddX3 a m) := by
-  rw [radd_valMSB (by simp [oddX2]) (bits_lt_two_oddX2 a m)]
-  simp only [oddX2, oddX3, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_oddX2 (a m : ℕ) : radd (vM (o2 a m)) = vM (o3 a m) := by
+  rw [radd_valMSB (by simp [o2]) (bits_lt_two_oddX2 a m)]
+  simp only [o2, o3, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
   zify [hp1, hp2]
   ring
 
-private lemma radd_oddX3 (a m : ℕ) : radd (valMSB (oddX3 a m)) = valMSB (oddX0 a (m + 1)) := by
-  rw [radd_valMSB (by simp [oddX3]) (bits_lt_two_oddX3 a m)]
-  simp only [oddX3, oddX0, oddS, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_oddX3 (a m : ℕ) : radd (vM (o3 a m)) = vM (o0 a (m + 1)) := by
+  rw [radd_valMSB (by simp [o3]) (bits_lt_two_oddX3 a m)]
+  simp only [o3, o0, oddS, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ (m + 1) := Nat.one_le_two_pow
@@ -341,43 +341,43 @@ private lemma radd_oddX3 (a m : ℕ) : radd (valMSB (oddX3 a m)) = valMSB (oddX0
   zify [hp1, hp2, hp3]
   ring
 
-private lemma radd_evenSeed (a : ℕ) : radd (valMSB (evenSeed a)) = lower (2 * a + 12) := by
-  rw [← valMSB_evenX0_zero, radd_valMSB (by simp [evenSeed]) (bits_lt_two_evenSeed a)]
-  simp only [evenSeed, evenX0, evenS, valMSB_append, valLSB_append, valMSB_replicate_zero,
-    valMSB_replicate_one, valLSB_replicate_zero, valLSB_replicate_one, List.length_append,
+lemma radd_evenSeed (a : ℕ) : radd (vM (eS a)) = lower (2 * a + 12) := by
+  rw [← vM_evenX0_zero, radd_valMSB (by simp [eS]) (bits_lt_two_evenSeed a)]
+  simp only [eS, e0, evenS, vM_append, vL_append, vM_replicate_zero,
+    vM_replicate_one, vL_replicate_zero, vL_replicate_one, List.length_append,
     List.length_replicate, List.length_cons, List.length_nil]
-  simp only [valMSB, valLSB, List.reverse_cons, List.reverse_nil, List.nil_append,
+  simp only [vM, vL, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, Nat.ofDigits]
   have hp1 : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ (a + 4) := Nat.one_le_two_pow
   zify [hp1, hp2]
   ring
 
-private lemma radd_iter_even (a m : ℕ) :
-    radd^[4 * m] (lower (2 * a + 12)) = valMSB (evenX0 a m) := by
+lemma radd_iter_even (a m : ℕ) :
+    radd^[4 * m] (lower (2 * a + 12)) = vM (e0 a m) := by
   induction m with
-  | zero => simp [valMSB_evenX0_zero]
+  | zero => simp [vM_evenX0_zero]
   | succ m ih =>
     have hmul : 4 * (m + 1) = 4 + 4 * m := by omega
     rw [hmul, Function.iterate_add_apply, ih]
     simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
     rw [radd_evenX0, radd_evenX1, radd_evenX2, radd_evenX3]
 
-private lemma radd_iter_odd (a m : ℕ) :
-    radd^[4 * m] (lower (2 * a + 11)) = valMSB (oddX0 a m) := by
+lemma radd_iter_odd (a m : ℕ) :
+    radd^[4 * m] (lower (2 * a + 11)) = vM (o0 a m) := by
   induction m with
-  | zero => simp [valMSB_oddX0_zero]
+  | zero => simp [vM_oddX0_zero]
   | succ m ih =>
     have hmul : 4 * (m + 1) = 4 + 4 * m := by omega
     rw [hmul, Function.iterate_add_apply, ih]
     simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
     rw [radd_oddX0, radd_oddX1, radd_oddX2, radd_oddX3]
 
-private lemma even_traj_cases (a t : ℕ) :
-    radd^[t] (lower (2 * a + 12)) = valMSB (evenX0 a (t / 4)) ∨
-    radd^[t] (lower (2 * a + 12)) = valMSB (evenX1 a (t / 4)) ∨
-    radd^[t] (lower (2 * a + 12)) = valMSB (evenX2 a (t / 4)) ∨
-    radd^[t] (lower (2 * a + 12)) = valMSB (evenX3 a (t / 4)) := by
+lemma even_traj_cases (a t : ℕ) :
+    radd^[t] (lower (2 * a + 12)) = vM (e0 a (t / 4)) ∨
+    radd^[t] (lower (2 * a + 12)) = vM (e1 a (t / 4)) ∨
+    radd^[t] (lower (2 * a + 12)) = vM (e2 a (t / 4)) ∨
+    radd^[t] (lower (2 * a + 12)) = vM (e3 a (t / 4)) := by
   set m := t / 4
   have ht : t = t % 4 + 4 * m := by omega
   have hr : t % 4 < 4 := Nat.mod_lt t (by omega)
@@ -390,11 +390,11 @@ private lemma even_traj_cases (a t : ℕ) :
   · right; right; right; simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
     rw [radd_evenX0, radd_evenX1, radd_evenX2]
 
-private lemma odd_traj_cases (a t : ℕ) :
-    radd^[t] (lower (2 * a + 11)) = valMSB (oddX0 a (t / 4)) ∨
-    radd^[t] (lower (2 * a + 11)) = valMSB (oddX1 a (t / 4)) ∨
-    radd^[t] (lower (2 * a + 11)) = valMSB (oddX2 a (t / 4)) ∨
-    radd^[t] (lower (2 * a + 11)) = valMSB (oddX3 a (t / 4)) := by
+lemma odd_traj_cases (a t : ℕ) :
+    radd^[t] (lower (2 * a + 11)) = vM (o0 a (t / 4)) ∨
+    radd^[t] (lower (2 * a + 11)) = vM (o1 a (t / 4)) ∨
+    radd^[t] (lower (2 * a + 11)) = vM (o2 a (t / 4)) ∨
+    radd^[t] (lower (2 * a + 11)) = vM (o3 a (t / 4)) := by
   set m := t / 4
   have ht : t = t % 4 + 4 * m := by omega
   have hr : t % 4 < 4 := Nat.mod_lt t (by omega)
@@ -407,7 +407,7 @@ private lemma odd_traj_cases (a t : ℕ) :
   · right; right; right; simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
     rw [radd_oddX0, radd_oddX1, radd_oddX2]
 
-private lemma hasStructure_and_cycle_lower {k : ℕ} (hk : 11 ≤ k) :
+lemma hasStructure_and_cycle_lower {k : ℕ} (hk : 11 ≤ k) :
     HasStructure10s00 (lower k) ∧ HasPeriod4Cycle (lower k) := by
   rcases Nat.even_or_odd k with ⟨j, hj⟩ | ⟨j, hj⟩
   · have hja : 6 ≤ j := by omega
@@ -415,73 +415,73 @@ private lemma hasStructure_and_cycle_lower {k : ℕ} (hk : 11 ≤ k) :
     have hk_eq : k = 2 * a + 12 := by omega
     rw [hk_eq]
     refine ⟨⟨evenS a, ?_⟩, ⟨fun t => ?_, evenS a, fun m => ?_⟩⟩
-    · rw [← valMSB_evenX0_zero, binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 a 0)]
-      simp [evenX0]
+    · rw [← vM_evenX0_zero, binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 a 0)]
+      simp [e0]
     · rcases even_traj_cases a t with h | h | h | h
       · rw [h]
         apply not_pal_of_10_00 (s := List.replicate (t / 4) 1 ++ evenS a ++ List.replicate (t / 4) 0)
-        rw [binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 a (t / 4))]
-        simp [evenX0, List.append_assoc]
+        rw [binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 a (t / 4))]
+        simp [e0, List.append_assoc]
       · rw [h]
         apply not_pal_of_11_01 (s := List.replicate (t / 4) 0 ++ [0, 0, 0, 1, 0, 1] ++
           List.replicate (a + 1) 1 ++ [0, 1, 0, 0] ++ List.replicate a 0 ++ [0, 0, 1, 0] ++
           List.replicate (t / 4) 1)
-        rw [binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 a (t / 4))]
-        simp [evenX1, List.append_assoc]
+        rw [binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 a (t / 4))]
+        simp [e1, List.append_assoc]
       · rw [h]
         apply not_pal_of_10_00 (s := List.replicate (t / 4) 1 ++ [1, 0, 1, 0, 1, 1] ++
           List.replicate a 0 ++ [0, 0, 1, 0, 1] ++ List.replicate a 1 ++ [0, 1, 0, 1, 1] ++
           List.replicate (t / 4) 0)
-        rw [binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 a (t / 4))]
-        simp [evenX2, List.append_assoc]
+        rw [binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 a (t / 4))]
+        simp [e2, List.append_assoc]
       · rw [h]
         apply not_pal_of_11_01 (s := List.replicate (t / 4) 0 ++ [1, 0, 0, 0, 0, 0] ++
           List.replicate a 1 ++ [0, 1, 1, 1] ++ List.replicate a 0 ++ [1, 0, 0, 0, 0, 0] ++
           List.replicate (t / 4) 1)
-        rw [binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 a (t / 4))]
-        simp [evenX3, List.append_assoc]
-    · rw [radd_iter_even, binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 a m)]
+        rw [binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 a (t / 4))]
+        simp [e3, List.append_assoc]
+    · rw [radd_iter_even, binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 a m)]
       rfl
   · have hja : 5 ≤ j := by omega
     set a := j - 5
     have hk_eq : k = 2 * a + 11 := by omega
     rw [hk_eq]
     refine ⟨⟨oddS a, ?_⟩, ⟨fun t => ?_, oddS a, fun m => ?_⟩⟩
-    · rw [← valMSB_oddX0_zero, binDigits_valMSB (by simp [oddX0]) (bits_lt_two_oddX0 a 0)]
-      simp [oddX0]
+    · rw [← vM_oddX0_zero, binDigits_valMSB (by simp [o0]) (bits_lt_two_oddX0 a 0)]
+      simp [o0]
     · rcases odd_traj_cases a t with h | h | h | h
       · rw [h]
         apply not_pal_of_10_00 (s := List.replicate (t / 4) 1 ++ oddS a ++ List.replicate (t / 4) 0)
-        rw [binDigits_valMSB (by simp [oddX0]) (bits_lt_two_oddX0 a (t / 4))]
-        simp [oddX0, List.append_assoc]
+        rw [binDigits_valMSB (by simp [o0]) (bits_lt_two_oddX0 a (t / 4))]
+        simp [o0, List.append_assoc]
       · rw [h]
         apply not_pal_of_11_01 (s := List.replicate (t / 4) 0 ++ [0, 0, 0, 1, 0] ++
           List.replicate a 1 ++ [0, 1, 1, 1] ++ List.replicate a 0 ++ [0, 0, 0, 1, 0] ++
           List.replicate (t / 4) 1)
-        rw [binDigits_valMSB (by simp [oddX1]) (bits_lt_two_oddX1 a (t / 4))]
-        simp [oddX1, List.append_assoc]
+        rw [binDigits_valMSB (by simp [o1]) (bits_lt_two_oddX1 a (t / 4))]
+        simp [o1, List.append_assoc]
       · rw [h]
         apply not_pal_of_10_00 (s := List.replicate (t / 4) 1 ++ [1, 0, 1, 0, 1, 1] ++
           List.replicate a 0 ++ [0, 1, 0, 1] ++ List.replicate a 1 ++ [0, 1, 0, 1, 1] ++
           List.replicate (t / 4) 0)
-        rw [binDigits_valMSB (by simp [oddX2]) (bits_lt_two_oddX2 a (t / 4))]
-        simp [oddX2, List.append_assoc]
+        rw [binDigits_valMSB (by simp [o2]) (bits_lt_two_oddX2 a (t / 4))]
+        simp [o2, List.append_assoc]
       · rw [h]
         apply not_pal_of_11_01 (s := List.replicate (t / 4) 0 ++ [1, 0, 0, 0, 0, 0, 1] ++
           List.replicate a 1 ++ [0, 1] ++ List.replicate a 0 ++ [1, 0, 0, 0, 0, 0] ++
           List.replicate (t / 4) 1)
-        rw [binDigits_valMSB (by simp [oddX3]) (bits_lt_two_oddX3 a (t / 4))]
-        simp [oddX3, List.append_assoc]
-    · rw [radd_iter_odd, binDigits_valMSB (by simp [oddX0]) (bits_lt_two_oddX0 a m)]
+        rw [binDigits_valMSB (by simp [o3]) (bits_lt_two_oddX3 a (t / 4))]
+        simp [o3, List.append_assoc]
+    · rw [radd_iter_odd, binDigits_valMSB (by simp [o0]) (bits_lt_two_oddX0 a m)]
       rfl
 
 /-! ### Part 3: 6-bit boundary analysis ruling out even 1-step and all 2-step preimages -/
 
-private def revBits : ℕ → ℕ → ℕ
+def rB : ℕ → ℕ → ℕ
   | 0, _ => 0
-  | d + 1, n => (n % 2) * 2 ^ d + revBits d (n / 2)
+  | d + 1, n => (n % 2) * 2 ^ d + rB d (n / 2)
 
-private lemma ofDigits_take {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) (d : ℕ) :
+lemma oD_take {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) (d : ℕ) :
     Nat.ofDigits 2 (l.take d) = (Nat.ofDigits 2 l) % 2 ^ d := by
   induction d generalizing l with
   | zero => simp [Nat.mod_one]
@@ -511,7 +511,7 @@ private lemma ofDigits_take {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) (d : ℕ
         rw [hmod, Nat.mod_eq_of_lt hlt]
       exact hdiv.symm
 
-private lemma ofDigits_drop {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) (k : ℕ) :
+lemma oD_drop {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) (k : ℕ) :
     Nat.ofDigits 2 (l.drop k) = (Nat.ofDigits 2 l) / 2 ^ k := by
   induction k generalizing l with
   | zero => simp
@@ -526,56 +526,56 @@ private lemma ofDigits_drop {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) (k : ℕ
       congr 1
       omega
 
-private lemma ofDigits_reverse_eq_revBits {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) :
-    Nat.ofDigits 2 l.reverse = revBits l.length (Nat.ofDigits 2 l) := by
+lemma oD_reverse_eq_revBits {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) :
+    Nat.ofDigits 2 l.reverse = rB l.length (Nat.ofDigits 2 l) := by
   induction l with
   | nil => rfl
   | cons b t ih =>
     have hb : b < 2 := hbits b (by simp)
     have ht : ∀ x ∈ t, x < 2 := fun x hx => hbits x (by simp [hx])
-    simp only [List.reverse_cons, List.length_cons, revBits, Nat.ofDigits, Nat.cast_id]
+    simp only [List.reverse_cons, List.length_cons, rB, Nat.ofDigits, Nat.cast_id]
     have h1 : (b + 2 * Nat.ofDigits 2 t) % 2 = b := by omega
     have h2 : (b + 2 * Nat.ofDigits 2 t) / 2 = Nat.ofDigits 2 t := by omega
     rw [h1, h2, ← ih ht]
     have hlen : t.reverse.length = t.length := List.length_reverse
-    have happ := valLSB_append t.reverse [b]
-    simp only [valLSB, hlen, Nat.ofDigits, Nat.cast_id, mul_zero, add_zero] at happ
+    have happ := vL_append t.reverse [b]
+    simp only [vL, hlen, Nat.ofDigits, Nat.cast_id, mul_zero, add_zero] at happ
     rw [happ]
     ring
 
-private lemma rev2_mod_two_pow {n d : ℕ} (hd : d ≤ (Nat.digits 2 n).length) :
-    rev2 n % 2 ^ d = revBits d (n / 2 ^ ((Nat.digits 2 n).length - d)) := by
+lemma rev2_mod_two_pow {n d : ℕ} (hd : d ≤ (Nat.digits 2 n).length) :
+    rev2 n % 2 ^ d = rB d (n / 2 ^ ((Nat.digits 2 n).length - d)) := by
   set l := Nat.digits 2 n
   have hl_bits : ∀ b ∈ l, b < 2 := fun b hb => Nat.digits_lt_base (by omega) hb
   have hlrev_bits : ∀ b ∈ l.reverse, b < 2 := fun b hb => hl_bits b (List.mem_reverse.1 hb)
   have h1 : rev2 n % 2 ^ d = Nat.ofDigits 2 (l.reverse.take d) := by
-    rw [rev2, ofDigits_take hlrev_bits d]
+    rw [rev2, oD_take hlrev_bits d]
   have h2 : l.reverse.take d = (l.drop (l.length - d)).reverse := by
     rw [List.reverse_drop, Nat.sub_sub_self hd]
   have h3 : (l.drop (l.length - d)).length = d := by
     simp [Nat.sub_sub_self hd]
   have hdrop_bits : ∀ b ∈ l.drop (l.length - d), b < 2 :=
     fun b hb => hl_bits b (List.mem_of_mem_drop hb)
-  rw [h1, h2, ofDigits_reverse_eq_revBits hdrop_bits, h3, ofDigits_drop hl_bits,
+  rw [h1, h2, oD_reverse_eq_revBits hdrop_bits, h3, oD_drop hl_bits,
     Nat.ofDigits_digits]
 
-private lemma rev2_div_two_pow {n d : ℕ} (hd : d ≤ (Nat.digits 2 n).length) :
-    rev2 n / 2 ^ ((Nat.digits 2 n).length - d) = revBits d (n % 2 ^ d) := by
+lemma rev2_div_two_pow {n d : ℕ} (hd : d ≤ (Nat.digits 2 n).length) :
+    rev2 n / 2 ^ ((Nat.digits 2 n).length - d) = rB d (n % 2 ^ d) := by
   set l := Nat.digits 2 n
   have hl_bits : ∀ b ∈ l, b < 2 := fun b hb => Nat.digits_lt_base (by omega) hb
   have hlrev_bits : ∀ b ∈ l.reverse, b < 2 := fun b hb => hl_bits b (List.mem_reverse.1 hb)
   have h1 : rev2 n / 2 ^ (l.length - d) = Nat.ofDigits 2 (l.reverse.drop (l.length - d)) := by
-    rw [rev2, ofDigits_drop hlrev_bits (l.length - d)]
+    rw [rev2, oD_drop hlrev_bits (l.length - d)]
   have h2 : l.reverse.drop (l.length - d) = (l.take d).reverse := by
     rw [List.reverse_take]
   have h3 : (l.take d).length = d := by
     simp [Nat.min_eq_left hd]
   have htake_bits : ∀ b ∈ l.take d, b < 2 :=
     fun b hb => hl_bits b (List.mem_of_mem_take hb)
-  rw [h1, h2, ofDigits_reverse_eq_revBits htake_bits, h3, ofDigits_take hl_bits,
+  rw [h1, h2, oD_reverse_eq_revBits htake_bits, h3, oD_take hl_bits,
     Nat.ofDigits_digits]
 
-private lemma ofDigits_lt_two_pow {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) :
+lemma oD_lt_two_pow {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) :
     Nat.ofDigits 2 l < 2 ^ l.length := by
   induction l with
   | nil => simp
@@ -586,12 +586,12 @@ private lemma ofDigits_lt_two_pow {l : List ℕ} (hbits : ∀ b ∈ l, b < 2) :
     have := ih ht
     omega
 
-private lemma rev2_lt_two_pow (n : ℕ) : rev2 n < 2 ^ (Nat.digits 2 n).length := by
+lemma rev2_lt_two_pow (n : ℕ) : rev2 n < 2 ^ (Nat.digits 2 n).length := by
   have hlrev_bits : ∀ b ∈ (Nat.digits 2 n).reverse, b < 2 :=
     fun b hb => Nat.digits_lt_base (by omega) (List.mem_reverse.1 hb)
-  simpa [rev2, List.length_reverse] using ofDigits_lt_two_pow hlrev_bits
+  simpa [rev2, List.length_reverse] using oD_lt_two_pow hlrev_bits
 
-private lemma digits_bounds {n : ℕ} (hn : 0 < n) :
+lemma digits_bounds {n : ℕ} (hn : 0 < n) :
     2 ^ ((Nat.digits 2 n).length - 1) ≤ n ∧ n < 2 ^ (Nat.digits 2 n).length := by
   have hne : Nat.digits 2 n ≠ [] := Nat.digits_ne_nil_iff_ne_zero.2 hn.ne'
   have hlen : 1 ≤ (Nat.digits 2 n).length := Nat.pos_of_ne_zero (List.length_pos_iff.2 hne).ne'
@@ -602,7 +602,7 @@ private lemma digits_bounds {n : ℕ} (hn : 0 < n) :
     omega
   · exact Nat.lt_base_pow_length_digits (by omega)
 
-private lemma div_add_bounds (a b m : ℕ) :
+lemma div_add_bounds (a b m : ℕ) :
     a / m + b / m ≤ (a + b) / m ∧ (a + b) / m ≤ a / m + b / m + 1 := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp
@@ -620,7 +620,7 @@ private lemma div_add_bounds (a b m : ℕ) :
       have hdiv : (a + b) / m < a / m + b / m + 2 := Nat.div_lt_of_lt_mul hlt
       omega
 
-private lemma lower_bounds {k : ℕ} (hk : 11 ≤ k) :
+lemma lower_bounds {k : ℕ} (hk : 11 ≤ k) :
     81 * 2 ^ k ≤ lower k ∧ lower k < 82 * 2 ^ k ∧ lower k % 64 = 4 := by
   have hk2 : 5 ≤ k / 2 := by omega
   have hhalf1 : (k + 6) / 2 = k / 2 + 3 := by omega
@@ -660,29 +660,29 @@ private lemma lower_bounds {k : ℕ} (hk : 11 ≤ k) :
   simp only [lower, hq1, hq2]
   omega
 
-private lemma decide_step1 :
+lemma decide_step1 :
     ∀ hi : Fin 64, ∀ lo : Fin 64,
       32 ≤ hi.1 →
-      (lo.1 + revBits 6 hi.1) % 64 = 4 →
-      (hi.1 + revBits 6 lo.1 = 80 ∨ hi.1 + revBits 6 lo.1 = 81) →
+      (lo.1 + rB 6 hi.1) % 64 = 4 →
+      (hi.1 + rB 6 lo.1 = 80 ∨ hi.1 + rB 6 lo.1 = 81) →
       (hi.1 = 32 ∧ lo.1 = 3) ∨ (hi.1 = 48 ∧ lo.1 = 1) := by
   decide
 
-private lemma decide_step2_same :
+lemma decide_step2_same :
     ∀ hi : Fin 64, ∀ lo : Fin 64,
       32 ≤ hi.1 →
-      ((lo.1 + revBits 6 hi.1) % 64 = 3 → hi.1 + revBits 6 lo.1 ≠ 31 ∧ hi.1 + revBits 6 lo.1 ≠ 32) ∧
-      ((lo.1 + revBits 6 hi.1) % 64 = 1 → hi.1 + revBits 6 lo.1 ≠ 47 ∧ hi.1 + revBits 6 lo.1 ≠ 48) := by
+      ((lo.1 + rB 6 hi.1) % 64 = 3 → hi.1 + rB 6 lo.1 ≠ 31 ∧ hi.1 + rB 6 lo.1 ≠ 32) ∧
+      ((lo.1 + rB 6 hi.1) % 64 = 1 → hi.1 + rB 6 lo.1 ≠ 47 ∧ hi.1 + rB 6 lo.1 ≠ 48) := by
   decide
 
-private lemma decide_step2_short :
+lemma decide_step2_short :
     ∀ hi : Fin 32, ∀ lo : Fin 32,
       16 ≤ hi.1 →
-      ((lo.1 + revBits 5 hi.1) % 32 = 3 → hi.1 + revBits 5 lo.1 ≠ 31 ∧ hi.1 + revBits 5 lo.1 ≠ 32) ∧
-      ((lo.1 + revBits 5 hi.1) % 32 = 1 → hi.1 + revBits 5 lo.1 ≠ 47 ∧ hi.1 + revBits 5 lo.1 ≠ 48) := by
+      ((lo.1 + rB 5 hi.1) % 32 = 3 → hi.1 + rB 5 lo.1 ≠ 31 ∧ hi.1 + rB 5 lo.1 ≠ 32) ∧
+      ((lo.1 + rB 5 hi.1) % 32 = 1 → hi.1 + rB 5 lo.1 ≠ 47 ∧ hi.1 + rB 5 lo.1 ≠ 48) := by
   decide
 
-private lemma preimage_of_lower_ends {k y : ℕ} (hk : 11 ≤ k) (hy : radd y = lower k) :
+lemma preimage_of_lower_ends {k y : ℕ} (hk : 11 ≤ k) (hy : radd y = lower k) :
     (Nat.digits 2 y).length = k + 6 ∧
     ((y / 2 ^ k = 32 ∧ y % 64 = 3) ∨ (y / 2 ^ k = 48 ∧ y % 64 = 1)) := by
   obtain ⟨hlo, hhi, hmod64⟩ := lower_bounds hk
@@ -719,7 +719,7 @@ private lemma preimage_of_lower_ends {k y : ℕ} (hk : 11 ≤ k) (hy : radd y = 
     have hM1 : 1 ≤ M := by omega
     have hrev_mod2 : rev2 y % 2 = 1 := by
       have h := rev2_mod_two_pow (n := y) (d := 1) hM1
-      change rev2 y % 2 ^ 1 = revBits 1 (y / 2 ^ (M - 1)) at h
+      change rev2 y % 2 ^ 1 = rB 1 (y / 2 ^ (M - 1)) at h
       have h2M : 2 ^ M = 2 * 2 ^ (M - 1) := by
         rw [← pow_succ', Nat.sub_add_cancel hM1]
       have hdiv1 : 1 ≤ y / 2 ^ (M - 1) :=
@@ -727,15 +727,15 @@ private lemma preimage_of_lower_ends {k y : ℕ} (hk : 11 ≤ k) (hy : radd y = 
       have hdiv2 : y / 2 ^ (M - 1) < 2 := Nat.div_lt_of_lt_mul (by omega)
       have hdiv : y / 2 ^ (M - 1) = 1 := by omega
       rw [hdiv, pow_one] at h
-      simpa [revBits] using h
+      simpa [rB] using h
     have hy_odd : y % 2 = 1 := by
       have : (y + rev2 y) % 2 = 0 := by rw [← radd, hy]; omega
       omega
     have hrev_ge : 2 ^ (M - 1) ≤ rev2 y := by
       have h := rev2_div_two_pow (n := y) (d := 1) hM1
-      change rev2 y / 2 ^ (M - 1) = revBits 1 (y % 2 ^ 1) at h
+      change rev2 y / 2 ^ (M - 1) = rB 1 (y % 2 ^ 1) at h
       rw [pow_one, hy_odd] at h
-      have h1 : rev2 y / 2 ^ (M - 1) = 1 := by simpa [revBits] using h
+      have h1 : rev2 y / 2 ^ (M - 1) = 1 := by simpa [rB] using h
       have hdm := Nat.div_add_mod (rev2 y) (2 ^ (M - 1))
       rw [h1, mul_one] at hdm
       omega
@@ -759,15 +759,15 @@ private lemma preimage_of_lower_ends {k y : ℕ} (hk : 11 ≤ k) (hy : radd y = 
       rw [this, pow_add]; ring
     exact Nat.le_div_iff_mul_le (Nat.two_pow_pos k) |>.2 (by omega)
   have hlo_lt : y % 64 < 64 := Nat.mod_lt y (by omega)
-  have hrev_mod : rev2 y % 64 = revBits 6 (y / 2 ^ k) := by
+  have hrev_mod : rev2 y % 64 = rB 6 (y / 2 ^ k) := by
     have h := rev2_mod_two_pow (n := y) (d := 6) h6le
-    change rev2 y % 64 = revBits 6 (y / 2 ^ (M - 6)) at h
+    change rev2 y % 64 = rB 6 (y / 2 ^ (M - 6)) at h
     rwa [hsub6] at h
-  have hrev_div : rev2 y / 2 ^ k = revBits 6 (y % 64) := by
+  have hrev_div : rev2 y / 2 ^ k = rB 6 (y % 64) := by
     have h := rev2_div_two_pow (n := y) (d := 6) h6le
-    change rev2 y / 2 ^ (M - 6) = revBits 6 (y % 64) at h
+    change rev2 y / 2 ^ (M - 6) = rB 6 (y % 64) at h
     rwa [hsub6] at h
-  have hmod_eq : (y % 64 + revBits 6 (y / 2 ^ k)) % 64 = 4 := by
+  have hmod_eq : (y % 64 + rB 6 (y / 2 ^ k)) % 64 = 4 := by
     rw [← hrev_mod, ← Nat.add_mod, ← radd, hy, hmod64]
   have hx_div : lower k / 2 ^ k = 81 := by
     have h1 : 81 ≤ lower k / 2 ^ k := (Nat.le_div_iff_mul_le (Nat.two_pow_pos k)).2 (by omega)
@@ -775,11 +775,11 @@ private lemma preimage_of_lower_ends {k y : ℕ} (hk : 11 ≤ k) (hy : radd y = 
     omega
   obtain ⟨hd1, hd2⟩ := div_add_bounds y (rev2 y) (2 ^ k)
   rw [← radd, hy, hx_div, hrev_div] at hd1 hd2
-  have hdiv_or : y / 2 ^ k + revBits 6 (y % 64) = 80 ∨
-      y / 2 ^ k + revBits 6 (y % 64) = 81 := by omega
+  have hdiv_or : y / 2 ^ k + rB 6 (y % 64) = 80 ∨
+      y / 2 ^ k + rB 6 (y % 64) = 81 := by omega
   exact decide_step1 ⟨y / 2 ^ k, hhi_lt⟩ ⟨y % 64, hlo_lt⟩ hhi_ge hmod_eq hdiv_or
 
-private lemma no_two_step_preimage_lower {k z : ℕ} (hk : 11 ≤ k) :
+lemma no_two_step_preimage_lower {k z : ℕ} (hk : 11 ≤ k) :
     radd (radd z) ≠ lower k := by
   intro hz
   set y := radd z
@@ -833,15 +833,15 @@ private lemma no_two_step_preimage_lower {k z : ℕ} (hk : 11 ≤ k) :
         rw [this, pow_add]; ring
       exact Nat.le_div_iff_mul_le (Nat.two_pow_pos k) |>.2 (by omega)
     have hlo_lt : z % 64 < 64 := Nat.mod_lt z (by omega)
-    have hrev_mod : rev2 z % 64 = revBits 6 (z / 2 ^ k) := by
+    have hrev_mod : rev2 z % 64 = rB 6 (z / 2 ^ k) := by
       have h := rev2_mod_two_pow (n := z) (d := 6) h6le
-      change rev2 z % 64 = revBits 6 (z / 2 ^ (Lz - 6)) at h
+      change rev2 z % 64 = rB 6 (z / 2 ^ (Lz - 6)) at h
       rwa [hsub6] at h
-    have hrev_div : rev2 z / 2 ^ k = revBits 6 (z % 64) := by
+    have hrev_div : rev2 z / 2 ^ k = rB 6 (z % 64) := by
       have h := rev2_div_two_pow (n := z) (d := 6) h6le
-      change rev2 z / 2 ^ (Lz - 6) = revBits 6 (z % 64) at h
+      change rev2 z / 2 ^ (Lz - 6) = rB 6 (z % 64) at h
       rwa [hsub6] at h
-    have hmod_eq : (z % 64 + revBits 6 (z / 2 ^ k)) % 64 = y % 64 := by
+    have hmod_eq : (z % 64 + rB 6 (z / 2 ^ k)) % 64 = y % 64 := by
       rw [← hrev_mod, ← Nat.add_mod]; rfl
     obtain ⟨hd1, hd2⟩ := div_add_bounds z (rev2 z) (2 ^ k)
     rw [hrev_div] at hd1 hd2
@@ -870,15 +870,15 @@ private lemma no_two_step_preimage_lower {k z : ℕ} (hk : 11 ≤ k) :
         rw [this, pow_add]; ring
       exact Nat.le_div_iff_mul_le (Nat.two_pow_pos k) |>.2 (by omega)
     have hlo_lt : z % 32 < 32 := Nat.mod_lt z (by omega)
-    have hrev_mod : rev2 z % 32 = revBits 5 (z / 2 ^ k) := by
+    have hrev_mod : rev2 z % 32 = rB 5 (z / 2 ^ k) := by
       have h := rev2_mod_two_pow (n := z) (d := 5) h5le
-      change rev2 z % 32 = revBits 5 (z / 2 ^ (Lz - 5)) at h
+      change rev2 z % 32 = rB 5 (z / 2 ^ (Lz - 5)) at h
       rwa [hsub5] at h
-    have hrev_div : rev2 z / 2 ^ k = revBits 5 (z % 32) := by
+    have hrev_div : rev2 z / 2 ^ k = rB 5 (z % 32) := by
       have h := rev2_div_two_pow (n := z) (d := 5) h5le
-      change rev2 z / 2 ^ (Lz - 5) = revBits 5 (z % 32) at h
+      change rev2 z / 2 ^ (Lz - 5) = rB 5 (z % 32) at h
       rwa [hsub5] at h
-    have hmod_eq : (z % 32 + revBits 5 (z / 2 ^ k)) % 32 = y % 32 := by
+    have hmod_eq : (z % 32 + rB 5 (z / 2 ^ k)) % 32 = y % 32 := by
       rw [← hrev_mod, ← Nat.add_mod]; rfl
     obtain ⟨hd1, hd2⟩ := div_add_bounds z (rev2 z) (2 ^ k)
     rw [hrev_div] at hd1 hd2
@@ -898,7 +898,7 @@ private lemma no_two_step_preimage_lower {k z : ℕ} (hk : 11 ≤ k) :
       change y / 2 ^ k ≤ _ at hd2
       omega
 
-private lemma not_in_smaller_10s00_traj {k m t : ℕ} (hk : 11 ≤ k)
+lemma not_in_smaller_10s00_traj {k m t : ℕ} (hk : 11 ≤ k)
     (hm : HasStructure10s00 m) (hlt : m < lower k) : radd^[t] m ≠ lower k := by
   match t with
   | 0 => simp [hlt.ne]
@@ -916,59 +916,59 @@ private lemma not_in_smaller_10s00_traj {k m t : ℕ} (hk : 11 ≤ k)
 
 /-! ### Part 4: Infinitely many pairwise disjoint base-2 Reverse and Add! seeds -/
 
-private def leadCount (d : ℕ) : List ℕ → ℕ
+def lc (d : ℕ) : List ℕ → ℕ
   | [] => 0
-  | x :: xs => if x = d then 1 + leadCount d xs else 0
+  | x :: xs => if x = d then 1 + lc d xs else 0
 
-private lemma leadCount_replicate_append (d n : ℕ) {x : ℕ} (hx : x ≠ d) (l : List ℕ) :
-    leadCount d (List.replicate n d ++ x :: l) = n := by
+lemma lc_replicate_append (d n : ℕ) {x : ℕ} (hx : x ≠ d) (l : List ℕ) :
+    lc d (List.replicate n d ++ x :: l) = n := by
   induction n with
-  | zero => simp [leadCount, hx]
-  | succ n ih => simp [List.replicate_succ, leadCount, ih]; omega
+  | zero => simp [lc, hx]
+  | succ n ih => simp [List.replicate_succ, lc, ih]; omega
 
-private lemma evenX0_len (a m : ℕ) : (evenX0 a m).length = 2 * m + 2 * a + 19 := by
-  simp [evenX0, evenS]; omega
+lemma e0_len (a m : ℕ) : (e0 a m).length = 2 * m + 2 * a + 19 := by
+  simp [e0, evenS]; omega
 
-private lemma evenX1_len (a m : ℕ) : (evenX1 a m).length = 2 * m + 2 * a + 19 := by
-  simp [evenX1]; omega
+lemma e1_len (a m : ℕ) : (e1 a m).length = 2 * m + 2 * a + 19 := by
+  simp [e1]; omega
 
-private lemma evenX2_len (a m : ℕ) : (evenX2 a m).length = 2 * m + 2 * a + 20 := by
-  simp [evenX2]; omega
+lemma e2_len (a m : ℕ) : (e2 a m).length = 2 * m + 2 * a + 20 := by
+  simp [e2]; omega
 
-private lemma evenX3_len (a m : ℕ) : (evenX3 a m).length = 2 * m + 2 * a + 20 := by
-  simp [evenX3]; omega
+lemma e3_len (a m : ℕ) : (e3 a m).length = 2 * m + 2 * a + 20 := by
+  simp [e3]; omega
 
-private lemma evenX0_trail0 (a m : ℕ) : leadCount 0 (evenX0 a m).reverse = m + 2 := by
-  simp only [evenX0, evenS, List.reverse_append, List.reverse_cons, List.reverse_nil,
+lemma e0_trail0 (a m : ℕ) : lc 0 (e0 a m).reverse = m + 2 := by
+  simp only [e0, evenS, List.reverse_append, List.reverse_cons, List.reverse_nil,
     List.reverse_replicate, List.nil_append, List.cons_append, List.append_assoc,
-    leadCount, ↓reduceIte]
-  rw [leadCount_replicate_append 0 m (by decide : (1 : ℕ) ≠ 0)]
+    lc, ↓reduceIte]
+  rw [lc_replicate_append 0 m (by decide : (1 : ℕ) ≠ 0)]
   omega
 
-private lemma evenX2_trail0 (a m : ℕ) : leadCount 0 (evenX2 a m).reverse = m + 2 := by
-  simp only [evenX2, List.reverse_append, List.reverse_cons, List.reverse_nil,
+lemma e2_trail0 (a m : ℕ) : lc 0 (e2 a m).reverse = m + 2 := by
+  simp only [e2, List.reverse_append, List.reverse_cons, List.reverse_nil,
     List.reverse_replicate, List.nil_append, List.cons_append, List.append_assoc,
-    leadCount, ↓reduceIte]
-  rw [leadCount_replicate_append 0 m (by decide : (1 : ℕ) ≠ 0)]
+    lc, ↓reduceIte]
+  rw [lc_replicate_append 0 m (by decide : (1 : ℕ) ≠ 0)]
   omega
 
-private lemma evenX1_trail1 (a m : ℕ) : leadCount 1 ((evenX1 a m).reverse.drop 2) = m := by
-  have heq : (evenX1 a m).reverse.drop 2 = List.replicate m 1 ++ 0 ::
+lemma e1_trail1 (a m : ℕ) : lc 1 ((e1 a m).reverse.drop 2) = m := by
+  have heq : (e1 a m).reverse.drop 2 = List.replicate m 1 ++ 0 ::
       ([1, 0, 0] ++ List.replicate a 0 ++ [0, 0, 1, 0] ++ List.replicate (a + 1) 1 ++
         [1, 0, 1, 0, 0, 0] ++ List.replicate m 0 ++ [1, 1]) := by
-    simp [evenX1, List.append_assoc]
+    simp [e1, List.append_assoc]
   rw [heq]
-  exact leadCount_replicate_append 1 m (by omega) _
+  exact lc_replicate_append 1 m (by omega) _
 
-private lemma evenX3_trail1 (a m : ℕ) : leadCount 1 ((evenX3 a m).reverse.drop 2) = m := by
-  have heq : (evenX3 a m).reverse.drop 2 = List.replicate m 1 ++ 0 ::
+lemma e3_trail1 (a m : ℕ) : lc 1 ((e3 a m).reverse.drop 2) = m := by
+  have heq : (e3 a m).reverse.drop 2 = List.replicate m 1 ++ 0 ::
       ([0, 0, 0, 0, 1] ++ List.replicate a 0 ++ [1, 1, 1, 0] ++ List.replicate a 1 ++
         [0, 0, 0, 0, 0, 1] ++ List.replicate m 0 ++ [1, 1]) := by
-    simp [evenX3, List.append_assoc]
+    simp [e3, List.append_assoc]
   rw [heq]
-  exact leadCount_replicate_append 1 m (by omega) _
+  exact lc_replicate_append 1 m (by omega) _
 
-private lemma even_traj_disjoint {a₁ a₂ t₁ t₂ : ℕ}
+lemma even_traj_disjoint {a₁ a₂ t₁ t₂ : ℕ}
     (heq : radd^[t₁] (lower (2 * a₁ + 12)) = radd^[t₂] (lower (2 * a₂ + 12))) :
     a₁ = a₂ := by
   have h1 := even_traj_cases a₁ t₁
@@ -978,94 +978,94 @@ private lemma even_traj_disjoint {a₁ a₂ t₁ t₂ : ℕ}
   rcases h1 with h1 | h1 | h1 | h1 <;> rcases h2 with h2 | h2 | h2 | h2 <;>
     rw [h1, h2] at heq <;>
     have hbin := congrArg binDigits heq
-  · rw [binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _),
-        binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _)] at hbin
-    have hm := congrArg (fun l => leadCount 0 l.reverse) hbin
+  · rw [binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _),
+        binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _)] at hbin
+    have hm := congrArg (fun l => lc 0 l.reverse) hbin
     have hlen := congrArg List.length hbin
-    rw [evenX0_trail0, evenX0_trail0] at hm
-    rw [evenX0_len, evenX0_len] at hlen
+    rw [e0_trail0, e0_trail0] at hm
+    rw [e0_len, e0_len] at hlen
     omega
-  · rw [binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _),
-        binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _)] at hbin
+  · rw [binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _),
+        binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX0, evenX1] at hlast
-  · rw [binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _),
-        binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _)] at hbin
+    simp [e0, e1] at hlast
+  · rw [binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _),
+        binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _)] at hbin
     have hlen := congrArg List.length hbin
-    rw [evenX0_len, evenX2_len] at hlen
+    rw [e0_len, e2_len] at hlen
     omega
-  · rw [binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _),
-        binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _)] at hbin
+  · rw [binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _),
+        binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX0, evenX3] at hlast
-  · rw [binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _),
-        binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _)] at hbin
+    simp [e0, e3] at hlast
+  · rw [binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _),
+        binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX1, evenX0] at hlast
-  · rw [binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _),
-        binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _)] at hbin
-    have hm := congrArg (fun l => leadCount 1 (l.reverse.drop 2)) hbin
+    simp [e1, e0] at hlast
+  · rw [binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _),
+        binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _)] at hbin
+    have hm := congrArg (fun l => lc 1 (l.reverse.drop 2)) hbin
     have hlen := congrArg List.length hbin
-    rw [evenX1_trail1, evenX1_trail1] at hm
-    rw [evenX1_len, evenX1_len] at hlen
+    rw [e1_trail1, e1_trail1] at hm
+    rw [e1_len, e1_len] at hlen
     omega
-  · rw [binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _),
-        binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _)] at hbin
+  · rw [binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _),
+        binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX1, evenX2] at hlast
-  · rw [binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _),
-        binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _)] at hbin
+    simp [e1, e2] at hlast
+  · rw [binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _),
+        binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _)] at hbin
     have hlen := congrArg List.length hbin
-    rw [evenX1_len, evenX3_len] at hlen
+    rw [e1_len, e3_len] at hlen
     omega
-  · rw [binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _),
-        binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _)] at hbin
+  · rw [binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _),
+        binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _)] at hbin
     have hlen := congrArg List.length hbin
-    rw [evenX2_len, evenX0_len] at hlen
+    rw [e2_len, e0_len] at hlen
     omega
-  · rw [binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _),
-        binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _)] at hbin
+  · rw [binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _),
+        binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX2, evenX1] at hlast
-  · rw [binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _),
-        binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _)] at hbin
-    have hm := congrArg (fun l => leadCount 0 l.reverse) hbin
+    simp [e2, e1] at hlast
+  · rw [binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _),
+        binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _)] at hbin
+    have hm := congrArg (fun l => lc 0 l.reverse) hbin
     have hlen := congrArg List.length hbin
-    rw [evenX2_trail0, evenX2_trail0] at hm
-    rw [evenX2_len, evenX2_len] at hlen
+    rw [e2_trail0, e2_trail0] at hm
+    rw [e2_len, e2_len] at hlen
     omega
-  · rw [binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _),
-        binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _)] at hbin
+  · rw [binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _),
+        binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX2, evenX3] at hlast
-  · rw [binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _),
-        binDigits_valMSB (by simp [evenX0]) (bits_lt_two_evenX0 _ _)] at hbin
+    simp [e2, e3] at hlast
+  · rw [binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _),
+        binDigits_valMSB (by simp [e0]) (bits_lt_two_evenX0 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX3, evenX0] at hlast
-  · rw [binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _),
-        binDigits_valMSB (by simp [evenX1]) (bits_lt_two_evenX1 _ _)] at hbin
+    simp [e3, e0] at hlast
+  · rw [binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _),
+        binDigits_valMSB (by simp [e1]) (bits_lt_two_evenX1 _ _)] at hbin
     have hlen := congrArg List.length hbin
-    rw [evenX3_len, evenX1_len] at hlen
+    rw [e3_len, e1_len] at hlen
     omega
-  · rw [binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _),
-        binDigits_valMSB (by simp [evenX2]) (bits_lt_two_evenX2 _ _)] at hbin
+  · rw [binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _),
+        binDigits_valMSB (by simp [e2]) (bits_lt_two_evenX2 _ _)] at hbin
     have hlast := congrArg (fun l => l.reverse.head?) hbin
-    simp [evenX3, evenX2] at hlast
-  · rw [binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _),
-        binDigits_valMSB (by simp [evenX3]) (bits_lt_two_evenX3 _ _)] at hbin
-    have hm := congrArg (fun l => leadCount 1 (l.reverse.drop 2)) hbin
+    simp [e3, e2] at hlast
+  · rw [binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _),
+        binDigits_valMSB (by simp [e3]) (bits_lt_two_evenX3 _ _)] at hbin
+    have hm := congrArg (fun l => lc 1 (l.reverse.drop 2)) hbin
     have hlen := congrArg List.length hbin
-    rw [evenX3_trail1, evenX3_trail1] at hm
-    rw [evenX3_len, evenX3_len] at hlen
+    rw [e3_trail1, e3_trail1] at hm
+    rw [e3_len, e3_len] at hlen
     omega
 
-private lemma evenSeed_injective : Function.Injective (fun a => valMSB (evenSeed a)) := by
+lemma eS_injective : Function.Injective (fun a => vM (eS a)) := by
   intro a₁ a₂ h
   have hbin := congrArg binDigits h
-  rw [binDigits_valMSB (by simp [evenSeed]) (bits_lt_two_evenSeed _),
-      binDigits_valMSB (by simp [evenSeed]) (bits_lt_two_evenSeed _)] at hbin
+  rw [binDigits_valMSB (by simp [eS]) (bits_lt_two_evenSeed _),
+      binDigits_valMSB (by simp [eS]) (bits_lt_two_evenSeed _)] at hbin
   have hlen := congrArg List.length hbin
-  simp [evenSeed] at hlen
+  simp [eS] at hlen
   omega
 
 end OMA_oeis_a306516_Proof
@@ -1076,8 +1076,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306516.main := by
   · intro k hk
     obtain ⟨hstruct, hcyc⟩ := hasStructure_and_cycle_lower hk
     exact ⟨hstruct, hcyc, fun m hm hlt t => not_in_smaller_10s00_traj hk hm hlt⟩
-  · refine ⟨Set.range (fun a => valMSB (evenSeed a)),
-      Set.infinite_range_of_injective evenSeed_injective, ?_, ?_⟩
+  · refine ⟨Set.range (fun a => vM (eS a)),
+      Set.infinite_range_of_injective eS_injective, ?_, ?_⟩
     · rintro y ⟨a, rfl⟩
       dsimp only
       refine ⟨fun z hz => ?_, fun t => ?_⟩
@@ -1089,8 +1089,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306516.main := by
           apply not_pal_of_10_11
             (s := [0, 0, 0, 0] ++ List.replicate (a + 2) 0 ++ List.replicate (a + 4) 1 ++
               [0, 0, 0, 0])
-          rw [binDigits_valMSB (by simp [evenSeed]) (bits_lt_two_evenSeed a)]
-          simp [evenSeed, List.append_assoc]
+          rw [binDigits_valMSB (by simp [eS]) (bits_lt_two_evenSeed a)]
+          simp [eS, List.append_assoc]
         | succ t' =>
           rw [Function.iterate_succ_apply, radd_evenSeed]
           exact (hasStructure_and_cycle_lower (k := 2 * a + 12) (by omega)).2.1 t'
@@ -1101,16 +1101,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306516.main := by
       | zero =>
         simp only [Function.iterate_zero_apply] at heq
         cases t₂ with
-        | zero => exact ha_ne (evenSeed_injective heq)
+        | zero => exact ha_ne (eS_injective heq)
         | succ t₂' =>
-          have h2 : radd (radd (radd^[t₂'] (valMSB (evenSeed a₂)))) = lower (2 * a₁ + 12) := by
+          have h2 : radd (radd (radd^[t₂'] (vM (eS a₂)))) = lower (2 * a₁ + 12) := by
             rw [← Function.iterate_succ_apply' radd t₂', ← heq, radd_evenSeed]
           exact no_two_step_preimage_lower (by omega) h2
       | succ t₁' =>
         cases t₂ with
         | zero =>
           simp only [Function.iterate_zero_apply] at heq
-          have h2 : radd (radd (radd^[t₁'] (valMSB (evenSeed a₁)))) = lower (2 * a₂ + 12) := by
+          have h2 : radd (radd (radd^[t₁'] (vM (eS a₁)))) = lower (2 * a₂ + 12) := by
             rw [← Function.iterate_succ_apply' radd t₁', heq, radd_evenSeed]
           exact no_two_step_preimage_lower (by omega) h2
         | succ t₂' =>
