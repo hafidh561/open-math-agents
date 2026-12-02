@@ -128,232 +128,151 @@ private theorem parameterize {a b x : ℝ} (ha : a ≤ x) (hb : x < b) :
   have hrel : y*(b-x) = x-a := by dsimp [y]; field_simp [(sub_pos.mpr hb).ne']
   linarith only [hrel]
 
-private theorem b1c0 {x : ℝ} (hl : 0 ≤ x) (hh : x < (63/200)) : 0 ≤ slack (109/200) (10000/2809) (13/100) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b1c1 {x : ℝ} (hl : (63/200) ≤ x) (hh : x < (63/100)) : 0 ≤ slack (109/200) (10000/2809) (13/100) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
 private theorem band1 {x : ℝ} (hlo : 0 ≤ x) (hhi : x < 63/100) : 0 ≤ slack (109/200) (10000/2809) (13/100) x := by
   by_cases h0 : x < (63/200)
-  · exact b1c0 (by linarith) h0
-  exact b1c1 (by linarith) hhi
-
-private theorem b2c0 {x : ℝ} (hl : 0 ≤ x) (hh : x < (63/400)) : 0 ≤ slack (553/1000) (40000/11881) (7/50) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b2c1 {x : ℝ} (hl : (63/400) ≤ x) (hh : x < (63/200)) : 0 ≤ slack (553/1000) (40000/11881) (7/50) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b2c2 {x : ℝ} (hl : (63/200) ≤ x) (hh : x < (63/100)) : 0 ≤ slack (553/1000) (40000/11881) (7/50) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := 0) hlo h0
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/200)) (by linarith) hhi
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
 
 private theorem band2 {x : ℝ} (hlo : 0 ≤ x) (hhi : x < 63/100) : 0 ≤ slack (553/1000) (40000/11881) (7/50) x := by
   by_cases h0 : x < (63/400)
-  · exact b2c0 (by linarith) h0
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := 0) hlo h0
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h1 : x < (63/200)
-  · exact b2c1 (by linarith) h1
-  exact b2c2 (by linarith) hhi
-
-private theorem b3c0 {x : ℝ} (hl : 0 ≤ x) (hh : x < (63/400)) : 0 ≤ slack (557/1000) (1000000/305809) (29/200) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b3c1 {x : ℝ} (hl : (63/400) ≤ x) (hh : x < (63/200)) : 0 ≤ slack (557/1000) (1000000/305809) (29/200) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b3c2 {x : ℝ} (hl : (63/200) ≤ x) (hh : x < (63/100)) : 0 ≤ slack (557/1000) (1000000/305809) (29/200) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/400)) (by linarith) h1
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/200)) (by linarith) hhi
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
 
 private theorem band3 {x : ℝ} (hlo : 0 ≤ x) (hhi : x < 63/100) : 0 ≤ slack (557/1000) (1000000/305809) (29/200) x := by
   by_cases h0 : x < (63/400)
-  · exact b3c0 (by linarith) h0
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := 0) hlo h0
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h1 : x < (63/200)
-  · exact b3c1 (by linarith) h1
-  exact b3c2 (by linarith) hhi
-
-private theorem b4c0 {x : ℝ} (hl : 0 ≤ x) (hh : x < (63/400)) : 0 ≤ slack (559/1000) (1000000/310249) (37/250) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b4c1 {x : ℝ} (hl : (63/400) ≤ x) (hh : x < (189/800)) : 0 ≤ slack (559/1000) (1000000/310249) (37/250) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b4c2 {x : ℝ} (hl : (189/800) ≤ x) (hh : x < (63/200)) : 0 ≤ slack (559/1000) (1000000/310249) (37/250) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b4c3 {x : ℝ} (hl : (63/200) ≤ x) (hh : x < (63/100)) : 0 ≤ slack (559/1000) (1000000/310249) (37/250) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/400)) (by linarith) h1
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/200)) (by linarith) hhi
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
 
 private theorem band4 {x : ℝ} (hlo : 0 ≤ x) (hhi : x < 63/100) : 0 ≤ slack (559/1000) (1000000/310249) (37/250) x := by
   by_cases h0 : x < (63/400)
-  · exact b4c0 (by linarith) h0
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := 0) hlo h0
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h1 : x < (189/800)
-  · exact b4c1 (by linarith) h1
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/400)) (by linarith) h1
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h2 : x < (63/200)
-  · exact b4c2 (by linarith) h2
-  exact b4c3 (by linarith) hhi
-
-private theorem b5c0 {x : ℝ} (hl : 0 ≤ x) (hh : x < (63/400)) : 0 ≤ slack (5597/10000) (1000000/312481) (149/1000) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b5c1 {x : ℝ} (hl : (63/400) ≤ x) (hh : x < (189/800)) : 0 ≤ slack (5597/10000) (1000000/312481) (149/1000) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b5c2 {x : ℝ} (hl : (189/800) ≤ x) (hh : x < (63/200)) : 0 ≤ slack (5597/10000) (1000000/312481) (149/1000) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b5c3 {x : ℝ} (hl : (63/200) ≤ x) (hh : x < (63/100)) : 0 ≤ slack (5597/10000) (1000000/312481) (149/1000) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (189/800)) (by linarith) h2
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/200)) (by linarith) hhi
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
 
 private theorem band5 {x : ℝ} (hlo : 0 ≤ x) (hhi : x < 63/100) : 0 ≤ slack (5597/10000) (1000000/312481) (149/1000) x := by
   by_cases h0 : x < (63/400)
-  · exact b5c0 (by linarith) h0
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := 0) hlo h0
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h1 : x < (189/800)
-  · exact b5c1 (by linarith) h1
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/400)) (by linarith) h1
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h2 : x < (63/200)
-  · exact b5c2 (by linarith) h2
-  exact b5c3 (by linarith) hhi
-
-private theorem b6c0 {x : ℝ} (hl : 0 ≤ x) (hh : x < (63/400)) : 0 ≤ slack (14/25) (100000000/31326409) (3/20) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b6c1 {x : ℝ} (hl : (63/400) ≤ x) (hh : x < (189/800)) : 0 ≤ slack (14/25) (100000000/31326409) (3/20) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b6c2 {x : ℝ} (hl : (189/800) ≤ x) (hh : x < (63/200)) : 0 ≤ slack (14/25) (100000000/31326409) (3/20) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
-
-private theorem b6c3 {x : ℝ} (hl : (63/200) ≤ x) (hh : x < (63/100)) : 0 ≤ slack (14/25) (100000000/31326409) (3/20) x := by
-  obtain ⟨y,hy,rfl⟩ := parameterize hl hh
-  have hp : 0 < 1+y := by positivity
-  unfold slack upRadius lowCos
-  dsimp only
-  field_simp
-  ring_nf
-  positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (189/800)) (by linarith) h2
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/200)) (by linarith) hhi
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
 
 private theorem band6 {x : ℝ} (hlo : 0 ≤ x) (hhi : x < 63/100) : 0 ≤ slack (14/25) (100000000/31326409) (3/20) x := by
   by_cases h0 : x < (63/400)
-  · exact b6c0 (by linarith) h0
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := 0) hlo h0
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h1 : x < (189/800)
-  · exact b6c1 (by linarith) h1
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/400)) (by linarith) h1
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
   by_cases h2 : x < (63/200)
-  · exact b6c2 (by linarith) h2
-  exact b6c3 (by linarith) hhi
-
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (189/800)) (by linarith) h2
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
+  · obtain ⟨y,hy,rfl⟩ := parameterize (a := (63/200)) (by linarith) hhi
+    unfold slack upRadius lowCos
+    dsimp only
+    field_simp
+    ring_nf
+    positivity
 set_option maxHeartbeats 800000 in
 private theorem fit_band {s t a b k d : ℝ} (ha : 0<a) (hlo : a ≤ s) (hhi : s ≤ b)
     (hb : b ≤ 14/25) (hkpos : 0 < k) (hk4 : k ≤ 4) (hka : k*a^2=1)
@@ -438,26 +357,26 @@ private theorem polar_initial : ∀ (s t : ℝ), 53/100 < s → s ≤ 14/25 → 
   by_cases h1 : s ≤ (109/200)
   · refine ⟨1000001/1000000, (13/100), by norm_num, by norm_num, ?_⟩
     apply fit_band (a := (53/100)) (b := (109/200)) (k := (10000/2809)) (by norm_num) (by linarith) (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hst (by norm_num) (by norm_num)
-    exact fun x hx hlim => band1 hx hlim
+    exact fun x => band1
   by_cases h2 : s ≤ (553/1000)
   · refine ⟨1000001/1000000, (7/50), by norm_num, by norm_num, ?_⟩
     apply fit_band (a := (109/200)) (b := (553/1000)) (k := (40000/11881)) (by norm_num) (by linarith) (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hst (by norm_num) (by norm_num)
-    exact fun x hx hlim => band2 hx hlim
+    exact fun x => band2
   by_cases h3 : s ≤ (557/1000)
   · refine ⟨1000001/1000000, (29/200), by norm_num, by norm_num, ?_⟩
     apply fit_band (a := (553/1000)) (b := (557/1000)) (k := (1000000/305809)) (by norm_num) (by linarith) (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hst (by norm_num) (by norm_num)
-    exact fun x hx hlim => band3 hx hlim
+    exact fun x => band3
   by_cases h4 : s ≤ (559/1000)
   · refine ⟨1000001/1000000, (37/250), by norm_num, by norm_num, ?_⟩
     apply fit_band (a := (557/1000)) (b := (559/1000)) (k := (1000000/310249)) (by norm_num) (by linarith) (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hst (by norm_num) (by norm_num)
-    exact fun x hx hlim => band4 hx hlim
+    exact fun x => band4
   by_cases h5 : s ≤ (5597/10000)
   · refine ⟨1000001/1000000, (149/1000), by norm_num, by norm_num, ?_⟩
     apply fit_band (a := (559/1000)) (b := (5597/10000)) (k := (1000000/312481)) (by norm_num) (by linarith) (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hst (by norm_num) (by norm_num)
-    exact fun x hx hlim => band5 hx hlim
+    exact fun x => band5
   refine ⟨1000001/1000000, (3/20), by norm_num, by norm_num, ?_⟩
   apply fit_band (a := (5597/10000)) (b := (14/25)) (k := (100000000/31326409)) (by norm_num) (by linarith) (by linarith) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hst (by norm_num) (by norm_num)
-  exact fun x hx hlim => band6 hx hlim
+  exact fun x => band6
 
 
 open Real Set
@@ -792,11 +711,6 @@ theorem certificate_iff {s : ℝ} (lo : 14/25 ≤ s) (hi : s ≤ 561/1000) :
 
 noncomputable def widthAt (s y : ℝ) := 2*s*cos (s^2*y)*sin y
 noncomputable def peak (s : ℝ) := sSup (widthAt s '' Icc 0 (π/2))
-
-theorem peak_continuous : Continuous peak := by
-  apply isCompact_Icc.continuous_sSup (f := widthAt)
-  change Continuous (fun p : ℝ × ℝ => 2*p.1*cos (p.1^2*p.2)*sin p.2)
-  fun_prop
 
 private theorem peak_attained (s : ℝ) :
     ∃ y ∈ Icc 0 (π/2), widthAt s y=peak s ∧ ∀ z ∈ Icc 0 (π/2), widthAt s z ≤ peak s := by
