@@ -5,7 +5,7 @@ import Mathlib
 -- Credit: @Cameron-Lyons
 -- Adapts the fixed-matching secant locus proof by @ubuwaits (merged PR #30234, note #197899) and @ChristFollower873461.
 
-namespace Erdos101OrderedGrid
+namespace Z12
 
 open scoped Classical
 
@@ -17,14 +17,14 @@ def fiber (G : Finset Pos) (k : ℕ) (c : Pos) := G.filter (fun p => block k p =
 def occupied (G : Finset Pos) (k : ℕ) := G.image (block k)
 def good (G : Finset Pos) (k r : ℕ) := (occupied G k).filter (fun c => r ≤ (fiber G k c).card)
 
-end Erdos101OrderedGrid
+end Z12
 
 noncomputable section
-namespace Erdos101Parabola
-open EuclideanGeometry Erdos101OrderedGrid
+namespace Z14
+open EuclideanGeometry Z12
 open scoped Classical
 def rank (X : Finset ℝ) (x : ℝ) := (X.filter (· < x)).card
-end Erdos101Parabola
+end Z14
 end
 
 /-
@@ -36,21 +36,21 @@ field, including the complex field used for generic samples on a curve.
 
 noncomputable section
 
-namespace Erdos101SecantFibers
+namespace Z24
 
 open MvPolynomial
 open scoped Classical
 
 variable {k : Type*} [Field k]
 
-end Erdos101SecantFibers
+end Z24
 end
 
 noncomputable section
 
-namespace Erdos101SecantSamples
+namespace Z31
 
-open EuclideanGeometry Erdos101OrderedGrid
+open EuclideanGeometry Z12
 open scoped Classical
 private lemma line_card (S : Finset ℝ²) (hcap : NonCollinearFor 5 (S : Set ℝ²)) (a b : ℝ²) :
     (S.filter (fun p => p ∈ line[ℝ,a,b])).card ≤ 4 := by
@@ -89,13 +89,13 @@ private lemma avoid_pairs (E : Finset ι) (S : Finset ℝ²) (left right : ι �
   · exact Finset.mem_biUnion.mpr ⟨z,hz,Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hcE,h⟩)⟩
   · exact Finset.mem_biUnion.mpr ⟨z,hz,Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hcE,h⟩)⟩
 
-def independentTriple (left right : ι → ℝ²) (a b c : ι) : Prop :=
+def it (left right : ι → ℝ²) (a b c : ι) : Prop :=
   (¬ Collinear ℝ ({left a,left b,left c} : Set ℝ²)) ∧
   (¬ Collinear ℝ ({right a,right b,right c} : Set ℝ²))
 
 def frame (left right : ι → ℝ²) (a b c d : ι) : Prop :=
-  independentTriple left right a b c ∧ independentTriple left right a b d ∧
-  independentTriple left right a c d ∧ independentTriple left right b c d
+  it left right a b c ∧ it left right a b d ∧
+  it left right a c d ∧ it left right b c d
 
 /-- Every specified pair in a matching of size at least 25 can be the first
 member of a projective frame on both sides. -/
@@ -109,7 +109,7 @@ theorem frame_with_first (E : Finset ι) (S : Finset ℝ²) (left right : ι →
     hn (h.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hpq)
   have make {i j v} (hi : i ∈ E) (hj : j ∈ E) (hne : i ≠ j)
       (h : left v ∉ line[ℝ,left i,left j] ∧ right v ∉ line[ℝ,right i,right j]) :
-      independentTriple left right i j v :=
+      it left right i j v :=
     ⟨noncol (fun e => hne (hl hi hj e)) h.1,noncol (fun e => hne (hr hi hj e)) h.2⟩
   obtain ⟨b,hb,hba⟩ := Finset.exists_mem_ne (s := E) (show 1 < E.card by omega) a
   have hab := Ne.symm hba
@@ -126,7 +126,7 @@ theorem frame_with_first (E : Finset ι) (S : Finset ℝ²) (left right : ι →
 abbrev Poly := MvPolynomial (Fin 2) ℝ
 private def coord := WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)
 
-end Erdos101SecantSamples
+end Z31
 end
 
 /- Finite derivative-sign tests for comparing the endpoints of algebraic
@@ -135,7 +135,7 @@ order on Thom encodings. They apply to different specialized polynomials
 of the same bounded degree. -/
 
 noncomputable section
-namespace Erdos101SecantOrder
+namespace Z28
 
 open Polynomial Set
 open scoped Classical
@@ -206,41 +206,7 @@ theorem interval_code (d : ℕ) {f : ℝ[X]} (deg : f.natDegree ≤ d) {a b : �
       have right := SignType.sign.monotone (anti hz (right_mem_Icc.mpr ab) hz.2)
       exact le_antisymm ((head same).le.trans right) left
 
-/-- If matching sign codes occur in opposite orders for two polynomials,
-the two endpoint codes must be identical. -/
-theorem reverse_codes (d : ℕ) {f g : ℝ[X]} (df : f.natDegree ≤ d) (dg : g.natDegree ≤ d)
-    {a b c e : ℝ} (ab : a ≤ b) (ec : e ≤ c) (ac : code d f a = code d g c)
-    (be : code d f b = code d g e) : code d f a = code d f b := by
-  induction d generalizing f g with
-  | zero => exact constant_code df a b
-  | succ d ih =>
-    have df' := derivative_degree df
-    have dg' := derivative_degree dg
-    have t := ih df' dg' (tail ac) (tail be)
-    have tg := (tail be).symm.trans (t.symm.trans (tail ac))
-    have fdir := directions (fun x hx => (head (interval_code d df' t hx)).symm)
-    have gdir := directions (fun x hx => (head (interval_code d dg' tg hx)).symm)
-    have sg := head ((tail be).symm.trans t.symm)
-    apply combine _ t
-    obtain pos | neg := le_total 0 (f.derivative.eval a)
-    · have h := SignType.sign.monotone (fdir.1 pos (left_mem_Icc.mpr ab) (right_mem_Icc.mpr ab) ab)
-      have k := SignType.sign.monotone (gdir.1 (sign_nonneg sg pos) (left_mem_Icc.mpr ec) (right_mem_Icc.mpr ec) ec)
-      exact le_antisymm h ((head be).le.trans (k.trans (head ac).symm.le))
-    · have h := SignType.sign.monotone (fdir.2 neg (left_mem_Icc.mpr ab) (right_mem_Icc.mpr ab) ab)
-      have k := SignType.sign.monotone (gdir.2 (sign_nonpos sg neg) (left_mem_Icc.mpr ec) (right_mem_Icc.mpr ec) ec)
-      exact le_antisymm ((head ac).le.trans (k.trans (head be).symm.le)) h
-
-private lemma different_from_root {d : ℕ} {f : ℝ[X]} (df : f.natDegree ≤ d) (nonzero : f ≠ 0)
-    {a b : ℝ} (ab : a < b) (ra : f.eval a = 0) : code d f a ≠ code d f b := by
-  intro same
-  apply nonzero
-  apply Polynomial.eq_zero_of_infinite_isRoot
-  apply (Set.Icc_infinite ab).mono
-  intro z hz
-  have eq := head (interval_code d df same hz)
-  exact sign_eq_zero_iff.mp (eq.symm.trans (ra ▸ sign_zero))
-
-end Erdos101SecantOrder
+end Z28
 end
 
 /- For a fixed Thom encoding, a horizontal threshold on the roots of a
@@ -248,9 +214,9 @@ polynomial relation pulls back to finitely many cuts on its input axis.
 These cut counts multiply when relations are composed. -/
 
 noncomputable section
-namespace Erdos101SecantCuts
+namespace Z23
 
-open Polynomial Set Erdos101SecantOrder
+open Polynomial Set Z28
 open scoped Classical
 
 /-- Two numbers occupy the same side of t, with equality distinguished. -/
@@ -258,26 +224,19 @@ def SameSide (a b t : ℝ) : Prop := (a<t ↔ b<t) ∧ (a=t ↔ b=t)
 
 def SameCell (B : Finset ℝ) (a b : ℝ) : Prop := ∀ t ∈ B, SameSide a b t
 
-private lemma no_cut {B : Finset ℝ} {a b : ℝ} (ab : a<b) (same : SameCell B a b)
-    {t : ℝ} (ht : t ∈ B) : t ∉ Icc a b := by
-  intro mem
-  rcases mem.1.eq_or_lt with eq | lt
-  · exact ab.ne (eq.trans (((same t ht).2.mp eq).symm))
-  · exact (not_lt_of_ge mem.2) ((same t ht).1.mp lt)
-
-end Erdos101SecantCuts
+end Z23
 end
 
 /- A bounded number of one-dimensional cuts per threshold gives a linear
 bound for the number of occupied boxes of any ranked Cartesian grid. -/
 
 noncomputable section
-namespace Erdos101SecantBlocks
+namespace Z20
 
-open Erdos101SecantCuts Erdos101Parabola Erdos101OrderedGrid
+open Z23 Z14 Z12
 open scoped Classical
 
-end Erdos101SecantBlocks
+end Z20
 end
 
 /- Bivariate polynomial input for the cut estimate. The two degrees are
@@ -285,9 +244,9 @@ bounded by the same integer. The resulting bound is uniform in the real
 coefficients of the polynomial and in the chosen threshold. -/
 
 noncomputable section
-namespace Erdos101SecantPolynomials
+namespace Z30
 
-open Polynomial Erdos101SecantOrder Erdos101SecantCuts
+open Polynomial Z28 Z23
 open scoped Classical
 
 abbrev Bi := Polynomial (Polynomial ℝ)
@@ -304,9 +263,6 @@ def output : Bi := X
 
 /-- Every monomial has both individual exponents at most d. -/
 def Box (d : ℕ) (P : Bi) : Prop := P.natDegree ≤ d ∧ ∀ i, (P.coeff i).natDegree ≤ d
-
-lemma Box.mono {P : Bi} {d e : ℕ} (Pbd : Box d P) (de : d ≤ e) : Box e P :=
-  ⟨Pbd.1.trans de,fun i => (Pbd.2 i).trans de⟩
 
 lemma box_scalar (a : ℝ) : Box 0 (scalar a) := by
   refine ⟨by simp [scalar],?_⟩
@@ -326,7 +282,7 @@ private lemma horizontal (P : Bi) {d : ℕ} (bd : ∀ n, (P.coeff n).natDegree �
   rw [eval_eq_sum_range]; apply Polynomial.natDegree_sum_le_of_forall_le
   intro i _; rw [← map_pow]; exact (natDegree_mul_C_le ..).trans (bd i)
 
-end Erdos101SecantPolynomials
+end Z30
 end
 
 /- Explicit equations for the three plane algebraic relations connecting
@@ -334,9 +290,9 @@ two companion endpoints through a common pivot on a curve. Their degrees
 are bounded before specializing either external center. -/
 
 noncomputable section
-namespace Erdos101SecantCoordinates
+namespace Z22
 
-open Erdos101SecantPolynomials Polynomial
+open Z30 Polynomial
 open scoped Classical
 
 abbrev Point := ℝ × ℝ
@@ -361,20 +317,20 @@ def gradient (p w : Point) := (w.2-p.2)/(w.1-p.1)
 lemma through (p w : Point) (ne : w.1 ≠ p.1) : Along p w (gradient p w) := by
   unfold Along gradient; field_simp [sub_ne_zero.mpr ne]; ring
 
-end Erdos101SecantCoordinates
+end Z22
 end
 
 /- Endpoint pairs arising from two external centers and a shared point
 on a fixed real plane curve occupy only linearly many rank boxes. -/
 
 noncomputable section
-namespace Erdos101PairedSecants
+namespace Z13
 
-open Erdos101SecantOrder Erdos101SecantCuts Erdos101SecantPolynomials Erdos101SecantCoordinates
-open Erdos101SecantBlocks Erdos101Parabola Erdos101OrderedGrid
+open Z28 Z23 Z30 Z22
+open Z20 Z14 Z12
 open scoped Classical
 
-end Erdos101PairedSecants
+end Z13
 end
 
 /- One affine coordinate order suffices for every pair of external
@@ -382,14 +338,14 @@ centers in a finite plane configuration. The shear preserves degree and
 all the actual secants that are counted. -/
 
 noncomputable section
-namespace Erdos101SecantShear
+namespace Z32
 
-open EuclideanGeometry MvPolynomial Erdos101SecantCoordinates Erdos101PairedSecants Erdos101Parabola Erdos101OrderedGrid
+open EuclideanGeometry MvPolynomial Z22 Z13 Z14 Z12
 open scoped Classical
 
 def shear (r : ℝ) (p : ℝ²) : Point := (p 0+r*p 1,p 1)
 
-end Erdos101SecantShear
+end Z32
 end
 
 /- The common coordinate order converts a family of actual paired secants
@@ -397,15 +353,15 @@ into a fixed sample of any prescribed size at least 25. The frame and witnesses 
 are stated in the original Euclidean coordinates. -/
 
 noncomputable section
-namespace Erdos101SecantFrame
+namespace Z25
 
-open EuclideanGeometry MvPolynomial Erdos101SecantCoordinates Erdos101SecantShear Erdos101PairedSecants
-open Erdos101Parabola Erdos101OrderedGrid Erdos101SecantSamples
+open EuclideanGeometry MvPolynomial Z22 Z32 Z13
+open Z14 Z12 Z31
 open scoped Classical
 
 abbrev Pair := ℝ² × ℝ²
 
-end Erdos101SecantFrame
+end Z25
 end
 
 /- Selecting distinct curve points on actual four-point lines produces
@@ -413,9 +369,9 @@ matchings from each external center. The common pivots on the line of
 two centers are removed using the original no-five assumption. -/
 
 noncomputable section
-namespace Erdos101SecantPencils
+namespace Z29
 
-open EuclideanGeometry MvPolynomial Erdos101SecantCoordinates Erdos101SecantFrame
+open EuclideanGeometry MvPolynomial Z22 Z25
 open scoped Classical
 
 def pivots (e : Pair) (D : ℝ² → Finset ℝ²) := (D e.1 ∩ D e.2).filter (fun w => w ∉ line[ℝ,e.1,e.2])
@@ -431,9 +387,9 @@ def Realized (S : Finset ℝ²) (F : PlanePoly) (e v : Pair) : Prop :=
     line[ℝ,e.1,v.1] ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧
     line[ℝ,e.2,v.2] ∈ linesWithPointsFor 4 (S : Set ℝ²)
 
-end Erdos101SecantPencils
+end Z29
 end
-namespace Erdos101SecantComponents
+namespace Z21
 open EuclideanGeometry MvPolynomial
 open scoped Classical Pointwise
 
@@ -566,11 +522,11 @@ lemma linear_component_card {F : MvPolynomial (Fin 2) ℝ} (hF : F ≠ 0)
     T.finite_toSet (by simpa using hsize)
   exact Collinear.subset (fun p hp => (Finset.mem_filter.mp (hT hp)).2) (linear_zeros_collinear hF hd)
 
-end Erdos101SecantComponents
+end Z21
 
 noncomputable section
 
-namespace Erdos101CurveIntersections
+namespace Z02
 
 open EuclideanGeometry MvPolynomial
 open scoped Classical
@@ -737,7 +693,7 @@ theorem card_common_zeros_le (S : Finset ℝ²) (F G : MvPolynomial (Fin 2) ℝ)
   dsimp [t] at hdim
   nlinarith only [hdim,twice_dimension (e+k),twice_dimension (d+k),twice_dimension (d+e+k),
     twice_dimension k]
-end Erdos101CurveIntersections
+end Z02
 end
 
 /-
@@ -752,27 +708,27 @@ such intersections for centers on at most one line.
 
 noncomputable section
 
-namespace Erdos101PencilConics
+namespace Z15
 
 open EuclideanGeometry MvPolynomial
 open scoped Classical
 
 abbrev Poly := MvPolynomial (Fin 2) ℝ
 
-def affineForm (a b c : ℝ) : Poly := C a*X 0 + C b*X 1 + C c
+def af (a b c : ℝ) : Poly := C a*X 0 + C b*X 1 + C c
 
-lemma affineForm_degree (a b c : ℝ) : (affineForm a b c).totalDegree ≤ 1 := by
+lemma affineForm_degree (a b c : ℝ) : (af a b c).totalDegree ≤ 1 := by
   apply (totalDegree_add ..).trans
   apply max_le
   · apply (totalDegree_add ..).trans
     exact max_le ((totalDegree_mul ..).trans (by simp)) ((totalDegree_mul ..).trans (by simp))
   · simp
 
-lemma affineForm_eq_zero {a b c : ℝ} (h : affineForm a b c=0) : a=0 ∧ b=0 ∧ c=0 := by
+lemma affineForm_eq_zero {a b c : ℝ} (h : af a b c=0) : a=0 ∧ b=0 ∧ c=0 := by
   have h0 := congrArg (eval (![0,0] : Fin 2 → ℝ)) h
   have h1 := congrArg (eval (![1,0] : Fin 2 → ℝ)) h
   have h2 := congrArg (eval (![0,1] : Fin 2 → ℝ)) h
-  simp [affineForm] at h0 h1 h2
+  simp [af] at h0 h1 h2
   exact ⟨by linarith,by linarith,h0⟩
 
 def conic (G : Fin 3 → Poly) (a : ℝ²) : Poly := a 0 • G 0 + a 1 • G 1 + G 2
@@ -809,16 +765,16 @@ theorem pencil_centers_on_line (F : Poly) (hF : Irreducible F) (hdeg : 2 ≤ F.t
   have hsome : ∃ j, G j ∉ V := by
     by_contra! hall
     choose c hc using fun j => Submodule.mem_span_singleton.mp (hall j)
-    have hh : F*affineForm (c 0) (c 1) (c 2)=0 := by
+    have hh : F*af (c 0) (c 1) (c 2)=0 := by
       simp only [← hc,← C_mul'] at hcross
-      unfold affineForm
+      unfold af
       linear_combination hcross
     obtain ⟨h0,h1,h2⟩ := affineForm_eq_zero ((mul_eq_zero.mp hh).resolve_left hF.ne_zero)
     obtain ⟨j,hj⟩ := hn
     fin_cases j <;> apply hj <;> rw [← hc] <;> simp [h0,h1,h2]
   obtain ⟨j,hj⟩ := hsome
   obtain ⟨f,hf,hker⟩ := Submodule.exists_le_ker_of_notMem hj
-  let L := affineForm (f (G 0)) (f (G 1)) (f (G 2))
+  let L := af (f (G 0)) (f (G 1)) (f (G 2))
   refine ⟨L,?_,affineForm_degree ..,?_⟩
   · intro h
     obtain ⟨h0,h1,h2⟩ := affineForm_eq_zero h
@@ -826,13 +782,13 @@ theorem pencil_centers_on_line (F : Poly) (hF : Irreducible F) (hdeg : 2 ≤ F.t
   · rintro a ⟨Y,hY,hz⟩
     have hdiv : F ∣ conic G a := by
       by_contra h
-      have hb := Erdos101CurveIntersections.card_common_zeros_le Y F (conic G a) hF h
+      have hb := Z02.card_common_zeros_le Y F (conic G a) hF h
         (fun p hp => (hz p hp).1) (fun p hp => (hz p hp).2)
       have hd := Nat.mul_le_mul_left F.totalDegree (conic_degree G hG a)
       rw [mul_comm 2] at hY
       omega
     have hv := LinearMap.mem_ker.mp (hker (scalar_multiple hF.ne_zero hdeg (conic_degree G hG a) hdiv))
-    simpa [L,conic,affineForm,mul_comm] using hv
+    simpa [L,conic,af,mul_comm] using hv
 
 theorem at_most_four_centers (S A : Finset ℝ²) (hAS : A ⊆ S) (hcap : NonCollinearFor 5 (S : Set ℝ²))
     (F : Poly) (hF : Irreducible F) (hdeg : 2 ≤ F.totalDegree)
@@ -845,7 +801,7 @@ theorem at_most_four_centers (S A : Finset ℝ²) (hAS : A ⊆ S) (hcap : NonCol
   have hs : A ⊆ S.filter (fun p => eval (fun i => p i) L=0) := fun p hp =>
     Finset.mem_filter.mpr ⟨hAS hp,hl p (hA p hp)⟩
   exact (Finset.card_le_card hs).trans
-    (Erdos101SecantComponents.linear_component_card hL hd hcap)
+    (Z21.linear_component_card hL hd hcap)
 
 def crossForms (P Q R : Poly) : Fin 3 → Poly :=
   ![X 1*R-Q,P-X 0*R,X 0*Q-X 1*P]
@@ -866,10 +822,10 @@ lemma crossForms_degree {P Q R : Poly} (hP : P.totalDegree ≤ 1) (hQ : Q.totalD
   · exact sub_bound _ _ (by omega) (prod_bound 0 R hR)
   · exact sub_bound _ _ (prod_bound 0 Q hQ) (prod_bound 1 P hP)
 
-end Erdos101PencilConics
+end Z15
 end
 
-namespace Erdos101HarmonicAxes
+namespace Z08
 open EuclideanGeometry
 open scoped Classical
 theorem line_pair_bound (S : Finset ℝ²) (hcap : NonCollinearFor 5 (S : Set ℝ²)) (p q : ℝ²) :
@@ -888,22 +844,22 @@ theorem line_pair_bound (S : Finset ℝ²) (hcap : NonCollinearFor 5 (S : Set �
   change T.offDiag.card ≤ 12
   rw [Finset.offDiag_card]
   interval_cases k : T.card <;> decide
-end Erdos101HarmonicAxes
+end Z08
 
 /- A fixed projective correspondence admits only boundedly many external
 centers realizing a large matched sample on a curve of arbitrary degree.
 The proof counts exceptional anchors separately on each irreducible factor. -/
 
 noncomputable section
-namespace Erdos101ProjectiveSecantCap
+namespace Z19
 
-open EuclideanGeometry MvPolynomial Erdos101PencilConics
-open Erdos101SecantComponents
+open EuclideanGeometry MvPolynomial Z15
+open Z21
 open scoped Classical
 
 private lemma line_bound (S : Finset ℝ²) (cap : NonCollinearFor 5 (S : Set ℝ²)) (a b : ℝ²) :
     (S.filter (fun p => p ∈ line[ℝ,a,b])).card ≤ 4 := by
-  have h := Erdos101HarmonicAxes.line_pair_bound S cap a b
+  have h := Z08.line_pair_bound S cap a b
   rw [Finset.offDiag_card] at h
   by_contra! more
   have prod := Nat.mul_le_mul_right (S.filter (fun p => p ∈ line[ℝ,a,b])).card more
@@ -971,7 +927,7 @@ theorem centers_bound (S A U : Finset ℝ²) (anchors : A ⊆ S) (centers : U �
     _ ≤ 4*(d*(4+2*d)) := Nat.mul_le_mul_left _ vc
     _ = _ := by ring
 
-end Erdos101ProjectiveSecantCap
+end Z19
 end
 
 /- Once one projective matrix carries each partner back to its first
@@ -979,21 +935,21 @@ center and each target anchor back to its matched source anchor, there
 are only boundedly many original first centers. -/
 
 noncomputable section
-namespace Erdos101MatchedProjectivity
+namespace Z10
 
-open EuclideanGeometry MvPolynomial Matrix Erdos101PencilConics Erdos101SecantFrame Erdos101SecantPencils
+open EuclideanGeometry MvPolynomial Matrix Z15 Z25 Z29
 open scoped Classical Matrix
 
 abbrev Vec := Fin 3 → ℝ
 abbrev Mat := Matrix (Fin 3) (Fin 3) ℝ
 
 def lift (p : ℝ²) : Vec := ![p 0,p 1,1]
-def row (M : Mat) (i : Fin 3) := affineForm (M i 0) (M i 1) (M i 2)
+def row (M : Mat) (i : Fin 3) := af (M i 0) (M i 1) (M i 2)
 def forms (M : Mat) := crossForms (row M 0) (row M 1) (row M 2)
 
 private lemma eval_row (M : Mat) (w : ℝ²) (i : Fin 3) :
     eval (fun j => w j) (row M i) = (M *ᵥ lift w) i := by
-  simp [row,affineForm,mulVec,dotProduct,Fin.sum_univ_three,lift]
+  simp [row,af,mulVec,dotProduct,Fin.sum_univ_three,lift]
 
 private def volume (a b c : Vec) :=
   a 0*(b 1*c 2-b 2*c 1)+a 1*(b 2*c 0-b 0*c 2)+a 2*(b 0*c 1-b 1*c 0)
@@ -1056,7 +1012,7 @@ theorem matched_bound (S U : Finset ℝ²) (sub : U ⊆ S) (cap : NonCollinearFo
     have contained : W.image Prod.fst ⊆ S := by
       intro a ha; obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp ha
       exact (Finset.mem_product.mp (inside hv)).1
-    apply Erdos101ProjectiveSecantCap.centers_bound S (W.image Prod.fst) U contained sub cap F nz d degree many (forms M)
+    apply Z19.centers_bound S (W.image Prod.fst) U contained sub cap F nz d degree many (forms M)
         (crossForms_degree (affineForm_degree ..) (affineForm_degree ..) (affineForm_degree ..))
         (crossForms_syzygy ..) (nontrivial ne hr hm)
     · intro a ha p hp
@@ -1069,7 +1025,7 @@ theorem matched_bound (S U : Finset ℝ²) (sub : U ⊆ S) (cap : NonCollinearFo
       exact ⟨w,ws,line ▸ left_mem_affineSpan_pair ..,wf,on_conic pq vs pa qb⟩
   · simp [Finset.not_nonempty_iff_eq_empty.mp populated]
 
-end Erdos101MatchedProjectivity
+end Z10
 end
 
 /- Detecting a generic center in a sequence of finite plane configurations.
@@ -1078,7 +1034,7 @@ of degree at most n, one ultrafilter simultaneously avoids every varying
 polynomial test of bounded degree. -/
 
 noncomputable section
-namespace Erdos101GenericCenters
+namespace Z06
 
 open Filter MvPolynomial
 open scoped Classical Filter
@@ -1258,7 +1214,7 @@ theorem transfer_curve {β : Type*} (u : Ultrafilter β) (index : β → ℕ)
   refine ⟨map (Germ.coeRingHom (u.map index : Filter ℕ)) P,fun point => ?_⟩
   simpa only [rep] using eval_lift u index point P
 
-end Erdos101GenericCenters
+end Z06
 end
 
 /-
@@ -1274,7 +1230,7 @@ anchor argument in the external-secant case of Erdős 101.
 
 noncomputable section
 
-namespace Erdos101FourPencils
+namespace Z04
 
 open IntermediateField
 
@@ -1442,7 +1398,7 @@ theorem curve_parameter (F : MvPolynomial (Fin 2) k) (hF : F ≠ 0) (w : Fin 2 �
     (by simp [M])
   exact mem_matroid_closure.mp (hb.subset_closure (incl t ht))
 
-def pencilParameters (a b : K) : Fin 4 → K := ![a,b,b/a,(b-1)/(a-1)]
+def pp (a b : K) : Fin 4 → K := ![a,b,b/a,(b-1)/(a-1)]
 
 /-- The input relations for four-pencil rigidity follow from a curve equation
 at the four pivots and rational dependence of the two pencil coordinates on
@@ -1451,16 +1407,16 @@ theorem four_curve_pencils [CharZero K] (Dx Dy : Derivation k K K) (x y u v : K)
     (hx : Dx x=1) (hy : Dy y=1) (hxy : Dx y=0) (hyx : Dy x=0)
     (F : MvPolynomial (Fin 2) k) (hF : F ≠ 0) (w : Fin 4 → Fin 2 → K)
     (hw : ∀ i, MvPolynomial.aeval (w i) F=0)
-    (hmem : ∀ i, pencilParameters x y i ∈ adjoin k (Set.range (w i)) ∧
-      pencilParameters u v i ∈ adjoin k (Set.range (w i)))
-    (hs : ∀ i, Transcendental k (pencilParameters x y i))
+    (hmem : ∀ i, pp x y i ∈ adjoin k (Set.range (w i)) ∧
+      pp u v i ∈ adjoin k (Set.range (w i)))
+    (hs : ∀ i, Transcendental k (pp x y i))
     (hu : Transcendental k u) (hv : Transcendental k v) : u=x ∧ v=y := by
   have forward (i : Fin 4) := curve_parameter F hF (w i) (hw i) _ _ (hmem i).1 (hmem i).2 (hs i)
   apply normalized_four_pencils Dx Dy x y u v hx hy hxy hyx (forward 0) ?_ (forward 1) ?_ (forward 2) (forward 3)
   · exact curve_parameter F hF (w 0) (hw 0) u x (hmem 0).2 (hmem 0).1 hu
   · exact curve_parameter F hF (w 1) (hw 1) v y (hmem 1).2 (hmem 1).1 hv
 
-end Erdos101FourPencils
+end Z04
 end
 
 /- Coordinate derivations at a generic external center. A transcendence
@@ -1468,7 +1424,7 @@ basis supplies the formal partial derivatives, including in an arbitrary
 characteristic-zero extension field. -/
 
 noncomputable section
-namespace Erdos101GenericPencils
+namespace Z07
 
 open KaehlerDifferential MvPolynomial
 open scoped Classical TensorProduct IntermediateField.algebraAdjoinAdjoin
@@ -1526,7 +1482,7 @@ theorem coordinate_partials {k K : Type*} [Field k] [Field K] [Algebra k K] [Cha
   exact ⟨dx,dy,by simpa [p] using hx (p 0),by simpa [p] using hy (p 1),
     by simpa [p,diff.symm] using hx (p 1),by simpa [p,diff] using hy (p 0)⟩
 
-end Erdos101GenericPencils
+end Z07
 end
 
 /- Projective changes of coordinates preserve a generic plane point over
@@ -1534,7 +1490,7 @@ a coefficient field. A nonzero homogeneous linear form cannot vanish on
 the affine lift of that point. -/
 
 noncomputable section
-namespace Erdos101ProjectiveChart
+namespace Z18
 
 open IntermediateField Matrix MvPolynomial
 open scoped Classical Matrix
@@ -1545,11 +1501,11 @@ abbrev Vec (k : Type*) := Fin 3 → k
 abbrev Mat (k : Type*) := Matrix (Fin 3) (Fin 3) k
 
 def lift (x : Fin 2 → K) : Vec K := ![x 0,x 1,1]
-def normalize (v : Vec K) : Fin 2 → K := ![v 0/v 2,v 1/v 2]
+def nv (v : Vec K) : Fin 2 → K := ![v 0/v 2,v 1/v 2]
 def image (M : Mat k) (v : Vec K) : Vec K := (M.map (algebraMap k K)) *ᵥ v
 
-lemma lift_normalize {v : Vec K} (nonzero : v 2 ≠ 0) : lift (normalize v)=(v 2)⁻¹ • v := by
-  funext i; fin_cases i <;> simp [lift,normalize,div_eq_inv_mul,nonzero]
+lemma lift_normalize {v : Vec K} (nonzero : v 2 ≠ 0) : lift (nv v)=(v 2)⁻¹ • v := by
+  funext i; fin_cases i <;> simp [lift,nv,div_eq_inv_mul,nonzero]
 
 omit [Field K] in
 private lemma range_two (x : Fin 2 → K) : Set.range x={x 0,x 1} := by
@@ -1620,9 +1576,9 @@ private lemma ratio_mem (M : Mat k) (y : Fin 2 → K) (i : Fin 3) :
 /-- Normalize an invertible change of projective coordinates at a point
 outside its pole line. The resulting coordinates have full transcendence degree. -/
 theorem independent_chart (M N : Mat k) (inverse : N*M=1) {x : Fin 2 → K} (hx : AlgebraicIndependent k x)
-    (den : image M (lift x) 2 ≠ 0) : AlgebraicIndependent k (normalize (image M (lift x))) := by
+    (den : image M (lift x) 2 ≠ 0) : AlgebraicIndependent k (nv (image M (lift x))) := by
   let w := image M (lift x)
-  let y := normalize w
+  let y := nv w
   let L := adjoin k (Set.range y)
   have back : image N (lift y) = (w 2)⁻¹ • lift x := by
     rw [show lift y=(w 2)⁻¹ • w from lift_normalize den]
@@ -1641,7 +1597,7 @@ theorem independent_chart (M N : Mat k) (inverse : N*M=1) {x : Fin 2 → K} (hx 
   · exact coord 0
   · exact coord 1
 
-end Erdos101ProjectiveChart
+end Z18
 end
 
 /- If a point of a plane curve is on a line defined over the algebraic
@@ -1649,7 +1605,7 @@ closure of the coefficient field, its coordinates are algebraic unless the
 whole line belongs to the curve. A second, external point rules this out. -/
 
 noncomputable section
-namespace Erdos101AlgebraicLine
+namespace Z01
 
 open MvPolynomial
 open scoped Classical Polynomial
@@ -1747,7 +1703,7 @@ theorem on_algebraic_line {F : MvPolynomial (Fin 2) k} {w q : Fin 2 → K}
   intro i
   exact (result i).restrictScalars k
 
-end Erdos101AlgebraicLine
+end Z01
 end
 
 /- A curve pivot transfers transcendence of a pencil parameter to the
@@ -1755,18 +1711,18 @@ partner pencil. Finiteness of a line section rules out both poles and
 algebraic target directions. -/
 
 noncomputable section
-namespace Erdos101PencilParameters
+namespace Z16
 
-open IntermediateField MvPolynomial Erdos101ProjectiveChart
+open IntermediateField MvPolynomial Z18
 open scoped Classical
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
 def coeff (A : Vec k) : Vec K := fun i => algebraMap k K (A i)
-def lineValue (A : Vec K) (p : Fin 2 → K) := A 0*p 0 + A 1*p 1 + A 2
+def lv (A : Vec K) (p : Fin 2 → K) := A 0*p 0 + A 1*p 1 + A 2
 
 private lemma difference (A B : Vec K) (c : K) (p : Fin 2 → K) :
-    lineValue (A-c • B) p=lineValue A p-c*lineValue B p := by simp [lineValue]; ring
+    lv (A-c • B) p=lv A p-c*lv B p := by simp [lv]; ring
 
 private lemma alg_diff (A B : Vec k) {c : K} (hc : IsAlgebraic k c) (i : Fin 3) :
     IsAlgebraic k (((coeff A : Vec K)-c • (coeff B : Vec K)) i) := by
@@ -1774,42 +1730,42 @@ private lemma alg_diff (A B : Vec k) {c : K} (hc : IsAlgebraic k c) (i : Fin 3) 
   apply mem_algebraicClosure_iff.mp
   exact E.sub_mem (E.algebraMap_mem _) (E.mul_mem (mem_algebraicClosure_iff.mpr hc) (E.algebraMap_mem _))
 
-lemma lineValue_mem (A : Vec k) (w : Fin 2 → K) : lineValue (coeff A) w ∈ adjoin k (Set.range w) := by
+lemma lineValue_mem (A : Vec k) (w : Fin 2 → K) : lv (coeff A) w ∈ adjoin k (Set.range w) := by
   let L := adjoin k (Set.range w)
   have v (i : Fin 2) : w i ∈ L := subset_adjoin _ _ (Set.mem_range_self i)
   exact L.add_mem (L.add_mem (L.mul_mem (L.algebraMap_mem _) (v 0)) (L.mul_mem (L.algebraMap_mem _) (v 1)))
     (L.algebraMap_mem _)
 
 lemma generic_line {p : Fin 2 → K} (generic : AlgebraicIndependent k p) {A : Vec K}
-    (algebraic : ∀ i, IsAlgebraic k (A i)) (zero : lineValue A p=0) : A=0 := by
+    (algebraic : ∀ i, IsAlgebraic k (A i)) (zero : lv A p=0) : A=0 := by
   let E := algebraicClosure k K
   let C (i : Fin 3) : E := ⟨A i,mem_algebraicClosure_iff.mpr (algebraic i)⟩
   have all : C=0 := by
     by_contra nz
     have notZero := nonzero_row (generic.extendScalars E) (M := fun (_ : Fin 3) => C) (i := 0) nz
     apply notZero
-    change (∑ j : Fin 3, A j * Erdos101ProjectiveChart.lift p j)=0
-    simpa [Fin.sum_univ_three,Erdos101ProjectiveChart.lift,lineValue] using zero
+    change (∑ j : Fin 3, A j * Z18.lift p j)=0
+    simpa [Fin.sum_univ_three,Z18.lift,lv] using zero
   funext i
   exact congrArg Subtype.val (congrFun all i)
 
 private lemma curve_line {F : MvPolynomial (Fin 2) k} {q w : Fin 2 → K}
     (outside : aeval q F ≠ 0) (onCurve : aeval w F=0) (varies : ¬ ∀ i, IsAlgebraic k (w i))
-    {A : Vec K} (algebraic : ∀ i, IsAlgebraic k (A i)) (zw : lineValue A w=0) (zq : lineValue A q=0) : A=0 := by
+    {A : Vec K} (algebraic : ∀ i, IsAlgebraic k (A i)) (zw : lv A w=0) (zq : lv A q=0) : A=0 := by
   by_cases normal : A 0 ≠ 0 ∨ A 1 ≠ 0
-  · exact (varies (Erdos101AlgebraicLine.on_algebraic_line onCurve outside _ _ _ (algebraic 0) (algebraic 1)
+  · exact (varies (Z01.on_algebraic_line onCurve outside _ _ _ (algebraic 0) (algebraic 1)
       (algebraic 2) normal zq zw)).elim
   push Not at normal
-  have last : A 2=0 := by simpa [lineValue,normal.1,normal.2] using zq
+  have last : A 2=0 := by simpa [lv,normal.1,normal.2] using zq
   funext i; fin_cases i
   · exact normal.1
   · exact normal.2
   · exact last
 
 private lemma ratio_mem (A B : Vec k) (q w : Fin 2 → K) {s : K} (sne : s ≠ 0)
-    (top : lineValue (coeff A) w=s*lineValue (coeff A) q)
-    (bottom : lineValue (coeff B) w=s*lineValue (coeff B) q) :
-    lineValue (coeff A) q/lineValue (coeff B) q ∈ adjoin k (Set.range w) := by
+    (top : lv (coeff A) w=s*lv (coeff A) q)
+    (bottom : lv (coeff B) w=s*lv (coeff B) q) :
+    lv (coeff A) q/lv (coeff B) q ∈ adjoin k (Set.range w) := by
   have valid := (adjoin k (Set.range w)).div_mem (lineValue_mem A w) (lineValue_mem B w)
   rwa [top,bottom,mul_div_mul_left _ _ sne] at valid
 
@@ -1817,12 +1773,12 @@ private lemma ratio_mem (A B : Vec k) (q w : Fin 2 → K) {s : K} (sne : s ≠ 0
 its value at any proper pivot belongs to the pivot's coordinate field. -/
 theorem source (A B : Vec k) {p w : Fin 2 → K} (generic : AlgebraicIndependent k p)
     (bn : (coeff B : Vec K) ≠ 0) (independent : ∀ r : K, (coeff A : Vec K) ≠ r • (coeff B : Vec K))
-    {s : K} (sne : s ≠ 0) (top : lineValue (coeff A) w=s*lineValue (coeff A) p)
-    (bottom : lineValue (coeff B) w=s*lineValue (coeff B) p) :
-    lineValue (coeff B) p ≠ 0 ∧ Transcendental k (lineValue (coeff A) p/lineValue (coeff B) p) ∧
-      lineValue (coeff A) p/lineValue (coeff B) p ∈ adjoin k (Set.range w) ∧ ¬ ∀ i, IsAlgebraic k (w i) := by
-  have den : lineValue (coeff B) p ≠ 0 := fun h => bn (generic_line generic (fun i => isAlgebraic_algebraMap (B i)) h)
-  let r := lineValue (coeff A) p/lineValue (coeff B) p
+    {s : K} (sne : s ≠ 0) (top : lv (coeff A) w=s*lv (coeff A) p)
+    (bottom : lv (coeff B) w=s*lv (coeff B) p) :
+    lv (coeff B) p ≠ 0 ∧ Transcendental k (lv (coeff A) p/lv (coeff B) p) ∧
+      lv (coeff A) p/lv (coeff B) p ∈ adjoin k (Set.range w) ∧ ¬ ∀ i, IsAlgebraic k (w i) := by
+  have den : lv (coeff B) p ≠ 0 := fun h => bn (generic_line generic (fun i => isAlgebraic_algebraMap (B i)) h)
+  let r := lv (coeff A) p/lv (coeff B) p
   have trans : Transcendental k r := by
     intro alg
     apply independent r
@@ -1840,32 +1796,32 @@ paired pencil, even before its own genericity has been proved. -/
 theorem target (A B : Vec k) {F : MvPolynomial (Fin 2) k} {q w : Fin 2 → K}
     (outside : aeval q F ≠ 0) (onCurve : aeval w F=0) (varies : ¬ ∀ i, IsAlgebraic k (w i))
     (bn : (coeff B : Vec K) ≠ 0) (independent : ∀ r : K, (coeff A : Vec K) ≠ r • (coeff B : Vec K))
-    {s : K} (sne : s ≠ 0) (top : lineValue (coeff A) w=s*lineValue (coeff A) q)
-    (bottom : lineValue (coeff B) w=s*lineValue (coeff B) q) :
-    lineValue (coeff B) q ≠ 0 ∧ Transcendental k (lineValue (coeff A) q/lineValue (coeff B) q) ∧
-    lineValue (coeff A) q/lineValue (coeff B) q ∈ adjoin k (Set.range w) := by
-  have den : lineValue (coeff B) q ≠ 0 := by
+    {s : K} (sne : s ≠ 0) (top : lv (coeff A) w=s*lv (coeff A) q)
+    (bottom : lv (coeff B) w=s*lv (coeff B) q) :
+    lv (coeff B) q ≠ 0 ∧ Transcendental k (lv (coeff A) q/lv (coeff B) q) ∧
+    lv (coeff A) q/lv (coeff B) q ∈ adjoin k (Set.range w) := by
+  have den : lv (coeff B) q ≠ 0 := by
     intro z; exact bn (curve_line outside onCurve varies (fun i => isAlgebraic_algebraMap (B i)) (by rw [bottom,z,mul_zero]) z)
   refine ⟨den,?_,ratio_mem A B q w sne top bottom⟩
-  let r := lineValue (coeff A) q/lineValue (coeff B) q
+  let r := lv (coeff A) q/lv (coeff B) q
   intro alg
   apply independent r
-  have van : lineValue (coeff A-r • coeff B) q=0 := by rw [difference,div_mul_cancel₀ _ den,sub_self]
+  have van : lv (coeff A-r • coeff B) q=0 := by rw [difference,div_mul_cancel₀ _ den,sub_self]
   apply sub_eq_zero.mp (curve_line outside onCurve varies (alg_diff A B alg) ?_ van)
   rw [difference] at van ⊢
   rw [top,bottom]
   linear_combination s*van
 
-end Erdos101PencilParameters
+end Z16
 end
 
 /- Four matched curve pivots determine the image of a generic pair of
 centers, in separate source and target projective frames. -/
 
 noncomputable section
-namespace Erdos101NormalizedSecants
+namespace Z11
 
-open Matrix Erdos101PencilParameters Erdos101ProjectiveChart Erdos101FourPencils
+open Matrix Z16 Z18 Z04
 open MvPolynomial (aeval)
 open scoped Classical Matrix
 
@@ -1920,30 +1876,30 @@ private lemma good_rows (M N : Mat k) (inv : M*N=1) (i : Fin 4) :
     · have := congrFun z 1; simp [num,den] at this
     · have := congrFun z 1; simp [num,den] at this
 
-private lemma value_dot (A : Vec K) (p : Fin 2 → K) : lineValue A p=A ⬝ᵥ lift p := by
-  simp [lineValue,dotProduct,Fin.sum_univ_three,lift]
+private lemma value_dot (A : Vec K) (p : Fin 2 → K) : lv A p=A ⬝ᵥ lift p := by
+  simp [lv,dotProduct,Fin.sum_univ_three,lift]
 
 private lemma top_value (M : Mat k) (i : Fin 4) (p : Fin 2 → K) :
-    lineValue (coeff (topRow M i)) p=num K i ⬝ᵥ image M (lift p) := by
+    lv (coeff (topRow M i)) p=num K i ⬝ᵥ image M (lift p) := by
   rw [value_dot,top_map]; exact (Matrix.dotProduct_mulVec ..).symm
 
 private lemma bot_value (M : Mat k) (i : Fin 4) (p : Fin 2 → K) :
-    lineValue (coeff (botRow M i)) p=den K i ⬝ᵥ image M (lift p) := by
+    lv (coeff (botRow M i)) p=den K i ⬝ᵥ image M (lift p) := by
   rw [value_dot,bot_map]; exact (Matrix.dotProduct_mulVec ..).symm
 
 private lemma canonical (v : Vec K) (regular : ∀ i, den K i ⬝ᵥ v ≠ 0) (i : Fin 4) :
-    num K i ⬝ᵥ v / (den K i ⬝ᵥ v)=pencilParameters (normalize v 0) (normalize v 1) i := by
+    num K i ⬝ᵥ v / (den K i ⬝ᵥ v)=pp (nv v 0) (nv v 1) i := by
   have h2 : v 2 ≠ 0 := by simpa [den,dotProduct,Fin.sum_univ_three] using regular 0
   have h0 : v 0 ≠ 0 := by simpa [den,dotProduct,Fin.sum_univ_three] using regular 2
   have hd : v 0-v 2 ≠ 0 := by simpa [den,dotProduct,Fin.sum_univ_three,sub_eq_add_neg] using regular 3
-  fin_cases i <;> simp [num,den,dotProduct,Fin.sum_univ_three,pencilParameters,Erdos101ProjectiveChart.normalize,sub_eq_add_neg]
+  fin_cases i <;> simp [num,den,dotProduct,Fin.sum_univ_three,pp,Z18.nv,sub_eq_add_neg]
   all_goals field_simp [h0,h2,hd]
 
-/-- Each pencil has a numerator and denominator that vanish at its standard
+/-- Each pencil has a numerator and denominator that vanish at its sd
 anchor. An off-anchor pivot has both evaluations scaled by the same nonzero factor. -/
 def Direction (M : Mat k) (i : Fin 4) (p w : Fin 2 → K) : Prop :=
-  ∃ s : K, s ≠ 0 ∧ lineValue (coeff (topRow M i)) w=s*lineValue (coeff (topRow M i)) p ∧
-    lineValue (coeff (botRow M i)) w=s*lineValue (coeff (botRow M i)) p
+  ∃ s : K, s ≠ 0 ∧ lv (coeff (topRow M i)) w=s*lv (coeff (topRow M i)) p ∧
+    lv (coeff (botRow M i)) w=s*lv (coeff (botRow M i)) p
 
 lemma direction_dot (M : Mat k) (i : Fin 4) (p w : Fin 2 → K) : Direction M i p w ↔
     ∃ s : K, s ≠ 0 ∧ num K i ⬝ᵥ image M (lift w)=s*(num K i ⬝ᵥ image M (lift p)) ∧
@@ -1956,31 +1912,31 @@ theorem rigid [CharZero K] (M N V Z : Mat k) (mi : M*N=1) (im : N*M=1) (vi : V*Z
     (p q : Fin 2 → K) (generic : AlgebraicIndependent k p)
     (F : MvPolynomial (Fin 2) k) (outside : aeval q F ≠ 0) (w : Fin 4 → Fin 2 → K)
     (hits : ∀ i, aeval (w i) F=0) (ab : ∀ i, Direction M i p (w i)) (cd : ∀ i, Direction V i q (w i)) :
-    normalize (image M (lift p))=normalize (image V (lift q)) ∧
+    nv (image M (lift p))=nv (image V (lift q)) ∧
       image M (lift p) 2 ≠ 0 ∧ image V (lift q) 2 ≠ 0 := by
-  let x := normalize (image M (lift p))
-  let y := normalize (image V (lift q))
-  let raw (L : Mat k) (z : Fin 2 → K) (i : Fin 4) := lineValue (coeff (topRow L i)) z/lineValue (coeff (botRow L i)) z
-  have left (i : Fin 4) : lineValue (coeff (botRow M i)) p ≠ 0 ∧ Transcendental k (raw M p i) ∧
+  let x := nv (image M (lift p))
+  let y := nv (image V (lift q))
+  let raw (L : Mat k) (z : Fin 2 → K) (i : Fin 4) := lv (coeff (topRow L i)) z/lv (coeff (botRow L i)) z
+  have left (i : Fin 4) : lv (coeff (botRow M i)) p ≠ 0 ∧ Transcendental k (raw M p i) ∧
       raw M p i ∈ IntermediateField.adjoin k (Set.range (w i)) ∧ ¬ ∀ j, IsAlgebraic k (w i j) := by
     obtain ⟨s,sn,a,b⟩ := ab i
     exact source _ _ generic (good_rows M N mi i).1 (good_rows M N mi i).2 sn a b
-  have right (i : Fin 4) : lineValue (coeff (botRow V i)) q ≠ 0 ∧ Transcendental k (raw V q i) ∧
+  have right (i : Fin 4) : lv (coeff (botRow V i)) q ≠ 0 ∧ Transcendental k (raw V q i) ∧
       raw V q i ∈ IntermediateField.adjoin k (Set.range (w i)) := by
     obtain ⟨s,sn,a,b⟩ := cd i
     exact target _ _ outside (hits i) (left i).2.2.2 (good_rows V Z vi i).1 (good_rows V Z vi i).2 sn a b
   have regularM (i : Fin 4) : den K i ⬝ᵥ image M (lift p) ≠ 0 := (bot_value M i p) ▸ (left i).1
   have regularV (i : Fin 4) : den K i ⬝ᵥ image V (lift q) ≠ 0 := (bot_value V i q) ▸ (right i).1
-  have lm (i : Fin 4) : raw M p i=pencilParameters (x 0) (x 1) i := by
+  have lm (i : Fin 4) : raw M p i=pp (x 0) (x 1) i := by
     dsimp only [raw]; rw [top_value,bot_value]; exact canonical _ regularM i
-  have rv (i : Fin 4) : raw V q i=pencilParameters (y 0) (y 1) i := by
+  have rv (i : Fin 4) : raw V q i=pp (y 0) (y 1) i := by
     dsimp only [raw]; rw [top_value,bot_value]; exact canonical _ regularV i
   have pd : image M (lift p) 2 ≠ 0 := by simpa [den,dotProduct,Fin.sum_univ_three] using regularM 0
   have qd : image V (lift q) 2 ≠ 0 := by simpa [den,dotProduct,Fin.sum_univ_three] using regularV 0
   have independent : AlgebraicIndependent k x := independent_chart M N im generic pd
-  obtain ⟨dx,dy,xx,yy,xy,yx⟩ := Erdos101GenericPencils.coordinate_partials x independent
+  obtain ⟨dx,dy,xx,yy,xy,yx⟩ := Z07.coordinate_partials x independent
   have nz : F ≠ 0 := fun z => outside (by simp [z])
-  have yt (i : Fin 4) : Transcendental k (pencilParameters (y 0) (y 1) i) :=
+  have yt (i : Fin 4) : Transcendental k (pp (y 0) (y 1) i) :=
     rv i ▸ (right i).2.1
   obtain ⟨eq₀,eq₁⟩ := four_curve_pencils dx dy (x 0) (x 1) (y 0) (y 1) xx yy xy yx F nz w hits
     (fun i => ⟨lm i ▸ (left i).2.2.1,rv i ▸ (right i).2.2⟩)
@@ -1990,7 +1946,7 @@ theorem rigid [CharZero K] (M N V Z : Mat k) (mi : M*N=1) (im : N*M=1) (vi : V*Z
   · exact eq₀.symm
   · exact eq₁.symm
 
-end Erdos101NormalizedSecants
+end Z11
 end
 
 /- Explicit projective coordinates for four real points in general position.
@@ -1998,12 +1954,12 @@ The three side equations of the first triangle are scaled to take value one
 at the fourth point. -/
 
 noncomputable section
-namespace Erdos101SecantFrameCharts
+namespace Z26
 
-open EuclideanGeometry MvPolynomial Matrix Erdos101ProjectiveChart
+open EuclideanGeometry MvPolynomial Matrix Z18
 open scoped Classical Matrix
 
-def standard (R : Type*) [Ring R] : Fin 4 → Vec R :=
+def sd (R : Type*) [Ring R] : Fin 4 → Vec R :=
   ![![0,1,0],![1,0,0],![0,0,1],![1,1,1]]
 
 def pt (a : ℝ²) : Vec ℝ := ![a 0,a 1,1]
@@ -2018,17 +1974,17 @@ private lemma area_ne {a b c : ℝ²} (tri : ¬ Collinear ℝ ({a,b,c} : Set ℝ
   by_cases same : a=b
   · subst b; simpa using collinear_pair ℝ a c
   let v := side a b
-  let F := Erdos101PencilConics.affineForm (v 0) (v 1) (v 2)
+  let F := Z15.af (v 0) (v 1) (v 2)
   have fn : F ≠ 0 := by
     intro bad
-    obtain ⟨first,second,_⟩ := Erdos101PencilConics.affineForm_eq_zero bad
+    obtain ⟨first,second,_⟩ := Z15.affineForm_eq_zero bad
     apply same
     ext i; fin_cases i
     · exact (sub_eq_zero.mp second).symm
     · exact sub_eq_zero.mp first
-  apply (Erdos101SecantComponents.linear_zeros_collinear fn (Erdos101PencilConics.affineForm_degree ..)).subset
+  apply (Z21.linear_zeros_collinear fn (Z15.affineForm_degree ..)).subset
   have val (p : ℝ²) : eval (fun i => p i) F=area a b p := by
-    simp [F,Erdos101PencilConics.affineForm,area,v,pt,dotProduct,Fin.sum_univ_three]
+    simp [F,Z15.af,area,v,pt,dotProduct,Fin.sum_univ_three]
   rintro p (ha|hb|h)
   · rw [ha]; exact (val a).trans (left a b)
   · rw [hb]; exact (val b).trans (right a b)
@@ -2045,7 +2001,7 @@ theorem chart (a b c e : ℝ²) (abc : ¬ Collinear ℝ ({a,b,c} : Set ℝ²))
     (abe : ¬ Collinear ℝ ({a,b,e} : Set ℝ²)) (ace : ¬ Collinear ℝ ({a,c,e} : Set ℝ²))
     (bce : ¬ Collinear ℝ ({b,c,e} : Set ℝ²)) :
     ∃ M N : Mat ℝ, M*N=1 ∧ N*M=1 ∧ ∃ r : Fin 4 → ℝ, ∀ i, r i ≠ 0 ∧
-      M *ᵥ pt (![a,b,c,e] i)=r i • standard ℝ i := by
+      M *ᵥ pt (![a,b,c,e] i)=r i • sd ℝ i := by
   let M : Mat ℝ := ![scaled a c e,scaled b c e,scaled a b e]
   let r : Fin 4 → ℝ := ![(area b c e)⁻¹*area b c a,(area a c e)⁻¹*area a c b,
     (area a b e)⁻¹*area a b c,1]
@@ -2057,9 +2013,9 @@ theorem chart (a b c e : ℝ²) (abc : ¬ Collinear ℝ ({a,b,c} : Set ℝ²))
     rwa [eq])
   have r1 : area a c b ≠ 0 := area_ne (by simpa only [Set.pair_comm] using abc)
   have nz (i : Fin 4) : r i ≠ 0 := by fin_cases i <;> simp [r,xx,yy,zz,r0,r1,area_ne abc]
-  have hits (i : Fin 4) : M *ᵥ pt (![a,b,c,e] i)=r i • standard ℝ i := by
+  have hits (i : Fin 4) : M *ᵥ pt (![a,b,c,e] i)=r i • sd ℝ i := by
     funext j
-    fin_cases i <;> fin_cases j <;> simp [M,Matrix.mulVec,scaled_val,r,standard,left,right,xx,yy,zz]
+    fin_cases i <;> fin_cases j <;> simp [M,Matrix.mulVec,scaled_val,r,sd,left,right,xx,yy,zz]
   let columns : Fin 3 → Vec ℝ := ![(r 1)⁻¹ • pt b,(r 0)⁻¹ • pt a,(r 2)⁻¹ • pt c]
   let N : Mat ℝ := fun i j => columns j i
   have col (i j : Fin 3) : (M*N) i j=(M *ᵥ columns j) i := rfl
@@ -2067,26 +2023,26 @@ theorem chart (a b c e : ℝ²) (abc : ¬ Collinear ℝ ({a,b,c} : Set ℝ²))
     ext i j; rw [col]
     fin_cases j
     · change (M *ᵥ ((r 1)⁻¹ • pt b)) i=_
-      rw [Matrix.mulVec_smul,show M *ᵥ pt b=r 1 • standard ℝ 1 from hits 1,smul_smul,inv_mul_cancel₀ (nz 1),one_smul]
+      rw [Matrix.mulVec_smul,show M *ᵥ pt b=r 1 • sd ℝ 1 from hits 1,smul_smul,inv_mul_cancel₀ (nz 1),one_smul]
       fin_cases i <;> rfl
     · change (M *ᵥ ((r 0)⁻¹ • pt a)) i=_
-      rw [Matrix.mulVec_smul,show M *ᵥ pt a=r 0 • standard ℝ 0 from hits 0,smul_smul,inv_mul_cancel₀ (nz 0),one_smul]
+      rw [Matrix.mulVec_smul,show M *ᵥ pt a=r 0 • sd ℝ 0 from hits 0,smul_smul,inv_mul_cancel₀ (nz 0),one_smul]
       fin_cases i <;> rfl
     · change (M *ᵥ ((r 2)⁻¹ • pt c)) i=_
-      rw [Matrix.mulVec_smul,show M *ᵥ pt c=r 2 • standard ℝ 2 from hits 2,smul_smul,inv_mul_cancel₀ (nz 2),one_smul]
+      rw [Matrix.mulVec_smul,show M *ᵥ pt c=r 2 • sd ℝ 2 from hits 2,smul_smul,inv_mul_cancel₀ (nz 2),one_smul]
       fin_cases i <;> rfl
   exact ⟨M,N,inv,mul_eq_one_comm.mp inv,r,fun i => ⟨nz i,hits i⟩⟩
 
-end Erdos101SecantFrameCharts
+end Z26
 end
 
 /- Two projective maps agreeing at a generic plane point agree at every
 point. This lets different four-point subframes share one matrix. -/
 
 noncomputable section
-namespace Erdos101ProjectiveAgreement
+namespace Z17
 
-open Matrix MvPolynomial Erdos101ProjectiveChart
+open Matrix MvPolynomial Z18
 open scoped Classical Matrix
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
@@ -2119,7 +2075,7 @@ lemma image_product (M N : Mat k) (z : Vec K) : image (M*N) z=image M (image N z
   dsimp [image]; rw [Matrix.mulVec_mulVec,Matrix.map_mul]
 
 lemma normalized_scalar {x y : Vec K} (hx : x 2 ≠ 0) (hy : y 2 ≠ 0)
-    (same : Erdos101ProjectiveChart.normalize x=Erdos101ProjectiveChart.normalize y) :
+    (same : Z18.nv x=Z18.nv y) :
     ∃ r : K, r ≠ 0 ∧ y=r • x := by
   let r := y 2 / x 2
   refine ⟨r,div_ne_zero hy hx,?_⟩
@@ -2130,7 +2086,7 @@ lemma normalized_scalar {x y : Vec K} (hx : x 2 ≠ 0) (hy : y 2 ≠ 0)
 /-- Recover the homogeneous image in the original coordinates from
 agreement of two normalized points. -/
 theorem matrix_from_normalized (M N V : Mat k) (inv : N*M=1) {p q : Fin 2 → K}
-    (agree : Erdos101ProjectiveChart.normalize (image M (lift p))=Erdos101ProjectiveChart.normalize (image V (lift q)))
+    (agree : Z18.nv (image M (lift p))=Z18.nv (image V (lift q)))
     (hp : image M (lift p) 2 ≠ 0) (hq : image V (lift q) 2 ≠ 0) :
     ∃ r : K, r ≠ 0 ∧ image (N*V) (lift q)=r • lift p := by
   obtain ⟨r,nz,rv⟩ := normalized_scalar hp hq agree
@@ -2166,17 +2122,17 @@ theorem transfer_anchor {p q x y : Fin 2 → K} (generic : AlgebraicIndependent 
     rintro rfl; have h := congrFun back 2; simp [lift] at h
   exact ⟨c⁻¹,inv_ne_zero cn,by rw [back,smul_smul,inv_mul_cancel₀ cn,one_smul]⟩
 
-end Erdos101ProjectiveAgreement
+end Z17
 end
 
 /- Passage of finite projective frames and proper secant pivots to
 the field of germs of real plane configurations. -/
 
 noncomputable section
-namespace Erdos101SecantLimits
+namespace Z27
 
-open Filter Matrix EuclideanGeometry Erdos101GenericCenters Erdos101ProjectiveChart
-open Erdos101NormalizedSecants Erdos101SecantFrameCharts Erdos101ProjectiveAgreement
+open Filter Matrix EuclideanGeometry Z06 Z18
+open Z11 Z26 Z17
 open scoped Classical Filter Matrix
 
 variable {β : Type*}
@@ -2238,11 +2194,11 @@ lemma den_dot (u : Ultrafilter β) (i : Fin 4) (v : β → Vec ℝ) :
   rfl
 
 private lemma standard_zeros (i : Fin 4) :
-    num ℝ i ⬝ᵥ standard ℝ i=0 ∧ den ℝ i ⬝ᵥ standard ℝ i=0 := by
-  fin_cases i <;> simp [num,den,standard,dotProduct,Fin.sum_univ_three]
+    num ℝ i ⬝ᵥ sd ℝ i=0 ∧ den ℝ i ⬝ᵥ sd ℝ i=0 := by
+  fin_cases i <;> simp [num,den,sd,dotProduct,Fin.sum_univ_three]
 
 private lemma real_direction (M : Mat ℝ) (i : Fin 4) (a p w : ℝ²) (r : ℝ)
-    (anchor : M *ᵥ pt a = r • standard ℝ i) (different : w ≠ a) (line : w∈line[ℝ,p,a]) :
+    (anchor : M *ᵥ pt a = r • sd ℝ i) (different : w ≠ a) (line : w∈line[ℝ,p,a]) :
     ∃ s : ℝ, s ≠ 0 ∧ num ℝ i ⬝ᵥ (M *ᵥ pt w)=s*(num ℝ i ⬝ᵥ (M *ᵥ pt p)) ∧
       den ℝ i ⬝ᵥ (M *ᵥ pt w)=s*(den ℝ i ⬝ᵥ (M *ᵥ pt p)) := by
   obtain ⟨t,ht⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp line
@@ -2250,14 +2206,14 @@ private lemma real_direction (M : Mat ℝ) (i : Fin 4) (a p w : ℝ²) (r : ℝ)
     intro h; have := sub_eq_zero.mp h; subst t; apply different; simpa using ht.symm
   have combo : pt w=(1-t) • pt p+t • pt a := by
     rw [← ht]; funext j; fin_cases j <;> simp [pt,AffineMap.lineMap_apply_module]
-  have evalRow (b : Vec ℝ) (zero : b ⬝ᵥ standard ℝ i=0) :
+  have evalRow (b : Vec ℝ) (zero : b ⬝ᵥ sd ℝ i=0) :
       b ⬝ᵥ (M *ᵥ pt w)=(1-t)*(b ⬝ᵥ (M *ᵥ pt p)) := by
     rw [combo,Matrix.mulVec_add,Matrix.mulVec_smul,Matrix.mulVec_smul,anchor,dotProduct_add]
     simp only [dotProduct_smul,smul_eq_mul,zero,mul_zero,add_zero]
   exact ⟨1-t,tn,evalRow _ (standard_zeros i).1,evalRow _ (standard_zeros i).2⟩
 
 theorem pivot_direction (u : Ultrafilter β) (J : β → ℕ) (M : ℕ → Mat ℝ) (i : Fin 4)
-    (a : ℕ → ℝ²) (p w : β → ℝ²) (r : ℕ → ℝ) (anchor : ∀ n, M n *ᵥ pt (a n)=r n • standard ℝ i)
+    (a : ℕ → ℝ²) (p w : β → ℝ²) (r : ℕ → ℝ) (anchor : ∀ n, M n *ᵥ pt (a n)=r n • sd ℝ i)
     (different : ∀ z, w z ≠ a (J z)) (line : ∀ z, w z∈line[ℝ,p z,a (J z)]) :
     Direction (seqMat (u.map J) M) i (xy u p) (xy u w) := by
   choose s nz top bot using fun z => real_direction (M (J z)) i (a (J z)) (p z) (w z) (r (J z))
@@ -2269,16 +2225,16 @@ theorem pivot_direction (u : Ultrafilter β) (J : β → ℕ) (M : ℕ → Mat �
   · rw [point_lift,point_lift,action,action,den_dot,den_dot]
     exact Germ.coe_eq.mpr (.of_forall bot)
 
-end Erdos101SecantLimits
+end Z27
 end
 
 /- Choosing compatible ordinary projective charts through any
 designated pair of a finite matching. -/
 
 noncomputable section
-namespace Erdos101MatchedFrames
+namespace Z09
 
-open Matrix EuclideanGeometry Erdos101ProjectiveChart Erdos101SecantFrameCharts
+open Matrix EuclideanGeometry Z18 Z26
 open scoped Classical Matrix
 
 abbrev Pair := ℝ² × ℝ²
@@ -2295,20 +2251,20 @@ structure Frame where
   zv : Z*V=1
   l : Fin 4 → ℝ
   r : Fin 4 → ℝ
-  left : ∀ i, l i ≠ 0 ∧ M *ᵥ pt (v i).1=l i • standard ℝ i
-  right : ∀ i, r i ≠ 0 ∧ V *ᵥ pt (v i).2=r i • standard ℝ i
+  left : ∀ i, l i ≠ 0 ∧ M *ᵥ pt (v i).1=l i • sd ℝ i
+  right : ∀ i, r i ≠ 0 ∧ V *ᵥ pt (v i).2=r i • sd ℝ i
 
 theorem frameAt (W : Finset Pair) (S : Finset ℝ²) (inside : W ⊆ S ×ˢ S)
     (cap : NonCollinearFor 5 (S : Set ℝ²)) (left : Set.InjOn Prod.fst (W : Set Pair))
     (right : Set.InjOn Prod.snd (W : Set Pair)) (many : 25 ≤ W.card) (a : Pair) (ha : a ∈ W) :
     ∃ f : Frame, f.v 0=a ∧ ∀ i, f.v i ∈ W := by
-  obtain ⟨b,hb,c,hc,d,hd,abc,abd,acd,bcd⟩ := Erdos101SecantSamples.frame_with_first W S Prod.fst Prod.snd
+  obtain ⟨b,hb,c,hc,d,hd,abc,abd,acd,bcd⟩ := Z31.frame_with_first W S Prod.fst Prod.snd
     (fun p h => Finset.mem_product.mp (inside h)) cap left right many ha
   obtain ⟨M,N,mn,nm,l,hl⟩ := chart _ _ _ _ abc.1 abd.1 acd.1 bcd.1
   obtain ⟨V,Z,vz,zv,r,hr⟩ := chart _ _ _ _ abc.2 abd.2 acd.2 bcd.2
   let v : Fin 4 → Pair := ![a,b,c,d]
-  have L (i : Fin 4) : l i ≠ 0 ∧ M *ᵥ pt (v i).1=l i • standard ℝ i := by fin_cases i <;> apply hl
-  have R (i : Fin 4) : r i ≠ 0 ∧ V *ᵥ pt (v i).2=r i • standard ℝ i := by fin_cases i <;> apply hr
+  have L (i : Fin 4) : l i ≠ 0 ∧ M *ᵥ pt (v i).1=l i • sd ℝ i := by fin_cases i <;> apply hl
+  have R (i : Fin 4) : r i ≠ 0 ∧ V *ᵥ pt (v i).2=r i • sd ℝ i := by fin_cases i <;> apply hr
   refine ⟨⟨v,M,N,V,Z,mn,nm,vz,zv,l,r,L,R⟩,rfl,?_⟩
   intro i; fin_cases i <;> first | exact ha | exact hb | exact hc | exact hd
 
@@ -2326,18 +2282,18 @@ theorem Frame.anchor (f : Frame) (i : Fin 4) :
   simp only [Matrix.mulVec_mulVec,f.zv,Matrix.one_mulVec,Matrix.mulVec_smul] at back
   rw [Frame.forward,← Matrix.mulVec_mulVec,(f.left i).2,Matrix.mulVec_smul,back,smul_smul,div_mul_cancel₀ _ (f.right i).1]
 
-end Erdos101MatchedFrames
+end Z09
 end
 
 /- A matched frame of four real secants and an algebraically generic
 first center determine a common projective map in the limiting fields. -/
 
 noncomputable section
-namespace Erdos101FrameGerms
+namespace Z05
 
-open Filter Matrix EuclideanGeometry Erdos101GenericCenters Erdos101ProjectiveChart
-open Erdos101NormalizedSecants Erdos101SecantFrameCharts Erdos101ProjectiveAgreement
-open Erdos101SecantLimits Erdos101MatchedFrames
+open Filter Matrix EuclideanGeometry Z06 Z18
+open Z11 Z26 Z17
+open Z27 Z09
 open scoped Classical Filter Matrix
 
 variable {β : Type*}
@@ -2420,7 +2376,7 @@ theorem common_anchor (u : Ultrafilter β) (J : β → ℕ) (f b : ℕ → Frame
   obtain ⟨c,cn,bc⟩ := special
   exact transfer_anchor generic _ _ _ (mat_inverse (u.map J) _ _ (fun n => (f n).inverse)) cn fs bs bc
 
-end Erdos101FrameGerms
+end Z05
 end
 
 /- All first centers realizing a sufficiently large fixed matching lie
@@ -2428,12 +2384,12 @@ on one curve of uniformly bounded degree. The degree depends only on
 the original curve degree and is obtained by compactness. -/
 
 noncomputable section
-namespace Erdos101FixedSecantLocus
+namespace Z03
 
-open EuclideanGeometry Filter MvPolynomial Matrix Erdos101GenericCenters
-open Erdos101ProjectiveChart Erdos101SecantFrameCharts Erdos101SecantLimits
-open Erdos101MatchedFrames Erdos101FrameGerms
-open Erdos101SecantPencils (Realized)
+open EuclideanGeometry Filter MvPolynomial Matrix Z06
+open Z18 Z26 Z27
+open Z09 Z05
+open Z29 (Realized)
 open scoped Classical Filter Matrix
 
 local instance {β : Type*} (u : Ultrafilter β) (J : β → ℕ) : Algebra (Base u J) (Limit u) := baseAlgebra u J
@@ -2506,7 +2462,7 @@ private theorem bounded_subfamily {d : ℕ} (A : ℕ → Configuration d)
   let B (n : ℕ) := if ∀ v∈(A n).W, anchor n v then (A n).U.filter (works n) else ∅
   refine ⟨B,?_,?_⟩
   · intro n; dsimp only [B]; split_ifs with h
-    · exact Erdos101MatchedProjectivity.matched_bound (A n).S _ ((Finset.filter_subset ..).trans (A n).centers)
+    · exact Z10.matched_bound (A n).S _ ((Finset.filter_subset ..).trans (A n).centers)
         (A n).cap (A n).F (A n).nonzero (A n).degree (A n).W (A n).inside (A n).distinct (M n) h
         (fun v hv => (Finset.mem_filter.mp hv).2)
     · simp
@@ -2534,18 +2490,18 @@ theorem uniform_locus (d : ℕ) : ∃ D : ℕ, ∀ A : Configuration d, ∃ F : 
   have outside := miss G (4*d*(4+2*d)) nonzero (fun n => (degree n).trans (size n))
   exact (Ultrafilter.eventually_not.mp outside) (belongs.mono (fun z h => hits (J z) (p z) h))
 
-end Erdos101FixedSecantLocus
+end Z03
 end
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H2_R1_H1_R1.H2 := by
   intro d
-  obtain ⟨D, locus⟩ := Erdos101FixedSecantLocus.uniform_locus d
+  obtain ⟨D, locus⟩ := Z03.uniform_locus d
   refine ⟨max 25 (4 * d + 1), by positivity, D, ?_⟩
   intro S V hVS cap _ F hF deg W hWS hmW _ first second partners
   have large : 4 * d < (W.image Prod.fst).card := by
     rw [Finset.card_image_of_injOn first]
     omega
-  let A : Erdos101FixedSecantLocus.Configuration d :=
+  let A : Z03.Configuration d :=
     ⟨S, V, W, F, hF, deg, hVS, cap, hWS, first, second,
       (le_max_left ..).trans hmW, large, fun p hp => by
         obtain ⟨_, q, _, hqF, hpq, witness⟩ := partners p hp
