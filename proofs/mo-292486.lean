@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_292486
+open Finset
 
 -- Credit: @kenja-b
 -- The witness factors as 4 * 28723 * 58741.
@@ -9,7 +10,7 @@ open PowerSeries PowerSeries.WithPiTopology
 
 noncomputable def Δ : PowerSeries ℤ := X * ∏' (n : ℕ+), (1 - X ^ (n : ℕ)) ^ 24
 
-noncomputable def τ (n : ℕ) : ℤ := PowerSeries.coeff n Δ
+noncomputable def τ (n : ℕ) : ℤ := coeff n Δ
 
 lemma multipliable : Multipliable fun n : ℕ+ ↦ ((1 - X ^ (n : ℕ)) ^ 24 : PowerSeries ℤ) :=
   multipliable_pnat_iff_multipliable_succ (f := fun n : ℕ ↦ ((1 - X ^ n) ^ 24 : PowerSeries ℤ))
@@ -28,22 +29,23 @@ lemma euler_product : Δ = X * pentagonalSeries ℤ ^ 24 := by
   rw [(multipliable_one_sub_X_pow ℤ).tprod_pow, tprod_one_sub_X_pow]
 
 end OMA.TauSeries
+private noncomputable abbrev ta := OMA.TauSeries.τ
 namespace OMA.TauProduct
 open PowerSeries PowerSeries.WithPiTopology
 
 lemma dvd_prod_sub_one {ι : Type*} {R : Type*} [CommRing R] (a : R) (s : Finset ι) (f : ι → R)
     (h : ∀ i ∈ s, a ∣ f i - 1) : a ∣ (∏ i ∈ s, f i) - 1 := by
-  induction s using Finset.cons_induction with
+  induction s using cons_induction with
   | empty => simp
   | cons i s hi ih =>
-    rw [Finset.prod_cons]
-    have h1 := h i (Finset.mem_cons_self i s)
-    have h2 := ih (fun j hj => h j (Finset.mem_cons_of_mem hj))
+    rw [prod_cons]
+    have h1 := h i (mem_cons_self i s)
+    have h2 := ih (fun j hj => h j (mem_cons_of_mem hj))
     have : f i * ∏ j ∈ s, f j - 1 = f i * ((∏ j ∈ s, f j) - 1) + (f i - 1) := by ring
     rw [this]
     exact dvd_add (dvd_mul_of_dvd_right h2 _) h1
 
-noncomputable def fp (N : ℕ) : PowerSeries ℤ := ∏ i ∈ Finset.range N, (1 - X ^ (i+1)) ^ 24
+noncomputable def fp (N : ℕ) : PowerSeries ℤ := ∏ i ∈ range N, (1 - X ^ (i+1)) ^ 24
 
 lemma coeff_tprod_eq (N j : ℕ) (hj : j ≤ N) :
     coeff j (∏' (n : ℕ+), ((1 : PowerSeries ℤ) - X ^ (n : ℕ)) ^ 24) = coeff j (fp N) := by
@@ -55,21 +57,21 @@ lemma coeff_tprod_eq (N j : ℕ) (hj : j ≤ N) :
     ((continuous_coeff ℤ j).tendsto _).comp hP
   rw [nhds_discrete, Filter.tendsto_pure, Filter.eventually_atTop] at ht
   obtain ⟨s0, hs0⟩ := ht
-  let T : Finset ℕ+ := (Finset.range N).map ⟨Nat.succPNat, fun a b h => by simpa using h⟩
+  let T : Finset ℕ+ := (range N).map ⟨Nat.succPNat, fun a b h => by simpa using h⟩
   have hT : ∏ n ∈ T, ((1 : PowerSeries ℤ) - X ^ (n : ℕ)) ^ 24 = fp N := by
-    simp only [T, fp, Finset.prod_map]
+    simp only [T, fp, prod_map]
     rfl
-  have hsub : T ⊆ s0 ∪ T := Finset.subset_union_right
-  rw [← hs0 (s0 ∪ T) Finset.subset_union_left, ← Finset.prod_sdiff hsub, hT]
+  have hsub : T ⊆ s0 ∪ T := subset_union_right
+  rw [← hs0 (s0 ∪ T) subset_union_left, ← prod_sdiff hsub, hT]
   have hd : X ^ (N+1) ∣
       (∏ n ∈ (s0 ∪ T) \ T, ((1 : PowerSeries ℤ) - X ^ (n : ℕ)) ^ 24) - 1 := by
     apply dvd_prod_sub_one
     intro n hn
-    have hnT : n ∉ T := (Finset.mem_sdiff.mp hn).2
+    have hnT : n ∉ T := (mem_sdiff.mp hn).2
     have hnN : N + 1 ≤ (n : ℕ) := by
       by_contra hc
       apply hnT
-      simp only [T, Finset.mem_map, Finset.mem_range]
+      simp only [T, mem_map, mem_range]
       have hpos := n.pos
       have hlt : (n : ℕ) - 1 < N := by omega
       refine ⟨(n : ℕ) - 1, hlt, ?_⟩
@@ -86,34 +88,36 @@ lemma coeff_tprod_eq (N j : ℕ) (hj : j ≤ N) :
   rw [sub_eq_iff_eq_add] at hr
   rw [hr, add_mul, one_mul, map_add, mul_assoc, coeff_X_pow_mul', if_neg (by omega), zero_add]
 
-lemma tau_eq (k N : ℕ) (h : k ≤ N) : OMA.TauSeries.τ k = coeff k (X * fp N) := by
+lemma tau_eq (k N : ℕ) (h : k ≤ N) : ta k = coeff k (X * fp N) := by
   cases k with
   | zero => simp [OMA.TauSeries.τ, OMA.TauSeries.Δ]
   | succ j =>
     simp only [OMA.TauSeries.τ, OMA.TauSeries.Δ, coeff_succ_X_mul]
     exact coeff_tprod_eq N j (by omega)
 
-theorem finite_tau_eq (k : ℕ) : S_mo_292486.tau (k + 1) = OMA.TauSeries.τ (k + 1) := by
+theorem finite_tau_eq (k : ℕ) : S_mo_292486.tau (k + 1) = ta (k + 1) := by
   rw [tau_eq (k + 1) (k + 1) le_rfl, coeff_succ_X_mul]
   let f (j : ℕ) := (1 - (Polynomial.X : Polynomial ℤ) ^ j) ^ 24
-  have he (N : ℕ) : (∏ j ∈ Finset.Icc 1 N, f j) = ∏ j ∈ Finset.range N, f (j + 1) := by
+  have he (N : ℕ) : (∏ j ∈ Icc 1 N, f j) = ∏ j ∈ range N, f (j + 1) := by
     induction N with
     | zero => simp
-    | succ N ih => rw [Finset.prod_Icc_succ_top (by omega), Finset.prod_range_succ, ih]
-  have hp : (((∏ j ∈ Finset.range (k + 1), f (j + 1)) : Polynomial ℤ) : PowerSeries ℤ) =
+    | succ N ih => rw [prod_Icc_succ_top (by omega), prod_range_succ, ih]
+  have hp : (((∏ j ∈ range (k + 1), f (j + 1)) : Polynomial ℤ) : PowerSeries ℤ) =
       fp (k + 1) := by
     rw [← Polynomial.coeToPowerSeries.ringHom_apply, map_prod]
     simp [fp, f, Polynomial.coeToPowerSeries.ringHom_apply]
   rw [← hp, Polynomial.coeff_coe]
-  change (∏ j ∈ Finset.Icc 1 (k + 1), f j).coeff k = _
+  change (∏ j ∈ Icc 1 (k + 1), f j).coeff k = _
   rw [he]
 end OMA.TauProduct
 -- Hecke multiplicativity proof adapted from @yhay81, RamanujanTau.lehmer_ramanujan_tau.R1.H1.
 namespace OMA.TauHecke
+open Matrix (cons_val_zero cons_val_one det_fin_two mul_apply map_apply det_mul)
 
 open UpperHalfPlane ModularForm ModularFormClass MatrixGroups Filter Complex Function.Periodic
 open PowerSeries PowerSeries.WithPiTopology
 open scoped Topology Manifold
+private noncomputable abbrev disc := ModularForm.discriminant
 
 private lemma tendstoLocallyUniformlyOn_const_fun {ι : Type*} {l : Filter ι} {s : Set ℂ}
     (f : ℂ → ℂ) : TendstoLocallyUniformlyOn (fun _ : ι => f) f l s :=
@@ -185,15 +189,15 @@ private lemma iteratedDeriv_poly_eval_zero (p : Polynomial ℂ) (m : ℕ) :
       simp [hmk, hne]
 
 private lemma discriminant_qExpansion_coeff_eq_tau (m : ℕ) :
-    (qExpansion 1 ModularForm.discriminant).coeff m = (OMA.TauSeries.τ m : ℂ) := by
+    (qExpansion 1 disc).coeff m = (ta m : ℂ) := by
   let G : Finset ℕ → ℂ → ℂ := fun s q => ∏ i ∈ s, (1 - q ^ (i + 1))
   let g : ℂ → ℂ := fun q => ∏' i : ℕ, (1 - q ^ (i + 1))
   let F : Finset ℕ → ℂ → ℂ := fun s q => q * (G s q) ^ 24
   let f : ℂ → ℂ := fun q => q * (g q) ^ 24
   have hG : TendstoLocallyUniformlyOn G g atTop (Metric.ball (0 : ℂ) 1) :=
-    ModularForm.multipliableLocallyUniformlyOn_one_sub_pow.hasProdLocallyUniformlyOn
+    multipliableLocallyUniformlyOn_one_sub_pow.hasProdLocallyUniformlyOn
   have hg_cont : ContinuousOn g (Metric.ball (0 : ℂ) 1) :=
-    ModularForm.differentiableOn_tprod_one_sub_pow.continuousOn
+    differentiableOn_tprod_one_sub_pow.continuousOn
   have hG24 : TendstoLocallyUniformlyOn (fun s q => (G s q) ^ 24) (fun q => (g q) ^ 24)
       atTop (Metric.ball (0 : ℂ) 1) :=
     tendstoLocallyUniformlyOn_pow 24 hG hg_cont
@@ -203,7 +207,7 @@ private lemma discriminant_qExpansion_coeff_eq_tau (m : ℕ) :
   have hF_diff : ∀ᶠ s in atTop, DifferentiableOn ℂ (F s) (Metric.ball (0 : ℂ) 1) :=
     Eventually.of_forall fun s => by
       have hdG : DifferentiableOn ℂ (G s) (Metric.ball (0 : ℂ) 1) := by
-        simpa [G, Finset.prod_fn] using
+        simpa [G, prod_fn] using
           DifferentiableOn.finsetProd (fun i (_ : i ∈ s) => (by fun_prop :
             DifferentiableOn ℂ (fun q : ℂ => 1 - q ^ (i + 1)) (Metric.ball (0 : ℂ) 1)))
       exact differentiableOn_id.mul (hdG.pow 24)
@@ -212,14 +216,14 @@ private lemma discriminant_qExpansion_coeff_eq_tau (m : ℕ) :
   have htend1 : Tendsto (fun s : Finset ℕ => ((m.factorial : ℂ)⁻¹) * iteratedDeriv m (F s) 0)
       atTop (𝓝 (((m.factorial : ℂ)⁻¹) * iteratedDeriv m f 0)) :=
     (hiter.tendsto_at h0).const_mul _
-  have heqOn : Set.EqOn (cuspFunction 1 ModularForm.discriminant) f (Metric.ball (0 : ℂ) 1) := by
+  have heqOn : Set.EqOn (cuspFunction 1 disc) f (Metric.ball (0 : ℂ) 1) := by
     intro q hq
-    rw [ModularForm.discriminant_cuspFunction_eqOn hq]
+    rw [discriminant_cuspFunction_eqOn hq]
     have hq' : ‖q‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hq
     dsimp [f, g]
-    rw [(ModularForm.multipliable_one_sub_pow hq').tprod_pow 24]
+    rw [(multipliable_one_sub_pow hq').tprod_pow 24]
   have hlim_eq : ((m.factorial : ℂ)⁻¹) * iteratedDeriv m f 0 =
-      (qExpansion 1 ModularForm.discriminant).coeff m := by
+      (qExpansion 1 disc).coeff m := by
     rw [qExpansion_coeff, heqOn.iteratedDeriv_of_isOpen Metric.isOpen_ball m h0]
   rw [hlim_eq] at htend1
   let P : Finset ℕ → Polynomial ℤ := fun s =>
@@ -235,41 +239,41 @@ private lemma discriminant_qExpansion_coeff_eq_tau (m : ℕ) :
       atTop (𝓝 OMA.TauSeries.Δ) := by
     rw [OMA.TauSeries.euler_product]
     have hprod : Tendsto (fun s : Finset ℕ =>
-        ∏ i ∈ s, ((1 : PowerSeries ℤ) - PowerSeries.X ^ (i + 1)))
+        ∏ i ∈ s, ((1 : PowerSeries ℤ) - X ^ (i + 1)))
         atTop (𝓝 (pentagonalSeries ℤ)) :=
       hasProd_one_sub_X_pow (R := ℤ)
     have hpow : Tendsto (fun s : Finset ℕ =>
-        PowerSeries.X * (∏ i ∈ s, ((1 : PowerSeries ℤ) - PowerSeries.X ^ (i + 1))) ^ 24)
-        atTop (𝓝 (PowerSeries.X * pentagonalSeries ℤ ^ 24)) :=
+        X * (∏ i ∈ s, ((1 : PowerSeries ℤ) - X ^ (i + 1))) ^ 24)
+        atTop (𝓝 (X * pentagonalSeries ℤ ^ 24)) :=
       tendsto_const_nhds.mul (hprod.pow 24)
     refine hpow.congr fun s => ?_
     have hcast : ((P s : Polynomial ℤ) : PowerSeries ℤ) =
-        PowerSeries.X * (∏ i ∈ s, ((1 : PowerSeries ℤ) - PowerSeries.X ^ (i + 1))) ^ 24 := by
+        X * (∏ i ∈ s, ((1 : PowerSeries ℤ) - X ^ (i + 1))) ^ 24 := by
       dsimp [P]
       rw [← Polynomial.coeToPowerSeries.ringHom_apply, map_mul, map_pow, map_prod]
       simp [Polynomial.coeToPowerSeries.ringHom_apply]
     exact hcast.symm
   have hcoeff_tend : Tendsto (fun s : Finset ℕ => (((P s).coeff m : ℤ) : ℂ))
-      atTop (𝓝 (OMA.TauSeries.τ m : ℂ)) := by
-    have h1 : Tendsto (fun s : Finset ℕ => PowerSeries.coeff m ((P s : Polynomial ℤ) : PowerSeries ℤ))
-        atTop (𝓝 (OMA.TauSeries.τ m)) :=
-      ((PowerSeries.WithPiTopology.continuous_coeff (R := ℤ) m).tendsto OMA.TauSeries.Δ).comp hps_tend
-    have h2 : Tendsto (fun s : Finset ℕ => (P s).coeff m) atTop (𝓝 (OMA.TauSeries.τ m)) :=
+      atTop (𝓝 (ta m : ℂ)) := by
+    have h1 : Tendsto (fun s : Finset ℕ => coeff m ((P s : Polynomial ℤ) : PowerSeries ℤ))
+        atTop (𝓝 (ta m)) :=
+      ((continuous_coeff (R := ℤ) m).tendsto OMA.TauSeries.Δ).comp hps_tend
+    have h2 : Tendsto (fun s : Finset ℕ => (P s).coeff m) atTop (𝓝 (ta m)) :=
       h1.congr fun s => Polynomial.coeff_coe (P s) m
     exact ((continuous_of_discreteTopology (f := (Int.cast : ℤ → ℂ))).tendsto _).comp h2
   have htend1' : Tendsto (fun s : Finset ℕ => (((P s).coeff m : ℤ) : ℂ))
-      atTop (𝓝 ((qExpansion 1 ModularForm.discriminant).coeff m)) :=
+      atTop (𝓝 ((qExpansion 1 disc).coeff m)) :=
     htend1.congr hF_eval
   exact tendsto_nhds_unique htend1' hcoeff_tend
 
 /- Hecke representatives and matrices -/
 
 private def heckeSet (m : ℕ) : Finset (ℕ × ℕ) :=
-  m.divisors.biUnion fun a => (Finset.range (m / a)).image fun b => (a, b)
+  m.divisors.biUnion fun a => (range (m / a)).image fun b => (a, b)
 
 private lemma mem_heckeSet {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} :
     p ∈ heckeSet m ↔ p.1 ∣ m ∧ p.2 < m / p.1 := by
-  simp only [heckeSet, Finset.mem_biUnion, Nat.mem_divisors, Finset.mem_image, Finset.mem_range]
+  simp only [heckeSet, mem_biUnion, Nat.mem_divisors, mem_image, mem_range]
   constructor
   · rintro ⟨a, ⟨ha, _⟩, b, hb, rfl⟩
     exact ⟨ha, hb⟩
@@ -289,19 +293,19 @@ private lemma heckeSet_pos {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈ h
   exact ⟨ha, hd, hmul, hp.2⟩
 
 private lemma sum_heckeSet {α : Type*} [AddCommMonoid α] (m : ℕ) (f : ℕ × ℕ → α) :
-    ∑ p ∈ heckeSet m, f p = ∑ a ∈ m.divisors, ∑ b ∈ Finset.range (m / a), f (a, b) := by
+    ∑ p ∈ heckeSet m, f p = ∑ a ∈ m.divisors, ∑ b ∈ range (m / a), f (a, b) := by
   unfold heckeSet
-  rw [Finset.sum_biUnion]
-  · refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Finset.sum_image]
+  rw [sum_biUnion]
+  · refine sum_congr rfl fun a _ => ?_
+    rw [sum_image]
     intro b₁ _ b₂ _ h
     exact (Prod.mk.inj h).2
   · intro a₁ _ a₂ _ hne
     dsimp only [Function.onFun]
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro x hx₁ hx₂
-    obtain ⟨b₁, _, rfl⟩ := Finset.mem_image.mp hx₁
-    obtain ⟨b₂, _, heq⟩ := Finset.mem_image.mp hx₂
+    obtain ⟨b₁, _, rfl⟩ := mem_image.mp hx₁
+    obtain ⟨b₂, _, heq⟩ := mem_image.mp hx₂
     exact hne (Prod.mk.inj heq).1.symm
 
 private noncomputable def upperGL (a d b : ℕ) : GL (Fin 2) ℝ :=
@@ -315,13 +319,13 @@ private noncomputable def upperGL (a d b : ℕ) : GL (Fin 2) ℝ :=
         have ha : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h.1.ne'
         have hd : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h.2.ne'
         ext i j
-        rw [Matrix.mul_apply, Fin.sum_univ_two]
+        rw [mul_apply, Fin.sum_univ_two]
         fin_cases i <;> fin_cases j <;> simp [A, B] <;> (field_simp; try ring)
       inv_val := by
         have ha : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h.1.ne'
         have hd : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h.2.ne'
         ext i j
-        rw [Matrix.mul_apply, Fin.sum_univ_two]
+        rw [mul_apply, Fin.sum_univ_two]
         fin_cases i <;> fin_cases j <;> simp [A, B] <;> (field_simp; try ring) }
   else 1
 
@@ -346,8 +350,8 @@ private lemma heckeGL_det {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈ he
   obtain ⟨_, _, hmul, _⟩ := heckeSet_pos hm hp
   have hv := heckeGL_val hm hp
   have hdet : (heckeGL m p).det.val = ((heckeGL m p : Matrix (Fin 2) (Fin 2) ℝ)).det := rfl
-  rw [hdet, Matrix.det_fin_two, hv]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, sub_zero]
+  rw [hdet, det_fin_two, hv]
+  simp only [cons_val_zero, cons_val_one, mul_zero, sub_zero]
   exact_mod_cast hmul
 
 private lemma heckeGL_10 {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈ heckeSet m) :
@@ -387,12 +391,12 @@ private lemma hecke_mul_SL2Z {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈
   obtain ⟨ha, hd, hmul, _⟩ := heckeSet_pos hm hp
   let M : Matrix (Fin 2) (Fin 2) ℤ := ![![(p.1 : ℤ), (p.2 : ℤ)], ![0, ((m / p.1 : ℕ) : ℤ)]]
   have hMdet : M.det = (m : ℤ) := by
-    rw [Matrix.det_fin_two]
-    simp only [M, Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, sub_zero]
+    rw [det_fin_two]
+    simp only [M, cons_val_zero, cons_val_one, mul_zero, sub_zero]
     exact_mod_cast hmul
   let N : Matrix (Fin 2) (Fin 2) ℤ := M * γ.1
   have hNdet : N.det = (m : ℤ) := by
-    simp [N, Matrix.det_mul, hMdet, γ.2]
+    simp [N, det_mul, hMdet, γ.2]
   let c0 : ℤ := N 0 0
   let c1 : ℤ := N 1 0
   let g : ℕ := Int.gcd c0 c1
@@ -402,7 +406,7 @@ private lemma hecke_mul_SL2Z {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈
     have hc0 : c0 = 0 := Int.gcd_eq_zero_iff.mp hg0 |>.1
     have hc1 : c1 = 0 := Int.gcd_eq_zero_iff.mp hg0 |>.2
     have hdet0 : N.det = 0 := by
-      rw [Matrix.det_fin_two]
+      rw [det_fin_two]
       change c0 * N 1 1 - N 0 1 * c1 = 0
       rw [hc0, hc1]; ring
     omega
@@ -421,28 +425,28 @@ private lemma hecke_mul_SL2Z {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈
     exact mul_left_cancel₀ (Int.natCast_ne_zero.mpr hg_pos.ne') h1
   let Umat : Matrix (Fin 2) (Fin 2) ℤ := ![![x, y], ![-p1, p0]]
   let U : SL(2, ℤ) := ⟨Umat, by
-    rw [Matrix.det_fin_two]
-    simp only [Umat, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [det_fin_two]
+    simp only [Umat, cons_val_zero, cons_val_one]
     linarith⟩
   let UN : Matrix (Fin 2) (Fin 2) ℤ := U.1 * N
   have hUN00 : UN 0 0 = (g : ℤ) := by
     change (Umat * N) 0 0 = (g : ℤ)
-    rw [Matrix.mul_apply, Fin.sum_univ_two]
-    simp only [Umat, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [mul_apply, Fin.sum_univ_two]
+    simp only [Umat, cons_val_zero, cons_val_one]
     change x * c0 + y * c1 = (g : ℤ)
     linarith
   have hUN10 : UN 1 0 = 0 := by
     change (Umat * N) 1 0 = 0
-    rw [Matrix.mul_apply, Fin.sum_univ_two]
-    simp only [Umat, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [mul_apply, Fin.sum_univ_two]
+    simp only [Umat, cons_val_zero, cons_val_one]
     have hcp0 : c0 = (g : ℤ) * p0 := hp0
     have hcp1 : c1 = (g : ℤ) * p1 := hp1
     change -p1 * c0 + p0 * c1 = 0
     rw [hcp0, hcp1]
     ring
   have hUNdet : (g : ℤ) * UN 1 1 = (m : ℤ) := by
-    have h1 : UN.det = (m : ℤ) := by simp [UN, Matrix.det_mul, U.2, hNdet]
-    rw [Matrix.det_fin_two, hUN00, hUN10] at h1
+    have h1 : UN.det = (m : ℤ) := by simp [UN, det_mul, U.2, hNdet]
+    rw [det_fin_two, hUN00, hUN10] at h1
     linarith
   have hUN11_pos : 0 < UN 1 1 := by nlinarith
   let d' : ℕ := (UN 1 1).toNat
@@ -467,37 +471,37 @@ private lemma hecke_mul_SL2Z {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈
   have hp'_mem : (g, b') ∈ heckeSet m := (mem_heckeSet hm).mpr ⟨hg_dvd, hb'_lt⟩
   let Tkmat : Matrix (Fin 2) (Fin 2) ℤ := ![![1, -q], ![0, 1]]
   let Tk : SL(2, ℤ) := ⟨Tkmat, by
-    rw [Matrix.det_fin_two]
+    rw [det_fin_two]
     simp [Tkmat]⟩
   let M' : Matrix (Fin 2) (Fin 2) ℤ := ![![(g : ℤ), (b' : ℤ)], ![0, (d' : ℤ)]]
   have hTkUN : Tk.1 * UN = M' := by
     ext i j
     change (Tkmat * UN) i j = M' i j
-    rw [Matrix.mul_apply, Fin.sum_univ_two]
+    rw [mul_apply, Fin.sum_univ_two]
     fin_cases i <;> fin_cases j
-    · simp only [Fin.zero_eta, Tkmat, M', Matrix.cons_val_zero, Matrix.cons_val_one, hUN00, hUN10]
+    · simp only [Fin.zero_eta, Tkmat, M', cons_val_zero, cons_val_one, hUN00, hUN10]
       ring
-    · simp only [Fin.zero_eta, Fin.mk_one, Tkmat, M', Matrix.cons_val_zero, Matrix.cons_val_one,
+    · simp only [Fin.zero_eta, Fin.mk_one, Tkmat, M', cons_val_zero, cons_val_one,
         ← hd'_cast]
       change 1 * r + -q * (d' : ℤ) = (b' : ℤ)
       rw [hb'_cast]; linarith
-    · simp only [Fin.zero_eta, Fin.mk_one, Tkmat, M', Matrix.cons_val_zero, Matrix.cons_val_one,
+    · simp only [Fin.zero_eta, Fin.mk_one, Tkmat, M', cons_val_zero, cons_val_one,
         hUN00, hUN10]
       ring
-    · simp only [Fin.mk_one, Tkmat, M', Matrix.cons_val_zero, Matrix.cons_val_one, ← hd'_cast]
+    · simp only [Fin.mk_one, Tkmat, M', cons_val_zero, cons_val_one, ← hd'_cast]
       ring
   let γ' : SL(2, ℤ) := (Tk * U)⁻¹
   have hMatEq : M * γ.1 = γ'.1 * M' := by
     have h1 : (Tk * U).1 * (M * γ.1) = M' := by
       calc (Tk * U).1 * (M * γ.1)
-          = Tk.1 * (U.1 * N) := by simp [N, Matrix.mul_assoc]
+          = Tk.1 * (U.1 * N) := by simp [N, mul_assoc]
         _ = M' := hTkUN
     have hinv : γ'.1 * (Tk * U).1 = (1 : Matrix (Fin 2) (Fin 2) ℤ) := by
       rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
     calc M * γ.1
-        = (1 : Matrix (Fin 2) (Fin 2) ℤ) * (M * γ.1) := (Matrix.one_mul _).symm
+        = (1 : Matrix (Fin 2) (Fin 2) ℤ) * (M * γ.1) := (one_mul _).symm
       _ = (γ'.1 * (Tk * U).1) * (M * γ.1) := by rw [hinv]
-      _ = γ'.1 * ((Tk * U).1 * (M * γ.1)) := Matrix.mul_assoc _ _ _
+      _ = γ'.1 * ((Tk * U).1 * (M * γ.1)) := mul_assoc _ _ _
       _ = γ'.1 * M' := by rw [h1]
   refine ⟨(g, b'), hp'_mem, γ', ?_⟩
   apply Units.ext
@@ -505,17 +509,17 @@ private lemma hecke_mul_SL2Z {m : ℕ} (hm : 0 < m) {p : ℕ × ℕ} (hp : p ∈
       M.map (Int.castRingHom ℝ) := by
     rw [heckeGL_val hm hp]
     ext i j
-    rw [Matrix.map_apply]
+    rw [map_apply]
     fin_cases i <;> fin_cases j <;>
-      simp only [Fin.zero_eta, Fin.mk_one, M, Matrix.cons_val_zero, Matrix.cons_val_one,
+      simp only [Fin.zero_eta, Fin.mk_one, M, cons_val_zero, cons_val_one,
         Int.coe_castRingHom, Int.cast_natCast, Int.cast_zero]
   have hM'_eq : ((heckeGL m (g, b') : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       M'.map (Int.castRingHom ℝ) := by
     rw [heckeGL_val hm hp'_mem, hdiv_eq]
     ext i j
-    rw [Matrix.map_apply]
+    rw [map_apply]
     fin_cases i <;> fin_cases j <;>
-      simp only [Fin.zero_eta, Fin.mk_one, M', Matrix.cons_val_zero, Matrix.cons_val_one,
+      simp only [Fin.zero_eta, Fin.mk_one, M', cons_val_zero, cons_val_one,
         Int.coe_castRingHom, Int.cast_natCast, Int.cast_zero]
   change ((heckeGL m p : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) *
       ((γ : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
@@ -541,12 +545,12 @@ private lemma hecke_eq_of_SL2Z_mul {m : ℕ} (hm : 0 < m) {p₁ p₂ : ℕ × �
           ((heckeGL m p₁ : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) 1 j =
         ((heckeGL m p₂ : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) i j := by
     have h := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℝ => A i j) hmat
-    rwa [Matrix.mul_apply, Fin.sum_univ_two] at h
+    rwa [mul_apply, Fin.sum_univ_two] at h
   have h10R := hent 1 0
   have h00R := hent 0 0
   have h01R := hent 0 1
   rw [coe_SL_to_mat U, heckeGL_val hm hp₁, heckeGL_val hm hp₂] at h10R h00R h01R
-  simp only [Matrix.map_apply, Matrix.cons_val_zero, Matrix.cons_val_one, eq_intCast,
+  simp only [map_apply, cons_val_zero, cons_val_one, eq_intCast,
     mul_zero, add_zero] at h10R h00R h01R
   have h10 : U.1 1 0 * (p₁.1 : ℤ) = 0 := by exact_mod_cast h10R
   have h00 : U.1 0 0 * (p₁.1 : ℤ) = (p₂.1 : ℤ) := by exact_mod_cast h00R
@@ -560,7 +564,7 @@ private lemma hecke_eq_of_SL2Z_mul {m : ℕ} (hm : 0 < m) {p₁ p₂ : ℕ × �
     · omega
   have hdetU : U.1 0 0 * U.1 1 1 = 1 := by
     have hd := U.2
-    rw [Matrix.det_fin_two, hu10] at hd
+    rw [det_fin_two, hu10] at hd
     linarith
   have hu00_pos : 0 < U.1 0 0 := by nlinarith
   have hu00 : U.1 0 0 = 1 := by
@@ -590,10 +594,10 @@ private lemma hecke_eq_of_SL2Z_mul {m : ℕ} (hm : 0 < m) {p₁ p₂ : ℕ × �
   exact Prod.ext hp1_eq hp2_eq
 
 private noncomputable def heckeFun (m : ℕ) : ℍ → ℂ :=
-  ∑ p ∈ heckeSet m, (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m p)
+  ∑ p ∈ heckeSet m, (disc ∣[(12 : ℤ)] heckeGL m p)
 
 private lemma heckeFun_apply (m : ℕ) (τ : ℍ) :
-    heckeFun m τ = ∑ p ∈ heckeSet m, (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m p) τ := by
+    heckeFun m τ = ∑ p ∈ heckeSet m, (disc ∣[(12 : ℤ)] heckeGL m p) τ := by
   simp [heckeFun]
 
 private lemma heckeFun_slash_eq {m : ℕ} (hm : 0 < m) (γ : SL(2, ℤ)) :
@@ -622,21 +626,21 @@ private lemma heckeFun_slash_eq {m : ℕ} (hm : 0 < m) (γ : SL(2, ℤ)) :
       group
     exact hecke_eq_of_SL2Z_mul hm hp₁ hp₂ (γ₂ * γ₁⁻¹) hmul
   have hφ_surj : Set.SurjOn φ (heckeSet m) (heckeSet m) :=
-    Finset.surjOn_of_injOn_of_card_le φ (fun p hp => hφ_mem p hp) hφ_inj le_rfl
+    surjOn_of_injOn_of_card_le φ (fun p hp => hφ_mem p hp) hφ_inj le_rfl
   rw [heckeFun, SlashAction.sum_slash]
   have hrewrite :
-      ∑ p ∈ heckeSet m, (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m p) ∣[(12 : ℤ)]
+      ∑ p ∈ heckeSet m, (disc ∣[(12 : ℤ)] heckeGL m p) ∣[(12 : ℤ)]
           (γ : GL (Fin 2) ℝ) =
-        ∑ p ∈ heckeSet m, ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m (φ p) := by
-    refine Finset.sum_congr rfl fun p hp => ?_
+        ∑ p ∈ heckeSet m, disc ∣[(12 : ℤ)] heckeGL m (φ p) := by
+    refine sum_congr rfl fun p hp => ?_
     obtain ⟨γ', hγ'⟩ := hφ_eq p hp
     rw [← SlashAction.slash_mul, hγ', SlashAction.slash_mul]
-    have hinv : ModularForm.discriminant ∣[(12 : ℤ)] (γ' : GL (Fin 2) ℝ) =
-        ModularForm.discriminant :=
+    have hinv : disc ∣[(12 : ℤ)] (γ' : GL (Fin 2) ℝ) =
+        disc :=
       CuspForm.discriminant.slash_action_eq' _ (MonoidHom.mem_range.mpr ⟨γ', rfl⟩)
     rw [hinv]
   rw [hrewrite]
-  exact Finset.sum_nbij' φ (fun q => if hq : q ∈ heckeSet m then (hφ_surj hq).choose else q)
+  exact sum_nbij' φ (fun q => if hq : q ∈ heckeSet m then (hφ_surj hq).choose else q)
     (fun p hp => hφ_mem p hp)
     (fun q hq => by simp only [dif_pos hq]; exact (hφ_surj hq).choose_spec.1)
     (fun p hp => by
@@ -651,18 +655,18 @@ private lemma mdifferentiable_finset_sum {ι : Type*} (s : Finset ι) (F : ι �
   classical
   induction s using Finset.induction_on with
   | empty =>
-    rw [Finset.sum_empty]
+    rw [sum_empty]
     exact fun _ => mdifferentiableAt_const
   | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (hF a (Finset.mem_insert_self a s)).add
-      (ih fun i hi => hF i (Finset.mem_insert_of_mem hi))
+    rw [sum_insert ha]
+    exact (hF a (mem_insert_self a s)).add
+      (ih fun i hi => hF i (mem_insert_of_mem hi))
 
 private lemma heckeFun_isZeroAtImInfty {m : ℕ} (hm : 0 < m) :
     IsZeroAtImInfty (heckeFun m) := by
   change Tendsto (heckeFun m) atImInfty (𝓝 0)
   have hsum : heckeFun m = fun τ =>
-      ∑ p ∈ heckeSet m, (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m p) τ := by
+      ∑ p ∈ heckeSet m, (disc ∣[(12 : ℤ)] heckeGL m p) τ := by
     ext τ; exact heckeFun_apply m τ
   rw [hsum]
   have h0 : (0 : ℂ) = ∑ _p ∈ heckeSet m, (0 : ℂ) := by simp
@@ -670,19 +674,19 @@ private lemma heckeFun_isZeroAtImInfty {m : ℕ} (hm : 0 < m) :
   refine tendsto_finsetSum (heckeSet m) fun p hp => ?_
   have hdet_pos : 0 < (heckeGL m p).det.val := by
     rw [heckeGL_det hm hp]; positivity
-  have hterm : (fun τ : ℍ => (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m p) τ) =
-      fun τ : ℍ => ModularForm.discriminant (heckeGL m p • τ) *
+  have hterm : (fun τ : ℍ => (disc ∣[(12 : ℤ)] heckeGL m p) τ) =
+      fun τ : ℍ => disc (heckeGL m p • τ) *
         (((m : ℝ) : ℂ) ^ (11 : ℤ) * (((m / p.1 : ℕ) : ℂ) ^ (-12 : ℤ))) := by
     ext τ
-    rw [ModularForm.slash_apply, UpperHalfPlane.σ, if_pos hdet_pos, heckeGL_det hm hp,
+    rw [slash_apply, σ, if_pos hdet_pos, heckeGL_det hm hp,
       abs_of_pos (by positivity : (0 : ℝ) < m), heckeGL_denom hm hp τ]
     simp only [ContinuousAlgEquiv.refl_apply]
     ring
-  change Tendsto (fun τ : ℍ => (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m p) τ)
+  change Tendsto (fun τ : ℍ => (disc ∣[(12 : ℤ)] heckeGL m p) τ)
     atImInfty (𝓝 0)
   rw [hterm]
-  have ht1 : Tendsto (fun τ : ℍ => ModularForm.discriminant (heckeGL m p • τ)) atImInfty (𝓝 0) :=
-    ModularForm.discriminant_isZeroAtImInfty.comp (tendsto_smul_atImInfty (heckeGL_10 hm hp))
+  have ht1 : Tendsto (fun τ : ℍ => disc (heckeGL m p • τ)) atImInfty (𝓝 0) :=
+    discriminant_isZeroAtImInfty.comp (tendsto_smul_atImInfty (heckeGL_10 hm hp))
   simpa using ht1.mul_const (((m : ℝ) : ℂ) ^ (11 : ℤ) * (((m / p.1 : ℕ) : ℂ) ^ (-12 : ℤ)))
 
 private noncomputable def heckeDelta (m : ℕ) (hm : 0 < m) : CuspForm 𝒮ℒ 12 where
@@ -691,13 +695,13 @@ private noncomputable def heckeDelta (m : ℕ) (hm : 0 < m) : CuspForm 𝒮ℒ 1
     obtain ⟨γ, rfl⟩ := hA
     exact heckeFun_slash_eq hm γ
   holo' := mdifferentiable_finset_sum (heckeSet m)
-    (fun p => ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m p)
+    (fun p => disc ∣[(12 : ℤ)] heckeGL m p)
     (fun p _ => CuspForm.discriminant.holo'.slash 12 (heckeGL m p))
   zero_at_cusps' hc := by
     rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
     rw [OnePoint.isZeroAt_iff_forall_SL2Z hc]
     intro γ _
-    rw [ModularForm.SL_slash, heckeFun_slash_eq hm γ]
+    rw [SL_slash, heckeFun_slash_eq hm γ]
     exact heckeFun_isZeroAtImInfty hm
 
 /- Root-of-unity sum and q-expansion of heckeDelta m -/
@@ -708,20 +712,20 @@ private lemma hasSum_finset_sum {ι α : Type*} (s : Finset ι) (f : ι → α �
   classical
   induction s using Finset.induction_on with
   | empty =>
-    simpa only [Finset.sum_empty] using hasSum_zero
+    simpa only [sum_empty] using hasSum_zero
   | insert i s hi ih =>
-    simp_rw [Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self i s)).add
-      (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
+    simp_rw [sum_insert hi]
+    exact (hf i (mem_insert_self i s)).add
+      (ih fun j hj => hf j (mem_insert_of_mem hj))
 
 private lemma sum_exp_div_eq (d : ℕ) (hd : 0 < d) (k : ℕ) :
-    ∑ b ∈ Finset.range d, Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) =
+    ∑ b ∈ range d, exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) =
       if d ∣ k then (d : ℂ) else 0 := by
-  let ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (d : ℂ))
+  let ζ : ℂ := exp (2 * Real.pi * Complex.I * (k : ℂ) / (d : ℂ))
   have hpow (b : ℕ) : ζ ^ b =
-      Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) := by
+      exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) := by
     dsimp [ζ]
-    rw [← Complex.exp_nat_mul]
+    rw [← exp_nat_mul]
     congr 1
     ring
   simp_rw [← hpow]
@@ -733,17 +737,17 @@ private lemma sum_exp_div_eq (d : ℕ) (hd : 0 < d) (k : ℕ) :
       have harg : 2 * Real.pi * Complex.I * ((d * j : ℕ) : ℂ) / (d : ℂ) =
           (j : ℂ) * (2 * Real.pi * Complex.I) := by
         push_cast; field_simp [hdC]
-      rw [harg, Complex.exp_nat_mul, Complex.exp_two_pi_mul_I, one_pow]
+      rw [harg, exp_nat_mul, exp_two_pi_mul_I, one_pow]
     simp [hζ]
   · have hζd : ζ ^ d = 1 := by
       rw [hpow d]
       have harg : 2 * Real.pi * Complex.I * (k : ℂ) * (d : ℂ) / (d : ℂ) =
           (k : ℂ) * (2 * Real.pi * Complex.I) := by
         field_simp [hdC]
-      rw [harg, Complex.exp_nat_mul, Complex.exp_two_pi_mul_I, one_pow]
+      rw [harg, exp_nat_mul, exp_two_pi_mul_I, one_pow]
     have hζ_ne : ζ ≠ 1 := by
       intro h1
-      obtain ⟨t, ht⟩ := Complex.exp_eq_one_iff.mp h1
+      obtain ⟨t, ht⟩ := exp_eq_one_iff.mp h1
       have h2piI : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
         simp [Real.pi_ne_zero, Complex.I_ne_zero]
       have hdiv : (k : ℂ) / (d : ℂ) = (t : ℂ) := by
@@ -764,10 +768,10 @@ private lemma sum_exp_div_eq (d : ℕ) (hd : 0 < d) (k : ℕ) :
 private lemma hasSum_hecke_slice {m a : ℕ} (hm : 0 < m) (ha_div : a ∈ m.divisors) (τ : ℍ) :
     HasSum
       (fun n : ℕ =>
-        (if a ∣ n then (a : ℂ) ^ 11 * (OMA.TauSeries.τ ((m / a) * (n / a)) : ℂ) else 0) *
+        (if a ∣ n then (a : ℂ) ^ 11 * (ta ((m / a) * (n / a)) : ℂ) else 0) *
           qParam 1 τ ^ n)
-      (∑ b ∈ Finset.range (m / a),
-        (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m (a, b)) τ) := by
+      (∑ b ∈ range (m / a),
+        (disc ∣[(12 : ℤ)] heckeGL m (a, b)) τ) := by
   have ha_dvd : a ∣ m := (Nat.mem_divisors.mp ha_div).1
   have ha_pos : 0 < a := Nat.pos_of_dvd_of_pos ha_dvd hm
   let d : ℕ := m / a
@@ -778,23 +782,23 @@ private lemma hasSum_hecke_slice {m a : ℕ} (hm : 0 < m) (ha_div : a ∈ m.divi
     rw [hd0, mul_zero] at had
     exact hm.ne' had.symm
   have hdC : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hd_pos.ne'
-  have hterm : ∀ b ∈ Finset.range d,
+  have hterm : ∀ b ∈ range d,
       HasSum
         (fun k : ℕ =>
           ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) *
-            ((OMA.TauSeries.τ k : ℂ) * qParam 1 ((heckeGL m (a, b) • τ : ℍ) : ℂ) ^ k))
-        ((ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m (a, b)) τ) := by
+            ((ta k : ℂ) * qParam 1 ((heckeGL m (a, b) • τ : ℍ) : ℂ) ^ k))
+        ((disc ∣[(12 : ℤ)] heckeGL m (a, b)) τ) := by
     intro b hb
-    have hp : (a, b) ∈ heckeSet m := (mem_heckeSet hm).mpr ⟨ha_dvd, Finset.mem_range.mp hb⟩
+    have hp : (a, b) ∈ heckeSet m := (mem_heckeSet hm).mpr ⟨ha_dvd, mem_range.mp hb⟩
     have hdet_pos : 0 < (heckeGL m (a, b)).det.val := by rw [heckeGL_det hm hp]; positivity
     have hs := ModularForm.hasSum_qExpansion (f := CuspForm.discriminant) one_pos
       one_mem_strictPeriods_SL (heckeGL m (a, b) • τ)
     simp only [CuspForm.coe_discriminant, discriminant_qExpansion_coeff_eq_tau] at hs
     have hs' := hs.mul_left ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ)))
     have hval : ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) *
-        ModularForm.discriminant (heckeGL m (a, b) • τ) =
-        (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m (a, b)) τ := by
-      rw [ModularForm.slash_apply, UpperHalfPlane.σ, if_pos hdet_pos, heckeGL_det hm hp,
+        disc (heckeGL m (a, b) • τ) =
+        (disc ∣[(12 : ℤ)] heckeGL m (a, b)) τ := by
+      rw [slash_apply, σ, if_pos hdet_pos, heckeGL_det hm hp,
         abs_of_pos (by positivity : (0 : ℝ) < m), heckeGL_denom hm hp τ]
       simp only [ContinuousAlgEquiv.refl_apply]
       rw [show (12 : ℤ) - 1 = (11 : ℕ) by rfl, zpow_natCast]
@@ -802,42 +806,42 @@ private lemma hasSum_hecke_slice {m a : ℕ} (hm : 0 < m) (ha_div : a ∈ m.divi
       push_cast
       ring
     rwa [hval] at hs'
-  have hsum_k := hasSum_finset_sum (Finset.range d) _ _ hterm
+  have hsum_k := hasSum_finset_sum (range d) _ _ hterm
   have hsimp_k : ∀ k : ℕ,
-      (∑ b ∈ Finset.range d,
+      (∑ b ∈ range d,
         ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) *
-          ((OMA.TauSeries.τ k : ℂ) * qParam 1 ((heckeGL m (a, b) • τ : ℍ) : ℂ) ^ k)) =
+          ((ta k : ℂ) * qParam 1 ((heckeGL m (a, b) • τ : ℍ) : ℂ) ^ k)) =
       if d ∣ k then
-        (a : ℂ) ^ 11 * (OMA.TauSeries.τ k : ℂ) * qParam 1 τ ^ (a * (k / d))
+        (a : ℂ) ^ 11 * (ta k : ℂ) * qParam 1 τ ^ (a * (k / d))
       else 0 := by
     intro k
-    have hq_split : ∀ b ∈ Finset.range d,
+    have hq_split : ∀ b ∈ range d,
         qParam 1 ((heckeGL m (a, b) • τ : ℍ) : ℂ) ^ k =
-          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
-          Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) := by
+          exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
+          exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) := by
       intro b hb
-      have hp : (a, b) ∈ heckeSet m := (mem_heckeSet hm).mpr ⟨ha_dvd, Finset.mem_range.mp hb⟩
+      have hp : (a, b) ∈ heckeSet m := (mem_heckeSet hm).mpr ⟨ha_dvd, mem_range.mp hb⟩
       have hdet_pos : 0 < (heckeGL m (a, b)).det.val := by rw [heckeGL_det hm hp]; positivity
-      rw [qParam, ← Complex.exp_nat_mul, coe_smul_of_det_pos hdet_pos,
-        heckeGL_num hm hp τ, heckeGL_denom hm hp τ, ← Complex.exp_add]
+      rw [qParam, ← exp_nat_mul, coe_smul_of_det_pos hdet_pos,
+        heckeGL_num hm hp τ, heckeGL_denom hm hp τ, ← exp_add]
       congr 1
       dsimp [d]
       ring
-    calc ∑ b ∈ Finset.range d,
+    calc ∑ b ∈ range d,
           ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) *
-            ((OMA.TauSeries.τ k : ℂ) * qParam 1 ((heckeGL m (a, b) • τ : ℍ) : ℂ) ^ k)
-        = ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) * (OMA.TauSeries.τ k : ℂ) *
-            Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
-            ∑ b ∈ Finset.range d,
-              Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun b hb => ?_
+            ((ta k : ℂ) * qParam 1 ((heckeGL m (a, b) • τ : ℍ) : ℂ) ^ k)
+        = ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) * (ta k : ℂ) *
+            exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
+            ∑ b ∈ range d,
+              exp (2 * Real.pi * Complex.I * (k : ℂ) * (b : ℂ) / (d : ℂ)) := by
+          rw [mul_sum]
+          refine sum_congr rfl fun b hb => ?_
           rw [hq_split b hb]; ring
-      _ = ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) * (OMA.TauSeries.τ k : ℂ) *
-            Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
+      _ = ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) * (ta k : ℂ) *
+            exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
             (if d ∣ k then (d : ℂ) else 0) := by rw [sum_exp_div_eq d hd_pos k]
       _ = if d ∣ k then
-            (a : ℂ) ^ 11 * (OMA.TauSeries.τ k : ℂ) * qParam 1 τ ^ (a * (k / d))
+            (a : ℂ) ^ 11 * (ta k : ℂ) * qParam 1 τ ^ (a * (k / d))
           else 0 := by
           split_ifs with hdvd
           · have hpref : (m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ)) * (d : ℂ) = (a : ℂ) ^ 11 := by
@@ -845,9 +849,9 @@ private lemma hasSum_hecke_slice {m a : ℕ} (hm : 0 < m) (ha_div : a ∈ m.divi
               rw [hmC, mul_pow, zpow_neg]
               field_simp [hdC]
             have hexp :
-                Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) =
+                exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) =
                   qParam 1 τ ^ (a * (k / d)) := by
-              rw [qParam, ← Complex.exp_nat_mul]
+              rw [qParam, ← exp_nat_mul]
               congr 1
               have hkC : (k : ℂ) = (d : ℂ) * ((k / d : ℕ) : ℂ) := by
                 exact_mod_cast (Nat.mul_div_cancel' hdvd).symm
@@ -855,23 +859,23 @@ private lemma hasSum_hecke_slice {m a : ℕ} (hm : 0 < m) (ha_div : a ∈ m.divi
               push_cast
               field_simp [hdC]
             rw [← hexp]
-            calc ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) * (OMA.TauSeries.τ k : ℂ) *
-                    Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
+            calc ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ))) * (ta k : ℂ) *
+                    exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) *
                     (d : ℂ)
-                = ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ)) * (d : ℂ)) * (OMA.TauSeries.τ k : ℂ) *
-                    Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) := by
+                = ((m : ℂ) ^ 11 * ((d : ℂ) ^ (-12 : ℤ)) * (d : ℂ)) * (ta k : ℂ) *
+                    exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) := by
                   ring
-              _ = (a : ℂ) ^ 11 * (OMA.TauSeries.τ k : ℂ) *
-                    Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) := by
+              _ = (a : ℂ) ^ 11 * (ta k : ℂ) *
+                    exp (2 * Real.pi * Complex.I * (k : ℂ) * (a : ℂ) * (τ : ℂ) / (d : ℂ)) := by
                   rw [hpref]
           · ring
   simp_rw [hsimp_k] at hsum_k
   -- Reindex k = d * j via Function.Injective.hasSum_iff
   have hinj_d : Function.Injective (fun j : ℕ => d * j) := mul_right_injective₀ hd_pos.ne'
-  have hsum_j : HasSum (fun j : ℕ => (a : ℂ) ^ 11 * (OMA.TauSeries.τ (d * j) : ℂ) * qParam 1 τ ^ (a * j))
-      (∑ b ∈ Finset.range d, (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m (a, b)) τ) := by
+  have hsum_j : HasSum (fun j : ℕ => (a : ℂ) ^ 11 * (ta (d * j) : ℂ) * qParam 1 τ ^ (a * j))
+      (∑ b ∈ range d, (disc ∣[(12 : ℤ)] heckeGL m (a, b)) τ) := by
     have h1 := (hinj_d.hasSum_iff (f := fun k : ℕ =>
-      if d ∣ k then (a : ℂ) ^ 11 * (OMA.TauSeries.τ k : ℂ) * qParam 1 τ ^ (a * (k / d)) else 0)
+      if d ∣ k then (a : ℂ) ^ 11 * (ta k : ℂ) * qParam 1 τ ^ (a * (k / d)) else 0)
       (by
         intro k hk
         have hnd : ¬ d ∣ k := fun ⟨j, hj⟩ => hk ⟨j, hj.symm⟩
@@ -881,7 +885,7 @@ private lemma hasSum_hecke_slice {m a : ℕ} (hm : 0 < m) (ha_div : a ∈ m.divi
   -- Reindex n = a * j via Function.Injective.hasSum_iff
   have hinj_a : Function.Injective (fun j : ℕ => a * j) := mul_right_injective₀ ha_pos.ne'
   have hsum_n := (hinj_a.hasSum_iff (f := fun n : ℕ =>
-    (if a ∣ n then (a : ℂ) ^ 11 * (OMA.TauSeries.τ (d * (n / a)) : ℂ) else 0) * qParam 1 τ ^ n)
+    (if a ∣ n then (a : ℂ) ^ 11 * (ta (d * (n / a)) : ℂ) else 0) * qParam 1 τ ^ n)
     (by
       intro n hn
       have hna : ¬ a ∣ n := fun ⟨j, hj⟩ => hn ⟨j, hj.symm⟩
@@ -892,44 +896,44 @@ private lemma hasSum_hecke_slice {m a : ℕ} (hm : 0 < m) (ha_div : a ∈ m.divi
 private lemma heckeDelta_qExpansion_coeff (m : ℕ) (hm : 0 < m) (n : ℕ) :
     (qExpansion 1 (heckeDelta m hm)).coeff n =
       ∑ a ∈ m.divisors,
-        if a ∣ n then (a : ℂ) ^ 11 * (OMA.TauSeries.τ ((m / a) * (n / a)) : ℂ) else 0 := by
+        if a ∣ n then (a : ℂ) ^ 11 * (ta ((m / a) * (n / a)) : ℂ) else 0 := by
   symm
   refine ModularFormClass.qExpansion_coeff_unique one_pos one_mem_strictPeriods_SL (f := heckeDelta m hm)
     (c := fun n => ∑ a ∈ m.divisors,
-      if a ∣ n then (a : ℂ) ^ 11 * (OMA.TauSeries.τ ((m / a) * (n / a)) : ℂ) else 0)
+      if a ∣ n then (a : ℂ) ^ 11 * (ta ((m / a) * (n / a)) : ℂ) else 0)
     (fun τ => ?_) n
   have h := hasSum_finset_sum m.divisors _ _ fun a ha => hasSum_hecke_slice hm ha τ
   have hsum_eq :
-      (∑ a ∈ m.divisors, ∑ b ∈ Finset.range (m / a),
-        (ModularForm.discriminant ∣[(12 : ℤ)] heckeGL m (a, b)) τ) = (heckeDelta m hm) τ := by
+      (∑ a ∈ m.divisors, ∑ b ∈ range (m / a),
+        (disc ∣[(12 : ℤ)] heckeGL m (a, b)) τ) = (heckeDelta m hm) τ := by
     change _ = heckeFun m τ
     rw [heckeFun_apply, sum_heckeSet]
   rw [hsum_eq] at h
   refine h.congr_fun fun k => ?_
-  simp only [smul_eq_mul, Finset.sum_mul]
+  simp only [smul_eq_mul, sum_mul]
 
 private lemma tau_hecke_formula (m : ℕ) (hm : 0 < m) (n : ℕ) :
-    OMA.TauSeries.τ m * OMA.TauSeries.τ n =
+    ta m * ta n =
       ∑ a ∈ m.divisors,
-        if a ∣ n then (a : ℤ) ^ 11 * OMA.TauSeries.τ ((m / a) * (n / a)) else 0 := by
+        if a ∣ n then (a : ℤ) ^ 11 * ta ((m / a) * (n / a)) else 0 := by
   obtain ⟨c, hc⟩ := CuspForm.exists_smul_discriminant_of_weight_eq_twelve (heckeDelta m hm)
-  have hq : qExpansion 1 (heckeDelta m hm) = c • qExpansion 1 ModularForm.discriminant := by
+  have hq : qExpansion 1 (heckeDelta m hm) = c • qExpansion 1 disc := by
     have hsmul := ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL c CuspForm.discriminant
     have hcoe : (c • CuspForm.discriminant : ℍ → ℂ) = heckeDelta m hm := congrArg DFunLike.coe hc
     rw [hcoe] at hsmul
     simpa [CuspForm.coe_discriminant] using hsmul
-  have hcoeff (k : ℕ) : c * (OMA.TauSeries.τ k : ℂ) =
+  have hcoeff (k : ℕ) : c * (ta k : ℂ) =
       ∑ a ∈ m.divisors,
-        if a ∣ k then (a : ℂ) ^ 11 * (OMA.TauSeries.τ ((m / a) * (k / a)) : ℂ) else 0 := by
-    have hk := congrArg (PowerSeries.coeff k) hq
+        if a ∣ k then (a : ℂ) ^ 11 * (ta ((m / a) * (k / a)) : ℂ) else 0 := by
+    have hk := congrArg (coeff k) hq
     rw [heckeDelta_qExpansion_coeff m hm k, PowerSeries.coeff_smul, smul_eq_mul,
       discriminant_qExpansion_coeff_eq_tau k] at hk
     exact hk.symm
-  have hc_eq : c = (OMA.TauSeries.τ m : ℂ) := by
+  have hc_eq : c = (ta m : ℂ) := by
     have h1 := hcoeff 1
-    rw [OMA.TauSeries.τ_one, Int.cast_one, mul_one] at h1
+    rw [show ta 1 = 1 from OMA.TauSeries.τ_one, Int.cast_one, mul_one] at h1
     rw [h1]
-    rw [Finset.sum_eq_single 1]
+    rw [sum_eq_single 1]
     · simp
     · intro a _ ha1
       have hnd : ¬ a ∣ 1 := fun h => ha1 (Nat.dvd_one.mp h)
@@ -938,20 +942,20 @@ private lemma tau_hecke_formula (m : ℕ) (hm : 0 < m) (n : ℕ) :
       exact absurd (Nat.one_mem_divisors.mpr hm.ne') h1m
   have hn := hcoeff n
   rw [hc_eq] at hn
-  have hC : ((OMA.TauSeries.τ m * OMA.TauSeries.τ n : ℤ) : ℂ) =
+  have hC : ((ta m * ta n : ℤ) : ℂ) =
       ((∑ a ∈ m.divisors,
-        if a ∣ n then (a : ℤ) ^ 11 * OMA.TauSeries.τ ((m / a) * (n / a)) else 0 : ℤ) : ℂ) := by
+        if a ∣ n then (a : ℤ) ^ 11 * ta ((m / a) * (n / a)) else 0 : ℤ) : ℂ) := by
     push_cast
     exact hn
   exact_mod_cast hC
 
-theorem tau_mul : ∀ a b : ℕ, a.Coprime b → OMA.TauSeries.τ (a*b) = OMA.TauSeries.τ a * OMA.TauSeries.τ b := by
+theorem tau_mul : ∀ a b : ℕ, a.Coprime b → ta (a*b) = ta a * ta b := by
   intro a b hab
   by_cases ha : a = 0
   · subst ha
     simp [OMA.TauSeries.τ_zero]
   have h := tau_hecke_formula a (Nat.pos_of_ne_zero ha) b
-  rw [Finset.sum_eq_single 1] at h
+  rw [sum_eq_single 1] at h
   · simp at h
     exact h.symm
   · intro d hd hd1
@@ -967,6 +971,7 @@ open Finset PowerSeries
 
 -- Coefficient computation adapted from RamanujanTau.lehmer_ramanujan_tau.R1.H4.R1.H1.
 namespace OMA.TauPack
+open Polynomial (eval_finsetSum eval_monomial eval X_mul_divX_add eval_add eval_mul eval_X eval_C coeff_divX eval_pow finsetSum_coeff eval_eq_sum_range')
 
 private def base : ℕ := 2^1008
 private def index (j : ℕ) : ℤ := (j : ℤ) - 205
@@ -991,8 +996,8 @@ private theorem pack_eq (n : ℕ) :
       sum_range_succ, ih, Nat.shiftLeft_eq, base, ← pow_mul]
 
 private theorem packed_eq : packed = poly.eval base := by
-  rw [packed, pack_eq, poly, Polynomial.eval_finsetSum]
-  simp only [Polynomial.eval_monomial]
+  rw [packed, pack_eq, poly, eval_finsetSum]
+  simp only [eval_monomial]
 
 private theorem degree_bound {i : ℤ} {n : ℕ} (h : pentagonal i = n) (hn : n < 62189) :
     -205 ≤ i ∧ i ≤ 205 := by
@@ -1019,7 +1024,7 @@ private noncomputable def lifted : (ZMod 6748870971)⟦X⟧ :=
 
 private theorem lifted_coeff (n : ℕ) (hn : n < 62189) :
     coeff n lifted = coeff n (pentagonalSeries (ZMod 6748870971)) := by
-  rw [lifted, Polynomial.coeff_coe, Polynomial.coeff_map, poly, Polynomial.finsetSum_coeff]
+  rw [lifted, Polynomial.coeff_coe, Polynomial.coeff_map, poly, finsetSum_coeff]
   push_cast
   by_cases h : n ∈ Set.range pentagonal
   · obtain ⟨i, hi⟩ := h
@@ -1028,7 +1033,7 @@ private theorem lifted_coeff (n : ℕ) (hn : n < 62189) :
     have hj : index j = i := by unfold j index; omega
     have hjm : j ∈ range 411 := by rw [mem_range]; unfold j; omega
     rw [← hi, coeff_pentagonalSeries_pentagonal]
-    rw [Finset.sum_eq_single j]
+    rw [sum_eq_single j]
     · simp [hj, weight_cast]
     · intro k _ hkj
       have hk : index k ≠ i := by
@@ -1039,7 +1044,7 @@ private theorem lifted_coeff (n : ℕ) (hn : n < 62189) :
       simp [Polynomial.coeff_monomial, pentagonal_inj, hk]
     · exact fun hn => (hn hjm).elim
   · rw [coeff_pentagonalSeries_eq_zero _ h]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro j _
     have hj : pentagonal (index j) ≠ n := fun e => h ⟨_,e⟩
     simp [Polynomial.coeff_monomial, hj]
@@ -1066,32 +1071,32 @@ private theorem get_digit (P : Polynomial ℕ) (b : ℕ) (hb : 0 < b) (i : ℕ)
   induction i generalizing P with
   | zero =>
     rw [pow_zero, Nat.div_one]
-    have he := congrArg (Polynomial.eval b) (Polynomial.X_mul_divX_add P)
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C] at he
+    have he := congrArg (eval b) (X_mul_divX_add P)
+    simp only [eval_add, eval_mul, eval_X, eval_C] at he
     rw [← he, Nat.add_mod, Nat.mul_mod_right, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt (h 0)]
   | succ i ih =>
-    have he := congrArg (Polynomial.eval b) (Polynomial.X_mul_divX_add P)
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C] at he
+    have he := congrArg (eval b) (X_mul_divX_add P)
+    simp only [eval_add, eval_mul, eval_X, eval_C] at he
     have hd : P.eval b / b = P.divX.eval b := by
       rw [← he, Nat.mul_add_div hb, Nat.div_eq_of_lt (h 0), add_zero]
     rw [show b^(i+1) = b * b^i by rw [pow_succ, Nat.mul_comm],
-      ← Nat.div_div_eq_div_mul, hd, ih, Polynomial.coeff_divX]
+      ← Nat.div_div_eq_div_mul, hd, ih, coeff_divX]
     intro j
-    rw [Polynomial.coeff_divX]
+    rw [coeff_divX]
     exact h _
 
 private theorem digit_bound (i : ℕ) : (poly^24).coeff i < base := by
   let P := poly^24
   have h1 : P.coeff i ≤ P.eval 1 := by
     let N := max i P.natDegree + 1
-    rw [Polynomial.eval_eq_sum_range' (n := N) (by dsimp [N]; omega) 1]
+    rw [eval_eq_sum_range' (n := N) (by dsimp [N]; omega) 1]
     simp only [one_pow, mul_one]
-    exact Finset.single_le_sum (fun j _ => Nat.zero_le _) (mem_range.mpr (by dsimp [N]; omega))
+    exact single_le_sum (fun j _ => Nat.zero_le _) (mem_range.mpr (by dsimp [N]; omega))
   have hP : poly.eval 1 ≤ 411*6748870970 := by
-    rw [poly, Polynomial.eval_finsetSum]
-    simp only [Polynomial.eval_monomial, one_pow, mul_one]
+    rw [poly, eval_finsetSum]
+    simp only [eval_monomial, one_pow, mul_one]
     calc
-      _ ≤ ∑ j ∈ range 411, (6748870970 : ℕ) := Finset.sum_le_sum (by
+      _ ≤ ∑ j ∈ range 411, (6748870970 : ℕ) := sum_le_sum (by
         intro j _
         unfold weight
         split <;> decide)
@@ -1101,7 +1106,7 @@ private theorem digit_bound (i : ℕ) : (poly^24).coeff i < base := by
       _ < (2^42)^24 := Nat.pow_lt_pow_left (by decide) (by decide)
       _ = base := by rw [← pow_mul]; rfl
   have htop : P.eval 1 ≤ (411*6748870970)^24 := by
-    simpa only [P, Polynomial.eval_pow] using Nat.pow_le_pow_left hP 24
+    simpa only [P, eval_pow] using Nat.pow_le_pow_left hP 24
   exact h1.trans_lt (htop.trans_lt hb)
 
 private def force {α : Type} (n : ℕ) (f : ℕ → α) : α :=
@@ -1160,7 +1165,7 @@ private theorem digit_cut (v m n : ℕ) (h : n < m) : digit (cut m v) n = digit 
 
 private theorem digit_coeff (m n : ℕ) (h : n < m) :
     digit (encoded m) n = (poly^24).coeff n % 6748870971 := by
-  rw [encoded_eq, digit_cut _ _ _ h, digit_arith, packed_eq, ← Polynomial.eval_pow,
+  rw [encoded_eq, digit_cut _ _ _ h, digit_arith, packed_eq, ← eval_pow,
     get_digit _ _ (by unfold base; positivity) _ digit_bound]
 
 private theorem map_pentagonalSeries : map (Int.castRingHom (ZMod 6748870971)) (pentagonalSeries ℤ) =
@@ -1172,7 +1177,7 @@ private theorem map_pentagonalSeries : map (Int.castRingHom (ZMod 6748870971)) (
   · simp [coeff_map, coeff_pentagonalSeries_eq_zero _ hn]
 
 private theorem tau_cast (n : ℕ) (hn : n < 62189) :
-    (OMA.TauSeries.τ (n+1) : ZMod 6748870971) = ((poly^24).coeff n : ZMod 6748870971) := by
+    (ta (n+1) : ZMod 6748870971) = ((poly^24).coeff n : ZMod 6748870971) := by
   change (Int.castRingHom (ZMod 6748870971)) (coeff (n+1) OMA.TauSeries.Δ) = _
   rw [← coeff_map, OMA.TauSeries.euler_product,
     map_mul, map_X, map_pow, map_pentagonalSeries, coeff_succ_X_mul, poly_pow_coeff _ hn]
@@ -1187,11 +1192,11 @@ private theorem residues_checked : checkResidues = true := by
   decide +kernel
 
 private theorem tau_digit (i : ℕ) (hi : i < 58741) :
-    (OMA.TauSeries.τ (i + 1) : ZMod 6748870971) =
+    (ta (i + 1) : ZMod 6748870971) =
       (digit (encoded 58741) i : ZMod 6748870971) := by
   rw [tau_cast i (by omega), digit_coeff _ _ hi, ZMod.natCast_mod]
 
-theorem witness_residue : (OMA.TauSeries.τ 6748870972 : ZMod 6748870971) = 1 := by
+theorem witness_residue : (ta 6748870972 : ZMod 6748870971) = 1 := by
   have checks := residues_checked
   rw [checkResidues, force_eq] at checks
   simp only [Bool.and_eq_true, beq_iff_eq] at checks
