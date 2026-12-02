@@ -65,62 +65,40 @@ lemma spc0_cyc {m u p q : ℕ} (hm : 3 ≤ m) (hu : u < m) (hp : p < m) (hq : q 
     (h : cyc m p q) : spc0 m u p ≠ spc0 m u q := by
   unfold spc0 rel nxt cyc at *; split_ifs <;> omega
 
+private lemma twoCol {m : ℕ} {f : ℕ → ℕ} {a b : ℕ} (hm : 3 ≤ m) (hodd : m % 2 = 1)
+    (hproper : ∀ p q, p < m → q < m → cyc m p q → f p ≠ f q)
+    (forall_ab : ∀ p, p < m → f p = a ∨ f p = b) (h0 : f 0 = a) : False := by
+  have claim : ∀ j, j < m → f j = if j % 2 = 0 then a else b := by
+    intro j
+    induction j with
+    | zero => intro _; simp [h0]
+    | succ j ih =>
+      intro hj1
+      have hj : j < m := by omega
+      have hne := hproper j (j + 1) hj hj1 ⟨by omega, Or.inl rfl⟩
+      rw [ih hj] at hne
+      by_cases hev : j % 2 = 0
+      · have hev1 : ¬ (j + 1) % 2 = 0 := by omega
+        simp only [hev, hev1, reduceIte] at hne ⊢
+        rcases forall_ab (j + 1) hj1 with hja | hjb
+        · exact absurd hja.symm hne
+        · exact hjb
+      · have hev1 : (j + 1) % 2 = 0 := by omega
+        simp only [hev, hev1, reduceIte] at hne ⊢
+        rcases forall_ab (j + 1) hj1 with hja | hjb
+        · exact hja
+        · exact absurd hjb.symm hne
+  refine hproper (m - 1) 0 (by omega) (by omega) ⟨by omega, Or.inr (Or.inr (Or.inr ⟨rfl, by omega⟩))⟩ ?_
+  rw [claim (m - 1) (by omega), if_pos (by omega : (m - 1) % 2 = 0)]
+  exact h0.symm
 lemma no_two_col_cyc {m : ℕ} (hm : 3 ≤ m) (hodd : m % 2 = 1)
     (f : ℕ → ℕ) (hproper : ∀ p q, p < m → q < m → cyc m p q → f p ≠ f q)
     {a b : ℕ} (forall_ab : ∀ p, p < m → f p = a ∨ f p = b) : False := by
   have h0 : 0 < m := by omega
   by_cases hf0 : f 0 = a
-  · have claim : ∀ j, j < m → f j = if j % 2 = 0 then a else b := by
-      intro j
-      induction j with
-      | zero => intro _; simp [hf0]
-      | succ j ih =>
-        intro hj1
-        have hj : j < m := by omega
-        have hne := hproper j (j + 1) hj hj1 ⟨by omega, Or.inl rfl⟩
-        rw [ih hj] at hne
-        by_cases hev : j % 2 = 0
-        · have hev1 : ¬ (j + 1) % 2 = 0 := by omega
-          simp only [hev, hev1, ↓reduceIte] at hne ⊢
-          rcases forall_ab (j + 1) hj1 with hja | hjb
-          · exact absurd hja.symm hne
-          · exact hjb
-        · have hev1 : (j + 1) % 2 = 0 := by omega
-          simp only [hev, hev1, ↓reduceIte] at hne ⊢
-          rcases forall_ab (j + 1) hj1 with hja | hjb
-          · exact hja
-          · exact absurd hjb.symm hne
-    have hlast : m - 1 < m := by omega
-    have e1 := claim (m - 1) hlast
-    rw [if_pos (by omega : (m - 1) % 2 = 0)] at e1
-    exact hproper (m - 1) 0 hlast h0 ⟨by omega, Or.inr (Or.inr (Or.inr ⟨rfl, by omega⟩))⟩
-      (e1.trans hf0.symm)
+  · exact twoCol hm hodd hproper forall_ab hf0
   · have hf0b : f 0 = b := (forall_ab 0 h0).resolve_left hf0
-    have claim : ∀ j, j < m → f j = if j % 2 = 0 then b else a := by
-      intro j
-      induction j with
-      | zero => intro _; simp [hf0b]
-      | succ j ih =>
-        intro hj1
-        have hj : j < m := by omega
-        have hne := hproper j (j + 1) hj hj1 ⟨by omega, Or.inl rfl⟩
-        rw [ih hj] at hne
-        by_cases hev : j % 2 = 0
-        · have hev1 : ¬ (j + 1) % 2 = 0 := by omega
-          simp only [hev, hev1, ↓reduceIte] at hne ⊢
-          rcases forall_ab (j + 1) hj1 with hja | hjb
-          · exact hja
-          · exact absurd hjb.symm hne
-        · have hev1 : (j + 1) % 2 = 0 := by omega
-          simp only [hev, hev1, ↓reduceIte] at hne ⊢
-          rcases forall_ab (j + 1) hj1 with hja | hjb
-          · exact absurd hja.symm hne
-          · exact hjb
-    have hlast : m - 1 < m := by omega
-    have e1 := claim (m - 1) hlast
-    rw [if_pos (by omega : (m - 1) % 2 = 0)] at e1
-    exact hproper (m - 1) 0 hlast h0 ⟨by omega, Or.inr (Or.inr (Or.inr ⟨rfl, by omega⟩))⟩
-      (e1.trans hf0b.symm)
+    exact @twoCol m f b a hm hodd hproper (fun p hp => (forall_ab p hp).symm) hf0b
 
 lemma no_avoid_one_of_three {m : ℕ} (hm : 3 ≤ m) (hodd : m % 2 = 1)
     (f : ℕ → Fin 3) (hproper : ∀ p q, p < m → q < m → cyc m p q → f p ≠ f q)
@@ -431,7 +409,7 @@ lemma cyc_orient {α : Type*} {m : ℕ} (f : Fin m → α) {i j : Fin m} (hij : 
   · exact ⟨i, j, rfl, h⟩
   · exact ⟨j, i, Sym2.eq_swap, by unfold cyc at hij; have := i.isLt; have := j.isLt; omega⟩
 
-lemma toftRaw_del_A {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
+lemma dA {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
     (i j : Fin m₁) (hij : cyc m₁ i.val j.val) :
     ((toftRaw m₁ m₂).deleteEdges {s(.A i, .A j)}).Colorable 3 := by
   obtain ⟨u, w, hpair, hjs⟩ := cyc_orient (ToftV.A (m₂ := m₂)) hij
@@ -450,8 +428,7 @@ lemma toftRaw_del_A {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
       | D q => dsimp only; exact spcShift_lt m₂ 0 q.val)
     ?_
   intro x y hxy
-  rw [deleteEdges_adj] at hxy
-  obtain ⟨hadj, hne⟩ := hxy
+  obtain ⟨hadj, hne⟩ := deleteEdges_adj.1 hxy
   rcases x with p | p | p | p <;> rcases y with q | q | q | q <;>
     dsimp only <;> simp only [toftRaw, toftAdj] at hadj
   · have hneq := brk_cyc hm₁ p.isLt q.isLt w.isLt hjs hadj (by
@@ -467,7 +444,7 @@ lemma toftRaw_del_A {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
   · subst hadj; exact spcShift_vs_two_one 0 p.val
   · exact spcShift_cyc hm₂ (by omega) p.isLt q.isLt hadj
 
-lemma toftRaw_del_D {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
+lemma dD {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
     (i j : Fin m₂) (hij : cyc m₂ i.val j.val) :
     ((toftRaw m₁ m₂).deleteEdges {s(.D i, .D j)}).Colorable 3 := by
   obtain ⟨u, w, hpair, hjs⟩ := cyc_orient (ToftV.D (m₁ := m₁)) hij
@@ -486,8 +463,7 @@ lemma toftRaw_del_D {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
       | D q => dsimp only; have := brk_lt m₂ w.val q.val; omega)
     ?_
   intro x y hxy
-  rw [deleteEdges_adj] at hxy
-  obtain ⟨hadj, hne⟩ := hxy
+  obtain ⟨hadj, hne⟩ := deleteEdges_adj.1 hxy
   rcases x with p | p | p | p <;> rcases y with q | q | q | q <;>
     dsimp only <;> simp only [toftRaw, toftAdj] at hadj
   · exact spcShift_cyc hm₁ (by omega) p.isLt q.isLt hadj
@@ -503,7 +479,7 @@ lemma toftRaw_del_D {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
       · exact hne (by rw [Fin.ext h1, Fin.ext h2, Sym2.eq_swap]; exact Set.mem_singleton _))
     omega
 
-lemma toftRaw_del_AB {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂) (i₀ : Fin m₁) :
+lemma dAB {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂) (i₀ : Fin m₁) :
     ((toftRaw m₁ m₂).deleteEdges {s(.A i₀, .B i₀)}).Colorable 3 := by
   refine colorable_of _ 3
     (fun v => match v with
@@ -519,8 +495,7 @@ lemma toftRaw_del_AB {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
       | D q => dsimp only; exact spcShift_lt m₂ 0 q.val)
     ?_
   intro x y hxy
-  rw [deleteEdges_adj] at hxy
-  obtain ⟨hadj, hne⟩ := hxy
+  obtain ⟨hadj, hne⟩ := deleteEdges_adj.1 hxy
   rcases x with p | p | p | p <;> rcases y with q | q | q | q <;>
     dsimp only <;> simp only [toftRaw, toftAdj] at hadj
   · exact spc0_cyc hm₁ i₀.isLt p.isLt q.isLt hadj
@@ -540,7 +515,7 @@ lemma toftRaw_del_AB {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
   · subst hadj; exact spcShift_vs_two_one 0 p.val
   · exact spcShift_cyc hm₂ (by omega) p.isLt q.isLt hadj
 
-lemma toftRaw_del_CD {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂) (j₀ : Fin m₂) :
+lemma dCD {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂) (j₀ : Fin m₂) :
     ((toftRaw m₁ m₂).deleteEdges {s(.C j₀, .D j₀)}).Colorable 3 := by
   refine colorable_of _ 3
     (fun v => match v with
@@ -556,8 +531,7 @@ lemma toftRaw_del_CD {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
       | D q => dsimp only; exact spc0_lt m₂ j₀.val q.val)
     ?_
   intro x y hxy
-  rw [deleteEdges_adj] at hxy
-  obtain ⟨hadj, hne⟩ := hxy
+  obtain ⟨hadj, hne⟩ := deleteEdges_adj.1 hxy
   rcases x with p | p | p | p <;> rcases y with q | q | q | q <;>
     dsimp only <;> simp only [toftRaw, toftAdj] at hadj
   · exact spcShift_cyc hm₁ (by omega) p.isLt q.isLt hadj
@@ -577,7 +551,7 @@ lemma toftRaw_del_CD {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
     unfold spc0; rw [if_neg hpj]; omega
   · exact spc0_cyc hm₂ j₀.isLt p.isLt q.isLt hadj
 
-lemma toftRaw_del_BC {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂) (i₀ : Fin m₁) (j₀ : Fin m₂) :
+lemma dBC {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂) (i₀ : Fin m₁) (j₀ : Fin m₂) :
     ((toftRaw m₁ m₂).deleteEdges {s(.B i₀, .C j₀)}).Colorable 3 := by
   refine colorable_of _ 3
     (fun v => match v with
@@ -593,8 +567,7 @@ lemma toftRaw_del_BC {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂)
       | D q => dsimp only; exact spcShift_lt m₂ j₀.val q.val)
     ?_
   intro x y hxy
-  rw [deleteEdges_adj] at hxy
-  obtain ⟨hadj, hne⟩ := hxy
+  obtain ⟨hadj, hne⟩ := deleteEdges_adj.1 hxy
   rcases x with p | p | p | p <;> rcases y with q | q | q | q <;>
     dsimp only <;> simp only [toftRaw, toftAdj] at hadj
   · exact spc0_cyc hm₁ i₀.isLt p.isLt q.isLt hadj
@@ -637,14 +610,14 @@ lemma toftGraph_critical {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (ho₁ : m₁ % 
     ?_
   intro u w huw
   cases u <;> cases w <;> simp only [toftRaw, toftAdj] at huw
-  · exact toftRaw_del_A hm₁ hm₂ _ _ huw
-  · subst huw; exact toftRaw_del_AB hm₁ hm₂ _
-  · subst huw; rw [Sym2.eq_swap]; exact toftRaw_del_AB hm₁ hm₂ _
-  · exact toftRaw_del_BC hm₁ hm₂ _ _
-  · rw [Sym2.eq_swap]; exact toftRaw_del_BC hm₁ hm₂ _ _
-  · subst huw; exact toftRaw_del_CD hm₁ hm₂ _
-  · subst huw; rw [Sym2.eq_swap]; exact toftRaw_del_CD hm₁ hm₂ _
-  · exact toftRaw_del_D hm₁ hm₂ _ _ huw
+  · exact dA hm₁ hm₂ _ _ huw
+  · subst huw; exact dAB hm₁ hm₂ _
+  · subst huw; rw [Sym2.eq_swap]; exact dAB hm₁ hm₂ _
+  · exact dBC hm₁ hm₂ _ _
+  · rw [Sym2.eq_swap]; exact dBC hm₁ hm₂ _ _
+  · subst huw; exact dCD hm₁ hm₂ _
+  · subst huw; rw [Sym2.eq_swap]; exact dCD hm₁ hm₂ _
+  · exact dD hm₁ hm₂ _ _ huw
 
 lemma toftRaw_degree {m₁ m₂ : ℕ} (hm₁ : 3 ≤ m₁) (hm₂ : 3 ≤ m₂) (v : ToftV m₁ m₂) :
     (toftRaw m₁ m₂).degree v =
@@ -844,6 +817,61 @@ def joinGraph {n₁ n₂ : ℕ} (G₁ : SimpleGraph (Fin n₁)) (G₂ : SimpleGr
     SimpleGraph (Fin (n₁ + n₂)) :=
   (joinSum G₁ G₂).map finSumFinEquiv.toEmbedding
 
+private lemma jmix {n₁ n₂ k₁ k₂ : ℕ} {G₁ : SimpleGraph (Fin n₁)} {G₂ : SimpleGraph (Fin n₂)}
+    (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂) (h₁ : Erdos917.IsKCritical G₁ k₁) (h₂ : Erdos917.IsKCritical G₂ k₂)
+    (x : Fin n₁) (y : Fin n₂) :
+    ((joinSum G₁ G₂).deleteEdges {s(.inl x, .inr y)}).Colorable (k₁ + k₂ - 1) := by
+  classical
+  obtain ⟨c₁, hc₁_lt, hc₁_p⟩ := isKCritical_del_vert_colorable hk₁ h₁ x
+  obtain ⟨c₂, hc₂_lt, hc₂_p⟩ := isKCritical_del_vert_colorable hk₂ h₂ y
+  refine colorable_of _ (k₁ + k₂ - 1)
+    (Sum.elim (fun a => if a = x then k₁ + k₂ - 2 else c₁ a)
+      (fun b => if b = y then k₁ + k₂ - 2 else (k₁ - 1) + c₂ b))
+    (fun z => by
+      cases z with
+      | inl a =>
+        simp only [Sum.elim_inl]
+        by_cases ha : a = x
+        · simp [ha]; omega
+        · simp [ha]; have := hc₁_lt a ha; omega
+      | inr b =>
+        simp only [Sum.elim_inr]
+        by_cases hb : b = y
+        · simp [hb]; omega
+        · simp [hb]; have := hc₂_lt b hb; omega)
+    ?_
+  intro a b hab
+  rw [deleteEdges_adj] at hab
+  obtain ⟨hadj, hne⟩ := hab
+  rcases a with a₁ | a₂ <;> rcases b with b₁ | b₂ <;>
+    simp only [joinSum, Sum.elim_inl, Sum.elim_inr] at hadj ⊢
+  · by_cases ha : a₁ = x
+    · have hb : b₁ ≠ x := by rintro rfl; exact G₁.ne_of_adj hadj ha
+      simp only [ha, hb, reduceIte]; have := hc₁_lt b₁ hb; omega
+    · by_cases hb : b₁ = x
+      · simp only [ha, hb, reduceIte]; have := hc₁_lt a₁ ha; omega
+      · simp only [ha, hb, reduceIte]; exact hc₁_p a₁ b₁ ha hb hadj
+  · by_cases ha : a₁ = x
+    · by_cases hb : b₂ = y
+      · exfalso; exact hne (by subst ha hb; exact Set.mem_singleton _)
+      · simp only [ha, hb, reduceIte]; have := hc₂_lt b₂ hb; omega
+    · by_cases hb : b₂ = y
+      · simp only [ha, hb, reduceIte]; have := hc₁_lt a₁ ha; omega
+      · simp only [ha, hb, reduceIte]; have := hc₁_lt a₁ ha; omega
+  · by_cases ha : a₂ = y
+    · by_cases hb : b₁ = x
+      · exfalso; exact hne (by subst ha hb; rw [Sym2.eq_swap]; exact Set.mem_singleton _)
+      · simp only [ha, hb, reduceIte]; have := hc₁_lt b₁ hb; omega
+    · by_cases hb : b₁ = x
+      · simp only [ha, hb, reduceIte]; have := hc₂_lt a₂ ha; omega
+      · simp only [ha, hb, reduceIte]; have := hc₁_lt b₁ hb; omega
+  · by_cases ha : a₂ = y
+    · have hb : b₂ ≠ y := by rintro rfl; exact G₂.ne_of_adj hadj ha
+      simp only [ha, hb, reduceIte]; have := hc₂_lt b₂ hb; omega
+    · by_cases hb : b₂ = y
+      · simp only [ha, hb, reduceIte]; have := hc₂_lt a₂ ha; omega
+      · simp only [ha, hb, reduceIte]; intro heq; exact hc₂_p a₂ b₂ ha hb hadj (by omega)
+
 lemma joinGraph_critical {n₁ n₂ k₁ k₂ : ℕ} {G₁ : SimpleGraph (Fin n₁)} {G₂ : SimpleGraph (Fin n₂)}
     (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂)
     (h₁ : Erdos917.IsKCritical G₁ k₁) (h₂ : Erdos917.IsKCritical G₂ k₂) :
@@ -932,106 +960,10 @@ lemma joinGraph_critical {n₁ n₂ k₁ k₂ : ℕ} {G₁ : SimpleGraph (Fin n�
       · have := (C₁ b₁).isLt; omega
       · intro heq; exact C₂.valid hadj (Fin.ext (by omega))
     · rename_i x y
-      obtain ⟨c₁, hc₁_lt, hc₁_p⟩ := isKCritical_del_vert_colorable hk₁ h₁ x
-      obtain ⟨c₂, hc₂_lt, hc₂_p⟩ := isKCritical_del_vert_colorable hk₂ h₂ y
-      refine colorable_of _ (k₁ + k₂ - 1)
-        (Sum.elim (fun a => if a = x then k₁ + k₂ - 2 else c₁ a)
-          (fun b => if b = y then k₁ + k₂ - 2 else (k₁ - 1) + c₂ b))
-        (fun z => by
-          cases z with
-          | inl a =>
-            simp only [Sum.elim_inl]
-            by_cases ha : a = x
-            · simp [ha]; omega
-            · simp [ha]; have := hc₁_lt a ha; omega
-          | inr b =>
-            simp only [Sum.elim_inr]
-            by_cases hb : b = y
-            · simp [hb]; omega
-            · simp [hb]; have := hc₂_lt b hb; omega)
-        ?_
-      intro a b hab
-      rw [deleteEdges_adj] at hab
-      obtain ⟨hadj, hne⟩ := hab
-      rcases a with a₁ | a₂ <;> rcases b with b₁ | b₂ <;>
-        simp only [joinSum, Sum.elim_inl, Sum.elim_inr] at hadj ⊢
-      · by_cases ha : a₁ = x
-        · have hb : b₁ ≠ x := by rintro rfl; exact G₁.ne_of_adj hadj ha
-          simp only [ha, hb, ↓reduceIte]; have := hc₁_lt b₁ hb; omega
-        · by_cases hb : b₁ = x
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt a₁ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; exact hc₁_p a₁ b₁ ha hb hadj
-      · by_cases ha : a₁ = x
-        · by_cases hb : b₂ = y
-          · exfalso; exact hne (by subst ha hb; exact Set.mem_singleton _)
-          · simp only [ha, hb, ↓reduceIte]; have := hc₂_lt b₂ hb; omega
-        · by_cases hb : b₂ = y
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt a₁ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt a₁ ha; omega
-      · by_cases ha : a₂ = y
-        · by_cases hb : b₁ = x
-          · exfalso; exact hne (by subst ha hb; rw [Sym2.eq_swap]; exact Set.mem_singleton _)
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt b₁ hb; omega
-        · by_cases hb : b₁ = x
-          · simp only [ha, hb, ↓reduceIte]; have := hc₂_lt a₂ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt b₁ hb; omega
-      · by_cases ha : a₂ = y
-        · have hb : b₂ ≠ y := by rintro rfl; exact G₂.ne_of_adj hadj ha
-          simp only [ha, hb, ↓reduceIte]; have := hc₂_lt b₂ hb; omega
-        · by_cases hb : b₂ = y
-          · simp only [ha, hb, ↓reduceIte]; have := hc₂_lt a₂ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; intro heq; exact hc₂_p a₂ b₂ ha hb hadj (by omega)
+      exact jmix hk₁ hk₂ h₁ h₂ x y
     · rename_i y x
       rw [Sym2.eq_swap]
-      obtain ⟨c₁, hc₁_lt, hc₁_p⟩ := isKCritical_del_vert_colorable hk₁ h₁ x
-      obtain ⟨c₂, hc₂_lt, hc₂_p⟩ := isKCritical_del_vert_colorable hk₂ h₂ y
-      refine colorable_of _ (k₁ + k₂ - 1)
-        (Sum.elim (fun a => if a = x then k₁ + k₂ - 2 else c₁ a)
-          (fun b => if b = y then k₁ + k₂ - 2 else (k₁ - 1) + c₂ b))
-        (fun z => by
-          cases z with
-          | inl a =>
-            simp only [Sum.elim_inl]
-            by_cases ha : a = x
-            · simp [ha]; omega
-            · simp [ha]; have := hc₁_lt a ha; omega
-          | inr b =>
-            simp only [Sum.elim_inr]
-            by_cases hb : b = y
-            · simp [hb]; omega
-            · simp [hb]; have := hc₂_lt b hb; omega)
-        ?_
-      intro a b hab
-      rw [deleteEdges_adj] at hab
-      obtain ⟨hadj, hne⟩ := hab
-      rcases a with a₁ | a₂ <;> rcases b with b₁ | b₂ <;>
-        simp only [joinSum, Sum.elim_inl, Sum.elim_inr] at hadj ⊢
-      · by_cases ha : a₁ = x
-        · have hb : b₁ ≠ x := by rintro rfl; exact G₁.ne_of_adj hadj ha
-          simp only [ha, hb, ↓reduceIte]; have := hc₁_lt b₁ hb; omega
-        · by_cases hb : b₁ = x
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt a₁ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; exact hc₁_p a₁ b₁ ha hb hadj
-      · by_cases ha : a₁ = x
-        · by_cases hb : b₂ = y
-          · exfalso; exact hne (by subst ha hb; exact Set.mem_singleton _)
-          · simp only [ha, hb, ↓reduceIte]; have := hc₂_lt b₂ hb; omega
-        · by_cases hb : b₂ = y
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt a₁ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt a₁ ha; omega
-      · by_cases ha : a₂ = y
-        · by_cases hb : b₁ = x
-          · exfalso; exact hne (by subst ha hb; rw [Sym2.eq_swap]; exact Set.mem_singleton _)
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt b₁ hb; omega
-        · by_cases hb : b₁ = x
-          · simp only [ha, hb, ↓reduceIte]; have := hc₂_lt a₂ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; have := hc₁_lt b₁ hb; omega
-      · by_cases ha : a₂ = y
-        · have hb : b₂ ≠ y := by rintro rfl; exact G₂.ne_of_adj hadj ha
-          simp only [ha, hb, ↓reduceIte]; have := hc₂_lt b₂ hb; omega
-        · by_cases hb : b₂ = y
-          · simp only [ha, hb, ↓reduceIte]; have := hc₂_lt a₂ ha; omega
-          · simp only [ha, hb, ↓reduceIte]; intro heq; exact hc₂_p a₂ b₂ ha hb hadj (by omega)
+      exact jmix hk₁ hk₂ h₁ h₂ x y
     · rename_i x y
       obtain ⟨C₁⟩ := isKCritical_colorable h₁
       obtain ⟨C₂⟩ := isKCritical_del_edge_colorable hk₂ h₂ huw
@@ -1062,6 +994,17 @@ lemma joinGraph_critical {n₁ n₂ k₁ k₂ : ℕ} {G₁ : SimpleGraph (Fin n�
           · exact Sym2.eq_swap
         exact C₂.valid hadj' (Fin.ext (by omega))
 
+private lemma card_union_images {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (s : Finset α) (t : Finset β) :
+    (s.image Sum.inl ∪ t.image Sum.inr).card = s.card + t.card := by
+  rw [card_union_of_disjoint, card_image_of_injective _ Sum.inl_injective,
+    card_image_of_injective _ Sum.inr_injective]
+  rw [Finset.disjoint_left]
+  intro z hz₁ hz₂
+  obtain ⟨_, _, rfl⟩ := mem_image.mp hz₁
+  obtain ⟨_, _, h⟩ := mem_image.mp hz₂
+  cases h
+
 lemma joinGraph_ncard_edges {n₁ n₂ : ℕ} (G₁ : SimpleGraph (Fin n₁)) (G₂ : SimpleGraph (Fin n₂)) :
     (joinGraph G₁ G₂).edgeSet.ncard = G₁.edgeSet.ncard + G₂.edgeSet.ncard + n₁ * n₂ := by
   classical
@@ -1077,13 +1020,7 @@ lemma joinGraph_ncard_edges {n₁ n₂ : ℕ} (G₁ : SimpleGraph (Fin n₁)) (G
       ext z
       simp only [mem_union, mem_filter, mem_univ, true_and, mem_image]
       cases z <;> simp [joinSum]
-    rw [hset, card_union_of_disjoint, card_image_of_injective _ Sum.inl_injective,
-      card_image_of_injective _ Sum.inr_injective, card_univ, Fintype.card_fin]
-    rw [Finset.disjoint_left]
-    intro z hz₁ hz₂
-    obtain ⟨_, _, rfl⟩ := mem_image.mp hz₁
-    obtain ⟨_, _, h⟩ := mem_image.mp hz₂
-    cases h
+    rw [hset, card_union_images, card_univ, Fintype.card_fin]
   have hdeg_inr : ∀ y : Fin n₂, (joinSum G₁ G₂).degree (.inr y) = n₁ + G₂.degree y := by
     intro y
     rw [← card_neighborFinset_eq_degree, ← card_neighborFinset_eq_degree,
@@ -1093,13 +1030,7 @@ lemma joinGraph_ncard_edges {n₁ n₂ : ℕ} (G₁ : SimpleGraph (Fin n₁)) (G
       ext z
       simp only [mem_union, mem_filter, mem_univ, true_and, mem_image]
       cases z <;> simp [joinSum]
-    rw [hset, card_union_of_disjoint, card_image_of_injective _ Sum.inl_injective,
-      card_image_of_injective _ Sum.inr_injective, card_univ, Fintype.card_fin]
-    rw [Finset.disjoint_left]
-    intro z hz₁ hz₂
-    obtain ⟨_, _, rfl⟩ := mem_image.mp hz₁
-    obtain ⟨_, _, h⟩ := mem_image.mp hz₂
-    cases h
+    rw [hset, card_union_images, card_univ, Fintype.card_fin]
   have h1 := sum_degrees_eq_twice_card_edges (joinSum G₁ G₂)
   have h2 := sum_degrees_eq_twice_card_edges G₁
   have h3 := sum_degrees_eq_twice_card_edges G₂
@@ -1175,7 +1106,7 @@ lemma exists_neighbor_of_critical4 {n₀ : ℕ} {G : SimpleGraph (Fin n₀)}
   intro a b hab
   have ha : a ≠ v := by rintro rfl; exact hno b hab
   have hb : b ≠ v := by rintro rfl; exact hno a hab.symm
-  simp only [ha, hb, ↓reduceIte]
+  simp only [ha, hb]
   exact hp a b ha hb hab
 
 def hajosAdj {n₀ : ℕ} (G : SimpleGraph (Fin n₀)) (u₀ v₀ : Fin n₀) :
@@ -1311,6 +1242,29 @@ lemma hajosGraph_critical {n₀ : ℕ} {G : SimpleGraph (Fin n₀)} {u₀ v₀ :
         ((hajosSum G u₀ v₀).deleteEdges {e₁}).Colorable 3 →
         ((hajosSum G u₀ v₀).deleteEdges {e₂}).Colorable 3 := by
       rintro _ _ rfl h; exact h
+    have hcase : ∀ (x : Fin n₀) (j : Fin 3),
+        (x = u₀ ∧ j = 0) ∨ (x = v₀ ∧ (j = 1 ∨ j = 2)) →
+        ((hajosSum G u₀ v₀).deleteEdges {s(.inl x, .inr j)}).Colorable 3 := by
+      rintro x j huw
+      rcases huw with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩
+      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 c₀ q₁ q₂) _
+          (fun h => absurd rfl h) ?_
+          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq1c.symm hq2c.symm hq12 i₁ j₁ hij)
+        rintro j (rfl | rfl) _
+        · exact hq1c
+        · exact hq2c
+      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 q₁ c₀ q₂) _
+          (fun _ => hq1c) ?_
+          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq1c hq12 hq2c.symm i₁ j₁ hij)
+        rintro j (rfl | rfl) hne
+        · exact absurd rfl hne
+        · exact hq2c
+      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 q₁ q₂ c₀) _
+          (fun _ => hq1c) ?_
+          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq12 hq1c hq2c i₁ j₁ hij)
+        rintro j (rfl | rfl) hne
+        · exact hq2c
+        · exact absurd rfl hne
     rcases u with x | i <;> rcases w with y | j <;> simp only [hajosSum, hajosAdj] at huw
     · obtain ⟨Ce⟩ := isKCritical_del_edge_colorable (by omega) hG huw.1
       have hce_uv : Ce u₀ ≠ Ce v₀ :=
@@ -1342,45 +1296,9 @@ lemma hajosGraph_critical {n₀ : ℕ} {G : SimpleGraph (Fin n₀)} {u₀ v₀ :
         · exact hr1
         · exact hr2
       · exact vec3_pairwise_distinct hr1.symm hr2.symm hr12 i₁ j₁ hadj
-    · rcases huw with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩
-      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 c₀ q₁ q₂) _
-          (fun h => absurd rfl h) ?_
-          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq1c.symm hq2c.symm hq12 i₁ j₁ hij)
-        rintro j (rfl | rfl) _
-        · exact hq1c
-        · exact hq2c
-      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 q₁ c₀ q₂) _
-          (fun _ => hq1c) ?_
-          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq1c hq12 hq2c.symm i₁ j₁ hij)
-        rintro j (rfl | rfl) hne
-        · exact absurd rfl hne
-        · exact hq2c
-      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 q₁ q₂ c₀) _
-          (fun _ => hq1c) ?_
-          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq12 hq1c hq2c i₁ j₁ hij)
-        rintro j (rfl | rfl) hne
-        · exact hq2c
-        · exact absurd rfl hne
+    · exact hcase x j huw
     · rw [Sym2.eq_swap]
-      rcases huw with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩
-      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 c₀ q₁ q₂) _
-          (fun h => absurd rfl h) ?_
-          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq1c.symm hq2c.symm hq12 i₁ j₁ hij)
-        rintro j (rfl | rfl) _
-        · exact hq1c
-        · exact hq2c
-      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 q₁ c₀ q₂) _
-          (fun _ => hq1c) ?_
-          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq1c hq12 hq2c.symm i₁ j₁ hij)
-        rintro j (rfl | rfl) hne
-        · exact absurd rfl hne
-        · exact hq2c
-      · refine hajos_del_aux C₀ rfl hC0_eq.symm (vec3 q₁ q₂ c₀) _
-          (fun _ => hq1c) ?_
-          (fun i₁ j₁ hij _ => vec3_pairwise_distinct hq12 hq1c hq2c i₁ j₁ hij)
-        rintro j (rfl | rfl) hne
-        · exact hq2c
-        · exact absurd rfl hne
+      exact hcase y i huw
     · have hpair : s(Sum.inr (α := Fin n₀) i, Sum.inr j) = s(.inr 0, .inr 1) ∨
           s(Sum.inr (α := Fin n₀) i, Sum.inr j) = s(.inr 0, .inr 2) ∨
           s(Sum.inr (α := Fin n₀) i, Sum.inr j) = s(.inr 1, .inr 2) := by
