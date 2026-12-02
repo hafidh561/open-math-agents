@@ -94,7 +94,7 @@ variable (s : BoundingSieve)
 abbrev selbergTerms := BoundingSieve.selbergTerms (s := s)
 
 theorem selbergTerms_apply (d : ℕ) :
-    (SelbergSieve.selbergTerms s) d = s.nu d * ∏ p ∈ d.primeFactors, 1/(1 - s.nu p) := by
+    (selbergTerms s) d = s.nu d * ∏ p ∈ d.primeFactors, 1/(1 - s.nu p) := by
   simpa only [selbergTerms, one_div] using BoundingSieve.selbergTerms_apply (s := s) d
 section UpperBoundSieve
 
@@ -108,12 +108,12 @@ end UpperBoundSieve
 
 section SieveLemmas
 
-theorem selbergTerms_pos (l : ℕ) (hl : l ∣ s.prodPrimes) : 0 < (SelbergSieve.selbergTerms s) l := by
+theorem selbergTerms_pos (l : ℕ) (hl : l ∣ s.prodPrimes) : 0 < (selbergTerms s) l := by
   exact BoundingSieve.selbergTerms_pos hl
-theorem selbergTerms_mult : ArithmeticFunction.IsMultiplicative (SelbergSieve.selbergTerms s) := by
+theorem selbergTerms_mult : ArithmeticFunction.IsMultiplicative (selbergTerms s) := by
   exact BoundingSieve.selbergTerms_isMultiplicative
 theorem conv_selbergTerms_eq_selbergTerms_mul_nu {d : ℕ} (hd : d ∣ s.prodPrimes) :
-    (∑ l ∈ divisors s.prodPrimes, if l ∣ d then (SelbergSieve.selbergTerms s) l else 0) = (SelbergSieve.selbergTerms s) d * (s.nu d)⁻¹ := by
+    (∑ l ∈ divisors s.prodPrimes, if l ∣ d then (selbergTerms s) l else 0) = (selbergTerms s) d * (s.nu d)⁻¹ := by
   exact BoundingSieve.sum_divisors_selbergTerms_eq_selbergTerms_mul_nu_inv hd
 theorem siftedSum_le_mainSum_errSum_of_UpperBoundSieve (μPlus : UpperBoundSieve) :
     siftedSum (s := s) ≤ s.totalMass * mainSum (s := s) μPlus + errSum (s := s) μPlus := by
@@ -126,7 +126,7 @@ section LambdaSquared
 theorem lambdaSquared_mainSum_eq_diag_quad_form (w : ℕ → ℝ) :
     mainSum (s := s) (lambdaSquared w) =
       ∑ l ∈ divisors s.prodPrimes,
-        1 / (SelbergSieve.selbergTerms s) l * (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * w d else 0) ^ 2 :=
+        1 / (selbergTerms s) l * (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * w d else 0) ^ 2 :=
   by simpa only [selbergTerms, one_div] using BoundingSieve.mainSum_lambdaSquared_eq_sum_mul_sum_sq (s := s) w
 end LambdaSquared
 
@@ -153,12 +153,12 @@ namespace SelbergSieve
 variable (s : SelbergSieve)
 
 @[simp]
-def selbergBoundingSum : ℝ :=
-  ∑ l ∈ divisors s.prodPrimes, if l ^ 2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) l else 0
+def bnd : ℝ :=
+  ∑ l ∈ divisors s.prodPrimes, if l ^ 2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) l else 0
 
 theorem selbergBoundingSum_pos :
-    0 < (SelbergSieve.selbergBoundingSum s) := by
-  dsimp only [selbergBoundingSum]
+    0 < (bnd s) := by
+  dsimp only [bnd]
   rw [← sum_filter]
   apply sum_pos;
   · intro l hl
@@ -170,25 +170,25 @@ theorem selbergBoundingSum_pos :
     rw [cast_one, one_pow]
     exact s.one_le_level
 
-theorem selbergBoundingSum_ne_zero : (SelbergSieve.selbergBoundingSum s) ≠ 0 := by
+theorem selbergBoundingSum_ne_zero : (bnd s) ≠ 0 := by
   apply _root_.ne_of_gt
   exact s.selbergBoundingSum_pos
 
-theorem selbergBoundingSum_nonneg : 0 ≤ (SelbergSieve.selbergBoundingSum s) := _root_.le_of_lt s.selbergBoundingSum_pos
+theorem selbergBoundingSum_nonneg : 0 ≤ (bnd s) := _root_.le_of_lt s.selbergBoundingSum_pos
 
-def selbergWeights : ℕ → ℝ := fun d =>
+def wt : ℕ → ℝ := fun d =>
   if d ∣ s.prodPrimes then
-    (s.nu d)⁻¹ * (SelbergSieve.selbergTerms (s.toBoundingSieve)) d * μ d * (SelbergSieve.selbergBoundingSum s)⁻¹ *
-      ∑ m ∈ divisors s.prodPrimes, if (d * m) ^ 2 ≤ s.level ∧ m.Coprime d then (SelbergSieve.selbergTerms (s.toBoundingSieve)) m else 0
+    (s.nu d)⁻¹ * (selbergTerms (s.toBoundingSieve)) d * μ d * (bnd s)⁻¹ *
+      ∑ m ∈ divisors s.prodPrimes, if (d * m) ^ 2 ≤ s.level ∧ m.Coprime d then (selbergTerms (s.toBoundingSieve)) m else 0
   else 0
 
 theorem selbergWeights_eq_zero_of_not_dvd {d : ℕ} (hd : ¬ d ∣ s.prodPrimes) :
-    (SelbergSieve.selbergWeights s) d = 0 := by
-  rw [selbergWeights, if_neg hd]
+    (wt s) d = 0 := by
+  rw [wt, if_neg hd]
 
 theorem selbergWeights_eq_zero (d : ℕ) (hd : ¬d ^ 2 ≤ s.level) :
-    (SelbergSieve.selbergWeights s) d = 0 := by
-  dsimp only [selbergWeights]
+    (wt s) d = 0 := by
+  dsimp only [wt]
   split_ifs with h
   · rw [mul_eq_zero_of_right _]
     apply Finset.sum_eq_zero
@@ -202,11 +202,11 @@ theorem selbergWeights_eq_zero (d : ℕ) (hd : ¬d ^ 2 ≤ s.level) :
   · rfl
 
 theorem selbergWeights_mul_mu_nonneg (d : ℕ) (hdP : d ∣ s.prodPrimes) :
-    0 ≤ (SelbergSieve.selbergWeights s) d * μ d := by
-  dsimp only [selbergWeights]
+    0 ≤ (wt s) d * μ d := by
+  dsimp only [wt]
   rw [if_pos hdP, mul_assoc]
-  trans ((μ d :ℝ)^2 * (s.nu d)⁻¹ * (SelbergSieve.selbergTerms (s.toBoundingSieve)) d * (SelbergSieve.selbergBoundingSum s)⁻¹ * ∑ m ∈ divisors s.prodPrimes,
-          if (d * m) ^ 2 ≤ s.level ∧ Coprime m d then (SelbergSieve.selbergTerms (s.toBoundingSieve)) m else 0)
+  trans ((μ d :ℝ)^2 * (s.nu d)⁻¹ * (selbergTerms (s.toBoundingSieve)) d * (bnd s)⁻¹ * ∑ m ∈ divisors s.prodPrimes,
+          if (d * m) ^ 2 ≤ s.level ∧ Coprime m d then (selbergTerms (s.toBoundingSieve)) m else 0)
   swap
   · apply le_of_eq; ring
   refine mul_nonneg (div_nonneg (mul_nonneg (mul_nonneg ?_ ?_) ?_) ?_) ?_
@@ -261,18 +261,18 @@ theorem sum_mul_subst (k n : ℕ) {f : ℕ → ℝ} (h : ∀ l, l ∣ n → ¬ k
       exact hdvd hl.1
 
 theorem selbergWeights_eq_dvds_sum (d : ℕ) :
-    s.nu d * (SelbergSieve.selbergWeights s) d =
-      (SelbergSieve.selbergBoundingSum s)⁻¹ * μ d *
-        ∑ l ∈ divisors s.prodPrimes, if d ∣ l ∧ l ^ 2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) l else 0 := by
+    s.nu d * (wt s) d =
+      (bnd s)⁻¹ * μ d *
+        ∑ l ∈ divisors s.prodPrimes, if d ∣ l ∧ l ^ 2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) l else 0 := by
   by_cases h_dvd : d ∣ s.prodPrimes
   swap
-  · dsimp only [selbergWeights]; rw [if_neg h_dvd]
+  · dsimp only [wt]; rw [if_neg h_dvd]
     rw [sum_eq_zero]
     · ring
     intro l hl; rw [mem_divisors] at hl
     rw [if_neg]; push Not; intro h
     exfalso; exact h_dvd (dvd_trans h hl.left)
-  dsimp only [selbergWeights]
+  dsimp only [wt]
   rw [if_pos h_dvd]
   repeat rw [mul_sum]
   
@@ -293,7 +293,7 @@ theorem selbergWeights_eq_dvds_sum (d : ℕ) :
         exact ⟨ Coprime.mul_dvd_of_dvd_of_dvd h.2 h_dvd (dvd_of_mem_divisors hm),
           Nat.dvd_mul_right d m, h.1⟩
     · intro h
-      trans ((s.nu d)⁻¹ * (s.nu d) * (SelbergSieve.selbergTerms (s.toBoundingSieve)) d * μ d / (SelbergSieve.selbergBoundingSum s) * (SelbergSieve.selbergTerms (s.toBoundingSieve)) m)
+      trans ((s.nu d)⁻¹ * (s.nu d) * (selbergTerms (s.toBoundingSieve)) d * μ d / (bnd s) * (selbergTerms (s.toBoundingSieve)) m)
       · rw [inv_mul_cancel₀ (nu_ne_zero h_dvd),
           (selbergTerms_mult _).map_mul_of_coprime <| coprime_comm.mp h.2]
         ring
@@ -303,12 +303,12 @@ theorem selbergWeights_eq_dvds_sum (d : ℕ) :
     push Not; intro h; contradiction
 
 theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrimes) :
-    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * (SelbergSieve.selbergWeights s) d else 0) =
-      if l ^ 2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) l * μ l * (SelbergSieve.selbergBoundingSum s)⁻¹ else 0 := by
+    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * (wt s) d else 0) =
+      if l ^ 2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) l * μ l * (bnd s)⁻¹ else 0 := by
   calc
-    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * (SelbergSieve.selbergWeights s) d else 0) =
+    (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * (wt s) d else 0) =
         ∑ d ∈ divisors s.prodPrimes, ∑ k ∈ divisors s.prodPrimes,
-          if l ∣ d ∧ d ∣ k ∧ k ^ 2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) k * (SelbergSieve.selbergBoundingSum s)⁻¹ * (μ d:ℝ) else 0 := by
+          if l ∣ d ∧ d ∣ k ∧ k ^ 2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) k * (bnd s)⁻¹ * (μ d:ℝ) else 0 := by
       apply sum_congr rfl; intro d _
       rw [selbergWeights_eq_dvds_sum, ← boole_mul, mul_sum, mul_sum]
       apply sum_congr rfl; intro k _
@@ -316,7 +316,7 @@ theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrim
       apply if_ctx_congr Iff.rfl _ (fun _ => rfl);
       intro _; ring
     _ = ∑ k ∈ divisors s.prodPrimes, if k ^ 2 ≤ s.level then
-            (∑ d ∈ divisors s.prodPrimes, if l ∣ d ∧ d ∣ k then (μ d:ℝ) else 0) * (SelbergSieve.selbergTerms (s.toBoundingSieve)) k * (SelbergSieve.selbergBoundingSum s)⁻¹
+            (∑ d ∈ divisors s.prodPrimes, if l ∣ d ∧ d ∣ k then (μ d:ℝ) else 0) * (selbergTerms (s.toBoundingSieve)) k * (bnd s)⁻¹
           else 0 := by
       rw [sum_comm]; apply sum_congr rfl; intro k _
       apply symm
@@ -326,8 +326,8 @@ theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrim
       apply if_ctx_congr _ _ (fun _ => rfl)
       · tauto
       intro _; ring
-    _ = if l ^ 2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) l * μ l * (SelbergSieve.selbergBoundingSum s)⁻¹ else 0 := by
-      rw [← sum_ite_eq_of_mem' (divisors s.prodPrimes) l (fun _ => if l^2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) l * μ l * (SelbergSieve.selbergBoundingSum s)⁻¹ else 0) hl]
+    _ = if l ^ 2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) l * μ l * (bnd s)⁻¹ else 0 := by
+      rw [← sum_ite_eq_of_mem' (divisors s.prodPrimes) l (fun _ => if l^2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) l * μ l * (bnd s)⁻¹ else 0) hl]
       apply sum_congr rfl; intro k hk
       rw [Aux.moebius_inv_dvd_lower_bound_real s.prodPrimes_squarefree l _ (dvd_of_mem_divisors hk),
         ←ite_and, ite_zero_mul, ite_zero_mul, ← ite_and]
@@ -336,42 +336,42 @@ theorem selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrim
         intro heq; rw [heq]
       · intro h; rw [h.1]; ring
 
-def selbergMuPlus : ℕ → ℝ :=
-  lambdaSquared (SelbergSieve.selbergWeights s)
+def muS : ℕ → ℝ :=
+  lambdaSquared (wt s)
 
-theorem weight_one_of_selberg : (SelbergSieve.selbergWeights s) 1 = 1 := by
-  dsimp only [selbergWeights]
+theorem weight_one_of_selberg : (wt s) 1 = 1 := by
+  dsimp only [wt]
   rw [if_pos (one_dvd s.prodPrimes), s.nu_mult.left, (selbergTerms_mult _).map_one]
   simp only [inv_one, mul_one, isUnit_one, IsUnit.squarefree, moebius_apply_of_squarefree,
-    cardFactors_one, _root_.pow_zero, Int.cast_one, selbergBoundingSum, one_mul,
+    cardFactors_one, _root_.pow_zero, Int.cast_one, bnd, one_mul,
     coprime_one_right_eq_true, and_true, cast_one]
   rw [inv_mul_cancel₀]
   convert! s.selbergBoundingSum_ne_zero
 
-def selbergUbSieve : UpperBoundSieve :=
-  ⟨(SelbergSieve.selbergMuPlus s), BoundingSieve.upperMoebius_lambdaSquared (SelbergSieve.selbergWeights s) (s.weight_one_of_selberg)⟩
+def ubS : UpperBoundSieve :=
+  ⟨(muS s), BoundingSieve.upperMoebius_lambdaSquared (wt s) (s.weight_one_of_selberg)⟩
 
 theorem mainSum_eq_diag_quad_form :
-    mainSum (s := s.toBoundingSieve) (SelbergSieve.selbergMuPlus s) =
+    mainSum (s := s.toBoundingSieve) (muS s) =
       ∑ l ∈ divisors s.prodPrimes,
-        1 / (SelbergSieve.selbergTerms (s.toBoundingSieve)) l *
-          (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * (SelbergSieve.selbergWeights s) d else 0) ^ 2 :=
+        1 / (selbergTerms (s.toBoundingSieve)) l *
+          (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * (wt s) d else 0) ^ 2 :=
   by apply lambdaSquared_mainSum_eq_diag_quad_form
 
 theorem selberg_bound_simple_mainSum :
-    mainSum (s := s.toBoundingSieve) (SelbergSieve.selbergMuPlus s) = (SelbergSieve.selbergBoundingSum s)⁻¹ := by
+    mainSum (s := s.toBoundingSieve) (muS s) = (bnd s)⁻¹ := by
   rw [mainSum_eq_diag_quad_form]
-  trans (∑ l ∈ divisors s.prodPrimes, (if l ^ 2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) l * ((SelbergSieve.selbergBoundingSum s)⁻¹) ^ 2 else 0))
+  trans (∑ l ∈ divisors s.prodPrimes, (if l ^ 2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) l * ((bnd s)⁻¹) ^ 2 else 0))
   · apply sum_congr rfl; intro l hl
     rw [s.selbergWeights_diagonalisation l hl, ite_pow, zero_pow two_ne_zero, mul_ite_zero]
     apply if_congr Iff.rfl _ rfl
-    trans (1/(SelbergSieve.selbergTerms (s.toBoundingSieve)) l * (SelbergSieve.selbergTerms (s.toBoundingSieve)) l * (SelbergSieve.selbergTerms (s.toBoundingSieve)) l * (μ l:ℝ)^2  * ((SelbergSieve.selbergBoundingSum s)⁻¹) ^ 2)
+    trans (1/(selbergTerms (s.toBoundingSieve)) l * (selbergTerms (s.toBoundingSieve)) l * (selbergTerms (s.toBoundingSieve)) l * (μ l:ℝ)^2  * ((bnd s)⁻¹) ^ 2)
     · ring
     norm_cast; rw [moebius_sq_eq_one_of_squarefree <| squarefree_of_mem_divisors_prodPrimes hl]
     rw [one_div_mul_cancel <| _root_.ne_of_gt <| selbergTerms_pos _ l <| dvd_of_mem_divisors hl]
     ring
   conv => {lhs; congr; {skip}; {ext i; rw [← ite_zero_mul]}}
-  dsimp only [selbergBoundingSum]
+  dsimp only [bnd]
   rw [←sum_mul, sq, ←mul_assoc, mul_inv_cancel₀]
   · ring
   · apply _root_.ne_of_gt; apply selbergBoundingSum_pos
@@ -406,10 +406,10 @@ private theorem _helper {k m d : ℕ} (hkd : k ∣ d) (hk : k ∈ divisors s.pro
     · exact h.1
 
 theorem selbergBoundingSum_ge {d : ℕ} (hdP : d ∣ s.prodPrimes) :
-    (SelbergSieve.selbergBoundingSum s) ≥ (SelbergSieve.selbergWeights s) d * ↑(μ d) * (SelbergSieve.selbergBoundingSum s) := by
+    (bnd s) ≥ (wt s) d * ↑(μ d) * (bnd s) := by
   calc
-  _ = (∑ k ∈ divisors s.prodPrimes, ∑ l ∈ divisors s.prodPrimes, if k = d.gcd l ∧ l ^ 2 ≤ s.level then (SelbergSieve.selbergTerms (s.toBoundingSieve)) l else 0) := by
-    dsimp only [selbergBoundingSum]
+  _ = (∑ k ∈ divisors s.prodPrimes, ∑ l ∈ divisors s.prodPrimes, if k = d.gcd l ∧ l ^ 2 ≤ s.level then (selbergTerms (s.toBoundingSieve)) l else 0) := by
+    dsimp only [bnd]
     rw [sum_comm, sum_congr rfl]; intro l _
     simp_rw [ite_and]
     rw [sum_ite_eq_of_mem']
@@ -417,7 +417,7 @@ theorem selbergBoundingSum_ge {d : ℕ} (hdP : d ∣ s.prodPrimes) :
       exact ⟨(Nat.gcd_dvd_left d l).trans (hdP), prodPrimes_ne_zero⟩
   _ = (∑ k ∈ divisors s.prodPrimes,
           if k ∣ d then
-            (SelbergSieve.selbergTerms (s.toBoundingSieve)) k * ∑ m ∈ divisors s.prodPrimes, if (k * m) ^ 2 ≤ s.level ∧ m.Coprime d then (SelbergSieve.selbergTerms (s.toBoundingSieve)) m else 0
+            (selbergTerms (s.toBoundingSieve)) k * ∑ m ∈ divisors s.prodPrimes, if (k * m) ^ 2 ≤ s.level ∧ m.Coprime d then (selbergTerms (s.toBoundingSieve)) m else 0
           else 0) := by
     apply sum_congr rfl; intro k hk
     rw [mul_sum]
@@ -440,7 +440,7 @@ theorem selbergBoundingSum_ge {d : ℕ} (hdP : d ∣ s.prodPrimes) :
       push Not; intro h; exfalso
       rw [h] at hkl; exact hkl (Nat.gcd_dvd_right d l)
   _ ≥ (∑ k ∈ divisors s.prodPrimes, if k ∣ d
-          then (SelbergSieve.selbergTerms (s.toBoundingSieve)) k * ∑ m ∈ divisors s.prodPrimes, if (d * m) ^ 2 ≤ s.level ∧ m.Coprime d then (SelbergSieve.selbergTerms (s.toBoundingSieve)) m else 0
+          then (selbergTerms (s.toBoundingSieve)) k * ∑ m ∈ divisors s.prodPrimes, if (d * m) ^ 2 ≤ s.level ∧ m.Coprime d then (selbergTerms (s.toBoundingSieve)) m else 0
           else 0 ) := by
     apply sum_le_sum; intro k _
     split_ifs with hkd
@@ -466,23 +466,23 @@ theorem selbergBoundingSum_ge {d : ℕ} (hdP : d ∣ s.prodPrimes) :
   _ = _ := by
     conv => enter [1, 2, k]; rw [← ite_zero_mul]
     rw [←sum_mul, conv_selbergTerms_eq_selbergTerms_mul_nu _ hdP]
-    trans ((SelbergSieve.selbergBoundingSum s) * (SelbergSieve.selbergBoundingSum s)⁻¹ * (μ d:ℝ)^2 * (s.nu d)⁻¹ * (SelbergSieve.selbergTerms (s.toBoundingSieve)) d * (∑ m ∈ divisors s.prodPrimes, if (d*m) ^ 2 ≤ s.level ∧
-      Coprime m d then (SelbergSieve.selbergTerms (s.toBoundingSieve)) m else 0))
+    trans ((bnd s) * (bnd s)⁻¹ * (μ d:ℝ)^2 * (s.nu d)⁻¹ * (selbergTerms (s.toBoundingSieve)) d * (∑ m ∈ divisors s.prodPrimes, if (d*m) ^ 2 ≤ s.level ∧
+      Coprime m d then (selbergTerms (s.toBoundingSieve)) m else 0))
     · rw [mul_inv_cancel₀, ←Int.cast_pow, moebius_sq_eq_one_of_squarefree]
       · ring
       · exact Squarefree.squarefree_of_dvd hdP s.prodPrimes_squarefree
       · exact _root_.ne_of_gt <| s.selbergBoundingSum_pos
-    dsimp only [selbergWeights]; rw [if_pos hdP]
+    dsimp only [wt]; rw [if_pos hdP]
     ring
 
-theorem selberg_bound_weights (d : ℕ) : |(SelbergSieve.selbergWeights s) d| ≤ 1 := by
+theorem selberg_bound_weights (d : ℕ) : |(wt s) d| ≤ 1 := by
   by_cases hdP : d ∣ s.prodPrimes
   swap
   · rw [s.selbergWeights_eq_zero_of_not_dvd hdP]; simp only [zero_le_one, abs_zero]
-  have : 1*(SelbergSieve.selbergBoundingSum s) ≥ (SelbergSieve.selbergWeights s) d * ↑(μ d) * (SelbergSieve.selbergBoundingSum s) := by
+  have : 1*(bnd s) ≥ (wt s) d * ↑(μ d) * (bnd s) := by
     rw[one_mul]
     exact s.selbergBoundingSum_ge hdP
-  replace this : (SelbergSieve.selbergWeights s) d * μ d ≤ 1 := by
+  replace this : (wt s) d * μ d ≤ 1 := by
     apply le_of_mul_le_mul_of_pos_right this (s.selbergBoundingSum_pos)
   convert this using 1
   rw [← abs_of_nonneg <| s.selbergWeights_mul_mu_nonneg d hdP,
@@ -681,16 +681,16 @@ private lemma sum_lambda_abs (P : ℕ) (w : ℕ → ℝ) :
 
 private lemma sharp_error (s : SelbergSieve) (z : ℕ) (hl : s.level = (z:ℝ)^2)
     (hr : ∀ d ∈ s.prodPrimes.divisors, |s.toBoundingSieve.rem d| ≤ 1) :
-    s.toBoundingSieve.errSum s.selbergMuPlus ≤ (z:ℝ)^2 := by
+    s.toBoundingSieve.errSum s.muS ≤ (z:ℝ)^2 := by
   classical
-  have hw : (∑ d ∈ s.prodPrimes.divisors, |s.selbergWeights d|) ≤ z := by
+  have hw : (∑ d ∈ s.prodPrimes.divisors, |s.wt d|) ≤ z := by
     let D := s.prodPrimes.divisors
-    have he : (∑ d ∈ D, |s.selbergWeights d|) = ∑ d ∈ D.filter (· ≤ z), |s.selbergWeights d| := by
+    have he : (∑ d ∈ D, |s.wt d|) = ∑ d ∈ D.filter (· ≤ z), |s.wt d| := by
       apply (sum_subset (filter_subset _ _) ?_).symm
       intro d hd hnot
       have hdz : z < d := by simpa [hd] using hnot
       rw [s.selbergWeights_eq_zero d (by rw [hl,sq_le_sq₀ (by positivity) (by positivity),Nat.cast_le]; omega),abs_zero]
-    change (∑ d ∈ D, |s.selbergWeights d|) ≤ _
+    change (∑ d ∈ D, |s.wt d|) ≤ _
     rw [he]
     calc
       _ ≤ ∑ _ ∈ D.filter (· ≤ z), (1:ℝ) := sum_le_sum (fun d _ => s.selberg_bound_weights d)
@@ -700,10 +700,10 @@ private lemma sharp_error (s : SelbergSieve) (z : ℕ) (hl : s.level = (z:ℝ)^2
         exact mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,hle⟩) (by intros; norm_num)
       _ = _ := by simp
   calc
-    _ ≤ ∑ d ∈ s.prodPrimes.divisors, |s.selbergMuPlus d| := by
+    _ ≤ ∑ d ∈ s.prodPrimes.divisors, |s.muS d| := by
       unfold BoundingSieve.errSum
       exact sum_le_sum (fun d hd => mul_le_of_le_one_right (abs_nonneg _) (hr d hd))
-    _ ≤ (∑ d ∈ s.prodPrimes.divisors, |s.selbergWeights d|)^2 := sum_lambda_abs _ _
+    _ ≤ (∑ d ∈ s.prodPrimes.divisors, |s.wt d|)^2 := sum_lambda_abs _ _
     _ ≤ _ := pow_le_pow_left₀ (sum_nonneg (fun _ _ => abs_nonneg _)) hw _
 
 private def inter (u N z : ℕ) (hz : 1 ≤ z) : SelbergSieve :=
@@ -735,7 +735,7 @@ private lemma sharp_rem {u N z : ℕ} (hz : 1 ≤ z) {d : ℕ} (hd : d ≠ 0) :
   constructor <;> linarith
 
 private lemma den_eq {u N z : ℕ} (hz : 1 ≤ z) :
-    (inter u N z hz).selbergBoundingSum = ∑ d ∈ (Icc 1 z).filter Squarefree, (1:ℝ)/d.totient := by
+    (inter u N z hz).bnd = ∑ d ∈ (Icc 1 z).filter Squarefree, (1:ℝ)/d.totient := by
   classical
   let s := inter u N z hz
   have hP : s.prodPrimes = primorial z := by simp [s,inter,BrunTitchmarsh.primeInterSieve]
@@ -753,8 +753,8 @@ private lemma den_eq {u N z : ℕ} (hz : 1 ≤ z) :
       apply Finset.prod_dvd_prod_of_subset
       intro p hp
       exact Nat.mem_primesLE.mpr ⟨(Nat.le_of_mem_primeFactors hp).trans hle, Nat.prime_of_mem_primeFactors hp⟩
-  change s.selbergBoundingSum = _
-  rw [SelbergSieve.selbergBoundingSum,← sum_filter,hset]
+  change s.bnd = _
+  rw [SelbergSieve.bnd,← sum_filter,hset]
   apply sum_congr rfl
   intro d hd
   have hpos := (mem_Icc.mp (mem_filter.mp hd).1).1
@@ -811,12 +811,12 @@ private lemma main (S : Finset ℕ) (N z : ℕ) (hS : IsAdmissible S)
   have hcard : (S.card:ℝ) ≤ s.toBoundingSieve.siftedSum := by
     rw [Sieve.siftedSum_eq s (fun _ _ => rfl) (z:ℝ) (by exact_mod_cast hz) hP]
     exact_mod_cast hsize
-  have hh := SelbergSieve.siftedSum_le_mainSum_errSum_of_UpperBoundSieve s.toBoundingSieve s.selbergUbSieve
-  change _ ≤ s.totalMass * s.toBoundingSieve.mainSum s.selbergMuPlus + s.toBoundingSieve.errSum s.selbergMuPlus at hh
+  have hh := SelbergSieve.siftedSum_le_mainSum_errSum_of_UpperBoundSieve s.toBoundingSieve s.ubS
+  change _ ≤ s.totalMass * s.toBoundingSieve.mainSum s.muS + s.toBoundingSieve.errSum s.muS at hh
   rw [s.selberg_bound_simple_mainSum,← div_eq_mul_inv] at hh
   apply hcard.trans (hh.trans ?_)
   have hm : s.totalMass = N := rfl
-  rw [hm,show s.selbergBoundingSum = _ from den_eq (u:=t-1) (N:=N) hz]
+  rw [hm,show s.bnd = _ from den_eq (u:=t-1) (N:=N) hz]
   exact add_le_add_right (sharp_error s z rfl (fun d hd =>
     sharp_rem hz (Nat.pos_of_mem_divisors hd).ne')) _
 
