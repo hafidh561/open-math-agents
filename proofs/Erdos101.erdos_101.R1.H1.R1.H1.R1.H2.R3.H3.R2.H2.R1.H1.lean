@@ -64,11 +64,10 @@ private lemma triple_cs_double {α β γ : Type*} [Fintype α] [Fintype β] [Fin
     have hcs := cs_double Δ R1 (fun p => by simp [R1])
     have hY : (Fintype.card (β × γ) : ℝ) ≤ (n : ℝ) ^ 2 := by
       simp only [Fintype.card_prod, Nat.cast_mul]
-      nlinarith
+      rw [show (n : ℝ) ^ 2 = n * n by ring]; gcongr
     have hsq : (c0 * (n : ℝ) ^ 3) ^ 2 ≤ (Δ.card : ℝ) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hΔ 2
-    have h1 : (Fintype.card (β × γ) : ℝ) * (R1.card : ℝ) ≤ (n : ℝ) ^ 2 * (R1.card : ℝ) :=
-      mul_le_mul_of_nonneg_right hY (Nat.cast_nonneg _)
+    have h1 := mul_le_mul_of_nonneg_right hY (Nat.cast_nonneg (R1.card : ℕ))
     have hchain : c0 ^ 2 * (n : ℝ) ^ 6 ≤ (n : ℝ) ^ 2 * (R1.card : ℝ) := by
       linarith [show (c0 * (n : ℝ) ^ 3) ^ 2 = c0 ^ 2 * (n : ℝ) ^ 6 by ring]
     have hpos2 : (0 : ℝ) < (n : ℝ) ^ 2 := by positivity
@@ -93,17 +92,11 @@ private lemma triple_cs_double {α β γ : Type*} [Fintype α] [Fintype β] [Fin
     have hcs := cs_double R1' R2 (fun p => by simp [R2])
     have hY : (Fintype.card ((α × α) × γ) : ℝ) ≤ (n : ℝ) ^ 3 := by
       simp only [Fintype.card_prod, Nat.cast_mul]
-      have h12 : (Fintype.card α : ℝ) * (Fintype.card α : ℝ) ≤ (n : ℝ) * (n : ℝ) :=
-        mul_le_mul hαR hαR (Nat.cast_nonneg _) hn_pos.le
-      have h123 : (Fintype.card α : ℝ) * (Fintype.card α : ℝ) * (Fintype.card γ : ℝ) ≤
-          (n : ℝ) * (n : ℝ) * (n : ℝ) :=
-        mul_le_mul h12 hγR (Nat.cast_nonneg _) (by positivity)
-      linarith [show (n : ℝ) * (n : ℝ) * (n : ℝ) = (n : ℝ) ^ 3 by ring]
+      rw [show (n : ℝ) ^ 3 = n * n * n by ring]; gcongr
     have hR1'R : c0 ^ 2 * (n : ℝ) ^ 4 ≤ (R1'.card : ℝ) := by rw [hR1'_eq]; exact hR1
     have hsq : (c0 ^ 2 * (n : ℝ) ^ 4) ^ 2 ≤ (R1'.card : ℝ) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hR1'R 2
-    have h1 : (Fintype.card ((α × α) × γ) : ℝ) * (R2.card : ℝ) ≤ (n : ℝ) ^ 3 * (R2.card : ℝ) :=
-      mul_le_mul_of_nonneg_right hY (Nat.cast_nonneg _)
+    have h1 := mul_le_mul_of_nonneg_right hY (Nat.cast_nonneg (R2.card : ℕ))
     have hchain : c0 ^ 4 * (n : ℝ) ^ 8 ≤ (n : ℝ) ^ 3 * (R2.card : ℝ) := by
       linarith [show (c0 ^ 2 * (n : ℝ) ^ 4) ^ 2 = c0 ^ 4 * (n : ℝ) ^ 8 by ring]
     have hpos3 : (0 : ℝ) < (n : ℝ) ^ 3 := by positivity
@@ -128,16 +121,11 @@ private lemma triple_cs_double {α β γ : Type*} [Fintype α] [Fintype β] [Fin
     have hcs := cs_double R2' R3 (fun p => by simp [R3])
     have hY : (Fintype.card ((α × α) × (β × β)) : ℝ) ≤ (n : ℝ) ^ 4 := by
       simp only [Fintype.card_prod, Nat.cast_mul]
-      have hA : (Fintype.card α : ℝ) * (Fintype.card α : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith
-      have hB : (Fintype.card β : ℝ) * (Fintype.card β : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith
-      have hAB := mul_le_mul hA hB (by positivity) (by positivity)
-      linarith [show (n : ℝ) ^ 2 * (n : ℝ) ^ 2 = (n : ℝ) ^ 4 by ring]
+      rw [show (n : ℝ) ^ 4 = n * n * (n * n) by ring]; gcongr
     have hR2'R : c0 ^ 4 * (n : ℝ) ^ 5 ≤ (R2'.card : ℝ) := by rw [hR2'_eq]; exact hR2
     have hsq : (c0 ^ 4 * (n : ℝ) ^ 5) ^ 2 ≤ (R2'.card : ℝ) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hR2'R 2
-    have h1 : (Fintype.card ((α × α) × (β × β)) : ℝ) * (R3.card : ℝ) ≤
-        (n : ℝ) ^ 4 * (R3.card : ℝ) :=
-      mul_le_mul_of_nonneg_right hY (Nat.cast_nonneg _)
+    have h1 := mul_le_mul_of_nonneg_right hY (Nat.cast_nonneg (R3.card : ℕ))
     have hchain : c0 ^ 8 * (n : ℝ) ^ 10 ≤ (n : ℝ) ^ 4 * (R3.card : ℝ) := by
       linarith [show (c0 ^ 4 * (n : ℝ) ^ 5) ^ 2 = c0 ^ 8 * (n : ℝ) ^ 10 by ring]
     have hpos4 : (0 : ℝ) < (n : ℝ) ^ 4 := by positivity
@@ -267,7 +255,8 @@ end OMA.Proof_Erdos101_DenseSixCenters
 open scoped Classical in
 theorem OMA.solution :
     OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R1_H2_R3_H3_R2_H2_R1.H1 := by
-  open EuclideanGeometry Finset SimpleGraph SimpleGraph.TripartiteFromTriangles Sum3 in
+  open EuclideanGeometry Finset SimpleGraph SimpleGraph.TripartiteFromTriangles Sum3
+    OMA.Proof_Erdos101_DenseSixCenters in
   intro η hη
   obtain ⟨δ, hδ, hδ_eq⟩ : ∃ δ : ℝ, 0 < δ ∧ δ = SimpleGraph.triangleRemovalBound η :=
     ⟨SimpleGraph.triangleRemovalBound η, SimpleGraph.triangleRemovalBound_pos hη, rfl⟩
@@ -279,8 +268,7 @@ theorem OMA.solution :
     have h12_3 : Disjoint (W1 ∪ W2) W3 := Finset.disjoint_union_left.mpr ⟨h13, h23⟩
     change (W1 ∪ W2 ∪ W3).card = W1.card + W2.card + W3.card
     rw [Finset.card_union_of_disjoint h12_3, Finset.card_union_of_disjoint h12]
-  have hn1 : 1 ≤ n := le_trans (le_max_left _ _) hn
-  have hn_pos_nat : 0 < n := lt_of_lt_of_le Nat.zero_lt_one hn1
+  have hn_pos_nat : 0 < n := lt_of_lt_of_le Nat.zero_lt_one (le_trans (le_max_left _ _) hn)
   have hW1_le : Fintype.card W1 ≤ n := by rw [Fintype.card_coe]; omega
   have hW2_le : Fintype.card W2 ≤ n := by rw [Fintype.card_coe]; omega
   have hW3_le : Fintype.card W3 ≤ n := by rw [Fintype.card_coe]; omega
@@ -313,16 +301,16 @@ theorem OMA.solution :
   have hDisj : ExplicitDisjoint t := {
     inj₀ := fun a b c a' h1 h2 => by
       have hl1 : line[ℝ, b.1, c.1] = line[ℝ, a.1, b.1] :=
-        OMA.Proof_Erdos101_DenseSixCenters.line_eq_bc (ht_line h1) (hne23 b c)
+        line_eq_bc (ht_line h1) (hne23 b c)
       have hl2 : line[ℝ, b.1, c.1] = line[ℝ, a'.1, b.1] :=
-        OMA.Proof_Erdos101_DenseSixCenters.line_eq_bc (ht_line h2) (hne23 b c)
+        line_eq_bc (ht_line h2) (hne23 b c)
       have heq := hTinj ((ht_mem _).mp h1) ((ht_mem _).mp h2) (hl1.symm.trans hl2)
       exact Subtype.ext (congrArg Prod.fst heq)
     inj₁ := fun a b c b' h1 h2 => by
       have hl1 : line[ℝ, a.1, c.1] = line[ℝ, a.1, b.1] :=
-        OMA.Proof_Erdos101_DenseSixCenters.line_eq_ac (ht_line h1) (hne13 a c)
+        line_eq_ac (ht_line h1) (hne13 a c)
       have hl2 : line[ℝ, a.1, c.1] = line[ℝ, a.1, b'.1] :=
-        OMA.Proof_Erdos101_DenseSixCenters.line_eq_ac (ht_line h2) (hne13 a c)
+        line_eq_ac (ht_line h2) (hne13 a c)
       have heq := hTinj ((ht_mem _).mp h1) ((ht_mem _).mp h2) (hl1.symm.trans hl2)
       exact Subtype.ext (congrArg (fun x => x.2.1) heq)
     inj₂ := fun a b c c' h1 h2 => by
@@ -385,9 +373,9 @@ theorem OMA.solution :
       _ ≤ n * n := Nat.mul_le_mul hW1_le hW2_le
       _ = n ^ 2 := (sq n).symm
   -- Opaque non-collinear triangles Δ := allTri \ t
-  obtain ⟨Δ, hΔ_eq⟩ : ∃ Δ : Finset (W1 × W2 × W3), Δ = allTri \ t := ⟨allTri \ t, rfl⟩
+  let Δ : Finset (W1 × W2 × W3) := allTri \ t
   have hΔ_mem : ∀ p : W1 × W2 × W3, p ∈ Δ ↔ p ∈ allTri ∧ p ∉ t := by
-    intro p; rw [hΔ_eq, Finset.mem_sdiff]
+    intro p; simp only [Δ, Finset.mem_sdiff]
   have hΔ_card : c0 * (n : ℝ) ^ 3 ≤ (Δ.card : ℝ) := by
     have hsub : allTri.card ≤ Δ.card + t.card := by
       have : allTri ⊆ Δ ∪ t := fun x hx => by
@@ -395,10 +383,6 @@ theorem OMA.solution :
         · exact Finset.mem_union_right _ hxt
         · exact Finset.mem_union_left _ ((hΔ_mem x).mpr ⟨hx, hxt⟩)
       exact (Finset.card_le_card this).trans (Finset.card_union_le Δ t)
-    have hsubR : (allTri.card : ℝ) ≤ (Δ.card : ℝ) + (t.card : ℝ) := by exact_mod_cast hsub
-    have hcliques_leR : ((G.cliqueFinset 3).card : ℝ) ≤ (allTri.card : ℝ) := by
-      exact_mod_cast hcliques_le
-    have ht_leR : (t.card : ℝ) ≤ (n : ℝ) ^ 2 := by exact_mod_cast ht_le_n2
     have hn_delta : 2 / δ ≤ (n : ℝ) := by
       have hceil : ⌈2 / δ⌉₊ ≤ n := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hn
       exact (Nat.le_ceil (2 / δ)).trans (by exact_mod_cast hceil)
@@ -406,13 +390,13 @@ theorem OMA.solution :
       have h := (div_le_iff₀ hδ).mp hn_delta
       linarith
     have h1le : (n : ℝ) ^ 2 ≤ (δ / 2) * (n : ℝ) ^ 3 := by
-      have hsq_nonneg : (0 : ℝ) ≤ (n : ℝ) ^ 2 := sq_nonneg _
-      have hmul := mul_le_mul_of_nonneg_right h2le hsq_nonneg
-      have hhalf : (n : ℝ) ^ 2 ≤ (δ * (n : ℝ)) / 2 * (n : ℝ) ^ 2 := by linarith
-      calc (n : ℝ) ^ 2
-          ≤ (δ * (n : ℝ)) / 2 * (n : ℝ) ^ 2 := hhalf
-        _ = (δ / 2) * (n : ℝ) ^ 3 := by ring
-    have hmain : δ * (n : ℝ) ^ 3 ≤ (Δ.card : ℝ) + (n : ℝ) ^ 2 := by linarith
+      have h := mul_le_mul_of_nonneg_right h2le (sq_nonneg (n : ℝ))
+      linarith
+    have hmain : δ * (n : ℝ) ^ 3 ≤ (Δ.card : ℝ) + (n : ℝ) ^ 2 := by
+      have h1 : ((G.cliqueFinset 3).card : ℝ) ≤ (Δ.card : ℝ) + (t.card : ℝ) := by
+        exact_mod_cast hcliques_le.trans hsub
+      have h2 : (t.card : ℝ) ≤ (n : ℝ) ^ 2 := by exact_mod_cast ht_le_n2
+      linarith
     rw [hc0_eq]
     linarith
   -- Key non-collinearity property of Δ
@@ -423,9 +407,9 @@ theorem OMA.solution :
     obtain ⟨c', hc'⟩ := SimpleGraph.TripartiteFromTriangles.Graph.in₀₁_iff.mp hadj.1
     obtain ⟨b', hb'⟩ := SimpleGraph.TripartiteFromTriangles.Graph.in₀₂_iff.mp hadj.2.1
     have hl1 : line[ℝ, a.1, c.1] = line[ℝ, a.1, b.1] :=
-      OMA.Proof_Erdos101_DenseSixCenters.line_eq_ac hcol (hne13 a c)
+      line_eq_ac hcol (hne13 a c)
     have hl2 : line[ℝ, a.1, c.1] = line[ℝ, a.1, b'.1] :=
-      OMA.Proof_Erdos101_DenseSixCenters.line_eq_ac (ht_line hb') (hne13 a c)
+      line_eq_ac (ht_line hb') (hne13 a c)
     have heq := hTinj ((ht_mem _).mp hc') ((ht_mem _).mp hb') (hl1.symm.trans hl2)
     have hcc : c' = c := Subtype.ext (congrArg (fun x => x.2.2) heq)
     exact hnot (hcc ▸ hc')
@@ -443,7 +427,7 @@ theorem OMA.solution :
       (q.1.2, q.2.1.2, q.2.2.1) ∈ Δ ∧ (q.1.2, q.2.1.2, q.2.2.2) ∈ Δ,
       fun q => by simp⟩
   have hQ_card : c0 ^ 8 * (n : ℝ) ^ 6 ≤ (Q.card : ℝ) :=
-    OMA.Proof_Erdos101_DenseSixCenters.triple_cs_double Δ Q hQ_mem
+    triple_cs_double Δ Q hQ_mem
       n c0 hc0 hn_pos_nat hW1_le hW2_le hW3_le hΔ_card
   have hQ_Δ : ∀ q ∈ Q,
       ∀ a : W1, (a = q.1.1 ∨ a = q.1.2) →
@@ -459,11 +443,8 @@ theorem OMA.solution :
     ⟨Q.filter fun q => q.1.1 ≠ q.1.2 ∧ q.2.1.1 ≠ q.2.1.2 ∧ q.2.2.1 ≠ q.2.2.2,
       fun q => Finset.mem_filter⟩
   have hQgood_card : κ * (n : ℝ) ^ 6 ≤ (Qgood.card : ℝ) := by
-    have hcard_nat : Q.card ≤ Qgood.card + 3 * n ^ 5 :=
-      OMA.Proof_Erdos101_DenseSixCenters.card_filter_distinct_pairs Q Qgood
-        hQg_mem n hW1_le hW2_le hW3_le
     have hcard_R : (Q.card : ℝ) ≤ (Qgood.card : ℝ) + 3 * (n : ℝ) ^ 5 := by
-      exact_mod_cast hcard_nat
+      exact_mod_cast card_filter_distinct_pairs Q Qgood hQg_mem n hW1_le hW2_le hW3_le
     have hn_c0 : 6 / c0 ^ 8 ≤ (n : ℝ) := by
       have hceil : ⌈6 / c0 ^ 8⌉₊ ≤ n :=
         le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hn
@@ -473,12 +454,8 @@ theorem OMA.solution :
       have h := (div_le_iff₀ hc08_pos).mp hn_c0
       linarith
     have h3le : 3 * (n : ℝ) ^ 5 ≤ (c0 ^ 8 / 2) * (n : ℝ) ^ 6 := by
-      have h5 : (0 : ℝ) ≤ (n : ℝ) ^ 5 := pow_nonneg (Nat.cast_nonneg n) 5
-      have hmul := mul_le_mul_of_nonneg_right h6le h5
-      have hhalf : 3 * (n : ℝ) ^ 5 ≤ (c0 ^ 8 * (n : ℝ)) / 2 * (n : ℝ) ^ 5 := by linarith
-      calc 3 * (n : ℝ) ^ 5
-          ≤ (c0 ^ 8 * (n : ℝ)) / 2 * (n : ℝ) ^ 5 := hhalf
-        _ = (c0 ^ 8 / 2) * (n : ℝ) ^ 6 := by ring
+      have h := mul_le_mul_of_nonneg_right h6le (pow_nonneg (Nat.cast_nonneg n) 5)
+      linarith
     rw [hκ_eq]
     linarith
   -- Every q ∈ Qgood satisfies all target conditions
@@ -533,7 +510,7 @@ theorem OMA.solution :
       obtain ⟨b, rfl, hb⟩ := hB_mem hy
       obtain ⟨c, rfl, hc⟩ := hC_mem hz
       have hl : line[ℝ, a.1, b.1] = line[ℝ, a.1, c.1] :=
-        OMA.Proof_Erdos101_DenseSixCenters.line_eq_ac hmem (hne12 a b)
+        line_eq_ac hmem (hne12 a b)
       exact hΔ_not_col (hQ_Δ q hq a ha b hb c hc) (hl ▸ right_mem_affineSpan_pair ℝ a.1 c.1)
     have hnc_BC : ∀ {x y z : ℝ²}, x ∈ A → y ∈ B → z ∈ C → x ∉ line[ℝ, y, z] := by
       intro x y z hx hy hz hmem
@@ -545,7 +522,7 @@ theorem OMA.solution :
         have h' : line[ℝ, a.1, b.1] = line[ℝ, a.1, c.1] := by
           have hb_in : b.1 ∈ line[ℝ, a.1, c.1] := by
             rw [h]; exact left_mem_affineSpan_pair ℝ b.1 c.1
-          exact OMA.Proof_Erdos101_DenseSixCenters.line_eq_ac hb_in (hne12 a b)
+          exact line_eq_ac hb_in (hne12 a b)
         exact h'.trans h
       exact hΔ_not_col (hQ_Δ q hq a ha b hb c hc) (hl ▸ right_mem_affineSpan_pair ℝ b.1 c.1)
     have hw_AB : ∀ {x y : ℝ²}, x ∈ A → y ∈ B →
@@ -566,7 +543,7 @@ theorem OMA.solution :
       have hadj := ((hallTri_mem _).mp ((hΔ_mem _).mp hmemΔ).1).2.1
       obtain ⟨y, hy⟩ := SimpleGraph.TripartiteFromTriangles.Graph.in₀₂_iff.mp hadj
       have hl : line[ℝ, a.1, c.1] = line[ℝ, a.1, y.1] :=
-        OMA.Proof_Erdos101_DenseSixCenters.line_eq_ac (ht_line hy) (hne13 a c)
+        line_eq_ac (ht_line hy) (hne13 a c)
       exact ⟨y, (ht_mem _).mp hy, hl.symm, hl ▸ right_mem_affineSpan_pair ℝ a.1 y.1⟩
     have hw_BC : ∀ {y z : ℝ²}, y ∈ B → z ∈ C →
         ∃ x : W1, (x.1, y, z) ∈ T ∧ line[ℝ, x.1, y] = line[ℝ, y, z] ∧ x.1 ∈ line[ℝ, y, z] := by
@@ -577,7 +554,7 @@ theorem OMA.solution :
       have hadj := ((hallTri_mem _).mp ((hΔ_mem _).mp hmemΔ).1).2.2
       obtain ⟨x, hx⟩ := SimpleGraph.TripartiteFromTriangles.Graph.in₁₂_iff.mp hadj
       have hl : line[ℝ, b.1, c.1] = line[ℝ, x.1, b.1] :=
-        OMA.Proof_Erdos101_DenseSixCenters.line_eq_bc (ht_line hx) (hne23 b c)
+        line_eq_bc (ht_line hx) (hne23 b c)
       exact ⟨x, (ht_mem _).mp hx, hl.symm, hl ▸ left_mem_affineSpan_pair ℝ x.1 b.1⟩
     let LAB := (A ×ˢ B).image (fun e => line[ℝ, e.1, e.2])
     let LAC := (A ×ˢ C).image (fun e => line[ℝ, e.1, e.2])
