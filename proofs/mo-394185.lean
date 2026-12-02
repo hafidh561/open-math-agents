@@ -36,40 +36,40 @@ private lemma ad_inv {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGr
     ad N hN x⁻¹ (ad N hN x n) = n := by
   rw [← ad_mul, inv_mul_cancel, ad_one]
 
-private lemma continuous_ad {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private lemma cad {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) :
     Continuous (fun p : G × N => ad N hN p.1 p.2) := by
   refine Continuous.subtype_mk ?_ _
   fun_prop
 
-private lemma continuous_ad_comp {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private lemma cac {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) {α : Type*} [TopologicalSpace α]
     {f : α → G} {g : α → N} (hf : Continuous f) (hg : Continuous g) :
     Continuous (fun a => ad N hN (f a) (g a)) :=
-  (continuous_ad N hN).comp (hf.prodMk hg)
+  (cad N hN).comp (hf.prodMk hg)
 
 /-- Normalized commutator kernel `A y x u := (Ad_x u)⁻¹ * Ad_{y⁻¹} (Ad_x (Ad_y u))` in `N`. -/
-private def commKernel {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private def CK {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y x : G) (u : N) : N :=
   (ad N hN x u)⁻¹ * ad N hN y⁻¹ (ad N hN x (ad N hN y u))
 
-private lemma continuous_commKernel_comp {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private lemma cck {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G) {α : Type*} [TopologicalSpace α]
     {f : α → G} {g : α → N} (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun a => commKernel N hN y (f a) (g a)) := by
-  unfold commKernel
-  refine Continuous.mul (continuous_ad_comp N hN hf hg).inv ?_
-  refine continuous_ad_comp N hN continuous_const ?_
-  exact continuous_ad_comp N hN hf (continuous_ad_comp N hN continuous_const hg)
+    Continuous (fun a => CK N hN y (f a) (g a)) := by
+  unfold CK
+  refine Continuous.mul (cac N hN hf hg).inv ?_
+  refine cac N hN continuous_const ?_
+  exact cac N hN hf (cac N hN continuous_const hg)
 
-private lemma commKernel_eq_one_iff {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private lemma ck1 {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y x : G) (u : N) :
-    commKernel N hN y x u = 1 ↔
+    CK N hN y x u = 1 ↔
       OMA.S_mo_394185.comm (OMA.S_mo_394185.comm x y) (u : G) = 1 := by
-  have hconj : ((commKernel N hN y x u : N) : G) =
+  have hconj : ((CK N hN y x u : N) : G) =
       (y⁻¹ * x * y) * OMA.S_mo_394185.comm (OMA.S_mo_394185.comm x y) (u : G) *
         (y⁻¹ * x * y)⁻¹ := by
-    simp only [commKernel, Subgroup.coe_mul, Subgroup.coe_inv, ad_coe, OMA.S_mo_394185.comm]
+    simp only [CK, Subgroup.coe_mul, Subgroup.coe_inv, ad_coe, OMA.S_mo_394185.comm]
     group
   rw [← Subtype.coe_inj, Subgroup.coe_one, hconj]
   constructor
@@ -79,7 +79,7 @@ private lemma commKernel_eq_one_iff {G : Type*} [Group G] [TopologicalSpace G] [
   · intro h
     simp [h]
 
-private lemma integral_mul_right_eq_self {A : Type*} [Group A] [TopologicalSpace A]
+private lemma imr {A : Type*} [Group A] [TopologicalSpace A]
     [CompactSpace A] [T2Space A] [IsTopologicalGroup A] [MeasurableSpace A] [BorelSpace A]
     (μA : Measure A) [μA.IsHaarMeasure] [IsProbabilityMeasure μA]
     (f : A → ℝ) (hf : Continuous f) (x : A) :
@@ -96,7 +96,7 @@ private lemma integral_mul_right_eq_self {A : Type*} [Group A] [TopologicalSpace
   exact (integral_map (continuous_mul_const x).measurable.aemeasurable
     hf.aestronglyMeasurable).symm.trans (by rw [hmap])
 
-private lemma integral_continuousMulEquiv {A : Type*} [Group A] [TopologicalSpace A]
+private lemma ice {A : Type*} [Group A] [TopologicalSpace A]
     [CompactSpace A] [T2Space A] [IsTopologicalGroup A] [MeasurableSpace A] [BorelSpace A]
     (μA : Measure A) [μA.IsHaarMeasure] [IsProbabilityMeasure μA]
     (e : A ≃ₜ* A) (f : A → ℝ) (hf : Continuous f) :
@@ -108,7 +108,7 @@ private lemma integral_continuousMulEquiv {A : Type*} [Group A] [TopologicalSpac
   exact (integral_map (φ := (e : A → A)) e.continuous.measurable.aemeasurable
     hf.aestronglyMeasurable).symm.trans (by rw [heq])
 
-private lemma integral_prod_eq_iterated {N : Type*} [Group N] [TopologicalSpace N]
+private lemma ipi {N : Type*} [Group N] [TopologicalSpace N]
     [CompactSpace N] [T2Space N] [IsTopologicalGroup N]
     [MeasurableSpace (N × N)] [BorelSpace (N × N)]
     (μ : Measure (N × N)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
@@ -159,7 +159,7 @@ private lemma integral_prod_eq_iterated {N : Type*} [Group N] [TopologicalSpace 
   rw [heq]
   exact hν_int f hf
 
-private lemma integral_swap {N : Type*} [Group N] [TopologicalSpace N]
+private lemma isw {N : Type*} [Group N] [TopologicalSpace N]
     [CompactSpace N] [T2Space N] [IsTopologicalGroup N]
     [MeasurableSpace (N × N)] [BorelSpace (N × N)]
     (μ : Measure (N × N)) [μ.IsHaarMeasure] [IsProbabilityMeasure μ]
@@ -175,21 +175,21 @@ private lemma integral_swap {N : Type*} [Group N] [TopologicalSpace N]
       map_mul' := fun _ _ => rfl
       continuous_toFun := continuous_swap
       continuous_invFun := continuous_swap }
-  have h1 := integral_prod_eq_iterated μ μN f.uncurry hf
-  have h2 := integral_prod_eq_iterated μ μN (fun p => f p.2 p.1) (hf.comp continuous_swap)
-  have h3 := integral_continuousMulEquiv μ e f.uncurry hf
+  have h1 := ipi μ μN f.uncurry hf
+  have h2 := ipi μ μN (fun p => f p.2 p.1) (hf.comp continuous_swap)
+  have h3 := ice μ e f.uncurry hf
   have he : (fun p : N × N => f.uncurry (e p)) = fun p : N × N => f p.2 p.1 := rfl
   rw [he] at h3
   simpa [Function.uncurry] using h1.symm.trans (h3.symm.trans h2)
 
-private lemma continuous_integral_param {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+private lemma cip {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y] (μY : Measure Y) [IsFiniteMeasure μY]
     {f : X → Y → ℝ} (hf : Continuous f.uncurry) :
     Continuous (fun x => ∫ y : Y, f x y ∂μY) :=
   continuousOn_univ.mp (continuousOn_integral_of_compact_support isCompact_univ hf.continuousOn
     (fun _ _ _ h => (h (Set.mem_univ _)).elim))
 
-private lemma continuous_integrable {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
+private lemma cint {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
     [MeasurableSpace Y] [BorelSpace Y] (μY : Measure Y) [IsFiniteMeasure μY]
     {f : Y → ℝ} (hf : Continuous f) :
     Integrable f μY :=
@@ -199,50 +199,50 @@ private def KA {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G) (χ : N → ℝ) (u v : N) : ℝ :=
   χ (u⁻¹ * ad N hN y⁻¹ v)
 
-private lemma continuous_KA_comp {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private lemma cA {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G) {χ : N → ℝ} (hχ : Continuous χ)
     {α : Type*} [TopologicalSpace α] {f g : α → N} (hf : Continuous f) (hg : Continuous g) :
     Continuous (fun a => KA N hN y χ (f a) (g a)) :=
-  hχ.comp (hf.inv.mul (continuous_ad_comp N hN continuous_const hg))
+  hχ.comp (hf.inv.mul (cac N hN continuous_const hg))
 
-private noncomputable def KE {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private noncomputable def K {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G)
     [MeasurableSpace N] (μN : Measure N) (χ : N → ℝ) (u v : N) : ℝ :=
   ∫ ξ : N, KA N hN y χ (ad N hN ξ u) (ad N hN ξ v) ∂μN
 
-private lemma continuous_KE_comp {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private lemma cK {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G)
     [CompactSpace N] [MeasurableSpace N] [BorelSpace N] (μN : Measure N) [IsFiniteMeasure μN]
     {χ : N → ℝ} (hχ : Continuous χ)
     {α : Type*} [TopologicalSpace α] {f g : α → N} (hf : Continuous f) (hg : Continuous g) :
-    Continuous (fun a => KE N hN y μN χ (f a) (g a)) := by
+    Continuous (fun a => K N hN y μN χ (f a) (g a)) := by
   change Continuous (fun a => ∫ ξ : N, KA N hN y χ (ad N hN ξ (f a)) (ad N hN ξ (g a)) ∂μN)
-  refine continuous_integral_param μN ?_
-  exact continuous_KA_comp N hN y hχ
-    (continuous_ad_comp N hN (continuous_subtype_val.comp continuous_snd) (hf.comp continuous_fst))
-    (continuous_ad_comp N hN (continuous_subtype_val.comp continuous_snd) (hg.comp continuous_fst))
+  refine cip μN ?_
+  exact cA N hN y hχ
+    (cac N hN (continuous_subtype_val.comp continuous_snd) (hf.comp continuous_fst))
+    (cac N hN (continuous_subtype_val.comp continuous_snd) (hg.comp continuous_fst))
 
-private noncomputable def Fker {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private noncomputable def F {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G)
     [MeasurableSpace N] (μN : Measure N) (χ : N → ℝ) (h : G) (ξ u : N) : ℝ :=
-  ∫ w : N, χ w * χ (commKernel N hN y ((ξ : G) * h) u * ad N hN (y⁻¹ * (ξ : G) * h * y) w) ∂μN
+  ∫ w : N, χ w * χ (CK N hN y ((ξ : G) * h) u * ad N hN (y⁻¹ * (ξ : G) * h * y) w) ∂μN
 
-private lemma continuous_Fker {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+private lemma cF {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G)
     [CompactSpace N] [MeasurableSpace N] [BorelSpace N] (μN : Measure N) [IsFiniteMeasure μN]
     {χ : N → ℝ} (hχ : Continuous χ) (h : G) :
-    Continuous (Fker N hN y μN χ h).uncurry := by
-  refine continuous_integral_param μN ?_
+    Continuous (F N hN y μN χ h).uncurry := by
+  refine cip μN ?_
   refine (hχ.comp continuous_snd).mul (hχ.comp (Continuous.mul ?_ ?_))
-  · exact continuous_commKernel_comp N hN y
+  · exact cck N hN y
       ((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).mul continuous_const)
       (continuous_snd.comp continuous_fst)
-  · exact continuous_ad_comp N hN
+  · exact cac N hN
       (((continuous_const.mul (continuous_subtype_val.comp (continuous_fst.comp continuous_fst))).mul
         continuous_const).mul continuous_const)
       continuous_snd
 
-private lemma integral_KE_mul_KE_eq_integral_Fker
+private lemma ikf
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G)
     [CompactSpace N] [T2Space N]
@@ -251,38 +251,38 @@ private lemma integral_KE_mul_KE_eq_integral_Fker
     [MeasurableSpace N] [BorelSpace N]
     (μN : Measure N) [μN.IsHaarMeasure] [IsProbabilityMeasure μN]
     {χ : N → ℝ} (hχ : Continuous χ) (h : G) :
-    ∫ p : N × N, KE N hN y μN χ p.1 p.2 *
-      KE N hN y μN χ (ad N hN h p.1) (ad N hN h p.2) ∂μ =
-        ∫ p : N × N, Fker N hN y μN χ h p.1 p.2 ∂μ := by
+    ∫ p : N × N, K N hN y μN χ p.1 p.2 *
+      K N hN y μN χ (ad N hN h p.1) (ad N hN h p.2) ∂μ =
+        ∫ p : N × N, F N hN y μN χ h p.1 p.2 ∂μ := by
   have hKE_prod : Continuous (fun p : N × N =>
-      KE N hN y μN χ p.1 p.2 * KE N hN y μN χ (ad N hN h p.1) (ad N hN h p.2)) :=
-    (continuous_KE_comp N hN y μN hχ continuous_fst continuous_snd).mul
-      (continuous_KE_comp N hN y μN hχ
-        (continuous_ad_comp N hN continuous_const continuous_fst)
-        (continuous_ad_comp N hN continuous_const continuous_snd))
-  rw [integral_prod_eq_iterated μ μN _ hKE_prod]
+      K N hN y μN χ p.1 p.2 * K N hN y μN χ (ad N hN h p.1) (ad N hN h p.2)) :=
+    (cK N hN y μN hχ continuous_fst continuous_snd).mul
+      (cK N hN y μN hχ
+        (cac N hN continuous_const continuous_fst)
+        (cac N hN continuous_const continuous_snd))
+  rw [ipi μ μN _ hKE_prod]
   let Φ : N → N → N → N → ℝ := fun u v ξ₁ ξ₂ =>
     KA N hN y χ (ad N hN ξ₁ u) (ad N hN ξ₁ v) *
       KA N hN y χ (ad N hN ((ξ₂ : G) * h) u) (ad N hN ((ξ₂ : G) * h) v)
   have hΦ_cont : Continuous (fun p : N × N × N × N => Φ p.1 p.2.1 p.2.2.1 p.2.2.2) := by
     refine Continuous.mul ?_ ?_
-    · exact continuous_KA_comp N hN y hχ
-        (continuous_ad_comp N hN (continuous_subtype_val.comp (continuous_fst.comp (continuous_snd.comp continuous_snd)))
+    · exact cA N hN y hχ
+        (cac N hN (continuous_subtype_val.comp (continuous_fst.comp (continuous_snd.comp continuous_snd)))
           continuous_fst)
-        (continuous_ad_comp N hN (continuous_subtype_val.comp (continuous_fst.comp (continuous_snd.comp continuous_snd)))
+        (cac N hN (continuous_subtype_val.comp (continuous_fst.comp (continuous_snd.comp continuous_snd)))
           (continuous_fst.comp continuous_snd))
-    · exact continuous_KA_comp N hN y hχ
-        (continuous_ad_comp N hN
+    · exact cA N hN y hχ
+        (cac N hN
           ((continuous_subtype_val.comp (continuous_snd.comp (continuous_snd.comp continuous_snd))).mul continuous_const)
           continuous_fst)
-        (continuous_ad_comp N hN
+        (cac N hN
           ((continuous_subtype_val.comp (continuous_snd.comp (continuous_snd.comp continuous_snd))).mul continuous_const)
           (continuous_fst.comp continuous_snd))
   have hstep1 : ∀ u v : N,
-      KE N hN y μN χ u v * KE N hN y μN χ (ad N hN h u) (ad N hN h v) =
+      K N hN y μN χ u v * K N hN y μN χ (ad N hN h u) (ad N hN h v) =
         ∫ ξ₁ : N, ∫ ξ₂ : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN := by
     intro u v
-    dsimp only [KE]
+    dsimp only [K]
     have hKE_eq : ∫ ξ₂ : N, KA N hN y χ (ad N hN ξ₂ (ad N hN h u))
         (ad N hN ξ₂ (ad N hN h v)) ∂μN =
         ∫ ξ₂ : N, KA N hN y χ (ad N hN ((ξ₂ : G) * h) u) (ad N hN ((ξ₂ : G) * h) v) ∂μN := by
@@ -293,7 +293,7 @@ private lemma integral_KE_mul_KE_eq_integral_Fker
       simpa [Φ] using (integral_const_mul _ _).symm)
   simp_rw [hstep1]
   have hΦ_34 : Continuous (fun p : N × N × N => ∫ ξ₂ : N, Φ p.1 p.2.1 p.2.2 ξ₂ ∂μN) := by
-    refine continuous_integral_param μN ?_
+    refine cip μN ?_
     exact hΦ_cont.comp (Continuous.prodMk (continuous_fst.comp continuous_fst)
       (Continuous.prodMk (continuous_fst.comp (continuous_snd.comp continuous_fst))
         (Continuous.prodMk (continuous_snd.comp (continuous_snd.comp continuous_fst)) continuous_snd)))
@@ -301,28 +301,28 @@ private lemma integral_KE_mul_KE_eq_integral_Fker
       (∫ v : N, ∫ ξ₁ : N, ∫ ξ₂ : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN ∂μN) =
         ∫ ξ₁ : N, ∫ v : N, ∫ ξ₂ : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN ∂μN := by
     intro u
-    refine integral_swap μ μN _ ?_
+    refine isw μ μN _ ?_
     exact hΦ_34.comp (Continuous.prodMk continuous_const
       (Continuous.prodMk continuous_fst continuous_snd))
   simp_rw [hswap1]
   have hΦ_234 : Continuous (fun p : N × N => ∫ v : N, ∫ ξ₂ : N, Φ p.1 v p.2 ξ₂ ∂μN ∂μN) := by
-    refine continuous_integral_param μN ?_
+    refine cip μN ?_
     exact hΦ_34.comp (Continuous.prodMk (continuous_fst.comp continuous_fst)
       (Continuous.prodMk continuous_snd (continuous_snd.comp continuous_fst)))
-  rw [integral_swap μ μN (fun u ξ₁ => ∫ v : N, ∫ ξ₂ : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN) hΦ_234]
+  rw [isw μ μN (fun u ξ₁ => ∫ v : N, ∫ ξ₂ : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN) hΦ_234]
   have hswap3 : ∀ ξ₁ u : N,
       (∫ v : N, ∫ ξ₂ : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN) =
         ∫ ξ₂ : N, ∫ v : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN := by
     intro ξ₁ u
-    refine integral_swap μ μN _ ?_
+    refine isw μ μN _ ?_
     exact hΦ_cont.comp (Continuous.prodMk continuous_const
       (Continuous.prodMk continuous_fst (Continuous.prodMk continuous_const continuous_snd)))
   have hswap4 : ∀ ξ₁ : N,
       (∫ u : N, ∫ ξ₂ : N, ∫ v : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN ∂μN) =
         ∫ ξ₂ : N, ∫ u : N, ∫ v : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN ∂μN := by
     intro ξ₁
-    refine integral_swap μ μN _ ?_
-    refine continuous_integral_param μN ?_
+    refine isw μ μN _ ?_
+    refine cip μN ?_
     exact hΦ_cont.comp (Continuous.prodMk (continuous_fst.comp continuous_fst)
       (Continuous.prodMk continuous_snd (Continuous.prodMk continuous_const (continuous_snd.comp continuous_fst))))
   have houter : (∫ ξ₁ : N, ∫ u : N, ∫ v : N, ∫ ξ₂ : N, Φ u v ξ₁ ξ₂ ∂μN ∂μN ∂μN ∂μN) =
@@ -338,15 +338,15 @@ private lemma integral_KE_mul_KE_eq_integral_Fker
              (ad N hN ((ξ₂ : G) * h * (ξ₁ : G)⁻¹) v) ∂μN ∂μN := by
     intro ξ₁ ξ₂
     have hcont_u : Continuous (fun u : N => ∫ v : N, Φ u v ξ₁ ξ₂ ∂μN) := by
-      refine continuous_integral_param μN ?_
+      refine cip μN ?_
       exact hΦ_cont.comp (Continuous.prodMk continuous_fst
         (Continuous.prodMk continuous_snd (Continuous.prodMk continuous_const continuous_const)))
-    rw [← integral_continuousMulEquiv μN (ad N hN (ξ₁ : G)⁻¹) _ hcont_u]
+    rw [← ice μN (ad N hN (ξ₁ : G)⁻¹) _ hcont_u]
     congr 1 with u
     have hcont_v : Continuous (fun v : N => Φ (ad N hN (ξ₁ : G)⁻¹ u) v ξ₁ ξ₂) :=
       hΦ_cont.comp (Continuous.prodMk continuous_const
         (Continuous.prodMk continuous_id (Continuous.prodMk continuous_const continuous_const)))
-    rw [← integral_continuousMulEquiv μN (ad N hN (ξ₁ : G)⁻¹) _ hcont_v]
+    rw [← ice μN (ad N hN (ξ₁ : G)⁻¹) _ hcont_v]
     congr 1 with v
     simp only [Φ, ← ad_mul, mul_inv_cancel, ad_one]
   have hcov_ξ₂ : ∀ ξ₁ : N,
@@ -360,18 +360,18 @@ private lemma integral_KE_mul_KE_eq_integral_Fker
     have hcont_ξ₂ : Continuous (fun ξ₂ : N => ∫ u : N, ∫ v : N, KA N hN y χ u v *
         KA N hN y χ (ad N hN ((ξ₂ : G) * h * (ξ₁ : G)⁻¹) u)
            (ad N hN ((ξ₂ : G) * h * (ξ₁ : G)⁻¹) v) ∂μN ∂μN) := by
-      refine continuous_integral_param μN (continuous_integral_param μN ?_)
-      refine (continuous_KA_comp N hN y hχ (continuous_snd.comp continuous_fst) continuous_snd).mul ?_
-      exact continuous_KA_comp N hN y hχ
-        (continuous_ad_comp N hN
+      refine cip μN (cip μN ?_)
+      refine (cA N hN y hχ (continuous_snd.comp continuous_fst) continuous_snd).mul ?_
+      exact cA N hN y hχ
+        (cac N hN
           (((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).mul continuous_const).mul
             continuous_const)
           (continuous_snd.comp continuous_fst))
-        (continuous_ad_comp N hN
+        (cac N hN
           (((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).mul continuous_const).mul
             continuous_const)
           continuous_snd)
-    rw [← integral_mul_right_eq_self μN _ hcont_ξ₂ (ad N hN h ξ₁)]
+    rw [← imr μN _ hcont_ξ₂ (ad N hN h ξ₁)]
     congr 1 with ξ
     congr 1 with u
     congr 1 with v
@@ -384,16 +384,16 @@ private lemma integral_KE_mul_KE_eq_integral_Fker
            (ad N hN ((ξ : G) * h) v) ∂μN ∂μN ∂μN := by
     simp_rw [hcov_uv, hcov_ξ₂, integral_const]
     simp
-  rw [hinner, integral_prod_eq_iterated μ μN (fun p : N × N => Fker N hN y μN χ h p.1 p.2)
-    (continuous_Fker N hN y μN hχ h)]
+  rw [hinner, ipi μ μN (fun p : N × N => F N hN y μN χ h p.1 p.2)
+    (cF N hN y μN hχ h)]
   congr 1 with ξ
   congr 1 with u
   have hcont_v1 : Continuous (fun v : N =>
       KA N hN y χ u v * KA N hN y χ (ad N hN ((ξ : G) * h) u) (ad N hN ((ξ : G) * h) v)) :=
-    (continuous_KA_comp N hN y hχ continuous_const continuous_id).mul
-      (continuous_KA_comp N hN y hχ continuous_const
-        (continuous_ad_comp N hN continuous_const continuous_id))
-  rw [← integral_continuousMulEquiv μN (ad N hN y) _ hcont_v1]
+    (cA N hN y hχ continuous_const continuous_id).mul
+      (cA N hN y hχ continuous_const
+        (cac N hN continuous_const continuous_id))
+  rw [← ice μN (ad N hN y) _ hcont_v1]
   rw [← integral_mul_left_eq_self (μ := μN) _ u]
   congr 1 with w
   dsimp only [KA]
@@ -401,12 +401,12 @@ private lemma integral_KE_mul_KE_eq_integral_Fker
     rw [ad_inv, inv_mul_cancel_left]
   have harg2 : (ad N hN ((ξ : G) * h) u)⁻¹ *
       ad N hN y⁻¹ (ad N hN ((ξ : G) * h) (ad N hN y (u * w))) =
-      commKernel N hN y ((ξ : G) * h) u * ad N hN (y⁻¹ * (ξ : G) * h * y) w := by
+      CK N hN y ((ξ : G) * h) u * ad N hN (y⁻¹ * (ξ : G) * h * y) w := by
     ext
-    simp [commKernel, ad_coe, mul_assoc]
+    simp [CK, ad_coe, mul_assoc]
   rw [harg1, harg2]
 
-private lemma integral_KE_mul_KE_le_sq
+private lemma iks
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G)
     [CompactSpace N] [T2Space N]
@@ -415,9 +415,9 @@ private lemma integral_KE_mul_KE_le_sq
     [MeasurableSpace N] [BorelSpace N]
     (μN : Measure N) [μN.IsHaarMeasure] [IsProbabilityMeasure μN]
     {χ : N → ℝ} (hχ : Continuous χ) (g : G) :
-    ∫ p : N × N, KE N hN y μN χ p.1 p.2 *
-      KE N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ∂μ ≤
-        ∫ p : N × N, KE N hN y μN χ p.1 p.2 ^ 2 ∂μ := by
+    ∫ p : N × N, K N hN y μN χ p.1 p.2 *
+      K N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ∂μ ≤
+        ∫ p : N × N, K N hN y μN χ p.1 p.2 ^ 2 ∂μ := by
   let e_g : N × N ≃ₜ* N × N :=
     { toFun := fun p => (ad N hN g p.1, ad N hN g p.2)
       invFun := fun p => (ad N hN g⁻¹ p.1, ad N hN g⁻¹ p.2)
@@ -426,70 +426,70 @@ private lemma integral_KE_mul_KE_le_sq
         ext <;> simp only [← ad_mul, mul_inv_cancel, ad_one]
       map_mul' := fun p q => Prod.ext (map_mul _ _ _) (map_mul _ _ _)
       continuous_toFun := Continuous.prodMk
-        (continuous_ad_comp N hN continuous_const continuous_fst)
-        (continuous_ad_comp N hN continuous_const continuous_snd)
+        (cac N hN continuous_const continuous_fst)
+        (cac N hN continuous_const continuous_snd)
       continuous_invFun := Continuous.prodMk
-        (continuous_ad_comp N hN continuous_const continuous_fst)
-        (continuous_ad_comp N hN continuous_const continuous_snd) }
-  have hKE_sq_cont : Continuous (fun p : N × N => KE N hN y μN χ p.1 p.2 ^ 2) :=
-    (continuous_KE_comp N hN y μN hχ continuous_fst continuous_snd).pow 2
-  have hcov_g : ∫ p : N × N, KE N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ^ 2 ∂μ =
-      ∫ p : N × N, KE N hN y μN χ p.1 p.2 ^ 2 ∂μ :=
-    integral_continuousMulEquiv μ e_g (fun p => KE N hN y μN χ p.1 p.2 ^ 2) hKE_sq_cont
+        (cac N hN continuous_const continuous_fst)
+        (cac N hN continuous_const continuous_snd) }
+  have hKE_sq_cont : Continuous (fun p : N × N => K N hN y μN χ p.1 p.2 ^ 2) :=
+    (cK N hN y μN hχ continuous_fst continuous_snd).pow 2
+  have hcov_g : ∫ p : N × N, K N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ^ 2 ∂μ =
+      ∫ p : N × N, K N hN y μN χ p.1 p.2 ^ 2 ∂μ :=
+    ice μ e_g (fun p => K N hN y μN χ p.1 p.2 ^ 2) hKE_sq_cont
   have hKE_prod_cont : Continuous (fun p : N × N =>
-      2 * (KE N hN y μN χ p.1 p.2 * KE N hN y μN χ (ad N hN g p.1) (ad N hN g p.2))) :=
+      2 * (K N hN y μN χ p.1 p.2 * K N hN y μN χ (ad N hN g p.1) (ad N hN g p.2))) :=
     continuous_const.mul
-      ((continuous_KE_comp N hN y μN hχ continuous_fst continuous_snd).mul
-        (continuous_KE_comp N hN y μN hχ
-          (continuous_ad_comp N hN continuous_const continuous_fst)
-          (continuous_ad_comp N hN continuous_const continuous_snd)))
+      ((cK N hN y μN hχ continuous_fst continuous_snd).mul
+        (cK N hN y μN hχ
+          (cac N hN continuous_const continuous_fst)
+          (cac N hN continuous_const continuous_snd)))
   have hKE_sq_g_cont : Continuous (fun p : N × N =>
-      KE N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ^ 2) :=
-    (continuous_KE_comp N hN y μN hχ
-      (continuous_ad_comp N hN continuous_const continuous_fst)
-      (continuous_ad_comp N hN continuous_const continuous_snd)).pow 2
+      K N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ^ 2) :=
+    (cK N hN y μN hχ
+      (cac N hN continuous_const continuous_fst)
+      (cac N hN continuous_const continuous_snd)).pow 2
   have hKE_sum_cont : Continuous (fun p : N × N =>
-      KE N hN y μN χ p.1 p.2 ^ 2 +
-        KE N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ^ 2) :=
+      K N hN y μN χ p.1 p.2 ^ 2 +
+        K N hN y μN χ (ad N hN g p.1) (ad N hN g p.2) ^ 2) :=
     hKE_sq_cont.add hKE_sq_g_cont
-  have h2 := integral_mono (continuous_integrable μ hKE_prod_cont)
-    (continuous_integrable μ hKE_sum_cont)
+  have h2 := integral_mono (cint μ hKE_prod_cont)
+    (cint μ hKE_sum_cont)
     (fun p => (mul_assoc 2 _ _).symm.trans_le (two_mul_le_add_sq _ _))
-  rw [integral_const_mul, integral_add (continuous_integrable μ hKE_sq_cont)
-    (continuous_integrable μ hKE_sq_g_cont), hcov_g] at h2
+  rw [integral_const_mul, integral_add (cint μ hKE_sq_cont)
+    (cint μ hKE_sq_g_cont), hcov_g] at h2
   linarith
 
-private lemma Fker_one_le
+private lemma f1l
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (N : Subgroup G) (hN : N.Normal) (y : G)
     [CompactSpace N] [T2Space N] [MeasurableSpace N] [BorelSpace N]
     (μN : Measure N) [μN.IsHaarMeasure] [IsProbabilityMeasure μN]
     {χ : N → ℝ} (hχ : Continuous χ) (p : N × N) :
-    Fker N hN y μN χ 1 p.1 p.2 ≤ ∫ w : N, χ w ^ 2 ∂μN := by
+    F N hN y μN χ 1 p.1 p.2 ≤ ∫ w : N, χ w ^ 2 ∂μN := by
   have hf1 : Continuous (fun w : N => χ w ^ 2) := hχ.pow 2
   have hf2 : Continuous (fun w : N =>
-      χ (commKernel N hN y ((p.1 : G) * 1) p.2 *
+      χ (CK N hN y ((p.1 : G) * 1) p.2 *
         ad N hN (y⁻¹ * (p.1 : G) * 1 * y) w) ^ 2) :=
-    (hχ.comp (continuous_const.mul (continuous_ad_comp N hN continuous_const continuous_id))).pow 2
-  have h2_le : ∫ w : N, 2 * (χ w * χ (commKernel N hN y ((p.1 : G) * 1) p.2 *
+    (hχ.comp (continuous_const.mul (cac N hN continuous_const continuous_id))).pow 2
+  have h2_le : ∫ w : N, 2 * (χ w * χ (CK N hN y ((p.1 : G) * 1) p.2 *
         ad N hN (y⁻¹ * (p.1 : G) * 1 * y) w)) ∂μN ≤
-      ∫ w : N, χ w ^ 2 + χ (commKernel N hN y ((p.1 : G) * 1) p.2 *
+      ∫ w : N, χ w ^ 2 + χ (CK N hN y ((p.1 : G) * 1) p.2 *
         ad N hN (y⁻¹ * (p.1 : G) * 1 * y) w) ^ 2 ∂μN :=
     integral_mono
-      (continuous_integrable μN (continuous_const.mul (hχ.mul
-        (hχ.comp (continuous_const.mul (continuous_ad_comp N hN continuous_const continuous_id))))))
-      (continuous_integrable μN (hf1.add hf2))
+      (cint μN (continuous_const.mul (hχ.mul
+        (hχ.comp (continuous_const.mul (cac N hN continuous_const continuous_id))))))
+      (cint μN (hf1.add hf2))
       (fun w => (mul_assoc 2 _ _).symm.trans_le (two_mul_le_add_sq _ _))
-  have hcov_w : ∫ w : N, χ (commKernel N hN y ((p.1 : G) * 1) p.2 *
+  have hcov_w : ∫ w : N, χ (CK N hN y ((p.1 : G) * 1) p.2 *
         ad N hN (y⁻¹ * (p.1 : G) * 1 * y) w) ^ 2 ∂μN = ∫ w : N, χ w ^ 2 ∂μN := by
     have hf_left : Continuous (fun w : N =>
-        χ (commKernel N hN y ((p.1 : G) * 1) p.2 * w) ^ 2) :=
+        χ (CK N hN y ((p.1 : G) * 1) p.2 * w) ^ 2) :=
       (hχ.comp (continuous_const.mul continuous_id)).pow 2
-    rw [integral_continuousMulEquiv μN (ad N hN (y⁻¹ * (p.1 : G) * 1 * y)) _ hf_left,
+    rw [ice μN (ad N hN (y⁻¹ * (p.1 : G) * 1 * y)) _ hf_left,
       integral_mul_left_eq_self (μ := μN) (fun w => χ w ^ 2) _]
-  rw [integral_const_mul, integral_add (continuous_integrable μN hf1)
-    (continuous_integrable μN hf2), hcov_w] at h2_le
-  dsimp only [Fker] at h2_le ⊢
+  rw [integral_const_mul, integral_add (cint μN hf1)
+    (cint μN hf2), hcov_w] at h2_le
+  dsimp only [F] at h2_le ⊢
   linarith
 
 end Helpers
@@ -498,9 +498,9 @@ end OMA.M_mo_394185
 
 open OMA.M_mo_394185 in
 theorem OMA.solution : type_of% @OMA.S_mo_394185.main := by
-  intro G _ _ _ _ _ N hN_closed hN_normal _ _ μ _ _ y g
+  intro G _ _ _ _ _ N hc hN _ _ μ _ _ y g
   classical
-  have : CompactSpace N := isCompact_iff_compactSpace.mp hN_closed.isCompact
+  have : CompactSpace N := isCompact_iff_compactSpace.mp hc.isCompact
   borelize G
   let μG : Measure G :=
     MeasureTheory.Measure.haarMeasure ⟨⟨Set.univ, isCompact_univ⟩, ⟨1, by simp⟩⟩
@@ -528,20 +528,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_394185.main := by
   obtain ⟨W, hSW, hW_open, hWr⟩ :=
     MeasureTheory.Measure.OuterRegular.outerRegular (μ := μ) (hS_closed 1).measurableSet r hr1
   have key : (μ (S g)).toReal ≤ (μ W).toReal := by
-    let V : Set N := ((fun p : N × N => commKernel N hN_normal y (p.1 : G) p.2) '' Wᶜ)ᶜ
+    let V : Set N := ((fun p : N × N => CK N hN y (p.1 : G) p.2) '' Wᶜ)ᶜ
     have hV_open : IsOpen V := by
       refine isOpen_compl_iff.mpr (IsCompact.isClosed ?_)
       refine hW_open.isClosed_compl.isCompact.image ?_
-      exact continuous_commKernel_comp N hN_normal y
+      exact cck N hN y
         (continuous_subtype_val.comp continuous_fst) continuous_snd
     have h1V : (1 : N) ∈ V := by
       rintro ⟨p, hpW, hp1⟩
       apply hpW
       apply hSW
       change OMA.S_mo_394185.comm (OMA.S_mo_394185.comm ((p.1 : G) * 1) y) (p.2 : G) = 1
-      rw [mul_one, ← commKernel_eq_one_iff N hN_normal y (p.1 : G) p.2]
+      rw [mul_one, ← ck1 N hN y (p.1 : G) p.2]
       exact hp1
-    have hVW : ∀ p : N × N, commKernel N hN_normal y (p.1 : G) p.2 ∈ V → p ∈ W := by
+    have hVW : ∀ p : N × N, CK N hN y (p.1 : G) p.2 ∈ V → p ∈ W := by
       intro p hpV
       by_contra hpW
       exact hpV ⟨p, hpW, rfl⟩
@@ -559,11 +559,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_394185.main := by
       exact hAB (Set.mk_mem_prod (interior_subset ha.1).1 (interior_subset hb.1).2)
     have hGx : ∀ x : G, ∃ Gx : Set G, ∃ Nx : Set N,
         IsOpen Gx ∧ IsOpen Nx ∧ x ∈ Gx ∧ (1 : N) ∈ Nx ∧
-          ∀ z ∈ Gx, ∀ m ∈ Nx, ad N hN_normal z m ∈ U₀ := by
+          ∀ z ∈ Gx, ∀ m ∈ Nx, ad N hN z m ∈ U₀ := by
       intro x
-      have ht : Filter.Tendsto (fun p : G × N => ad N hN_normal p.1 p.2)
+      have ht : Filter.Tendsto (fun p : G × N => ad N hN p.1 p.2)
           (𝓝 (x, 1)) (𝓝 1) := by
-        simpa [ad_coe] using (continuous_ad N hN_normal).tendsto (x, 1)
+        simpa [ad_coe] using (cad N hN).tendsto (x, 1)
       obtain ⟨G', hG', N', hN', hGN'⟩ := mem_nhds_prod_iff.mp (ht (hU₀_open.mem_nhds h1U₀))
       refine ⟨interior G', interior N', isOpen_interior, isOpen_interior,
         mem_interior_iff_mem_nhds.mpr hG', mem_interior_iff_mem_nhds.mpr hN', ?_⟩
@@ -577,12 +577,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_394185.main := by
     let U₁ : Set N := M ∩ M⁻¹
     have hU₁_open : IsOpen U₁ := hM_open.inter hM_open.inv
     have h1U₁ : (1 : N) ∈ U₁ := ⟨h1M, by simpa using h1M⟩
-    have hU₁_ad : ∀ z : G, ∀ m ∈ U₁, ad N hN_normal z m ∈ U₀ := by
+    have hU₁_ad : ∀ z : G, ∀ m ∈ U₁, ad N hN z m ∈ U₀ := by
       intro z m hm
       obtain ⟨x, hxs, hzx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ z))
       exact hGxNx x z hzx m (Set.mem_iInter₂.mp hm.1 x hxs)
-    let U : Set N := ⋃ x : G, (ad N hN_normal x⁻¹) ⁻¹' U₁
-    have hU_open : IsOpen U := isOpen_iUnion (fun x => hU₁_open.preimage (ad N hN_normal x⁻¹).continuous)
+    let U : Set N := ⋃ x : G, (ad N hN x⁻¹) ⁻¹' U₁
+    have hU_open : IsOpen U := isOpen_iUnion (fun x => hU₁_open.preimage (ad N hN x⁻¹).continuous)
     have h1U : (1 : N) ∈ U := Set.mem_iUnion.mpr ⟨1, by simpa using h1U₁⟩
     have hU_inv : ∀ n ∈ U, n⁻¹ ∈ U := by
       intro n hn
@@ -590,7 +590,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_394185.main := by
       refine Set.mem_iUnion.mpr ⟨x, ?_⟩
       rw [Set.mem_preimage, map_inv]
       exact ⟨by simpa using hx.2, by simpa using hx.1⟩
-    have hU_ad : ∀ (z : G) (n : N), n ∈ U → ad N hN_normal z n ∈ U := by
+    have hU_ad : ∀ (z : G) (n : N), n ∈ U → ad N hN z n ∈ U := by
       intro z n hn
       obtain ⟨x, hx⟩ := Set.mem_iUnion.mp hn
       refine Set.mem_iUnion.mpr ⟨z * x, ?_⟩
@@ -599,18 +599,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_394185.main := by
     have hU_sub : U ⊆ U₀ := by
       intro n hn
       obtain ⟨x, hx⟩ := Set.mem_iUnion.mp hn
-      have h := hU₁_ad x (ad N hN_normal x⁻¹ n) hx
+      have h := hU₁_ad x (ad N hN x⁻¹ n) hx
       rwa [← ad_mul, mul_inv_cancel, ad_one] at h
     obtain ⟨χ₀, hχ₀_compl, hχ₀_one, hχ₀_Icc⟩ :=
       exists_continuous_zero_one_of_isClosed hU_open.isClosed_compl isClosed_singleton
         (Set.disjoint_singleton_right.mpr (by simpa using h1U))
-    let χ : N → ℝ := fun w => ∫ x : G, χ₀ (ad N hN_normal x w) ∂μG
+    let χ : N → ℝ := fun w => ∫ x : G, χ₀ (ad N hN x w) ∂μG
     have hχ_cont : Continuous χ := by
-      refine continuous_integral_param μG ?_
-      exact χ₀.continuous.comp (continuous_ad_comp N hN_normal continuous_snd continuous_fst)
+      refine cip μG ?_
+      exact χ₀.continuous.comp (cac N hN continuous_snd continuous_fst)
     have hχ_nonneg : ∀ w : N, 0 ≤ χ w := fun w => integral_nonneg (fun x => (hχ₀_Icc _).1)
     have hχ_one : χ 1 = 1 := by
-      have hconst : (fun x : G => χ₀ (ad N hN_normal x 1)) = fun _ => (1 : ℝ) := by
+      have hconst : (fun x : G => χ₀ (ad N hN x 1)) = fun _ => (1 : ℝ) := by
         ext x
         rw [map_one]
         exact hχ₀_one (Set.mem_singleton (1 : N))
@@ -619,83 +619,83 @@ theorem OMA.solution : type_of% @OMA.S_mo_394185.main := by
       simp
     have hχ_supp : ∀ w ∉ U, χ w = 0 := by
       intro w hw
-      have h0 : ∀ x : G, χ₀ (ad N hN_normal x w) = 0 := by
+      have h0 : ∀ x : G, χ₀ (ad N hN x w) = 0 := by
         intro x
         apply hχ₀_compl
         intro hmem
         apply hw
-        have h' := hU_ad x⁻¹ (ad N hN_normal x w) hmem
+        have h' := hU_ad x⁻¹ (ad N hN x w) hmem
         rwa [ad_inv] at h'
       simp [χ, h0]
-    have hχ_ad : ∀ (z : G) (w : N), χ (ad N hN_normal z w) = χ w := by
+    have hχ_ad : ∀ (z : G) (w : N), χ (ad N hN z w) = χ w := by
       intro z w
-      have hfun : (fun x : G => χ₀ (ad N hN_normal x (ad N hN_normal z w))) =
-          fun x : G => χ₀ (ad N hN_normal (x * z) w) := by
+      have hfun : (fun x : G => χ₀ (ad N hN x (ad N hN z w))) =
+          fun x : G => χ₀ (ad N hN (x * z) w) := by
         ext x
         rw [ad_mul]
       dsimp only [χ]
       rw [hfun]
-      exact integral_mul_right_eq_self μG (fun x => χ₀ (ad N hN_normal x w))
-        (χ₀.continuous.comp (continuous_ad_comp N hN_normal continuous_id continuous_const)) z
+      exact imr μG (fun x => χ₀ (ad N hN x w))
+        (χ₀.continuous.comp (cac N hN continuous_id continuous_const)) z
     let c : ℝ := ∫ w : N, χ w ^ 2 ∂μN
     have hc_pos : 0 < c := by
       have hsq : Continuous (fun w : N => χ w ^ 2) := hχ_cont.pow 2
       exact hsq.integral_pos_of_hasCompactSupport_nonneg_nonzero
         (HasCompactSupport.of_compactSpace _) (fun w => sq_nonneg _)
         (by rw [hχ_one]; norm_num)
-    have hlower : c * (μ (S g)).toReal ≤ ∫ p : N × N, Fker N hN_normal y μN χ g p.1 p.2 ∂μ := by
+    have hlower : c * (μ (S g)).toReal ≤ ∫ p : N × N, F N hN y μN χ g p.1 p.2 ∂μ := by
       have hind_eq : ∫ p : N × N, (S g).indicator (fun _ => c) p ∂μ = c * (μ (S g)).toReal := by
         rw [integral_indicator (hS_closed g).measurableSet, setIntegral_const, smul_eq_mul,
           mul_comm, measureReal_def]
       rw [← hind_eq]
-      refine integral_mono ?_ (continuous_integrable μ (continuous_Fker N hN_normal y μN hχ_cont g)) ?_
+      refine integral_mono ?_ (cint μ (cF N hN y μN hχ_cont g)) ?_
       · exact (integrable_const c).indicator (hS_closed g).measurableSet
       · intro p
         by_cases hp : p ∈ S g
         · rw [Set.indicator_of_mem hp]
-          have hker1 : commKernel N hN_normal y ((p.1 : G) * g) p.2 = 1 :=
-            (commKernel_eq_one_iff N hN_normal y ((p.1 : G) * g) p.2).mpr hp
-          have hFeq : Fker N hN_normal y μN χ g p.1 p.2 = c := by
-            dsimp only [Fker, c]
+          have hker1 : CK N hN y ((p.1 : G) * g) p.2 = 1 :=
+            (ck1 N hN y ((p.1 : G) * g) p.2).mpr hp
+          have hFeq : F N hN y μN χ g p.1 p.2 = c := by
+            dsimp only [F, c]
             congr 1 with w
             rw [hker1, one_mul, hχ_ad, sq]
           exact hFeq.ge
         · rw [Set.indicator_of_notMem hp]
           exact integral_nonneg (fun w => mul_nonneg (hχ_nonneg _) (hχ_nonneg _))
-    have hI_g := integral_KE_mul_KE_eq_integral_Fker N hN_normal y μ μN hχ_cont g
-    have hcs_g := integral_KE_mul_KE_le_sq N hN_normal y μ μN hχ_cont g
-    have hI_1 : ∫ p : N × N, KE N hN_normal y μN χ p.1 p.2 ^ 2 ∂μ =
-        ∫ p : N × N, Fker N hN_normal y μN χ 1 p.1 p.2 ∂μ := by
-      have h1 := integral_KE_mul_KE_eq_integral_Fker N hN_normal y μ μN hχ_cont 1
+    have hI_g := ikf N hN y μ μN hχ_cont g
+    have hcs_g := iks N hN y μ μN hχ_cont g
+    have hI_1 : ∫ p : N × N, K N hN y μN χ p.1 p.2 ^ 2 ∂μ =
+        ∫ p : N × N, F N hN y μN χ 1 p.1 p.2 ∂μ := by
+      have h1 := ikf N hN y μ μN hχ_cont 1
       simpa [ad_one, sq] using h1
-    have hupper : ∫ p : N × N, Fker N hN_normal y μN χ 1 p.1 p.2 ∂μ ≤ c * (μ W).toReal := by
+    have hupper : ∫ p : N × N, F N hN y μN χ 1 p.1 p.2 ∂μ ≤ c * (μ W).toReal := by
       have hind_eq : ∫ p : N × N, W.indicator (fun _ => c) p ∂μ = c * (μ W).toReal := by
         rw [integral_indicator hW_open.measurableSet, setIntegral_const, smul_eq_mul,
           mul_comm, measureReal_def]
       rw [← hind_eq]
-      refine integral_mono (continuous_integrable μ (continuous_Fker N hN_normal y μN hχ_cont 1)) ?_ ?_
+      refine integral_mono (cint μ (cF N hN y μN hχ_cont 1)) ?_ ?_
       · exact (integrable_const c).indicator hW_open.measurableSet
       · intro p
         by_cases hp : p ∈ W
         · rw [Set.indicator_of_mem hp]
-          exact Fker_one_le N hN_normal y μN hχ_cont p
+          exact f1l N hN y μN hχ_cont p
         · rw [Set.indicator_of_notMem hp]
           have hzero : ∀ w : N,
-              χ w * χ (commKernel N hN_normal y (p.1 : G) p.2 *
-                ad N hN_normal (y⁻¹ * (p.1 : G) * y) w) = 0 := by
+              χ w * χ (CK N hN y (p.1 : G) p.2 *
+                ad N hN (y⁻¹ * (p.1 : G) * y) w) = 0 := by
             intro w
             by_cases hw : w ∈ U
-            · have hw_ad : ad N hN_normal (y⁻¹ * (p.1 : G) * y) w ∈ U := hU_ad _ w hw
-              by_cases hw2 : commKernel N hN_normal y (p.1 : G) p.2 *
-                  ad N hN_normal (y⁻¹ * (p.1 : G) * y) w ∈ U
+            · have hw_ad : ad N hN (y⁻¹ * (p.1 : G) * y) w ∈ U := hU_ad _ w hw
+              by_cases hw2 : CK N hN y (p.1 : G) p.2 *
+                  ad N hN (y⁻¹ * (p.1 : G) * y) w ∈ U
               · exfalso
-                have hmemV : commKernel N hN_normal y (p.1 : G) p.2 ∈ V := by
+                have hmemV : CK N hN y (p.1 : G) p.2 ∈ V := by
                   have := hU₀_mul _ (hU_sub hw2) _ (hU_sub (hU_inv _ hw_ad))
                   simpa [mul_assoc] using this
                 exact hp (hVW p hmemV)
               · rw [hχ_supp _ hw2, mul_zero]
             · rw [hχ_supp _ hw, zero_mul]
-          dsimp only [Fker]
+          dsimp only [F]
           simp only [mul_one, hzero, integral_zero, le_rfl]
     have hcomb : c * (μ (S g)).toReal ≤ c * (μ W).toReal :=
       hlower.trans (hI_g.symm.trans_le (hcs_g.trans (hI_1.trans_le hupper)))
