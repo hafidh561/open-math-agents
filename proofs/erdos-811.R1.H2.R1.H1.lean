@@ -73,11 +73,6 @@ theorem exists_defect {n : ℕ} (hn : 7 ≤ n) (hadm : n % 6 = 1)
   simp only [card_univ, Fintype.card_fin] at count
   omega
 
-/-- Splitting on the edges incident to one vertex makes its defect relation
-    on every opposite pair exactly triangle parity. -/
-theorem anchored_parity (p q r : Bool) : (r != (p != q)) = ((p != r) != q) := by
-  cases p <;> cases q <;> cases r <;> rfl
-
 theorem rainbow_of_lists {n : ℕ} (c : Sym2 (Fin n) → Fin 6)
     {u a b v x y : Fin n} {i j k l m t : Fin 6}
     (vertices : ([u,a,b,v,x,y] : List (Fin n)).Nodup)
@@ -101,20 +96,6 @@ theorem rainbow_of_lists {n : ℕ} (c : Sym2 (Fin n) → Fin 6)
   change Function.Injective f ∧ Function.Injective (fun o : Fin 6 => c s(f o,f (o+1)))
   rw [cycle,← asVertices,← asColors]
   exact ⟨vertices.injective_get,colors.injective_get⟩
-
-/-- The asymptotic statement follows once one excludes all sequences of
-    counterexamples with orders at least the corresponding sequence index. -/
-theorem eventual_of_no_sequence
-    (exclude : ∀ (n : ℕ → ℕ) (c : (t : ℕ) → Sym2 (Fin (n t)) → Fin 6),
-      (∀ t, t+7 ≤ n t) → (∀ t, n t % 6 = 1) → (∀ t, Balanced (c t)) →
-      (∀ t f, ¬ RainbowC6 (c t) f) → False) :
-    ∃ N₀ : ℕ, ∀ n ≥ N₀, n % 6 = 1 →
-      ∀ c : Sym2 (Fin n) → Fin 6, Balanced c → ∃ f : Fin 6 → Fin n, RainbowC6 c f := by
-  classical
-  by_contra! fail
-  have h (t : ℕ) := fail (t+7)
-  choose n hn hmod c hbal hfree using h
-  exact exclude n c hn hmod hbal hfree
 
 end Erdos811Finite
 
@@ -188,13 +169,6 @@ theorem three_color_walks {R : Type*} [Ring R] (a b c : R) :
         a*(a+b+c)*a + b*(a+b+c)*b + c*(a+b+c)*c) +
        2*(a^3+b^3+c^3) := by
   noncomm_ring
-
-/-- The distribution at a fixed pair of columns has all entries equal to
-    the target whenever the sum of its entry variances vanishes. -/
-theorem zero_sum_squares {I : Type*} [Fintype I] {p : I → ℝ} {t : ℝ}
-    (h : ∑ i, (p i - t)^2 = 0) (i : I) : p i = t := by
-  have hi := (sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg (p j-t))).mp h i (mem_univ i)
-  nlinarith
 
 end Erdos811Moments
 
@@ -397,22 +371,6 @@ theorem integral_law {n k : ℕ} (hn : 0 < n) (c : Fin n → Fin n → Fin 6)
   rw [PMF.integral_eq_sum]
   simp [u, ENNReal.toReal_inv, smul_eq_mul]
 
-theorem empirical_total {n k : ℕ} (hn : 0 < n) (c : Fin n → Fin n → Fin 6)
-    (a : Fin k → Fin n) : ∑ q, ((empirical hn c a q : Set.Icc (0:ℝ) 1) : ℝ) = 1 := by
-  classical
-  let word (z : Fin n) (j : Fin k) := c (a j) z
-  have h := sum_card_fiberwise_eq_card_filter (univ : Finset (Fin n))
-    (univ : Finset (Fin k → Fin 6)) word
-  simp at h
-  simp only [empirical, ← sum_div, ← Nat.cast_sum]
-  have eqs (q : Fin k → Fin 6) :
-      (univ.filter (fun z => ∀ j, c (a j) z = q j)) = univ.filter (fun z => word z = q) := by
-    ext z
-    simp [word, funext_iff]
-  simp_rw [eqs]
-  rw [h]
-  exact div_self (Nat.cast_ne_zero.mpr hn.ne' : (n : ℝ) ≠ 0)
-
 def block {n k : ℕ} (c : Fin n → Fin n → Fin 6) (a : Fin k → Fin n)
     (q : Fin k → Fin 6) : Finset (Fin n) := univ.filter (fun z => ∀ j, c (a j) z = q j)
 
@@ -463,17 +421,6 @@ theorem child_column_count {n k : ℕ} (c : Fin n → Fin n → Fin 6) (a : Fin 
   simp_rw [block_snoc,h]
   exact Finset.sum_comm
 
-/-- One subsequence works for every fixed number of sampled roots. In the
-    application only k = 2, 3, 4 are needed. -/
-theorem common_subsequence (orders : ℕ → ℕ) (pos : ∀ t, 0 < orders t)
-    (c : (t : ℕ) → Fin (orders t) → Fin (orders t) → Fin 6) :
-    ∃ (μ : (k : ℕ) → ProbabilityMeasure (Profile k)) (φ : ℕ → ℕ),
-      StrictMono φ ∧ ∀ k, Tendsto (fun t => law k (pos (φ t)) (c (φ t))) atTop (𝓝 (μ k)) := by
-  classical
-  let seq (t : ℕ) (k : ℕ) := law k (pos t) (c t)
-  obtain ⟨μ,φ,hφ,hlim⟩ := CompactSpace.tendsto_subseq seq
-  exact ⟨μ,φ,hφ,tendsto_pi_nhds.mp hlim⟩
-
 end Erdos811Profile
 
 end
@@ -522,23 +469,6 @@ theorem avg_pair {n : ℕ} (f : (Fin 2 → Fin n) → ℝ) :
   congr 1
   rw [← (finTwoArrowEquiv _).symm.sum_comp f, Fintype.sum_prod_type]
   rfl
-
-theorem empirical_rectangle {n k : ℕ} (hn : 0 < n) (c : Fin n → Fin n → Fin 6)
-    (cs : ∀ x z, c x z = c z x) (q r : Fin k → Fin 6) :
-    avg (fun a => (empirical hn c a q : ℝ) * (empirical hn c a r : ℝ)) =
-      avg (fun b : Fin 2 → Fin n => ∏ i, (empirical hn c b ![q i,r i] : ℝ)) := by
-  conv_lhs => simp only [empirical_indicator]
-  rw [avg_rectangle (fun i x z => if c x z = q i then (1:ℝ) else 0)
-    (fun i x w => if c x w = r i then (1:ℝ) else 0)]
-  have inner (z w : Fin n) (i : Fin k) :
-      avg (fun x => (if c x z = q i then (1:ℝ) else 0)*(if c x w = r i then 1 else 0)) =
-        (empirical hn c ![z,w] ![q i,r i] : ℝ) := by
-    rw [empirical_two]
-    congr 1
-    funext x
-    rw [cs x z, cs x w]
-  simp_rw [inner]
-  exact avg_pair (fun b : Fin 2 → Fin n => ∏ i, (empirical hn c b ![q i,r i] : ℝ))
 
 end Erdos811Rectangle
 
@@ -774,35 +704,6 @@ theorem positive_extension_of_le {k : ℕ} (ν : Measure (Profile (k+1))) (μ : 
     exact none ⟨x,hparent,hp,hx⟩
   simpa only [ae_iff, not_not, Set.ofPred_mem_eq] using h
 
-theorem positive_extension {k : ℕ} (ν : Measure (Profile (k+1))) (μ : Measure (Profile k))
-    {u : Profile (k+1) → ℝ} {v : Profile k → ℝ} (hu : Measurable u) (hv : Measurable v)
-    (calibration : (ν.withDensity (fun x => ENNReal.ofReal (u x))).map parent =
-      μ.withDensity (fun p => ENNReal.ofReal (v p)))
-    {B : Set (Profile k)} (measB : MeasurableSet B) (positive : μ B ≠ 0)
-    (v_pos : ∀ p ∈ B, 0 < v p) {typical : Profile (k+1) → Prop}
-    (htypical : ∀ᵐ x ∂ν, typical x) :
-    ∃ x, parent x ∈ B ∧ 0 < u x ∧ typical x :=
-  positive_extension_of_le ν μ hu hv (le_of_eq calibration.symm) measB positive v_pos htypical
-
-theorem calibrated_event_integral {k : ℕ} (ν : Measure (Profile (k+1))) (μ : Measure (Profile k))
-    [IsFiniteMeasure ν] [IsFiniteMeasure μ]
-    {u : Profile (k+1) → ℝ} {v : Profile k → ℝ}
-    (hu : Continuous u) (hv : Continuous v) (u₀ : ∀ x, 0 ≤ u x) (v₀ : ∀ p, 0 ≤ v p)
-    (calibration : (ν.withDensity (fun x => ENNReal.ofReal (u x))).map parent =
-      μ.withDensity (fun p => ENNReal.ofReal (v p)))
-    {B : Set (Profile k)} (hB : MeasurableSet B) :
-    (∫ x in parent ⁻¹' B, u x ∂ν) = ∫ p in B, v p ∂μ := by
-  have scalar := congrArg (fun M : Measure (Profile k) => M B) calibration
-  change ((ν.withDensity (fun x => ENNReal.ofReal (u x))).map parent) B =
-    (μ.withDensity (fun p => ENNReal.ofReal (v p))) B at scalar
-  rw [Measure.map_apply (continuous_parent k).measurable hB,
-    withDensity_apply _ (hB.preimage (continuous_parent k).measurable), withDensity_apply _ hB,
-    ← ofReal_integral_eq_lintegral_ofReal
-      (compact_integrable (ν.restrict (parent ⁻¹' B)) hu) (Eventually.of_forall u₀),
-    ← ofReal_integral_eq_lintegral_ofReal
-      (compact_integrable (μ.restrict B) hv) (Eventually.of_forall v₀)] at scalar
-  exact (ENNReal.ofReal_eq_ofReal_iff (integral_nonneg u₀) (integral_nonneg v₀)).mp scalar
-
 end Erdos811Weights
 
 end
@@ -853,28 +754,6 @@ theorem limit_calibration (grow : Tendsto orders atTop atTop) (modulus : ∀ t, 
   exact squeeze_zero_norm (fun t => integral_child_error (pos t) (modulus t) (hc t)
     g hg bound q l) lim
 
-include conv in
-theorem calibrated_measures (grow : Tendsto orders atTop atTop) (modulus : ∀ t, orders t % 6 = 1)
-    (hc : ∀ t, Balanced (c t)) {k : ℕ} (q : Fin k → Fin 6) (l : Fin 6) :
-    (((μ (k+1) : Measure _).withDensity
-      (fun x => ENNReal.ofReal (x (Fin.snoc q l) : ℝ))).map parent) =
-    (μ k : Measure _).withDensity (fun p => ENNReal.ofReal ((p q : ℝ)/6)) := by
-  apply weighted_parent _ _ (u := fun x => (x (Fin.snoc q l) : ℝ))
-    (v := fun p => (p q : ℝ)/6) (by fun_prop [Erdos811Profile.parent, Erdos811Sampling.residual]) (by fun_prop [Erdos811Profile.parent, Erdos811Sampling.residual])
-    (fun x => (x _).property.1) (fun p => div_nonneg (p q).property.1 (by norm_num))
-  intro g hg
-  have cal := limit_calibration pos c conv grow modulus hc hg q l
-  have proj := limit_projection pos c conv (g := fun p => g p *((p q : ℝ)/6)) (by fun_prop [Erdos811Profile.parent, Erdos811Sampling.residual])
-  rw [← proj]
-  have h₁ : Continuous (fun p : Profile (k+1) => g (parent p) * (p (Fin.snoc q l) : ℝ)) := by
-    fun_prop [Erdos811Profile.parent, Erdos811Sampling.residual]
-  have h₂ : Continuous (fun p : Profile (k+1) => g (parent p) * ((parent p q : ℝ)/6)) := by
-    fun_prop [Erdos811Profile.parent, Erdos811Sampling.residual]
-  unfold Erdos811Sampling.residual at cal
-  simp_rw [mul_sub] at cal
-  rw [integral_sub (compact_integrable _ h₁) (compact_integrable _ h₂)] at cal
-  exact sub_eq_zero.mp cal
-
 end
 end Erdos811Limit
 
@@ -924,18 +803,8 @@ theorem empirical_mass {n k : ℕ} (hn : 0 < n) (c : Fin n → Fin n → Fin 6)
 noncomputable def transition {k : ℕ} (p : Profile k) (a b : Fin k) (u v : Fin 6) : ℝ :=
   mass p (fun w => decide (w a = u ∧ w b = v))
 
-theorem continuous_transition {k : ℕ} (a b : Fin k) (u v : Fin 6) :
-    Continuous (fun p => transition p a b u v) := continuous_mass _
-
 theorem transition_nonneg {k : ℕ} (p : Profile k) (a b : Fin k) (u v : Fin 6) :
     0 ≤ transition p a b u v := mass_nonneg _ _
-
-theorem finite_transition {n k : ℕ} (hn : 0 < n) (c : Fin n → Fin n → Fin 6)
-    (xs : Fin k → Fin n) (a b : Fin k) (u v : Fin 6) :
-    transition (empirical hn c xs) a b u v =
-      avg (fun z => if c (xs a) z = u ∧ c (xs b) z = v then (1:ℝ) else 0) := by
-  simp only [transition, empirical_mass, decide_eq_true_eq, avg, Fintype.card_fin]
-  rw [Finset.natCast_card_filter]
 
 theorem sum_transitions {k : ℕ} (p : Profile k) (a b : Fin k) (u : Fin 6) :
     ∑ v, transition p a b u v = mass p (fun w => decide (w a = u)) := by
@@ -952,35 +821,6 @@ theorem transition_swap {k : ℕ} (p : Profile k) (a b : Fin k) (u v : Fin 6) :
   congr 1
   funext w
   simp only [and_comm]
-
-theorem pair_word {p : Profile 2} (u v : Fin 6) : transition p 0 1 u v = p ![u,v] := by
-  unfold transition mass
-  rw [show univ.filter (fun w : Fin 2 → Fin 6 => decide (w 0 = u ∧ w 1 = v) = true) = {![u,v]} by
-    ext w
-    simp only [mem_filter,mem_univ,true_and,decide_eq_true_eq,mem_singleton]
-    constructor
-    · rintro ⟨h₀,h₁⟩
-      funext i
-      fin_cases i
-      · exact h₀
-      · exact h₁
-    · rintro rfl
-      exact ⟨rfl,rfl⟩]
-  exact sum_singleton _ _
-
-/-- The transitions between any two roots form a doubly stochastic
-    coupling after multiplying each cell by six. -/
-theorem stochastic_transition {k : ℕ} (p : Profile k)
-    (balance : ∀ a u, mass p (fun w => decide (w a = u)) = 1/6) (a b : Fin k) :
-    (fun u v => 6*transition p a b u v : Matrix (Fin 6) (Fin 6) ℝ) ∈
-      doublyStochastic ℝ (Fin 6) := by
-  refine mem_doublyStochastic_iff_sum.2 ⟨?_, ?_, ?_⟩
-  · exact fun u v => mul_nonneg (by norm_num) (transition_nonneg p a b u v)
-  · intro u
-    simp [← mul_sum,sum_transitions,balance]
-  · intro v
-    simp_rw [transition_swap p a b]
-    simp [← mul_sum,sum_transitions,balance]
 
 theorem finite_singleton_error {n k : ℕ} (hn : 0 < n) (modulus : n % 6 = 1)
     {c : Sym2 (Fin n) → Fin 6} (balanced : Balanced c) (a : Fin k → Fin n)
@@ -1001,33 +841,6 @@ theorem finite_singleton_error {n k : ℕ} (hn : 0 < n) (modulus : n % 6 = 1)
   have eq : (s.card:ℝ)/n - 1/6 = ((s.card:ℝ) - (n:ℝ)/6)/n := by field_simp
   rw [eq, abs_div, abs_of_pos hp, div_le_div_iff_of_pos_right hp,abs_le,num]
   constructor <;> linarith
-
-theorem balanced_limit {orders : ℕ → ℕ} (pos : ∀ t, 0 < orders t)
-    (c : (t : ℕ) → Sym2 (Fin (orders t)) → Fin 6) {k : ℕ}
-    {μ : ProbabilityMeasure (Profile k)}
-    (conv : Tendsto (fun t => law k (pos t) (fun x z => c t s(x,z))) atTop (𝓝 μ))
-    (grow : Tendsto orders atTop atTop) (modulus : ∀ t, orders t % 6 = 1)
-    (hc : ∀ t, Balanced (c t)) (r : Fin k) (u : Fin 6) :
-    ∀ᵐ p ∂(μ : Measure _), mass p (fun w => decide (w r = u)) = 1/6 := by
-  let f (p : Profile k) := |mass p (fun w => decide (w r = u)) - 1/6|
-  have cont : Continuous f := by
-    unfold f
-    fun_prop [Erdos811Marginals.mass, Erdos811Marginals.transition, Erdos811Profile.parent, Erdos811Sampling.residual]
-  have exactlim := weak_test conv cont
-  have zero : Tendsto (fun t => ∫ p, f p ∂(law k (pos t) (fun x z => c t s(x,z)) : Measure _))
-      atTop (𝓝 0) := by
-    refine squeeze_zero (g := fun t => 1/(orders t:ℝ))
-      (fun t => integral_nonneg (fun p => abs_nonneg _)) (fun t => ?_) ?_
-    · let : Nonempty (Fin (orders t)) := ⟨⟨0,pos t⟩⟩
-      rw [integral_law_avg (pos t) _ f cont.measurable]
-      exact le_trans (le_abs_self _) (abs_avg_le _ (fun a => by
-        simpa only [f, abs_abs] using finite_singleton_error (pos t) (modulus t) (hc t) a r u))
-    · exact (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).comp grow
-  have integral_zero := tendsto_nhds_unique exactlim zero
-  have ae_zero := (integral_eq_zero_iff_of_nonneg (fun p => abs_nonneg _)
-    (compact_integrable _ cont)).mp integral_zero
-  filter_upwards [ae_zero] with p hp
-  exact sub_eq_zero.mp (abs_eq_zero.mp hp)
 
 end Erdos811Marginals
 
@@ -1085,17 +898,6 @@ private theorem correction_bound (c r s₀ s₁ b : Bool) :
 
 noncomputable def error {V : Type*} [Fintype V] (A : V → V → Bool) (r s : V → Bool) : ℝ :=
   avg (fun x => avg (fun y => bit (A x y != (r x ^^ s y))))
-
-/-- Anchoring the labels at a vertex converts its odd triangle count
-    exactly to the number of defective pairs under those labels. -/
-theorem cut_of_few_odd {V : Type*} [Fintype V] [Nonempty V] (A : V → V → Bool) :
-    ∃ v : V, error A (A v) (A v) ≤
-      avg (fun v => avg (fun x => avg (fun y => bit (A v x ^^ A x y ^^ A v y)))) := by
-  have identity (a b c : Bool) : (b != (a ^^ c)) = (a ^^ b ^^ c) := by
-    cases a <;> cases b <;> cases c <;> rfl
-  unfold error
-  simp_rw [identity]
-  exact exists_at_most_avg _
 
 /-- In a symmetric two-shore coloring, nearly separated row and column
     labels give a symmetric parity cut of no more than triple the error,
@@ -1189,42 +991,6 @@ open scoped Topology
 
 namespace Erdos811LimitLower
 
-/-- A uniform lower bound on extension frequency survives taking a common
-    weak limit, as domination of measures on parent profiles. -/
-theorem lower_extension {k : ℕ} {orders : ℕ → ℕ} (pos : ∀ t, 0 < orders t)
-    (c : (t : ℕ) → Fin (orders t) → Fin (orders t) → Fin 6)
-    {ν : ProbabilityMeasure (Profile (k+1))} {μ : ProbabilityMeasure (Profile k)}
-    (convChild : Tendsto (fun t => law (k+1) (pos t) (c t)) atTop (𝓝 ν))
-    (convParent : Tendsto (fun t => law k (pos t) (c t)) atTop (𝓝 μ))
-    {u : Profile (k+1) → ℝ} (hu : Continuous u) (u₀ : ∀ x, 0 ≤ u x)
-    {ε : ℝ} (eps₀ : 0 ≤ ε)
-    (uniform : ∀ᶠ t in atTop, ∀ a : Fin k → Fin (orders t),
-      ε ≤ avg (fun b => u (empirical (pos t) (c t) (Fin.snoc a b)))) :
-    (μ : Measure (Profile k)).withDensity (fun _ => ENNReal.ofReal ε) ≤
-      ((ν : Measure (Profile (k+1))).withDensity (fun x => ENNReal.ofReal (u x))).map parent := by
-  apply weighted_parent_lower _ _ hu continuous_const u₀ (fun _ => eps₀)
-  intro g hg g₀
-  apply le_of_tendsto_of_tendsto (weak_test convParent (hg.mul continuous_const))
-    (weak_test convChild ((hg.comp (continuous_parent k)).mul hu))
-  filter_upwards [uniform] with t h
-  change (∫ p, g p*ε ∂(law k (pos t) (c t) : Measure (Profile k))) ≤
-      ∫ p, g (parent p)*u p ∂(law (k+1) (pos t) (c t) : Measure (Profile (k+1)))
-  rw [integral_law_avg (pos t) _ (fun p => g p*ε) (hg.measurable.mul measurable_const),
-      integral_law_avg (pos t) _ (fun p => g (parent p)*u p)
-        ((hg.measurable.comp (continuous_parent k).measurable).mul hu.measurable),
-      avg_snoc]
-  simp only [parent_empirical,avg_const_mul]
-  exact div_le_div_of_nonneg_right (sum_le_sum (fun a _ =>
-    mul_le_mul_of_nonneg_left (h a) (g₀ _))) (Nat.cast_nonneg _)
-
-theorem parent_support {k : ℕ} (p : Profile (k+1)) (q : Fin k → Fin 6) :
-    0 < (parent p q : ℝ) ↔ ∃ i : Fin 6, 0 < (p (Fin.snoc q i) : ℝ) := by
-  change 0 < min 1 (∑ i : Fin 6, (p (Fin.snoc q i) : ℝ)) ↔ _
-  rw [lt_min_iff]
-  simp only [zero_lt_one,true_and]
-  simpa only [mem_univ,true_and] using (sum_pos_iff_of_nonneg
-    (s := (univ : Finset (Fin 6))) (fun i _ => (p (Fin.snoc q i)).property.1))
-
 end Erdos811LimitLower
 
 end
@@ -1249,61 +1015,6 @@ noncomputable def differs {k : ℕ} (p : Profile k) (H : Finset (Fin 6)) (a b : 
 
 noncomputable def mixed {k : ℕ} (p : Profile k) (H : Finset (Fin 6)) (a b : Fin k) : ℝ :=
   min (agrees p H a b) (differs p H a b)
-
-theorem continuous_mixed {k : ℕ} (H : Finset (Fin 6)) (a b : Fin k) :
-    Continuous (fun p => mixed p H a b) := by
-  unfold mixed agrees differs
-  fun_prop [Erdos811Marginals.mass, Erdos811Marginals.transition, Erdos811Mixed.agrees, Erdos811Mixed.differs, Erdos811Mixed.mixed, Erdos811Profile.parent, Erdos811Sampling.residual]
-
-theorem mixed_nonneg {k : ℕ} (p : Profile k) (H : Finset (Fin 6)) (a b : Fin k) :
-    0 ≤ mixed p H a b :=
-  le_min (mass_nonneg _ _) (mass_nonneg _ _)
-
-/-- Selecting the best of the two row labels gives exactly the mean
-    minimum of the agreement and disagreement probabilities. -/
-theorem mixed_lower_finite {k n : ℕ} (hn : 0 < n) (c : Fin n → Fin n → Fin 6)
-    (cs : ∀ x y, c x y = c y x) (a : Fin k → Fin n)
-    (H : Finset (Fin 6)) (r : Fin k) {δ : ℝ}
-    (distance : ∀ s : Fin n → Bool, ∀ e : Bool,
-      δ ≤ avg (fun x => avg (fun y => bit (palette H (c x y) != (s x ^^ s y ^^ e))))) :
-    δ/3 ≤ avg (fun b => mixed (empirical hn c (Fin.snoc a b)) H r.castSucc (Fin.last k)) := by
-  let : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
-  let A (x y : Fin n) := palette H (c x y)
-  let ref (y : Fin n) := A (a r) y
-  let err (x : Fin n) (b : Bool) := avg (fun y => bit (A x y != (b ^^ ref y)))
-  let row (x : Fin n) : Bool := decide (err x true < err x false)
-  have optimal (x : Fin n) : err x (row x) = min (err x true) (err x false) := by
-    by_cases h : err x true < err x false
-    · simp [row,h,min_eq_left h.le]
-    · simp [row,h,min_eq_right (le_of_not_gt h)]
-  have trueSide (b : Fin n) :
-      agrees (empirical hn c (Fin.snoc a b)) H r.castSucc (Fin.last k) = err b true := by
-    have identity (P Q : Bool) :
-        (if (P == Q) then (1:ℝ) else 0) = bit (Q != (true ^^ P)) := by
-      cases P <;> cases Q <;> rfl
-    unfold agrees err
-    rw [empirical_mass, Finset.natCast_card_filter]
-    simp only [avg,Fintype.card_fin,Fin.snoc_castSucc,Fin.snoc_last,identity,A,ref]
-  have falseSide (b : Fin n) :
-      differs (empirical hn c (Fin.snoc a b)) H r.castSucc (Fin.last k) = err b false := by
-    have identity (P Q : Bool) :
-        (if (P != Q) then (1:ℝ) else 0) = bit (Q != (false ^^ P)) := by
-      cases P <;> cases Q <;> rfl
-    unfold differs err
-    rw [empirical_mass, Finset.natCast_card_filter]
-    simp only [avg,Fintype.card_fin,Fin.snoc_castSucc,Fin.snoc_last,identity,A,ref]
-  obtain ⟨e, bound⟩ := symmetric_approximation A (fun x y => by rw [show A x y = A y x by
-    unfold A; rw [cs x y]]) row ref
-  have eq : error A row ref = avg (fun b =>
-      mixed (empirical hn c (Fin.snoc a b)) H r.castSucc (Fin.last k)) := by
-    unfold error
-    congr 1
-    funext b
-    change err b (row b) = _
-    rw [optimal,mixed,trueSide,falseSide]
-  have low := (distance ref e).trans bound
-  rw [eq] at low
-  linarith
 
 end Erdos811Mixed
 
@@ -2346,10 +2057,6 @@ theorem join {n : ℕ} {c : Sym2 (Fin n) → Fin 6} {P : Finset (Fin 6)}
     ∃ f, RainbowC6 c f :=
   Erdos811Finite.rainbow_of_lists c distinct
     (colorList hp hq hr hi hj hk hpq hpr hqr hij hik hjk) e₁ e₂ e₃ e₄ e₅ e₆
-
-theorem ofDifferentShore {b : Bool} {x y : Bool} (hx : x = b) (hy : y = !b) :
-    y = (x ^^ true) := by
-  cases b <;> simp_all
 
 end Erdos811CycleJoin
 
