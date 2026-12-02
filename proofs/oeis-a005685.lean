@@ -38,9 +38,7 @@ theorem A_isPosition_iff {n : ℕ} (w : Fin n → Bool) :
     · intro i hi h0 h1
       by_contra h2
       rw [Bool.not_eq_false] at h2
-      rw [A_ext_of_lt w (by omega : i < n)] at h0
-      rw [A_ext_of_lt w (by omega : i + 1 < n)] at h1
-      rw [A_ext_of_lt w (by omega : i + 2 < n)] at h2
+      rw [A_ext_of_lt w (by omega)] at h0 h1 h2
       have := hgap ⟨i, by omega⟩ ⟨i + 2, by omega⟩ (by simp [Fin.lt_def]) h0 h2 (by
         intro k hk1 hk2
         have : k = ⟨i + 1, by omega⟩ := by
@@ -52,10 +50,7 @@ theorem A_isPosition_iff {n : ℕ} (w : Fin n → Bool) :
     · intro i hi h0 h1 h2
       by_contra h3
       rw [Bool.not_eq_false] at h3
-      rw [A_ext_of_lt w (by omega : i < n)] at h0
-      rw [A_ext_of_lt w (by omega : i + 1 < n)] at h1
-      rw [A_ext_of_lt w (by omega : i + 2 < n)] at h2
-      rw [A_ext_of_lt w (by omega : i + 3 < n)] at h3
+      rw [A_ext_of_lt w (by omega)] at h0 h1 h2 h3
       have := hgap ⟨i, by omega⟩ ⟨i + 3, by omega⟩ (by simp [Fin.lt_def]) h0 h3 (by
         intro k hk1 hk2
         simp only [Fin.lt_def] at hk1 hk2
@@ -68,7 +63,7 @@ theorem A_isPosition_iff {n : ℕ} (w : Fin n → Bool) :
         · exact h2)
       simp only at this
       omega
-    · rw [A_ext_of_lt w (by omega : n - 1 < n)]; exact hend _ (Or.inr rfl)
+    · rw [A_ext_of_lt w (by omega)]; exact hend _ (Or.inr rfl)
   · rintro ⟨⟨hn, h0, h101, h1001⟩, hlast⟩
     refine ⟨hn, ?_, ?_⟩
     · rintro i (hi | hi)
@@ -83,7 +78,7 @@ theorem A_isPosition_iff {n : ℕ} (w : Fin n → Bool) :
       rw [← A_ext_val w j] at hj
       have hb : ∀ k : ℕ, i.val < k → k < j.val → A_ext w k = false := by
         intro k hk1 hk2
-        rw [A_ext_of_lt w (by omega : k < n)]
+        rw [A_ext_of_lt w (by omega)]
         exact hbetween _ (by simp [Fin.lt_def, hk1]) (by simp [Fin.lt_def, hk2])
       rcases (by omega : j.val = i.val + 2 ∨ j.val = i.val + 3) with h | h
       · have := h101 i.val (by omega) hi (hb _ (by omega) (by omega))
@@ -110,13 +105,10 @@ theorem A_run_congr (f g : ℕ → Bool) (n : ℕ) (h : ∀ i, i < n → f i = g
     simp only [A_run]
     rw [ih (fun i hi => h i (by omega)), h n (by omega)]
 
-theorem A_step_eq_0 : ∀ (s : Fin 6) (b : Bool), A_step s b ≠ 0 := by decide
-theorem A_step_eq_1 : ∀ (s : Fin 6) (b : Bool),
-    A_step s b = 1 ↔ b = true ∧ (s = 0 ∨ s = 1 ∨ s = 4) := by decide
-theorem A_step_eq_2 : ∀ (s : Fin 6) (b : Bool), A_step s b = 2 ↔ b = false ∧ s = 1 := by decide
-theorem A_step_eq_3 : ∀ (s : Fin 6) (b : Bool), A_step s b = 3 ↔ b = false ∧ s = 2 := by decide
-theorem A_step_eq_4 : ∀ (s : Fin 6) (b : Bool),
-    A_step s b = 4 ↔ b = false ∧ (s = 3 ∨ s = 4) := by decide
+theorem A_step_spec : ∀ (s : Fin 6) (b : Bool),
+    (A_step s b ≠ 0) ∧ (A_step s b = 1 ↔ b = true ∧ (s = 0 ∨ s = 1 ∨ s = 4)) ∧
+    (A_step s b = 2 ↔ b = false ∧ s = 1) ∧ (A_step s b = 3 ↔ b = false ∧ s = 2) ∧
+    (A_step s b = 4 ↔ b = false ∧ (s = 3 ∨ s = 4)) := by decide
 
 theorem A_V_succ (f : ℕ → Bool) (n : ℕ) (hn : 0 < n) :
     A_V (n + 1) f ↔ A_V n f ∧
@@ -155,8 +147,9 @@ theorem A_run_spec (f : ℕ → Bool) (n : ℕ) :
   | zero => simp [A_run, A_V]
   | succ n ih =>
     obtain ⟨i0, i1, i2, i3, i4⟩ := ih
-    simp only [A_run, A_step_eq_1, A_step_eq_2, A_step_eq_3, A_step_eq_4, i0, i1, i2, i3, i4]
-    refine ⟨by simpa using A_step_eq_0 _ _, ?_, ?_, ?_, ?_⟩
+    obtain ⟨q0, q1, q2, q3, q4⟩ := A_step_spec (A_run f n) (f n)
+    simp only [A_run, q1, q2, q3, q4, i0, i1, i2, i3, i4]
+    refine ⟨by simpa using q0, ?_, ?_, ?_, ?_⟩
     all_goals
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · simp [A_V]
@@ -227,16 +220,10 @@ theorem A_c_rec (n : ℕ) :
   simp [Fin.sum_univ_succ, A_step]
   omega
 
+set_option maxRecDepth 100000 in
 theorem t_init : t 0 = 0 ∧ t 1 = 1 ∧ t 2 = 1 ∧ t 3 = 1 := by
-  simp only [A_t_eq]
-  have h0 := A_c_rec 0
-  have h1 := A_c_rec 1
-  have h2 := A_c_rec 2
-  simp only [A_c_zero, Nat.reduceAdd] at h0 h1 h2
-  simp at h0
-  have hz := A_c_zero 1
-  simp at hz
-  omega
+  unfold t positions
+  decide
 
 theorem t_rec (n : ℕ) : t (n + 4) + t (n + 2) = 2 * t (n + 3) + t n := by
   simp only [A_t_eq]
@@ -303,33 +290,7 @@ theorem B_Q_split {m : ℕ} {f : ℕ → Bool} (h : B_Q (m + 2) f) :
       f (k + 1 + 2) = false ∧ f (k + 1 + 3) = false := fun k hk => h2 (k + 1) (by omega)
   have sh2 : ∀ k, k < m → f (k + 2) = true → f (k + 2 + 1) = false →
       f (k + 2 + 2) = false ∧ f (k + 2 + 3) = false := fun k hk => h2 (k + 2) (by omega)
-  cases h0 : f 0 with
-  | true =>
-    cases h10 : f 1 with
-    | true =>
-      left
-      refine ⟨rfl, h1, sh1, ?_⟩
-      intro a
-      have a' : f 1 = false := a
-      rw [h10] at a'
-      exact absurd a' (by decide)
-    | false =>
-      right
-      obtain ⟨a2, a3⟩ := h2 0 (by omega) h0 h10
-      exact ⟨rfl, a2, h1, sh2, fun _ => a3⟩
-  | false =>
-    have h10 := h3 h0
-    cases h20 : f 2 with
-    | true =>
-      right
-      refine ⟨h10, rfl, h1, sh2, ?_⟩
-      intro a
-      have a' : f 2 = false := a
-      rw [h20] at a'
-      exact absurd a' (by decide)
-    | false =>
-      left
-      exact ⟨h10, h1, sh1, fun _ => h20⟩
+  cases h0 : f 0 <;> cases h10 : f 1 <;> cases h20 : f 2 <;> grind [B_Q]
 
 theorem B_disj {m : ℕ} {f f' : ℕ → Bool} (h : B_Q (m + 1) f)
     (e : B_cons (!f' 0) (B_cons false f') = B_cons (f 0) f) : False := by
@@ -628,15 +589,13 @@ theorem B_p_eq (m e : ℕ) (he : e ≤ 1) : p (2 * m + 1 + e) = (B_S m).card := 
     (fun w => fun k : Fin (m + 1) => w ⟨m + e + k.val, by have := k.isLt; omega⟩)
     (fun g => fun i : Fin (2 * m + 1 + e) => B_ext g (B_fold m e i.val))
   · intro w hw
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, positions, Finset.mem_filter,
-      Finset.mem_univ, true_and] at hw
+    simp only [positions, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_coe] at hw
     simp only [Finset.mem_coe, B_mem_S]
     rw [← hpos, hleft w hw.2]
     exact hw.1
   · intro g hg
     simp only [Finset.mem_coe, B_mem_S] at hg
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, positions, Finset.mem_filter,
-      Finset.mem_univ, true_and]
+    simp only [positions, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_coe]
     refine ⟨(hpos g).2 hg, ?_⟩
     funext i
     show B_ext g (B_fold m e (Fin.rev i).val) = B_ext g (B_fold m e i.val)
@@ -658,17 +617,15 @@ theorem p_init : p 0 = 0 ∧ p 1 = 1 ∧ p 2 = 1 ∧ p 3 = 1 := by
   decide
 
 theorem p_rec (n : ℕ) : p (n + 4) = p (n + 2) + p n := by
-  have h2 : p 2 = (B_S 0).card := B_p_eq 0 1 le_rfl
   have h3 : p 3 = (B_S 1).card := B_p_eq 1 0 (by omega)
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have h4 : p 4 = (B_S 1).card := B_p_eq 1 1 le_rfl
-    show p 4 = p 2 + p 0
     rw [h4, ← h3, p_init.1, p_init.2.2.1, p_init.2.2.2]
   · obtain ⟨m, e, he, rfl⟩ : ∃ m e, e ≤ 1 ∧ n = 2 * m + 1 + e :=
       ⟨(n - 1) / 2, (n - 1) % 2, by omega, by omega⟩
-    have a1 : 2 * m + 1 + e + 4 = 2 * (m + 2) + 1 + e := by omega
-    have a2 : 2 * m + 1 + e + 2 = 2 * (m + 1) + 1 + e := by omega
-    rw [a1, a2, B_p_eq _ _ he, B_p_eq _ _ he, B_p_eq _ _ he]
+    rw [show 2 * m + 1 + e + 4 = 2 * (m + 2) + 1 + e by omega,
+      show 2 * m + 1 + e + 2 = 2 * (m + 1) + 1 + e by omega, B_p_eq _ _ he, B_p_eq _ _ he,
+      B_p_eq _ _ he]
     exact B_S_rec m
 
 theorem C_rev_rev {n : ℕ} (w : Fin n → Bool) : (w ∘ Fin.rev) ∘ Fin.rev = w := by
@@ -775,12 +732,9 @@ theorem C_T : PowerSeries.mk (fun n => (t n : ℚ)) * (1 - 2 * X + X ^ 2 - X ^ 4
   · simp [h1, h2, h3]
   · have := t_rec n
     have h : (t (n + 4) : ℚ) + t (n + 2) = 2 * t (n + 3) + t n := by exact_mod_cast this
-    have a1 : n + 1 + 1 + 1 + 1 - 1 = n + 3 := by omega
-    have a2 : n + 1 + 1 + 1 + 1 - 2 = n + 2 := by omega
-    have a3 : n + 1 + 1 + 1 + 1 - 4 = n := by omega
-    have a0 : n + 1 + 1 + 1 + 1 = n + 4 := by omega
-    simp only [a1, a2, a3]
-    simp only [a0]
+    simp only [show n + 1 + 1 + 1 + 1 - 1 = n + 3 by omega,
+      show n + 1 + 1 + 1 + 1 - 2 = n + 2 by omega,
+      show n + 1 + 1 + 1 + 1 - 4 = n by omega, show n + 1 + 1 + 1 + 1 = n + 4 by omega]
     simp
     linarith
 
@@ -803,33 +757,30 @@ theorem C_P : PowerSeries.mk (fun n => (p n : ℚ)) * (1 - X ^ 2 - X ^ 4)
   · simp [h1, h3]
   · have := p_rec n
     have h : (p (n + 4) : ℚ) = p (n + 2) + p n := by exact_mod_cast this
-    have a2 : n + 1 + 1 + 1 + 1 - 2 = n + 2 := by omega
-    have a3 : n + 1 + 1 + 1 + 1 - 4 = n := by omega
-    have a0 : n + 1 + 1 + 1 + 1 = n + 4 := by omega
-    simp only [a2, a3]
-    simp only [a0]
+    simp only [show n + 1 + 1 + 1 + 1 - 2 = n + 2 by omega,
+      show n + 1 + 1 + 1 + 1 - 4 = n by omega, show n + 1 + 1 + 1 + 1 = n + 4 by omega]
     simp
     linarith
 
 open PowerSeries in
-theorem C_A : (2 : PowerSeries ℚ) * PowerSeries.mk (fun n => (OMA.S_oeis_a005685.a n : ℚ))
+theorem C_A : (2 : PowerSeries ℚ) * PowerSeries.mk (fun n => (a n : ℚ))
     = PowerSeries.mk (fun n => (t n : ℚ)) + PowerSeries.mk (fun n => (p n : ℚ)) := by
   ext n
   have := two_a n
-  have h : (2 : ℚ) * (OMA.S_oeis_a005685.a n : ℚ) = t n + p n := by exact_mod_cast this
+  have h : (2 : ℚ) * (a n : ℚ) = t n + p n := by exact_mod_cast this
   rw [two_mul]
   simp only [map_add, coeff_mk]
   linarith
 
 open PowerSeries in
-theorem C_c : PowerSeries.mk (fun n => if 4 ≤ n then (OMA.S_oeis_a005685.a n : ℚ) else 0)
-    = PowerSeries.mk (fun n => (OMA.S_oeis_a005685.a n : ℚ)) - X ^ 1 - X ^ 2 - X ^ 3 := by
+theorem C_c : PowerSeries.mk (fun n => if 4 ≤ n then (a n : ℚ) else 0)
+    = PowerSeries.mk (fun n => (a n : ℚ)) - X ^ 1 - X ^ 2 - X ^ 3 := by
   obtain ⟨h0, h1, h2, h3⟩ := t_init
   obtain ⟨g0, g1, g2, g3⟩ := p_init
-  have a0 : OMA.S_oeis_a005685.a 0 = 0 := by have := two_a 0; omega
-  have a1 : OMA.S_oeis_a005685.a 1 = 1 := by have := two_a 1; omega
-  have a2 : OMA.S_oeis_a005685.a 2 = 1 := by have := two_a 2; omega
-  have a3 : OMA.S_oeis_a005685.a 3 = 1 := by have := two_a 3; omega
+  have a0 : a 0 = 0 := by have := two_a 0; omega
+  have a1 : a 1 = 1 := by have := two_a 1; omega
+  have a2 : a 2 = 1 := by have := two_a 2; omega
+  have a3 : a 3 = 1 := by have := two_a 3; omega
   ext n
   simp only [map_sub, coeff_mk, coeff_X_pow]
   rcases n with _ | _ | _ | _ | n
@@ -837,9 +788,7 @@ theorem C_c : PowerSeries.mk (fun n => if 4 ≤ n then (OMA.S_oeis_a005685.a n :
   · simp [a1]
   · simp [a2]
   · simp [a3]
-  · have e : n + 1 + 1 + 1 + 1 = n + 4 := by omega
-    simp only [e]
-    simp
+  · simp [show n + 1 + 1 + 1 + 1 = n + 4 by omega]
 
 end OMA.Twopins
 
