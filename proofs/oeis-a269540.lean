@@ -644,60 +644,20 @@ theorem gf :
   simp only [map_sub, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, hA, coeff_mk,
     coeff_C_mul]
   rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | m
-  · simp
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7, v8]
-    all_goals norm_num
-  · simp only [show ¬ (m + 9 = 0) by omega,
-      show 1 ≤ m + 9 by omega,
-      show m + 9 - 1 = m + 8 by omega,
-      show ¬ (m + 8 = 0) by omega,
-      show 2 ≤ m + 9 by omega,
-      show m + 9 - 2 = m + 7 by omega,
+  all_goals try (simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff,
+    le_refl, if_true, if_false, v1, v2, v3, v4, v5, v6, v7, v8] <;> norm_num)
+  · simp only [show m + 9 - 2 = m + 7 by omega,
       show ¬ (m + 7 = 0) by omega,
-      show 3 ≤ m + 9 by omega,
       show m + 9 - 3 = m + 6 by omega,
       show ¬ (m + 6 = 0) by omega,
-      show 4 ≤ m + 9 by omega,
       show m + 9 - 4 = m + 5 by omega,
       show ¬ (m + 5 = 0) by omega,
-      show 5 ≤ m + 9 by omega,
       show m + 9 - 5 = m + 4 by omega,
       show ¬ (m + 4 = 0) by omega,
-      show 6 ≤ m + 9 by omega,
       show m + 9 - 6 = m + 3 by omega,
       show ¬ (m + 3 = 0) by omega,
-      show 7 ≤ m + 9 by omega,
       show m + 9 - 7 = m + 2 by omega,
-      show ¬ (m + 2 = 0) by omega,
-      show ¬ (m + 9 = 1) by omega,
-      show ¬ (m + 9 = 2) by omega,
-      show ¬ (m + 9 = 3) by omega,
-      show ¬ (m + 9 = 4) by omega,
-      show ¬ (m + 9 = 5) by omega,
-      show ¬ (m + 9 = 6) by omega,
-      show ¬ (m + 9 = 7) by omega, if_true, if_false]
+      show ¬ (m + 2 = 0) by omega, if_false]
     rw [a_poly (m + 9) (by omega), a_poly (m + 8) (by omega), a_poly (m + 7) (by omega), a_poly (m + 6) (by omega), a_poly (m + 5) (by omega), a_poly (m + 4) (by omega), a_poly (m + 3) (by omega), a_poly (m + 2) (by omega)]
     push_cast
     ring
