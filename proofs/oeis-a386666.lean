@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a386666
+import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic
 
 namespace OMA.P_oeis_a386666
@@ -14,132 +15,22 @@ private lemma zmod3_cube (a : ZMod 3) : a ^ 3 = a := by
 private lemma coeff_X_mul_eq (f : PowerSeries (ZMod 3)) (n : ℕ) :
     PowerSeries.coeff n ((PowerSeries.X : PowerSeries (ZMod 3)) * f) =
       if 1 ≤ n then PowerSeries.coeff (n - 1) f else 0 := by
-  rw [PowerSeries.coeff_mul]
-  split_ifs with h1
-  · rw [Finset.sum_eq_single (1, n - 1)]
-    · rw [PowerSeries.coeff_X, if_pos rfl, one_mul]
-    · intro p hp hne
-      rw [Finset.mem_antidiagonal] at hp
-      have ha1 : p.1 ≠ 1 := fun h => hne (Prod.ext h (by omega))
-      rw [PowerSeries.coeff_X, if_neg ha1, zero_mul]
-    · intro hnot
-      exfalso; apply hnot; rw [Finset.mem_antidiagonal]; omega
-  · apply Finset.sum_eq_zero
-    intro p hp
-    rw [Finset.mem_antidiagonal] at hp
-    have ha1 : p.1 ≠ 1 := by omega
-    rw [PowerSeries.coeff_X, if_neg ha1, zero_mul]
+  simpa using PowerSeries.coeff_X_pow_mul' f 1 n
 
 /-- Frobenius endomorphism on `(ZMod 3)⟦X⟧`: cubing triples exponents. -/
 private lemma coeff_cube_zmod3 (f : PowerSeries (ZMod 3)) (n : ℕ) :
     PowerSeries.coeff n (f ^ 3) =
       if n % 3 = 0 then PowerSeries.coeff (n / 3) f else 0 := by
-  have htriple : PowerSeries.coeff n (f ^ 3) =
-      ∑ t ∈ ((Finset.range (n + 1)) ×ˢ (Finset.range (n + 1)) ×ˢ (Finset.range (n + 1))).filter
-        (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = n),
-        PowerSeries.coeff t.1 f * PowerSeries.coeff t.2.1 f * PowerSeries.coeff t.2.2 f := by
-    rw [show f ^ 3 = (f * f) * f by ring, PowerSeries.coeff_mul]
-    simp_rw [PowerSeries.coeff_mul, Finset.sum_mul]
-    rw [Finset.sum_sigma']
-    refine Finset.sum_bij (fun p _ => (p.2.1, p.2.2, p.1.2)) ?_ ?_ ?_ ?_
-    · intro p hp
-      simp only [Finset.mem_sigma, Finset.mem_antidiagonal] at hp
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range]
-      omega
-    · intro p1 hp1 p2 hp2 h
-      rcases p1 with ⟨⟨s1, c1⟩, ⟨a1, b1⟩⟩
-      rcases p2 with ⟨⟨s2, c2⟩, ⟨a2, b2⟩⟩
-      simp only [Finset.mem_sigma, Finset.mem_antidiagonal] at hp1 hp2
-      simp only [Prod.mk.injEq] at h
-      rcases h with ⟨rfl, rfl, rfl⟩
-      have hs : s1 = s2 := by omega
-      subst hs; rfl
-    · intro t ht
-      rcases t with ⟨a, b, c⟩
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at ht
-      refine ⟨⟨(a + b, c), (a, b)⟩, ?_, rfl⟩
-      simp only [Finset.mem_sigma, Finset.mem_antidiagonal]
-      exact ⟨ht.2, trivial⟩
-    · intro _ _; rfl
-  rw [htriple]
-  let B := (Finset.range (n + 1)) ×ˢ (Finset.range (n + 1)) ×ˢ (Finset.range (n + 1))
-  let T := B.filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = n)
-  let D := T.filter (fun t => t.1 = t.2.1 ∧ t.2.1 = t.2.2)
-  let R0 := T.filter (fun t => t.1 ≤ t.2.1 ∧ t.1 < t.2.2)
-  let R1 := T.filter (fun t => t.2.2 ≤ t.1 ∧ t.2.2 < t.2.1)
-  let R2 := T.filter (fun t => t.2.1 ≤ t.2.2 ∧ t.2.1 < t.1)
-  have hd01 : Disjoint R0 R1 := by
-    rw [Finset.disjoint_left]; intro t h0 h1
-    simp only [R0, R1, Finset.mem_filter] at h0 h1; omega
-  have hd012 : Disjoint (R0 ∪ R1) R2 := by
-    rw [Finset.disjoint_left]; intro t h01 h2
-    simp only [Finset.mem_union, R0, R1, R2, Finset.mem_filter] at h01 h2
-    rcases h01 with h | h <;> omega
-  have hdR : Disjoint ((R0 ∪ R1) ∪ R2) D := by
-    rw [Finset.disjoint_left]; intro t hR hD
-    simp only [Finset.mem_union, R0, R1, R2, D, Finset.mem_filter] at hR hD
-    rcases hR with (h | h) | h <;> omega
-  have hun : T = ((R0 ∪ R1) ∪ R2) ∪ D := by
-    ext ⟨a, b, c⟩
-    simp only [Finset.mem_union, T, R0, R1, R2, D, Finset.mem_filter]
-    constructor
-    · intro ht
-      by_cases habc : a = b ∧ b = c
-      · exact Or.inr ⟨ht, habc⟩
-      · left
-        by_cases h0 : a ≤ b ∧ a < c
-        · exact Or.inl (Or.inl ⟨ht, h0⟩)
-        · by_cases h1 : c ≤ a ∧ c < b
-          · exact Or.inl (Or.inr ⟨ht, h1⟩)
-          · exact Or.inr ⟨ht, by omega⟩
-    · rintro (((⟨ht, _⟩ | ⟨ht, _⟩) | ⟨ht, _⟩) | ⟨ht, _⟩) <;> exact ht
-  have hrot1 : ∑ t ∈ R1, PowerSeries.coeff t.1 f * PowerSeries.coeff t.2.1 f * PowerSeries.coeff t.2.2 f =
-      ∑ t ∈ R0, PowerSeries.coeff t.1 f * PowerSeries.coeff t.2.1 f * PowerSeries.coeff t.2.2 f := by
-    refine Finset.sum_bij (fun t _ => (t.2.2, t.1, t.2.1)) ?_ ?_ ?_ ?_
-    · intro ⟨a, b, c⟩ ht
-      simp only [R1, R0, T, B, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at ht ⊢
-      omega
-    · intro ⟨a1, b1, c1⟩ _ ⟨a2, b2, c2⟩ _ h
-      simp only [Prod.mk.injEq] at h
-      rcases h with ⟨rfl, rfl, rfl⟩; rfl
-    · intro ⟨a, b, c⟩ ht
-      refine ⟨(b, c, a), ?_, rfl⟩
-      simp only [R1, R0, T, B, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at ht ⊢
-      omega
-    · intro ⟨a, b, c⟩ _; ring
-  have hrot2 : ∑ t ∈ R2, PowerSeries.coeff t.1 f * PowerSeries.coeff t.2.1 f * PowerSeries.coeff t.2.2 f =
-      ∑ t ∈ R0, PowerSeries.coeff t.1 f * PowerSeries.coeff t.2.1 f * PowerSeries.coeff t.2.2 f := by
-    refine Finset.sum_bij (fun t _ => (t.2.1, t.2.2, t.1)) ?_ ?_ ?_ ?_
-    · intro ⟨a, b, c⟩ ht
-      simp only [R2, R0, T, B, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at ht ⊢
-      omega
-    · intro ⟨a1, b1, c1⟩ _ ⟨a2, b2, c2⟩ _ h
-      simp only [Prod.mk.injEq] at h
-      rcases h with ⟨rfl, rfl, rfl⟩; rfl
-    · intro ⟨a, b, c⟩ ht
-      refine ⟨(c, a, b), ?_, rfl⟩
-      simp only [R2, R0, T, B, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at ht ⊢
-      omega
-    · intro ⟨a, b, c⟩ _; ring
-  have hdiag : ∑ t ∈ D, PowerSeries.coeff t.1 f * PowerSeries.coeff t.2.1 f * PowerSeries.coeff t.2.2 f =
-      if n % 3 = 0 then PowerSeries.coeff (n / 3) f else 0 := by
-    split_ifs with h3
-    · have hDeq : D = {(n / 3, n / 3, n / 3)} := by
-        ext ⟨a, b, c⟩
-        simp only [D, T, B, Finset.mem_filter, Finset.mem_product, Finset.mem_range,
-          Finset.mem_singleton, Prod.mk.injEq]
-        omega
-      rw [hDeq, Finset.sum_singleton, show PowerSeries.coeff (n / 3) f * PowerSeries.coeff (n / 3) f *
-          PowerSeries.coeff (n / 3) f = (PowerSeries.coeff (n / 3) f) ^ 3 by ring, zmod3_cube]
-    · have hDeq : D = ∅ := by
-        rw [Finset.eq_empty_iff_forall_notMem]
-        rintro ⟨a, b, c⟩ ht
-        simp only [D, T, B, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at ht
-        omega
-      rw [hDeq, Finset.sum_empty]
-  change ∑ t ∈ T, PowerSeries.coeff t.1 f * PowerSeries.coeff t.2.1 f * PowerSeries.coeff t.2.2 f = _
-  rw [hun, Finset.sum_union hdR, Finset.sum_union hd012, Finset.sum_union hd01, hrot1, hrot2,
-    zmod3_add_three, zero_add, hdiag]
+  haveI : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+  have h : f ^ 3 = MvPowerSeries.expand 3 (by norm_num) f := by
+    have hh := MvPowerSeries.map_frobenius_expand (σ := Unit) (R := ZMod 3) (p := 3) (by norm_num) (f := f)
+    rw [ZMod.frobenius_zmod] at hh
+    simpa using hh.symm
+  rw [h]
+  change PowerSeries.coeff n (PowerSeries.expand 3 (by norm_num) f) =
+    if n % 3 = 0 then PowerSeries.coeff (n / 3) f else 0
+  rw [PowerSeries.coeff_expand]
+  simp only [Nat.dvd_iff_mod_eq_zero]
 
 private lemma coeff_pow_eq_zero_of_lt {R : Type*} [CommRing R] {g : PowerSeries R}
     (hg0 : PowerSeries.constantCoeff g = 0) :
