@@ -23,25 +23,33 @@ degree `d` for the apolar pairing against `Q^d`: `B α β = pair (Q^d) (x^α x^�
 namespace Mo389678Proof
 open MvPolynomial OMA.S_mo_389678
 
+abbrev MP (n : ℕ) : Type := MvPolynomial (Fin n) ℝ
+abbrev Mat (n : ℕ) : Type := Matrix (Fin n) (Fin n) ℝ
+abbrev FS (n : ℕ) : Type := Fin n →₀ ℕ
+abbrev Vec (n : ℕ) : Type := Fin n → ℝ
+abbrev Iv (n : ℕ) : Type := Fin n → ℕ
+abbrev MI (n d : ℕ) : Type := MultiIndex n d
+
+
 /-- a multi-index as a finitely supported function -/
-noncomputable def fs {n : ℕ} (α : Fin n → ℕ) : Fin n →₀ ℕ := Finsupp.equivFunOnFinite.symm α
+noncomputable def fs {n : ℕ} (α : Iv n) : FS n := Finsupp.equivFunOnFinite.symm α
 
 /-- the monomial `x^α` -/
-noncomputable def mono {n : ℕ} (α : Fin n → ℕ) : MvPolynomial (Fin n) ℝ := ∏ i, X i ^ α i
+noncomputable def mono {n : ℕ} (α : Iv n) : MP n := ∏ i, X i ^ α i
 
 /-- product of the factorials of the exponents -/
-noncomputable def ffac {n : ℕ} (γ : Fin n →₀ ℕ) : ℝ := ∏ i, ((γ i).factorial : ℝ)
+noncomputable def ffac {n : ℕ} (γ : FS n) : ℝ := ∏ i, ((γ i).factorial : ℝ)
 
 /-- the apolar pairing `∑_γ γ! [P]_γ [h]_γ` -/
-noncomputable def pair {n : ℕ} (P h : MvPolynomial (Fin n) ℝ) : ℝ :=
+noncomputable def pair {n : ℕ} (P h : MP n) : ℝ :=
   ∑ γ ∈ h.support, ffac γ * coeff γ P * coeff γ h
 
 /-- the linear form with coefficient vector `v` -/
-noncomputable def lin {n : ℕ} (v : Fin n → ℝ) : MvPolynomial (Fin n) ℝ := ∑ k, C (v k) * X k
+noncomputable def lin {n : ℕ} (v : Vec n) : MP n := ∑ k, C (v k) * X k
 
 /-- the second order operator `∑ A i l ∂_l ∂_i` -/
-noncomputable def lap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (P : MvPolynomial (Fin n) ℝ) :
-    MvPolynomial (Fin n) ℝ :=
+noncomputable def lap {n : ℕ} (A : Mat n) (P : MP n) :
+    MP n :=
   ∑ i, ∑ l, A i l • pderiv l (pderiv i P)
 
 /-- the constants with `lap^j (Q^d) = kap n d j • Q^(d-j)` -/
@@ -52,24 +60,24 @@ noncomputable def kap (n d : ℕ) : ℕ → ℝ
 
 variable {n : ℕ}
 
-theorem ffac_pos (γ : Fin n →₀ ℕ) : 0 < ffac γ := by
+theorem ffac_pos (γ : FS n) : 0 < ffac γ := by
   unfold ffac
   exact Finset.prod_pos (fun i _ => Nat.cast_pos.mpr (Nat.factorial_pos _))
 
-theorem pair_eq_sum_of_subset (P h : MvPolynomial (Fin n) ℝ) (s : Finset (Fin n →₀ ℕ))
+theorem pair_eq_sum_of_subset (P h : MP n) (s : Finset (FS n))
     (hs : h.support ⊆ s) : pair P h = ∑ γ ∈ s, ffac γ * coeff γ P * coeff γ h := by
   unfold pair
   apply Finset.sum_subset hs
   intro γ _ hγ
   rw [notMem_support_iff.mp hγ, mul_zero]
 
-theorem pair_monomial (P : MvPolynomial (Fin n) ℝ) (γ : Fin n →₀ ℕ) (c : ℝ) :
+theorem pair_monomial (P : MP n) (γ : FS n) (c : ℝ) :
     pair P (monomial γ c) = ffac γ * coeff γ P * c := by
   classical
   rw [pair_eq_sum_of_subset P _ {γ} support_monomial_subset, Finset.sum_singleton,
     coeff_monomial, if_pos rfl]
 
-theorem pair_add_right (P h₁ h₂ : MvPolynomial (Fin n) ℝ) :
+theorem pair_add_right (P h₁ h₂ : MP n) :
     pair P (h₁ + h₂) = pair P h₁ + pair P h₂ := by
   classical
   rw [pair_eq_sum_of_subset P (h₁ + h₂) (h₁.support ∪ h₂.support) support_add,
@@ -81,7 +89,7 @@ theorem pair_add_right (P h₁ h₂ : MvPolynomial (Fin n) ℝ) :
   rw [coeff_add]
   ring
 
-theorem pair_smul_right (P h : MvPolynomial (Fin n) ℝ) (c : ℝ) :
+theorem pair_smul_right (P h : MP n) (c : ℝ) :
     pair P (c • h) = c * pair P h := by
   rw [pair_eq_sum_of_subset P (c • h) h.support support_smul]
   unfold pair
@@ -91,16 +99,16 @@ theorem pair_smul_right (P h : MvPolynomial (Fin n) ℝ) (c : ℝ) :
   rw [coeff_smul, smul_eq_mul]
   ring
 
-theorem pair_C_mul_right (P h : MvPolynomial (Fin n) ℝ) (c : ℝ) :
+theorem pair_C_mul_right (P h : MP n) (c : ℝ) :
     pair P (C c * h) = c * pair P h := by
   rw [C_mul', pair_smul_right]
 
-theorem pair_zero_right (P : MvPolynomial (Fin n) ℝ) : pair P 0 = 0 := by
+theorem pair_zero_right (P : MP n) : pair P 0 = 0 := by
   unfold pair
   rw [support_zero, Finset.sum_empty]
 
-theorem pair_sum_right {ι : Type} (s : Finset ι) (P : MvPolynomial (Fin n) ℝ)
-    (f : ι → MvPolynomial (Fin n) ℝ) :
+theorem pair_sum_right {ι : Type} (s : Finset ι) (P : MP n)
+    (f : ι → MP n) :
     pair P (∑ i ∈ s, f i) = ∑ i ∈ s, pair P (f i) := by
   classical
   induction s using Finset.induction_on with
@@ -108,7 +116,7 @@ theorem pair_sum_right {ι : Type} (s : Finset ι) (P : MvPolynomial (Fin n) ℝ
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, pair_add_right, ih]
 
-theorem pair_add_left (P₁ P₂ h : MvPolynomial (Fin n) ℝ) :
+theorem pair_add_left (P₁ P₂ h : MP n) :
     pair (P₁ + P₂) h = pair P₁ h + pair P₂ h := by
   unfold pair
   rw [← Finset.sum_add_distrib]
@@ -117,7 +125,7 @@ theorem pair_add_left (P₁ P₂ h : MvPolynomial (Fin n) ℝ) :
   rw [coeff_add]
   ring
 
-theorem pair_smul_left (P h : MvPolynomial (Fin n) ℝ) (c : ℝ) :
+theorem pair_smul_left (P h : MP n) (c : ℝ) :
     pair (c • P) h = c * pair P h := by
   unfold pair
   rw [Finset.mul_sum]
@@ -126,14 +134,14 @@ theorem pair_smul_left (P h : MvPolynomial (Fin n) ℝ) (c : ℝ) :
   rw [coeff_smul, smul_eq_mul]
   ring
 
-theorem pair_zero_left (h : MvPolynomial (Fin n) ℝ) : pair 0 h = 0 := by
+theorem pair_zero_left (h : MP n) : pair 0 h = 0 := by
   unfold pair
   apply Finset.sum_eq_zero
   intro γ _
   rw [coeff_zero, mul_zero, zero_mul]
 
-theorem pair_sum_left {ι : Type} (s : Finset ι) (f : ι → MvPolynomial (Fin n) ℝ)
-    (h : MvPolynomial (Fin n) ℝ) :
+theorem pair_sum_left {ι : Type} (s : Finset ι) (f : ι → MP n)
+    (h : MP n) :
     pair (∑ i ∈ s, f i) h = ∑ i ∈ s, pair (f i) h := by
   classical
   induction s using Finset.induction_on with
@@ -141,35 +149,33 @@ theorem pair_sum_left {ι : Type} (s : Finset ι) (f : ι → MvPolynomial (Fin 
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, pair_add_left, ih]
 
-theorem ffac_zero : ffac (0 : Fin n →₀ ℕ) = 1 := by
+theorem ffac_zero : ffac (0 : FS n) = 1 := by
   unfold ffac
   simp
 
-theorem pair_one (P : MvPolynomial (Fin n) ℝ) : pair P 1 = constantCoeff P := by
+theorem pair_one (P : MP n) : pair P 1 = constantCoeff P := by
   rw [← C_1, C_apply, pair_monomial, ffac_zero, constantCoeff_eq, one_mul, mul_one]
 
-theorem fs_apply (α : Fin n → ℕ) (i : Fin n) : fs α i = α i := rfl
-
-theorem mono_eq_monomial (α : Fin n → ℕ) : mono α = monomial (fs α) (1 : ℝ) := by
+theorem mono_eq_monomial (α : Iv n) : mono α = monomial (fs α) (1 : ℝ) := by
   rw [monic_monomial_eq, Finsupp.prod_fintype _ _ (fun i => pow_zero _)]
   rfl
 
-theorem mono_add (α β : Fin n → ℕ) : mono (fun i => α i + β i) = mono α * mono β := by
+theorem mono_add (α β : Iv n) : mono (fun i => α i + β i) = mono α * mono β := by
   unfold mono
   rw [← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro i _
   rw [pow_add]
 
-theorem coeff_pderiv' (i : Fin n) (P : MvPolynomial (Fin n) ℝ) (δ : Fin n →₀ ℕ) :
+theorem coeff_pderiv' (i : Fin n) (P : MP n) (δ : FS n) :
     coeff δ (pderiv i P) = coeff (δ + Finsupp.single i 1) P * ((δ i : ℝ) + 1) :=
   coeff_pderiv P δ
 
-theorem ffac_add_single (δ : Fin n →₀ ℕ) (i : Fin n) :
+theorem ffac_add_single (δ : FS n) (i : Fin n) :
     ffac (δ + Finsupp.single i 1) = ffac δ * ((δ i : ℝ) + 1) := by
   classical
   unfold ffac
-  have key : ∀ j : Fin n, (((δ + Finsupp.single i 1 : Fin n →₀ ℕ) j).factorial : ℝ)
+  have key : ∀ j : Fin n, (((δ + Finsupp.single i 1 : FS n) j).factorial : ℝ)
       = ((δ j).factorial : ℝ) * (if j = i then (δ i : ℝ) + 1 else 1) := by
     intro j
     by_cases hj : j = i
@@ -181,11 +187,11 @@ theorem ffac_add_single (δ : Fin n →₀ ℕ) (i : Fin n) :
   rw [Finset.prod_congr rfl (fun j _ => key j), Finset.prod_mul_distrib,
     Finset.prod_ite_eq' Finset.univ i (fun _ => (δ i : ℝ) + 1), if_pos (Finset.mem_univ i)]
 
-theorem X_mul_monomial' (i : Fin n) (δ : Fin n →₀ ℕ) (c : ℝ) :
-    (X i : MvPolynomial (Fin n) ℝ) * monomial δ c = monomial (δ + Finsupp.single i 1) c := by
+theorem X_mul_monomial' (i : Fin n) (δ : FS n) (c : ℝ) :
+    (X i : MP n) * monomial δ c = monomial (δ + Finsupp.single i 1) c := by
   rw [X, monomial_mul, one_mul, add_comm]
 
-theorem pair_X_mul (P h : MvPolynomial (Fin n) ℝ) (i : Fin n) :
+theorem pair_X_mul (P h : MP n) (i : Fin n) :
     pair P (X i * h) = pair (pderiv i P) h := by
   induction h using MvPolynomial.induction_on' with
   | monomial δ c =>
@@ -194,32 +200,32 @@ theorem pair_X_mul (P h : MvPolynomial (Fin n) ℝ) (i : Fin n) :
   | add p q hp hq =>
     rw [mul_add, pair_add_right, pair_add_right, hp, hq]
 
-theorem pair_iterate_pderiv (i : Fin n) (m : ℕ) (P h : MvPolynomial (Fin n) ℝ) :
+theorem pair_iterate_pderiv (i : Fin n) (m : ℕ) (P h : MP n) :
     pair ((pderiv i)^[m] P) h = pair P (X i ^ m * h) := by
   induction m generalizing P with
   | zero => rw [Function.iterate_zero, id_eq, pow_zero, one_mul]
   | succ m ih =>
     rw [Function.iterate_succ_apply, ih, pow_succ', mul_assoc, pair_X_mul]
 
-theorem pair_foldl (α : Fin n → ℕ) (L : List (Fin n)) (P h : MvPolynomial (Fin n) ℝ) :
+theorem pair_foldl (α : Iv n) (L : List (Fin n)) (P h : MP n) :
     pair (L.foldl (fun Q i => (pderiv i)^[α i] Q) P) h
-      = pair P ((L.map fun i => (X i : MvPolynomial (Fin n) ℝ) ^ α i).prod * h) := by
+      = pair P ((L.map fun i => (X i : MP n) ^ α i).prod * h) := by
   induction L generalizing P with
   | nil => rw [List.foldl_nil, List.map_nil, List.prod_nil, one_mul]
   | cons a L ih =>
     rw [List.foldl_cons, ih, pair_iterate_pderiv, List.map_cons, List.prod_cons, mul_assoc]
 
-theorem pair_multiPDeriv (α : Fin n → ℕ) (P h : MvPolynomial (Fin n) ℝ) :
+theorem pair_multiPDeriv (α : Iv n) (P h : MP n) :
     pair (multiPDeriv α P) h = pair P (mono α * h) := by
   unfold multiPDeriv mono
   rw [pair_foldl, ← Fin.prod_univ_def]
 
-theorem hankelCoeff_eq (A : Matrix (Fin n) (Fin n) ℝ) (d : ℕ) (γ : Fin n → ℕ) :
+theorem hankelCoeff_eq (A : Mat n) (d : ℕ) (γ : Iv n) :
     hankelCoeff A d γ = pair ((quadForm A⁻¹) ^ d) (mono γ) := by
   unfold hankelCoeff
   rw [← pair_one, pair_multiPDeriv, mul_one]
 
-theorem pair_quadForm_mul (A : Matrix (Fin n) (Fin n) ℝ) (P h : MvPolynomial (Fin n) ℝ) :
+theorem pair_quadForm_mul (A : Mat n) (P h : MP n) :
     pair P (quadForm A * h) = pair (lap A P) h := by
   unfold quadForm lap
   rw [Finset.sum_mul, pair_sum_right, pair_sum_left]
@@ -230,15 +236,15 @@ theorem pair_quadForm_mul (A : Matrix (Fin n) (Fin n) ℝ) (P h : MvPolynomial (
   intro l _
   rw [mul_assoc, mul_assoc, pair_C_mul_right, pair_X_mul, pair_X_mul, pair_smul_left]
 
-theorem pair_quadForm_pow_mul (A : Matrix (Fin n) (Fin n) ℝ) (j : ℕ)
-    (P h : MvPolynomial (Fin n) ℝ) :
+theorem pair_quadForm_pow_mul (A : Mat n) (j : ℕ)
+    (P h : MP n) :
     pair P (quadForm A ^ j * h) = pair ((lap A)^[j] P) h := by
   induction j generalizing P with
   | zero => rw [Function.iterate_zero, id_eq, pow_zero, one_mul]
   | succ j ih =>
     rw [Function.iterate_succ_apply, pow_succ', mul_assoc, pair_quadForm_mul, ih]
 
-theorem coeff_multiPDeriv (α : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ) (β : Fin n →₀ ℕ) :
+theorem coeff_multiPDeriv (α : Iv n) (P : MP n) (β : FS n) :
     ffac β * coeff β (multiPDeriv α P) = ffac (fs α + β) * coeff (fs α + β) P := by
   have h := pair_multiPDeriv α P (monomial β 1)
   rw [mono_eq_monomial, monomial_mul, pair_monomial, pair_monomial, mul_one, mul_one,
@@ -246,8 +252,8 @@ theorem coeff_multiPDeriv (α : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ) (�
   exact h
 
 /-- the alternating binomial sum `∑_j (-1)^j C(d,j) Q^j D(Q^(d-j))` -/
-noncomputable def theta {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
-    (D : MvPolynomial (Fin n) ℝ → MvPolynomial (Fin n) ℝ) (d : ℕ) : MvPolynomial (Fin n) ℝ :=
+noncomputable def theta {n : ℕ} (Q : MP n)
+    (D : MP n → MP n) (d : ℕ) : MP n :=
   ∑ j ∈ Finset.range (d + 1), (((-1 : ℝ) ^ j * (d.choose j : ℝ)) • (Q ^ j * D (Q ^ (d - j))))
 
 theorem alt_choose_real (d : ℕ) :
@@ -258,7 +264,7 @@ theorem alt_choose_real (d : ℕ) :
     Int.cast_natCast, Int.cast_ite, Int.cast_zero] at h3
   exact h3
 
-theorem theta_id {n : ℕ} (Q : MvPolynomial (Fin n) ℝ) (d : ℕ) :
+theorem theta_id {n : ℕ} (Q : MP n) (d : ℕ) :
     theta Q id d = if d = 0 then 1 else 0 := by
   unfold theta
   have h : ∀ j ∈ Finset.range (d + 1),
@@ -276,8 +282,8 @@ theorem theta_id {n : ℕ} (Q : MvPolynomial (Fin n) ℝ) (d : ℕ) :
     simp
   · simp [hd]
 
-theorem theta_succ {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
-    (D : MvPolynomial (Fin n) ℝ → MvPolynomial (Fin n) ℝ) (i : Fin n) (d : ℕ) :
+theorem theta_succ {n : ℕ} (Q : MP n)
+    (D : MP n → MP n) (i : Fin n) (d : ℕ) :
     theta Q (fun P => pderiv i (D P)) (d + 1)
       = pderiv i (theta Q D (d + 1)) + ((d : ℝ) + 1) • (pderiv i Q * theta Q D d) := by
   have key : ∑ j ∈ Finset.range (d + 1 + 1),
@@ -294,7 +300,7 @@ theorem theta_succ {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
     intro j _
     have hsub : d + 1 - (j + 1) = d - j := by omega
     rw [hsub, pderiv_pow, Nat.add_sub_cancel]
-    have hc : (((j + 1 : ℕ) : ℕ) : MvPolynomial (Fin n) ℝ) = C (((j + 1 : ℕ) : ℝ)) :=
+    have hc : (((j + 1 : ℕ) : ℕ) : MP n) = C (((j + 1 : ℕ) : ℝ)) :=
       (map_natCast C (j + 1)).symm
     rw [hc]
     simp only [smul_eq_C_mul]
@@ -309,7 +315,7 @@ theorem theta_succ {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
       linear_combination ((-1 : ℝ) ^ j) * hnat
     have hC : C ((-1 : ℝ) ^ (j + 1) * ((d + 1).choose (j + 1) : ℝ)) * C (((j + 1 : ℕ) : ℝ))
         = -(C ((d : ℝ) + 1) * C ((-1 : ℝ) ^ j * (d.choose j : ℝ)) :
-            MvPolynomial (Fin n) ℝ) := by
+            MP n) := by
       rw [← C_mul, ← C_mul, ← C_neg, hreal]
     linear_combination (Q ^ j * pderiv i Q * D (Q ^ (d - j))) * hC
   have hd : pderiv i (theta Q D (d + 1))
@@ -325,12 +331,12 @@ theorem theta_succ {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
   abel
 
 /-- the vanishing / top value property of `theta` -/
-def Good {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
-    (D : MvPolynomial (Fin n) ℝ → MvPolynomial (Fin n) ℝ) (k : ℕ)
-    (σ : MvPolynomial (Fin n) ℝ) : Prop :=
+def Good {n : ℕ} (Q : MP n)
+    (D : MP n → MP n) (k : ℕ)
+    (σ : MP n) : Prop :=
   ∀ d, (k < d → theta Q D d = 0) ∧ (k = d → theta Q D d = (d.factorial : ℝ) • σ)
 
-theorem good_id {n : ℕ} (Q : MvPolynomial (Fin n) ℝ) : Good Q id 0 1 := by
+theorem good_id {n : ℕ} (Q : MP n) : Good Q id 0 1 := by
   intro d
   rw [theta_id]
   constructor
@@ -341,9 +347,9 @@ theorem good_id {n : ℕ} (Q : MvPolynomial (Fin n) ℝ) : Good Q id 0 1 := by
     subst h
     simp
 
-theorem good_step {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
-    (D : MvPolynomial (Fin n) ℝ → MvPolynomial (Fin n) ℝ) (k : ℕ)
-    (σ : MvPolynomial (Fin n) ℝ) (i : Fin n) (hG : Good Q D k σ) :
+theorem good_step {n : ℕ} (Q : MP n)
+    (D : MP n → MP n) (k : ℕ)
+    (σ : MP n) (i : Fin n) (hG : Good Q D k σ) :
     Good Q (fun P => pderiv i (D P)) (k + 1) (pderiv i Q * σ) := by
   intro d
   cases d with
@@ -365,9 +371,9 @@ theorem good_step {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
       push_cast
       ring
 
-theorem good_iter {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
-    (D : MvPolynomial (Fin n) ℝ → MvPolynomial (Fin n) ℝ) (k : ℕ)
-    (σ : MvPolynomial (Fin n) ℝ) (i : Fin n) (hG : Good Q D k σ) (m : ℕ) :
+theorem good_iter {n : ℕ} (Q : MP n)
+    (D : MP n → MP n) (k : ℕ)
+    (σ : MP n) (i : Fin n) (hG : Good Q D k σ) (m : ℕ) :
     Good Q (fun P => (pderiv i)^[m] (D P)) (k + m) ((pderiv i Q) ^ m * σ) := by
   induction m with
   | zero =>
@@ -385,19 +391,19 @@ theorem good_iter {n : ℕ} (Q : MvPolynomial (Fin n) ℝ)
     rw [e, e2, ← add_assoc]
     exact good_step Q _ (k + m) _ i ih
 
-theorem good_list {n : ℕ} (Q : MvPolynomial (Fin n) ℝ) (α : Fin n → ℕ) (L : List (Fin n)) :
+theorem good_list {n : ℕ} (Q : MP n) (α : Iv n) (L : List (Fin n)) :
     Good Q (fun P => L.foldl (fun Q' i => (pderiv i)^[α i] Q') P) ((L.map α).sum)
       ((L.map fun i => (pderiv i Q) ^ (α i)).prod) := by
   induction L using List.reverseRecOn with
   | nil =>
-    have e : (fun P : MvPolynomial (Fin n) ℝ =>
+    have e : (fun P : MP n =>
         ([] : List (Fin n)).foldl (fun Q' i => (pderiv i)^[α i] Q') P) = id := by
       funext P
       rfl
     rw [e]
     simpa using good_id Q
   | append_singleton L i ih =>
-    have e : (fun P : MvPolynomial (Fin n) ℝ =>
+    have e : (fun P : MP n =>
         (L ++ [i]).foldl (fun Q' i => (pderiv i)^[α i] Q') P)
         = fun P => (pderiv i)^[α i]
             ((fun P => L.foldl (fun Q' i => (pderiv i)^[α i] Q') P) P) := by
@@ -412,42 +418,42 @@ theorem good_list {n : ℕ} (Q : MvPolynomial (Fin n) ℝ) (α : Fin n → ℕ) 
     exact good_iter Q _ _ _ i ih (α i)
 
 /-- For `|α| = d`: `∑_j (-1)^j C(d,j) Q^j ∂^α(Q^(d-j)) = d! ∏_i (∂_i Q)^(α i)`, for any polynomial `Q`. -/
-theorem binom_deriv {n : ℕ} (Q : MvPolynomial (Fin n) ℝ) (d : ℕ) (α : Fin n → ℕ) (hα : ∑ i, α i = d) :
+theorem binom_deriv {n : ℕ} (Q : MP n) (d : ℕ) (α : Iv n) (hα : ∑ i, α i = d) :
     ∑ j ∈ Finset.range (d + 1), (((-1 : ℝ) ^ j * (d.choose j : ℝ)) • (Q ^ j * multiPDeriv α (Q ^ (d - j))))
       = (d.factorial : ℝ) • ∏ i, (pderiv i Q) ^ (α i) := by
   have h := (good_list Q α (List.finRange n) d).2 (by rw [← Fin.sum_univ_def]; exact hα)
   rw [← Fin.prod_univ_def] at h
   exact h
 
-theorem eval_quadForm (M : Matrix (Fin n) (Fin n) ℝ) (y : Fin n → ℝ) :
+theorem eval_quadForm (M : Mat n) (y : Vec n) :
     eval y (quadForm M) = ∑ a, ∑ b, M a b * y a * y b := by
   simp [quadForm, map_sum]
 
-theorem eval_lin (v y : Fin n → ℝ) : eval y (lin v) = ∑ k, v k * y k := by
+theorem eval_lin (v y : Vec n) : eval y (lin v) = ∑ k, v k * y k := by
   simp [lin, map_sum]
 
-theorem pderiv_lin (v : Fin n → ℝ) (l : Fin n) : pderiv l (lin v) = C (v l) := by
+theorem pderiv_lin (v : Vec n) (l : Fin n) : pderiv l (lin v) = C (v l) := by
   classical
   simp only [lin, map_sum, pderiv_C_mul, pderiv_X, Pi.single_apply]
   simp
 
 theorem pderiv_term (c : ℝ) (a b i : Fin n) :
-    pderiv i (C c * X a * X b : MvPolynomial (Fin n) ℝ) =
+    pderiv i (C c * X a * X b : MP n) =
       (if a = i then C c * X b else 0) + (if b = i then C c * X a else 0) := by
   classical
   rw [mul_assoc, pderiv_C_mul, pderiv_mul, pderiv_X, pderiv_X]
   simp only [Pi.single_apply]
   split_ifs <;> ring
 
-theorem pderiv_quadForm (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsSymm) (i : Fin n) :
+theorem pderiv_quadForm (M : Mat n) (hM : M.IsSymm) (i : Fin n) :
     pderiv i (quadForm M) = (2 : ℝ) • lin (M i) := by
   classical
   have h1 : ∀ a : Fin n, (∑ b : Fin n, (if a = i then C (M a b) * X b else 0) :
-      MvPolynomial (Fin n) ℝ) = if a = i then ∑ b, C (M a b) * X b else 0 := by
+      MP n) = if a = i then ∑ b, C (M a b) * X b else 0 := by
     intro a
     split_ifs <;> simp
   have h2 : ∀ a : Fin n, (∑ b : Fin n, (if b = i then C (M a b) * X a else 0) :
-      MvPolynomial (Fin n) ℝ) = C (M i a) * X a := by
+      MP n) = C (M i a) * X a := by
     intro a
     rw [Finset.sum_ite_eq' Finset.univ i (fun b => C (M a b) * X a)]
     simp [hM.apply a i]
@@ -456,20 +462,20 @@ theorem pderiv_quadForm (M : Matrix (Fin n) (Fin n) ℝ) (hM : M.IsSymm) (i : Fi
   simp only [Finset.mem_univ, if_true, lin, two_smul]
 
 /-- `A⁻¹ (A x) = x`, coordinatewise -/
-theorem inv_mulVec_mulVec (A : Matrix (Fin n) (Fin n) ℝ) (hdet : IsUnit A.det)
-    (x : Fin n → ℝ) (b : Fin n) : ∑ a, A⁻¹ b a * A.mulVec x a = x b := by
+theorem inv_mulVec_mulVec (A : Mat n) (hdet : IsUnit A.det)
+    (x : Vec n) (b : Fin n) : ∑ a, A⁻¹ b a * A.mulVec x a = x b := by
   have h : A⁻¹.mulVec (A.mulVec x) = x := by
     rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A hdet, Matrix.one_mulVec]
   exact congrFun h b
 
 /-- `A (A⁻¹ x) = x`, coordinatewise -/
-theorem mulVec_inv_mulVec (A : Matrix (Fin n) (Fin n) ℝ) (hdet : IsUnit A.det)
-    (x : Fin n → ℝ) (i : Fin n) : ∑ l, A i l * (∑ k, A⁻¹ l k * x k) = x i := by
+theorem mulVec_inv_mulVec (A : Mat n) (hdet : IsUnit A.det)
+    (x : Vec n) (i : Fin n) : ∑ l, A i l * (∑ k, A⁻¹ l k * x k) = x i := by
   have h : A.mulVec (A⁻¹.mulVec x) = x := by
     rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv A hdet, Matrix.one_mulVec]
   exact congrFun h i
 
-theorem key_real (A : Matrix (Fin n) (Fin n) ℝ) (hdet : IsUnit A.det) (x : Fin n → ℝ) :
+theorem key_real (A : Mat n) (hdet : IsUnit A.det) (x : Vec n) :
     ∑ i, ∑ l, A i l * ((∑ k, A⁻¹ l k * x k) * (∑ k, A⁻¹ i k * x k)) =
       ∑ a, ∑ b, A⁻¹ a b * x a * x b := by
   have h := mulVec_inv_mulVec A hdet x
@@ -486,14 +492,14 @@ theorem key_real (A : Matrix (Fin n) (Fin n) ℝ) (hdet : IsUnit A.det) (x : Fin
         refine Finset.sum_congr rfl fun l _ => ?_
         ring
 
-theorem key_poly (A : Matrix (Fin n) (Fin n) ℝ) (hdet : IsUnit A.det) :
+theorem key_poly (A : Mat n) (hdet : IsUnit A.det) :
     ∑ i, ∑ l, A i l • (lin (A⁻¹ l) * lin (A⁻¹ i)) = quadForm A⁻¹ := by
   apply MvPolynomial.funext
   intro x
   rw [eval_quadForm, ← key_real A hdet x]
   simp only [map_sum, smul_eval, map_mul, eval_lin]
 
-theorem sum_A_inv (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet : IsUnit A.det) :
+theorem sum_A_inv (A : Mat n) (hA : A.IsSymm) (hdet : IsUnit A.det) :
     ∑ i, ∑ l, A i l * A⁻¹ i l = (n : ℝ) := by
   have hM := hA.inv
   have h : ∀ i, ∑ l, A i l * A⁻¹ i l = 1 := by
@@ -505,11 +511,11 @@ theorem sum_A_inv (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet : IsUni
     rw [hM.apply i l]
   simp [h]
 
-theorem pderiv_pow_C (i : Fin n) (f : MvPolynomial (Fin n) ℝ) (m : ℕ) :
+theorem pderiv_pow_C (i : Fin n) (f : MP n) (m : ℕ) :
     pderiv i (f ^ m) = C (m : ℝ) * f ^ (m - 1) * pderiv i f := by
   rw [pderiv_pow, map_natCast]
 
-theorem lap_quadForm_pow (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet : IsUnit A.det)
+theorem lap_quadForm_pow (A : Mat n) (hA : A.IsSymm) (hdet : IsUnit A.det)
     (r : ℕ) :
     lap A ((quadForm A⁻¹) ^ (r + 1)) =
       (2 * ((r : ℝ) + 1) * ((n : ℝ) + 2 * r)) • (quadForm A⁻¹) ^ r := by
@@ -531,12 +537,12 @@ theorem lap_quadForm_pow (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet 
     | succ s => rw [Nat.add_sub_cancel, pow_succ, mul_assoc]
   have hC : C (2 * ((r : ℝ) + 1) * ((n : ℝ) + 2 * r)) =
       (C ((r + 1 : ℕ) : ℝ) * C (2 : ℝ) * C (2 : ℝ) * C (r : ℝ) +
-        C ((r + 1 : ℕ) : ℝ) * C (2 : ℝ) * C (n : ℝ) : MvPolynomial (Fin n) ℝ) := by
+        C ((r + 1 : ℕ) : ℝ) * C (2 : ℝ) * C (n : ℝ) : MP n) := by
     simp only [← C_mul, ← C_add]
     congr 1
     push_cast
     ring
-  have hsum : (∑ i, ∑ l, C (A i l * A⁻¹ i l) : MvPolynomial (Fin n) ℝ) = C (n : ℝ) := by
+  have hsum : (∑ i, ∑ l, C (A i l * A⁻¹ i l) : MP n) = C (n : ℝ) := by
     rw [← sum_A_inv A hA hdet]
     simp only [map_sum]
   unfold lap
@@ -549,14 +555,14 @@ theorem lap_quadForm_pow (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet 
           C ((r + 1 : ℕ) : ℝ) * (quadForm A⁻¹) ^ r * C (2 : ℝ) * C (n : ℝ) := by ring
     _ = _ := by rw [hpow]; ring
 
-theorem lap_smul (A : Matrix (Fin n) (Fin n) ℝ) (c : ℝ) (P : MvPolynomial (Fin n) ℝ) :
+theorem lap_smul (A : Mat n) (c : ℝ) (P : MP n) :
     lap A (c • P) = c • lap A P := by
   unfold lap
   simp only [Derivation.map_smul, Finset.smul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => ?_
   rw [smul_comm]
 
-theorem lap_iter (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet : IsUnit A.det)
+theorem lap_iter (A : Mat n) (hA : A.IsSymm) (hdet : IsUnit A.det)
     (d j : ℕ) (hj : j ≤ d) :
     (lap A)^[j] ((quadForm A⁻¹) ^ d) = kap n d j • (quadForm A⁻¹) ^ (d - j) := by
   induction j with
@@ -584,8 +590,8 @@ theorem kap_pos (n d j : ℕ) (hj : 2 * j ≤ d) : 0 < kap n d j := by
     apply mul_pos h
     apply mul_pos <;> linarith
 
-theorem eval_mulVec_quadForm_inv (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm)
-    (hdet : IsUnit A.det) (x : Fin n → ℝ) :
+theorem eval_mulVec_quadForm_inv (A : Mat n) (hA : A.IsSymm)
+    (hdet : IsUnit A.det) (x : Vec n) :
     eval (A.mulVec x) (quadForm A⁻¹) = eval x (quadForm A) := by
   rw [eval_quadForm, eval_quadForm]
   have hM := hA.inv
@@ -604,12 +610,12 @@ theorem eval_mulVec_quadForm_inv (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm
         refine Finset.sum_congr rfl fun b _ => ?_
         ring
 
-theorem eval_mulVec_pderiv (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet : IsUnit A.det)
-    (x : Fin n → ℝ) (i : Fin n) :
+theorem eval_mulVec_pderiv (A : Mat n) (hA : A.IsSymm) (hdet : IsUnit A.det)
+    (x : Vec n) (i : Fin n) :
     eval (A.mulVec x) (pderiv i (quadForm A⁻¹)) = 2 * x i := by
   rw [pderiv_quadForm _ hA.inv, smul_eval, eval_lin, inv_mulVec_mulVec A hdet x i]
 
-theorem eval_lin_mulVec (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
+theorem eval_lin_mulVec (A : Mat n) (x : Vec n) :
     eval x (lin (A.mulVec x)) = eval x (quadForm A) := by
   rw [eval_lin, eval_quadForm]
   refine Finset.sum_congr rfl fun a _ => ?_
@@ -617,16 +623,16 @@ theorem eval_lin_mulVec (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
   refine Finset.sum_congr rfl fun b _ => ?_
   ring
 
-theorem quadForm_isHomogeneous (M : Matrix (Fin n) (Fin n) ℝ) : (quadForm M).IsHomogeneous 2 := by
+theorem quadForm_isHomogeneous (M : Mat n) : (quadForm M).IsHomogeneous 2 := by
   unfold quadForm
   refine IsHomogeneous.sum _ _ _ fun i _ => IsHomogeneous.sum _ _ _ fun j _ => ?_
   exact (isHomogeneous_C_mul_X (M i j) i).mul (isHomogeneous_X ℝ j)
 
-theorem lin_isHomogeneous (v : Fin n → ℝ) : (lin v).IsHomogeneous 1 := by
+theorem lin_isHomogeneous (v : Vec n) : (lin v).IsHomogeneous 1 := by
   unfold lin
   exact IsHomogeneous.sum _ _ _ fun k _ => isHomogeneous_C_mul_X (v k) k
 
-theorem mem_multiIndexFinset (k : ℕ) (β : Fin n → ℕ) : β ∈ multiIndexFinset n k ↔ ∑ i, β i = k := by
+theorem mem_multiIndexFinset (k : ℕ) (β : Iv n) : β ∈ multiIndexFinset n k ↔ ∑ i, β i = k := by
   unfold multiIndexFinset
   rw [Finset.mem_filter, Fintype.mem_piFinset]
   constructor
@@ -638,27 +644,27 @@ theorem mem_multiIndexFinset (k : ℕ) (β : Fin n → ℕ) : β ∈ multiIndexF
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     omega
 
-theorem coeff_mono (α : Fin n → ℕ) (γ : Fin n →₀ ℕ) : coeff γ (mono α) = if fs α = γ then (1 : ℝ) else 0 := by
+theorem coeff_mono (α : Iv n) (γ : FS n) : coeff γ (mono α) = if fs α = γ then (1 : ℝ) else 0 := by
   classical
   rw [mono_eq_monomial, coeff_monomial]
 
-theorem fs_injective : Function.Injective (fs : (Fin n → ℕ) → (Fin n →₀ ℕ)) := by
+theorem fs_injective : Function.Injective (fs : (Iv n) → (FS n)) := by
   intro a b h
   exact Finsupp.equivFunOnFinite.symm.injective h
 
-theorem fs_coe (m : Fin n →₀ ℕ) : fs (⇑m) = m := by
+theorem fs_coe (m : FS n) : fs (⇑m) = m := by
   ext i
   rfl
 
-theorem eval_mono (x : Fin n → ℝ) (β : Fin n → ℕ) : eval x (mono β) = ∏ i, x i ^ β i := by
+theorem eval_mono (x : Vec n) (β : Iv n) : eval x (mono β) = ∏ i, x i ^ β i := by
   unfold mono
   rw [map_prod]
   apply Finset.prod_congr rfl
   intro i _
   rw [map_pow, eval_X]
 
-theorem supp_of_isHomogeneous {P : MvPolynomial (Fin n) ℝ} {k : ℕ} (h : P.IsHomogeneous k) :
-    ∀ γ : Fin n →₀ ℕ, coeff γ P ≠ 0 → ∑ i, γ i = k := by
+theorem supp_of_isHomogeneous {P : MP n} {k : ℕ} (h : P.IsHomogeneous k) :
+    ∀ γ : FS n, coeff γ P ≠ 0 → ∑ i, γ i = k := by
   intro γ hγ
   by_contra hne
   apply hγ
@@ -666,7 +672,7 @@ theorem supp_of_isHomogeneous {P : MvPolynomial (Fin n) ℝ} {k : ℕ} (h : P.Is
   rw [Finsupp.degree_eq_sum]
   exact hne
 
-theorem hom_expand {G : MvPolynomial (Fin n) ℝ} {k : ℕ} (hG : ∀ γ : Fin n →₀ ℕ, coeff γ G ≠ 0 → ∑ i, γ i = k) :
+theorem hom_expand {G : MP n} {k : ℕ} (hG : ∀ γ : FS n, coeff γ G ≠ 0 → ∑ i, γ i = k) :
     G = ∑ β ∈ multiIndexFinset n k, C (coeff (fs β) G) * mono β := by
   classical
   ext m
@@ -699,8 +705,8 @@ theorem hom_expand {G : MvPolynomial (Fin n) ℝ} {k : ℕ} (hG : ∀ γ : Fin n
     rw [← h]
     exact (mem_multiIndexFinset k b).1 hb
 
-theorem eval_expand {G : MvPolynomial (Fin n) ℝ} {k : ℕ} (hG : ∀ γ : Fin n →₀ ℕ, coeff γ G ≠ 0 → ∑ i, γ i = k)
-    (x : Fin n → ℝ) : eval x G = ∑ β ∈ multiIndexFinset n k, coeff (fs β) G * ∏ i, x i ^ β i := by
+theorem eval_expand {G : MP n} {k : ℕ} (hG : ∀ γ : FS n, coeff γ G ≠ 0 → ∑ i, γ i = k)
+    (x : Vec n) : eval x G = ∑ β ∈ multiIndexFinset n k, coeff (fs β) G * ∏ i, x i ^ β i := by
   conv_lhs => rw [hom_expand hG]
   rw [map_sum]
   apply Finset.sum_congr rfl
@@ -715,7 +721,7 @@ theorem piAntidiag_univ_eq (k : ℕ) :
   · exact fun h => h.1
   · exact fun h => ⟨h, fun i _ => Finset.mem_univ i⟩
 
-theorem lin_pow_expand (a : Fin n → ℝ) (k : ℕ) :
+theorem lin_pow_expand (a : Vec n) (k : ℕ) :
     lin a ^ k = ∑ β ∈ multiIndexFinset n k,
       C ((Nat.multinomial Finset.univ β : ℝ) * ∏ i, a i ^ β i) * mono β := by
   unfold lin
@@ -729,8 +735,8 @@ theorem lin_pow_expand (a : Fin n → ℝ) (k : ℕ) :
   intro i _
   rw [mul_pow, map_pow]
 
-theorem pair_lin_pow {P : MvPolynomial (Fin n) ℝ} {k : ℕ} (hP : ∀ γ : Fin n →₀ ℕ, coeff γ P ≠ 0 → ∑ i, γ i = k)
-    (a : Fin n → ℝ) : pair P (lin a ^ k) = (k.factorial : ℝ) * eval a P := by
+theorem pair_lin_pow {P : MP n} {k : ℕ} (hP : ∀ γ : FS n, coeff γ P ≠ 0 → ∑ i, γ i = k)
+    (a : Vec n) : pair P (lin a ^ k) = (k.factorial : ℝ) * eval a P := by
   rw [lin_pow_expand, pair_sum_right, eval_expand hP, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro β hβ
@@ -747,25 +753,25 @@ theorem pair_lin_pow {P : MvPolynomial (Fin n) ℝ} {k : ℕ} (hP : ∀ γ : Fin
 
 /-- If every real point admits a solution `w` of `B w = v(x)` with `v(x) · w = c0 q(x)^d`, then `B` is
 invertible and the kernel polynomial is `c0 q^d`. -/
-theorem reduction (d : ℕ) (B : Matrix (MultiIndex n d) (MultiIndex n d) ℝ) (c0 : ℝ)
-    (qA : MvPolynomial (Fin n) ℝ)
-    (hw : ∀ x : Fin n → ℝ, ∃ w : MultiIndex n d → ℝ,
+theorem reduction (d : ℕ) (B : Matrix (MI n d) (MI n d) ℝ) (c0 : ℝ)
+    (qA : MP n)
+    (hw : ∀ x : Vec n, ∃ w : MI n d → ℝ,
       (∀ α, ∑ β, B α β * w β = ∏ i, x i ^ α.1 i) ∧
       ∑ α, (∏ i, x i ^ α.1 i) * w α = c0 * (eval x qA) ^ d) :
     IsUnit B.det ∧
-      ∑ α : MultiIndex n d, ∑ β : MultiIndex n d,
+      ∑ α : MI n d, ∑ β : MI n d,
         C (B⁻¹ α β) * (∏ i : Fin n, X i ^ (α.1 i + β.1 i)) = C c0 * qA ^ d := by
   have hdet : IsUnit B.det := by
     rw [isUnit_iff_ne_zero]
     intro h0
     obtain ⟨φ, hφ, hφB⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr h0
     apply hφ
-    have hp : (∑ α : MultiIndex n d, C (φ α) * mono α.1) = 0 := by
+    have hp : (∑ α : MI n d, C (φ α) * mono α.1) = 0 := by
       apply MvPolynomial.funext
       intro x
       obtain ⟨w, hw1, _⟩ := hw x
       rw [map_sum, map_zero]
-      have h1 : ∀ α : MultiIndex n d,
+      have h1 : ∀ α : MI n d,
           eval x (C (φ α) * mono α.1) = φ α * ∑ β, B α β * w β := by
         intro α
         rw [hw1 α, map_mul, eval_C, eval_mono]
@@ -826,15 +832,15 @@ theorem reduction (d : ℕ) (B : Matrix (MultiIndex n d) (MultiIndex n d) ℝ) (
   ring
 
 /-- Pairing the kernel polynomial with `Q^d` gives the number of multi-indices. -/
-theorem trace_identity (A : Matrix (Fin n) (Fin n) ℝ) (d : ℕ) (hdet : IsUnit (hankelMatrix A d).det) :
+theorem trace_identity (A : Mat n) (d : ℕ) (hdet : IsUnit (hankelMatrix A d).det) :
     pair ((quadForm A⁻¹) ^ d)
-      (∑ α : MultiIndex n d, ∑ β : MultiIndex n d,
+      (∑ α : MI n d, ∑ β : MI n d,
         C ((hankelMatrix A d)⁻¹ α β) * (∏ i : Fin n, X i ^ (α.1 i + β.1 i)))
-      = Fintype.card (MultiIndex n d) := by
+      = Fintype.card (MI n d) := by
   rw [pair_sum_right]
-  have h1 : ∀ α : MultiIndex n d,
+  have h1 : ∀ α : MI n d,
       pair ((quadForm A⁻¹) ^ d)
-        (∑ β : MultiIndex n d, C ((hankelMatrix A d)⁻¹ α β) * (∏ i : Fin n, X i ^ (α.1 i + β.1 i)))
+        (∑ β : MI n d, C ((hankelMatrix A d)⁻¹ α β) * (∏ i : Fin n, X i ^ (α.1 i + β.1 i)))
         = ((hankelMatrix A d)⁻¹ * hankelMatrix A d) α α := by
     intro α
     rw [pair_sum_right, Matrix.mul_apply]
@@ -842,7 +848,7 @@ theorem trace_identity (A : Matrix (Fin n) (Fin n) ℝ) (d : ℕ) (hdet : IsUnit
     intro β _
     rw [pair_C_mul_right]
     congr 1
-    have h2 : (∏ i : Fin n, (X i : MvPolynomial (Fin n) ℝ) ^ (α.1 i + β.1 i))
+    have h2 : (∏ i : Fin n, (X i : MP n) ^ (α.1 i + β.1 i))
         = mono (fun i => β.1 i + α.1 i) := by
       unfold mono
       apply Finset.prod_congr rfl
@@ -861,13 +867,13 @@ noncomputable def eps (n d j : ℕ) : ℝ :=
 noncomputable def c0 (n d : ℕ) : ℝ := ∑ j ∈ Finset.range (d / 2 + 1), eps n d j
 
 /-- the explicit solution polynomial -/
-noncomputable def Gpoly (A : Matrix (Fin n) (Fin n) ℝ) (d : ℕ) (x : Fin n → ℝ) :
-    MvPolynomial (Fin n) ℝ :=
+noncomputable def Gpoly (A : Mat n) (d : ℕ) (x : Vec n) :
+    MP n :=
   ∑ j ∈ Finset.range (d / 2 + 1),
     C (eps n d j * (eval x (quadForm A)) ^ j) * (quadForm A ^ j * lin (A.mulVec x) ^ (d - 2 * j))
 
-theorem Gpoly_supp (A : Matrix (Fin n) (Fin n) ℝ) (d : ℕ) (x : Fin n → ℝ) :
-    ∀ γ : Fin n →₀ ℕ, coeff γ (Gpoly A d x) ≠ 0 → ∑ i, γ i = d := by
+theorem Gpoly_supp (A : Mat n) (d : ℕ) (x : Vec n) :
+    ∀ γ : FS n, coeff γ (Gpoly A d x) ≠ 0 → ∑ i, γ i = d := by
   apply supp_of_isHomogeneous
   unfold Gpoly
   apply IsHomogeneous.sum
@@ -880,8 +886,8 @@ theorem Gpoly_supp (A : Matrix (Fin n) (Fin n) ℝ) (d : ℕ) (x : Fin n → ℝ
   exact h1
 
 /-- derivatives of order `d` of `Q^(d-j)` live in degree `d - 2j` -/
-theorem deriv_supp (M : Matrix (Fin n) (Fin n) ℝ) (d j : ℕ) (α : Fin n → ℕ) (hα : ∑ i, α i = d) :
-    ∀ γ : Fin n →₀ ℕ, coeff γ (multiPDeriv α ((quadForm M) ^ (d - j))) ≠ 0 →
+theorem deriv_supp (M : Mat n) (d j : ℕ) (α : Iv n) (hα : ∑ i, α i = d) :
+    ∀ γ : FS n, coeff γ (multiPDeriv α ((quadForm M) ^ (d - j))) ≠ 0 →
       d + ∑ i, γ i = 2 * (d - j) := by
   intro γ hγ
   have h1 := coeff_multiPDeriv α ((quadForm M) ^ (d - j)) γ
@@ -898,16 +904,16 @@ theorem deriv_supp (M : Matrix (Fin n) (Fin n) ℝ) (d j : ℕ) (α : Fin n → 
   rw [h4, hα] at h3
   omega
 
-theorem key (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet : IsUnit A.det) (d : ℕ)
-    (x : Fin n → ℝ) :
-    ∃ w : MultiIndex n d → ℝ,
+theorem key (A : Mat n) (hA : A.IsSymm) (hdet : IsUnit A.det) (d : ℕ)
+    (x : Vec n) :
+    ∃ w : MI n d → ℝ,
       (∀ α, ∑ β, hankelMatrix A d α β * w β = ∏ i, x i ^ α.1 i) ∧
       ∑ α, (∏ i, x i ^ α.1 i) * w α = c0 n d * (eval x (quadForm A)) ^ d := by
   refine ⟨fun β => coeff (fs β.1) (Gpoly A d x), ?_, ?_⟩
   · intro α
     have hα : ∑ i, α.1 i = d := (mem_multiIndexFinset d α.1).mp α.2
     -- step 1: the left side is a pairing
-    have h1 : ∑ β : MultiIndex n d, hankelMatrix A d α β * coeff (fs β.1) (Gpoly A d x)
+    have h1 : ∑ β : MI n d, hankelMatrix A d α β * coeff (fs β.1) (Gpoly A d x)
         = pair ((quadForm A⁻¹) ^ d) (mono α.1 * Gpoly A d x) := by
       conv_rhs => rw [hom_expand (Gpoly_supp A d x)]
       rw [Finset.mul_sum, pair_sum_right, ← Finset.sum_coe_sort (multiIndexFinset n d)]
@@ -981,7 +987,7 @@ theorem key (A : Matrix (Fin n) (Fin n) ℝ) (hA : A.IsSymm) (hdet : IsUnit A.de
     rw [h5, h3]
     have hd : (d.factorial : ℝ) ≠ 0 := by positivity
     field_simp
-  · have hsum : ∑ α : MultiIndex n d, (∏ i, x i ^ α.1 i) * coeff (fs α.1) (Gpoly A d x)
+  · have hsum : ∑ α : MI n d, (∏ i, x i ^ α.1 i) * coeff (fs α.1) (Gpoly A d x)
         = eval x (Gpoly A d x) := by
       rw [eval_expand (Gpoly_supp A d x) x, ← Finset.sum_coe_sort (multiIndexFinset n d)]
       apply Finset.sum_congr rfl
@@ -1007,15 +1013,15 @@ end Mo389678Proof
 open Mo389678Proof OMA.S_mo_389678 MvPolynomial in
 theorem OMA.solution : type_of% @OMA.S_mo_389678.main := by
   intro n d A hA hdet
-  by_cases hne : Nonempty (MultiIndex n d)
+  by_cases hne : Nonempty (MI n d)
   · have hred := reduction d (hankelMatrix A d) (c0 n d) (quadForm A) (fun x => key A hA hdet d x)
     refine ⟨hred.1, c0 n d, ?_, hred.2⟩
     intro hc
     have htr := trace_identity A d hred.1
     rw [hred.2, hc, map_zero, zero_mul, pair_zero_right] at htr
-    have hpos : (0 : ℝ) < Fintype.card (MultiIndex n d) := by exact_mod_cast Fintype.card_pos
+    have hpos : (0 : ℝ) < Fintype.card (MI n d) := by exact_mod_cast Fintype.card_pos
     linarith
-  · have hemp : IsEmpty (MultiIndex n d) := not_nonempty_iff.mp hne
+  · have hemp : IsEmpty (MI n d) := not_nonempty_iff.mp hne
     have hnd : n = 0 ∧ d ≠ 0 := by
       by_contra hcon
       apply hne
