@@ -7,14 +7,14 @@ open OMA.S_oeis_a354399 PowerSeries Finset
    the coefficients of tanh. In the exponential recurrence, the term from the quadratic
    coefficient is odd after division by 2ⁿ, and every other term is even. -/
 
-private noncomputable def seriesExp {K : Type*} [Field K] [Algebra ℚ K]
+private noncomputable def q20 {K : Type*} [Field K] [Algebra ℚ K]
     (s : PowerSeries K) : PowerSeries K := (PowerSeries.exp K).subst s
 
 private theorem coeff_seriesExp {K : Type*} [Field K] [Algebra ℚ K]
     {s : PowerSeries K} (hs : s.constantCoeff = 0) (n : ℕ) :
-    coeff n (seriesExp s) =
+    coeff n (q20 s) =
       ∑ m ∈ range (n+1), coeff n (s^m) / (m.factorial : K) := by
-  rw [seriesExp, coeff_subst' (HasSubst.of_constantCoeff_zero' hs),
+  rw [q20, coeff_subst' (HasSubst.of_constantCoeff_zero' hs),
     finsum_eq_finsetSum_of_support_subset (s := range (n+1))]
   · simp [div_eq_mul_inv, mul_comm]
   · intro m hm
@@ -28,12 +28,12 @@ private theorem coeff_seriesExp {K : Type*} [Field K] [Algebra ℚ K]
 
 private theorem derivative_seriesExp {K : Type*} [Field K] [Algebra ℚ K]
     {s : PowerSeries K} (hs : s.constantCoeff = 0) :
-    derivative K (seriesExp s) = derivative K s * seriesExp s := by
-  rw [seriesExp, derivative_subst (HasSubst.of_constantCoeff_zero' hs), derivative_exp, mul_comm]
+    derivative K (q20 s) = derivative K s * q20 s := by
+  rw [q20, derivative_subst (HasSubst.of_constantCoeff_zero' hs), derivative_exp, mul_comm]
 
 private theorem constantCoeff_seriesExp {K : Type*} [Field K] [Algebra ℚ K]
     {s : PowerSeries K} (hs : s.constantCoeff = 0) :
-    (seriesExp s).constantCoeff = 1 := by
+    (q20 s).constantCoeff = 1 := by
   rw [← coeff_zero_eq_constantCoeff, coeff_seriesExp hs]
   simp
 
@@ -79,18 +79,18 @@ private theorem derivative_tanhS : derivative ℚ tanhS = 1 - tanhS ^ 2 := by
       ring
     _ = _ := by rw [hc]
 
-private noncomputable def egfCoeff (s : PowerSeries ℚ) (n : ℕ) : ℚ :=
+private noncomputable def q12 (s : PowerSeries ℚ) (n : ℕ) : ℚ :=
   (n.factorial : ℚ) * coeff n s
 
 private theorem egfCoeff_derivative (s : PowerSeries ℚ) (n : ℕ) :
-    egfCoeff (derivative ℚ s) n = egfCoeff s (n+1) := by
-  simp only [egfCoeff, coeff_derivative, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one]
+    q12 (derivative ℚ s) n = q12 s (n+1) := by
+  simp only [q12, coeff_derivative, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one]
   ring
 
 private theorem egfCoeff_mul (s t : PowerSeries ℚ) (n : ℕ) :
-    egfCoeff (s*t) n =
-      ∑ j ∈ range (n+1), (n.choose j : ℚ) * egfCoeff s j * egfCoeff t (n-j) := by
-  simp only [egfCoeff, coeff_mul, Finset.mul_sum]
+    q12 (s*t) n =
+      ∑ j ∈ range (n+1), (n.choose j : ℚ) * q12 s j * q12 t (n-j) := by
+  simp only [q12, coeff_mul, Finset.mul_sum]
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   apply Finset.sum_congr rfl
   intro j hj
@@ -100,25 +100,25 @@ private theorem egfCoeff_mul (s t : PowerSeries ℚ) (n : ℕ) :
   rw [← h]
   ring
 
-private theorem egfCoeff_tanhS_even (n : ℕ) (hn : Even n) : egfCoeff tanhS n = 0 := by
+private theorem egfCoeff_tanhS_even (n : ℕ) (hn : Even n) : q12 tanhS n = 0 := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     cases n with
-    | zero => simp [egfCoeff, coeff_zero_eq_constantCoeff, constantCoeff_tanhS]
+    | zero => simp [q12, coeff_zero_eq_constantCoeff, constantCoeff_tanhS]
     | succ n =>
       have ho : Odd n := by simpa [Nat.even_add_one, Nat.not_even_iff_odd] using hn
       rw [← egfCoeff_derivative, derivative_tanhS]
-      have h : egfCoeff (1 - tanhS ^ 2) n = egfCoeff (1 : PowerSeries ℚ) n -
-          egfCoeff (tanhS ^ 2) n := by simp [egfCoeff, mul_sub]
+      have h : q12 (1 - tanhS ^ 2) n = q12 (1 : PowerSeries ℚ) n -
+          q12 (tanhS ^ 2) n := by simp [q12, mul_sub]
       rw [h, pow_two, egfCoeff_mul]
       have hn0 : n ≠ 0 := by intro e; simp [e] at ho
-      simp only [egfCoeff, coeff_one, if_neg hn0, mul_zero, zero_sub, neg_eq_zero]
+      simp only [q12, coeff_one, if_neg hn0, mul_zero, zero_sub, neg_eq_zero]
       apply Finset.sum_eq_zero
       intro j hj
       have hj' : j ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hj)
       by_cases he : Even j
       · have hh := ih j (Nat.lt_succ_of_le hj') he
-        simp [egfCoeff] at hh
+        simp [q12] at hh
         simp [hh]
       · have hk : Even (n-j) := by
           rw [Nat.not_even_iff_odd, Nat.odd_iff] at he
@@ -126,23 +126,23 @@ private theorem egfCoeff_tanhS_even (n : ℕ) (hn : Even n) : egfCoeff tanhS n =
           have := Nat.odd_iff.mp ho
           omega
         have hh := ih (n-j) (by omega) hk
-        simp [egfCoeff] at hh
+        simp [q12] at hh
         simp [hh]
 
 private theorem tanhS_odd_rec (n : ℕ) (hn : 0 < n) :
-    egfCoeff tanhS (2*n+1) =
+    q12 tanhS (2*n+1) =
       -∑ j ∈ range (2*n+1), ((2*n).choose j : ℚ) *
-        egfCoeff tanhS j * egfCoeff tanhS (2*n-j) := by
+        q12 tanhS j * q12 tanhS (2*n-j) := by
   have hn' : 2*n ≠ 0 := by omega
   rw [← egfCoeff_derivative, derivative_tanhS]
   change ((2*n).factorial : ℚ) * coeff (2*n) (1 - tanhS ^ 2) = _
   rw [map_sub, coeff_one, if_neg hn', zero_sub, mul_neg]
-  change -egfCoeff (tanhS ^ 2) (2*n) = _
+  change -q12 (tanhS ^ 2) (2*n) = _
   rw [pow_two, egfCoeff_mul]
 
-private theorem egfCoeff_tanhS_one : egfCoeff tanhS 1 = 1 := by
+private theorem egfCoeff_tanhS_one : q12 tanhS 1 = 1 := by
   rw [show (1 : ℕ) = 0 + 1 by rfl, ← egfCoeff_derivative, derivative_tanhS]
-  simp [egfCoeff, coeff_zero_eq_constantCoeff, constantCoeff_tanhS]
+  simp [q12, coeff_zero_eq_constantCoeff, constantCoeff_tanhS]
 
 private theorem pow_dvd_choose_of_odd {m n j : ℕ}
     (hm : 0 < m) (hj : Odd j) (hn : 2^m ∣ n) : 2^m ∣ n.choose j := by
@@ -171,10 +171,10 @@ private theorem sum_eq_mul_int {s : Finset ℕ} {r : ℚ} {f : ℕ → ℚ}
     exact ⟨z+w, by rw [sum_insert hj, hz, hw, Int.cast_add, mul_add]⟩
 
 private theorem tanh_term {n j m : ℕ} (hj : j ≤ 2*n) (hm : 0 < m)
-    (ih : ∀ k < n, ∃ z : ℤ, egfCoeff tanhS (2*k+1) = (2:ℚ)^k * (z:ℚ))
+    (ih : ∀ k < n, ∃ z : ℤ, q12 tanhS (2*k+1) = (2:ℚ)^k * (z:ℚ))
     (hn : 0 < n) (hd : 2^m ∣ 2*n) :
-    ∃ z : ℤ, ((2*n).choose j : ℚ) * egfCoeff tanhS j *
-      egfCoeff tanhS (2*n-j) = (2:ℚ)^(n-1+m) * (z:ℚ) := by
+    ∃ z : ℤ, ((2*n).choose j : ℚ) * q12 tanhS j *
+      q12 tanhS (2*n-j) = (2:ℚ)^(n-1+m) * (z:ℚ) := by
   rcases Nat.even_or_odd j with he | ho
   · exact ⟨0, by simp [egfCoeff_tanhS_even _ he]⟩
   obtain ⟨a, ha⟩ := ho
@@ -186,13 +186,13 @@ private theorem tanh_term {n j m : ℕ} (hj : j ≤ 2*n) (hm : 0 < m)
   obtain ⟨y, hy⟩ := ih b (by omega)
   obtain ⟨c, hc⟩ := pow_dvd_choose_of_odd hm (show Odd j from ⟨a, ha⟩) hd
   refine ⟨(c:ℤ)*x*y, ?_⟩
-  rw [hk, show egfCoeff tanhS j = _ from hj'.symm ▸ hx, hy, hc]
+  rw [hk, show q12 tanhS j = _ from hj'.symm ▸ hx, hy, hc]
   push_cast
   rw [← hab, pow_add, pow_add]
   ring
 
 private theorem tanh_odd_div (n : ℕ) :
-    ∃ z : ℤ, egfCoeff tanhS (2*n+1) = (2:ℚ)^n * (z:ℚ) := by
+    ∃ z : ℤ, q12 tanhS (2*n+1) = (2:ℚ)^n * (z:ℚ) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases hn : n = 0
@@ -204,7 +204,7 @@ private theorem tanh_odd_div (n : ℕ) :
     exact ⟨-z, by rw [hz, show n-1+1=n by omega, Int.cast_neg, mul_neg]⟩
 
 private theorem tanh_odd_div_even {n : ℕ} (hn : 0 < n) (he : Even n) :
-    ∃ z : ℤ, egfCoeff tanhS (2*n+1) = (2:ℚ)^(n+1) * (z:ℚ) := by
+    ∃ z : ℤ, q12 tanhS (2*n+1) = (2:ℚ)^(n+1) * (z:ℚ) := by
   rw [tanhS_odd_rec n hn]
   have hd : 2^2 ∣ 2*n := by obtain ⟨u, hu⟩ := he; exact ⟨u, by omega⟩
   obtain ⟨z, hz⟩ := sum_eq_mul_int (fun j hj =>
@@ -213,17 +213,17 @@ private theorem tanh_odd_div_even {n : ℕ} (hn : 0 < n) (he : Even n) :
   exact ⟨-z, by rw [hz, show n-1+2=n+1 by omega, Int.cast_neg, mul_neg]⟩
 
 private theorem egfCoeff_g_succ (n : ℕ) :
-    egfCoeff g (n+1) = (n+1 : ℚ) * egfCoeff tanhS n := by
+    q12 g (n+1) = (n+1 : ℚ) * q12 tanhS n := by
   change _ * coeff (n+1) (X * tanhS) = _
   rw [← pow_one (X : PowerSeries ℚ), coeff_X_pow_mul']
-  simp [egfCoeff, Nat.factorial_succ, mul_assoc]
+  simp [q12, Nat.factorial_succ, mul_assoc]
 
-private theorem egfCoeff_g_two : egfCoeff g 2 = 2 := by
+private theorem egfCoeff_g_two : q12 g 2 = 2 := by
   rw [show (2 : ℕ) = 1+1 by rfl, egfCoeff_g_succ, egfCoeff_tanhS_one]
   norm_num
 
 private theorem egfCoeff_g_even_div {n : ℕ} (hn : 0 < n) :
-    ∃ z : ℤ, egfCoeff g (2*n+2) = (2:ℚ)^(n+2) * (z:ℚ) := by
+    ∃ z : ℤ, q12 g (2*n+2) = (2:ℚ)^(n+2) * (z:ℚ) := by
   rw [show 2*n+2 = (2*n+1)+1 by omega, egfCoeff_g_succ]
   rcases Nat.even_or_odd n with he | ho
   · obtain ⟨z, hz⟩ := tanh_odd_div_even hn he
@@ -239,8 +239,8 @@ private theorem egfCoeff_g_even_div {n : ℕ} (hn : 0 < n) :
     ring
 
 private theorem A009273_eq_egf (n : ℕ) :
-    A009273 n = egfCoeff (seriesExp g) (2*n) := by
-  rw [egfCoeff, coeff_seriesExp constantCoeff_g]
+    A009273 n = q12 (q20 g) (2*n) := by
+  rw [q12, coeff_seriesExp constantCoeff_g]
   rfl
 
 private theorem A009273_odd (n : ℕ) :
@@ -250,14 +250,14 @@ private theorem A009273_odd (n : ℕ) :
     cases n with
     | zero =>
       refine ⟨1, odd_one, ?_⟩
-      simp [A009273_eq_egf, egfCoeff, coeff_zero_eq_constantCoeff,
+      simp [A009273_eq_egf, q12, coeff_zero_eq_constantCoeff,
         constantCoeff_seriesExp constantCoeff_g]
     | succ n =>
       rw [A009273_eq_egf, show 2*(n+1)=(2*n+1)+1 by omega, ← egfCoeff_derivative,
         derivative_seriesExp constantCoeff_g, egfCoeff_mul]
       simp only [egfCoeff_derivative]
-      let f (i : ℕ) := ((2*n+1).choose i : ℚ) * egfCoeff g (i+1) *
-        egfCoeff (seriesExp g) (2*n+1-i)
+      let f (i : ℕ) := ((2*n+1).choose i : ℚ) * q12 g (i+1) *
+        q12 (q20 g) (2*n+1-i)
       change ∃ z : ℤ, Odd z ∧ ∑ i ∈ range (2*n+1+1), f i = (2:ℚ)^(n+1) * (z:ℚ)
       have hr : 1 ∈ range (2*n+1+1) := mem_range.mpr (by omega)
       have ht (i : ℕ) (hi : i ∈ (range (2*n+1+1)).erase 1) :
@@ -327,7 +327,7 @@ private theorem series_eq_of_derivative {K : Type*} [Field K] [CharZero K]
 
 private theorem seriesExp_add {K : Type*} [Field K] [CharZero K] [Algebra ℚ K]
     {f h : PowerSeries K} (hf : f.constantCoeff = 0) (hh : h.constantCoeff = 0) :
-    seriesExp (f+h) = seriesExp f * seriesExp h := by
+    q20 (f+h) = q20 f * q20 h := by
   have ha : (f+h).constantCoeff = 0 := by simp [hf, hh]
   apply series_eq_of_derivative (derivative_seriesExp ha)
   · rw [Derivation.leibniz, derivative_seriesExp hf, derivative_seriesExp hh, map_add]
@@ -390,16 +390,16 @@ private theorem expand_euler_coshEven :
     rw [coeff_expand_of_not_dvd _ _ _ hm, ← expand_coshEven, coeff_expand_of_not_dvd _ _ _ hm,
       mul_zero]
 
-private noncomputable def logarithmicDerivative {K : Type*} [Field K]
+private noncomputable def q2 {K : Type*} [Field K]
     (s : PowerSeries K) : PowerSeries K := C (2 : K) * euler s * s⁻¹
 
-private theorem constantCoeff_logarithmicDerivative {K : Type*} [Field K] (s : PowerSeries K) :
-    (logarithmicDerivative s).constantCoeff = 0 := by
-  simp [logarithmicDerivative, constantCoeff_euler]
+private theorem q4 {K : Type*} [Field K] (s : PowerSeries K) :
+    (q2 s).constantCoeff = 0 := by
+  simp [q2, constantCoeff_euler]
 
 private theorem expand_logarithmicDerivative :
-    expand 2 (by decide) (logarithmicDerivative coshEven) = g := by
-  rw [logarithmicDerivative, map_mul, expand_euler_coshEven,
+    expand 2 (by decide) (q2 coshEven) = g := by
+  rw [q2, map_mul, expand_euler_coshEven,
     map_inv_of_expand, expand_coshEven, g, mul_assoc]
 where
   map_inv_of_expand :
@@ -413,20 +413,20 @@ private noncomputable def lambda : ℝ := (Real.pi / 2)^2
 
 private theorem lambda_nonneg : 0 ≤ lambda := sq_nonneg _
 
-private noncomputable def normalizeSeries : PowerSeries ℚ →+* PowerSeries ℝ :=
+private noncomputable def q19 : PowerSeries ℚ →+* PowerSeries ℝ :=
   (rescale (-lambda)).comp (PowerSeries.map (Rat.castHom ℝ))
 
 private theorem coeff_normalizeSeries (s : PowerSeries ℚ) (n : ℕ) :
-    coeff n (normalizeSeries s) = (-lambda)^n * ((coeff n s : ℚ) : ℝ) := by
-  rw [normalizeSeries, RingHom.comp_apply, coeff_rescale, coeff_map]
+    coeff n (q19 s) = (-lambda)^n * ((coeff n s : ℚ) : ℝ) := by
+  rw [q19, RingHom.comp_apply, coeff_rescale, coeff_map]
   rfl
 
 private theorem constantCoeff_normalizeSeries (s : PowerSeries ℚ) :
-    (normalizeSeries s).constantCoeff = (s.constantCoeff : ℝ) := by
+    (q19 s).constantCoeff = (s.constantCoeff : ℝ) := by
   simp only [← coeff_zero_eq_constantCoeff_apply, coeff_normalizeSeries, pow_zero, one_mul]
 
 private theorem normalizeSeries_exp {s : PowerSeries ℚ} (hs : s.constantCoeff = 0) :
-    normalizeSeries (seriesExp s) = seriesExp (normalizeSeries s) := by
+    q19 (q20 s) = q20 (q19 s) := by
   ext n
   rw [coeff_normalizeSeries, coeff_seriesExp hs, coeff_seriesExp (by simp [constantCoeff_normalizeSeries, hs])]
   push_cast
@@ -437,88 +437,88 @@ private theorem normalizeSeries_exp {s : PowerSeries ℚ} (hs : s.constantCoeff 
   ring
 
 private theorem normalizeSeries_logarithmicDerivative :
-    normalizeSeries (logarithmicDerivative coshEven) =
-      logarithmicDerivative (normalizeSeries coshEven) := by
-  have hc : (normalizeSeries coshEven).constantCoeff = 1 := by
+    q19 (q2 coshEven) =
+      q2 (q19 coshEven) := by
+  have hc : (q19 coshEven).constantCoeff = 1 := by
     simp [constantCoeff_normalizeSeries, coshEven_const]
-  have he (s : PowerSeries ℚ) : normalizeSeries (euler s) = euler (normalizeSeries s) := by
+  have he (s : PowerSeries ℚ) : q19 (euler s) = euler (q19 s) := by
     ext n
     simp [coeff_normalizeSeries, coeff_euler, mul_left_comm]
-  have htwo : normalizeSeries (C (2 : ℚ)) = C (2 : ℝ) := by
-    exact map_natCast normalizeSeries 2
-  rw [logarithmicDerivative, map_mul, map_mul, htwo, he, map_series_inv normalizeSeries
-    (by rw [coshEven_const]; norm_num) (by rw [hc]; norm_num), logarithmicDerivative]
+  have htwo : q19 (C (2 : ℚ)) = C (2 : ℝ) := by
+    exact map_natCast q19 2
+  rw [q2, map_mul, map_mul, htwo, he, map_series_inv q19
+    (by rw [coshEven_const]; norm_num) (by rw [hc]; norm_num), q2]
 
-private noncomputable def normalizedCos : PowerSeries ℝ := normalizeSeries coshEven
+private noncomputable def q17 : PowerSeries ℝ := q19 coshEven
 
 private noncomputable def normalizedExp : PowerSeries ℝ :=
-  seriesExp (logarithmicDerivative normalizedCos)
+  q20 (q2 q17)
 
 private theorem coeff_normalizedCos (n : ℕ) :
-    coeff n normalizedCos = (-lambda)^n / ((2*n).factorial : ℝ) := by
-  simp [normalizedCos, coeff_normalizeSeries, coshEven, div_eq_mul_inv]
+    coeff n q17 = (-lambda)^n / ((2*n).factorial : ℝ) := by
+  simp [q17, coeff_normalizeSeries, coshEven, div_eq_mul_inv]
 
-private theorem normalizedCos_const : normalizedCos.constantCoeff = 1 := by
-  simp [normalizedCos, constantCoeff_normalizeSeries, coshEven_const]
+private theorem normalizedCos_const : q17.constantCoeff = 1 := by
+  simp [q17, constantCoeff_normalizeSeries, coshEven_const]
 
 private theorem coeff_normalizedExp (n : ℕ) :
     coeff n normalizedExp = (-lambda)^n * (A009273 n : ℝ) / ((2*n).factorial : ℝ) := by
-  have he : expand 2 (by decide) (seriesExp (logarithmicDerivative coshEven)) = seriesExp g := by
+  have he : expand 2 (by decide) (q20 (q2 coshEven)) = q20 g := by
     have h := PowerSeries.expand_subst 2 (by decide) (HasSubst.of_constantCoeff_zero'
-      (constantCoeff_logarithmicDerivative coshEven)) (PowerSeries.exp ℚ)
-    change expand 2 (by decide) (seriesExp (logarithmicDerivative coshEven)) =
-      (PowerSeries.exp ℚ).subst (expand 2 (by decide) (logarithmicDerivative coshEven)) at h
+      (q4 coshEven)) (PowerSeries.exp ℚ)
+    change expand 2 (by decide) (q20 (q2 coshEven)) =
+      (PowerSeries.exp ℚ).subst (expand 2 (by decide) (q2 coshEven)) at h
     rwa [expand_logarithmicDerivative] at h
   have h := congrArg (coeff (2*n)) he
   rw [coeff_expand_mul] at h
-  rw [normalizedExp, normalizedCos, ← normalizeSeries_logarithmicDerivative,
-    ← normalizeSeries_exp (constantCoeff_logarithmicDerivative _),
-    coeff_normalizeSeries, h, A009273_eq_egf, egfCoeff]
+  rw [normalizedExp, q17, ← normalizeSeries_logarithmicDerivative,
+    ← normalizeSeries_exp (q4 _),
+    coeff_normalizeSeries, h, A009273_eq_egf, q12]
   push_cast
   field_simp
 
-private noncomputable def regularCos : PowerSeries ℝ :=
-  PowerSeries.mk (fun n => ∑ j ∈ range (n+1), coeff j normalizedCos)
+private noncomputable def q10 : PowerSeries ℝ :=
+  PowerSeries.mk (fun n => ∑ j ∈ range (n+1), coeff j q17)
 
-private theorem regularCos_const : regularCos.constantCoeff = 1 := by
-  simp [regularCos, ← coeff_zero_eq_constantCoeff_apply, coeff_normalizedCos]
+private theorem regularCos_const : q10.constantCoeff = 1 := by
+  simp [q10, ← coeff_zero_eq_constantCoeff_apply, coeff_normalizedCos]
 
-private theorem normalizedCos_factor : normalizedCos = (1-X) * regularCos := by
+private theorem normalizedCos_factor : q17 = (1-X) * q10 := by
   ext n
   rw [sub_mul, one_mul, map_sub]
   cases n with
-  | zero => simp [coeff_zero_X_mul, regularCos]
+  | zero => simp [coeff_zero_X_mul, q10]
   | succ n =>
-    rw [coeff_succ_X_mul, regularCos, coeff_mk, coeff_mk, Finset.sum_range_succ, add_sub_cancel_left]
+    rw [coeff_succ_X_mul, q10, coeff_mk, coeff_mk, Finset.sum_range_succ, add_sub_cancel_left]
 
-private noncomputable def modelExponent : PowerSeries ℝ := logarithmicDerivative (1-X)
-private noncomputable def remainderExponent : PowerSeries ℝ := logarithmicDerivative regularCos
-private noncomputable def modelSeries : PowerSeries ℝ := seriesExp modelExponent
-private noncomputable def remainderSeries : PowerSeries ℝ := seriesExp remainderExponent
+private noncomputable def modelExponent : PowerSeries ℝ := q2 (1-X)
+private noncomputable def remainderExponent : PowerSeries ℝ := q2 q10
+private noncomputable def q14 : PowerSeries ℝ := q20 modelExponent
+private noncomputable def q13 : PowerSeries ℝ := q20 remainderExponent
 
-private theorem normalizedExp_factor : normalizedExp = modelSeries * remainderSeries := by
+private theorem normalizedExp_factor : normalizedExp = q14 * q13 := by
   have h1 : (1-X : PowerSeries ℝ).constantCoeff ≠ 0 := by simp
-  have h2 : regularCos.constantCoeff ≠ 0 := by simp [regularCos_const]
+  have h2 : q10.constantCoeff ≠ 0 := by simp [regularCos_const]
   have hm := PowerSeries.mul_inv_cancel _ h1
   have hd := PowerSeries.mul_inv_cancel _ h2
-  have hh : logarithmicDerivative normalizedCos = modelExponent + remainderExponent := by
-    rw [normalizedCos_factor, logarithmicDerivative, euler_mul, modelExponent,
-      remainderExponent, logarithmicDerivative, logarithmicDerivative]
-    have hi : ((1-X)*regularCos)⁻¹ = (1-X)⁻¹ * regularCos⁻¹ := by
+  have hh : q2 q17 = modelExponent + remainderExponent := by
+    rw [normalizedCos_factor, q2, euler_mul, modelExponent,
+      remainderExponent, q2, q2]
+    have hi : ((1-X)*q10)⁻¹ = (1-X)⁻¹ * q10⁻¹ := by
       symm
       apply (PowerSeries.eq_inv_iff_mul_eq_one (by simp [regularCos_const])).2
       rw [mul_mul_mul_comm, PowerSeries.inv_mul_cancel _ h1, PowerSeries.inv_mul_cancel _ h2,
         one_mul]
-    rw [hi, mul_add, add_mul, show C (2:ℝ) * (euler (1-X)*regularCos) *
-        ((1-X)⁻¹ * regularCos⁻¹) =
-        C (2:ℝ) * euler (1-X) * (1-X)⁻¹ * (regularCos * regularCos⁻¹) by ring,
-      hd, mul_one, show C (2:ℝ) * ((1-X)*euler regularCos) *
-        ((1-X)⁻¹ * regularCos⁻¹) =
-        C (2:ℝ) * euler regularCos * regularCos⁻¹ * ((1-X) * (1-X)⁻¹) by ring,
+    rw [hi, mul_add, add_mul, show C (2:ℝ) * (euler (1-X)*q10) *
+        ((1-X)⁻¹ * q10⁻¹) =
+        C (2:ℝ) * euler (1-X) * (1-X)⁻¹ * (q10 * q10⁻¹) by ring,
+      hd, mul_one, show C (2:ℝ) * ((1-X)*euler q10) *
+        ((1-X)⁻¹ * q10⁻¹) =
+        C (2:ℝ) * euler q10 * q10⁻¹ * ((1-X) * (1-X)⁻¹) by ring,
       hm, mul_one]
   rw [normalizedExp, hh]
   exact seriesExp_add (f := modelExponent) (h := remainderExponent)
-    (constantCoeff_logarithmicDerivative _) (constantCoeff_logarithmicDerivative _)
+    (q4 _) (q4 _)
 
 end Generating
 
@@ -537,19 +537,19 @@ private theorem lambda_bound : lambda ≤ 5/2 := by
   linarith
 
 private theorem norm_coeff_normalizedCos (n : ℕ) :
-    ‖coeff n normalizedCos‖ = lambda^n / ((2*n).factorial : ℝ) := by
+    ‖coeff n q17‖ = lambda^n / ((2*n).factorial : ℝ) := by
   rw [coeff_normalizedCos, norm_div, norm_pow, norm_neg, Real.norm_of_nonneg lambda_nonneg,
     Real.norm_of_nonneg (by positivity)]
 
-private theorem hasSum_normalizedCos : HasSum (fun n => coeff n normalizedCos) 0 := by
+private theorem hasSum_normalizedCos : HasSum (fun n => coeff n q17) 0 := by
   rw [← Real.cos_pi_div_two]
   convert Real.hasSum_cos (Real.pi / 2) using 1
   funext n
   rw [coeff_normalizedCos, lambda, neg_pow, ← pow_mul]
 
 private theorem norm_coeff_normalizedCos_succ (n : ℕ) :
-    ‖coeff (n+1) normalizedCos‖ =
-      lambda * ‖coeff n normalizedCos‖ / ((2*(n:ℝ)+2)*(2*n+1)) := by
+    ‖coeff (n+1) q17‖ =
+      lambda * ‖coeff n q17‖ / ((2*(n:ℝ)+2)*(2*n+1)) := by
   rw [norm_coeff_normalizedCos, norm_coeff_normalizedCos,
     show 2*(n+1)=(2*n+1)+1 by omega, Nat.factorial_succ, Nat.factorial_succ, pow_succ]
   push_cast
@@ -557,7 +557,7 @@ private theorem norm_coeff_normalizedCos_succ (n : ℕ) :
   ring
 
 private theorem norm_coeff_normalizedCos_bound (n : ℕ) :
-    ‖coeff (n+2) normalizedCos‖ ≤ (1/3:ℝ)*(1/12)^n := by
+    ‖coeff (n+2) q17‖ ≤ (1/3:ℝ)*(1/12)^n := by
   induction n with
   | zero =>
     rw [norm_coeff_normalizedCos]
@@ -570,7 +570,7 @@ private theorem norm_coeff_normalizedCos_bound (n : ℕ) :
       push_cast
       nlinarith [sq_nonneg (n:ℝ)]
     calc
-      _ ≤ ((5/2:ℝ) * ‖coeff (n+2) normalizedCos‖) / 30 := by
+      _ ≤ ((5/2:ℝ) * ‖coeff (n+2) q17‖) / 30 := by
         apply div_le_div_of_nonneg_left (by positivity) (by norm_num) hden |>.trans' 
         gcongr
         exact lambda_bound
@@ -580,8 +580,8 @@ private theorem norm_coeff_normalizedCos_bound (n : ℕ) :
           _ = _ := by ring
 
 private theorem norm_coeff_regularCos_bound (n : ℕ) :
-    ‖coeff (n+1) regularCos‖ ≤ (3/8:ℝ)*(1/12)^n := by
-  have hg (j : ℕ) : ‖coeff (j+(n+2)) normalizedCos‖ ≤
+    ‖coeff (n+1) q10‖ ≤ (3/8:ℝ)*(1/12)^n := by
+  have hg (j : ℕ) : ‖coeff (j+(n+2)) q17‖ ≤
       ((1/3:ℝ)*(1/12)^n)*(1/12)^j := by
     have h := norm_coeff_normalizedCos_bound (n+j)
     rw [pow_add, ← mul_assoc] at h
@@ -591,18 +591,18 @@ private theorem norm_coeff_regularCos_bound (n : ℕ) :
   have hnorm := hgeo.summable.of_nonneg_of_le (fun _ => norm_nonneg _) hg
   have h := hasSum_normalizedCos.summable.sum_add_tsum_nat_add (n+2)
   rw [hasSum_normalizedCos.tsum_eq] at h
-  have hd : coeff (n+1) regularCos = -∑' j, coeff (j+(n+2)) normalizedCos := by
-    rw [regularCos, coeff_mk, eq_neg_iff_add_eq_zero]
+  have hd : coeff (n+1) q10 = -∑' j, coeff (j+(n+2)) q17 := by
+    rw [q10, coeff_mk, eq_neg_iff_add_eq_zero]
     exact h
   rw [hd, norm_neg]
   calc
-    _ ≤ ∑' j, ‖coeff (j+(n+2)) normalizedCos‖ := norm_tsum_le_tsum_norm hnorm
+    _ ≤ ∑' j, ‖coeff (j+(n+2)) q17‖ := norm_tsum_le_tsum_norm hnorm
     _ ≤ _ := hnorm.tsum_le_tsum hg hgeo.summable
     _ = (4/11:ℝ)*(1/12)^n := by rw [hgeo.tsum_eq]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
 private theorem norm_coeff_regularCos_rescale_two (n : ℕ) :
-    ‖coeff (n+1) (rescale (2:ℝ) regularCos)‖ ≤ (3/4:ℝ)*(1/6)^n := by
+    ‖coeff (n+1) (rescale (2:ℝ) q10)‖ ≤ (3/4:ℝ)*(1/6)^n := by
   rw [coeff_rescale, norm_mul, norm_pow, Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
   calc
     _ ≤ (2:ℝ)^(n+1)*((3/8:ℝ)*(1/12)^n) := by gcongr; exact norm_coeff_regularCos_bound n
@@ -638,12 +638,12 @@ private theorem norm_coeff_inv_le_one {s : PowerSeries ℝ} (h0 : s.constantCoef
       exact mul_le_of_le_one_right (norm_nonneg _) (ih _ (by omega))
 
 private theorem norm_coeff_regularCos_inv_two (n : ℕ) :
-    ‖coeff n (rescale (2:ℝ) regularCos⁻¹)‖ ≤ 1 := by
+    ‖coeff n (rescale (2:ℝ) q10⁻¹)‖ ≤ 1 := by
   rw [map_series_inv (rescale (2:ℝ))
     (by rw [regularCos_const]; norm_num) (by
-      simp [← coeff_zero_eq_constantCoeff_apply, regularCos, coeff_normalizedCos])]
+      simp [← coeff_zero_eq_constantCoeff_apply, q10, coeff_normalizedCos])]
   apply norm_coeff_inv_le_one
-  · simp [← coeff_zero_eq_constantCoeff_apply, regularCos, coeff_normalizedCos]
+  · simp [← coeff_zero_eq_constantCoeff_apply, q10, coeff_normalizedCos]
   · intro j
     have hg := (hasSum_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 1/6)
       (by norm_num : (1/6:ℝ) < 1)).mul_left (3/4)
@@ -662,7 +662,7 @@ private theorem norm_coeff_rescale_three_halves (s : PowerSeries ℝ) (n : ℕ) 
   norm_num
 
 private theorem summable_regularCos_inv :
-    Summable (fun n => ‖coeff n (rescale (3/2:ℝ) regularCos⁻¹)‖) := by
+    Summable (fun n => ‖coeff n (rescale (3/2:ℝ) q10⁻¹)‖) := by
   apply (summable_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 3/4)
     (by norm_num : (3/4:ℝ) < 1)).of_nonneg_of_le (fun _ => norm_nonneg _)
   intro n
@@ -670,25 +670,25 @@ private theorem summable_regularCos_inv :
   exact mul_le_of_le_one_right (by positivity) (norm_coeff_regularCos_inv_two n)
 
 private theorem summable_regularCos_euler :
-    Summable (fun n => ‖coeff n (rescale (3/2:ℝ) (C (2:ℝ)*euler regularCos))‖) := by
+    Summable (fun n => ‖coeff n (rescale (3/2:ℝ) (C (2:ℝ)*euler q10))‖) := by
   apply (summable_nat_add_iff 1).mp
   have hs := summable_choose_mul_geometric_of_norm_lt_one (R := ℝ) 1
     (by norm_num : ‖(1/6:ℝ)‖ < 1)
   apply (hs.mul_left (3/2:ℝ)).of_nonneg_of_le (fun _ => norm_nonneg _)
   intro n
   rw [norm_coeff_rescale_three_halves, coeff_rescale, coeff_C_mul, coeff_euler]
-  have h (m : ℕ) : ‖(2:ℝ)^m * (2*(m:ℝ)*coeff m regularCos)‖ =
-      2*(m:ℝ) * ‖coeff m (rescale (2:ℝ) regularCos)‖ := by
+  have h (m : ℕ) : ‖(2:ℝ)^m * (2*(m:ℝ)*coeff m q10)‖ =
+      2*(m:ℝ) * ‖coeff m (rescale (2:ℝ) q10)‖ := by
     simp only [coeff_rescale, norm_mul, norm_pow]
     simp only [Real.norm_of_nonneg (by positivity : (0:ℝ) ≤ 2),
       Real.norm_of_nonneg (by positivity : (0:ℝ) ≤ m)]
     ring
   rw [← mul_assoc, ← mul_assoc, show (2:ℝ) ^ (n + 1) * 2 * (↑(n+1) : ℝ) *
-      coeff (n+1) regularCos = (2:ℝ) ^ (n + 1) * (2 * (↑(n+1) : ℝ) * coeff (n+1) regularCos)
+      coeff (n+1) q10 = (2:ℝ) ^ (n + 1) * (2 * (↑(n+1) : ℝ) * coeff (n+1) q10)
     by ring, h, Nat.choose_one_right]
   push_cast
   calc
-    _ ≤ 2*(n+1:ℝ)*‖coeff (n+1) (rescale (2:ℝ) regularCos)‖ := by
+    _ ≤ 2*(n+1:ℝ)*‖coeff (n+1) (rescale (2:ℝ) q10)‖ := by
       apply mul_le_of_le_one_left (by positivity)
       exact pow_le_one₀ (by norm_num) (by norm_num)
     _ ≤ 2*(n+1:ℝ)*((3/4:ℝ)*(1/6)^n) := by gcongr; exact norm_coeff_regularCos_rescale_two n
@@ -701,7 +701,7 @@ private theorem summable_norm_coeff_mul {s t : PowerSeries ℝ}
 
 private theorem summable_remainderExponent :
     Summable (fun n => ‖coeff n (rescale (3/2:ℝ) remainderExponent)‖) := by
-  rw [remainderExponent, logarithmicDerivative, map_mul]
+  rw [remainderExponent, q2, map_mul]
   exact summable_norm_coeff_mul summable_regularCos_euler summable_regularCos_inv
 
 private theorem sum_coeff_mul {s t : PowerSeries ℝ}
@@ -771,8 +771,8 @@ private theorem sum_coeff_pow {s : PowerSeries ℝ}
 
 private theorem summable_seriesExp_and_sum {s : PowerSeries ℝ}
     (h0 : s.constantCoeff = 0) (hs : Summable fun n => ‖coeff n s‖) :
-    (Summable fun n => ‖coeff n (seriesExp s)‖) ∧
-      (∑' n, coeff n (seriesExp s)) = Real.exp (∑' n, coeff n s) := by
+    (Summable fun n => ‖coeff n (q20 s)‖) ∧
+      (∑' n, coeff n (q20 s)) = Real.exp (∑' n, coeff n s) := by
   let F (m n : ℕ) := coeff n (s^m) / (m.factorial:ℝ)
   have habs : Summable (Function.uncurry (fun m n => ‖F m n‖)) := by
     apply (summable_prod_of_nonneg (fun _ => norm_nonneg _)).mpr
@@ -788,7 +788,7 @@ private theorem summable_seriesExp_and_sum {s : PowerSeries ℝ}
     have hlt : n < m := by simpa using hm
     have hlt' : (n : ℕ∞) < m := by exact_mod_cast hlt
     simp [F, coeff_of_lt_order n (hlt'.trans_le (le_order_pow_of_constantCoeff_eq_zero m h0))]
-  have hf (n : ℕ) : coeff n (seriesExp s) = ∑' m, F m n := by
+  have hf (n : ℕ) : coeff n (q20 s) = ∑' m, F m n := by
     rw [coeff_seriesExp h0, tsum_eq_sum (s := range (n+1)) (fun _ => hz)]
   constructor
   · apply habs.prod_symm.prod.of_nonneg_of_le (fun _ => norm_nonneg _)
@@ -807,7 +807,7 @@ private theorem summable_seriesExp_and_sum {s : PowerSeries ℝ}
       _ = _ := by rw [(NormedSpace.expSeries_div_hasSum_exp _).tsum_eq, Real.exp_eq_exp_ℝ]
 
 private theorem seriesExp_rescale (r : ℝ) {s : PowerSeries ℝ} (hs : s.constantCoeff = 0) :
-    rescale r (seriesExp s) = seriesExp (rescale r s) := by
+    rescale r (q20 s) = q20 (rescale r s) := by
   have h : (rescale r s).constantCoeff = 0 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_rescale, pow_zero, one_mul,
       coeff_zero_eq_constantCoeff_apply, hs]
@@ -817,42 +817,42 @@ private theorem seriesExp_rescale (r : ℝ) {s : PowerSeries ℝ} (hs : s.consta
   intro j hj
   rw [← map_pow, coeff_rescale, mul_div_assoc]
 
-private noncomputable def remainderCoeff (n : ℕ) : ℝ := coeff n remainderSeries
+private noncomputable def q15 (n : ℕ) : ℝ := coeff n q13
 
 private theorem summable_remainderCoeff_weighted :
-    Summable (fun n => ‖remainderCoeff n‖ * (3/2:ℝ)^n) := by
+    Summable (fun n => ‖q15 n‖ * (3/2:ℝ)^n) := by
   have h := (summable_seriesExp_and_sum
     (s := rescale (3/2:ℝ) remainderExponent) (by
       rw [← coeff_zero_eq_constantCoeff_apply, coeff_rescale, pow_zero, one_mul,
         coeff_zero_eq_constantCoeff_apply]
-      exact constantCoeff_logarithmicDerivative regularCos) summable_remainderExponent).1
-  have hz : remainderExponent.constantCoeff = 0 := constantCoeff_logarithmicDerivative regularCos
+      exact q4 q10) summable_remainderExponent).1
+  have hz : remainderExponent.constantCoeff = 0 := q4 q10
   rw [← seriesExp_rescale _ hz] at h
-  simpa [remainderCoeff, remainderSeries, coeff_rescale, norm_mul, norm_pow,
+  simpa [q15, q13, coeff_rescale, norm_mul, norm_pow,
     Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 3/2), mul_comm] using h
 
 private theorem summable_remainderCoeff_poly (k : ℕ) :
-    Summable (fun n => ‖remainderCoeff n‖ * (n:ℝ)^k) := by
-  let M := ∑' n, ‖remainderCoeff n‖ * (3/2:ℝ)^n
-  have hmain (n : ℕ) : ‖remainderCoeff n‖ * (3/2:ℝ)^n ≤ M :=
+    Summable (fun n => ‖q15 n‖ * (n:ℝ)^k) := by
+  let M := ∑' n, ‖q15 n‖ * (3/2:ℝ)^n
+  have hmain (n : ℕ) : ‖q15 n‖ * (3/2:ℝ)^n ≤ M :=
     summable_remainderCoeff_weighted.le_tsum n (fun _ _ => by positivity)
   refine ((summable_pow_mul_geometric_of_norm_lt_one k
     (by norm_num : ‖(2/3:ℝ)‖ < 1)).mul_left M).of_nonneg_of_le (fun _ => by positivity) ?_
   intro n
   calc
-    _ = (‖remainderCoeff n‖ * (3/2:ℝ)^n) * ((n:ℝ)^k * (2/3:ℝ)^n) := by
+    _ = (‖q15 n‖ * (3/2:ℝ)^n) * ((n:ℝ)^k * (2/3:ℝ)^n) := by
       rw [mul_mul_mul_comm, ← mul_pow]
       norm_num
     _ ≤ _ := mul_le_mul_of_nonneg_right (hmain n) (by positivity)
 
-private theorem remainderCoeff_sum_pos : 0 < ∑' n, remainderCoeff n := by
+private theorem remainderCoeff_sum_pos : 0 < ∑' n, q15 n := by
   have hs : Summable (fun n => ‖coeff n remainderExponent‖) := by
     apply summable_remainderExponent.of_nonneg_of_le (fun _ => norm_nonneg _)
     intro n
     rw [coeff_rescale, norm_mul, norm_pow, Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 3/2)]
     exact le_mul_of_one_le_left (norm_nonneg _) (one_le_pow₀ (by norm_num))
-  change 0 < ∑' n, coeff n (seriesExp remainderExponent)
-  have h0 : remainderExponent.constantCoeff = 0 := constantCoeff_logarithmicDerivative regularCos
+  change 0 < ∑' n, coeff n (q20 remainderExponent)
+  have h0 : remainderExponent.constantCoeff = 0 := q4 q10
   rw [(summable_seriesExp_and_sum h0 hs).2]
   exact Real.exp_pos _
 
@@ -865,17 +865,17 @@ section Model
 
 open Filter Topology
 
-private noncomputable def difference (s : PowerSeries ℝ) : PowerSeries ℝ := (1-X)*s
+private noncomputable def q8 (s : PowerSeries ℝ) : PowerSeries ℝ := (1-X)*s
 
 private theorem coeff_difference_zero (s : PowerSeries ℝ) :
-    coeff 0 (difference s) = coeff 0 s := by simp [difference, sub_mul]
+    coeff 0 (q8 s) = coeff 0 s := by simp [q8, sub_mul]
 
 private theorem coeff_difference_succ (s : PowerSeries ℝ) (n : ℕ) :
-    coeff (n+1) (difference s) = coeff (n+1) s - coeff n s := by
-  simp [difference, sub_mul, coeff_succ_X_mul]
+    coeff (n+1) (q8 s) = coeff (n+1) s - coeff n s := by
+  simp [q8, sub_mul, coeff_succ_X_mul]
 
 private theorem modelODE :
-    difference (difference (derivative ℝ modelSeries)) = C (-2:ℝ) * modelSeries := by
+    q8 (q8 (derivative ℝ q14)) = C (-2:ℝ) * q14 := by
   let q : PowerSeries ℝ := 1-X
   have hq : q.constantCoeff ≠ 0 := by simp [q]
   have hqi := PowerSeries.mul_inv_cancel q hq
@@ -892,122 +892,122 @@ private theorem modelODE :
     _ = q*(q*q⁻¹) + X*(q*q⁻¹)^2 := by ring
     _ = q+X := by simp [hqi]
     _ = _ := by simp [q]
-  have hz : modelExponent.constantCoeff = 0 := constantCoeff_logarithmicDerivative _
-  unfold difference
-  rw [show (1-X : PowerSeries ℝ) = q from rfl, modelSeries, derivative_seriesExp hz, hm]
+  have hz : modelExponent.constantCoeff = 0 := q4 _
+  unfold q8
+  rw [show (1-X : PowerSeries ℝ) = q from rfl, q14, derivative_seriesExp hz, hm]
   calc
-    _ = - C (2:ℝ) * (q^2*(q⁻¹+X*q⁻¹^2)) * seriesExp modelExponent := by ring
+    _ = - C (2:ℝ) * (q^2*(q⁻¹+X*q⁻¹^2)) * q20 modelExponent := by ring
     _ = _ := by rw [hcancel, mul_one, map_neg]
 
-private noncomputable def modelCoeff (n : ℕ) : ℝ := coeff n modelSeries
-private noncomputable def modelMoment (n : ℕ) : ℝ := coeff n (euler modelSeries)
-private noncomputable def modelDelta (n : ℕ) : ℝ := coeff n (difference (euler modelSeries))
-private noncomputable def modelDiff (n : ℕ) : ℝ := modelMoment (n+1) - modelMoment n
+private noncomputable def modelCoeff (n : ℕ) : ℝ := coeff n q14
+private noncomputable def q7 (n : ℕ) : ℝ := coeff n (euler q14)
+private noncomputable def modelDelta (n : ℕ) : ℝ := coeff n (q8 (euler q14))
+private noncomputable def q9 (n : ℕ) : ℝ := q7 (n+1) - q7 n
 
 private theorem modelCoeff_zero : modelCoeff 0 = 1 := by
   exact (coeff_zero_eq_constantCoeff_apply _).trans
-    (constantCoeff_seriesExp (constantCoeff_logarithmicDerivative _))
+    (constantCoeff_seriesExp (q4 _))
 
-private theorem modelMoment_eq (n : ℕ) : modelMoment n = n * modelCoeff n :=
+private theorem modelMoment_eq (n : ℕ) : q7 n = n * modelCoeff n :=
   coeff_euler _ _
 
-private theorem modelMoment_zero : modelMoment 0 = 0 := by simp [modelMoment_eq]
+private theorem modelMoment_zero : q7 0 = 0 := by simp [modelMoment_eq]
 
 private theorem modelDelta_zero : modelDelta 0 = 0 := by
   rw [modelDelta, coeff_difference_zero]
   exact modelMoment_zero
 
-private theorem modelDelta_succ (n : ℕ) : modelDelta (n+1) = modelDiff n :=
+private theorem modelDelta_succ (n : ℕ) : modelDelta (n+1) = q9 n :=
   coeff_difference_succ _ _
 
 private theorem coeff_difference_euler_succ (s : PowerSeries ℝ) (n : ℕ) :
-    coeff (n+1) (difference (difference (euler s))) =
-      coeff n (difference (difference (derivative ℝ s))) := by
-  unfold difference euler
+    coeff (n+1) (q8 (q8 (euler s))) =
+      coeff n (q8 (q8 (derivative ℝ s))) := by
+  unfold q8 euler
   rw [show (1-X : PowerSeries ℝ) * ((1-X)*(X*derivative ℝ s)) =
       X * ((1-X)*((1-X)*derivative ℝ s)) by ring, coeff_succ_X_mul]
 
 private theorem modelDelta_rec (n : ℕ) :
     modelDelta (n+1) - modelDelta n = -2 * modelCoeff n := by
-  change coeff (n+1) (difference (euler modelSeries)) -
-    coeff n (difference (euler modelSeries)) = _
+  change coeff (n+1) (q8 (euler q14)) -
+    coeff n (q8 (euler q14)) = _
   rw [← coeff_difference_succ, coeff_difference_euler_succ, modelODE, coeff_C_mul]
   rfl
 
-private theorem modelMoment_one : modelMoment 1 = -2 := by
+private theorem modelMoment_one : q7 1 = -2 := by
   have h := modelDelta_rec 0
-  rw [modelDelta_succ, modelDelta_zero, modelCoeff_zero, modelDiff, modelMoment_zero] at h
+  rw [modelDelta_succ, modelDelta_zero, modelCoeff_zero, q9, modelMoment_zero] at h
   linarith
 
 private theorem modelDiff_rec (n : ℕ) :
-    modelDiff (n+1) - modelDiff n = -2 * modelCoeff (n+1) := by
+    q9 (n+1) - q9 n = -2 * modelCoeff (n+1) := by
   simpa only [modelDelta_succ] using modelDelta_rec (n+1)
 
 private noncomputable def energy (n : ℕ) : ℝ :=
-  modelMoment (n+1) * modelMoment n + ((n:ℝ)+1)/2 * (modelDiff n)^2
+  q7 (n+1) * q7 n + ((n:ℝ)+1)/2 * (q9 n)^2
 
-private theorem energy_rec (n : ℕ) : energy (n+1) = energy n + (modelDiff (n+1))^2 / 2 := by
+private theorem energy_rec (n : ℕ) : energy (n+1) = energy n + (q9 (n+1))^2 / 2 := by
   have he := modelDiff_rec n
-  have hz : ((n:ℝ)+1) * (modelDiff (n+1) - modelDiff n) =
-      -2 * modelMoment (n+1) := by
+  have hz : ((n:ℝ)+1) * (q9 (n+1) - q9 n) =
+      -2 * q7 (n+1) := by
     rw [he, modelMoment_eq, Nat.cast_add, Nat.cast_one]
     ring
-  have ha : modelMoment (n+2) = modelMoment (n+1) + modelDiff (n+1) := by
-    unfold modelDiff
+  have ha : q7 (n+2) = q7 (n+1) + q9 (n+1) := by
+    unfold q9
     ring
-  have hb : modelMoment n = modelMoment (n+1) - modelDiff n := by
-    unfold modelDiff
+  have hb : q7 n = q7 (n+1) - q9 n := by
+    unfold q9
     ring
   unfold energy
   rw [ha, hb, Nat.cast_add, Nat.cast_one]
-  linear_combination ((modelDiff (n+1) + modelDiff n) / 2) * hz
+  linear_combination ((q9 (n+1) + q9 n) / 2) * hz
 
 private theorem energy_zero : energy 0 = 2 := by
-  norm_num [energy, modelDiff, modelMoment_zero, modelMoment_one]
+  norm_num [energy, q9, modelMoment_zero, modelMoment_one]
 
 private theorem energy_monotone : Monotone energy := by
   apply monotone_nat_of_le_succ
   intro n
   rw [energy_rec]
-  linarith [sq_nonneg (modelDiff (n+1))]
+  linarith [sq_nonneg (q9 (n+1))]
 
 private theorem two_le_energy (n : ℕ) : 2 ≤ energy n :=
   energy_zero ▸ energy_monotone (Nat.zero_le n)
 
-private noncomputable def amplitude (n : ℕ) : ℝ := Real.sqrt (energy n)
-private noncomputable def rootIndex (n : ℕ) : ℝ := Real.sqrt ((n:ℝ)+1)
+private noncomputable def q5 (n : ℕ) : ℝ := Real.sqrt (energy n)
+private noncomputable def q1 (n : ℕ) : ℝ := Real.sqrt ((n:ℝ)+1)
 
-private theorem amplitude_sq (n : ℕ) : (amplitude n)^2 = energy n :=
+private theorem amplitude_sq (n : ℕ) : (q5 n)^2 = energy n :=
   Real.sq_sqrt ((by norm_num : (0:ℝ) ≤ 2).trans (two_le_energy n))
 
-private theorem one_le_amplitude (n : ℕ) : 1 ≤ amplitude n := by
+private theorem one_le_amplitude (n : ℕ) : 1 ≤ q5 n := by
   apply Real.le_sqrt_of_sq_le
   norm_num
   linarith [two_le_energy n]
 
-private theorem amplitude_pos (n : ℕ) : 0 < amplitude n := by linarith [one_le_amplitude n]
+private theorem q18 (n : ℕ) : 0 < q5 n := by linarith [one_le_amplitude n]
 
-private theorem amplitude_monotone : Monotone amplitude :=
+private theorem amplitude_monotone : Monotone q5 :=
   Real.sqrt_monotone.comp energy_monotone
 
-private theorem rootIndex_sq (n : ℕ) : (rootIndex n)^2 = (n:ℝ)+1 :=
+private theorem rootIndex_sq (n : ℕ) : (q1 n)^2 = (n:ℝ)+1 :=
   Real.sq_sqrt (by positivity)
 
-private theorem one_le_rootIndex (n : ℕ) : 1 ≤ rootIndex n := by
+private theorem one_le_rootIndex (n : ℕ) : 1 ≤ q1 n := by
   apply Real.le_sqrt_of_sq_le
   norm_num
 
-private theorem rootIndex_pos (n : ℕ) : 0 < rootIndex n := by linarith [one_le_rootIndex n]
+private theorem q3 (n : ℕ) : 0 < q1 n := by linarith [one_le_rootIndex n]
 
-private theorem rootIndex_monotone : Monotone rootIndex := by
+private theorem rootIndex_monotone : Monotone q1 := by
   intro a b hab
-  unfold rootIndex
+  unfold q1
   gcongr
 
 private theorem rootIndex_ratio {n j : ℕ} (hj : j ≤ n) :
-    rootIndex n ≤ ((j:ℝ)+1)*rootIndex (n-j) := by
+    q1 n ≤ ((j:ℝ)+1)*q1 (n-j) := by
   have hcast : ((n-j:ℕ):ℝ)+(j:ℝ) = n := by exact_mod_cast Nat.sub_add_cancel hj
-  apply (sq_le_sq₀ (rootIndex_pos _).le (mul_nonneg (by positivity) (rootIndex_pos _).le)).mp
+  apply (sq_le_sq₀ (q3 _).le (mul_nonneg (by positivity) (q3 _).le)).mp
   rw [mul_pow, rootIndex_sq, rootIndex_sq, ← hcast]
   have hjr : 0 ≤ (j:ℝ) := by positivity
   have hnr : 0 ≤ ((n-j:ℕ):ℝ) := by positivity
@@ -1015,57 +1015,57 @@ private theorem rootIndex_ratio {n j : ℕ} (hj : j ≤ n) :
     _ ≤ ((j:ℝ)+1)*(((n-j:ℕ):ℝ)+1) := by nlinarith
     _ ≤ _ := by gcongr; nlinarith
 
-private theorem rootIndex_tendsto : Tendsto rootIndex atTop atTop :=
+private theorem rootIndex_tendsto : Tendsto q1 atTop atTop :=
   Real.tendsto_sqrt_atTop.comp
     (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
 
 private theorem energy_decompose (n : ℕ) :
-    energy n = (modelMoment (n+1)-modelDiff n/2)^2 +
-      (((n:ℝ)+1)/2-1/4)*(modelDiff n)^2 := by
-  rw [energy, modelDiff]
+    energy n = (q7 (n+1)-q9 n/2)^2 +
+      (((n:ℝ)+1)/2-1/4)*(q9 n)^2 := by
+  rw [energy, q9]
   ring
 
 private theorem modelDiff_bound {m n : ℕ} (hmn : m ≤ n) :
-    ‖modelDiff m‖ ≤ 2*amplitude n / rootIndex m := by
-  apply (le_div_iff₀ (rootIndex_pos _)).2
-  have ha := amplitude_pos n
+    ‖q9 m‖ ≤ 2*q5 n / q1 m := by
+  apply (le_div_iff₀ (q3 _)).2
+  have ha := q18 n
   have hE := energy_monotone hmn
   rw [← amplitude_sq n, energy_decompose] at hE
   have h (x : ℝ) : (1/4:ℝ)*((m:ℝ)+1)*x^2 ≤ (((m:ℝ)+1)/2-1/4)*x^2 := by
     apply mul_le_mul_of_nonneg_right _ (sq_nonneg x)
     linarith [Nat.cast_nonneg (α := ℝ) m]
-  apply (sq_le_sq₀ (mul_nonneg (norm_nonneg _) (rootIndex_pos m).le)
+  apply (sq_le_sq₀ (mul_nonneg (norm_nonneg _) (q3 m).le)
     (by positivity)).mp
   rw [mul_pow, ← norm_pow, Real.norm_of_nonneg (sq_nonneg _), rootIndex_sq]
-  nlinarith only [hE, h (modelDiff m), sq_nonneg (modelMoment (m+1)-modelDiff m/2)]
+  nlinarith only [hE, h (q9 m), sq_nonneg (q7 (m+1)-q9 m/2)]
 
 private theorem modelMoment_bound {m n : ℕ} (hmn : m ≤ n+1) :
-    ‖modelMoment m‖ ≤ 2*amplitude n := by
+    ‖q7 m‖ ≤ 2*q5 n := by
   cases m with
-  | zero => simp [modelMoment_zero, (amplitude_pos n).le]
+  | zero => simp [modelMoment_zero, (q18 n).le]
   | succ m =>
     have hmn' : m ≤ n := by omega
     have hE := energy_monotone hmn'
     rw [energy_decompose, ← amplitude_sq n] at hE
-    have hsq : (modelMoment (m+1)-modelDiff m/2)^2 ≤ (amplitude n)^2 :=
+    have hsq : (q7 (m+1)-q9 m/2)^2 ≤ (q5 n)^2 :=
       le_trans (le_add_of_nonneg_right (mul_nonneg (by linarith [Nat.cast_nonneg (α:=ℝ) m]) (sq_nonneg _))) hE
-    have h1 : ‖modelMoment (m+1)-modelDiff m/2‖ ≤ amplitude n := by
-      rw [Real.norm_eq_abs, ← sq_le_sq₀ (abs_nonneg _) (amplitude_pos _).le, sq_abs]
+    have h1 : ‖q7 (m+1)-q9 m/2‖ ≤ q5 n := by
+      rw [Real.norm_eq_abs, ← sq_le_sq₀ (abs_nonneg _) (q18 _).le, sq_abs]
       exact hsq
-    have h2 : ‖modelDiff m/2‖ ≤ amplitude n := by
+    have h2 : ‖q9 m/2‖ ≤ q5 n := by
       rw [norm_div, show ‖(2:ℝ)‖=2 by norm_num]
       apply (div_le_iff₀ (by norm_num)).2
       refine (modelDiff_bound hmn').trans ?_
       calc
-        _ ≤ 2*amplitude n := div_le_self (by positivity [amplitude_pos n]) (one_le_rootIndex m)
+        _ ≤ 2*q5 n := div_le_self (by positivity [q18 n]) (one_le_rootIndex m)
         _ = _ := by ring
     calc
-      _ = ‖(modelMoment (m+1)-modelDiff m/2) + modelDiff m/2‖ := by ring_nf
-      _ ≤ ‖modelMoment (m+1)-modelDiff m/2‖ + ‖modelDiff m/2‖ := norm_add_le _ _
+      _ = ‖(q7 (m+1)-q9 m/2) + q9 m/2‖ := by ring_nf
+      _ ≤ ‖q7 (m+1)-q9 m/2‖ + ‖q9 m/2‖ := norm_add_le _ _
       _ ≤ _ := by linarith
 
 private theorem modelCoeff_bound {m n : ℕ} (hmn : m ≤ n+1) :
-    ‖modelCoeff m‖ ≤ 4*amplitude n / (rootIndex m)^2 := by
+    ‖modelCoeff m‖ ≤ 4*q5 n / (q1 m)^2 := by
   rw [rootIndex_sq]
   cases m with
   | zero =>
@@ -1080,10 +1080,10 @@ private theorem modelCoeff_bound {m n : ℕ} (hmn : m ≤ n+1) :
     nlinarith only [h, mul_le_mul_of_nonneg_right hh (norm_nonneg (modelCoeff (m+1)))]
 
 private theorem modelFirstDifference_bound {m n : ℕ} (hmn : m ≤ n+1) :
-    ‖coeff m (difference modelSeries)‖ ≤ 200*amplitude n / (rootIndex m)^3 := by
+    ‖coeff m (q8 q14)‖ ≤ 200*q5 n / (q1 m)^3 := by
   cases m with
   | zero =>
-    rw [coeff_difference_zero, show coeff 0 modelSeries = 1 from modelCoeff_zero, rootIndex]
+    rw [coeff_difference_zero, show coeff 0 q14 = 1 from modelCoeff_zero, q1]
     norm_num
     linarith [one_le_amplitude n]
   | succ m =>
@@ -1092,7 +1092,7 @@ private theorem modelFirstDifference_bound {m n : ℕ} (hmn : m ≤ n+1) :
     cases m with
     | zero =>
       have h1 : modelCoeff 1 = -2 := by simpa [modelMoment_eq] using modelMoment_one
-      rw [h1, modelCoeff_zero, rootIndex]
+      rw [h1, modelCoeff_zero, q1]
       norm_num
       apply (le_div_iff₀ (by positivity)).2
       have h : Real.sqrt (2:ℝ) ≤ 2 := by norm_num [Real.sqrt_le_iff]
@@ -1102,9 +1102,9 @@ private theorem modelFirstDifference_bound {m n : ℕ} (hmn : m ≤ n+1) :
       have hm : (0:ℝ) < ((m+1:ℕ):ℝ) := by positivity
       have hs : (0:ℝ) < ((m+1+1:ℕ):ℝ) := by positivity
       have he : modelCoeff (m+1+1) - modelCoeff (m+1) =
-          modelDiff (m+1)/((m+1+1:ℕ):ℝ) -
-          modelMoment (m+1)/(((m+1+1:ℕ):ℝ)*((m+1:ℕ):ℝ)) := by
-        unfold modelDiff
+          q9 (m+1)/((m+1+1:ℕ):ℝ) -
+          q7 (m+1)/(((m+1+1:ℕ):ℝ)*((m+1:ℕ):ℝ)) := by
+        unfold q9
         simp only [modelMoment_eq, Nat.cast_add, Nat.cast_one]
         push_cast at hm hs
         field_simp
@@ -1112,78 +1112,78 @@ private theorem modelFirstDifference_bound {m n : ℕ} (hmn : m ≤ n+1) :
       rw [he]
       have hdiff := modelDiff_bound (show m+1 ≤ n by omega)
       have hmoment := modelMoment_bound (show m+1 ≤ n+1 by omega)
-      have hr : rootIndex (m+1+1) ≤ 2*rootIndex (m+1) := by
+      have hr : q1 (m+1+1) ≤ 2*q1 (m+1) := by
         simpa [one_add_one_eq_two] using rootIndex_ratio (n := m+1+1) (j := 1) (by omega)
-      have hrn : rootIndex (m+1+1) ≤ 4*((m+1:ℕ):ℝ) := by
-        have hrr : rootIndex (m+1) ≤ 2*((m+1:ℕ):ℝ) := by
-          apply (sq_le_sq₀ (rootIndex_pos _).le (by positivity)).mp
+      have hrn : q1 (m+1+1) ≤ 4*((m+1:ℕ):ℝ) := by
+        have hrr : q1 (m+1) ≤ 2*((m+1:ℕ):ℝ) := by
+          apply (sq_le_sq₀ (q3 _).le (by positivity)).mp
           rw [rootIndex_sq]
           norm_num
           nlinarith [Nat.cast_nonneg (α:=ℝ) m, sq_nonneg (m:ℝ)]
         linarith
-      have hsq : rootIndex (m+1+1)^2 ≤ 2*((m+1+1:ℕ):ℝ) := by
+      have hsq : q1 (m+1+1)^2 ≤ 2*((m+1+1:ℕ):ℝ) := by
         rw [rootIndex_sq]
         push_cast
         linarith [Nat.cast_nonneg (α:=ℝ) m]
-      apply (le_div_iff₀ (by unfold rootIndex; positivity)).2
-      have hroot := rootIndex_pos (m+1)
-      have hA : ‖modelDiff (m+1)/((m+1+1:ℕ):ℝ)‖ * rootIndex (m+1+1)^3 ≤
-          8*amplitude n := by
+      apply (le_div_iff₀ (by unfold q1; positivity)).2
+      have hroot := q3 (m+1)
+      have hA : ‖q9 (m+1)/((m+1+1:ℕ):ℝ)‖ * q1 (m+1+1)^3 ≤
+          8*q5 n := by
         rw [norm_div, Real.norm_of_nonneg hs.le]
-        have hmul := (le_div_iff₀ (rootIndex_pos _)).1 hdiff
-        rw [show rootIndex (m+1+1)^3 = rootIndex (m+1+1) *
-          rootIndex (m+1+1)^2 by ring]
+        have hmul := (le_div_iff₀ (q3 _)).1 hdiff
+        rw [show q1 (m+1+1)^3 = q1 (m+1+1) *
+          q1 (m+1+1)^2 by ring]
         calc
-          _ ≤ (‖modelDiff (m+1)‖ / ((m+1+1:ℕ):ℝ)) *
-              (2*rootIndex (m+1) * (2*((m+1+1:ℕ):ℝ))) := by gcongr
-          _ = 4*(‖modelDiff (m+1)‖ * rootIndex (m+1)) := by field_simp; ring
+          _ ≤ (‖q9 (m+1)‖ / ((m+1+1:ℕ):ℝ)) *
+              (2*q1 (m+1) * (2*((m+1+1:ℕ):ℝ))) := by gcongr
+          _ = 4*(‖q9 (m+1)‖ * q1 (m+1)) := by field_simp; ring
           _ ≤ _ := by linarith
-      have hB : ‖modelMoment (m+1)/(((m+1+1:ℕ):ℝ)*((m+1:ℕ):ℝ))‖ *
-          rootIndex (m+1+1)^3 ≤ 16*amplitude n := by
+      have hB : ‖q7 (m+1)/(((m+1+1:ℕ):ℝ)*((m+1:ℕ):ℝ))‖ *
+          q1 (m+1+1)^3 ≤ 16*q5 n := by
         rw [norm_div, Real.norm_of_nonneg (mul_nonneg hs.le hm.le),
-          show rootIndex (m+1+1)^3 = rootIndex (m+1+1) *
-            rootIndex (m+1+1)^2 by ring]
+          show q1 (m+1+1)^3 = q1 (m+1+1) *
+            q1 (m+1+1)^2 by ring]
         calc
-          _ ≤ (‖modelMoment (m+1)‖/(((m+1+1:ℕ):ℝ)*((m+1:ℕ):ℝ))) *
+          _ ≤ (‖q7 (m+1)‖/(((m+1+1:ℕ):ℝ)*((m+1:ℕ):ℝ))) *
             (4*((m+1:ℕ):ℝ) * (2*((m+1+1:ℕ):ℝ))) := by gcongr
-          _ = 8*‖modelMoment (m+1)‖ := by field_simp; ring
+          _ = 8*‖q7 (m+1)‖ := by field_simp; ring
           _ ≤ _ := by linarith
       calc
-        _ ≤ (_ + _) * rootIndex (m+1+1)^3 :=
-          mul_le_mul_of_nonneg_right (norm_sub_le _ _) (by unfold rootIndex; positivity)
-        _ ≤ _ := by rw [add_mul]; linarith [amplitude_pos n]
+        _ ≤ (_ + _) * q1 (m+1+1)^3 :=
+          mul_le_mul_of_nonneg_right (norm_sub_le _ _) (by unfold q1; positivity)
+        _ ≤ _ := by rw [add_mul]; linarith [q18 n]
 
 private theorem modelSecondDifference_bound {m n : ℕ} (hmn : m ≤ n+1) :
-    ‖coeff m (difference (difference modelSeries))‖ ≤ 1800*amplitude n / (rootIndex m)^3 := by
+    ‖coeff m (q8 (q8 q14))‖ ≤ 1800*q5 n / (q1 m)^3 := by
   cases m with
   | zero =>
     rw [coeff_difference_zero]
     refine (modelFirstDifference_bound hmn).trans ?_
-    exact div_le_div_of_nonneg_right (by linarith [amplitude_pos n]) (by unfold rootIndex; positivity)
+    exact div_le_div_of_nonneg_right (by linarith [q18 n]) (by unfold q1; positivity)
   | succ m =>
     rw [coeff_difference_succ]
-    have h1 := (le_div_iff₀ (by unfold rootIndex; positivity)).1 (modelFirstDifference_bound hmn)
-    have h2 := (le_div_iff₀ (by unfold rootIndex; positivity)).1
+    have h1 := (le_div_iff₀ (by unfold q1; positivity)).1 (modelFirstDifference_bound hmn)
+    have h2 := (le_div_iff₀ (by unfold q1; positivity)).1
       (modelFirstDifference_bound (show m ≤ n+1 by omega))
-    have hr : rootIndex (m+1) ≤ 2*rootIndex m := by
+    have hr : q1 (m+1) ≤ 2*q1 m := by
       simpa [one_add_one_eq_two] using rootIndex_ratio (n := m+1) (j := 1) (by omega)
-    have hr3 := pow_le_pow_left₀ (rootIndex_pos _).le hr 3
+    have hr3 := pow_le_pow_left₀ (q3 _).le hr 3
     rw [mul_pow] at hr3
-    apply (le_div_iff₀ (by unfold rootIndex; positivity)).2
+    apply (le_div_iff₀ (by unfold q1; positivity)).2
     calc
-      _ ≤ (‖coeff (m+1) (difference modelSeries)‖ + ‖coeff m (difference modelSeries)‖) *
-          (rootIndex (m+1))^3 :=
-        mul_le_mul_of_nonneg_right (norm_sub_le _ _) (by unfold rootIndex; positivity)
+      _ ≤ (‖coeff (m+1) (q8 q14)‖ + ‖coeff m (q8 q14)‖) *
+          (q1 (m+1))^3 :=
+        mul_le_mul_of_nonneg_right (norm_sub_le _ _) (by unfold q1; positivity)
       _ ≤ _ := by
         rw [add_mul]
         nlinarith only [h1, h2, mul_le_mul_of_nonneg_left hr3
-          (norm_nonneg (coeff m (difference modelSeries)))]
+          (norm_nonneg (coeff m (q8 q14)))]
 
 end Model
 
 /- Convolution with the remaining exponential multiplies the leading terms of the
    normalized moments and first differences by its value at one. Its contribution
-   to the second-difference equation is smaller than the leading term. -/
+   to the second-q8 equation is smaller than the leading term. -/
 section Transfer
 
 open Filter Topology
@@ -1193,52 +1193,52 @@ private noncomputable def convolution (h f : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 private theorem div_root_shift {a : ℝ} (ha : 0 ≤ a) {n k j : ℕ}
     (hk : n ≤ k) (hj : j ≤ k) (p : ℕ) :
-    a / rootIndex (k-j)^p ≤ (a / rootIndex n^p) * ((j:ℝ)+1)^p := by
+    a / q1 (k-j)^p ≤ (a / q1 n^p) * ((j:ℝ)+1)^p := by
   have h := (rootIndex_monotone hk).trans (rootIndex_ratio hj)
-  have hp := pow_le_pow_left₀ (rootIndex_pos _).le h p
+  have hp := pow_le_pow_left₀ (q3 _).le h p
   rw [mul_pow] at hp
-  have hn := rootIndex_pos n
-  have hjr := rootIndex_pos (k-j)
+  have hn := q3 n
+  have hjr := q3 (k-j)
   rw [div_mul_eq_mul_div]
   apply (le_div_iff₀ (by positivity)).2
   calc
-    _ ≤ (a / rootIndex (k-j)^p) * (((j:ℝ)+1)^p * rootIndex (k-j)^p) := by gcongr
-    _ = _ := by field_simp [ne_of_gt (rootIndex_pos (k-j))]
+    _ ≤ (a / q1 (k-j)^p) * (((j:ℝ)+1)^p * q1 (k-j)^p) := by gcongr
+    _ = _ := by field_simp [ne_of_gt (q3 (k-j))]
 
 private theorem convolution_bound (h f : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (p : ℕ)
     (hh : Summable (fun j => ‖h j‖ * ((j:ℝ)+1)^p))
-    (hf : ∀ n m, m ≤ n+1 → ‖f m‖ ≤ C*amplitude n / rootIndex m^p) (n : ℕ) :
-    ‖convolution h f (n+1)‖ ≤ (C*amplitude n / rootIndex n^p) *
+    (hf : ∀ n m, m ≤ n+1 → ‖f m‖ ≤ C*q5 n / q1 m^p) (n : ℕ) :
+    ‖convolution h f (n+1)‖ ≤ (C*q5 n / q1 n^p) *
       (∑' j, ‖h j‖ * ((j:ℝ)+1)^p) := by
-  have ha := amplitude_pos n
-  have hr := rootIndex_pos n
+  have ha := q18 n
+  have hr := q3 n
   unfold convolution
   calc
     _ ≤ ∑ j ∈ range (n+1+1), ‖h j * f (n+1-j)‖ := norm_sum_le _ _
-    _ ≤ ∑ j ∈ range (n+1+1), (C*amplitude n / rootIndex n^p) *
+    _ ≤ ∑ j ∈ range (n+1+1), (C*q5 n / q1 n^p) *
         (‖h j‖ * ((j:ℝ)+1)^p) := by
       apply Finset.sum_le_sum
       intro j hj
       have hj' : j ≤ n+1 := Nat.lt_succ_iff.mp (mem_range.mp hj)
       rw [norm_mul, mul_left_comm]
       apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-      exact (hf n _ (by omega)).trans (div_root_shift (by positivity [amplitude_pos n])
+      exact (hf n _ (by omega)).trans (div_root_shift (by positivity [q18 n])
         (by omega) hj' p)
-    _ = (C*amplitude n / rootIndex n^p) *
+    _ = (C*q5 n / q1 n^p) *
         (∑ j ∈ range (n+1+1), ‖h j‖ * ((j:ℝ)+1)^p) := (Finset.mul_sum ..).symm
     _ ≤ _ := mul_le_mul_of_nonneg_left (hh.sum_le_tsum _ (fun _ _ => by positivity))
-      (by positivity [amplitude_pos n, rootIndex_pos n])
+      (by positivity [q18 n, q3 n])
 
 private theorem norm_sub_shift (f : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (p : ℕ)
-    (hf : ∀ n m, m ≤ n → ‖f (m+1)-f m‖ ≤ C*amplitude n / rootIndex m^p) (n j : ℕ) :
-    ‖f (n+1-j)-f (n+1)‖ ≤ (C*amplitude n / rootIndex n^p) * ((j:ℝ)+1)^(p+1) := by
-  let L := C*amplitude n / rootIndex n^p
-  have hL : 0 ≤ L := by unfold L; positivity [amplitude_pos n, rootIndex_pos n]
+    (hf : ∀ n m, m ≤ n → ‖f (m+1)-f m‖ ≤ C*q5 n / q1 m^p) (n j : ℕ) :
+    ‖f (n+1-j)-f (n+1)‖ ≤ (C*q5 n / q1 n^p) * ((j:ℝ)+1)^(p+1) := by
+  let L := C*q5 n / q1 n^p
+  have hL : 0 ≤ L := by unfold L; positivity [q18 n, q3 n]
   have hstep (j : ℕ) :
       ‖f (n+1-(j+1))-f (n+1-j)‖ ≤ L * ((j:ℝ)+1)^p := by
     by_cases hj : j ≤ n
     · rw [show n+1-(j+1)=n-j by omega, show n+1-j=(n-j)+1 by omega, norm_sub_rev]
-      exact (hf n _ (by omega)).trans (div_root_shift (by positivity [amplitude_pos n]) le_rfl hj p)
+      exact (hf n _ (by omega)).trans (div_root_shift (by positivity [q18 n]) le_rfl hj p)
     · rw [show n+1-(j+1)=0 by omega, show n+1-j=0 by omega, sub_self, norm_zero]
       positivity
   change _ ≤ L * ((j:ℝ)+1)^(p+1)
@@ -1258,13 +1258,13 @@ private theorem norm_sub_shift (f : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (p : �
 
 private theorem convolution_error_bound (h f : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (p : ℕ)
     (hh : Summable (fun j => ‖h j‖ * ((j:ℝ)+1)^(p+1)))
-    (hf : ∀ n m, m ≤ n → ‖f (m+1)-f m‖ ≤ C*amplitude n / rootIndex m^p)
+    (hf : ∀ n m, m ≤ n → ‖f (m+1)-f m‖ ≤ C*q5 n / q1 m^p)
     (hz : f 0 = 0) (n : ℕ) :
-    ‖convolution h f (n+1) - (∑' j, h j)*f (n+1)‖ ≤ (C*amplitude n / rootIndex n^p) *
+    ‖convolution h f (n+1) - (∑' j, h j)*f (n+1)‖ ≤ (C*q5 n / q1 n^p) *
       (∑' j, ‖h j‖ * ((j:ℝ)+1)^(p+1)) := by
-  let L := C*amplitude n / rootIndex n^p
+  let L := C*q5 n / q1 n^p
   let F (j : ℕ) := h j * (f (n+1-j)-f (n+1))
-  have hL : 0 ≤ L := by unfold L; positivity [amplitude_pos n, rootIndex_pos n]
+  have hL : 0 ≤ L := by unfold L; positivity [q18 n, q3 n]
   have hb (j : ℕ) : ‖F j‖ ≤ L * (‖h j‖ * ((j:ℝ)+1)^(p+1)) := by
     change ‖h j * (f (n+1-j)-f (n+1))‖ ≤ _
     rw [norm_mul, mul_left_comm]
@@ -1286,7 +1286,7 @@ private theorem convolution_error_bound (h f : ℕ → ℝ) {C : ℝ} (hC : 0 �
   exact (norm_tsum_le_tsum_norm hF).trans ((hF.tsum_le_tsum hb (hh.mul_left L)).trans_eq tsum_mul_left)
 
 private theorem summable_remainderCoeff_shifted_poly (p : ℕ) :
-    Summable (fun n => ‖remainderCoeff n‖ * ((n:ℝ)+1)^p) := by
+    Summable (fun n => ‖q15 n‖ * ((n:ℝ)+1)^p) := by
   apply (summable_nat_add_iff 1).mp
   have h := ((summable_nat_add_iff 1).mpr (summable_remainderCoeff_poly p)).mul_left (2^p:ℝ)
   refine h.of_nonneg_of_le (fun _ => by positivity) (fun n => ?_)
@@ -1296,74 +1296,74 @@ private theorem summable_remainderCoeff_shifted_poly (p : ℕ) :
   linarith [Nat.cast_nonneg (α:=ℝ) n]
 
 private theorem summable_euler_remainderCoeff (p : ℕ) :
-    Summable (fun n => ‖coeff n (euler remainderSeries)‖ * ((n:ℝ)+1)^p) := by
+    Summable (fun n => ‖coeff n (euler q13)‖ * ((n:ℝ)+1)^p) := by
   refine (summable_remainderCoeff_shifted_poly (p+1)).of_nonneg_of_le
     (fun _ => by positivity) (fun n => ?_)
   rw [coeff_euler, norm_mul, Real.norm_of_nonneg (Nat.cast_nonneg _), pow_succ,
     ← mul_assoc, mul_comm (n:ℝ), mul_assoc]
-  change ‖remainderCoeff n‖ * ((n:ℝ)*((n:ℝ)+1)^p) ≤ _
+  change ‖q15 n‖ * ((n:ℝ)*((n:ℝ)+1)^p) ≤ _
   rw [mul_right_comm _ (((n:ℝ)+1)^p) ((n:ℝ)+1), mul_assoc]
   gcongr
   linarith
 
 private theorem summable_derivative_remainderCoeff (p : ℕ) :
-    Summable (fun n => ‖coeff n (derivative ℝ remainderSeries)‖ * ((n:ℝ)+1)^p) := by
+    Summable (fun n => ‖coeff n (derivative ℝ q13)‖ * ((n:ℝ)+1)^p) := by
   refine ((summable_nat_add_iff 1).mpr
     (summable_remainderCoeff_shifted_poly (p+1))).of_nonneg_of_le
     (fun _ => by positivity) (fun n => ?_)
   rw [coeff_derivative, norm_mul, Real.norm_of_nonneg (by positivity : 0 ≤ (n:ℝ)+1), pow_succ]
   push_cast
-  change ‖remainderCoeff (n+1)‖ * ((n:ℝ)+1)*((n:ℝ)+1)^p ≤ _
+  change ‖q15 (n+1)‖ * ((n:ℝ)+1)*((n:ℝ)+1)^p ≤ _
   rw [mul_assoc, mul_comm ((n:ℝ)+1)]
   gcongr <;> linarith [Nat.cast_nonneg (α:=ℝ) n]
 
 private noncomputable def sourceCoeff (n : ℕ) : ℝ := coeff n normalizedExp
-private noncomputable def sourceMoment (n : ℕ) : ℝ := coeff n (euler normalizedExp)
-private noncomputable def sourceDelta (n : ℕ) : ℝ := coeff n (difference (euler normalizedExp))
-private noncomputable def sourceDiff (n : ℕ) : ℝ := sourceMoment (n+1) - sourceMoment n
+private noncomputable def q16 (n : ℕ) : ℝ := coeff n (euler normalizedExp)
+private noncomputable def sourceDelta (n : ℕ) : ℝ := coeff n (q8 (euler normalizedExp))
+private noncomputable def sourceDiff (n : ℕ) : ℝ := q16 (n+1) - q16 n
 
-private theorem sourceMoment_eq (n : ℕ) : sourceMoment n = n * sourceCoeff n :=
+private theorem sourceMoment_eq (n : ℕ) : q16 n = n * sourceCoeff n :=
   coeff_euler _ _
 
 private theorem sourceDelta_succ (n : ℕ) : sourceDelta (n+1) = sourceDiff n :=
   coeff_difference_succ _ _
 
 private theorem sourceMoment_conv (n : ℕ) :
-    sourceMoment n = convolution remainderCoeff modelMoment n +
-      convolution (fun j => coeff j (euler remainderSeries)) modelCoeff n := by
+    q16 n = convolution q15 q7 n +
+      convolution (fun j => coeff j (euler q13)) modelCoeff n := by
   have h : euler normalizedExp =
-      remainderSeries * euler modelSeries + euler remainderSeries * modelSeries := by
+      q13 * euler q14 + euler q13 * q14 := by
     rw [normalizedExp_factor, euler_mul]
     ring
-  simp only [sourceMoment, h, map_add, coeff_mul_range]
+  simp only [q16, h, map_add, coeff_mul_range]
   rfl
 
 private theorem sourceDelta_conv (n : ℕ) :
-    sourceDelta n = convolution remainderCoeff modelDelta n +
-      convolution (fun j => coeff j (euler remainderSeries)) (fun j => coeff j (difference modelSeries)) n := by
-  have h : difference (euler normalizedExp) = remainderSeries * difference (euler modelSeries) +
-      euler remainderSeries * difference modelSeries := by
+    sourceDelta n = convolution q15 modelDelta n +
+      convolution (fun j => coeff j (euler q13)) (fun j => coeff j (q8 q14)) n := by
+  have h : q8 (euler normalizedExp) = q13 * q8 (euler q14) +
+      euler q13 * q8 q14 := by
     rw [normalizedExp_factor, euler_mul]
-    unfold difference
+    unfold q8
     ring
   simp only [sourceDelta, h, map_add, coeff_mul_range]
   rfl
 
 private theorem sourceODE :
-    difference (difference (derivative ℝ normalizedExp)) + C (2:ℝ)*normalizedExp =
-      derivative ℝ remainderSeries * difference (difference modelSeries) := by
+    q8 (q8 (derivative ℝ normalizedExp)) + C (2:ℝ)*normalizedExp =
+      derivative ℝ q13 * q8 (q8 q14) := by
   have h := modelODE
   rw [map_neg] at h
   rw [normalizedExp_factor, Derivation.leibniz]
-  simp only [difference, smul_eq_mul] at h ⊢
-  linear_combination remainderSeries * h
+  simp only [q8, smul_eq_mul] at h ⊢
+  linear_combination q13 * h
 
 private noncomputable def sourceResidual (n : ℕ) : ℝ :=
   sourceDiff (n+1) - sourceDiff n + 2*sourceCoeff (n+1)
 
 private theorem sourceResidual_conv (n : ℕ) :
-    sourceResidual n = convolution (fun j => coeff j (derivative ℝ remainderSeries))
-      (fun j => coeff j (difference (difference modelSeries))) (n+1) := by
+    sourceResidual n = convolution (fun j => coeff j (derivative ℝ q13))
+      (fun j => coeff j (q8 (q8 q14))) (n+1) := by
   have h := congrArg (coeff (n+1)) sourceODE
   rw [map_add, ← coeff_difference_euler_succ, coeff_difference_succ, coeff_C_mul, coeff_mul_range] at h
   change sourceDelta ((n+1)+1) - sourceDelta (n+1) + 2*sourceCoeff (n+1) = _ at h
@@ -1371,34 +1371,34 @@ private theorem sourceResidual_conv (n : ℕ) :
   exact h
 
 private theorem tendsto_normalized_of_bound {f : ℕ → ℝ} {p q : ℕ} (hpq : p < q) {K : ℝ}
-    (hK : 0 ≤ K) (h : ∀ n, ‖f n‖ ≤ K*amplitude n / rootIndex n^q) :
-    Tendsto (fun n => f n * rootIndex n^p / amplitude n) atTop (𝓝 0) := by
+    (hK : 0 ≤ K) (h : ∀ n, ‖f n‖ ≤ K*q5 n / q1 n^q) :
+    Tendsto (fun n => f n * q1 n^p / q5 n) atTop (𝓝 0) := by
   apply squeeze_zero_norm' _ (rootIndex_tendsto.const_div_atTop K)
   filter_upwards with n
-  have hr := rootIndex_pos n
-  have ha := amplitude_pos n
+  have hr := q3 n
+  have ha := q18 n
   rw [norm_div, norm_mul, norm_pow, Real.norm_of_nonneg hr.le, Real.norm_of_nonneg ha.le]
   calc
-    _ ≤ (K*amplitude n / rootIndex n^q)*rootIndex n^p / amplitude n := by gcongr; exact h n
-    _ ≤ (K*amplitude n / rootIndex n^(p+1))*rootIndex n^p / amplitude n := by
+    _ ≤ (K*q5 n / q1 n^q)*q1 n^p / q5 n := by gcongr; exact h n
+    _ ≤ (K*q5 n / q1 n^(p+1))*q1 n^p / q5 n := by
       have hden := pow_le_pow_right₀ (one_le_rootIndex n) hpq
-      have hh := div_le_div_of_nonneg_left (show 0 ≤ K*amplitude n by positivity)
+      have hh := div_le_div_of_nonneg_left (show 0 ≤ K*q5 n by positivity)
         (pow_pos hr (p+1)) hden
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hh (pow_nonneg hr.le _)) ha.le
     _ = _ := by rw [pow_succ]; field_simp
 
 private theorem sourceMoment_approx :
-    Tendsto (fun n => (sourceMoment (n+1) - (∑' j, remainderCoeff j)*modelMoment (n+1)) /
-      amplitude n) atTop (𝓝 0) := by
-  let h := remainderCoeff
-  let g (j : ℕ) := coeff j (euler remainderSeries)
+    Tendsto (fun n => (q16 (n+1) - (∑' j, q15 j)*q7 (n+1)) /
+      q5 n) atTop (𝓝 0) := by
+  let h := q15
+  let g (j : ℕ) := coeff j (euler q13)
   have h1 := tendsto_normalized_of_bound (f := fun n =>
-    convolution h modelMoment (n+1) - (∑' j, h j)*modelMoment (n+1)) (p := 0) (q := 1)
+    convolution h q7 (n+1) - (∑' j, h j)*q7 (n+1)) (p := 0) (q := 1)
     (by decide)
     (K := 2 * ∑' j, ‖h j‖ * ((j:ℝ)+1)^2) (by positivity) (fun n => by
-      have he := convolution_error_bound h modelMoment (C := 2) (by norm_num) 1
+      have he := convolution_error_bound h q7 (C := 2) (by norm_num) 1
         (summable_remainderCoeff_shifted_poly 2)
-        (fun i m hm => by simpa only [modelDiff, pow_one] using modelDiff_bound hm)
+        (fun i m hm => by simpa only [q9, pow_one] using modelDiff_bound hm)
         modelMoment_zero n
       simp only [pow_one] at he ⊢
       refine he.trans_eq ?_
@@ -1412,15 +1412,15 @@ private theorem sourceMoment_approx :
   apply (by simpa only [add_zero] using h1.add h2 : Tendsto _ _ (𝓝 (0:ℝ))).congr'
   filter_upwards with n
   rw [sourceMoment_conv, pow_zero]
-  change (convolution h modelMoment (n+1) - _)*1 / amplitude n +
-    convolution g modelCoeff (n+1)*1 / amplitude n = _
+  change (convolution h q7 (n+1) - _)*1 / q5 n +
+    convolution g modelCoeff (n+1)*1 / q5 n = _
   ring
 
 private theorem sourceDiff_approx :
-    Tendsto (fun n => (sourceDiff n - (∑' j, remainderCoeff j)*modelDiff n) *
-      rootIndex n / amplitude n) atTop (𝓝 0) := by
-  let h := remainderCoeff
-  let g (j : ℕ) := coeff j (euler remainderSeries)
+    Tendsto (fun n => (sourceDiff n - (∑' j, q15 j)*q9 n) *
+      q1 n / q5 n) atTop (𝓝 0) := by
+  let h := q15
+  let g (j : ℕ) := coeff j (euler q13)
   have h1 := tendsto_normalized_of_bound (f := fun n =>
     convolution h modelDelta (n+1) - (∑' j, h j)*modelDelta (n+1)) (p := 1) (q := 2)
     (by decide)
@@ -1434,7 +1434,7 @@ private theorem sourceDiff_approx :
       refine he.trans_eq ?_
       ring)
   have h2 := tendsto_normalized_of_bound (f := fun n =>
-      convolution g (fun j => coeff j (difference modelSeries)) (n+1))
+      convolution g (fun j => coeff j (q8 q14)) (n+1))
     (p := 1) (q := 3) (by decide)
     (K := 200 * ∑' j, ‖g j‖ * ((j:ℝ)+1)^3) (by positivity) (fun n => by
       refine (convolution_bound g _ (C := 200) (by norm_num) 3
@@ -1446,8 +1446,8 @@ private theorem sourceDiff_approx :
   ring
 
 private theorem sourceResidual_small :
-    Tendsto (fun n => sourceResidual n * rootIndex n^2 / amplitude n) atTop (𝓝 0) := by
-  let g (j : ℕ) := coeff j (derivative ℝ remainderSeries)
+    Tendsto (fun n => sourceResidual n * q1 n^2 / q5 n) atTop (𝓝 0) := by
+  let g (j : ℕ) := coeff j (derivative ℝ q13)
   refine tendsto_normalized_of_bound (p := 2) (q := 3) (by decide)
     (K := 1800 * ∑' j, ‖g j‖ * ((j:ℝ)+1)^3) (by positivity) (fun n => ?_)
   rw [sourceResidual_conv]
@@ -1458,16 +1458,16 @@ private theorem sourceResidual_small :
 end Transfer
 
 /- The real coordinate of the complex state is the rescaled moment. Its imaginary
-   coordinate is the negative first difference divided by qₙ = √(2/(n + 1)).
+   coordinate is the negative first q8 divided by qₙ = √(2/(n + 1)).
    The ratio of successive states is 1 + i qₙ + o(qₙ). -/
 section Phase
 
 open Filter Topology Complex
 
-private noncomputable def mesh (n : ℕ) : ℝ := Real.sqrt 2 / rootIndex n
+private noncomputable def mesh (n : ℕ) : ℝ := Real.sqrt 2 / q1 n
 
 private theorem mesh_pos (n : ℕ) : 0 < mesh n :=
-  div_pos (by positivity) (rootIndex_pos _)
+  div_pos (by positivity) (q3 _)
 
 private theorem mesh_sq (n : ℕ) : (mesh n)^2 = 2/((n:ℝ)+1) := by
   rw [mesh, div_pow, rootIndex_sq, Real.sq_sqrt (by norm_num)]
@@ -1476,15 +1476,15 @@ private theorem mesh_tendsto : Tendsto mesh atTop (𝓝 0) :=
   rootIndex_tendsto.const_div_atTop _
 
 private theorem rootIndex_step (n : ℕ) :
-    (rootIndex (n+1)-rootIndex n)*(rootIndex (n+1)+rootIndex n)=1 := by
+    (q1 (n+1)-q1 n)*(q1 (n+1)+q1 n)=1 := by
   have h := rootIndex_sq (n+1)
   push_cast at h
   linear_combination h - rootIndex_sq n
 
-private theorem rootIndex_step_pos (n : ℕ) : 0 < rootIndex (n+1)-rootIndex n := by
+private theorem rootIndex_step_pos (n : ℕ) : 0 < q1 (n+1)-q1 n := by
   have h := rootIndex_step n
   exact pos_of_mul_pos_left (h.symm ▸ zero_lt_one)
-    (add_nonneg (rootIndex_pos _).le (rootIndex_pos _).le)
+    (add_nonneg (q3 _).le (q3 _).le)
 
 private noncomputable def meshCorrection (n : ℕ) : ℝ :=
   (mesh n / mesh (n+1) - 1) / mesh n
@@ -1494,12 +1494,12 @@ private theorem meshCorrection_tendsto : Tendsto meshCorrection atTop (𝓝 0) :
         (rootIndex_tendsto.comp (tendsto_add_atTop_nat 1))).const_mul_atTop
           (show 0 < Real.sqrt 2 by positivity)
   have he (n : ℕ) : meshCorrection n =
-      1 / (Real.sqrt 2 * (rootIndex n + rootIndex (n+1))) := by
+      1 / (Real.sqrt 2 * (q1 n + q1 (n+1))) := by
     have hc : Real.sqrt (2:ℝ) ≠ 0 := by positivity
-    have ha := (rootIndex_pos n).ne'
-    have hb := (rootIndex_pos (n+1)).ne'
-    have hab : rootIndex n + rootIndex (n+1) ≠ 0 :=
-      (add_pos (rootIndex_pos _) (rootIndex_pos _)).ne'
+    have ha := (q3 n).ne'
+    have hb := (q3 (n+1)).ne'
+    have hab : q1 n + q1 (n+1) ≠ 0 :=
+      (add_pos (q3 _) (q3 _)).ne'
     rw [meshCorrection, mesh, mesh]
     field_simp [hc, ha, hb, hab]
     linear_combination rootIndex_step n
@@ -1514,27 +1514,27 @@ private theorem sourceCoeff_ne_zero (n : ℕ) : sourceCoeff n ≠ 0 := by
 private noncomputable def vector (x y : ℝ) : ℂ := (x:ℂ) - (y:ℂ)*I
 
 private noncomputable def modelState (n : ℕ) : ℂ :=
-  vector (modelMoment (n+1)) (modelDiff n / mesh n)
+  vector (q7 (n+1)) (q9 n / mesh n)
 
-private noncomputable def sourceState (n : ℕ) : ℂ :=
-  vector (sourceMoment (n+1)) (sourceDiff n / mesh n)
+private noncomputable def q6 (n : ℕ) : ℂ :=
+  vector (q16 (n+1)) (sourceDiff n / mesh n)
 
-private theorem sourceState_ne_zero (n : ℕ) : sourceState n ≠ 0 := by
+private theorem sourceState_ne_zero (n : ℕ) : q6 n ≠ 0 := by
   intro h
   have hre := congrArg Complex.re h
-  simp [sourceState, vector, sourceMoment_eq, sourceCoeff_ne_zero] at hre
+  simp [q6, vector, sourceMoment_eq, sourceCoeff_ne_zero] at hre
   linarith [Nat.cast_nonneg (α:=ℝ) n]
 
-private theorem norm_modelState_ge (n : ℕ) : amplitude n ≤ 2 * ‖modelState n‖ := by
-  let x := modelMoment (n+1)
-  let d := modelDiff n
+private theorem norm_modelState_ge (n : ℕ) : q5 n ≤ 2 * ‖modelState n‖ := by
+  let x := q7 (n+1)
+  let d := q9 n
   let y := d/mesh n
   have hn : (0:ℝ) ≤ n := by positivity
   have hy : y^2 = ((n:ℝ)+1)/2 * d^2 := by
     change (d/mesh n)^2 = _
     rw [div_pow, mesh_sq]
     field_simp
-  have hz : modelMoment n = x-d := by simp [x, d, modelDiff]
+  have hz : q7 n = x-d := by simp [x, d, q9]
   have hE : energy n = x^2-x*d+y^2 := by
     rw [energy, hz, hy]
     change x * (x-d) + ((n:ℝ)+1)/2 * d^2 = _
@@ -1545,16 +1545,16 @@ private theorem norm_modelState_ge (n : ℕ) : amplitude n ≤ 2 * ‖modelState
   have hd : d^2 ≤ 2*y^2 := by
     rw [hy]
     nlinarith only [mul_nonneg hn (sq_nonneg d)]
-  apply (sq_le_sq₀ (amplitude_pos n).le (by positivity)).mp
+  apply (sq_le_sq₀ (q18 n).le (by positivity)).mp
   rw [amplitude_sq, mul_pow, hnorm, hE]
   nlinarith only [hd, sq_nonneg (x+d/2), sq_nonneg x, sq_nonneg y]
 
-private noncomputable def remainderMass : ℝ := ∑' j, remainderCoeff j
+private noncomputable def remainderMass : ℝ := ∑' j, q15 j
 
 private theorem remainderMass_pos : 0 < remainderMass := remainderCoeff_sum_pos
 
 private theorem state_approx :
-    Tendsto (fun n => (sourceState n - (remainderMass:ℂ)*modelState n) / (amplitude n:ℂ))
+    Tendsto (fun n => (q6 n - (remainderMass:ℂ)*modelState n) / (q5 n:ℂ))
       atTop (𝓝 0) := by
   have hre := (Complex.continuous_ofReal.tendsto 0).comp sourceMoment_approx
   have himReal := sourceDiff_approx.div_const (Real.sqrt 2)
@@ -1565,31 +1565,31 @@ private theorem state_approx :
   refine h.congr (fun n => ?_)
   dsimp only [Function.comp_apply]
   apply Complex.ext <;>
-    simp only [sourceState, modelState, vector, div_ofReal_re, div_ofReal_im, sub_re,
+    simp only [q6, modelState, vector, div_ofReal_re, div_ofReal_im, sub_re,
       sub_im, re_ofReal_mul, im_ofReal_mul, mul_I_re, mul_I_im, ofReal_re, ofReal_im,
       neg_zero, sub_zero, zero_sub]
   · rfl
   · have hc : Real.sqrt (2:ℝ) ≠ 0 := by positivity
     rw [mesh]
-    field_simp [hc, (rootIndex_pos n).ne', (amplitude_pos n).ne']
+    field_simp [hc, (q3 n).ne', (q18 n).ne']
     unfold remainderMass
     ring
 
 private theorem eventually_sourceState_lower :
-    ∀ᶠ n in atTop, (remainderMass/4)*amplitude n ≤ ‖sourceState n‖ := by
+    ∀ᶠ n in atTop, (remainderMass/4)*q5 n ≤ ‖q6 n‖ := by
   have hR := remainderMass_pos
   have h0 : 0 < remainderMass/4 := by positivity
-  have ht : Tendsto (fun n => ‖(sourceState n - (remainderMass:ℂ)*modelState n) /
-      (amplitude n:ℂ)‖) atTop (𝓝 0) := by simpa only [norm_zero] using state_approx.norm
+  have ht : Tendsto (fun n => ‖(q6 n - (remainderMass:ℂ)*modelState n) /
+      (q5 n:ℂ)‖) atTop (𝓝 0) := by simpa only [norm_zero] using state_approx.norm
   filter_upwards [(tendsto_order.mp ht).2 _ h0] with n hn
-  rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (amplitude_pos n).le,
-    div_lt_iff₀ (amplitude_pos n)] at hn
-  have htri := norm_sub_le (sourceState n) (sourceState n - (remainderMass:ℂ)*modelState n)
+  rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (q18 n).le,
+    div_lt_iff₀ (q18 n)] at hn
+  have htri := norm_sub_le (q6 n) (q6 n - (remainderMass:ℂ)*modelState n)
   rw [sub_sub_cancel, norm_mul, Complex.norm_real, Real.norm_of_nonneg hR.le] at htri
   nlinarith only [hn, htri, mul_le_mul_of_nonneg_left (norm_modelState_ge n) hR.le]
 
 private theorem residual_div_state_tendsto :
-    Tendsto (fun n => ((sourceResidual n:ℂ)/(mesh n:ℂ)^2) / sourceState n)
+    Tendsto (fun n => ((sourceResidual n:ℂ)/(mesh n:ℂ)^2) / q6 n)
       atTop (𝓝 0) := by
   let k := remainderMass/4
   have hk : 0 < k := by unfold k; positivity [remainderMass_pos]
@@ -1597,35 +1597,35 @@ private theorem residual_div_state_tendsto :
   simp only [norm_zero, zero_div] at h
   refine squeeze_zero_norm' ?_ h
   filter_upwards [eventually_sourceState_lower] with n hn
-  have ha := amplitude_pos n
-  have hr := rootIndex_pos n
+  have ha := q18 n
+  have hr := q3 n
   have hq := mesh_pos n
   rw [norm_div, norm_div, norm_pow, Complex.norm_real, Complex.norm_real,
     Real.norm_of_nonneg hq.le, norm_div, norm_mul, norm_pow,
     Real.norm_of_nonneg hr.le, Real.norm_of_nonneg ha.le, mesh_sq, ← rootIndex_sq]
-  change ‖sourceResidual n‖ / (2 / rootIndex n^2) / ‖sourceState n‖ ≤
-    ‖sourceResidual n‖ * rootIndex n^2 / amplitude n / (2*k)
+  change ‖sourceResidual n‖ / (2 / q1 n^2) / ‖q6 n‖ ≤
+    ‖sourceResidual n‖ * q1 n^2 / q5 n / (2*k)
   calc
-    _ ≤ ‖sourceResidual n‖ / (2/rootIndex n^2) / (k*amplitude n) :=
+    _ ≤ ‖sourceResidual n‖ / (2/q1 n^2) / (k*q5 n) :=
       div_le_div_of_nonneg_left (by positivity) (mul_pos hk ha) hn
     _ = _ := by field_simp
 
 private theorem sourceDiff_step (n : ℕ) :
-    sourceDiff (n+1) = sourceDiff n - mesh n^2*sourceMoment (n+1) + sourceResidual n := by
+    sourceDiff (n+1) = sourceDiff n - mesh n^2*q16 (n+1) + sourceResidual n := by
   rw [sourceResidual, mesh_sq, sourceMoment_eq, Nat.cast_add, Nat.cast_one]
   have hn : (0:ℝ) < (n:ℝ)+1 := by positivity
   field_simp
   ring
 
-private noncomputable def stepRatio (n : ℕ) : ℂ := sourceState (n+1) / sourceState n
+private noncomputable def stepRatio (n : ℕ) : ℂ := q6 (n+1) / q6 n
 
 private theorem stepRatio_firstOrder :
     Tendsto (fun n => (stepRatio n-1)/(mesh n:ℂ)) atTop (𝓝 I) := by
   let Q (n : ℕ) : ℂ := (mesh n:ℂ)
   let T (n : ℕ) : ℂ := (meshCorrection n:ℂ)
-  let U (n : ℕ) : ℂ := (sourceMoment (n+1):ℂ) / sourceState n
-  let V (n : ℕ) : ℂ := ((sourceDiff n/mesh n:ℝ):ℂ) / sourceState n
-  let E (n : ℕ) : ℂ := ((sourceResidual n:ℂ)/Q n^2) / sourceState n
+  let U (n : ℕ) : ℂ := (q16 (n+1):ℂ) / q6 n
+  let V (n : ℕ) : ℂ := ((sourceDiff n/mesh n:ℝ):ℂ) / q6 n
+  let E (n : ℕ) : ℂ := ((sourceResidual n:ℂ)/Q n^2) / q6 n
   have hQ : Tendsto Q atTop (𝓝 0) := by
     simpa only [Q, Function.comp_def, ofReal_zero] using (Complex.continuous_ofReal.tendsto 0).comp mesh_tendsto
   have hT : Tendsto T atTop (𝓝 0) := by
@@ -1633,16 +1633,16 @@ private theorem stepRatio_firstOrder :
   have hE : Tendsto E atTop (𝓝 0) := residual_div_state_tendsto
   have hU : IsBoundedUnder (· ≤ ·) atTop (norm ∘ U) := by
     refine ⟨1, eventually_map.mpr (Eventually.of_forall (fun n => ?_))⟩
-    change ‖(sourceMoment (n+1):ℂ)/sourceState n‖ ≤ 1
+    change ‖(q16 (n+1):ℂ)/q6 n‖ ≤ 1
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, div_le_one (norm_pos_iff.mpr (sourceState_ne_zero n))]
-    have h := Complex.abs_re_le_norm (sourceState n)
-    simpa [sourceState, vector] using h
+    have h := Complex.abs_re_le_norm (q6 n)
+    simpa [q6, vector] using h
   have hV : IsBoundedUnder (· ≤ ·) atTop (norm ∘ V) := by
     refine ⟨1, eventually_map.mpr (Eventually.of_forall (fun n => ?_))⟩
-    change ‖((sourceDiff n/mesh n:ℝ):ℂ)/sourceState n‖ ≤ 1
+    change ‖((sourceDiff n/mesh n:ℝ):ℂ)/q6 n‖ ≤ 1
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, div_le_one (norm_pos_iff.mpr (sourceState_ne_zero n))]
-    have h := Complex.abs_im_le_norm (sourceState n)
-    simpa [sourceState, vector] using h
+    have h := Complex.abs_im_le_norm (q6 n)
+    simpa [q6, vector] using h
   have hQU : Tendsto (fun n => Q n * U n) atTop (𝓝 0) :=
     NormedField.tendsto_zero_smul_of_tendsto_zero_of_bounded hQ hU
   have hTV : Tendsto (fun n => T n * V n) atTop (𝓝 0) :=
@@ -1655,15 +1655,15 @@ private theorem stepRatio_firstOrder :
   have h'' := h.sub h'
   simp only [mul_zero, zero_mul, sub_zero, add_zero] at h''
   refine h''.congr (fun n => ?_)
-  have hx : sourceMoment (n+1+1) = sourceMoment (n+1) + sourceDiff (n+1) := by
+  have hx : q16 (n+1+1) = q16 (n+1) + sourceDiff (n+1) := by
     rw [sourceDiff]
     ring
   have hD := sourceDiff_step n
   have hq (j : ℕ) : (mesh j:ℂ) ≠ 0 := by exact_mod_cast (mesh_pos j).ne'
   simp only [Q, T, E, U, V, stepRatio]
-  have hs : sourceState (n+1) = vector (sourceMoment (n+1) + sourceDiff (n+1))
-      (sourceDiff (n+1)/mesh (n+1)) := by rw [sourceState, hx]
-  have hs' : sourceState n = vector (sourceMoment (n+1)) (sourceDiff n/mesh n) := rfl
+  have hs : q6 (n+1) = vector (q16 (n+1) + sourceDiff (n+1))
+      (sourceDiff (n+1)/mesh (n+1)) := by rw [q6, hx]
+  have hs' : q6 n = vector (q16 (n+1)) (sourceDiff n/mesh n) := rfl
   rw [hs, hD]
   simp only [vector, meshCorrection, ofReal_sub, ofReal_add, ofReal_mul, ofReal_div,
     ofReal_one, ofReal_pow]
@@ -1716,11 +1716,11 @@ open Filter Topology Complex
 open scoped Classical
 
 private noncomputable def phase : ℕ → ℝ
-  | 0 => (sourceState 0).arg
+  | 0 => (q6 0).arg
   | n+1 => phase n + (stepRatio n).arg
 
 private theorem phase_direction (n : ℕ) :
-    Complex.exp ((phase n:ℂ)*I) = sourceState n / (‖sourceState n‖:ℂ) := by
+    Complex.exp ((phase n:ℂ)*I) = q6 n / (‖q6 n‖:ℂ) := by
   have harg (z : ℂ) (hz : z ≠ 0) : Complex.exp ((z.arg:ℂ)*I) = z/(‖z‖:ℂ) := by
     apply (eq_div_iff (by exact_mod_cast norm_ne_zero_iff.mpr hz)).mpr
     rw [mul_comm, norm_mul_exp_arg_mul_I]
@@ -1730,16 +1730,16 @@ private theorem phase_direction (n : ℕ) :
     rw [phase, ofReal_add, add_mul, Complex.exp_add, ih,
       harg (stepRatio n) (div_ne_zero (sourceState_ne_zero (n+1)) (sourceState_ne_zero n))]
     rw [stepRatio, norm_div, ofReal_div]
-    have hn (m : ℕ) : (‖sourceState m‖:ℂ) ≠ 0 := by
+    have hn (m : ℕ) : (‖q6 m‖:ℂ) ≠ 0 := by
       exact_mod_cast norm_ne_zero_iff.mpr (sourceState_ne_zero m)
     field_simp [sourceState_ne_zero n, hn n, hn (n+1)]
 
 private theorem phase_cos (n : ℕ) :
-    sourceMoment (n+1) = ‖sourceState n‖ * Real.cos (phase n) := by
+    q16 (n+1) = ‖q6 n‖ * Real.cos (phase n) := by
   have h := congrArg Complex.re (phase_direction n)
   rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin] at h
   simp only [add_re, ofReal_re, mul_I_re, ofReal_im, neg_zero, add_zero, div_ofReal_re,
-    sourceState, vector, sub_re, sub_zero] at h
+    q6, vector, sub_re, sub_zero] at h
   have hn := norm_ne_zero_iff.mpr (sourceState_ne_zero n)
   have hc := (eq_div_iff hn).mp h
   linarith
@@ -1749,13 +1749,13 @@ private theorem phase_step (n : ℕ) : phase (n+1) - phase n = (stepRatio n).arg
   ring
 
 private theorem meshCorrection_eq (n : ℕ) :
-    meshCorrection n = (rootIndex (n+1)-rootIndex n)/Real.sqrt 2 := by
+    meshCorrection n = (q1 (n+1)-q1 n)/Real.sqrt 2 := by
   have hc : Real.sqrt (2:ℝ) ≠ 0 := by positivity
   rw [meshCorrection, mesh, mesh]
-  field_simp [(rootIndex_pos n).ne', (rootIndex_pos (n+1)).ne', hc]
+  field_simp [(q3 n).ne', (q3 (n+1)).ne', hc]
 
 private theorem phase_step_ratio :
-    Tendsto (fun n => (phase (n+1)-phase n)/(rootIndex (n+1)-rootIndex n)) atTop
+    Tendsto (fun n => (phase (n+1)-phase n)/(q1 (n+1)-q1 n)) atTop
       (𝓝 (2*Real.sqrt 2)) := by
   have h := (mesh_tendsto.mul meshCorrection_tendsto).const_add 2 |>.const_mul (Real.sqrt 2)
   have ht := arg_stepRatio.mul h
@@ -1764,7 +1764,7 @@ private theorem phase_step_ratio :
   rw [phase_step, meshCorrection_eq, mesh]
   have hc : Real.sqrt (2:ℝ) ≠ 0 := by positivity
   have hr := rootIndex_step_pos n
-  have hn := rootIndex_pos n
+  have hn := q3 n
   field_simp [hc, hr.ne', hn.ne']
   linear_combination ((stepRatio n).arg) * rootIndex_step n
 
@@ -1803,7 +1803,7 @@ private theorem tendsto_ratio_of_step {v w : ℕ → ℝ} {L : ℝ} (hw : Tendst
   dsimp [D] at hh
   linarith [hb n hn]
 
-private theorem phase_growth : Tendsto (fun n => phase n/rootIndex n) atTop
+private theorem phase_growth : Tendsto (fun n => phase n/q1 n) atTop
     (𝓝 (2*Real.sqrt 2)) :=
   tendsto_ratio_of_step rootIndex_tendsto rootIndex_step_pos phase_step_ratio
 
@@ -1818,19 +1818,19 @@ private theorem eventually_phase_step :
   rw [phase_step]
   exact ⟨(div_pos_iff_of_pos_right (mesh_pos n)).mp hs, he⟩
 
-private noncomputable def phaseIndex (n : ℕ) : ℤ := ⌊phase n/Real.pi + 1/2⌋
+private noncomputable def q11 (n : ℕ) : ℤ := ⌊phase n/Real.pi + 1/2⌋
 
 private theorem phaseIndex_sandwich (n : ℕ) :
-    phase n/Real.pi - 1/2 ≤ (phaseIndex n:ℝ) ∧ (phaseIndex n:ℝ) ≤ phase n/Real.pi + 1/2 := by
+    phase n/Real.pi - 1/2 ≤ (q11 n:ℝ) ∧ (q11 n:ℝ) ≤ phase n/Real.pi + 1/2 := by
   constructor
   · have h := Int.lt_floor_add_one (phase n/Real.pi+1/2)
-    change phase n/Real.pi+1/2 < (phaseIndex n:ℝ)+1 at h
+    change phase n/Real.pi+1/2 < (q11 n:ℝ)+1 at h
     linarith
   · exact Int.floor_le _
 
-private theorem phaseIndex_growth : Tendsto (fun n => (phaseIndex n:ℝ)/rootIndex n) atTop
+private theorem phaseIndex_growth : Tendsto (fun n => (q11 n:ℝ)/q1 n) atTop
     (𝓝 (2*Real.sqrt 2/Real.pi)) := by
-  have ht : Tendsto (fun n => (phase n/Real.pi)/rootIndex n) atTop (𝓝 (2*Real.sqrt 2/Real.pi)) :=
+  have ht : Tendsto (fun n => (phase n/Real.pi)/q1 n) atTop (𝓝 (2*Real.sqrt 2/Real.pi)) :=
     (phase_growth.div_const _).congr (fun n => by rw [div_right_comm])
   have hz := rootIndex_tendsto.const_div_atTop (1/2:ℝ)
   have h1 := ht.sub hz
@@ -1841,57 +1841,57 @@ private theorem phaseIndex_growth : Tendsto (fun n => (phaseIndex n:ℝ)/rootInd
   · intro n
     dsimp only
     rw [← sub_div]
-    exact div_le_div_of_nonneg_right (phaseIndex_sandwich n).1 (rootIndex_pos n).le
+    exact div_le_div_of_nonneg_right (phaseIndex_sandwich n).1 (q3 n).le
   · intro n
     dsimp only
     rw [← add_div]
-    exact div_le_div_of_nonneg_right (phaseIndex_sandwich n).2 (rootIndex_pos n).le
+    exact div_le_div_of_nonneg_right (phaseIndex_sandwich n).2 (q3 n).le
 
 private theorem phaseIndex_step (n : ℕ) (h0 : 0 ≤ phase (n+1)-phase n)
     (h1 : phase (n+1)-phase n < Real.pi) :
-    phaseIndex n ≤ phaseIndex (n+1) ∧ phaseIndex (n+1) ≤ phaseIndex n+1 := by
+    q11 n ≤ q11 (n+1) ∧ q11 (n+1) ≤ q11 n+1 := by
   constructor
   · apply Int.floor_mono
     exact add_le_add (div_le_div_of_nonneg_right (sub_nonneg.mp h0) Real.pi_pos.le) le_rfl
   · have h := Int.lt_floor_add_one (phase n/Real.pi+1/2)
-    change phase n/Real.pi+1/2 < (phaseIndex n:ℝ)+1 at h
+    change phase n/Real.pi+1/2 < (q11 n:ℝ)+1 at h
     have he : (phase (n+1)-phase n)/Real.pi < 1 := (div_lt_one Real.pi_pos).2 h1
     rw [sub_div] at he
     have hh := (phaseIndex_sandwich (n+1)).2
-    have hlt : (phaseIndex (n+1):ℝ) < ((phaseIndex n+2:ℤ):ℝ) := by push_cast; linarith
-    have hz : phaseIndex (n+1) < phaseIndex n+2 := by exact_mod_cast hlt
+    have hlt : (q11 (n+1):ℝ) < ((q11 n+2:ℤ):ℝ) := by push_cast; linarith
+    have hz : q11 (n+1) < q11 n+2 := by exact_mod_cast hlt
     omega
 
-private theorem sourceMoment_succ_ne_zero (n : ℕ) : sourceMoment (n+1) ≠ 0 := by
+private theorem sourceMoment_succ_ne_zero (n : ℕ) : q16 (n+1) ≠ 0 := by
   rw [sourceMoment_eq]
   exact mul_ne_zero (by positivity) (sourceCoeff_ne_zero _)
 
 private noncomputable def positiveRadius (n : ℕ) : ℝ :=
-  ‖sourceState n‖ * Real.cos (phase n-(phaseIndex n:ℝ)*Real.pi)
+  ‖q6 n‖ * Real.cos (phase n-(q11 n:ℝ)*Real.pi)
 
 private theorem phase_factor_sign (n : ℕ) :
-    sourceMoment (n+1) = (-1:ℝ)^(phaseIndex n) * positiveRadius n := by
+    q16 (n+1) = (-1:ℝ)^(q11 n) * positiveRadius n := by
   rw [phase_cos, positiveRadius]
-  conv_lhs => rw [show phase n = phase n-(phaseIndex n:ℝ)*Real.pi+(phaseIndex n:ℝ)*Real.pi by ring]
+  conv_lhs => rw [show phase n = phase n-(q11 n:ℝ)*Real.pi+(q11 n:ℝ)*Real.pi by ring]
   rw [Real.cos_add_int_mul_pi]
   ring
 
 private theorem positiveRadius_pos (n : ℕ) : 0 < positiveRadius n := by
   apply mul_pos (norm_pos_iff.mpr (sourceState_ne_zero n))
-  let x := phase n-(phaseIndex n:ℝ)*Real.pi
+  let x := phase n-(q11 n:ℝ)*Real.pi
   change 0 < Real.cos x
   have hp := Real.pi_pos
-  have hl := (le_div_iff₀ hp).mp (show (phaseIndex n:ℝ)-1/2 ≤ phase n/Real.pi by
+  have hl := (le_div_iff₀ hp).mp (show (q11 n:ℝ)-1/2 ≤ phase n/Real.pi by
     linarith [(phaseIndex_sandwich n).2])
   have hh := Int.lt_floor_add_one (phase n/Real.pi+1/2)
-  change phase n/Real.pi+1/2 < (phaseIndex n:ℝ)+1 at hh
-  have hu := (div_lt_iff₀ hp).mp (show phase n/Real.pi < (phaseIndex n:ℝ)+1/2 by linarith)
+  change phase n/Real.pi+1/2 < (q11 n:ℝ)+1 at hh
+  have hu := (div_lt_iff₀ hp).mp (show phase n/Real.pi < (q11 n:ℝ)+1/2 by linarith)
   have hle : -(Real.pi/2) ≤ x := by dsimp [x]; linarith
   have hne : x ≠ -(Real.pi/2) := by
     intro he
     have hz : Real.cos x = 0 := by rw [he, Real.cos_neg, Real.cos_pi_div_two]
     have hs := phase_factor_sign n
-    change sourceMoment (n+1) = (-1:ℝ)^(phaseIndex n)*(‖sourceState n‖*Real.cos x) at hs
+    change q16 (n+1) = (-1:ℝ)^(q11 n)*(‖q6 n‖*Real.cos x) at hs
     rw [hz, mul_zero, mul_zero] at hs
     exact sourceMoment_succ_ne_zero n hs
   exact Real.cos_pos_of_mem_Ioo ⟨lt_of_le_of_ne hle hne.symm, by dsimp [x]; linarith⟩
@@ -1922,7 +1922,7 @@ private theorem P_crossing (n : ℕ) :
   exact_mod_cast Iff.rfl
 
 private theorem P_crossing_moments (n : ℕ) :
-    P (n+1) ↔ sourceMoment (n+1)*sourceMoment (n+1+1) < 0 := by
+    P (n+1) ↔ q16 (n+1)*q16 (n+1+1) < 0 := by
   rw [P_crossing, sourceMoment_eq, sourceMoment_eq, mul_mul_mul_comm]
   have h : (0:ℝ) < ((n+1:ℕ):ℝ)*((n+1+1:ℕ):ℝ) := by positivity
   exact ⟨mul_neg_of_pos_of_neg h, fun hneg => neg_of_mul_neg_right hneg h.le⟩
@@ -1930,34 +1930,34 @@ private theorem P_crossing_moments (n : ℕ) :
 private theorem phaseIndex_count_step (n : ℕ) (h0 : 0 ≤ phase (n+1)-phase n)
     (h1 : phase (n+1)-phase n < Real.pi) :
     ((Nat.count P (n+2) : ℕ) : ℤ) - (Nat.count P (n+1):ℤ) =
-      phaseIndex (n+1)-phaseIndex n := by
+      q11 (n+1)-q11 n := by
   classical
   have ⟨hl,hu⟩ := phaseIndex_step n h0 h1
   have hp := P_crossing_moments n
   rw [phase_factor_sign, phase_factor_sign] at hp
-  have hz : (-1:ℝ)^(phaseIndex n) ≠ 0 := zpow_ne_zero _ (by norm_num)
+  have hz : (-1:ℝ)^(q11 n) ≠ 0 := zpow_ne_zero _ (by norm_num)
   rcases eq_or_lt_of_le hl with he|hlt
   · have hn : ¬ P (n+1) := by
       rw [hp, ← he, mul_mul_mul_comm, ← pow_two]
       exact not_lt.mpr (mul_nonneg (sq_nonneg _) (mul_pos (positiveRadius_pos _) (positiveRadius_pos _)).le)
     rw [show n+2=n+1+1 by omega, Nat.count_succ, if_neg hn, add_zero, he, sub_self, sub_self]
-  · have he : phaseIndex (n+1)=phaseIndex n+1 := by omega
+  · have he : q11 (n+1)=q11 n+1 := by omega
     have hs : P (n+1) := by
       rw [hp, he, zpow_add₀ (by norm_num : (-1:ℝ) ≠ 0), zpow_one, mul_mul_mul_comm,
-        show (-1:ℝ)^(phaseIndex n)*((-1:ℝ)^(phaseIndex n)*(-1)) =
-          -((-1:ℝ)^(phaseIndex n))^2 by ring]
+        show (-1:ℝ)^(q11 n)*((-1:ℝ)^(q11 n)*(-1)) =
+          -((-1:ℝ)^(q11 n))^2 by ring]
       exact mul_neg_of_neg_of_pos (neg_neg_of_pos (sq_pos_of_ne_zero hz))
         (mul_pos (positiveRadius_pos _) (positiveRadius_pos _))
     rw [show n+2=n+1+1 by omega, Nat.count_succ, if_pos hs, Nat.cast_add, Nat.cast_one, he]
     ring
 
 private theorem count_growth :
-    Tendsto (fun n => (Nat.count P (n+1):ℝ)/rootIndex n) atTop
+    Tendsto (fun n => (Nat.count P (n+1):ℝ)/q1 n) atTop
       (𝓝 (2*Real.sqrt 2/Real.pi)) := by
   classical
   obtain ⟨N, hN⟩ := eventually_atTop.mp eventually_phase_step
-  let D : ℤ := (Nat.count P (N+1):ℤ)-phaseIndex N
-  have hc (n : ℕ) (hn : N ≤ n) : (Nat.count P (n+1):ℤ) = phaseIndex n+D := by
+  let D : ℤ := (Nat.count P (N+1):ℤ)-q11 N
+  have hc (n : ℕ) (hn : N ≤ n) : (Nat.count P (n+1):ℤ) = q11 n+D := by
     induction n, hn using Nat.le_induction with
     | base => dsimp [D]; ring
     | succ n hn ih =>
@@ -1967,7 +1967,7 @@ private theorem count_growth :
   rw [add_zero] at h
   apply h.congr'
   filter_upwards [eventually_ge_atTop N] with n hn
-  have hr : (Nat.count P (n+1):ℝ) = (phaseIndex n:ℝ)+(D:ℝ) := by exact_mod_cast hc n hn
+  have hr : (Nat.count P (n+1):ℝ) = (q11 n:ℝ)+(D:ℝ) := by exact_mod_cast hc n hn
   rw [← add_div, hr]
 
 private theorem count_unbounded : (Set.ofPred P).Infinite := by
@@ -1975,14 +1975,14 @@ private theorem count_unbounded : (Set.ofPred P).Infinite := by
   intro hf
   have ht := rootIndex_tendsto.const_div_atTop (hf.toFinset.card:ℝ)
   have he := le_of_tendsto_of_tendsto' count_growth ht (fun n =>
-    div_le_div_of_nonneg_right (by exact_mod_cast Nat.count_le_card hf (n+1)) (rootIndex_pos n).le)
+    div_le_div_of_nonneg_right (by exact_mod_cast Nat.count_le_card hf (n+1)) (q3 n).le)
   exact (not_le_of_gt (by positivity [Real.pi_pos] : (0:ℝ)<2*Real.sqrt 2/Real.pi)) he
 
 private theorem quadratic_growth :
     Tendsto (fun n : ℕ => (a n:ℝ)/(n:ℝ)^2) atTop (𝓝 (Real.pi^2/8)) := by
   classical
   have h := count_growth.comp (Nat.nth_strictMono count_unbounded).tendsto_atTop
-  have ht : Tendsto (fun n : ℕ => ((n:ℝ)+1)/rootIndex (Nat.nth P n)) atTop
+  have ht : Tendsto (fun n : ℕ => ((n:ℝ)+1)/q1 (Nat.nth P n)) atTop
       (𝓝 (2*Real.sqrt 2/Real.pi)) := by
     apply h.congr
     intro n
