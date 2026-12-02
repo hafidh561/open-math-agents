@@ -7,12 +7,6 @@ namespace OMA.S_oeis_a229424
 open PowerSeries Finset
 
 
-instance {m q : ℕ} : DecidableRel (@lexLE m q) := fun u v => by unfold lexLE; infer_instance
-
-
-instance {n : ℕ} : DecidablePred (@good n) := fun x => by unfold good; infer_instance
-
-
 /-! ## Lexicographic order on `Fin.cons` -/
 
 /-- Strict lexicographic order. -/
@@ -666,22 +660,13 @@ lemma a_rel (n : ℕ) : a (n + 10) + 36 * a (n + 8) + 126 * a (n + 6) + 84 * a (
     linarith
   · simp
 
-lemma a_v1 : a 1 = 12 := (a_succ' 0).trans kernel_facts.1
-lemma a_v2 : a 2 = 55 := (a_succ' 1).trans kernel_facts.2.1
-lemma a_v3 : a 3 = 222 := (a_succ' 2).trans kernel_facts.2.2.1
-lemma a_v4 : a 4 = 754 := (a_succ' 3).trans kernel_facts.2.2.2.1
-lemma a_v5 : a 5 = 2204 := (a_succ' 4).trans kernel_facts.2.2.2.2.1
-lemma a_v6 : a 6 = 5700 := (a_succ' 5).trans kernel_facts.2.2.2.2.2.1
-lemma a_v7 : a 7 = 13345 := (a_succ' 6).trans kernel_facts.2.2.2.2.2.2.1
-lemma a_v8 : a 8 = 28794 := (a_succ' 7).trans kernel_facts.2.2.2.2.2.2.2.1
-lemma a_v9 : a 9 = 58053 := (a_succ' 8).trans kernel_facts.2.2.2.2.2.2.2.2
 
 /-- Barker's recurrence, for n > 9. -/
 theorem recurrence (n : ℕ) (hn : 9 < n) :
     (a n : ℤ) = 9 * a (n - 1) - 36 * a (n - 2) + 84 * a (n - 3) - 126 * a (n - 4) + 126 * a (n - 5) - 84 * a (n - 6) + 36 * a (n - 7) - 9 * a (n - 8) + a (n - 9) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 10 := ⟨n - 10, by omega⟩
   have h := a_rel k
-  simp only [show k + 10 - 1 = k + 9 by omega, show k + 10 - 2 = k + 8 by omega, show k + 10 - 3 = k + 7 by omega, show k + 10 - 4 = k + 6 by omega, show k + 10 - 5 = k + 5 by omega, show k + 10 - 6 = k + 4 by omega, show k + 10 - 7 = k + 3 by omega, show k + 10 - 8 = k + 2 by omega, show k + 10 - 9 = k + 1 by omega]
+  simp only [Nat.reduceSubDiff]
   have h' : (a (k + 10) : ℤ) + 36 * a (k + 8) + 126 * a (k + 6) + 84 * a (k + 4) + 9 * a (k + 2) =
       9 * (a (k + 9) : ℤ) + 84 * a (k + 7) + 126 * a (k + 5) + 36 * a (k + 3) + a (k + 1) := by exact_mod_cast h
   linarith
@@ -701,58 +686,13 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
   have hc : ∀ k, coeff k A = if k = 0 then (0 : ℚ) else a k := fun k => by rw [hA, coeff_mk]
   simp only [map_add, map_sub, coeff_C_mul, coeff_mul_C, coeff_X_pow, coeff_mul_X_pow',
     hc]
-  have v1 := a_v1
-  have v2 := a_v2
-  have v3 := a_v3
-  have v4 := a_v4
-  have v5 := a_v5
-  have v6 := a_v6
-  have v7 := a_v7
-  have v8 := a_v8
-  have v9 := a_v9
   rcases Nat.lt_or_ge n 10 with hn | hn
-  · interval_cases n <;> simp_all <;> norm_num
+  · interval_cases n <;> simp [a_succ', kernel_facts] <;> norm_num
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 10 := ⟨n - 10, by omega⟩
     have h := a_rel k
     have hq : (a (k + 10) : ℚ) + 36 * a (k + 8) + 126 * a (k + 6) + 84 * a (k + 4) + 9 * a (k + 2) =
         9 * (a (k + 9) : ℚ) + 84 * a (k + 7) + 126 * a (k + 5) + 36 * a (k + 3) + a (k + 1) := by exact_mod_cast h
-    simp only [show k + 10 - 1 = k + 9 by omega,
-      show k + 10 - 2 = k + 8 by omega,
-      show k + 10 - 3 = k + 7 by omega,
-      show k + 10 - 4 = k + 6 by omega,
-      show k + 10 - 5 = k + 5 by omega,
-      show k + 10 - 6 = k + 4 by omega,
-      show k + 10 - 7 = k + 3 by omega,
-      show k + 10 - 8 = k + 2 by omega,
-      show k + 10 - 9 = k + 1 by omega,
-      show ¬ k + 10 = 0 by omega,
-      show ¬ k + 9 = 0 by omega,
-      show ¬ k + 8 = 0 by omega,
-      show ¬ k + 7 = 0 by omega,
-      show ¬ k + 6 = 0 by omega,
-      show ¬ k + 5 = 0 by omega,
-      show ¬ k + 4 = 0 by omega,
-      show ¬ k + 3 = 0 by omega,
-      show ¬ k + 2 = 0 by omega,
-      show ¬ k + 1 = 0 by omega,
-      show 1 ≤ k + 10 by omega,
-      show 2 ≤ k + 10 by omega,
-      show 3 ≤ k + 10 by omega,
-      show 4 ≤ k + 10 by omega,
-      show 5 ≤ k + 10 by omega,
-      show 6 ≤ k + 10 by omega,
-      show 7 ≤ k + 10 by omega,
-      show 8 ≤ k + 10 by omega,
-      show 9 ≤ k + 10 by omega,
-      show ¬ k + 10 = 1 by omega,
-      show ¬ k + 10 = 2 by omega,
-      show ¬ k + 10 = 3 by omega,
-      show ¬ k + 10 = 4 by omega,
-      show ¬ k + 10 = 5 by omega,
-      show ¬ k + 10 = 6 by omega,
-      show ¬ k + 10 = 7 by omega,
-      show ¬ k + 10 = 8 by omega,
-      show ¬ k + 10 = 9 by omega, if_true, if_false]
+    simp only [Nat.reduceSubDiff, Nat.reduceEqDiff, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false, not_false_eq_true, le_add_iff_nonneg_left, zero_le, if_true, if_false]
     linear_combination hq
 
 /-- Both of Barker's conjectures. -/

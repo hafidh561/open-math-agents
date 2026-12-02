@@ -3,11 +3,9 @@ import OMAStatements.S_mo_120509
 open MeasureTheory Complex Real Filter Topology
 open scoped FourierTransform ComplexInnerProductSpace ENNReal
 
-namespace OMA_mo_120509_Proof
-
 /-- The `L²` Fourier transform agrees a.e. with the `L¹` Fourier integral for functions in
 `L¹ ∩ L²`. -/
-private lemma fourier_toLp_ae_eq {f : ℝ → ℂ} (hf1 : Integrable f) (hf2 : MemLp f 2) :
+lemma fourier_toLp_ae_eq {f : ℝ → ℂ} (hf1 : Integrable f) (hf2 : MemLp f 2) :
     ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) =ᵐ[volume] 𝓕 f := by
   have hloc1 : LocallyIntegrable ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) volume :=
     (Lp.memLp (𝓕 (hf2.toLp f))).locallyIntegrable (by norm_num)
@@ -56,7 +54,7 @@ private lemma fourier_toLp_ae_eq {f : ℝ → ℂ} (hf1 : Integrable f) (hf2 : M
   rw [hgs_apply, Complex.real_smul, smul_eq_mul]
 
 /-- The `L¹ → L∞` bilinear bound for the `L²` Fourier transform on `L¹ ∩ L²`. -/
-private lemma norm_integral_fourier_mul_le_L1 {f g : ℝ → ℂ}
+lemma norm_integral_fourier_mul_le_L1 {f g : ℝ → ℂ}
     (hf1 : Integrable f) (hf2 : MemLp f 2) (hg1 : Integrable g) :
     ‖∫ ξ : ℝ, ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ‖ ≤ (∫ t : ℝ, ‖f t‖) * (∫ ξ : ℝ, ‖g ξ‖) := by
   calc
@@ -75,27 +73,19 @@ private lemma norm_integral_fourier_mul_le_L1 {f g : ℝ → ℂ}
             (VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _) (norm_nonneg _)
     _ = (∫ t : ℝ, ‖f t‖) * (∫ ξ : ℝ, ‖g ξ‖) := integral_const_mul _ _
 
-/-- Real part of the integral of a real-valued function coerced to `ℂ`. -/
-private lemma re_integral_ofReal (f : ℝ → ℝ) :
-    (∫ t : ℝ, (f t : ℂ)).re = ∫ t : ℝ, f t := by
-  have h : ∫ t : ℝ, (f t : ℂ) = ((∫ t : ℝ, f t : ℝ) : ℂ) := integral_ofReal
-  rw [h, Complex.ofReal_re]
-
 /-- `‖f‖₂² = ∫ ‖f t‖²` for `f : Lp ℂ 2 volume`. -/
-private lemma lp_norm_sq_eq_integral (f : Lp ℂ 2 (volume : Measure ℝ)) :
+lemma lp_norm_sq_eq_integral (f : Lp ℂ 2 (volume : Measure ℝ)) :
     ‖f‖ ^ 2 = ∫ t : ℝ, ‖f t‖ ^ 2 := by
   have h1 : (⟪f, f⟫).re = ‖f‖ ^ 2 := by
-    rw [inner_self_eq_norm_sq_to_K]
-    norm_cast
+    rw [inner_self_eq_norm_sq_to_K]; norm_cast
   have h2 : ⟪f, f⟫ = ∫ t : ℝ, ((‖f t‖ ^ 2 : ℝ) : ℂ) := by
     rw [L2.inner_def]
     congr 1; ext t
-    rw [inner_self_eq_norm_sq_to_K]
-    norm_cast
-  rw [← h1, h2, re_integral_ofReal]
+    rw [inner_self_eq_norm_sq_to_K]; norm_cast
+  rw [← h1, h2, integral_complex_ofReal, Complex.ofReal_re]
 
 /-- `L²` norm squared of `hf2.toLp f` equals `∫ ‖f t‖²`. -/
-private lemma toLp_norm_sq_eq_integral {f : ℝ → ℂ} (hf2 : MemLp f 2) :
+lemma toLp_norm_sq_eq_integral {f : ℝ → ℂ} (hf2 : MemLp f 2) :
     ‖hf2.toLp f‖ ^ 2 = ∫ t : ℝ, ‖f t‖ ^ 2 := by
   rw [lp_norm_sq_eq_integral]
   refine integral_congr_ae ?_
@@ -103,15 +93,10 @@ private lemma toLp_norm_sq_eq_integral {f : ℝ → ℂ} (hf2 : MemLp f 2) :
   rw [ht]
 
 /-- The `L² → L²` bilinear bound for the `L²` Fourier transform. -/
-private lemma norm_integral_fourier_mul_le_L2 {f g : ℝ → ℂ}
+lemma norm_integral_fourier_mul_le_L2 {f g : ℝ → ℂ}
     (hf2 : MemLp f 2) (hg2 : MemLp g 2) :
     ‖∫ ξ : ℝ, ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ‖ ≤ ‖hf2.toLp f‖ * ‖hg2.toLp g‖ := by
-  have hsg2 : MemLp (fun ξ => star (g ξ)) 2 := by
-    refine ⟨hg2.aestronglyMeasurable.star, ?_⟩
-    have hEq : eLpNorm (fun ξ => star (g ξ)) 2 volume = eLpNorm g 2 volume :=
-      eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun ξ => by simp)
-    rw [hEq]
-    exact hg2.eLpNorm_lt_top
+  have hsg2 : MemLp (fun ξ => star (g ξ)) 2 := hg2.star
   have hinner : ∫ ξ : ℝ, ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ =
       ⟪hsg2.toLp (fun ξ => star (g ξ)), 𝓕 (hf2.toLp f)⟫ := by
     rw [L2.inner_def]
@@ -119,10 +104,9 @@ private lemma norm_integral_fourier_mul_le_L2 {f g : ℝ → ℂ}
     filter_upwards [hsg2.coeFn_toLp] with ξ hξ
     rw [hξ, RCLike.inner_apply, starRingEnd_apply, star_star]
   have hnorm_sg : ‖hsg2.toLp (fun ξ => star (g ξ))‖ = ‖hg2.toLp g‖ := by
-    have hsq : ‖hsg2.toLp (fun ξ => star (g ξ))‖ ^ 2 = ‖hg2.toLp g‖ ^ 2 := by
-      rw [toLp_norm_sq_eq_integral, toLp_norm_sq_eq_integral]
-      congr 1; ext ξ; simp
-    nlinarith [norm_nonneg (hsg2.toLp (fun ξ => star (g ξ))), norm_nonneg (hg2.toLp g)]
+    rw [Lp.norm_toLp, Lp.norm_toLp]
+    change (eLpNorm (star g) 2 volume).toReal = (eLpNorm g 2 volume).toReal
+    rw [eLpNorm_star]
   rw [hinner]
   calc
     ‖⟪hsg2.toLp (fun ξ => star (g ξ)), 𝓕 (hf2.toLp f)⟫‖
@@ -131,38 +115,16 @@ private lemma norm_integral_fourier_mul_le_L2 {f g : ℝ → ℂ}
     _ = ‖hf2.toLp f‖ * ‖hg2.toLp g‖ := mul_comm _ _
 
 /-- Every integrable simple function belongs to `L²`. -/
-private lemma simpleFunc_memLp_two (f : SimpleFunc ℝ ℂ) (hf : Integrable f) : MemLp f 2 := by
-  have hbdd : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C := by
-    use (f.range.image fun a => ‖a‖).sup' (Finset.image_nonempty.2 ⟨f 0, f.mem_range_self 0⟩) id
-    intro x
-    exact Finset.le_sup' (f := id) (Finset.mem_image_of_mem _ (f.mem_range_self x))
-  rcases hbdd with ⟨C, hC⟩
-  have hsq : Integrable (fun x => ‖f x‖ ^ 2) := by
-    refine (hf.norm.const_mul C).mono' (f.measurable.norm.pow_const 2).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun x => ?_)
-    rw [Real.norm_of_nonneg (sq_nonneg _), sq]
-    exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
-  exact (memLp_two_iff_integrable_sq_norm f.measurable.aestronglyMeasurable).2 hsq
+lemma simpleFunc_memLp_two (f : SimpleFunc ℝ ℂ) (hf : Integrable f) : MemLp f 2 :=
+  (f.memLp_iff_integrable (p := 2) (by norm_num) (by norm_num)).2 hf
 
 /-- Preimage of a nonzero value under an integrable simple function has finite measure. -/
-private lemma simpleFunc_measure_preimage_lt_top (f : SimpleFunc ℝ ℂ) (hf : Integrable f)
-    {a : ℂ} (ha : a ≠ 0) : volume (f ⁻¹' {a}) < ⊤ := by
-  by_contra htop
-  rw [not_lt, top_le_iff] at htop
-  have hle : ∫⁻ x, ‖f x‖ₑ ∂volume ≥ ∫⁻ x in f ⁻¹' {a}, ‖f x‖ₑ ∂volume :=
-    setLIntegral_le_lintegral _ _
-  have hset : ∫⁻ x in f ⁻¹' {a}, ‖f x‖ₑ ∂volume = ‖a‖ₑ * volume (f ⁻¹' {a}) := by
-    have : Set.EqOn (fun x => ‖f x‖ₑ) (fun _ => ‖a‖ₑ) (f ⁻¹' {a}) := by
-      intro x hx
-      have hfx : f x = a := Set.mem_singleton_iff.1 hx
-      dsimp only
-      rw [hfx]
-    rw [setLIntegral_congr_fun (f.measurableSet_preimage {a}) this, setLIntegral_const]
-  rw [hset, htop, ENNReal.mul_top (enorm_ne_zero.2 ha)] at hle
-  exact (lt_top_iff_ne_top.1 hf.hasFiniteIntegral) (top_unique hle)
+lemma simpleFunc_measure_preimage_lt_top (f : SimpleFunc ℝ ℂ) (hf : Integrable f)
+    {a : ℂ} (ha : a ≠ 0) : volume (f ⁻¹' {a}) < ⊤ :=
+  (f.integrable_iff_finMeasSupp.1 hf).meas_preimage_singleton_ne_zero ha
 
 /-- Simple function decomposition into indicators of nonzero fibers. -/
-private lemma simpleFunc_map_eq_sum (f : SimpleFunc ℝ ℂ) (φ : ℂ → ℂ) (hφ0 : φ 0 = 0) (x : ℝ) :
+lemma simpleFunc_map_eq_sum (f : SimpleFunc ℝ ℂ) (φ : ℂ → ℂ) (hφ0 : φ 0 = 0) (x : ℝ) :
     φ (f x) = ∑ a ∈ f.range.erase 0, φ a • (f ⁻¹' {a}).indicator (fun _ => (1 : ℂ)) x := by
   by_cases hfx : f x = 0
   · rw [hfx, hφ0]
@@ -181,26 +143,17 @@ private lemma simpleFunc_map_eq_sum (f : SimpleFunc ℝ ℂ) (φ : ℂ → ℂ) 
 
 /-- Mapping an integrable simple function by `φ` with `φ 0 = 0` yields an integrable simple
 function. -/
-private lemma simpleFunc_map_integrable (f : SimpleFunc ℝ ℂ) (hf : Integrable f)
-    (φ : ℂ → ℂ) (hφ0 : φ 0 = 0) : Integrable (f.map φ) := by
-  have heq : (f.map φ : ℝ → ℂ) = fun x =>
-      ∑ a ∈ f.range.erase 0, φ a • (f ⁻¹' {a}).indicator (fun _ => (1 : ℂ)) x := by
-    ext x
-    exact simpleFunc_map_eq_sum f φ hφ0 x
-  rw [heq]
-  refine integrable_finsetSum _ fun a ha => ?_
-  have ha0 : a ≠ 0 := (Finset.mem_erase.1 ha).1
-  have hfin : volume (f ⁻¹' {a}) < ⊤ := simpleFunc_measure_preimage_lt_top f hf ha0
-  exact (integrable_indicator_iff (f.measurableSet_preimage {a})).2
-    (integrableOn_const hfin.ne) |>.smul (φ a)
+lemma simpleFunc_map_integrable (f : SimpleFunc ℝ ℂ) (hf : Integrable f)
+    (φ : ℂ → ℂ) (hφ0 : φ 0 = 0) : Integrable (f.map φ) :=
+  (f.integrable_iff_finMeasSupp.1 hf).map hφ0 |>.integrable
 
 /-- Power family for Riesz-Thorin interpolation between `(L¹, L¹)` and `(L², L²)`. -/
-private noncomputable def rtMap (p : ℝ) (z : ℂ) (a : ℂ) : ℂ :=
+noncomputable def rtMap (p : ℝ) (z : ℂ) (a : ℂ) : ℂ :=
   if a = 0 then 0 else ((‖a‖ : ℂ) ^ ((p : ℂ) * (1 - z / 2))) * (a / (‖a‖ : ℂ))
 
-private lemma rtMap_zero (p : ℝ) (z : ℂ) : rtMap p z 0 = 0 := by simp [rtMap]
+lemma rtMap_zero (p : ℝ) (z : ℂ) : rtMap p z 0 = 0 := by simp [rtMap]
 
-private lemma norm_rtMap {p : ℝ} (hp : 0 < p) {z : ℂ} (hz : z.re ≤ 1) (a : ℂ) :
+lemma norm_rtMap {p : ℝ} (hp : 0 < p) {z : ℂ} (hz : z.re ≤ 1) (a : ℂ) :
     ‖rtMap p z a‖ = ‖a‖ ^ (p * (1 - z.re / 2)) := by
   by_cases ha : a = 0
   · have hexp : p * (1 - z.re / 2) ≠ 0 := by
@@ -214,7 +167,7 @@ private lemma norm_rtMap {p : ℝ} (hp : 0 < p) {z : ℂ} (hz : z.re ≤ 1) (a :
     congr 1
     simp [mul_re, sub_re, div_ofNat_re]
 
-private lemma rtMap_at_theta {p : ℝ} (hp : 0 < p) (a : ℂ) :
+lemma rtMap_at_theta {p : ℝ} (hp : 0 < p) (a : ℂ) :
     rtMap p ((2 - 2 / p : ℝ) : ℂ) a = a := by
   by_cases ha : a = 0
   · simp [rtMap, ha]
@@ -229,34 +182,25 @@ private lemma rtMap_at_theta {p : ℝ} (hp : 0 < p) (a : ℂ) :
     exact mul_div_cancel₀ a hnorm0
 
 /-- Pointwise a.e. evaluation of a finite sum in `L²`. -/
-private lemma lp_coeFn_finset_sum {ι : Type*} [DecidableEq ι] (s : Finset ι)
+lemma lp_coeFn_finset_sum {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (u : ι → Lp ℂ 2 (volume : Measure ℝ)) :
     ((∑ i ∈ s, u i : Lp ℂ 2 volume) : ℝ → ℂ) =ᵐ[volume] fun x => ∑ i ∈ s, (u i : ℝ → ℂ) x := by
-  induction s using Finset.induction_on with
-  | empty =>
-    filter_upwards [Lp.coeFn_zero ℂ 2 (volume : Measure ℝ)] with x hx
-    simp only [Finset.sum_empty]
-    exact hx
-  | insert a s ha ih =>
-    filter_upwards [Lp.coeFn_add (u a) (∑ i ∈ s, u i), ih] with x hx1 hx2
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, hx1, Pi.add_apply, hx2]
+  simpa only [Finset.sum_fn] using Lp.coeFn_finsetSum s u
 
 /-- Bilinear Riesz-Thorin bound for normalized integrable simple functions. -/
-private lemma riesz_thorin_simple_unit {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
+lemma riesz_thorin_simple_unit {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
     (f g : SimpleFunc ℝ ℂ) (hf : Integrable f) (hg : Integrable g)
     (hf_p : ∫ x : ℝ, ‖f x‖ ^ p = 1) (hg_p : ∫ x : ℝ, ‖g x‖ ^ p = 1) :
     ‖∫ ξ : ℝ, ((𝓕 ((simpleFunc_memLp_two f hf).toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ‖ ≤ 1 := by
   have hp0 : 0 < p := by linarith
   have hmemA : ∀ a ∈ f.range.erase 0,
-      MemLp ((f ⁻¹' {a}).indicator (fun _ => (1 : ℂ))) 2 := fun a ha => by
-    have ha0 : a ≠ 0 := (Finset.mem_erase.1 ha).1
-    have hfin := simpleFunc_measure_preimage_lt_top f hf ha0
-    exact memLp_indicator_const 2 (f.measurableSet_preimage {a}) (1 : ℂ) (Or.inr hfin.ne)
+      MemLp ((f ⁻¹' {a}).indicator (fun _ => (1 : ℂ))) 2 := fun a ha =>
+    memLp_indicator_const 2 (f.measurableSet_preimage {a}) (1 : ℂ)
+      (Or.inr (simpleFunc_measure_preimage_lt_top f hf (Finset.mem_erase.1 ha).1).ne)
   have hmemB : ∀ b ∈ g.range.erase 0,
-      MemLp ((g ⁻¹' {b}).indicator (fun _ => (1 : ℂ))) 2 := fun b hb => by
-    have hb0 : b ≠ 0 := (Finset.mem_erase.1 hb).1
-    have hfin := simpleFunc_measure_preimage_lt_top g hg hb0
-    exact memLp_indicator_const 2 (g.measurableSet_preimage {b}) (1 : ℂ) (Or.inr hfin.ne)
+      MemLp ((g ⁻¹' {b}).indicator (fun _ => (1 : ℂ))) 2 := fun b hb =>
+    memLp_indicator_const 2 (g.measurableSet_preimage {b}) (1 : ℂ)
+      (Or.inr (simpleFunc_measure_preimage_lt_top g hg (Finset.mem_erase.1 hb).1).ne)
   let indA : ℂ → Lp ℂ 2 volume := fun a =>
     if ha : a ∈ f.range.erase 0 then (hmemA a ha).toLp _ else 0
   let FA : ℂ → Lp ℂ 2 volume := fun a => 𝓕 (indA a)
@@ -490,7 +434,7 @@ private lemma riesz_thorin_simple_unit {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
   exact hH
 
 /-- For `1 ≤ p ≤ 2` and `u ≥ 0`, `u ^ p ≤ u + u ^ 2`. -/
-private lemma rpow_le_add_sq {p u : ℝ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2) (hu : 0 ≤ u) :
+lemma rpow_le_add_sq {p u : ℝ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2) (hu : 0 ≤ u) :
     u ^ p ≤ u + u ^ 2 := by
   by_cases h1 : u ≤ 1
   · calc
@@ -504,7 +448,7 @@ private lemma rpow_le_add_sq {p u : ℝ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2) (hu : 0
       _ ≤ u + u ^ 2 := le_add_of_nonneg_left hu
 
 /-- `‖f‖ ^ p` is integrable whenever `f ∈ L¹ ∩ L²` and `1 ≤ p ≤ 2`. -/
-private lemma integrable_norm_rpow_of_L1_L2 {f : ℝ → ℂ} {p : ℝ}
+lemma integrable_norm_rpow_of_L1_L2 {f : ℝ → ℂ} {p : ℝ}
     (hp1 : 1 ≤ p) (hp2 : p ≤ 2) (hf1 : Integrable f) (hf2 : MemLp f 2) :
     Integrable (fun x : ℝ => ‖f x‖ ^ p) := by
   have hsq : Integrable (fun x : ℝ => ‖f x‖ ^ 2) :=
@@ -516,7 +460,7 @@ private lemma integrable_norm_rpow_of_L1_L2 {f : ℝ → ℂ} {p : ℝ}
   exact rpow_le_add_sq hp1 hp2 (norm_nonneg _)
 
 /-- Bilinear Riesz-Thorin bound for arbitrary integrable simple functions. -/
-private lemma riesz_thorin_simple {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
+lemma riesz_thorin_simple {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
     (f g : SimpleFunc ℝ ℂ) (hf : Integrable f) (hg : Integrable g) :
     ‖∫ ξ : ℝ, ((𝓕 ((simpleFunc_memLp_two f hf).toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ‖ ≤
       (∫ x : ℝ, ‖f x‖ ^ p) ^ (1 / p) * (∫ ξ : ℝ, ‖g ξ‖ ^ p) ^ (1 / p) := by
@@ -536,19 +480,13 @@ private lemma riesz_thorin_simple {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
       (integral_eq_zero_iff_of_nonneg (fun x => Real.rpow_nonneg (norm_nonneg _) _) hfp_int).1 hIfz
     have hf0 : (f : ℝ → ℂ) =ᵐ[volume] 0 := by
       filter_upwards [hae] with x hx
-      have : ‖f x‖ = 0 := by
-        by_contra hne
-        exact (Real.rpow_pos_of_pos (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)) p).ne' hx
-      exact norm_eq_zero.1 this
+      exact norm_eq_zero.1 ((Real.rpow_eq_zero (norm_nonneg _) hp0.ne').1 hx)
     have htoLp0 : hf2.toLp f = 0 := by
       apply Lp.ext
       exact hf2.coeFn_toLp.trans (hf0.trans (Lp.coeFn_zero ℂ 2 volume).symm)
     have hF0 : 𝓕 (hf2.toLp f) = 0 := by rw [htoLp0]; exact map_zero (Lp.fourierTransformₗᵢ ℝ ℂ)
     have hI0 : ∫ ξ : ℝ, ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ = 0 := by
-      rw [hF0]
-      refine integral_eq_zero_of_ae ?_
-      filter_upwards [Lp.coeFn_zero ℂ 2 volume] with ξ hξ
-      rw [hξ]; simp
+      rw [hF0]; simp
     rw [hI0, norm_zero]
     positivity
   · by_cases hIgz : Ig = 0
@@ -556,10 +494,7 @@ private lemma riesz_thorin_simple {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
         (integral_eq_zero_iff_of_nonneg (fun ξ => Real.rpow_nonneg (norm_nonneg _) _) hgp_int).1 hIgz
       have hg0 : (g : ℝ → ℂ) =ᵐ[volume] 0 := by
         filter_upwards [hae] with ξ hξ
-        have : ‖g ξ‖ = 0 := by
-          by_contra hne
-          exact (Real.rpow_pos_of_pos (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)) p).ne' hξ
-        exact norm_eq_zero.1 this
+        exact norm_eq_zero.1 ((Real.rpow_eq_zero (norm_nonneg _) hp0.ne').1 hξ)
       have hI0 : ∫ ξ : ℝ, ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ = 0 := by
         refine integral_eq_zero_of_ae ?_
         filter_upwards [hg0] with ξ hξ
@@ -630,7 +565,7 @@ private lemma riesz_thorin_simple {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
 
 /-- Simple-function approximation of a measurable complex function with `‖s_n x‖ ≤ ‖f x‖`
 everywhere and `s_n x → f x` pointwise. -/
-private noncomputable def approxComplex (f : ℝ → ℂ) (n : ℕ) : SimpleFunc ℝ ℂ :=
+noncomputable def approxComplex (f : ℝ → ℂ) (n : ℕ) : SimpleFunc ℝ ℂ :=
   let rp := (SimpleFunc.eapprox (fun x => ENNReal.ofReal (max (f x).re 0)) n).map
     (fun r => (r.toReal : ℂ))
   let rn := (SimpleFunc.eapprox (fun x => ENNReal.ofReal (max (-(f x).re) 0)) n).map
@@ -641,7 +576,7 @@ private noncomputable def approxComplex (f : ℝ → ℂ) (n : ℕ) : SimpleFunc
     (fun r => (r.toReal : ℂ))
   (rp - rn) + Complex.I • (ip - in_)
 
-private lemma eapprox_ofReal_max_le (r : ℝ) (n : ℕ) :
+lemma eapprox_ofReal_max_le (r : ℝ) (n : ℕ) :
     ∀ x : ℝ, ∀ g : ℝ → ℝ, Measurable g → g x = r →
       (SimpleFunc.eapprox (fun y => ENNReal.ofReal (max (g y) 0)) n x).toReal ≤ max r 0 := by
   intro x g hg_meas hg
@@ -655,14 +590,14 @@ private lemma eapprox_ofReal_max_le (r : ℝ) (n : ℕ) :
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans (by
     rw [ENNReal.toReal_ofReal (le_max_right _ _)])
 
-private lemma eapprox_ofReal_max_eq_zero {r : ℝ} (hr : r ≤ 0) (n : ℕ) (x : ℝ) (g : ℝ → ℝ)
+lemma eapprox_ofReal_max_eq_zero {r : ℝ} (hr : r ≤ 0) (n : ℕ) (x : ℝ) (g : ℝ → ℝ)
     (hg_meas : Measurable g) (hg : g x = r) :
     (SimpleFunc.eapprox (fun y => ENNReal.ofReal (max (g y) 0)) n x).toReal = 0 := by
   have hle := eapprox_ofReal_max_le r n x g hg_meas hg
   rw [max_eq_right hr] at hle
   exact le_antisymm hle ENNReal.toReal_nonneg
 
-private lemma norm_approxComplex_le {f : ℝ → ℂ} (hf : Measurable f) (n : ℕ) (x : ℝ) :
+lemma norm_approxComplex_le {f : ℝ → ℂ} (hf : Measurable f) (n : ℕ) (x : ℝ) :
     ‖approxComplex f n x‖ ≤ ‖f x‖ := by
   have hre_m : Measurable (fun y => (f y).re) := Complex.continuous_re.measurable.comp hf
   have him_m : Measurable (fun y => (f y).im) := Complex.continuous_im.measurable.comp hf
@@ -674,38 +609,6 @@ private lemma norm_approxComplex_le {f : ℝ → ℂ} (hf : Measurable f) (n : �
   have hb0 : 0 ≤ b := ENNReal.toReal_nonneg
   have hc0 : 0 ≤ c := ENNReal.toReal_nonneg
   have hd0 : 0 ≤ d := ENNReal.toReal_nonneg
-  have hre_abs : |a - b| ≤ |(f x).re| := by
-    by_cases h : 0 ≤ (f x).re
-    · have hb : b = 0 :=
-        eapprox_ofReal_max_eq_zero (by linarith) n x (fun y => -(f y).re) hre_m.neg rfl
-      have ha : a ≤ max (f x).re 0 :=
-        eapprox_ofReal_max_le (f x).re n x (fun y => (f y).re) hre_m rfl
-      rw [max_eq_left h] at ha
-      rw [hb, sub_zero, abs_of_nonneg ha0, abs_of_nonneg h]
-      exact ha
-    · push Not at h
-      have ha : a = 0 := eapprox_ofReal_max_eq_zero h.le n x (fun y => (f y).re) hre_m rfl
-      have hb : b ≤ max (-(f x).re) 0 :=
-        eapprox_ofReal_max_le (-(f x).re) n x (fun y => -(f y).re) hre_m.neg rfl
-      rw [max_eq_left (by linarith)] at hb
-      rw [ha, zero_sub, abs_neg, abs_of_nonneg hb0, abs_of_neg h]
-      exact hb
-  have him_abs : |c - d| ≤ |(f x).im| := by
-    by_cases h : 0 ≤ (f x).im
-    · have hd : d = 0 :=
-        eapprox_ofReal_max_eq_zero (by linarith) n x (fun y => -(f y).im) him_m.neg rfl
-      have hc : c ≤ max (f x).im 0 :=
-        eapprox_ofReal_max_le (f x).im n x (fun y => (f y).im) him_m rfl
-      rw [max_eq_left h] at hc
-      rw [hd, sub_zero, abs_of_nonneg hc0, abs_of_nonneg h]
-      exact hc
-    · push Not at h
-      have hc : c = 0 := eapprox_ofReal_max_eq_zero h.le n x (fun y => (f y).im) him_m rfl
-      have hd : d ≤ max (-(f x).im) 0 :=
-        eapprox_ofReal_max_le (-(f x).im) n x (fun y => -(f y).im) him_m.neg rfl
-      rw [max_eq_left (by linarith)] at hd
-      rw [hc, zero_sub, abs_neg, abs_of_nonneg hd0, abs_of_neg h]
-      exact hd
   have hval : approxComplex f n x = ((a - b : ℝ) : ℂ) + Complex.I * ((c - d : ℝ) : ℂ) := by
     simp [approxComplex, a, b, c, d, smul_eq_mul]
   rw [hval]
@@ -714,16 +617,26 @@ private lemma norm_approxComplex_le {f : ℝ → ℂ} (hf : Measurable f) (n : �
     simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
       Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero, Complex.add_im, Complex.mul_im,
       one_mul, zero_add]
-    have h1 : (a - b) ^ 2 ≤ (f x).re ^ 2 := by
-      rw [← sq_abs (a - b), ← sq_abs (f x).re]
-      nlinarith [abs_nonneg (a - b), abs_nonneg (f x).re]
-    have h2 : (c - d) ^ 2 ≤ (f x).im ^ 2 := by
-      rw [← sq_abs (c - d), ← sq_abs (f x).im]
-      nlinarith [abs_nonneg (c - d), abs_nonneg (f x).im]
-    nlinarith
+    have hsum_re : a + b ≤ |(f x).re| := by
+      have ha := eapprox_ofReal_max_le (f x).re n x (fun y => (f y).re) hre_m rfl
+      have hb := eapprox_ofReal_max_le (-(f x).re) n x (fun y => -(f y).re) hre_m.neg rfl
+      calc a + b ≤ max (f x).re 0 + max (-(f x).re) 0 := add_le_add ha hb
+        _ = |(f x).re| := by
+          rcases le_total 0 (f x).re with h | h
+          · rw [max_eq_left h, max_eq_right (by linarith), abs_of_nonneg h]; ring
+          · rw [max_eq_right h, max_eq_left (by linarith), abs_of_nonpos h]; ring
+    have hsum_im : c + d ≤ |(f x).im| := by
+      have hc := eapprox_ofReal_max_le (f x).im n x (fun y => (f y).im) him_m rfl
+      have hd := eapprox_ofReal_max_le (-(f x).im) n x (fun y => -(f y).im) him_m.neg rfl
+      calc c + d ≤ max (f x).im 0 + max (-(f x).im) 0 := add_le_add hc hd
+        _ = |(f x).im| := by
+          rcases le_total 0 (f x).im with h | h
+          · rw [max_eq_left h, max_eq_right (by linarith), abs_of_nonneg h]; ring
+          · rw [max_eq_right h, max_eq_left (by linarith), abs_of_nonpos h]; ring
+    nlinarith [hsum_re, hsum_im, ha0, hb0, hc0, hd0, sq_abs (f x).re, sq_abs (f x).im]
   nlinarith [norm_nonneg (((a - b : ℝ) : ℂ) + Complex.I * ((c - d : ℝ) : ℂ)), norm_nonneg (f x)]
 
-private lemma tendsto_approxComplex {f : ℝ → ℂ} (hf : Measurable f) (x : ℝ) :
+lemma tendsto_approxComplex {f : ℝ → ℂ} (hf : Measurable f) (x : ℝ) :
     Tendsto (fun n => approxComplex f n x) atTop (𝓝 (f x)) := by
   have haux : ∀ (g : ℝ → ℝ), Measurable g →
       Tendsto (fun n => (SimpleFunc.eapprox (fun y => ENNReal.ofReal (max (g y) 0)) n x).toReal)
@@ -762,7 +675,7 @@ private lemma tendsto_approxComplex {f : ℝ → ℂ} (hf : Measurable f) (x : �
     using hcomb
 
 /-- Bilinear Riesz-Thorin bound for all `f, g ∈ L¹ ∩ L²` and `1 < p < 2`. -/
-private lemma riesz_thorin_L1_L2 {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
+lemma riesz_thorin_L1_L2 {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
     {f g : ℝ → ℂ} (hf1 : Integrable f) (hf2 : MemLp f 2)
     (hg1 : Integrable g) (hg2 : MemLp g 2) :
     ‖∫ ξ : ℝ, ((𝓕 (hf2.toLp f) : Lp ℂ 2 volume) : ℝ → ℂ) ξ * g ξ‖ ≤
@@ -990,7 +903,7 @@ private lemma riesz_thorin_L1_L2 {p : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
   exact hmain
 
 /-- Elementary exponential bound: `exp x ≤ 1 + x + (3/2) * x ^ 2` for `0 ≤ x ≤ 1`. -/
-private lemma exp_le_one_add_add_three_halves_sq {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+lemma exp_le_one_add_add_three_halves_sq {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     Real.exp x ≤ 1 + x + (3 / 2) * x ^ 2 := by
   have hb := Real.exp_bound (x := x) (n := 2) (by rw [abs_of_nonneg hx0]; exact hx1) (by norm_num)
   rw [Finset.sum_range_succ, Finset.sum_range_one] at hb
@@ -1001,7 +914,7 @@ private lemma exp_le_one_add_add_three_halves_sq {x : ℝ} (hx0 : 0 ≤ x) (hx1 
   nlinarith [sq_nonneg x]
 
 /-- Key asymptotic upper bound for the truncated `L^{2 - ε}` norm of a unit `L²` function. -/
-private lemma truncated_rpow_bound {u : Lp ℂ 2 (volume : Measure ℝ)}
+lemma truncated_rpow_bound {u : Lp ℂ 2 (volume : Measure ℝ)}
     (hu_norm : ‖u‖ = 1)
     (hu_ent : Integrable (fun t : ℝ => ‖u t‖ ^ 2 * Real.log (‖u t‖ ^ 2)))
     {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
@@ -1276,7 +1189,7 @@ private lemma truncated_rpow_bound {u : Lp ℂ 2 (volume : Measure ℝ)}
     exact hlim_comb
 
 /-- Tail `L²` mass on `{ρ < exp (-δ / ε)}` is `o(ε)`. -/
-private lemma tail_norm_sq_div_eps_tendsto_zero {u : Lp ℂ 2 (volume : Measure ℝ)}
+lemma tail_norm_sq_div_eps_tendsto_zero {u : Lp ℂ 2 (volume : Measure ℝ)}
     (hu_ent : Integrable (fun t : ℝ => ‖u t‖ ^ 2 * Real.log (‖u t‖ ^ 2)))
     {δ : ℝ} (hδ0 : 0 < δ) :
     let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 4)
@@ -1361,7 +1274,7 @@ private lemma tail_norm_sq_div_eps_tendsto_zero {u : Lp ℂ 2 (volume : Measure 
       linarith
 
 /-- Single-step inequality at parameter `ε ∈ (0, 1/4]` and cutoff `R = exp(δ / ε)`. -/
-private lemma entropy_step_ineq {ψ : Lp ℂ 2 (volume : Measure ℝ)}
+lemma entropy_step_ineq {ψ : Lp ℂ 2 (volume : Measure ℝ)}
     (hψ_norm : ‖ψ‖ = 1) {ε R A B : ℝ}
     (hε_pos : 0 < ε) (hε_le : ε ≤ 1 / 4) (hR_pos : 0 < R)
     (hA_le : ∫ t : ℝ, ‖{t : ℝ | R⁻¹ ≤ ‖ψ t‖ ^ 2}.indicator (fun t => ψ t) t‖ ^ (2 - ε) ≤
@@ -1393,14 +1306,7 @@ private lemma entropy_step_ineq {ψ : Lp ℂ 2 (volume : Measure ℝ)}
   have hψR2 : MemLp ψR 2 := (Lp.memLp ψ).indicator hsψ
   have hηR2 : MemLp ηR 2 := (Lp.memLp ψ).indicator hsψ.compl
   have hξR2 : MemLp ξR 2 := (Lp.memLp (𝓕 ψ)).indicator hsF.compl
-  have hgR2 : MemLp gR 2 := by
-    have hstar : MemLp (fun ξ => star ((𝓕 ψ) ξ)) 2 := by
-      refine ⟨(Lp.memLp (𝓕 ψ)).aestronglyMeasurable.star, ?_⟩
-      have : eLpNorm (fun ξ => star ((𝓕 ψ) ξ)) 2 volume =
-          eLpNorm ((𝓕 ψ : Lp ℂ 2 volume) : ℝ → ℂ) 2 volume :=
-        eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun ξ => by simp)
-      rw [this]; exact (Lp.memLp (𝓕 ψ)).eLpNorm_lt_top
-    exact hstar.indicator hsF
+  have hgR2 : MemLp gR 2 := (Lp.memLp (𝓕 ψ)).star.indicator hsF
   have hψ_sq : Integrable (fun t : ℝ => ‖ψ t‖ ^ 2) :=
     (memLp_two_iff_integrable_sq_norm (Lp.memLp ψ).aestronglyMeasurable).1 (Lp.memLp ψ)
   have hF_sq : Integrable (fun ξ : ℝ => ‖(𝓕 ψ) ξ‖ ^ 2) :=
@@ -1444,11 +1350,7 @@ private lemma entropy_step_ineq {ψ : Lp ℂ 2 (volume : Measure ℝ)}
       with t ht1 ht2 ht3
     rw [ht1, ht2, Pi.sub_apply, ht3]
     by_cases ht : t ∈ sψ <;> simp [ψR, ηR, ht]
-  have hgR_conj : MemLp (fun ξ => star (gR ξ)) 2 := by
-    refine ⟨hgR2.aestronglyMeasurable.star, ?_⟩
-    have : eLpNorm (fun ξ => star (gR ξ)) 2 volume = eLpNorm gR 2 volume :=
-      eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun ξ => by simp)
-    rw [this]; exact hgR2.eLpNorm_lt_top
+  have hgR_conj : MemLp (fun ξ => star (gR ξ)) 2 := hgR2.star
   have hF_split : hgR_conj.toLp (fun ξ => star (gR ξ)) = 𝓕 ψ - hξR2.toLp ξR := by
     apply Lp.ext
     filter_upwards [hgR_conj.coeFn_toLp, Lp.coeFn_sub (𝓕 ψ) (hξR2.toLp ξR), hξR2.coeFn_toLp]
@@ -1492,7 +1394,7 @@ private lemma entropy_step_ineq {ψ : Lp ℂ 2 (volume : Measure ℝ)}
       by_cases h : ξ ∈ sFᶜ
       · simp only [ξR, Set.indicator_of_mem h, inner_self_eq_norm_sq_to_K]; norm_cast
       · simp [ξR, Set.indicator_of_notMem h]
-    rw [heq, re_integral_ofReal]
+    rw [heq, integral_complex_ofReal, Complex.ofReal_re]
   have hterm3 : (⟪𝓕 ψ, 𝓕 (hηR2.toLp ηR)⟫).re = t1 := by
     rw [Lp.inner_fourier_eq, ← hη_sq, lp_norm_sq_eq_integral, L2.inner_def]
     have heq : ∫ t : ℝ, ⟪ψ t, (hηR2.toLp ηR : ℝ → ℂ) t⟫ =
@@ -1503,7 +1405,7 @@ private lemma entropy_step_ineq {ψ : Lp ℂ 2 (volume : Measure ℝ)}
       by_cases h : t ∈ sψᶜ
       · simp only [ηR, Set.indicator_of_mem h, inner_self_eq_norm_sq_to_K]; norm_cast
       · simp [ηR, Set.indicator_of_notMem h]
-    rw [heq, re_integral_ofReal]
+    rw [heq, integral_complex_ofReal, Complex.ofReal_re]
   have hterm4 : -(1 / 2) * (t1 + t2) ≤ (⟪hξR2.toLp ξR, 𝓕 (hηR2.toLp ηR)⟫).re := by
     have hcs : ‖⟪hξR2.toLp ξR, 𝓕 (hηR2.toLp ηR)⟫‖ ≤
         ‖hξR2.toLp ξR‖ * ‖hηR2.toLp ηR‖ := by
@@ -1574,7 +1476,7 @@ private lemma entropy_step_ineq {ψ : Lp ℂ 2 (volume : Measure ℝ)}
   exact hdiv
 
 /-- For every `δ ∈ (0, 1)`, the sum of negative entropies is bounded by `(3 * δ / 4) * M`. -/
-private lemma entropy_sum_le_delta {ψ : Lp ℂ 2 (volume : Measure ℝ)}
+lemma entropy_sum_le_delta {ψ : Lp ℂ 2 (volume : Measure ℝ)}
     (hψ_norm : ‖ψ‖ = 1)
     (hψ_ent : Integrable (fun t : ℝ => ‖ψ t‖ ^ 2 * Real.log (‖ψ t‖ ^ 2)))
     (hFψ_ent : Integrable (fun ξ : ℝ => ‖(𝓕 ψ) ξ‖ ^ 2 * Real.log (‖(𝓕 ψ) ξ‖ ^ 2)))
@@ -1642,10 +1544,6 @@ private lemma entropy_sum_le_delta {ψ : Lp ℂ 2 (volume : Measure ℝ)}
     simpa using (hA_lim.add hB_lim).add h3
   have hlim_ineq := le_of_tendsto_of_tendsto hlhs_lim hrhs_lim hkey_ev
   linarith
-
-end OMA_mo_120509_Proof
-
-open OMA_mo_120509_Proof
 
 theorem OMA.solution : type_of% @OMA.S_mo_120509.main := by
   refine ⟨0, fun ψ hψ_norm hψ_ent hFψ_ent => ?_⟩

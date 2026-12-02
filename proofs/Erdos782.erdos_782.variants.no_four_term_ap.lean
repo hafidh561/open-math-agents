@@ -15,6 +15,46 @@ lemma sq_mod_four_of_even {n : ℕ} (h : n % 2 = 0) : n ^ 2 % 4 = 0 := by
   rw [hk]
   grind
 
+private lemma prime_dvd_both {a b : ℕ} (h : Nat.Coprime a b) {p : ℕ} (hp : p.Prime)
+    (ha : p ∣ a) (hb : p ∣ b) : False := by
+  have hg : p ∣ Nat.gcd a b := Nat.dvd_gcd ha hb
+  rw [h.gcd_eq_one] at hg
+  exact hp.not_dvd_one hg
+
+private lemma coprime_of_gcd_mul_left {g a b : ℕ} (hg : 0 < g)
+    (h : Nat.gcd (g * a) (g * b) = g) : Nat.Coprime a b := by
+  rw [Nat.gcd_mul_left] at h
+  exact Nat.eq_of_mul_eq_mul_left hg (by simpa using h)
+
+private lemma coprime_of_prime {a b : ℕ} (H : ∀ p, p.Prime → p ∣ a → p ∣ b → False) :
+    Nat.Coprime a b := by
+  rw [Nat.coprime_iff_gcd_eq_one]
+  by_contra hne
+  obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne
+  exact H p hp (hpdvd.trans (Nat.gcd_dvd_left _ _)) (hpdvd.trans (Nat.gcd_dvd_right _ _))
+
+private lemma prime_dvd_of_sq_sub {p X Y k : ℕ} (hp : p.Prime) (hX : p ∣ X) (hY : p ∣ Y)
+    (h : X ^ 2 = k + Y ^ 2) : p ∣ k := by
+  have hsub : X ^ 2 - Y ^ 2 = k := by omega
+  rw [← hsub]
+  exact Nat.dvd_sub (dvd_pow hX (by norm_num)) (dvd_pow hY (by norm_num))
+
+private lemma prime_dvd_of_dvd_two_mul {p d : ℕ} (hp : p.Prime) (h2 : p ≠ 2)
+    (h : p ∣ 2 * d) : p ∣ d := by
+  rcases hp.dvd_mul.mp h with h2' | hd
+  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2') h2
+  · exact hd
+
+private lemma odd_of_sq_eq_add {X Y d : ℕ} (h : X ^ 2 = Y ^ 2 + d) (hy : Y % 2 = 1)
+    (hd : d % 2 = 0) : X % 2 = 1 := by
+  have h1 : X ^ 2 % 2 = 1 := by rw [h, Nat.add_mod, sq_mod_two, hy, hd]
+  rwa [sq_mod_two] at h1
+
+private lemma even_of_sq_eq_add {X Y d : ℕ} (h : X ^ 2 = Y ^ 2 + d) (hy : Y % 2 = 0)
+    (hd : d % 2 = 0) : X % 2 = 0 := by
+  have h1 : X ^ 2 % 2 = 0 := by rw [h, Nat.add_mod, sq_mod_two, hy, hd]
+  rwa [sq_mod_two] at h1
+
 lemma coprime_mul_eq_mul_pos {A B C D : ℕ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
     (hD : 0 < D) (hAB : Nat.Coprime A B) (hCD : Nat.Coprime C D) (heq : A * B = C * D) :
     ∃ a b c d : ℕ, 0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧
@@ -26,10 +66,7 @@ lemma coprime_mul_eq_mul_pos {A B C D : ℕ} (hA : 0 < A) (hB : 0 < B) (hC : 0 <
   obtain ⟨c, hc⟩ := Nat.gcd_dvd_right A C
   have hb_pos : 0 < b := by grind
   have hc_pos : 0 < c := by grind
-  have hbc : Nat.Coprime b c := by
-    have hgcd : Nat.gcd (a * b) (a * c) = a := by rw [← hb, ← hc]
-    rw [Nat.gcd_mul_left] at hgcd
-    nlinarith
+  have hbc : Nat.Coprime b c := coprime_of_gcd_mul_left ha_pos (by rw [← hb, ← hc])
   have hmul : b * B = c * D := by nlinarith
   obtain ⟨d, hd⟩ := hbc.symm.dvd_of_dvd_mul_left ⟨D, hmul⟩
   have hd_pos : 0 < d := by grind
@@ -55,10 +92,7 @@ lemma isSquare_of_coprime_mul_eq_sq_left {x y z : ℕ} (hxy : Nat.Coprime x y)
     obtain ⟨x', hx'⟩ := Nat.gcd_dvd_left x z
     obtain ⟨z', hz'⟩ := Nat.gcd_dvd_right x z
     have hx'_pos : 0 < x' := by grind
-    have hcop_xz : Nat.Coprime x' z' := by
-      have hgcd : Nat.gcd (u * x') (u * z') = u := by rw [← hx', ← hz']
-      rw [Nat.gcd_mul_left] at hgcd
-      nlinarith
+    have hcop_xz : Nat.Coprime x' z' := coprime_of_gcd_mul_left hu_pos (by rw [← hx', ← hz'])
     have hmul : x' * y = u * z' ^ 2 := by nlinarith
     have hx'_dvd_u : x' ∣ u := (hcop_xz.pow_right 2).dvd_of_dvd_mul_right ⟨y, hmul.symm⟩
     obtain ⟨k, hk⟩ := hx'_dvd_u
@@ -81,29 +115,19 @@ lemma coprime_mul_eq_sq {x y z : ℕ} (hxy : Nat.Coprime x y) (heq : x * y = z ^
   exact ⟨u, v, hx, hy, huv⟩
 
 lemma coprime_half_sum_diff {m n : ℕ} (hmn : Nat.Coprime m n) (hsame : m % 2 = n % 2)
-    (hlt : n < m) : Nat.Coprime ((m + n) / 2) ((m - n) / 2) := by
-  rw [Nat.coprime_iff_gcd_eq_one]
-  by_contra hne
-  obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne
-  have hp1 : p ∣ (m + n) / 2 := hpdvd.trans (Nat.gcd_dvd_left _ _)
-  have hp2 : p ∣ (m - n) / 2 := hpdvd.trans (Nat.gcd_dvd_right _ _)
-  have hpm : p ∣ m := by
-    have : (m + n) / 2 + (m - n) / 2 = m := by omega
-    rw [← this]; exact dvd_add hp1 hp2
-  have hpn : p ∣ n := by
-    have : (m + n) / 2 - (m - n) / 2 = n := by omega
-    rw [← this]; exact Nat.dvd_sub hp1 hp2
-  have hpg : p ∣ Nat.gcd m n := Nat.dvd_gcd hpm hpn
-  rw [hmn.gcd_eq_one] at hpg
-  exact hp.not_dvd_one hpg
+    (hlt : n < m) : Nat.Coprime ((m + n) / 2) ((m - n) / 2) :=
+  coprime_of_prime fun p hp hp1 hp2 => by
+    have hpm : p ∣ m := by
+      have : (m + n) / 2 + (m - n) / 2 = m := by omega
+      rw [← this]; exact dvd_add hp1 hp2
+    have hpn : p ∣ n := by
+      have : (m + n) / 2 - (m - n) / 2 = n := by omega
+      rw [← this]; exact Nat.dvd_sub hp1 hp2
+    exact prime_dvd_both hmn hp hpm hpn
 
 lemma coprime_sq_add_four_sq {a d : ℕ} (had : Nat.Coprime a d) :
-    Nat.Coprime (a ^ 2 + d ^ 2) (4 * a ^ 2 + d ^ 2) := by
-  rw [Nat.coprime_iff_gcd_eq_one]
-  by_contra hne
-  obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne
-  have hp1 : p ∣ a ^ 2 + d ^ 2 := hpdvd.trans (Nat.gcd_dvd_left _ _)
-  have hp2 : p ∣ 4 * a ^ 2 + d ^ 2 := hpdvd.trans (Nat.gcd_dvd_right _ _)
+    Nat.Coprime (a ^ 2 + d ^ 2) (4 * a ^ 2 + d ^ 2) :=
+  coprime_of_prime fun p hp hp1 hp2 => by
   have hp3a : p ∣ 3 * a ^ 2 := by
     have hsub : 4 * a ^ 2 + d ^ 2 - (a ^ 2 + d ^ 2) = 3 * a ^ 2 := by omega
     rw [← hsub]
@@ -125,18 +149,13 @@ lemma coprime_sq_add_four_sq {a d : ℕ} (had : Nat.Coprime a d) :
       have ha_cases : a % 3 = 0 ∨ a % 3 = 1 ∨ a % 3 = 2 := by omega
       have hd_cases : d % 3 = 0 ∨ d % 3 = 1 ∨ d % 3 = 2 := by omega
       grind
-    have h3 : 3 ∣ Nat.gcd a d := Nat.dvd_gcd ha3 hd3
-    rw [had.gcd_eq_one] at h3
-    omega
-  · have hpa : p ∣ a := hp.dvd_of_dvd_pow hpa2
-    have hpd2 : p ∣ d ^ 2 := by
+    exact prime_dvd_both had hp ha3 hd3
+  · have hpd2 : p ∣ d ^ 2 := by
       have hsub : a ^ 2 + d ^ 2 - a ^ 2 = d ^ 2 := by omega
       rw [← hsub]
       exact Nat.dvd_sub hp1 hpa2
-    have hpd : p ∣ d := hp.dvd_of_dvd_pow hpd2
-    have hpg : p ∣ Nat.gcd a d := Nat.dvd_gcd hpa hpd
-    rw [had.gcd_eq_one] at hpg
-    exact hp.not_dvd_one hpg
+    exact prime_dvd_both had hp (hp.dvd_of_dvd_pow hpa2) (hp.dvd_of_dvd_pow hpd2)
+
 
 lemma eq_of_coprime_mul_eq {x y u v : ℕ} (hxy : Nat.Coprime x y) (huv : Nat.Coprime u v)
     (heq : x * u = y * v) : x = v ∧ y = u := by
@@ -215,40 +234,13 @@ lemma system_P_odd_step {a d b c : ℕ} (ha : 0 < a) (hd : 0 < d) (had : Nat.Cop
     rw [sq_mod_two] at h1; exact h1
   have hdb : d < b := by nlinarith
   have hdc : d < c := by nlinarith
-  have hbd_cop : Nat.Coprime b d := by
-    rw [Nat.coprime_iff_gcd_eq_one]
-    by_contra hne
-    obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne
-    have hpb : p ∣ b := hpdvd.trans (Nat.gcd_dvd_left _ _)
-    have hpd : p ∣ d := hpdvd.trans (Nat.gcd_dvd_right _ _)
-    have hpa2 : p ∣ a ^ 2 := by
-      have hsub : b ^ 2 - d ^ 2 = a ^ 2 := by omega
-      rw [← hsub]
-      exact Nat.dvd_sub (dvd_pow hpb (by norm_num)) (dvd_pow hpd (by norm_num))
-    have hpa : p ∣ a := hp.dvd_of_dvd_pow hpa2
-    have hpg : p ∣ Nat.gcd a d := Nat.dvd_gcd hpa hpd
-    rw [had.gcd_eq_one] at hpg
-    exact hp.not_dvd_one hpg
-  have hcd_cop : Nat.Coprime c d := by
-    rw [Nat.coprime_iff_gcd_eq_one]
-    by_contra hne
-    obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne
-    have hpc : p ∣ c := hpdvd.trans (Nat.gcd_dvd_left _ _)
-    have hpd : p ∣ d := hpdvd.trans (Nat.gcd_dvd_right _ _)
-    have hpne2 : p ≠ 2 := by grind
-    have hp4a2 : p ∣ 4 * a ^ 2 := by
-      have hsub : c ^ 2 - d ^ 2 = 4 * a ^ 2 := by omega
-      rw [← hsub]
-      exact Nat.dvd_sub (dvd_pow hpc (by norm_num)) (dvd_pow hpd (by norm_num))
-    have hpa2 : p ∣ a ^ 2 := by
-      rcases hp.dvd_mul.mp hp4a2 with hp4 | hpa2
-      · have : p ∣ 2 := hp.dvd_of_dvd_pow (by simpa using hp4 : p ∣ 2 ^ 2)
-        exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this) hpne2
-      · exact hpa2
-    have hpa : p ∣ a := hp.dvd_of_dvd_pow hpa2
-    have hpg : p ∣ Nat.gcd a d := Nat.dvd_gcd hpa hpd
-    rw [had.gcd_eq_one] at hpg
-    exact hp.not_dvd_one hpg
+  have hbd_cop : Nat.Coprime b d := coprime_of_prime fun p hp hpb hpd =>
+    prime_dvd_both had hp (hp.dvd_of_dvd_pow (n := 2) (prime_dvd_of_sq_sub (k := a ^ 2) hp hpb hpd (by omega))) hpd
+  have hcd_cop : Nat.Coprime c d := coprime_of_prime fun p hp hpc hpd => by
+    have h4a : p ∣ 4 * a ^ 2 := prime_dvd_of_sq_sub (k := 4 * a ^ 2) hp hpc hpd (by omega)
+    have h4 : p ∣ 2 * (2 * a ^ 2) := by rwa [show 4 * a ^ 2 = 2 * (2 * a ^ 2) by ring] at h4a
+    have h2a : p ∣ 2 * a ^ 2 := prime_dvd_of_dvd_two_mul (d := 2 * a ^ 2) hp (by grind) h4
+    exact prime_dvd_both had hp (hp.dvd_of_dvd_pow (n := 2) (prime_dvd_of_dvd_two_mul hp (by grind) h2a)) hpd
   have hxy1_cop : Nat.Coprime ((b + d) / 2) ((b - d) / 2) :=
     coprime_half_sum_diff hbd_cop (by omega) hdb
   have hxy1_mul : ((b + d) / 2) * ((b - d) / 2) = a' ^ 2 := by
@@ -363,51 +355,20 @@ lemma no_four_odd_coprime_squares_ap {w1 x1 y1 z1 d1 : ℕ} (hd1 : 0 < d1)
     (hz1_eq : z1 ^ 2 = y1 ^ 2 + d1) : False := by
   have hw1_lt_y1 : w1 < y1 := by nlinarith
   have hx1_lt_z1 : x1 < z1 := by nlinarith
-  have hwy_cop : Nat.Coprime w1 y1 := by
-    rw [Nat.coprime_iff_gcd_eq_one]
-    by_contra hne
-    obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne
-    have hpw : p ∣ w1 := hpdvd.trans (Nat.gcd_dvd_left _ _)
-    have hpy : p ∣ y1 := hpdvd.trans (Nat.gcd_dvd_right _ _)
+  have hwy_cop : Nat.Coprime w1 y1 := coprime_of_prime fun p hp hpw hpy => by
     have hpne2 : p ≠ 2 := by intro h2; subst h2; omega
-    have hp2d1 : p ∣ 2 * d1 := by
-      have hsub : y1 ^ 2 - w1 ^ 2 = 2 * d1 := by omega
-      rw [← hsub]
-      exact Nat.dvd_sub (dvd_pow hpy (by norm_num)) (dvd_pow hpw (by norm_num))
-    have hpd1 : p ∣ d1 := by
-      rcases hp.dvd_mul.mp hp2d1 with hp2 | hpd1
-      · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hp2) hpne2
-      · exact hpd1
-    have hpx2 : p ∣ x1 ^ 2 := by
-      rw [hx1_eq]
-      exact dvd_add (dvd_pow hpw (by norm_num)) hpd1
-    have hpx : p ∣ x1 := hp.dvd_of_dvd_pow hpx2
-    have hpg : p ∣ Nat.gcd w1 x1 := Nat.dvd_gcd hpw hpx
-    rw [hwx_cop.gcd_eq_one] at hpg
-    exact hp.not_dvd_one hpg
-  have hxz_cop : Nat.Coprime x1 z1 := by
-    rw [Nat.coprime_iff_gcd_eq_one]
-    by_contra hne
-    obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd hne
-    have hpx : p ∣ x1 := hpdvd.trans (Nat.gcd_dvd_left _ _)
-    have hpz : p ∣ z1 := hpdvd.trans (Nat.gcd_dvd_right _ _)
+    have hpd1 : p ∣ d1 := prime_dvd_of_dvd_two_mul hp hpne2 (prime_dvd_of_sq_sub (k := 2 * d1) hp hpy hpw (by omega))
+    have hpx : p ∣ x1 := hp.dvd_of_dvd_pow (n := 2) (by rw [hx1_eq]; exact dvd_add (dvd_pow hpw (by norm_num)) hpd1)
+    exact prime_dvd_both hwx_cop hp hpw hpx
+  have hxz_cop : Nat.Coprime x1 z1 := coprime_of_prime fun p hp hpx hpz => by
     have hpne2 : p ≠ 2 := by intro h2; subst h2; omega
-    have hp2d1 : p ∣ 2 * d1 := by
-      have hsub : z1 ^ 2 - x1 ^ 2 = 2 * d1 := by omega
-      rw [← hsub]
-      exact Nat.dvd_sub (dvd_pow hpz (by norm_num)) (dvd_pow hpx (by norm_num))
-    have hpd1 : p ∣ d1 := by
-      rcases hp.dvd_mul.mp hp2d1 with hp2 | hpd1
-      · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hp2) hpne2
-      · exact hpd1
+    have hpd1 : p ∣ d1 := prime_dvd_of_dvd_two_mul hp hpne2 (prime_dvd_of_sq_sub (k := 2 * d1) hp hpz hpx (by omega))
     have hpw2 : p ∣ w1 ^ 2 := by
       have hsub : x1 ^ 2 - d1 = w1 ^ 2 := by omega
       rw [← hsub]
       exact Nat.dvd_sub (dvd_pow hpx (by norm_num)) hpd1
     have hpw : p ∣ w1 := hp.dvd_of_dvd_pow hpw2
-    have hpg : p ∣ Nat.gcd w1 x1 := Nat.dvd_gcd hpw hpx
-    rw [hwx_cop.gcd_eq_one] at hpg
-    exact hp.not_dvd_one hpg
+    exact prime_dvd_both hwx_cop hp hpw hpx
   set A0 := (y1 + w1) / 2
   set B0 := (y1 - w1) / 2
   set P0 := (z1 + x1) / 2
@@ -532,10 +493,7 @@ lemma no_four_squares_ap {w x y z d : ℕ} (hd : 0 < d)
   have hz1_eq : z1 ^ 2 = y1 ^ 2 + d1 := by
     have : g ^ 2 * z1 ^ 2 = g ^ 2 * (y1 ^ 2 + d1) := by grind
     exact Nat.eq_of_mul_eq_mul_left hg2_pos this
-  have hwx_cop : Nat.Coprime w1 x1 := by
-    have hgcd : Nat.gcd (g * w1) (g * x1) = g := by rw [← hw1, ← hx1]
-    rw [Nat.gcd_mul_left] at hgcd
-    exact Nat.eq_of_mul_eq_mul_left hg_pos (by simpa using hgcd)
+  have hwx_cop : Nat.Coprime w1 x1 := coprime_of_gcd_mul_left hg_pos (by rw [← hw1, ← hx1])
   have hw1_pos : 0 < w1 := by grind
   have hd1_even : d1 % 2 = 0 := by
     by_contra hdodd
@@ -544,20 +502,12 @@ lemma no_four_squares_ap {w x y z d : ℕ} (hd : 0 < d)
       have h2g : 2 ∣ Nat.gcd w1 x1 := Nat.dvd_gcd (by omega) (by omega)
       omega
     rcases hwx_odd with hw_odd | hx_odd
-    · have hy_odd : y1 % 2 = 1 := by
-        have h1 : y1 ^ 2 % 2 = 1 := by
-          have : y1 ^ 2 = w1 ^ 2 + 2 * d1 := by linarith
-          rw [this, Nat.add_mod, sq_mod_two, hw_odd]; omega
-        rwa [sq_mod_two] at h1
+    · have hy_odd : y1 % 2 = 1 := odd_of_sq_eq_add (X := y1) (Y := w1) (d := 2 * d1) (by linarith) hw_odd (by omega)
       have h1 := sq_mod_four_of_odd hw_odd
       have h2 := sq_mod_four_of_odd hy_odd
       have h3 : y1 ^ 2 = w1 ^ 2 + 2 * d1 := by linarith
       omega
-    · have hz_odd : z1 % 2 = 1 := by
-        have h1 : z1 ^ 2 % 2 = 1 := by
-          have : z1 ^ 2 = x1 ^ 2 + 2 * d1 := by linarith
-          rw [this, Nat.add_mod, sq_mod_two, hx_odd]; omega
-        rwa [sq_mod_two] at h1
+    · have hz_odd : z1 % 2 = 1 := odd_of_sq_eq_add (X := z1) (Y := x1) (d := 2 * d1) (by linarith) hx_odd (by omega)
       have h1 := sq_mod_four_of_odd hx_odd
       have h2 := sq_mod_four_of_odd hz_odd
       have h3 : z1 ^ 2 = x1 ^ 2 + 2 * d1 := by linarith
@@ -565,20 +515,13 @@ lemma no_four_squares_ap {w x y z d : ℕ} (hd : 0 < d)
   have hw1_odd : w1 % 2 = 1 := by
     by_contra h
     have hw2 : w1 % 2 = 0 := by omega
-    have hx2 : x1 % 2 = 0 := by
-      have h1 : x1 ^ 2 % 2 = 0 := by rw [hx1_eq, Nat.add_mod, sq_mod_two, hw2, hd1_even]
-      rwa [sq_mod_two] at h1
+    have hx2 : x1 % 2 = 0 := even_of_sq_eq_add hx1_eq hw2 hd1_even
     have h2g : 2 ∣ Nat.gcd w1 x1 := Nat.dvd_gcd (by omega) (by omega)
     omega
-  have hx1_odd : x1 % 2 = 1 := by
-    have h1 : x1 ^ 2 % 2 = 1 := by rw [hx1_eq, Nat.add_mod, sq_mod_two, hw1_odd, hd1_even]
-    rwa [sq_mod_two] at h1
-  have hy1_odd : y1 % 2 = 1 := by
-    have h1 : y1 ^ 2 % 2 = 1 := by rw [hy1_eq, Nat.add_mod, sq_mod_two, hx1_odd, hd1_even]
-    rwa [sq_mod_two] at h1
-  have hz1_odd : z1 % 2 = 1 := by
-    have h1 : z1 ^ 2 % 2 = 1 := by rw [hz1_eq, Nat.add_mod, sq_mod_two, hy1_odd, hd1_even]
-    rwa [sq_mod_two] at h1
+  have hx1_odd : x1 % 2 = 1 := odd_of_sq_eq_add hx1_eq hw1_odd hd1_even
+  have hy1_odd : y1 % 2 = 1 := odd_of_sq_eq_add hy1_eq hx1_odd hd1_even
+  have hz1_odd : z1 % 2 = 1 := odd_of_sq_eq_add hz1_eq hy1_odd hd1_even
+
   exact no_four_odd_coprime_squares_ap hd1_pos hw1_pos hwx_cop
     hw1_odd hx1_odd hy1_odd hz1_odd hx1_eq hy1_eq hz1_eq
 
