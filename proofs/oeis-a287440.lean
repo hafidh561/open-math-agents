@@ -10,14 +10,6 @@ open Filter Topology
 
 /-! ### One pass -/
 
-/-- A word is closed when the pass over it followed by any word is the pass over it followed by
-the pass over that word. -/
-def Closed (u : List ℕ) : Prop := ∀ y, step (u ++ y) = step u ++ step y
-
-lemma closed_append {u v : List ℕ} (hu : Closed u) (hv : Closed v) : Closed (u ++ v) := by
-  intro y
-  rw [List.append_assoc, hu (v ++ y), hv y, hu v, List.append_assoc]
-
 /-! ### Tokens -/
 
 /-- The tokens T0 = 00, T1 = 1000, T2 = 11000, T3 = 10011000, T4 = 1010011000,
@@ -33,7 +25,8 @@ def tok : ℕ → List ℕ
 /-- All tokens are at most 5. -/
 def Valid (s : List ℕ) : Prop := ∀ k ∈ s, k ≤ 5
 
-lemma tok_closed (k : ℕ) (hk : k ≤ 5) : Closed (tok k) := by
+lemma tok_closed (k : ℕ) (hk : k ≤ 5) :
+    ∀ y, step (tok k ++ y) = step (tok k) ++ step y := by
   interval_cases k <;> exact fun _ => rfl
 
 /-- The word of a list of tokens. -/
@@ -167,8 +160,6 @@ lemma iter_length_lin (n : ℕ) : n + 2 ≤ (iter n).length ∧ n + 3 ≤ (iter 
     have h3 := List.length_pos_of_ne_nil (tauIter_ne_nil n [2] (by simp))
     omega
 
-lemma iter_length (n : ℕ) : n + 2 ≤ (iter n).length := (iter_length_lin n).1
-
 lemma iter_letters (n : ℕ) : ∀ x ∈ iter n, x ≤ 1 := by
   intro x hx
   rw [iter_eq] at hx
@@ -201,7 +192,7 @@ lemma V_prefix {k k' : ℕ} (h : k ≤ k') : V k <+: V k' := by
 
 lemma V_length (k : ℕ) : k + 2 ≤ (V k).length := by
   unfold V
-  have := iter_length (2 * k + res)
+  have := (iter_length_lin (2 * k + res)).1
   omega
 
 lemma W_eq (k i : ℕ) (hi : i < (V k).length) : W i = (V k).getD i 0 := by
@@ -274,45 +265,45 @@ lemma R_tok (k : ℕ) (hk : k ≤ 5) : R [k] = 0 := by
   have hf := phi_sq
   unfold R
   interval_cases k
-  · rw [g_eq _ 21 10 (by decide +kernel) (by decide +kernel),
-      g_eq _ 13 6 (by decide +kernel) (by decide +kernel),
-      g_eq _ 5 2 (by decide +kernel) (by decide +kernel),
-      g_eq _ 3 1 (by decide +kernel) (by decide +kernel)]
+  · rw [g_eq _ 21 10 rfl rfl,
+      g_eq _ 13 6 rfl rfl,
+      g_eq _ 5 2 rfl rfl,
+      g_eq _ 3 1 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-70 / 11 : ℝ) * hf
-  · rw [g_eq _ 34 15 (by decide +kernel) (by decide +kernel),
-      g_eq _ 21 10 (by decide +kernel) (by decide +kernel),
-      g_eq _ 8 4 (by decide +kernel) (by decide +kernel),
-      g_eq _ 5 2 (by decide +kernel) (by decide +kernel)]
+  · rw [g_eq _ 34 15 rfl rfl,
+      g_eq _ 21 10 rfl rfl,
+      g_eq _ 8 4 rfl rfl,
+      g_eq _ 5 2 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-120 / 11 : ℝ) * hf
-  · rw [g_eq _ 34 15 (by decide +kernel) (by decide +kernel),
-      g_eq _ 21 9 (by decide +kernel) (by decide +kernel),
-      g_eq _ 8 4 (by decide +kernel) (by decide +kernel),
-      g_eq _ 5 3 (by decide +kernel) (by decide +kernel)]
+  · rw [g_eq _ 34 15 rfl rfl,
+      g_eq _ 21 9 rfl rfl,
+      g_eq _ 8 4 rfl rfl,
+      g_eq _ 5 3 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-120 / 11 : ℝ) * hf
-  · rw [g_eq _ 55 25 (by decide +kernel) (by decide +kernel),
-      g_eq _ 34 15 (by decide +kernel) (by decide +kernel),
-      g_eq _ 13 6 (by decide +kernel) (by decide +kernel),
-      g_eq _ 8 4 (by decide +kernel) (by decide +kernel)]
+  · rw [g_eq _ 55 25 rfl rfl,
+      g_eq _ 34 15 rfl rfl,
+      g_eq _ 13 6 rfl rfl,
+      g_eq _ 8 4 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-190 / 11 : ℝ) * hf
-  · rw [g_eq _ 68 31 (by decide +kernel) (by decide +kernel),
-      g_eq _ 42 19 (by decide +kernel) (by decide +kernel),
-      g_eq _ 16 7 (by decide +kernel) (by decide +kernel),
-      g_eq _ 10 5 (by decide +kernel) (by decide +kernel)]
+  · rw [g_eq _ 68 31 rfl rfl,
+      g_eq _ 42 19 rfl rfl,
+      g_eq _ 16 7 rfl rfl,
+      g_eq _ 10 5 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-240 / 11 : ℝ) * hf
-  · rw [g_eq _ 89 41 (by decide +kernel) (by decide +kernel),
-      g_eq _ 55 25 (by decide +kernel) (by decide +kernel),
-      g_eq _ 21 9 (by decide +kernel) (by decide +kernel),
-      g_eq _ 13 6 (by decide +kernel) (by decide +kernel)]
+  · rw [g_eq _ 89 41 rfl rfl,
+      g_eq _ 55 25 rfl rfl,
+      g_eq _ 21 9 rfl rfl,
+      g_eq _ 13 6 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-310 / 11 : ℝ) * hf
@@ -359,20 +350,20 @@ lemma v_base : |v 1| ≤ 1.1 ∧ |v 2| ≤ 1.1 ∧ |v 3| ≤ 1.1 := by
   have hf := phi_sq
   obtain ⟨hp1, hp2⟩ := phi_bounds
   have e1 : v 1 = (4 + 5 * phi) / 11 := by
-    rw [show v 1 = u 0 2 - psi * u 0 1 from rfl, u0_val 2 5 2 (by decide) (by decide),
-      u0_val 1 3 1 (by decide) (by decide)]
+    rw [show v 1 = u 0 2 - psi * u 0 1 from rfl, u0_val 2 5 2 rfl rfl,
+      u0_val 1 3 1 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-10 / 11 : ℝ) * hf
   have e2 : v 2 = (-3 - phi) / 11 := by
-    rw [show v 2 = u 0 3 - psi * u 0 2 from rfl, u0_val 3 8 4 (by decide) (by decide),
-      u0_val 2 5 2 (by decide) (by decide)]
+    rw [show v 2 = u 0 3 - psi * u 0 2 from rfl, u0_val 3 8 4 rfl rfl,
+      u0_val 2 5 2 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-20 / 11 : ℝ) * hf
   have e3 : v 3 = (-1 - 4 * phi) / 11 := by
-    rw [show v 3 = u 0 4 - psi * u 0 3 from rfl, u0_val 4 13 6 (by decide) (by decide),
-      u0_val 3 8 4 (by decide) (by decide)]
+    rw [show v 3 = u 0 4 - psi * u 0 3 from rfl, u0_val 4 13 6 rfl rfl,
+      u0_val 3 8 4 rfl rfl]
     unfold cc psi
     push_cast
     linear_combination (-40 / 11 : ℝ) * hf
@@ -394,11 +385,11 @@ lemma a_bound (j : ℕ) : |u 0 j| ≤ 2.9 := by
   obtain ⟨hp1, hp2⟩ := phi_bounds
   obtain ⟨hc1, hc2⟩ := cc_bounds
   rcases j with _ | j
-  · rw [u0_val 0 2 0 (by decide) (by decide)]
+  · rw [u0_val 0 2 0 rfl rfl]
     norm_num
   · induction j with
     | zero =>
-      rw [u0_val 1 3 1 (by decide) (by decide), abs_le]
+      rw [u0_val 1 3 1 rfl rfl, abs_le]
       push_cast
       constructor <;> linarith
     | succ j ih =>
@@ -432,12 +423,12 @@ lemma take_append_le (A B : List ℕ) (bA bB : ℝ) (hA : ∀ i, |g (A.take i)| 
 lemma gtok_bound (x : ℕ) (hx : x ≤ 5) : |g [x]| ≤ 3 := by
   obtain ⟨hc1, hc2⟩ := cc_bounds
   interval_cases x
-  · rw [g_eq [0] 2 0 (by decide) (by decide), abs_le]; constructor <;> norm_num
-  · rw [g_eq [1] 3 1 (by decide) (by decide), abs_le]; constructor <;> norm_num <;> linarith
-  · rw [g_eq [2] 3 2 (by decide) (by decide), abs_le]; constructor <;> norm_num <;> linarith
-  · rw [g_eq [3] 5 3 (by decide) (by decide), abs_le]; constructor <;> norm_num <;> linarith
-  · rw [g_eq [4] 6 4 (by decide) (by decide), abs_le]; constructor <;> norm_num <;> linarith
-  · rw [g_eq [5] 8 5 (by decide) (by decide), abs_le]; constructor <;> norm_num <;> linarith
+  · rw [g_eq [0] 2 0 rfl rfl, abs_le]; constructor <;> norm_num
+  · rw [g_eq [1] 3 1 rfl rfl, abs_le]; constructor <;> norm_num <;> linarith
+  · rw [g_eq [2] 3 2 rfl rfl, abs_le]; constructor <;> norm_num <;> linarith
+  · rw [g_eq [3] 5 3 rfl rfl, abs_le]; constructor <;> norm_num <;> linarith
+  · rw [g_eq [4] 6 4 rfl rfl, abs_le]; constructor <;> norm_num <;> linarith
+  · rw [g_eq [5] 8 5 rfl rfl, abs_le]; constructor <;> norm_num <;> linarith
 
 /-- |g| over the prefixes of tau^J(x). -/
 lemma prefix_bound (J : ℕ) : ∀ x, x ≤ 5 → ∀ i, |g ((tau^[J] [x]).take i)| ≤ 3 + 6 * (J : ℝ) := by
@@ -455,24 +446,22 @@ lemma prefix_bound (J : ℕ) : ∀ x, x ≤ 5 → ∀ i, |g ((tau^[J] [x]).take 
     have hB : |g (tau^[J] [1])| ≤ 2.9 := by rw [u_one]; exact a_bound (J + 1)
     rw [Function.iterate_succ_apply, tau_single]
     push_cast
+    have hstep : ∀ q, q ≤ 5 → |g ((tau^[J] [0] ++ tau^[J] [q]).take i)| ≤
+        3 + 6 * ((J : ℝ) + 1) := by
+      intro q hq
+      have h := take_append_le _ _ _ _ (ih 0 (by norm_num)) (ih q hq) i
+      refine le_trans h (max_le (by linarith) ?_)
+      show |u 0 J| + (3 + 6 * (J : ℝ)) ≤ 3 + 6 * ((J : ℝ) + 1)
+      linarith
     interval_cases x
     · exact le_trans (ih 1 (by norm_num) i) (by linarith)
     · rw [show tauT 1 = [0] ++ [2] from rfl, tauIter_append]
-      have h := take_append_le _ _ _ _ (ih 0 (by norm_num)) (ih 2 (by norm_num)) i
-      refine le_trans h (max_le (by linarith) ?_)
-      show |u 0 J| + (3 + 6 * (J : ℝ)) ≤ 3 + 6 * ((J : ℝ) + 1)
-      linarith
+      exact hstep 2 (by norm_num)
     · exact le_trans (ih 3 (by norm_num) i) (by linarith)
     · rw [show tauT 3 = [0] ++ [4] from rfl, tauIter_append]
-      have h := take_append_le _ _ _ _ (ih 0 (by norm_num)) (ih 4 (by norm_num)) i
-      refine le_trans h (max_le (by linarith) ?_)
-      show |u 0 J| + (3 + 6 * (J : ℝ)) ≤ 3 + 6 * ((J : ℝ) + 1)
-      linarith
+      exact hstep 4 (by norm_num)
     · rw [show tauT 4 = [0] ++ [5] from rfl, tauIter_append]
-      have h := take_append_le _ _ _ _ (ih 0 (by norm_num)) (ih 5 (by norm_num)) i
-      refine le_trans h (max_le (by linarith) ?_)
-      show |u 0 J| + (3 + 6 * (J : ℝ)) ≤ 3 + 6 * ((J : ℝ) + 1)
-      linarith
+      exact hstep 5 (by norm_num)
     · rw [show tauT 5 = [0] ++ ([1] ++ [5]) from rfl, tauIter_append, tauIter_append]
       have h1 := take_append_le _ _ _ _ (ih 1 (by norm_num)) (ih 5 (by norm_num))
       have h2 := take_append_le _ _ _ _ (ih 0 (by norm_num)) h1 i
@@ -483,6 +472,7 @@ lemma prefix_bound (J : ℕ) : ∀ x, x ≤ 5 → ∀ i, |g ((tau^[J] [x]).take 
           |g (tau^[J] [1])| + (3 + 6 * (J : ℝ)) :=
         max_le (by linarith [abs_nonneg (g (tau^[J] [1]))]) le_rfl
       linarith
+
 
 /-! ### Letters -/
 
