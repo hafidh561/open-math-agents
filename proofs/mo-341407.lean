@@ -16,15 +16,15 @@ import OMAStatements.S_mo_341407
 namespace OMA.P341407
 
 open scoped TensorProduct
-open MulOpposite
+open MulOpposite Finset IsLocalRing
 
-private lemma tmul_smul_eq {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
+lemma q1 {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
     (a b : A) (x : A) :
     letI := instModuleTensorProductMop R A
     (a ⊗ₜ[R] op b) • x = a * x * b :=
   AlgHom.mulLeftRight_apply R A a (op b) x
 
-private lemma exists_fin_rep {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
+lemma q2 {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
     (e : A ⊗[R] Aᵐᵒᵖ) :
     ∃ (n : ℕ) (u v : Fin n → A), e = ∑ i : Fin n, u i ⊗ₜ[R] op (v i) := by
   induction e using TensorProduct.induction_on with
@@ -35,9 +35,9 @@ private lemma exists_fin_rep {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
       obtain ⟨n₂, u₂, v₂, h₂⟩ := ih₂
       refine ⟨n₁ + n₂, Fin.append u₁ u₂, Fin.append v₁ v₂, ?_⟩
       rw [h₁, h₂, Fin.sum_univ_add]
-      congr 1 <;> refine Finset.sum_congr rfl fun i _ => ?_ <;> simp
+      congr 1 <;> refine sum_congr rfl fun i _ => ?_ <;> simp
 
-private lemma exists_sepIdemp {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
+lemma q3 {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
     (hproj : letI := instModuleTensorProductMop R A; Module.Projective (A ⊗[R] Aᵐᵒᵖ) A) :
     ∃ (n : ℕ) (u v : Fin n → A),
       (∑ i : Fin n, u i * v i = 1) ∧
@@ -47,15 +47,15 @@ private lemma exists_sepIdemp {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
   let μ : (A ⊗[R] Aᵐᵒᵖ) →ₗ[A ⊗[R] Aᵐᵒᵖ] A := LinearMap.toSpanSingleton (A ⊗[R] Aᵐᵒᵖ) A 1
   have hμ : Function.Surjective μ := fun x => ⟨x ⊗ₜ[R] (1 : Aᵐᵒᵖ), by
     change (x ⊗ₜ[R] op (1 : A)) • (1 : A) = x
-    rw [tmul_smul_eq, mul_one, mul_one]⟩
+    rw [q1, mul_one, mul_one]⟩
   obtain ⟨s, hs⟩ := Module.projective_lifting_property μ LinearMap.id hμ
-  obtain ⟨n, u, v, he⟩ := exists_fin_rep (R := R) (A := A) (s 1)
+  obtain ⟨n, u, v, he⟩ := q2 (R := R) (A := A) (s 1)
   refine ⟨n, u, v, ?_, ?_⟩
   · have hs1 : μ (s 1) = 1 := LinearMap.congr_fun hs 1
     have hmul : (∑ i : Fin n, u i ⊗ₜ[R] op (v i)) • (1 : A) = ∑ i : Fin n, u i * v i := by
-      rw [Finset.sum_smul]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [tmul_smul_eq, mul_one]
+      rw [sum_smul]
+      refine sum_congr rfl fun i _ => ?_
+      rw [q1, mul_one]
     rw [← hmul, ← he]
     simpa [μ, LinearMap.toSpanSingleton_apply] using hs1
   · intro a
@@ -68,10 +68,10 @@ private lemma exists_sepIdemp {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
       exact (s.map_smul _ _).symm
     have heq : (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) • (1 : A) = ((1 : A) ⊗ₜ[R] op a) • (1 : A) := by
       change (a ⊗ₜ[R] op (1 : A)) • (1 : A) = ((1 : A) ⊗ₜ[R] op a) • (1 : A)
-      rw [tmul_smul_eq, tmul_smul_eq, mul_one, mul_one, one_mul, one_mul]
+      rw [q1, q1, mul_one, mul_one, one_mul, one_mul]
     rw [hL, hR, heq]
 
-private lemma exists_traceMap {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
+lemma q4 {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
     [FaithfulSMul R A] [Algebra.IsCentral R A] {n : ℕ} (u v : Fin n → A)
     (h1 : ∑ i : Fin n, u i * v i = 1)
     (he : ∀ a : A, (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * (∑ i : Fin n, u i ⊗ₜ[R] op (v i)) =
@@ -108,29 +108,29 @@ private lemma exists_traceMap {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
     rw [ht (r • x), τ.map_smul, ← ht x, smul_eq_mul, map_mul, ← Algebra.smul_def]
   · simp [ht, hτ_eq, h1]
 
-private lemma residue_algebraMap_surj {R A : Type*} [CommRing R] [IsLocalRing R]
+lemma q5 {R A : Type*} [CommRing R] [IsLocalRing R]
     [Ring A] [Algebra R A] :
     Function.Surjective (Algebra.TensorProduct.includeRight :
-      A →ₐ[R] IsLocalRing.ResidueField R ⊗[R] A) := by
+      A →ₐ[R] ResidueField R ⊗[R] A) := by
   intro z
   induction z using TensorProduct.induction_on with
   | zero => exact ⟨0, map_zero _⟩
   | tmul c a =>
-      obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective c
+      obtain ⟨r, rfl⟩ := residue_surjective c
       refine ⟨r • a, ?_⟩
-      change (1 : IsLocalRing.ResidueField R) ⊗ₜ[R] (r • a) = (algebraMap R _ r) ⊗ₜ[R] a
+      change (1 : ResidueField R) ⊗ₜ[R] (r • a) = (algebraMap R _ r) ⊗ₜ[R] a
       rw [← TensorProduct.smul_tmul, Algebra.smul_def, mul_one]
   | add x y ihx ihy =>
       obtain ⟨a, rfl⟩ := ihx
       obtain ⟨b, rfl⟩ := ihy
       exact ⟨a + b, map_add _ _ _⟩
 
-private noncomputable def residueTensorLift {R A : Type*} [CommRing R] [IsLocalRing R]
+noncomputable def q6 {R A : Type*} [CommRing R] [IsLocalRing R]
     [Ring A] [Algebra R A] :
     A ⊗[R] Aᵐᵒᵖ →ₐ[R]
-      (IsLocalRing.ResidueField R ⊗[R] A) ⊗[IsLocalRing.ResidueField R]
-      (IsLocalRing.ResidueField R ⊗[R] A)ᵐᵒᵖ :=
-  let k := IsLocalRing.ResidueField R
+      (ResidueField R ⊗[R] A) ⊗[ResidueField R]
+      (ResidueField R ⊗[R] A)ᵐᵒᵖ :=
+  let k := ResidueField R
   let B := k ⊗[R] A
   let q : A →ₐ[R] B := Algebra.TensorProduct.includeRight
   let qL : A →ₐ[R] B ⊗[k] Bᵐᵒᵖ :=
@@ -140,61 +140,61 @@ private noncomputable def residueTensorLift {R A : Type*} [CommRing R] [IsLocalR
   Algebra.TensorProduct.lift qL qR fun x y => by
     simp [Commute, SemiconjBy, qL, qR, Algebra.TensorProduct.tmul_mul_tmul]
 
-private lemma residueTensorLift_tmul {R A : Type*} [CommRing R] [IsLocalRing R]
+lemma q7 {R A : Type*} [CommRing R] [IsLocalRing R]
     [Ring A] [Algebra R A] (x : A) (y : Aᵐᵒᵖ) :
-    residueTensorLift (R := R) (A := A) (x ⊗ₜ[R] y) =
-      (Algebra.TensorProduct.includeRight x) ⊗ₜ[IsLocalRing.ResidueField R]
+    q6 (R := R) (A := A) (x ⊗ₜ[R] y) =
+      (Algebra.TensorProduct.includeRight x) ⊗ₜ[ResidueField R]
         (op (Algebra.TensorProduct.includeRight y.unop)) := by
-  dsimp only [residueTensorLift]
+  dsimp only [q6]
   erw [Algebra.TensorProduct.lift_tmul]
   dsimp
   rw [mul_one, one_mul]
   rfl
 
-private lemma residueTensorLift_surj {R A : Type*} [CommRing R] [IsLocalRing R]
+lemma q8 {R A : Type*} [CommRing R] [IsLocalRing R]
     [Ring A] [Algebra R A] :
-    Function.Surjective (residueTensorLift (R := R) (A := A)) := by
+    Function.Surjective (q6 (R := R) (A := A)) := by
   intro z
   induction z using TensorProduct.induction_on with
   | zero => exact ⟨0, map_zero _⟩
   | tmul b₁ b₂ =>
-      obtain ⟨a₁, rfl⟩ := residue_algebraMap_surj (R := R) (A := A) b₁
-      obtain ⟨a₂, ha₂⟩ := residue_algebraMap_surj (R := R) (A := A) b₂.unop
+      obtain ⟨a₁, rfl⟩ := q5 (R := R) (A := A) b₁
+      obtain ⟨a₂, ha₂⟩ := q5 (R := R) (A := A) b₂.unop
       refine ⟨a₁ ⊗ₜ[R] op a₂, ?_⟩
-      rw [residueTensorLift_tmul, unop_op, ha₂, op_unop]
+      rw [q7, unop_op, ha₂, op_unop]
   | add x y ihx ihy =>
       obtain ⟨u, rfl⟩ := ihx
       obtain ⟨v, rfl⟩ := ihy
       exact ⟨u + v, map_add _ _ _⟩
 
-private lemma sepIdemp_residue_prop {R A : Type*} [CommRing R] [IsLocalRing R]
+lemma q9 {R A : Type*} [CommRing R] [IsLocalRing R]
     [Ring A] [Algebra R A] {n : ℕ} (u v : Fin n → A)
     (he : ∀ a : A, (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * (∑ i : Fin n, u i ⊗ₜ[R] op (v i)) =
       ((1 : A) ⊗ₜ[R] op a) * (∑ i : Fin n, u i ⊗ₜ[R] op (v i))) :
-    let k := IsLocalRing.ResidueField R
+    let k := ResidueField R
     let B := k ⊗[R] A
     let q : A →ₐ[R] B := Algebra.TensorProduct.includeRight
     ∀ b : B, (b ⊗ₜ[k] (1 : Bᵐᵒᵖ)) * (∑ i : Fin n, q (u i) ⊗ₜ[k] op (q (v i))) =
       ((1 : B) ⊗ₜ[k] op b) * (∑ i : Fin n, q (u i) ⊗ₜ[k] op (q (v i))) := by
   intro k B q b
-  let Q := residueTensorLift (R := R) (A := A)
+  let Q := q6 (R := R) (A := A)
   have hQ_sum : Q (∑ i : Fin n, u i ⊗ₜ[R] op (v i)) =
       ∑ i : Fin n, q (u i) ⊗ₜ[k] op (q (v i)) := by
     rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    exact (residueTensorLift_tmul (R := R) (A := A) (u i) (op (v i))).trans (by rw [unop_op])
-  obtain ⟨a, rfl⟩ := residue_algebraMap_surj (R := R) (A := A) b
+    refine sum_congr rfl fun i _ => ?_
+    exact (q7 (R := R) (A := A) (u i) (op (v i))).trans (by rw [unop_op])
+  obtain ⟨a, rfl⟩ := q5 (R := R) (A := A) b
   have h := congr_arg Q (he a)
   rw [map_mul, map_mul, hQ_sum] at h
   have hL : Q (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) = q a ⊗ₜ[k] (1 : Bᵐᵒᵖ) :=
-    (residueTensorLift_tmul (R := R) (A := A) a (1 : Aᵐᵒᵖ)).trans (by
+    (q7 (R := R) (A := A) a (1 : Aᵐᵒᵖ)).trans (by
       rw [unop_one, map_one, op_one])
   have hR : Q ((1 : A) ⊗ₜ[R] op a) = (1 : B) ⊗ₜ[k] op (q a) :=
-    (residueTensorLift_tmul (R := R) (A := A) 1 (op a)).trans (by
+    (q7 (R := R) (A := A) 1 (op a)).trans (by
       rw [unop_op, map_one])
   rwa [hL, hR] at h
 
-private lemma leftIdeal_isCompl {k B : Type*} [Field k] [Ring B] [Algebra k B]
+lemma q10 {k B : Type*} [Field k] [Ring B] [Algebra k B]
     {n : ℕ} (u v : Fin n → B) (h1 : ∑ i : Fin n, u i * v i = 1)
     (he : ∀ b : B, (b ⊗ₜ[k] (1 : Bᵐᵒᵖ)) * (∑ i : Fin n, u i ⊗ₜ[k] op (v i)) =
       ((1 : B) ⊗ₜ[k] op b) * (∑ i : Fin n, u i ⊗ₜ[k] op (v i)))
@@ -209,9 +209,9 @@ private lemma leftIdeal_isCompl {k B : Type*} [Field k] [Ring B] [Algebra k B]
     rfl
   let ptilde : B →ₗ[k] B :=
     { toFun := fun x => ∑ i : Fin n, u i * p (v i * x)
-      map_add' := fun x y => by simp [mul_add, map_add, Finset.sum_add_distrib]
+      map_add' := fun x y => by simp [mul_add, map_add, sum_add_distrib]
       map_smul' := fun c x => by
-        simp only [RingHom.id_apply, mul_smul_comm, map_smul, Finset.smul_sum] }
+        simp only [RingHom.id_apply, mul_smul_comm, map_smul, smul_sum] }
   have hpt_left : ∀ b x : B, ptilde (b * x) = b * ptilde x := by
     intro b x
     let bil : B →ₗ[k] Bᵐᵒᵖ →ₗ[k] B :=
@@ -226,13 +226,13 @@ private lemma leftIdeal_isCompl {k B : Type*} [Field k] [Ring B] [Algebra k B]
     have hL : φ ((b ⊗ₜ[k] (1 : Bᵐᵒᵖ)) * ∑ i : Fin n, u i ⊗ₜ[k] op (v i)) = b * ptilde x := by
       change φ ((b ⊗ₜ[k] (1 : Bᵐᵒᵖ)) * ∑ i : Fin n, u i ⊗ₜ[k] op (v i)) =
         b * ∑ i : Fin n, u i * p (v i * x)
-      rw [Finset.mul_sum, map_sum, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [mul_sum, map_sum, mul_sum]
+      refine sum_congr rfl fun i _ => ?_
       rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
       simp [φ, bil, mul_assoc]
     have hR : φ (((1 : B) ⊗ₜ[k] op b) * ∑ i : Fin n, u i ⊗ₜ[k] op (v i)) = ptilde (b * x) := by
-      rw [Finset.mul_sum, map_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [mul_sum, map_sum]
+      refine sum_congr rfl fun i _ => ?_
       rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, ← op_mul]
       simp [φ, bil, mul_assoc]
     rw [← hR, ← hL, he b]
@@ -244,8 +244,8 @@ private lemma leftIdeal_isCompl {k B : Type*} [Field k] [Ring B] [Algebra k B]
       rw [hp_id _ (L.mul_mem_left (v i) hx), mul_assoc]
     calc
       ptilde x = ∑ i : Fin n, u i * p (v i * x) := rfl
-      _ = ∑ i : Fin n, u i * v i * x := Finset.sum_congr rfl fun i _ => hterm i
-      _ = (∑ i : Fin n, u i * v i) * x := (Finset.sum_mul ..).symm
+      _ = ∑ i : Fin n, u i * v i * x := sum_congr rfl fun i _ => hterm i
+      _ = (∑ i : Fin n, u i * v i) * x := (sum_mul ..).symm
       _ = x := by rw [h1, one_mul]
   let K : Ideal B :=
     { carrier := { x : B | ptilde x = 0 }
@@ -273,13 +273,13 @@ private lemma leftIdeal_isCompl {k B : Type*} [Field k] [Ring B] [Algebra k B]
       rw [map_sub, hpt_id _ (hpt_mem x), sub_self]
     simpa [sub_add_cancel] using Submodule.add_mem_sup hx1 hx2
 
-private lemma simple_of_central_sep {k B : Type*} [Field k] [Ring B] [Algebra k B]
+lemma q11 {k B : Type*} [Field k] [Ring B] [Algebra k B]
     [Algebra.IsCentral k B] {n : ℕ} (u v : Fin n → B) (h1 : ∑ i : Fin n, u i * v i = 1)
     (he : ∀ b : B, (b ⊗ₜ[k] (1 : Bᵐᵒᵖ)) * (∑ i : Fin n, u i ⊗ₜ[k] op (v i)) =
       ((1 : B) ⊗ₜ[k] op b) * (∑ i : Fin n, u i ⊗ₜ[k] op (v i)))
     (I : Ideal B) (hI : ∀ x ∈ I, ∀ b : B, x * b ∈ I) :
     I = ⊥ ∨ I = ⊤ := by
-  obtain ⟨K, hIK⟩ := leftIdeal_isCompl u v h1 he I
+  obtain ⟨K, hIK⟩ := q10 u v h1 he I
   have h1mem : (1 : B) ∈ I ⊔ K := by rw [hIK.codisjoint.eq_top]; trivial
   obtain ⟨z, hzI, w, hwK, hzw⟩ := Submodule.mem_sup.mp h1mem
   have hIK_zero : ∀ x ∈ I, ∀ y ∈ K, x * y = 0 := fun x hx y hy => by
@@ -290,7 +290,7 @@ private lemma simple_of_central_sep {k B : Type*} [Field k] [Ring B] [Algebra k 
   have hKI_zero : ∀ y ∈ K, ∀ x ∈ I, y * x = 0 := by
     intro y hy x hx
     let J : Ideal B := Ideal.span {y * x}
-    obtain ⟨K', hJK'⟩ := leftIdeal_isCompl u v h1 he J
+    obtain ⟨K', hJK'⟩ := q10 u v h1 he J
     have h1mem' : (1 : B) ∈ J ⊔ K' := by rw [hJK'.codisjoint.eq_top]; trivial
     obtain ⟨e₁, he₁J, e₂, he₂K', he12⟩ := Submodule.mem_sup.mp h1mem'
     rw [Submodule.mem_span_singleton] at he₁J
@@ -354,7 +354,7 @@ private lemma simple_of_central_sep {k B : Type*} [Field k] [Ring B] [Algebra k 
       exact I.mul_mem_left (algebraMap k B c⁻¹) hzI
     simpa [mul_one] using I.mul_mem_left x h1I
 
-private def twoSidedIdealGen {k B : Type*} [Field k] [Ring B] [Algebra k B] (z₀ : B) : Ideal B where
+def q12 {k B : Type*} [Field k] [Ring B] [Algebra k B] (z₀ : B) : Ideal B where
   carrier := Submodule.span k { w : B | ∃ x y : B, w = x * z₀ * y }
   zero_mem' := Submodule.zero_mem _
   add_mem' := Submodule.add_mem _
@@ -370,55 +370,55 @@ private def twoSidedIdealGen {k B : Type*} [Field k] [Ring B] [Algebra k B] (z�
         rw [mul_smul_comm]
         exact Submodule.smul_mem _ r ih
 
-private lemma twoSidedIdealGen_right {k B : Type*} [Field k] [Ring B] [Algebra k B] (z₀ : B) :
-    ∀ w ∈ twoSidedIdealGen (k := k) z₀, ∀ b : B, w * b ∈ twoSidedIdealGen (k := k) z₀ := by
+lemma q13 {k B : Type*} [Field k] [Ring B] [Algebra k B] (z₀ : B) :
+    ∀ w ∈ q12 (k := k) z₀, ∀ b : B, w * b ∈ q12 (k := k) z₀ := by
   intro w hw b
   induction hw using Submodule.span_induction with
   | mem _ hxy =>
       obtain ⟨x, y, rfl⟩ := hxy
       exact Submodule.subset_span ⟨x, y * b, by simp [mul_assoc]⟩
-  | zero => rw [zero_mul]; exact (twoSidedIdealGen (k := k) z₀).zero_mem
-  | add _ _ _ _ ih₁ ih₂ => rw [add_mul]; exact (twoSidedIdealGen (k := k) z₀).add_mem ih₁ ih₂
+  | zero => rw [zero_mul]; exact (q12 (k := k) z₀).zero_mem
+  | add _ _ _ _ ih₁ ih₂ => rw [add_mul]; exact (q12 (k := k) z₀).add_mem ih₁ ih₂
   | smul r _ _ ih =>
       rw [smul_mul_assoc, Algebra.smul_def]
-      exact (twoSidedIdealGen (k := k) z₀).mul_mem_left (algebraMap k B r) ih
+      exact (q12 (k := k) z₀).mul_mem_left (algebraMap k B r) ih
 
-private lemma residue_central_simple {R A : Type*} [CommRing R] [IsLocalRing R]
+lemma q14 {R A : Type*} [CommRing R] [IsLocalRing R]
     [Ring A] [Algebra R A] {n : ℕ} (u v : Fin n → A)
     (h1 : ∑ i : Fin n, u i * v i = 1)
     (he : ∀ a : A, (a ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * (∑ i : Fin n, u i ⊗ₜ[R] op (v i)) =
       ((1 : A) ⊗ₜ[R] op a) * (∑ i : Fin n, u i ⊗ₜ[R] op (v i)))
     (t : A →ₗ[R] R) (ht1 : t 1 = 1)
     (ht : ∀ x : A, algebraMap R A (t x) = ∑ i : Fin n, u i * x * v i) :
-    let k := IsLocalRing.ResidueField R
+    let k := ResidueField R
     let B := k ⊗[R] A
     ∃ tbar : B →ₗ[k] k,
-      (∀ x : A, tbar (Algebra.TensorProduct.includeRight x) = IsLocalRing.residue R (t x)) ∧
+      (∀ x : A, tbar (Algebra.TensorProduct.includeRight x) = residue R (t x)) ∧
       tbar 1 = 1 ∧
       Nontrivial B ∧
       Algebra.IsCentral k B ∧
       (∀ I : Ideal B, (∀ x ∈ I, ∀ b : B, x * b ∈ I) → I = ⊥ ∨ I = ⊤) := by
   intro k B
   let q : A →ₐ[R] B := Algebra.TensorProduct.includeRight
-  have hq_surj : Function.Surjective q := residue_algebraMap_surj (R := R) (A := A)
+  have hq_surj : Function.Surjective q := q5 (R := R) (A := A)
   let ubar : Fin n → B := fun i => q (u i)
   let vbar : Fin n → B := fun i => q (v i)
   have h1bar : ∑ i : Fin n, ubar i * vbar i = 1 := by
     simp only [ubar, vbar, ← map_mul, ← map_sum, h1, map_one]
-  have hebar := sepIdemp_residue_prop u v he
+  have hebar := q9 u v he
   let tbar : B →ₗ[k] k :=
     (TensorProduct.AlgebraTensorModule.rid R k k).toLinearMap.comp (t.baseChange k)
-  have htbar_q : ∀ x : A, tbar (q x) = IsLocalRing.residue R (t x) := fun x => by
+  have htbar_q : ∀ x : A, tbar (q x) = residue R (t x) := fun x => by
     change (TensorProduct.AlgebraTensorModule.rid R k k) ((1 : k) ⊗ₜ[R] t x) =
-      IsLocalRing.residue R (t x)
+      residue R (t x)
     simp only [TensorProduct.AlgebraTensorModule.rid_tmul]
-    change t x • (1 : k) = IsLocalRing.residue R (t x)
+    change t x • (1 : k) = residue R (t x)
     rw [Algebra.smul_def, mul_one]
     rfl
   have htbar1 : tbar 1 = 1 := by
     calc
       tbar 1 = tbar (q 1) := by rw [map_one q]
-      _ = IsLocalRing.residue R (t 1) := htbar_q 1
+      _ = residue R (t 1) := htbar_q 1
       _ = 1 := by rw [ht1, map_one]
   have hnontriv : Nontrivial B := by
     refine ⟨⟨1, 0, fun h => ?_⟩⟩
@@ -433,30 +433,30 @@ private lemma residue_central_simple {R A : Type*} [CommRing R] [IsLocalRing R]
       rw [ht x, map_sum]
       have hsum : (∑ i : Fin n, ubar i * q x * vbar i) =
           (∑ i : Fin n, ubar i * vbar i) * q x := by
-        rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [sum_mul]
+        refine sum_congr rfl fun i _ => ?_
         rw [mul_assoc, ← hz (vbar i), ← mul_assoc]
       simpa [ubar, vbar, mul_assoc] using hsum.trans (by rw [h1bar, one_mul])
     rw [← hzx, Algebra.mem_bot]
-    refine ⟨IsLocalRing.residue R (t x), ?_⟩
+    refine ⟨residue R (t x), ?_⟩
     change (algebraMap R k (t x)) ⊗ₜ[R] (1 : A) = (1 : k) ⊗ₜ[R] algebraMap R A (t x)
     rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul]
   exact ⟨tbar, htbar_q, htbar1, hnontriv, hcentral,
-    fun I hI => simple_of_central_sep ubar vbar h1bar hebar I hI⟩
+    fun I hI => q11 ubar vbar h1bar hebar I hI⟩
 
-private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [IsLocalRing R]
+lemma q15 {R A : Type*} [CommRing R] [IsLocalRing R]
     [Ring A] [Algebra R A] [FaithfulSMul R A] [Algebra.IsCentral R A]
     (hproj : letI := instModuleTensorProductMop R A; Module.Projective (A ⊗[R] Aᵐᵒᵖ) A) :
     Module.Finite R A ∧ Module.Projective R A ∧ Module.Free R A := by
   classical
-  obtain ⟨n, u, v, h1, he⟩ := exists_sepIdemp hproj
-  obtain ⟨t, ht1, ht⟩ := exists_traceMap u v h1 he
+  obtain ⟨n, u, v, h1, he⟩ := q3 hproj
+  obtain ⟨t, ht1, ht⟩ := q4 u v h1 he
   obtain ⟨tbar, htbar_q, htbar1, hnontriv, hcentral, hsimple⟩ :=
-    residue_central_simple u v h1 he t ht1 ht
-  let k := IsLocalRing.ResidueField R
+    q14 u v h1 he t ht1 ht
+  let k := ResidueField R
   let B := k ⊗[R] A
   let q : A →ₐ[R] B := Algebra.TensorProduct.includeRight
-  have hq_surj : Function.Surjective q := residue_algebraMap_surj (R := R) (A := A)
+  have hq_surj : Function.Surjective q := q5 (R := R) (A := A)
   let c : A → A → A := fun a b => ∑ i : Fin n, t (a * v i * b) • u i
   have hxc : ∀ x a b : A, x * c a b = c a (x * b) := by
     intro x a b
@@ -470,17 +470,17 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
         map_smul' := fun r p => by ext q'; simp [smul_smul, mul_comm] }
     let φ : A ⊗[R] Aᵐᵒᵖ →ₗ[R] A := TensorProduct.lift bil
     have hL : φ ((x ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * ∑ i : Fin n, u i ⊗ₜ[R] op (v i)) = x * c a b := by
-      rw [Finset.mul_sum, map_sum]
+      rw [mul_sum, map_sum]
       calc
         ∑ i : Fin n, φ ((x ⊗ₜ[R] (1 : Aᵐᵒᵖ)) * (u i ⊗ₜ[R] op (v i)))
             = ∑ i : Fin n, t (a * v i * b) • (x * u i) := by
-                refine Finset.sum_congr rfl fun i _ => ?_
+                refine sum_congr rfl fun i _ => ?_
                 rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
                 simp [φ, bil]
-        _ = x * c a b := by simp [c, Finset.mul_sum]
+        _ = x * c a b := by simp [c, mul_sum]
     have hR : φ (((1 : A) ⊗ₜ[R] op x) * ∑ i : Fin n, u i ⊗ₜ[R] op (v i)) = c a (x * b) := by
-      rw [Finset.mul_sum, map_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [mul_sum, map_sum]
+      refine sum_congr rfl fun i _ => ?_
       rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, ← op_mul]
       simp [φ, bil, mul_assoc]
     rw [← hL, ← hR, he x]
@@ -536,18 +536,18 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
       calc
         ∑ j : Fin m, (w j : B) * (∑ i : Fin n, coeff i j • vbar i)
             = ∑ j : Fin m, ∑ i : Fin n, coeff i j • ((w j : B) * vbar i) := by
-                refine Finset.sum_congr rfl fun j _ => ?_
-                rw [Finset.mul_sum]
-                refine Finset.sum_congr rfl fun i _ => ?_
+                refine sum_congr rfl fun j _ => ?_
+                rw [mul_sum]
+                refine sum_congr rfl fun i _ => ?_
                 rw [mul_smul_comm]
         _ = ∑ i : Fin n, (∑ j : Fin m, coeff i j • (w j : B)) * vbar i := by
-                rw [Finset.sum_comm]
-                refine Finset.sum_congr rfl fun i _ => ?_
-                rw [Finset.sum_mul]
-                refine Finset.sum_congr rfl fun j _ => ?_
+                rw [sum_comm]
+                refine sum_congr rfl fun i _ => ?_
+                rw [sum_mul]
+                refine sum_congr rfl fun j _ => ?_
                 rw [smul_mul_assoc]
         _ = ∑ i : Fin n, ubar i * vbar i := by
-                refine Finset.sum_congr rfl fun i _ => ?_
+                refine sum_congr rfl fun i _ => ?_
                 rw [← hu_exp i]
         _ = 1 := by simp [ubar, vbar, ← map_mul, ← map_sum, h1, map_one]
     have hex_j : ∃ j₀ : Fin m, z j₀ ≠ 0 := by
@@ -568,11 +568,11 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
       have hqcab : q (c a b) = ∑ j : Fin m, tbar (q a * z j * q b) • (w j : B) := by
         have h1_step : q (c a b) = ∑ i : Fin n, tbar (q a * vbar i * q b) • ubar i := by
           simp only [c, map_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
+          refine sum_congr rfl fun i _ => ?_
           have hq_smul : q (t (a * v i * b) • u i) =
-              IsLocalRing.residue R (t (a * v i * b)) • ubar i := by
+              residue R (t (a * v i * b)) • ubar i := by
             change (1 : k) ⊗ₜ[R] (t (a * v i * b) • u i) =
-              IsLocalRing.residue R (t (a * v i * b)) • ((1 : k) ⊗ₜ[R] u i)
+              residue R (t (a * v i * b)) • ((1 : k) ⊗ₜ[R] u i)
             rw [← TensorProduct.smul_tmul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
             rw [← Algebra.algebraMap_eq_smul_one]
             rfl
@@ -582,26 +582,26 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
           calc
             ∑ i : Fin n, tbar (q a * vbar i * q b) • ubar i
                 = ∑ i : Fin n, ∑ j : Fin m, (tbar (q a * vbar i * q b) * coeff i j) • (w j : B) := by
-                    refine Finset.sum_congr rfl fun i _ => ?_
-                    rw [hu_exp i, Finset.smul_sum]
-                    refine Finset.sum_congr rfl fun j _ => ?_
+                    refine sum_congr rfl fun i _ => ?_
+                    rw [hu_exp i, smul_sum]
+                    refine sum_congr rfl fun j _ => ?_
                     rw [smul_smul]
             _ = ∑ j : Fin m, (∑ i : Fin n, tbar (q a * vbar i * q b) * coeff i j) • (w j : B) := by
-                    rw [Finset.sum_comm]
-                    refine Finset.sum_congr rfl fun j _ => (Finset.sum_smul ..).symm
+                    rw [sum_comm]
+                    refine sum_congr rfl fun j _ => (sum_smul ..).symm
         have h3_step : ∀ j : Fin m,
             ∑ i : Fin n, tbar (q a * vbar i * q b) * coeff i j = tbar (q a * z j * q b) := by
           intro j
           have hz_mul : q a * z j * q b = ∑ i : Fin n, coeff i j • (q a * vbar i * q b) := by
             dsimp only [z]
-            rw [Finset.mul_sum, Finset.sum_mul]
-            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [mul_sum, sum_mul]
+            refine sum_congr rfl fun i _ => ?_
             rw [mul_smul_comm, smul_mul_assoc]
           rw [hz_mul, map_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
+          refine sum_congr rfl fun i _ => ?_
           rw [map_smul, smul_eq_mul, mul_comm]
         rw [h1_step, h2_step]
-        refine Finset.sum_congr rfl fun j _ => ?_
+        refine sum_congr rfl fun j _ => ?_
         rw [h3_step j]
       rw [hcab_zero a b] at hqcab
       have hU : ∑ j : Fin m, tbar (q a * z j * q b) • w j = 0 := by
@@ -611,13 +611,13 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
       have hli := w.linearIndependent
       rw [Fintype.linearIndependent_iff] at hli
       exact hli (fun j => tbar (q a * z j * q b)) hU j₀
-    let I₀ := twoSidedIdealGen (k := k) (z j₀)
+    let I₀ := q12 (k := k) (z j₀)
     have hI₀_ne : I₀ ≠ ⊥ := by
       intro hbot0
       have hz0mem : z j₀ ∈ I₀ := Submodule.subset_span ⟨1, 1, by simp⟩
       rw [hbot0, Submodule.mem_bot] at hz0mem
       exact hj₀ hz0mem
-    have hI₀_top : I₀ = ⊤ := (hsimple I₀ (twoSidedIdealGen_right (z j₀))).resolve_left hI₀_ne
+    have hI₀_top : I₀ = ⊤ := (hsimple I₀ (q13 (z j₀))).resolve_left hI₀_ne
     have h1I₀ : (1 : B) ∈ I₀ := by rw [hI₀_top]; trivial
     have htbar_I₀ : ∀ w ∈ I₀, tbar w = 0 := by
       intro w hw
@@ -634,7 +634,7 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
   have h1Jbar : (1 : B) ∈ Jbar := by rw [hJbar_top]; trivial
   obtain ⟨j, hjJt, hqj⟩ := h1Jbar
   have hres_unit : IsUnit (t j) := by
-    rw [← IsLocalRing.residue_ne_zero_iff_isUnit, ← htbar_q j, hqj, htbar1]
+    rw [← residue_ne_zero_iff_isUnit, ← htbar_q j, hqj, htbar1]
     exact one_ne_zero
   have ht_mem : algebraMap R A (t j) ∈ Jt := by
     rw [ht j]
@@ -656,8 +656,8 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
         fun α => hcf (eK α).2
       choose a b y haby using hchoice
       refine ⟨K, fun α => cf (eK α : A), a, b, y, ?_⟩
-      rw [← hsum, Finsupp.sum, ← Finset.sum_coe_sort s, ← Equiv.sum_comp eK]
-      refine Finset.sum_congr rfl fun α _ => ?_
+      rw [← hsum, Finsupp.sum, ← sum_coe_sort s, ← Equiv.sum_comp eK]
+      refine sum_congr rfl fun α _ => ?_
       dsimp only
       conv_lhs => arg 2; rw [haby α]
     obtain ⟨K, r, a, b, y, h1sum⟩ := hspan
@@ -675,25 +675,25 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
       x = x * 1 := (mul_one x).symm
       _ = ∑ α : Fin K, r α • ((x * c (a α) (b α)) * y α) := by
             conv_lhs => rw [h1sum]
-            simp only [Finset.mul_sum, mul_smul_comm, mul_assoc]
+            simp only [mul_sum, mul_smul_comm, mul_assoc]
       _ = ∑ α : Fin K, r α • (c (a α) (x * b α) * y α) := by
-            refine Finset.sum_congr rfl fun α _ => ?_
+            refine sum_congr rfl fun α _ => ?_
             rw [hxc]
       _ = ∑ α : Fin K, ∑ i : Fin n, t (a α * v i * (x * b α)) • (r α • (u i * y α)) := by
-            refine Finset.sum_congr rfl fun α _ => ?_
-            simp only [c, Finset.sum_mul, smul_mul_assoc, Finset.smul_sum, smul_comm (r α)]
+            refine sum_congr rfl fun α _ => ?_
+            simp only [c, sum_mul, smul_mul_assoc, smul_sum, smul_comm (r α)]
       _ = ∑ p : Fin (K * n), _ := by
             rw [← Fintype.sum_prod_type', ← Equiv.sum_comp finProdFinEquiv.symm]
-            refine Finset.sum_congr rfl fun p _ => ?_
+            refine sum_congr rfl fun p _ => ?_
             simp [mul_assoc]
   obtain ⟨N, g, f, hdual_eq⟩ := hdual
   have hfin : Module.Finite R A := by
-    refine ⟨⟨Finset.univ.image g, ?_⟩⟩
+    refine ⟨⟨univ.image g, ?_⟩⟩
     rw [eq_top_iff]
     intro x _
     rw [hdual_eq x]
     exact Submodule.sum_mem _ fun p _ =>
-      Submodule.smul_mem _ _ (Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem g (Finset.mem_univ p))))
+      Submodule.smul_mem _ _ (Submodule.subset_span (mem_coe.mpr (mem_image_of_mem g (mem_univ p))))
   have hprojR : Module.Projective R A := by
     let i : A →ₗ[R] (Fin N → R) :=
       { toFun := fun x p => f p x
@@ -701,8 +701,8 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
         map_smul' := fun r x => by ext p; simp }
     let s : (Fin N → R) →ₗ[R] A :=
       { toFun := fun v => ∑ p : Fin N, v p • g p
-        map_add' := fun v₁ v₂ => by simp [add_smul, Finset.sum_add_distrib]
-        map_smul' := fun r v => by simp [Finset.smul_sum, smul_smul] }
+        map_add' := fun v₁ v₂ => by simp [add_smul, sum_add_distrib]
+        map_smul' := fun r v => by simp [smul_sum, smul_smul] }
     have hsi : s.comp i = LinearMap.id := by
       ext x
       exact (hdual_eq x).symm
@@ -711,7 +711,7 @@ private lemma finite_and_projective_of_central_sep {R A : Type*} [CommRing R] [I
   have hfree : Module.Free R A := Module.free_of_flat_of_isLocalRing
   exact ⟨hfin, hprojR, hfree⟩
 
-private lemma sum_tmul_dep_right {k B : Type*} [Field k] [Ring B] [Algebra k B]
+lemma q16 {k B : Type*} [Field k] [Ring B] [Algebra k B]
     {m : ℕ} (x y : Fin (m + 1) → B) (i₀ : Fin (m + 1)) (c : Fin (m + 1) → k)
     (hci : c i₀ ≠ 0) (hsum : ∑ i : Fin (m + 1), c i • y i = 0) :
     ∃ x' y' : Fin m → B,
@@ -722,8 +722,8 @@ private lemma sum_tmul_dep_right {k B : Type*} [Field k] [Ring B] [Algebra k B]
       simpa [Fin.sum_univ_succAbove _ i₀] using hsum
     have h1 := eq_neg_of_add_eq_zero_left h0
     have h2 := congr_arg (fun v => (c i₀)⁻¹ • v) h1
-    simp only [smul_smul, inv_mul_cancel₀ hci, one_smul, smul_neg, Finset.smul_sum,
-      ← Finset.sum_neg_distrib] at h2
+    simp only [smul_smul, inv_mul_cancel₀ hci, one_smul, smul_neg, smul_sum,
+      ← sum_neg_distrib] at h2
     simpa [d, neg_mul] using h2
   refine ⟨fun j => x (i₀.succAbove j) + d j • x i₀, fun j => y (i₀.succAbove j), ?_⟩
   have hop_sum : op (∑ j : Fin m, d j • y (i₀.succAbove j)) =
@@ -731,11 +731,11 @@ private lemma sum_tmul_dep_right {k B : Type*} [Field k] [Ring B] [Algebra k B]
     map_sum (opAddEquiv : B ≃+ Bᵐᵒᵖ) _ _
   rw [Fin.sum_univ_succAbove (fun i => x i ⊗ₜ[k] op (y i)) i₀, hy0, hop_sum]
   simp only [op_smul, TensorProduct.tmul_sum, TensorProduct.tmul_smul]
-  rw [add_comm, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [add_comm, ← sum_add_distrib]
+  refine sum_congr rfl fun j _ => ?_
   rw [TensorProduct.smul_tmul', TensorProduct.add_tmul]
 
-private lemma sum_tmul_dep_left {k B : Type*} [Field k] [Ring B] [Algebra k B]
+lemma q17 {k B : Type*} [Field k] [Ring B] [Algebra k B]
     {m : ℕ} (x y : Fin (m + 1) → B) (i₀ : Fin (m + 1)) (c : Fin (m + 1) → k)
     (hci : c i₀ ≠ 0) (hsum : ∑ i : Fin (m + 1), c i • x i = 0) :
     ∃ x' y' : Fin m → B,
@@ -746,17 +746,17 @@ private lemma sum_tmul_dep_left {k B : Type*} [Field k] [Ring B] [Algebra k B]
       simpa [Fin.sum_univ_succAbove _ i₀] using hsum
     have h1 := eq_neg_of_add_eq_zero_left h0
     have h2 := congr_arg (fun v => (c i₀)⁻¹ • v) h1
-    simp only [smul_smul, inv_mul_cancel₀ hci, one_smul, smul_neg, Finset.smul_sum,
-      ← Finset.sum_neg_distrib] at h2
+    simp only [smul_smul, inv_mul_cancel₀ hci, one_smul, smul_neg, smul_sum,
+      ← sum_neg_distrib] at h2
     simpa [d, neg_mul] using h2
   refine ⟨fun j => x (i₀.succAbove j), fun j => y (i₀.succAbove j) + d j • y i₀, ?_⟩
   rw [Fin.sum_univ_succAbove (fun i => x i ⊗ₜ[k] op (y i)) i₀, hx0, TensorProduct.sum_tmul]
   simp only [TensorProduct.smul_tmul, ← op_smul]
-  rw [add_comm, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [add_comm, ← sum_add_distrib]
+  refine sum_congr rfl fun j _ => ?_
   rw [op_add, TensorProduct.tmul_add]
 
-private lemma sum_tmul_eq_zero_of_linearIndependent {k B : Type*} [Field k] [Ring B] [Algebra k B]
+lemma q18 {k B : Type*} [Field k] [Ring B] [Algebra k B]
     {m : ℕ} {y : Fin m → B} (hli : LinearIndependent k y) {f : Fin m → B}
     (hsum : ∑ i : Fin m, f i ⊗ₜ[k] op (y i) = 0) :
     ∀ i : Fin m, f i = 0 := by
@@ -780,10 +780,10 @@ private lemma sum_tmul_eq_zero_of_linearIndependent {k B : Type*} [Field k] [Rin
   have hψ0 := congr_arg ψ hsum
   simp only [map_zero, ψ, LinearMap.comp_apply, map_sum, LinearMap.lTensor_tmul, hφ] at hψ0
   simp only [LinearEquiv.coe_coe, TensorProduct.rid_tmul, ite_smul, one_smul, zero_smul,
-    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at hψ0
+    sum_ite_eq', mem_univ, ↓reduceIte] at hψ0
   exact hψ0
 
-private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [Algebra k B]
+lemma q19 {k B : Type*} [Field k] [Ring B] [Algebra k B]
     [Algebra.IsCentral k B] (hsimple : ∀ I : Ideal B, (∀ x ∈ I, ∀ b : B, x * b ∈ I) → I = ⊥ ∨ I = ⊤) :
     Function.Injective (AlgHom.mulLeftRight k B) := by
   let Φ := AlgHom.mulLeftRight k B
@@ -793,7 +793,7 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
   obtain ⟨z₀, hz₀_eq, hz₀_ne⟩ := hne
   have hS : ∃ m : ℕ, ∃ (x y : Fin m → B),
       (∑ i : Fin m, x i ⊗ₜ[k] op (y i)) ≠ 0 ∧ Φ (∑ i : Fin m, x i ⊗ₜ[k] op (y i)) = 0 := by
-    obtain ⟨m, x, y, hrep⟩ := exists_fin_rep (R := k) (A := B) z₀
+    obtain ⟨m, x, y, hrep⟩ := q2 (R := k) (A := B) z₀
     exact ⟨m, x, y, hrep ▸ hz₀_ne, hrep ▸ hz₀_eq⟩
   classical
   let r := Nat.find hS
@@ -816,7 +816,7 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
     by_contra hdep
     push Not at hdep
     obtain ⟨c, hcsum, i₀, hi₀⟩ := hdep
-    obtain ⟨x', y', hrep⟩ := sum_tmul_dep_right x y i₀ c hi₀ hcsum
+    obtain ⟨x', y', hrep⟩ := q16 x y i₀ c hi₀ hcsum
     have hm_lt : m < r := hm ▸ Nat.lt_succ_self m
     exact Nat.find_min hS hm_lt ⟨x', y', hrep ▸ hz_ne, hrep ▸ hz_ker⟩
   have hli_x : LinearIndependent k x := by
@@ -824,16 +824,16 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
     by_contra hdep
     push Not at hdep
     obtain ⟨c, hcsum, i₀, hi₀⟩ := hdep
-    obtain ⟨x', y', hrep⟩ := sum_tmul_dep_left x y i₀ c hi₀ hcsum
+    obtain ⟨x', y', hrep⟩ := q17 x y i₀ c hi₀ hcsum
     have hm_lt : m < r := hm ▸ Nat.lt_succ_self m
     exact Nat.find_min hS hm_lt ⟨x', y', hrep ▸ hz_ne, hrep ▸ hz_ker⟩
-  let I := twoSidedIdealGen (k := k) (x 0)
+  let I := q12 (k := k) (x 0)
   have hI_ne : I ≠ ⊥ := by
     intro hbot
     have hx0mem : x 0 ∈ I := Submodule.subset_span ⟨1, 1, by simp⟩
     rw [hbot, Submodule.mem_bot] at hx0mem
     exact hli_x.ne_zero 0 hx0mem
-  have hI_top : I = ⊤ := (hsimple I (twoSidedIdealGen_right (x 0))).resolve_left hI_ne
+  have hI_top : I = ⊤ := (hsimple I (q13 (x 0))).resolve_left hI_ne
   have h1I : (1 : B) ∈ I := by rw [hI_top]; trivial
   have h1_rep : ∃ (L : ℕ) (a b : Fin L → B), (1 : B) = ∑ α : Fin L, a α * x 0 * b α := by
     change (1 : B) ∈ Submodule.span k { w : B | ∃ a b : B, w = a * x 0 * b } at h1I
@@ -845,8 +845,8 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
     have hch : ∀ α : Fin L, ∃ a b : B, (eL α : B) = a * x 0 * b := fun α => hcf (eL α).2
     choose a b hab using hch
     refine ⟨L, fun α => cf (eL α : B) • a α, b, ?_⟩
-    rw [← hsum, Finsupp.sum, ← Finset.sum_coe_sort s, ← Equiv.sum_comp eL]
-    refine Finset.sum_congr rfl fun α _ => ?_
+    rw [← hsum, Finsupp.sum, ← sum_coe_sort s, ← Equiv.sum_comp eL]
+    refine sum_congr rfl fun α _ => ?_
     dsimp only
     rw [smul_mul_assoc, smul_mul_assoc, ← hab α]
   obtain ⟨L, a, b, h1ab⟩ := h1_rep
@@ -859,11 +859,11 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
   have hz'_rep : z' = (1 : B) ⊗ₜ[k] op (y 0) + ∑ j : Fin m, x' j ⊗ₜ[k] op (y j.succ) := by
     calc
       z' = ∑ α : Fin L, ∑ i : Fin (m + 1), (a α * x i * b α) ⊗ₜ[k] op (y i) := by
-            simp only [z', z, Finset.mul_sum, Finset.sum_mul, Algebra.TensorProduct.tmul_mul_tmul,
+            simp only [z', z, mul_sum, sum_mul, Algebra.TensorProduct.tmul_mul_tmul,
               one_mul, mul_one]
       _ = ∑ i : Fin (m + 1), (∑ α : Fin L, a α * x i * b α) ⊗ₜ[k] op (y i) := by
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun i _ => (TensorProduct.sum_tmul ..).symm
+            rw [sum_comm]
+            refine sum_congr rfl fun i _ => (TensorProduct.sum_tmul ..).symm
       _ = (1 : B) ⊗ₜ[k] op (y 0) + ∑ j : Fin m, x' j ⊗ₜ[k] op (y j.succ) := by
             rw [Fin.sum_univ_succ, ← h1ab]
   have hnontriv : Nontrivial B := ⟨⟨x 0, 0, hli_x.ne_zero 0⟩⟩
@@ -873,7 +873,7 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
     have h0' : ∑ i : Fin (m + 1), (Fin.cons 1 x' i) ⊗ₜ[k] op (y i) = 0 := by
       rw [Fin.sum_univ_succ]
       simpa [Fin.cons_zero, Fin.cons_succ] using h0
-    have h10 := sum_tmul_eq_zero_of_linearIndependent hli_y h0' 0
+    have h10 := q18 hli_y h0' 0
     simp at h10
   have hx'_center : ∀ j : Fin m, x' j ∈ Subalgebra.center k B := by
     intro j
@@ -882,10 +882,10 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
     let w : B ⊗[k] Bᵐᵒᵖ := (c ⊗ₜ[k] (1 : Bᵐᵒᵖ)) * z' - z' * (c ⊗ₜ[k] (1 : Bᵐᵒᵖ))
     have hw_ker : Φ w = 0 := by simp [w, map_sub, map_mul, hz'_ker]
     have hw_rep : w = ∑ j : Fin m, (c * x' j - x' j * c) ⊗ₜ[k] op (y j.succ) := by
-      simp only [w, hz'_rep, mul_add, add_mul, Finset.mul_sum, Finset.sum_mul,
+      simp only [w, hz'_rep, mul_add, add_mul, mul_sum, sum_mul,
         Algebra.TensorProduct.tmul_mul_tmul, one_mul, mul_one]
-      rw [add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [add_sub_add_left_eq_sub, ← sum_sub_distrib]
+      refine sum_congr rfl fun j _ => ?_
       rw [TensorProduct.sub_tmul]
     have hw_zero : w = 0 := by
       by_contra hw_ne
@@ -895,7 +895,7 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
     rw [hw_rep] at hw_zero
     have hli_ysucc : LinearIndependent k (fun j : Fin m => y j.succ) :=
       hli_y.comp Fin.succ (Fin.succ_injective m)
-    have hj0 := sum_tmul_eq_zero_of_linearIndependent hli_ysucc hw_zero j
+    have hj0 := q18 hli_ysucc hw_zero j
     exact sub_eq_zero.mp hj0
   have hx'_bot : ∀ j : Fin m, ∃ d : k, x' j = d • (1 : B) := fun j => by
     have hmem : x' j ∈ (⊥ : Subalgebra k B) := by
@@ -918,7 +918,7 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
           map_sum (opAddEquiv : B ≃+ Bᵐᵒᵖ) _ _
         rw [hz'_rep, op_add, hop_sum, TensorProduct.tmul_add, TensorProduct.tmul_sum]
         congr 1
-        refine Finset.sum_congr rfl fun j _ => ?_
+        refine sum_congr rfl fun j _ => ?_
         rw [hd j, op_smul, ← TensorProduct.smul_tmul]
       have h1_lt_r : 1 < r := by omega
       refine Nat.find_min hS h1_lt_r
@@ -929,11 +929,11 @@ private lemma residue_mulLeftRight_injective {k B : Type*} [Field k] [Ring B] [A
 theorem solution : type_of% @OMA.S_mo_341407.main := by
   classical
   intro R A _ _ _ _ _ _ hproj
-  obtain ⟨hfin, hprojR, hfree⟩ := finite_and_projective_of_central_sep hproj
-  obtain ⟨n, u, v, h1, he⟩ := exists_sepIdemp hproj
-  obtain ⟨t, ht1, ht⟩ := exists_traceMap u v h1 he
-  obtain ⟨_, _, _, hnontrivB, hcentralB, hsimpleB⟩ := residue_central_simple u v h1 he t ht1 ht
-  let k := IsLocalRing.ResidueField R
+  obtain ⟨hfin, hprojR, hfree⟩ := q15 hproj
+  obtain ⟨n, u, v, h1, he⟩ := q3 hproj
+  obtain ⟨t, ht1, ht⟩ := q4 u v h1 he
+  obtain ⟨_, _, _, hnontrivB, hcentralB, hsimpleB⟩ := q14 u v h1 he t ht1 ht
+  let k := ResidueField R
   let B := k ⊗[R] A
   let q : A →ₐ[R] B := Algebra.TensorProduct.includeRight
   let d := Module.finrank R A
@@ -943,7 +943,7 @@ theorem solution : type_of% @OMA.S_mo_341407.main := by
   have hfinrankB : Module.finrank k B = d := by
     rw [Module.finrank_eq_card_basis bB, Fintype.card_fin]
   have hΦk_inj : Function.Injective (AlgHom.mulLeftRight k B) :=
-    residue_mulLeftRight_injective hsimpleB
+    q19 hsimpleB
   have hfinrank_dom_k : Module.finrank k (B ⊗[k] Bᵐᵒᵖ) = d * d := by
     have hBop : Module.finrank k Bᵐᵒᵖ = d := by
       rw [← hfinrankB]
@@ -970,26 +970,26 @@ theorem solution : type_of% @OMA.S_mo_341407.main := by
         simp only [if_true]
         exact b.sum_repr (f (b l))
       · simp [hli]
-    rw [Finset.sum_congr rfl fun i _ => hterm i]
+    rw [sum_congr rfl fun i _ => hterm i]
     simp
   have hEnd_fin : Module.Finite R (Module.End R A) :=
     Module.Finite.equiv (LinearMap.toMatrix b b).symm
   let ΦR := (AlgHom.mulLeftRight R A).toLinearMap
   have hΦR_surj : Function.Surjective ΦR := by
     rw [← LinearMap.range_eq_top]
-    have hsup : LinearMap.range ΦR ⊔ IsLocalRing.maximalIdeal R • (⊤ : Submodule R (Module.End R A)) = ⊤ := by
+    have hsup : LinearMap.range ΦR ⊔ maximalIdeal R • (⊤ : Submodule R (Module.End R A)) = ⊤ := by
       rw [eq_top_iff]
       intro f _
       let fbar : Module.End k B := bB.constr k (fun i => q (f (b i)))
       obtain ⟨zB, hzB⟩ := hΦk_surj fbar
-      obtain ⟨z, hz⟩ := residueTensorLift_surj (R := R) (A := A) zB
+      obtain ⟨z, hz⟩ := q8 (R := R) (A := A) zB
       have hqΦ_all : ∀ (w : A ⊗[R] Aᵐᵒᵖ) (a : A),
-          q (ΦR w a) = AlgHom.mulLeftRight k B (residueTensorLift w) (q a) := by
+          q (ΦR w a) = AlgHom.mulLeftRight k B (q6 w) (q a) := by
         intro w a
         induction w using TensorProduct.induction_on with
         | zero => simp [ΦR]
         | tmul x y =>
-            rw [residueTensorLift_tmul, AlgHom.mulLeftRight_apply, unop_op]
+            rw [q7, AlgHom.mulLeftRight_apply, unop_op]
             change q ((AlgHom.mulLeftRight R A (x ⊗ₜ[R] y)) a) = q x * q a * q y.unop
             rw [AlgHom.mulLeftRight_apply, map_mul, map_mul]
         | add z₁ z₂ ih₁ ih₂ =>
@@ -1003,25 +1003,25 @@ theorem solution : type_of% @OMA.S_mo_341407.main := by
           simp [fbar]
         rw [LinearMap.sub_apply, map_sub, ← hfbar_i, ← hzB, ← hz, ← hqΦ_all z (b i), sub_self]
       let c : Fin d → Fin d → R := fun i j => b.repr ((f - ΦR z) (b i)) j
-      have hc_mem : ∀ i j : Fin d, c i j ∈ IsLocalRing.maximalIdeal R := by
+      have hc_mem : ∀ i j : Fin d, c i j ∈ maximalIdeal R := by
         intro i j
-        rw [← IsLocalRing.residue_eq_zero_iff]
-        have h0 : ∑ l : Fin d, IsLocalRing.residue R (c i l) • bB l = 0 := by
+        rw [← residue_eq_zero_iff]
+        have h0 : ∑ l : Fin d, residue R (c i l) • bB l = 0 := by
           have hrep : (f - ΦR z) (b i) = ∑ l : Fin d, c i l • b l := (b.sum_repr _).symm
           have hq0 := hq_comm i
           rw [hrep, map_sum] at hq0
           calc
-            ∑ l : Fin d, IsLocalRing.residue R (c i l) • bB l
+            ∑ l : Fin d, residue R (c i l) • bB l
                 = ∑ l : Fin d, q (c i l • b l) := by
-                    refine Finset.sum_congr rfl fun l _ => ?_
+                    refine sum_congr rfl fun l _ => ?_
                     rw [Module.Basis.baseChange_apply, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
                     change (algebraMap R k (c i l)) ⊗ₜ[R] b l = (1 : k) ⊗ₜ[R] (c i l • b l)
                     rw [Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul]
             _ = 0 := hq0
         have hli := bB.linearIndependent
         rw [Fintype.linearIndependent_iff] at hli
-        exact hli (fun l => IsLocalRing.residue R (c i l)) h0 j
-      have hdiff_mem : f - ΦR z ∈ IsLocalRing.maximalIdeal R • (⊤ : Submodule R (Module.End R A)) := by
+        exact hli (fun l => residue R (c i l)) h0 j
+      have hdiff_mem : f - ΦR z ∈ maximalIdeal R • (⊤ : Submodule R (Module.End R A)) := by
         rw [hEnd_span (f - ΦR z)]
         exact Submodule.sum_mem _ fun i _ => Submodule.sum_mem _ fun j _ =>
           Submodule.smul_mem_smul (hc_mem i j) trivial
@@ -1029,8 +1029,8 @@ theorem solution : type_of% @OMA.S_mo_341407.main := by
       rw [hdecomp]
       exact Submodule.add_mem_sup ⟨z, rfl⟩ hdiff_mem
     have hle : (⊤ : Submodule R (Module.End R A)) ≤ LinearMap.range ΦR := by
-      refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := IsLocalRing.maximalIdeal R) hEnd_fin.fg_top ?_ ?_
-      · rw [IsLocalRing.jacobson_eq_maximalIdeal]; exact bot_ne_top
+      refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := maximalIdeal R) hEnd_fin.fg_top ?_ ?_
+      · rw [jacobson_eq_maximalIdeal]; exact bot_ne_top
       · simpa only [sup_comm] using hsup.ge
     exact eq_top_iff.mpr hle
   have hAop_fin : Module.Finite R Aᵐᵒᵖ := Module.Finite.equiv (MulOpposite.opLinearEquiv R)
