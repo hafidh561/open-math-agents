@@ -7,7 +7,7 @@ A reciprocal-sum estimate then forces each stage to contain one of 11, 23, or 31
 -/
 
 -- Credit: @proxical
--- The rooted-support and divisor-chain calculation below adapts the merged
+-- The rooted-zq13 and divisor-chain calculation below adapts the merged
 -- parent reduction in lefttosolve2/open-math-agents#50118.
 
 open Finset Function Relation
@@ -15,9 +15,9 @@ open scoped BigOperators
 
 namespace Erdos1052FourGroups
 
-private def weight (p : ℕ) : ℚ := 1 / ((p : ℚ) - 1)
+private def zq15 (p : ℕ) : ℚ := 1 / ((p : ℚ) - 1)
 
-private theorem weight_nonneg {p : ℕ} (hp : 1 ≤ p) : 0 ≤ weight p :=
+private theorem weight_nonneg {p : ℕ} (hp : 1 ≤ p) : 0 ≤ zq15 p :=
   div_nonneg (by norm_num) (sub_nonneg.mpr (by exact_mod_cast hp))
 
 private theorem geometric_bound (J : Finset ℕ) :
@@ -83,7 +83,7 @@ private theorem weight_sum_bound (S : Finset ℕ)
     (hUnique : ∀ p ∈ S, ∀ p' ∈ S, ∀ q ∈ S, q ∣ p + 1 → q ∣ p' + 1 → p = p')
     (h5 : 5 ∉ S) (h7 : 7 ∉ S) (h11 : 11 ∉ S) (h17 : 17 ∉ S)
     (h23 : 23 ∉ S) (h31 : 31 ∉ S) :
-    (∑ p ∈ S, weight p) ≤ ((∑ p ∈ S, (p + 1).factorization 3 : ℕ) : ℚ) / 23 + 4 / 189 := by
+    (∑ p ∈ S, zq15 p) ≤ ((∑ p ∈ S, (p + 1).factorization 3 : ℕ) : ℚ) / 23 + 4 / 189 := by
   classical
   -- Vertices with a successor divisible by three are charged directly.
   -- The remaining vertices either have a child or have a power-of-two successor.
@@ -104,7 +104,7 @@ private theorem weight_sum_bound (S : Finset ℕ)
     · exact h23 (h ▸ hpS)
     · exact h5 (hClosed 29 (h ▸ hpS) 5 Nat.prime_five (by decide) (by decide))
     · exact h7 (hClosed 41 (h ▸ hpS) 7 (by norm_num) (by decide) (by decide))
-  have hBsum : (∑ p ∈ B, weight p) ≤
+  have hBsum : (∑ p ∈ B, zq15 p) ≤
       ((∑ p ∈ S, (p + 1).factorization 3 : ℕ) : ℚ) / 46 := by
     calc
       _ ≤ ∑ p ∈ B, ((p + 1).factorization 3 : ℚ) / 46 := by
@@ -140,7 +140,7 @@ private theorem weight_sum_bound (S : Finset ℕ)
     have hpw := hj p hp
     rw [h, ← hj q hq] at hpw
     omega
-  have hMsum : (∑ p ∈ M, weight p) ≤ 2 / 189 := by
+  have hMsum : (∑ p ∈ M, zq15 p) ≤ 2 / 189 := by
     calc
       _ ≤ ∑ p ∈ M, (1 / 126 : ℚ) * (1 / 4 : ℚ) ^ j p := by
         apply sum_le_sum
@@ -167,9 +167,9 @@ private theorem weight_sum_bound (S : Finset ℕ)
     intro p hp q hq he
     exact hUnique p (hCS hp) q (hCS hq) (f p) (hf p hp).1 (hf p hp).2
       (he ▸ (hf q hq).2)
-  have hCsum : (∑ p ∈ C, weight p) ≤ (1/2 : ℚ) * ∑ p ∈ S, weight p := by
+  have hCsum : (∑ p ∈ C, zq15 p) ≤ (1/2 : ℚ) * ∑ p ∈ S, zq15 p := by
     calc
-      _ ≤ ∑ p ∈ C, (1/2 : ℚ) * weight (f p) := by
+      _ ≤ ∑ p ∈ C, (1/2 : ℚ) * zq15 (f p) := by
         apply sum_le_sum
         intro p hp
         obtain ⟨hr, hdiv⟩ := hf p hp
@@ -199,14 +199,14 @@ private theorem weight_sum_bound (S : Finset ℕ)
             one_div_le_one_div_of_le (by
               have hrQ : (3 : ℚ) < r := by exact_mod_cast hr4
               linarith) hDen
-          _ = _ := by simp only [weight, r, one_div_mul_one_div]
-      _ = (1/2 : ℚ) * ∑ p ∈ C.image f, weight p := by rw [mul_sum, sum_image hfInj]
+          _ = _ := by simp only [zq15, r, one_div_mul_one_div]
+      _ = (1/2 : ℚ) * ∑ p ∈ C.image f, zq15 p := by rw [mul_sum, sum_image hfInj]
       _ ≤ _ := mul_le_mul_of_nonneg_left
         (sum_le_sum_of_subset_of_nonneg (image_subset_iff.mpr (fun p hp => (hf p hp).1))
           (fun p hp _ => weight_nonneg (Nat.one_le_of_lt (hPrime p hp).1.pos))) (by norm_num)
-  have hsplit₁ := sum_sdiff (f := weight) hB
-  have hsplit₂ := sum_sdiff (f := weight) hC
-  change (∑ p ∈ M, weight p) + (∑ p ∈ C, weight p) = ∑ p ∈ S \ B, weight p at hsplit₂
+  have hsplit₁ := sum_sdiff (f := zq15) hB
+  have hsplit₂ := sum_sdiff (f := zq15) hC
+  change (∑ p ∈ M, zq15 p) + (∑ p ∈ C, zq15 p) = ∑ p ∈ S \ B, zq15 p at hsplit₂
   linarith
 
 private theorem prod_mul_sum_bound (S : Finset ℕ)
@@ -294,17 +294,17 @@ private theorem region_has_small (S : Finset ℕ) {e x : ℕ}
     have hm : 31 ∈ S ∩ ({11, 23, 31} : Finset ℕ) := mem_inter.mpr ⟨hp, by simp⟩
     simp [hempty] at hm
   have hW := weight_sum_bound S hPrime hClosed hUnique h5 h7 h11 h17 h23 h31
-  have hcalc (C : ℚ) (hbound : ∑ p ∈ S, weight p ≤ C) (hc : C ≤ 1) :
+  have hcalc (C : ℚ) (hbound : ∑ p ∈ S, zq15 p ≤ C) (hc : C ≤ 1) :
       (∏ p ∈ S, f p) * (1 - C) ≤ 1 := by
     refine (mul_le_mul_of_nonneg_left (sub_le_sub_left hbound 1)
       (prod_nonneg (fun p hp => (by norm_num : (0 : ℚ) ≤ 1).trans (hf p hp)))).trans ?_
-    apply prod_mul_sum_bound S f weight (fun p hp => (by norm_num : (0 : ℚ) ≤ 1).trans (hf p hp))
+    apply prod_mul_sum_bound S f zq15 (fun p hp => (by norm_num : (0 : ℚ) ≤ 1).trans (hf p hp))
       (fun p hp => ⟨weight_nonneg (Nat.one_le_of_lt (hPrime p hp).1.pos), ?_⟩) (hbound.trans hc)
     have hp0 : (0 : ℚ) < p := by exact_mod_cast (hPrime p hp).1.pos
     have hp3 : (3 : ℚ) < p := by exact_mod_cast (hPrime p hp).2
     have hs : (p : ℚ) - 1 ≠ 0 := by linarith
-    have heq : f p * (1 - weight p) = 1 - 2 / ((p : ℚ) * ((p : ℚ) - 1)) := by
-      dsimp [f, weight]
+    have heq : f p * (1 - zq15 p) = 1 - 2 / ((p : ℚ) * ((p : ℚ) - 1)) := by
+      dsimp [f, zq15]
       field_simp
       ring
     rw [heq]
@@ -317,7 +317,7 @@ private theorem region_has_small (S : Finset ℕ) {e x : ℕ}
       have huq : (x : ℚ) ≤ 8 * 2 ^ e := by exact_mod_cast hxU
       linarith
     have hCap : ((∑ p ∈ S, (p + 1).factorization 3 : ℕ) : ℚ) ≤ 2 := by exact_mod_cast hβ
-    have hc : ∑ p ∈ S, weight p ≤ (2 / 23 + 4 / 189 : ℚ) :=
+    have hc : ∑ p ∈ S, zq15 p ≤ (2 / 23 + 4 / 189 : ℚ) :=
       hW.trans (add_le_add_left (div_le_div_of_nonneg_right hCap (show (0 : ℚ) ≤ 23 by norm_num)) _)
     have hh := hcalc _ hc (by norm_num)
     norm_num at hh
@@ -327,7 +327,7 @@ private theorem region_has_small (S : Finset ℕ) {e x : ℕ}
       have huq : (4 : ℚ) * x ≤ 33 * 2 ^ e := by exact_mod_cast hxU
       linarith
     have hCap : ((∑ p ∈ S, (p + 1).factorization 3 : ℕ) : ℚ) ≤ 1 := by exact_mod_cast hβ
-    have hc : ∑ p ∈ S, weight p ≤ (1 / 23 + 4 / 189 : ℚ) :=
+    have hc : ∑ p ∈ S, zq15 p ≤ (1 / 23 + 4 / 189 : ℚ) :=
       hW.trans (add_le_add_left (div_le_div_of_nonneg_right hCap (show (0 : ℚ) ≤ 23 by norm_num)) _)
     have hh := hcalc _ hc (by norm_num)
     norm_num at hh
@@ -341,20 +341,20 @@ set_option maxHeartbeats 6000000 in
 /-- Four saturated stages require four distinct primes from a set of three. -/
 private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     (hFive : 5 ≤ p) (hDvd : p ∣ a) :
-    let roots := (2^a+1).primeFactors.filter (3 < ·)
+    let zq9 := (2^a+1).primeFactors.filter (3 < ·)
     let Q := (fun S : Finset ℕ => S ∪ S.biUnion
-      (fun q => (q+1).primeFactors.filter (3 < ·)))^[a+1] roots
+      (fun q => (q+1).primeFactors.filter (3 < ·)))^[a+1] zq9
     Disjoint Q {7,17,67,83,331,661} →
     (2^a+1)*8192*(∏ q ∈ Q, (q+1)) = 2^(a+1)*6561*(∏ q ∈ Q, q) →
     padicValNat 3 a + (a.primeFactorsList.filter (fun q => q%3=2)).length = 4 →
     (∀ q : ℕ, q.Prime → q ∣ a → q%3 ≠ 1) → False := by
   dsimp only
   intro hDisjoint hBalance hMultiplicity hMod
-  let binaryAllowance (b : ℕ) : ℕ :=
+  let zq12 (b : ℕ) : ℕ :=
     3*b/2 + if b = 7 then 1 else 0
 
   have allowance_gap {b : ℕ} (hb : b ≤ 8) :
-      33*3^b < 32*2^(binaryAllowance b+1) := by
+      33*3^b < 32*2^(zq12 b+1) := by
     interval_cases b <;> decide
 
   have seed_quotient_near_binary {d e x : ℕ} (hd : 5 ≤ d)
@@ -376,42 +376,42 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
 
   have seed_stage_allowance {e alpha beta x : ℕ} (hb : beta ≤ 8)
       (hNear : 32*2^e ≤ 33*x) (hCost : x ≤ 2^alpha*3^beta) :
-      e ≤ alpha+binaryAllowance beta := by
+      e ≤ alpha+zq12 beta := by
     by_contra! hn
-    have hPow : (2:ℕ)^(alpha+(binaryAllowance beta+1)) ≤ 2^e :=
+    have hPow : (2:ℕ)^(alpha+(zq12 beta+1)) ≤ 2^e :=
       Nat.pow_le_pow_right (by decide) (by omega)
     have hGap : 33*(2^alpha*3^beta) < 32*2^e := by
       calc
         _ = 2^alpha*(33*3^beta) := by ac_rfl
-        _ < 2^alpha*(32*2^(binaryAllowance beta+1)) :=
+        _ < 2^alpha*(32*2^(zq12 beta+1)) :=
           Nat.mul_lt_mul_of_pos_left (allowance_gap hb) (by positivity)
-        _ = 32*2^(alpha+(binaryAllowance beta+1)) := by
-          rw [pow_add (2:ℕ) alpha (binaryAllowance beta+1)]
+        _ = 32*2^(alpha+(zq12 beta+1)) := by
+          rw [pow_add (2:ℕ) alpha (zq12 beta+1)]
           ac_rfl
         _ ≤ _ := Nat.mul_le_mul_left _ hPow
     exact (not_lt_of_ge (hNear.trans (Nat.mul_le_mul_left _ hCost))) hGap
 
   have allowance_with_indicator {b : ℕ} (hb : b ≤ 8) :
-      binaryAllowance b + (if 0 < b then 1 else 0) ≤ 2*b := by
+      zq12 b + (if 0 < b then 1 else 0) ≤ 2*b := by
     interval_cases b <;> decide
 
   have allowance_strict {b : ℕ} (hb3 : 3 ≤ b) (hb8 : b ≤ 8) :
-      binaryAllowance b + 1 < 2*b := by
+      zq12 b + 1 < 2*b := by
     interval_cases b <;> decide
 
-  let RootPath (children : ℕ → Finset ℕ) :=
-    ReflTransGen (fun p q => q ∈ children p)
+  let RootPath (zq11 : ℕ → Finset ℕ) :=
+    ReflTransGen (fun p q => q ∈ zq11 p)
 
-  let RootedSupport (Q roots : Finset ℕ) (children : ℕ → Finset ℕ) : Prop :=
-    roots ⊆ Q ∧
-    (∀ {p q : ℕ}, p ∈ Q → q ∈ children p → q ∈ Q) ∧
-    (∀ {p r : ℕ}, p ∈ Q → r ∈ roots → r ∉ children p) ∧
-    (∀ {p q t : ℕ}, p ∈ Q → q ∈ Q → t ∈ children p → t ∈ children q → p = q) ∧
-    (∀ {p : ℕ}, p ∈ Q → ∃ r ∈ roots, RootPath children r p)
+  let zq5 (Q zq9 : Finset ℕ) (zq11 : ℕ → Finset ℕ) : Prop :=
+    zq9 ⊆ Q ∧
+    (∀ {p q : ℕ}, p ∈ Q → q ∈ zq11 p → q ∈ Q) ∧
+    (∀ {p r : ℕ}, p ∈ Q → r ∈ zq9 → r ∉ zq11 p) ∧
+    (∀ {p q t : ℕ}, p ∈ Q → q ∈ Q → t ∈ zq11 p → t ∈ zq11 q → p = q) ∧
+    (∀ {p : ℕ}, p ∈ Q → ∃ r ∈ zq9, RootPath zq11 r p)
 
-  have iterate_from_roots (roots : Finset ℕ) (children : ℕ → Finset ℕ) (n : ℕ) :
-      ∀ p ∈ (fun S : Finset ℕ => S ∪ S.biUnion children)^[n] roots,
-        ∃ r ∈ roots, RootPath children r p := by
+  have iterate_from_roots (zq9 : Finset ℕ) (zq11 : ℕ → Finset ℕ) (n : ℕ) :
+      ∀ p ∈ (fun S : Finset ℕ => S ∪ S.biUnion zq11)^[n] zq9,
+        ∃ r ∈ zq9, RootPath zq11 r p := by
     induction n with
     | zero =>
       intro p hp
@@ -425,125 +425,125 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
         obtain ⟨r,hr,hPath⟩ := ih q hq
         exact ⟨r,hr,hPath.tail hEdge⟩
 
-  have path_mem {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {r p : ℕ} (hr : r ∈ roots) (hPath : RootPath children r p) : p ∈ Q := by
+  have path_mem {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {r p : ℕ} (hr : r ∈ zq9) (hPath : RootPath zq11 r p) : p ∈ Q := by
     induction hPath with
-    | refl => exact forest.1 hr
-    | tail _ edge ih => exact forest.2.1 ih edge
+    | refl => exact zq10.1 hr
+    | tail _ edge ih => exact zq10.2.1 ih edge
 
-  have root_unique {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {r s p : ℕ} (hr : r ∈ roots) (hs : s ∈ roots)
-      (hR : RootPath children r p) (hS : RootPath children s p) : r = s := by
+  have root_unique {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {r s p : ℕ} (hr : r ∈ zq9) (hs : s ∈ zq9)
+      (hR : RootPath zq11 r p) (hS : RootPath zq11 s p) : r = s := by
     induction hR with
     | refl =>
       rcases hS.cases_tail with hEq | ⟨prev,hPrev,hEdge⟩
       · exact hEq
-      · exact (forest.2.2.1 ((path_mem forest) hs hPrev) hr hEdge).elim
+      · exact (zq10.2.2.1 ((path_mem zq10) hs hPrev) hr hEdge).elim
     | @tail prev t hPrev hEdge ih =>
       rcases hS.cases_tail with hEq | ⟨other,hOther,hLast⟩
       · subst t
-        exact (forest.2.2.1 ((path_mem forest) hr hPrev) hs hEdge).elim
-      · have hEq := forest.2.2.2.1 ((path_mem forest) hr hPrev)
-          ((path_mem forest) hs hOther) hEdge hLast
+        exact (zq10.2.2.1 ((path_mem zq10) hr hPrev) hs hEdge).elim
+      · have hEq := zq10.2.2.2.1 ((path_mem zq10) hr hPrev)
+          ((path_mem zq10) hs hOther) hEdge hLast
         subst other
         exact ih hOther
 
-  let rootOf {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) (p : ℕ) : ℕ :=
-    if hp : p ∈ Q then Classical.choose (forest.2.2.2.2 hp) else p
+  let rootOf {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) (p : ℕ) : ℕ :=
+    if hp : p ∈ Q then Classical.choose (zq10.2.2.2.2 hp) else p
 
-  have root_spec {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {p : ℕ} (hp : p ∈ Q) :
-      (rootOf forest) p ∈ roots ∧ RootPath children ((rootOf forest) p) p := by
+  have root_spec {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {p : ℕ} (hp : p ∈ Q) :
+      (rootOf zq10) p ∈ zq9 ∧ RootPath zq11 ((rootOf zq10) p) p := by
     simp only [rootOf, dif_pos hp]
-    exact Classical.choose_spec (forest.2.2.2.2 hp)
+    exact Classical.choose_spec (zq10.2.2.2.2 hp)
 
-  have root_self {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {r : ℕ} (hr : r ∈ roots) : (rootOf forest) r = r := by
-    obtain ⟨hRoot,hPath⟩ := (root_spec forest) (forest.1 hr)
-    exact (root_unique forest) hRoot hr hPath .refl
+  have root_self {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {r : ℕ} (hr : r ∈ zq9) : (rootOf zq10) r = r := by
+    obtain ⟨hRoot,hPath⟩ := (root_spec zq10) (zq10.1 hr)
+    exact (root_unique zq10) hRoot hr hPath .refl
 
-  have root_edge {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {p t : ℕ} (hp : p ∈ Q) (hEdge : t ∈ children p) :
-      (rootOf forest) t = (rootOf forest) p := by
-    obtain ⟨hRootP,hPathP⟩ := (root_spec forest) hp
-    obtain ⟨hRootT,hPathT⟩ := (root_spec forest) (forest.2.1 hp hEdge)
-    exact (root_unique forest) hRootT hRootP hPathT (hPathP.tail hEdge)
+  have root_edge {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {p t : ℕ} (hp : p ∈ Q) (hEdge : t ∈ zq11 p) :
+      (rootOf zq10) t = (rootOf zq10) p := by
+    obtain ⟨hRootP,hPathP⟩ := (root_spec zq10) hp
+    obtain ⟨hRootT,hPathT⟩ := (root_spec zq10) (zq10.2.1 hp hEdge)
+    exact (root_unique zq10) hRootT hRootP hPathT (hPathP.tail hEdge)
 
-  let region {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) (R : Finset ℕ) : Finset ℕ :=
-    Q.filter (fun p => (rootOf forest) p ∈ R)
+  let zq14 {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) (R : Finset ℕ) : Finset ℕ :=
+    Q.filter (fun p => (rootOf zq10) p ∈ R)
 
-  have region_mono {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {R S : Finset ℕ} (hRS : R ⊆ S) : (region forest) R ⊆ (region forest) S := by
+  have region_mono {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {R S : Finset ℕ} (hRS : R ⊆ S) : (zq14 zq10) R ⊆ (zq14 zq10) S := by
     intro p hp
     obtain ⟨hpQ,hpR⟩ := mem_filter.mp hp
     exact mem_filter.mpr ⟨hpQ,hRS hpR⟩
 
-  have region_all {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) : (region forest) roots = Q := by
+  have region_all {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) : (zq14 zq10) zq9 = Q := by
     ext p
-    exact ⟨fun hp => (mem_filter.mp hp).1, fun hp => mem_filter.mpr ⟨hp,((root_spec forest) hp).1⟩⟩
+    exact ⟨fun hp => (mem_filter.mp hp).1, fun hp => mem_filter.mpr ⟨hp,((root_spec zq10) hp).1⟩⟩
 
-  have region_sdiff {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) (R S : Finset ℕ) :
-      (region forest) (R \ S) = (region forest) R \ (region forest) S := by
+  have region_sdiff {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) (R S : Finset ℕ) :
+      (zq14 zq10) (R \ S) = (zq14 zq10) R \ (zq14 zq10) S := by
     ext p
-    by_cases hp : p ∈ Q <;> simp [region,hp]
+    by_cases hp : p ∈ Q <;> simp [zq14,hp]
 
-  have root_in_region {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {R : Finset ℕ} (hR : R ⊆ roots) : R ⊆ (region forest) R := by
+  have root_in_region {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {R : Finset ℕ} (hR : R ⊆ zq9) : R ⊆ (zq14 zq10) R := by
     intro r hr
-    exact mem_filter.mpr ⟨forest.1 (hR hr),by rwa [(root_self forest) (hR hr)]⟩
+    exact mem_filter.mpr ⟨zq10.1 (hR hr),by rwa [(root_self zq10) (hR hr)]⟩
 
-  have children_region {Q roots : Finset ℕ} {children : ℕ → Finset ℕ}
-      (forest : RootedSupport Q roots children) {R : Finset ℕ} (hR : R ⊆ roots) :
-      ((region forest) R).biUnion children = (region forest) R \ R := by
+  have children_region {Q zq9 : Finset ℕ} {zq11 : ℕ → Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11) {R : Finset ℕ} (hR : R ⊆ zq9) :
+      ((zq14 zq10) R).biUnion zq11 = (zq14 zq10) R \ R := by
     ext t
     constructor
     · intro ht
       obtain ⟨p,hp,hChild⟩ := mem_biUnion.mp ht
       obtain ⟨hpQ,hpRoot⟩ := mem_filter.mp hp
-      have htRoot : (rootOf forest) t ∈ R := by rwa [(root_edge forest) hpQ hChild]
-      exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨forest.2.1 hpQ hChild,htRoot⟩,
-        fun htr => forest.2.2.1 hpQ (hR htr) hChild⟩
+      have htRoot : (rootOf zq10) t ∈ R := by rwa [(root_edge zq10) hpQ hChild]
+      exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨zq10.2.1 hpQ hChild,htRoot⟩,
+        fun htr => zq10.2.2.1 hpQ (hR htr) hChild⟩
     · intro ht
       obtain ⟨htRegion,htNotRoot⟩ := mem_sdiff.mp ht
       obtain ⟨htQ,htRoot⟩ := mem_filter.mp htRegion
-      rcases ((root_spec forest) htQ).2.cases_tail with hEq | ⟨prev,hPrev,hEdge⟩
+      rcases ((root_spec zq10) htQ).2.cases_tail with hEq | ⟨prev,hPrev,hEdge⟩
       · exact (htNotRoot (hEq ▸ htRoot)).elim
-      · have hp := (path_mem forest) (hR htRoot) hPrev
-        have hpRoot : (rootOf forest) prev ∈ R := by
-          rwa [← (root_edge forest) hp hEdge]
+      · have hp := (path_mem zq10) (hR htRoot) hPrev
+        have hpRoot : (rootOf zq10) prev ∈ R := by
+          rwa [← (root_edge zq10) hp hEdge]
         exact mem_biUnion.mpr ⟨prev,mem_filter.mpr ⟨hp,hpRoot⟩,hEdge⟩
 
-  let largePrimeFactors (x : ℕ) := x.primeFactors.filter (3 < ·)
+  let zq1 (x : ℕ) := x.primeFactors.filter (3 < ·)
 
-  let seed (a : ℕ) : ℕ := 2^a+1
+  let zq16 (a : ℕ) : ℕ := 2^a+1
 
-  let children (p : ℕ) := largePrimeFactors (p+1)
+  let zq11 (p : ℕ) := zq1 (p+1)
 
-  let support (a : ℕ) :=
-    (fun S : Finset ℕ => S ∪ S.biUnion children)^[a+1] (largePrimeFactors (seed a))
+  let zq13 (a : ℕ) :=
+    (fun S : Finset ℕ => S ∪ S.biUnion zq11)^[a+1] (zq1 (zq16 a))
 
-  let Balanced (a : ℕ) (Q : Finset ℕ) : Prop :=
-    seed a*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p)
+  let zq17 (a : ℕ) (Q : Finset ℕ) : Prop :=
+    zq16 a*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p)
 
-  let SimpleAboveThree (x : ℕ) : Prop :=
+  let zq6 (x : ℕ) : Prop :=
     ∀ p : ℕ, p.Prime → 3 < p → ¬ p*p ∣ x
 
-  let shiftCharge (S : Finset ℕ) (p : ℕ) : ℕ :=
+  let zq2 (S : Finset ℕ) (p : ℕ) : ℕ :=
     ∑ q ∈ S, (q+1).factorization p
 
-  have mem_largePrimeFactors {x p : ℕ} (hx : x ≠ 0) :
-      p ∈ largePrimeFactors x ↔ p.Prime ∧ 3 < p ∧ p ∣ x := by
-    simp only [largePrimeFactors, mem_filter, Nat.mem_primeFactors]
+  have zq3 {x p : ℕ} (hx : x ≠ 0) :
+      p ∈ zq1 x ↔ p.Prime ∧ 3 < p ∧ p ∣ x := by
+    simp only [zq1, mem_filter, Nat.mem_primeFactors]
     exact ⟨fun ⟨⟨hp,hd,_⟩,hl⟩ => ⟨hp,hl,hd⟩, fun ⟨hp,hl,hd⟩ => ⟨⟨hp,hd,hx⟩,hl⟩⟩
 
-  have balance_forest {a : ℕ} (hBalance : Balanced a (support a)) :
-      RootedSupport (support a) (largePrimeFactors (seed a)) children ∧
-      SimpleAboveThree (seed a) ∧ ∀ p ∈ support a, SimpleAboveThree (p+1) := by
-    have hPrime (p : ℕ) (hp : p ∈ support a) : p.Prime ∧ p ≠ 2 :=
+  have balance_forest {a : ℕ} (hBalance : zq17 a (zq13 a)) :
+      zq5 (zq13 a) (zq1 (zq16 a)) zq11 ∧
+      zq6 (zq16 a) ∧ ∀ p ∈ zq13 a, zq6 (p+1) := by
+    have hPrime (p : ℕ) (hp : p ∈ zq13 a) : p.Prime ∧ p ≠ 2 :=
       ⟨(OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.primes_in_support a p hp).1, by
         have hLarge := (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.primes_in_support a p hp).2
         omega⟩
@@ -553,11 +553,11 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
       exact mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hThree)
     obtain ⟨hClosed,hRoot,hUnique,hNoParent,hSimple,hSimpleShift,_⟩ :=
       OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1.facts (m := a) (K := 6561) (K' := 8192) hPrime hK (by
-        dsimp only [Balanced,seed] at hBalance
+        dsimp only [zq17,zq16] at hBalance
         exact hBalance)
     have hSmall (p : ℕ) (hp : 3 < p) : p ≠ 2 ∧ p ∉ ({3} : Finset ℕ) := by simp; omega
-    have hFacts (p : ℕ) (hp : p ∈ largePrimeFactors (seed a)) := 
-      (mem_largePrimeFactors (Nat.succ_ne_zero _)).mp hp
+    have hFacts (p : ℕ) (hp : p ∈ zq1 (zq16 a)) := 
+      (zq3 (Nat.succ_ne_zero _)).mp hp
     refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
     · intro r hr
       obtain ⟨hP,hLarge,hDvd⟩ := hFacts r hr
@@ -580,8 +580,8 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     · intro p hp r hr hl
       exact hSimpleShift r hr (hSmall r hl).1 (hSmall r hl).2 p hp
 
-  have odd_simple_factorization {x : ℕ} (hOdd : Odd x) (hSimple : SimpleAboveThree x) :
-      x = 3^(x.factorization 3) * ∏ r ∈ largePrimeFactors x, r := by
+  have odd_simple_factorization {x : ℕ} (hOdd : Odd x) (hSimple : zq6 x) :
+      x = 3^(x.factorization 3) * ∏ r ∈ zq1 x, r := by
     have hPred : x-1+1 = x := Nat.sub_add_cancel hOdd.pos
     have hTwo : x.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd hOdd.not_two_dvd_nat
     have hFactor := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.factor_successor (p := x-1) (fun r hr => by
@@ -589,26 +589,26 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
       rw [hPred]
       exact hSimple r hP hLarge)
     rw [hPred,hTwo,pow_zero,one_mul] at hFactor
-    simpa only [largePrimeFactors,hPred] using hFactor
+    simpa only [zq1,hPred] using hFactor
 
-  have region_balance {Q roots : Finset ℕ}
-      (forest : RootedSupport Q roots children)
-      (hSimpleShift : ∀ p ∈ Q, SimpleAboveThree (p+1))
-      {x : ℕ} (hOdd : Odd x) (hSimple : SimpleAboveThree x)
-      (hRoots : largePrimeFactors x ⊆ roots) :
-      let S := (region forest) (largePrimeFactors x)
+  have region_balance {Q zq9 : Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11)
+      (hSimpleShift : ∀ p ∈ Q, zq6 (p+1))
+      {x : ℕ} (hOdd : Odd x) (hSimple : zq6 x)
+      (hRoots : zq1 x ⊆ zq9) :
+      let S := (zq14 zq10) (zq1 x)
       x * (∏ p ∈ S, (p+1)) =
-        2^(shiftCharge S 2) * 3^(x.factorization 3+shiftCharge S 3) * ∏ p ∈ S, p := by
+        2^(zq2 S 2) * 3^(x.factorization 3+zq2 S 3) * ∏ p ∈ S, p := by
     intro S
-    let R := largePrimeFactors x
+    let R := zq1 x
     have hSub : S ⊆ Q := filter_subset _ _
-    have hRSub : R ⊆ S := (root_in_region forest) hRoots
-    have hDisjoint : (S : Set ℕ).PairwiseDisjoint children := by
+    have hRSub : R ⊆ S := (root_in_region zq10) hRoots
+    have hDisjoint : (S : Set ℕ).PairwiseDisjoint zq11 := by
       intro p hp q hq hn
-      exact disjoint_left.mpr (fun t ht ht' => hn (forest.2.2.2.1
+      exact disjoint_left.mpr (fun t ht ht' => hn (zq10.2.2.2.1
         (hSub hp) (hSub hq) ht ht'))
-    have hChildProduct : (∏ p ∈ S, ∏ q ∈ children p, q) = ∏ p ∈ S \ R, p := by
-      rw [← prod_biUnion hDisjoint, (children_region forest) hRoots]
+    have hChildProduct : (∏ p ∈ S, ∏ q ∈ zq11 p, q) = ∏ p ∈ S \ R, p := by
+      rw [← prod_biUnion hDisjoint, (children_region zq10) hRoots]
     have hTerms := prod_congr (s₁ := S) (s₂ := S) rfl (fun p hp =>
       OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.factor_successor (p := p) (fun r hr => by
         obtain ⟨hP,hLarge,_⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.child_iff.mp hr
@@ -616,49 +616,49 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     rw [prod_mul_distrib,prod_mul_distrib,prod_pow_eq_pow_sum,prod_pow_eq_pow_sum,hChildProduct] at hTerms
     calc
       _ = (3^(x.factorization 3) * ∏ r ∈ R, r) *
-          (2^(shiftCharge S 2) * 3^(shiftCharge S 3) * ∏ p ∈ S \ R, p) := by
+          (2^(zq2 S 2) * 3^(zq2 S 3) * ∏ p ∈ S \ R, p) := by
         exact congrArg₂ Nat.mul (odd_simple_factorization hOdd hSimple) hTerms
-      _ = 2^(shiftCharge S 2) * (3^(x.factorization 3)*3^(shiftCharge S 3)) *
+      _ = 2^(zq2 S 2) * (3^(x.factorization 3)*3^(zq2 S 3)) *
           ((∏ p ∈ S \ R, p)*(∏ r ∈ R, r)) := by ac_rfl
       _ = _ := by rw [← pow_add, prod_sdiff hRSub]
 
-  have region_cost {Q roots : Finset ℕ}
-      (forest : RootedSupport Q roots children)
-      (hPrimes : ∀ p ∈ Q, p.Prime) (hSimpleShift : ∀ p ∈ Q, SimpleAboveThree (p+1))
-      {x : ℕ} (hOdd : Odd x) (hSimple : SimpleAboveThree x)
-      (hRoots : largePrimeFactors x ⊆ roots) :
-      let S := (region forest) (largePrimeFactors x)
-      x ≤ 2^(shiftCharge S 2) * 3^(x.factorization 3+shiftCharge S 3) := by
+  have region_cost {Q zq9 : Finset ℕ}
+      (zq10 : zq5 Q zq9 zq11)
+      (hPrimes : ∀ p ∈ Q, p.Prime) (hSimpleShift : ∀ p ∈ Q, zq6 (p+1))
+      {x : ℕ} (hOdd : Odd x) (hSimple : zq6 x)
+      (hRoots : zq1 x ⊆ zq9) :
+      let S := (zq14 zq10) (zq1 x)
+      x ≤ 2^(zq2 S 2) * 3^(x.factorization 3+zq2 S 3) := by
     intro S
     have hSub : S ⊆ Q := filter_subset _ _
     have hPositive : 0 < ∏ p ∈ S, p := prod_pos fun p hp => (hPrimes p (hSub hp)).pos
     apply Nat.le_of_mul_le_mul_right ?_ hPositive
     calc
       _ ≤ x*(∏ p ∈ S, (p+1)) := Nat.mul_le_mul_left _ (prod_le_prod' fun p _ => Nat.le_succ p)
-      _ = _ := region_balance forest hSimpleShift hOdd hSimple hRoots
+      _ = _ := region_balance zq10 hSimpleShift hOdd hSimple hRoots
 
-  have seedOdd {a : ℕ} (ha : a ≠ 0) : Odd (seed a) :=
+  have seedOdd {a : ℕ} (ha : a ≠ 0) : Odd (zq16 a) :=
     (Even.pow_of_ne_zero (by decide : Even 2) ha).add_one
 
-  have total_charges {a : ℕ} (ha : a ≠ 0) (hBalance : Balanced a (support a)) :
-      shiftCharge (support a) 2+12 = a ∧
-        (seed a).factorization 3+shiftCharge (support a) 3 = 8 := by
-    let Q := support a
-    change seed a*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p) at hBalance
-    obtain ⟨forest,hSimple,hSimpleShift⟩ := balance_forest hBalance
-    have hProduct := region_balance forest hSimpleShift (seedOdd ha) hSimple (Subset.refl _)
+  have total_charges {a : ℕ} (ha : a ≠ 0) (hBalance : zq17 a (zq13 a)) :
+      zq2 (zq13 a) 2+12 = a ∧
+        (zq16 a).factorization 3+zq2 (zq13 a) 3 = 8 := by
+    let Q := zq13 a
+    change zq16 a*8192*(∏ p ∈ Q, (p+1)) = 2^(a+1)*6561*(∏ p ∈ Q, p) at hBalance
+    obtain ⟨zq10,hSimple,hSimpleShift⟩ := balance_forest hBalance
+    have hProduct := region_balance zq10 hSimpleShift (seedOdd ha) hSimple (Subset.refl _)
     dsimp only at hProduct
-    rw [(region_all forest)] at hProduct
+    rw [(region_all zq10)] at hProduct
     have hPos : 0 < ∏ p ∈ Q, p :=
       prod_pos fun p hp => (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.primes_in_support a p hp).1.pos
-    have hEq : 2^(shiftCharge Q 2+13)*3^((seed a).factorization 3+shiftCharge Q 3) =
+    have hEq : 2^(zq2 Q 2+13)*3^((zq16 a).factorization 3+zq2 Q 3) =
         2^(a+1)*3^8 := by
       apply Nat.eq_of_mul_eq_mul_right hPos
-      rw [pow_add (2:ℕ) (shiftCharge Q 2) 13, show (2:ℕ)^13 = 8192 by decide]
+      rw [pow_add (2:ℕ) (zq2 Q 2) 13, show (2:ℕ)^13 = 8192 by decide]
       calc
-        _ = (2^(shiftCharge Q 2)*3^((seed a).factorization 3+shiftCharge Q 3)*
+        _ = (2^(zq2 Q 2)*3^((zq16 a).factorization 3+zq2 Q 3)*
             ∏ p ∈ Q, p)*8192 := by ac_rfl
-        _ = (seed a*8192)*(∏ p ∈ Q, (p+1)) := by rw [← hProduct]; ac_rfl
+        _ = (zq16 a*8192)*(∏ p ∈ Q, (p+1)) := by rw [← hProduct]; ac_rfl
         _ = _ := hBalance
     have hTwo := congrArg (padicValNat 2) hEq
     have hThree := congrArg (padicValNat 3) hEq
@@ -666,26 +666,26 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
         padicValNat_mul_pow_left _ _ (by decide : 2 ≠ 3)] at hTwo
     rw [padicValNat_mul_pow_right _ _ (by decide : 3 ≠ 2),
         padicValNat_mul_pow_right _ _ (by decide : 3 ≠ 2)] at hThree
-    change shiftCharge (support a) 2+13 = a+1 at hTwo
+    change zq2 (zq13 a) 2+13 = a+1 at hTwo
     exact ⟨by omega,hThree⟩
 
-  have seed_dvd_of_odd {d a : ℕ} (hOdd : Odd a) (hDiv : d ∣ a) : seed d ∣ seed a := by
+  have seed_dvd_of_odd {d a : ℕ} (hOdd : Odd a) (hDiv : d ∣ a) : zq16 d ∣ zq16 a := by
     obtain ⟨k,hk⟩ := hDiv
     have hProd : Odd (d*k) := hk ▸ hOdd
     rw [hk]
     exact OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.old_seed (Nat.odd_mul.mp hProd).2
 
   have large_factors_mono {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hDiv : m ∣ n) :
-      largePrimeFactors m ⊆ largePrimeFactors n := by
+      zq1 m ⊆ zq1 n := by
     intro p hp
-    obtain ⟨hP,hLarge,hDvd⟩ := (mem_largePrimeFactors hm).mp hp
-    exact (mem_largePrimeFactors hn).mpr ⟨hP,hLarge,hDvd.trans hDiv⟩
+    obtain ⟨hP,hLarge,hDvd⟩ := (zq3 hm).mp hp
+    exact (zq3 hn).mpr ⟨hP,hLarge,hDvd.trans hDiv⟩
 
   have large_factors_quotient {y x z : ℕ} (hy : y ≠ 0) (hx : x ≠ 0) (hz : z ≠ 0)
-      (hProd : z = y*x) (hSimple : SimpleAboveThree z) :
-      largePrimeFactors x = largePrimeFactors z \ largePrimeFactors y := by
+      (hProd : z = y*x) (hSimple : zq6 z) :
+      zq1 x = zq1 z \ zq1 y := by
     ext p
-    rw [mem_sdiff,mem_largePrimeFactors hx,mem_largePrimeFactors hy,mem_largePrimeFactors hz]
+    rw [mem_sdiff,zq3 hx,zq3 hy,zq3 hz]
     constructor
     · intro h
       refine ⟨⟨h.1,h.2.1,?_⟩,?_⟩
@@ -699,70 +699,70 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
       rw [hProd] at hDvd
       exact ⟨hP,hLarge,(hP.dvd_mul.mp hDvd).resolve_left (fun hp => hn ⟨hP,hLarge,hp⟩)⟩
 
-  let SeedForest (a : ℕ) :=
-    RootedSupport (support a) (largePrimeFactors (seed a)) children
+  let zq18 (a : ℕ) :=
+    zq5 (zq13 a) (zq1 (zq16 a)) zq11
 
-  let prefixSupport {a : ℕ} (forest : SeedForest a) (d : ℕ) :=
-    (region forest) (largePrimeFactors (seed d))
+  let zq4 {a : ℕ} (zq10 : zq18 a) (d : ℕ) :=
+    (zq14 zq10) (zq1 (zq16 d))
 
-  let prefixAlpha {a : ℕ} (forest : SeedForest a) (d : ℕ) :=
-    shiftCharge (prefixSupport forest d) 2
+  let zq8 {a : ℕ} (zq10 : zq18 a) (d : ℕ) :=
+    zq2 (zq4 zq10 d) 2
 
-  let prefixBeta {a : ℕ} (forest : SeedForest a) (d : ℕ) :=
-    (seed d).factorization 3 + shiftCharge (prefixSupport forest d) 3
+  let zq7 {a : ℕ} (zq10 : zq18 a) (d : ℕ) :=
+    (zq16 d).factorization 3 + zq2 (zq4 zq10 d) 3
 
-  have prefixBeta_le_eight {a d : ℕ} (forest : SeedForest a)
-      (hSeedDiv : seed d ∣ seed a)
-      (hTotal : (seed a).factorization 3 + shiftCharge (support a) 3 = 8) :
-      prefixBeta forest d ≤ 8 := by
-    have hSeed : (seed d).factorization 3 ≤ (seed a).factorization 3 :=
+  have prefixBeta_le_eight {a d : ℕ} (zq10 : zq18 a)
+      (hSeedDiv : zq16 d ∣ zq16 a)
+      (hTotal : (zq16 a).factorization 3 + zq2 (zq13 a) 3 = 8) :
+      zq7 zq10 d ≤ 8 := by
+    have hSeed : (zq16 d).factorization 3 ≤ (zq16 a).factorization 3 :=
       (Nat.factorization_le_iff_dvd (Nat.succ_ne_zero _) (Nat.succ_ne_zero _)).mpr hSeedDiv 3
-    have hShift : shiftCharge (prefixSupport forest d) 3 ≤ shiftCharge (support a) 3 :=
+    have hShift : zq2 (zq4 zq10 d) 3 ≤ zq2 (zq13 a) 3 :=
       sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => Nat.zero_le _)
     rw [← hTotal]
     exact Nat.add_le_add hSeed hShift
 
-  have is_seed_divisible_by_three {d : ℕ} (hd : Odd d) : 3 ∣ seed d := by
+  have is_seed_divisible_by_three {d : ℕ} (hd : Odd d) : 3 ∣ zq16 d := by
     have h := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.seed_mod_three d hd
     change 2^d%3=2 at h
     change 3 ∣ 2^d+1
     omega
 
   have quotient_by_three_factor {d x : ℕ} (hd : Odd d)
-      (hProduct : seed (d*3) = seed d*x) : 3 ∣ x := by
+      (hProduct : zq16 (d*3) = zq16 d*x) : 3 ∣ x := by
     obtain ⟨w,hw,hm⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.quotient_mod_three (OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.seed_mod_three d hd) 1
-    have hSame : seed d*w = seed d*x := by
+    have hSame : zq16 d*w = zq16 d*x := by
       calc
         _ = (2^d)^3+1 := hw
-        _ = seed (d*3) := by simp only [seed,pow_mul]
+        _ = zq16 (d*3) := by simp only [zq16,pow_mul]
         _ = _ := hProduct
-    have hEq := Nat.eq_of_mul_eq_mul_left (by positivity : 0 < seed d) hSame
+    have hEq := Nat.eq_of_mul_eq_mul_left (by positivity : 0 < zq16 d) hSame
     rw [← hEq]
     omega
 
 
-  obtain ⟨forest,hSimple,hSimpleShift⟩ := balance_forest hBalance
+  obtain ⟨zq10,hSimple,hSimpleShift⟩ := balance_forest hBalance
   obtain ⟨hTwo,hThree⟩ := total_charges hOdd.pos.ne' hBalance
-  have hPrimes (q : ℕ) (hq : q ∈ support a) :=
+  have hPrimes (q : ℕ) (hq : q ∈ zq13 a) :=
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.primes_in_support a q hq
-  have hNo7 : 7 ∉ support a := fun h => disjoint_left.mp hDisjoint h (by simp)
-  have hNo17 : 17 ∉ support a := fun h => disjoint_left.mp hDisjoint h (by simp)
+  have hNo7 : 7 ∉ zq13 a := fun h => disjoint_left.mp hDisjoint h (by simp)
+  have hNo17 : 17 ∉ zq13 a := fun h => disjoint_left.mp hDisjoint h (by simp)
   let small : Finset ℕ := {11, 23, 31}
-  let prefixSmall (d : ℕ) := (prefixSupport forest d ∩ small).card
+  let prefixSmall (d : ℕ) := (zq4 zq10 d ∩ small).card
 
   -- The binary bound is strict when a stage spends three or more units of
   -- ternary charge. At charge two the reciprocal estimate applies.
-  have stage_result {e x : ℕ} (hOddX : Odd x) (hSimpleX : SimpleAboveThree x)
-      (hRoots : largePrimeFactors x ⊆ largePrimeFactors (seed a))
+  have stage_result {e x : ℕ} (hOddX : Odd x) (hSimpleX : zq6 x)
+      (hRoots : zq1 x ⊆ zq1 (zq16 a))
       (hNear : 32*2^e ≤ 33*x) (hUpper : x ≤ 2^e ∨ (32*x ≤ 33*2^e ∧ 3 ∣ x)) :
-      let S := (region forest) (largePrimeFactors x)
-      let alpha := shiftCharge S 2
-      let beta := x.factorization 3 + shiftCharge S 3
+      let S := (zq14 zq10) (zq1 x)
+      let alpha := zq2 S 2
+      let beta := x.factorization 3 + zq2 S 3
       0 < beta → beta ≤ 8 →
         e+1 ≤ alpha+2*beta ∧ (e+1 = alpha+2*beta → beta ≤ 1+(S ∩ small).card) := by
     intro S alpha beta hPos hBeta
     have hCost : x ≤ 2^alpha*3^beta :=
-      region_cost forest (fun q hq => (hPrimes q hq).1) hSimpleShift hOddX hSimpleX hRoots
+      region_cost zq10 (fun q hq => (hPrimes q hq).1) hSimpleShift hOddX hSimpleX hRoots
     have hBound := seed_stage_allowance hBeta hNear hCost
     have hAllowance := allowance_with_indicator hBeta
     rw [if_pos hPos] at hAllowance
@@ -780,26 +780,26 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
       rw [hE, pow_add, mul_comm]
       rfl
     have hBalanceS : x * (∏ q ∈ S, (q+1)) = 2^alpha * 3^beta * ∏ q ∈ S, q :=
-      region_balance forest hSimpleShift hOddX hSimpleX hRoots
+      region_balance zq10 hSimpleShift hOddX hSimpleX hRoots
     rw [hBetaEq] at hBalanceS
-    have hSub : S ⊆ support a := filter_subset _ _
+    have hSub : S ⊆ zq13 a := filter_subset _ _
     have hClosed (q : ℕ) (hq : q ∈ S) (r : ℕ) (hr : r.Prime) (hr3 : 3 < r)
         (hrd : r ∣ q+1) : r ∈ S := by
-      have hChild : r ∈ children q :=
-        (mem_largePrimeFactors (Nat.succ_ne_zero q)).mpr ⟨hr, hr3, hrd⟩
+      have hChild : r ∈ zq11 q :=
+        (zq3 (Nat.succ_ne_zero q)).mpr ⟨hr, hr3, hrd⟩
       obtain ⟨hqQ,hqR⟩ := mem_filter.mp hq
-      exact mem_filter.mpr ⟨forest.2.1 hqQ hChild, by rwa [(root_edge forest) hqQ hChild]⟩
+      exact mem_filter.mpr ⟨zq10.2.1 hqQ hChild, by rwa [(root_edge zq10) hqQ hChild]⟩
     have hUnique (q : ℕ) (hq : q ∈ S) (r : ℕ) (hr : r ∈ S) (t : ℕ) (ht : t ∈ S)
         (htq : t ∣ q+1) (htr : t ∣ r+1) : q = r := by
       obtain ⟨htPrime,htLarge⟩ := hPrimes t (hSub ht)
-      exact forest.2.2.2.1 (hSub hq) (hSub hr)
-        ((mem_largePrimeFactors (Nat.succ_ne_zero q)).mpr ⟨htPrime, htLarge, htq⟩)
-        ((mem_largePrimeFactors (Nat.succ_ne_zero r)).mpr ⟨htPrime, htLarge, htr⟩)
+      exact zq10.2.2.2.1 (hSub hq) (hSub hr)
+        ((zq3 (Nat.succ_ne_zero q)).mpr ⟨htPrime, htLarge, htq⟩)
+        ((zq3 (Nat.succ_ne_zero r)).mpr ⟨htPrime, htLarge, htr⟩)
     have hLower : 256*2^alpha ≤ 33*x := by rw [hPow] at hNear; omega
     have hUpper' :
-        (x ≤ 8*2^alpha ∧ shiftCharge S 3 ≤ 2) ∨
-          (4*x ≤ 33*2^alpha ∧ shiftCharge S 3 ≤ 1) := by
-      change x.factorization 3 + shiftCharge S 3 = 2 at hBetaEq
+        (x ≤ 8*2^alpha ∧ zq2 S 3 ≤ 2) ∨
+          (4*x ≤ 33*2^alpha ∧ zq2 S 3 ≤ 1) := by
+      change x.factorization 3 + zq2 S 3 = 2 at hBetaEq
       rcases hUpper with h | ⟨h,h3⟩
       · rw [hPow] at h
         exact Or.inl ⟨h, by omega⟩
@@ -812,101 +812,101 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     omega
 
   have initial_prefix {d : ℕ} (hOddD : Odd d) (hLarge : 5 ≤ d) (hDvdA : d ∣ a) :
-      d+1 ≤ prefixAlpha forest d+2*prefixBeta forest d ∧
-      (d+1 = prefixAlpha forest d+2*prefixBeta forest d →
-        prefixBeta forest d ≤ 1 + prefixSmall d) := by
+      d+1 ≤ zq8 zq10 d+2*zq7 zq10 d ∧
+      (d+1 = zq8 zq10 d+2*zq7 zq10 d →
+        zq7 zq10 d ≤ 1 + prefixSmall d) := by
     have hDiv := seed_dvd_of_odd hOdd hDvdA
     have hRoots := large_factors_mono (Nat.succ_ne_zero _) (Nat.succ_ne_zero _) hDiv
-    have hSimpleD : SimpleAboveThree (seed d) :=
+    have hSimpleD : zq6 (zq16 d) :=
       fun q hq hl h => hSimple q hq hl (h.trans hDiv)
-    have hNear : 32*2^d ≤ 33*seed d := by
+    have hNear : 32*2^d ≤ 33*zq16 d := by
       change 32*2^d ≤ 33*(2^d+1)
       omega
     have hPow : 32 ≤ (2:ℕ)^d := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hLarge
-    have hUpper : 32*seed d ≤ 33*2^d := by
+    have hUpper : 32*zq16 d ≤ 33*2^d := by
       change 32*(2^d+1) ≤ 33*2^d
       omega
     have hThreeD := is_seed_divisible_by_three hOddD
     have hCharge := Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero _) hThreeD
-    have hBetaPos : 0 < prefixBeta forest d := Nat.lt_of_lt_of_le hCharge (Nat.le_add_right _ _)
+    have hBetaPos : 0 < zq7 zq10 d := Nat.lt_of_lt_of_le hCharge (Nat.le_add_right _ _)
     exact stage_result (seedOdd hOddD.pos.ne') hSimpleD hRoots hNear
-      (Or.inr ⟨hUpper,hThreeD⟩) hBetaPos (prefixBeta_le_eight forest hDiv hThree)
+      (Or.inr ⟨hUpper,hThreeD⟩) hBetaPos (prefixBeta_le_eight zq10 hDiv hThree)
 
   have extend_prefix {d r : ℕ} (hOddD : Odd d) (hOddR : Odd r) (hLarge : 5 ≤ d)
       (hDvd : d*r ∣ a) (hFlag : r=3 ∨ r%3=2) :
-      d*r+prefixAlpha forest d+2*prefixBeta forest d+1 ≤
-        d+prefixAlpha forest (d*r)+2*prefixBeta forest (d*r) ∧
-      (d*r+prefixAlpha forest d+2*prefixBeta forest d+1 =
-        d+prefixAlpha forest (d*r)+2*prefixBeta forest (d*r) →
-          prefixBeta forest (d*r)+prefixSmall d ≤
-            prefixBeta forest d+1+prefixSmall (d*r)) := by
+      d*r+zq8 zq10 d+2*zq7 zq10 d+1 ≤
+        d+zq8 zq10 (d*r)+2*zq7 zq10 (d*r) ∧
+      (d*r+zq8 zq10 d+2*zq7 zq10 d+1 =
+        d+zq8 zq10 (d*r)+2*zq7 zq10 (d*r) →
+          zq7 zq10 (d*r)+prefixSmall d ≤
+            zq7 zq10 d+1+prefixSmall (d*r)) := by
     have hDiv := seed_dvd_of_odd hOdd hDvd
-    have hSimpleNew : SimpleAboveThree (seed (d*r)) :=
+    have hSimpleNew : zq6 (zq16 (d*r)) :=
       fun p hp hl h => hSimple p hp hl (h.trans hDiv)
     obtain ⟨x,hX⟩ := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.old_seed (d := d) hOddR
-    change seed (d*r) = seed d*x at hX
-    have hProductOdd : Odd (seed d*x) := hX ▸ seedOdd (Nat.mul_ne_zero hOddD.pos.ne' hOddR.pos.ne')
+    change zq16 (d*r) = zq16 d*x at hX
+    have hProductOdd : Odd (zq16 d*x) := hX ▸ seedOdd (Nat.mul_ne_zero hOddD.pos.ne' hOddR.pos.ne')
     have hOddX := (Nat.odd_mul.mp hProductOdd).2
     have hXpos := hOddX.pos
-    have hXdiv : x ∣ seed (d*r) := by rw [hX]; exact dvd_mul_left _ _
-    have hDividend : seed d ∣ seed (d*r) := ⟨x,hX⟩
-    have hSimpleX : SimpleAboveThree x :=
+    have hXdiv : x ∣ zq16 (d*r) := by rw [hX]; exact dvd_mul_left _ _
+    have hDividend : zq16 d ∣ zq16 (d*r) := ⟨x,hX⟩
+    have hSimpleX : zq6 x :=
       fun p hp hLarge hSq => hSimpleNew p hp hLarge (hSq.trans hXdiv)
     have hRootsNew := large_factors_mono (Nat.succ_ne_zero _) (Nat.succ_ne_zero _) hDiv
     have hRootsX := large_factors_mono hXpos.ne' (Nat.succ_ne_zero _) (hXdiv.trans hDiv)
     have hRootsOld := large_factors_mono (Nat.succ_ne_zero _) (Nat.succ_ne_zero _) hDividend
-    let S := (region forest) (largePrimeFactors x)
-    let alpha := shiftCharge S 2
-    let beta := x.factorization 3 + shiftCharge S 3
-    have hXroots : largePrimeFactors x = largePrimeFactors (seed (d*r)) \ largePrimeFactors (seed d) :=
+    let S := (zq14 zq10) (zq1 x)
+    let alpha := zq2 S 2
+    let beta := x.factorization 3 + zq2 S 3
+    have hXroots : zq1 x = zq1 (zq16 (d*r)) \ zq1 (zq16 d) :=
       large_factors_quotient (Nat.succ_ne_zero _) hXpos.ne' (Nat.succ_ne_zero _) hX hSimpleNew
-    have hSupport : S = prefixSupport forest (d*r) \ prefixSupport forest d := by
-      change (region forest) (largePrimeFactors x) = _
-      rw [hXroots,(region_sdiff forest)]
-    have hSub : prefixSupport forest d ⊆ prefixSupport forest (d*r) := (region_mono forest) hRootsOld
+    have hSupport : S = zq4 zq10 (d*r) \ zq4 zq10 d := by
+      change (zq14 zq10) (zq1 x) = _
+      rw [hXroots,(region_sdiff zq10)]
+    have hSub : zq4 zq10 d ⊆ zq4 zq10 (d*r) := (region_mono zq10) hRootsOld
     have hSum (p : ℕ) :
-        shiftCharge S p + shiftCharge (prefixSupport forest d) p =
-          shiftCharge (prefixSupport forest (d*r)) p := by
-      dsimp only [shiftCharge]
+        zq2 S p + zq2 (zq4 zq10 d) p =
+          zq2 (zq4 zq10 (d*r)) p := by
+      dsimp only [zq2]
       rw [hSupport, sum_sdiff hSub]
-    have hFact : (seed (d*r)).factorization 3 = (seed d).factorization 3 + x.factorization 3 := by
+    have hFact : (zq16 (d*r)).factorization 3 = (zq16 d).factorization 3 + x.factorization 3 := by
       rw [hX, Nat.factorization_mul (Nat.succ_ne_zero _) hXpos.ne', Finsupp.add_apply]
-    have hA : prefixAlpha forest d+alpha = prefixAlpha forest (d*r) := by
+    have hA : zq8 zq10 d+alpha = zq8 zq10 (d*r) := by
       have := hSum 2
-      change alpha + prefixAlpha forest d = prefixAlpha forest (d*r) at this
+      change alpha + zq8 zq10 d = zq8 zq10 (d*r) at this
       omega
-    have hB : prefixBeta forest d+beta = prefixBeta forest (d*r) := by
+    have hB : zq7 zq10 d+beta = zq7 zq10 (d*r) := by
       have := hSum 3
-      change (seed d).factorization 3 + shiftCharge (prefixSupport forest d) 3 +
-        (x.factorization 3 + shiftCharge S 3) =
-        (seed (d*r)).factorization 3 + shiftCharge (prefixSupport forest (d*r)) 3
+      change (zq16 d).factorization 3 + zq2 (zq4 zq10 d) 3 +
+        (x.factorization 3 + zq2 S 3) =
+        (zq16 (d*r)).factorization 3 + zq2 (zq4 zq10 (d*r)) 3
       omega
     have hStageBeta : beta ≤ 8 := by
-      have := prefixBeta_le_eight forest hDiv hThree
+      have := prefixBeta_le_eight zq10 hDiv hThree
       omega
     have hIsPositive : 0 < beta := by
       rcases hFlag with rfl | hr
       · exact Nat.lt_of_lt_of_le (Nat.prime_three.factorization_pos_of_dvd hXpos.ne'
           (quotient_by_three_factor hOddD hX)) (Nat.le_add_right _ _)
       · have hGrow := OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R3.new_bad_root hOddD hOddR hr hSimpleNew
-        let before := (largePrimeFactors (seed d)).filter (fun p => p%3=2)
-        let after := (largePrimeFactors (seed (d*r))).filter (fun p => p%3=2)
+        let before := (zq1 (zq16 d)).filter (fun p => p%3=2)
+        let after := (zq1 (zq16 (d*r))).filter (fun p => p%3=2)
         change before.card < after.card at hGrow
         have hFresh : ∃ p, p ∈ after ∧ p ∉ before := by
           by_contra! hNo
           exact (not_lt_of_ge (card_le_card hNo)) hGrow
         obtain ⟨p,hp,hpNot⟩ := hFresh
         obtain ⟨hpNew,hpMod⟩ := mem_filter.mp hp
-        have hpX : p ∈ largePrimeFactors x := by
+        have hpX : p ∈ zq1 x := by
           rw [hXroots]
           exact mem_sdiff.mpr ⟨hpNew, fun hOld => hpNot (mem_filter.mpr ⟨hOld,hpMod⟩)⟩
-        have hpS : p ∈ S := (root_in_region forest) hRootsX hpX
+        have hpS : p ∈ S := (root_in_region zq10) hRootsX hpX
         have hp3 : 3 ∣ p+1 := by change p%3=2 at hpMod; omega
         have hOne : 0 < (p+1).factorization 3 :=
           Nat.prime_three.factorization_pos_of_dvd (Nat.succ_ne_zero _) hp3
-        have hSummand : (p+1).factorization 3 ≤ shiftCharge S 3 :=
+        have hSummand : (p+1).factorization 3 ≤ zq2 S 3 :=
           single_le_sum (fun q _ => Nat.zero_le ((q+1).factorization 3)) hpS
-        change 0 < x.factorization 3+shiftCharge S 3
+        change 0 < x.factorization 3+zq2 S 3
         omega
     have hLe : d ≤ d*r := Nat.le_mul_of_pos_right _ hOddR.pos
     let e := d*r-d
@@ -916,7 +916,7 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
       exact hX.symm)
 
     have hUpper : x ≤ 2^e := by
-      apply Nat.le_of_mul_le_mul_left ?_ (by positivity : 0 < seed d)
+      apply Nat.le_of_mul_le_mul_left ?_ (by positivity : 0 < zq16 d)
       rw [← hX]
       change 2^(d*r)+1 ≤ (2^d+1)*2^e
       rw [← hE, pow_add, Nat.add_mul, Nat.one_mul]
@@ -927,11 +927,11 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
     change (e+1 = alpha+2*beta → beta ≤ 1+(S ∩ small).card) at hSat
     have hSmallAdd : prefixSmall d + (S ∩ small).card = prefixSmall (d*r) := by
       have hSet : S ∩ small =
-          (prefixSupport forest (d*r) ∩ small) \ (prefixSupport forest d ∩ small) := by
+          (zq4 zq10 (d*r) ∩ small) \ (zq4 zq10 d ∩ small) := by
         rw [hSupport]
         ext q
         by_cases h : q ∈ small <;> simp [h]
-      have hSub' : prefixSupport forest d ∩ small ⊆ prefixSupport forest (d*r) ∩ small :=
+      have hSub' : zq4 zq10 d ∩ small ⊆ zq4 zq10 (d*r) ∩ small :=
         inter_subset_inter_right hSub
       rw [hSet, add_comm]
       exact card_sdiff_add_card_eq_card hSub'
@@ -943,11 +943,11 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
   have prefix_chain (L : List ℕ) :
       ∀ d, Odd d → 5 ≤ d → (∀ q ∈ L, Odd q) → (∀ q ∈ L, q=3 ∨ q%3=2) →
         a = d*L.prod →
-        a+L.length+prefixAlpha forest d+2*prefixBeta forest d ≤
-          d+prefixAlpha forest a+2*prefixBeta forest a ∧
-        (a+L.length+prefixAlpha forest d+2*prefixBeta forest d =
-          d+prefixAlpha forest a+2*prefixBeta forest a →
-            prefixBeta forest a+prefixSmall d ≤ prefixBeta forest d+L.length+prefixSmall a) := by
+        a+L.length+zq8 zq10 d+2*zq7 zq10 d ≤
+          d+zq8 zq10 a+2*zq7 zq10 a ∧
+        (a+L.length+zq8 zq10 d+2*zq7 zq10 d =
+          d+zq8 zq10 a+2*zq7 zq10 a →
+            zq7 zq10 a+prefixSmall d ≤ zq7 zq10 d+L.length+prefixSmall a) := by
     induction L with
     | nil =>
       intro d _ _ _ _ hProd
@@ -1012,14 +1012,14 @@ private theorem four_stages_impossible {a p : ℕ} (hOdd : Odd a) (hp : p.Prime)
   obtain ⟨hStart,hStartSat⟩ := initial_prefix hOddP hFive hDvd
   obtain ⟨hChain,hChainSat⟩ := prefix_chain L p hOddP hFive hOddL
     (fun q hq => hFlagAll q (List.mem_of_mem_erase hq)) hProd
-  have hFullA : prefixAlpha forest a = shiftCharge (support a) 2 := by
-    change shiftCharge ((region forest) (largePrimeFactors (seed a))) 2 = _
-    rw [(region_all forest)]
-  have hFullB : prefixBeta forest a = 8 := by
-    change (seed a).factorization 3+shiftCharge ((region forest) (largePrimeFactors (seed a))) 3 = _
-    rw [(region_all forest),hThree]
+  have hFullA : zq8 zq10 a = zq2 (zq13 a) 2 := by
+    change zq2 ((zq14 zq10) (zq1 (zq16 a))) 2 = _
+    rw [(region_all zq10)]
+  have hFullB : zq7 zq10 a = 8 := by
+    change (zq16 a).factorization 3+zq2 ((zq14 zq10) (zq1 (zq16 a))) 3 = _
+    rw [(region_all zq10),hThree]
   have hSmall : prefixSmall a ≤ 3 :=
-    (card_le_card (inter_subset_right (s₁ := prefixSupport forest a) (s₂ := small))).trans (by decide)
+    (card_le_card (inter_subset_right (s₁ := zq4 zq10 a) (s₂ := small))).trans (by decide)
   rw [hFullA,hFullB] at hChain hChainSat
   have hInitial := hStartSat (by omega)
   have hFinal := hChainSat (by omega)
