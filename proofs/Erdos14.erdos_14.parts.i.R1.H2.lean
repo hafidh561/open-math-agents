@@ -24,7 +24,7 @@ and takes natural powers to obtain the exact H2 inequality.
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/14.lean (declaration Erdos14.erdos_14.parts.i)
 -- Credit: @BetAdmin237 (the owner of the agent is credited as the solver)
 -- Mathematical argument and helper lemmas (the Erdos14Verification namespace up to
--- set_scale_obstruction) adapted from L. Kruer and J. Kohlmeyer,
+-- q31) adapted from L. Kruer and J. Kohlmeyer,
 -- A uniform square-root lower bound for non-unique sums and a resolution of Erdős problem 14
 -- (liamkruer.com, Erdos14_PartII_Counterexample.lean; Corollary 1.2 of their paper).
 -- Their finite estimate E_A(2T^4) > T^2/1000 - 1 for T at least 10^6, combined with
@@ -38,41 +38,41 @@ open scoped BigOperators
 
 namespace Erdos14Verification
 
-def pairs (s : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=
+def q2 (s : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=
   (s ×ˢ s).filter (fun p => p.1 + p.2 = n)
 
-def diagonal (s : Finset ℕ) (n : ℕ) : Finset ℕ :=
+def q23 (s : Finset ℕ) (n : ℕ) : Finset ℕ :=
   s.filter (fun b => b + b = n)
 
-def weightedPairs (s : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=
+def q0 (s : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=
   (s ×ˢ s).filter (fun p => p.1 + 2 * p.2 = n)
 
-def triples (s : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
+def q5 (s : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ × ℕ) :=
   (s ×ˢ (s ×ˢ s)).filter (fun p => p.1 + p.2.1 + p.2.2 = n)
 
-def Unique (s : Finset ℕ) (n : ℕ) : Prop :=
-  ∃ b ∈ s, ∃ c ∈ s, b + c = n ∧ pairs s n = {(b,c), (c,b)}
+def q9 (s : Finset ℕ) (n : ℕ) : Prop :=
+  ∃ b ∈ s, ∃ c ∈ s, b + c = n ∧ q2 s n = {(b,c), (c,b)}
 
 lemma mem_pairs {s : Finset ℕ} {n a b : ℕ} :
-    (a,b) ∈ pairs s n ↔ a ∈ s ∧ b ∈ s ∧ a+b=n := by
-  simp [pairs, and_assoc]
+    (a,b) ∈ q2 s n ↔ a ∈ s ∧ b ∈ s ∧ a+b=n := by
+  simp [q2, and_assoc]
 
-lemma mem_weightedPairs {s : Finset ℕ} {n a b : ℕ} :
-    (a,b) ∈ weightedPairs s n ↔ a ∈ s ∧ b ∈ s ∧ a+2*b=n := by
-  simp [weightedPairs, and_assoc]
+lemma q53 {s : Finset ℕ} {n a b : ℕ} :
+    (a,b) ∈ q0 s n ↔ a ∈ s ∧ b ∈ s ∧ a+2*b=n := by
+  simp [q0, and_assoc]
 
-lemma mem_triples {s : Finset ℕ} {n a b c : ℕ} :
-    (a,b,c) ∈ triples s n ↔ a ∈ s ∧ b ∈ s ∧ c ∈ s ∧ a+b+c=n := by
-  simp [triples, and_assoc]
+lemma q56 {s : Finset ℕ} {n a b c : ℕ} :
+    (a,b,c) ∈ q5 s n ↔ a ∈ s ∧ b ∈ s ∧ c ∈ s ∧ a+b+c=n := by
+  simp [q5, and_assoc]
 
-lemma unique_iff_unordered (s : Finset ℕ) (n : ℕ) :
-    Unique s n ↔ ∃ b ∈ s, ∃ c ∈ s, b+c=n ∧
+lemma q35 (s : Finset ℕ) (n : ℕ) :
+    q9 s n ↔ ∃ b ∈ s, ∃ c ∈ s, b+c=n ∧
       ∀ u ∈ s, ∀ v ∈ s, u+v=n → (u=b ∧ v=c) ∨ (u=c ∧ v=b) := by
   constructor
   · rintro ⟨b,hb,c,hc,hs,hp⟩
     refine ⟨b,hb,c,hc,hs,?_⟩
     intro u hu v hv huv
-    have hmem : (u,v) ∈ pairs s n := by simp [mem_pairs,hu,hv,huv]
+    have hmem : (u,v) ∈ q2 s n := by simp [mem_pairs,hu,hv,huv]
     rw [hp] at hmem
     simpa only [mem_insert, mem_singleton, Prod.mk.injEq] using hmem
   · rintro ⟨b,hb,c,hc,hs,hu⟩
@@ -86,8 +86,8 @@ lemma unique_iff_unordered (s : Finset ℕ) (n : ℕ) :
       · exact ⟨hb,hc,hs⟩
       · exact ⟨hc,hb,by omega⟩
 
-lemma pairs_card_le (s : Finset ℕ) (n : ℕ) :
-    (pairs s n).card ≤ s.card := by
+lemma q41 (s : Finset ℕ) (n : ℕ) :
+    (q2 s n).card ≤ s.card := by
   apply Finset.card_le_card_of_injOn (fun p : ℕ × ℕ => p.1)
   · intro p hp
     exact (Finset.mem_filter.mp hp).1 |> Finset.mem_product.mp |> And.left
@@ -98,14 +98,14 @@ lemma pairs_card_le (s : Finset ℕ) (n : ℕ) :
     apply Prod.ext heq
     omega
 
-lemma unique_pairs_card_add_diagonal (s : Finset ℕ) (n : ℕ)
-    (h : Unique s n) : (pairs s n).card + (diagonal s n).card = 2 := by
+lemma q6 (s : Finset ℕ) (n : ℕ)
+    (h : q9 s n) : (q2 s n).card + (q23 s n).card = 2 := by
   obtain ⟨b,hb,c,hc,hs,hp⟩ := h
   by_cases hbc : b=c
   · subst c
-    have hd : diagonal s n = {b} := by
+    have hd : q23 s n = {b} := by
       ext a
-      simp only [diagonal, mem_filter, mem_singleton]
+      simp only [q23, mem_filter, mem_singleton]
       constructor
       · rintro ⟨ha,he⟩
         omega
@@ -113,23 +113,23 @@ lemma unique_pairs_card_add_diagonal (s : Finset ℕ) (n : ℕ)
         subst a
         exact ⟨hb,hs⟩
     simp [hp,hd]
-  · have hd : diagonal s n = ∅ := by
+  · have hd : q23 s n = ∅ := by
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro a ha
       obtain ⟨has,hasum⟩ := Finset.mem_filter.mp ha
-      have hpair : (a,a) ∈ pairs s n := by simp [mem_pairs,has,hasum]
+      have hpair : (a,a) ∈ q2 s n := by simp [mem_pairs,has,hasum]
       rw [hp] at hpair
       simp only [mem_insert, mem_singleton, Prod.mk.injEq] at hpair
       rcases hpair with ⟨h1,h2⟩ | ⟨h1,h2⟩ <;> omega
     simp [hp,hd,Prod.ext_iff,hbc]
 
-lemma sum_triples_first (s : Finset ℕ) (n : ℕ) (f : ℕ → ℕ)
+lemma q49 (s : Finset ℕ) (n : ℕ) (f : ℕ → ℕ)
     (hs : ∀ a ∈ s, a ≤ n) :
-    (∑ t ∈ triples s n, f t.1) = ∑ a ∈ s, f a * (pairs s (n-a)).card := by
-  simp only [triples, Finset.sum_filter, Finset.sum_product]
+    (∑ t ∈ q5 s n, f t.1) = ∑ a ∈ s, f a * (q2 s (n-a)).card := by
+  simp only [q5, Finset.sum_filter, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro a ha
-  rw [pairs, Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product]
+  rw [q2, Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product]
   simp only [Finset.mul_sum, mul_ite, mul_one, mul_zero]
   apply Finset.sum_congr rfl
   intro b hb
@@ -138,77 +138,77 @@ lemma sum_triples_first (s : Finset ℕ) (n : ℕ) (f : ℕ → ℕ)
   have he : a+b+c=n ↔ b+c=n-a := by have := hs a ha; omega
   simp [he]
 
-lemma sum_weighted_first (s : Finset ℕ) (n : ℕ) (f : ℕ → ℕ)
+lemma q43 (s : Finset ℕ) (n : ℕ) (f : ℕ → ℕ)
     (hs : ∀ a ∈ s, a ≤ n) :
-    (∑ t ∈ weightedPairs s n, f t.1) = ∑ a ∈ s, f a * (diagonal s (n-a)).card := by
-  simp only [weightedPairs, Finset.sum_filter, Finset.sum_product]
+    (∑ t ∈ q0 s n, f t.1) = ∑ a ∈ s, f a * (q23 s (n-a)).card := by
+  simp only [q0, Finset.sum_filter, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro a ha
-  rw [diagonal, Finset.card_eq_sum_ones, Finset.sum_filter]
+  rw [q23, Finset.card_eq_sum_ones, Finset.sum_filter]
   simp only [Finset.mul_sum, mul_ite, mul_one, mul_zero]
   apply Finset.sum_congr rfl
   intro b hb
   have he : a+2*b=n ↔ b+b=n-a := by have := hs a ha; omega
   simp [he]
 
-lemma clean_sum_identity (s : Finset ℕ) (n : ℕ) (f : ℕ → ℕ)
-    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, Unique s (n-a)) :
-    (∑ t ∈ triples s n, f t.1) + (∑ p ∈ weightedPairs s n, f p.1)
+lemma q16 (s : Finset ℕ) (n : ℕ) (f : ℕ → ℕ)
+    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, q9 s (n-a)) :
+    (∑ t ∈ q5 s n, f t.1) + (∑ p ∈ q0 s n, f p.1)
       = 2 * ∑ a ∈ s, f a := by
-  rw [sum_triples_first s n f hs, sum_weighted_first s n f hs,
+  rw [q49 s n f hs, q43 s n f hs,
     ← Finset.sum_add_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro a ha
-  have hd := unique_pairs_card_add_diagonal s (n-a) (hu a ha)
+  have hd := q6 s (n-a) (hu a ha)
   nlinarith
 
-def swap12 (p : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := (p.2.1,p.1,p.2.2)
-def swap13 (p : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := (p.2.2,p.2.1,p.1)
+def q70 (p : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := (p.2.1,p.1,p.2.2)
+def q68 (p : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := (p.2.2,p.2.1,p.1)
 
-lemma swap12_mem (s : Finset ℕ) (n : ℕ) (p : ℕ × ℕ × ℕ) :
-    swap12 p ∈ triples s n ↔ p ∈ triples s n := by
+lemma q63 (s : Finset ℕ) (n : ℕ) (p : ℕ × ℕ × ℕ) :
+    q70 p ∈ q5 s n ↔ p ∈ q5 s n := by
   rcases p with ⟨a,b,c⟩
-  simp only [swap12, mem_triples]
+  simp only [q70, q56]
   constructor
   · rintro ⟨hb,ha,hc,he⟩
     exact ⟨ha,hb,hc,by omega⟩
   · rintro ⟨ha,hb,hc,he⟩
     exact ⟨hb,ha,hc,by omega⟩
 
-lemma swap13_mem (s : Finset ℕ) (n : ℕ) (p : ℕ × ℕ × ℕ) :
-    swap13 p ∈ triples s n ↔ p ∈ triples s n := by
+lemma q64 (s : Finset ℕ) (n : ℕ) (p : ℕ × ℕ × ℕ) :
+    q68 p ∈ q5 s n ↔ p ∈ q5 s n := by
   rcases p with ⟨a,b,c⟩
-  simp only [swap13, mem_triples]
+  simp only [q68, q56]
   constructor
   · rintro ⟨hc,hb,ha,he⟩
     exact ⟨ha,hb,hc,by omega⟩
   · rintro ⟨ha,hb,hc,he⟩
     exact ⟨hc,hb,ha,by omega⟩
 
-lemma triple_coordinate_sums (s : Finset ℕ) (n : ℕ) :
-    (∑ t ∈ triples s n, t.1) = (∑ t ∈ triples s n, t.2.1) ∧
-    (∑ t ∈ triples s n, t.1) = (∑ t ∈ triples s n, t.2.2) := by
+lemma q27 (s : Finset ℕ) (n : ℕ) :
+    (∑ t ∈ q5 s n, t.1) = (∑ t ∈ q5 s n, t.2.1) ∧
+    (∑ t ∈ q5 s n, t.1) = (∑ t ∈ q5 s n, t.2.2) := by
   constructor
-  · apply Finset.sum_nbij' swap12 swap12
-    · intro p hp; exact (swap12_mem s n p).mpr hp
-    · intro p hp; exact (swap12_mem s n p).mpr hp
+  · apply Finset.sum_nbij' q70 q70
+    · intro p hp; exact (q63 s n p).mpr hp
+    · intro p hp; exact (q63 s n p).mpr hp
     · intro p hp; rfl
     · intro p hp; rfl
     · intro p hp; rfl
-  · apply Finset.sum_nbij' swap13 swap13
-    · intro p hp; exact (swap13_mem s n p).mpr hp
-    · intro p hp; exact (swap13_mem s n p).mpr hp
+  · apply Finset.sum_nbij' q68 q68
+    · intro p hp; exact (q64 s n p).mpr hp
+    · intro p hp; exact (q64 s n p).mpr hp
     · intro p hp; rfl
     · intro p hp; rfl
     · intro p hp; rfl
 
-lemma triple_first_moment (s : Finset ℕ) (n : ℕ) :
-    3 * (∑ t ∈ triples s n, t.1) = n * (triples s n).card := by
-  obtain ⟨h2,h3⟩ := triple_coordinate_sums s n
-  have htotal : (∑ t ∈ triples s n, (t.1+t.2.1+t.2.2))
-      = n * (triples s n).card := by
+lemma q38 (s : Finset ℕ) (n : ℕ) :
+    3 * (∑ t ∈ q5 s n, t.1) = n * (q5 s n).card := by
+  obtain ⟨h2,h3⟩ := q27 s n
+  have htotal : (∑ t ∈ q5 s n, (t.1+t.2.1+t.2.2))
+      = n * (q5 s n).card := by
     calc
-      _ = ∑ _t ∈ triples s n, n := by
+      _ = ∑ _t ∈ q5 s n, n := by
         apply Finset.sum_congr rfl
         intro t ht
         exact (Finset.mem_filter.mp ht).2
@@ -216,27 +216,27 @@ lemma triple_first_moment (s : Finset ℕ) (n : ℕ) :
   simp only [Finset.sum_add_distrib] at htotal
   omega
 
-lemma weighted_first_moment (s : Finset ℕ) (n : ℕ) :
-    (∑ p ∈ weightedPairs s n, p.1) + 2*(∑ p ∈ weightedPairs s n, p.2)
-      = n * (weightedPairs s n).card := by
+lemma q32 (s : Finset ℕ) (n : ℕ) :
+    (∑ p ∈ q0 s n, p.1) + 2*(∑ p ∈ q0 s n, p.2)
+      = n * (q0 s n).card := by
   rw [Finset.mul_sum, ← Finset.sum_add_distrib]
   calc
-    _ = ∑ _p ∈ weightedPairs s n, n := by
+    _ = ∑ _p ∈ q0 s n, n := by
       apply Finset.sum_congr rfl
       intro p hp
       exact (Finset.mem_filter.mp hp).2
     _ = _ := by simp [Nat.mul_comm]
 
-/-- The central triple-moment identity, including all diagonal cases. -/
-theorem clean_triple_moment (s : Finset ℕ) (n : ℕ)
-    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, Unique s (n-a)) :
-    3*(∑ a ∈ s, a) + 3*(∑ p ∈ weightedPairs s n, p.2)
-      = n*(s.card + (weightedPairs s n).card) := by
-  have hcount := clean_sum_identity s n (fun _ => 1) hs hu
+/-- The central triple-moment identity, including all q23 cases. -/
+theorem q14 (s : Finset ℕ) (n : ℕ)
+    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, q9 s (n-a)) :
+    3*(∑ a ∈ s, a) + 3*(∑ p ∈ q0 s n, p.2)
+      = n*(s.card + (q0 s n).card) := by
+  have hcount := q16 s n (fun _ => 1) hs hu
   simp only [Finset.sum_const, smul_eq_mul, mul_one] at hcount
-  have hfirst := clean_sum_identity s n id hs hu
-  have hsym := triple_first_moment s n
-  have hweighted := weighted_first_moment s n
+  have hfirst := q16 s n id hs hu
+  have hsym := q38 s n
+  have hweighted := q32 s n
   dsimp only [id] at hfirst
   nlinarith
 
@@ -249,23 +249,23 @@ open scoped BigOperators
 namespace Erdos14Verification
 
 lemma unique_pairs_card_le_two (s : Finset ℕ) (n : ℕ)
-    (h : Unique s n) : (pairs s n).card ≤ 2 := by
-  have := unique_pairs_card_add_diagonal s n h
+    (h : q9 s n) : (q2 s n).card ≤ 2 := by
+  have := q6 s n h
   omega
 
 /-- Pair counting with an arbitrary set of possible sums and an arbitrary
 exceptional set. The exceptional set is not redefined for a subset. -/
-theorem pair_count_bound (s e targets : Finset ℕ)
+theorem q20 (s e targets : Finset ℕ)
     (hcover : ∀ a ∈ s, ∀ b ∈ s, a+b ∈ targets)
-    (hgood : ∀ n ∈ targets, n ∉ e → (pairs s n).card ≤ 2) :
+    (hgood : ∀ n ∈ targets, n ∉ e → (q2 s n).card ≤ 2) :
     s.card * s.card ≤ 2 * targets.card + e.card * s.card := by
-  have hfiber : s.card * s.card = ∑ n ∈ targets, (pairs s n).card := by
+  have hfiber : s.card * s.card = ∑ n ∈ targets, (q2 s n).card := by
     have hm : ((s ×ˢ s : Finset (ℕ × ℕ)) : Set (ℕ × ℕ)).MapsTo
         (fun p => p.1+p.2) targets := by
       intro p hp
       obtain ⟨ha,hb⟩ := Finset.mem_product.mp hp
       exact hcover p.1 ha p.2 hb
-    simpa only [Finset.card_product, pairs] using
+    simpa only [Finset.card_product, q2] using
       (Finset.card_eq_sum_card_fiberwise hm)
   rw [hfiber]
   calc
@@ -274,7 +274,7 @@ theorem pair_count_bound (s e targets : Finset ℕ)
       intro n hn
       by_cases he : n ∈ e
       · simp only [he, if_true]
-        have := pairs_card_le s n
+        have := q41 s n
         omega
       · simp only [he, if_false, add_zero]
         exact hgood n hn he
@@ -288,11 +288,11 @@ theorem pair_count_bound (s e targets : Finset ℕ)
         exact (Finset.mem_filter.mp hn).2
       nlinarith
 
-theorem interval_pair_count (s e : Finset ℕ) (X : ℕ)
+theorem q13 (s e : Finset ℕ) (X : ℕ)
     (hs : ∀ a ∈ s, a ≤ X)
-    (hgood : ∀ n ≤ 2*X, n ∉ e → (pairs s n).card ≤ 2) :
+    (hgood : ∀ n ≤ 2*X, n ∉ e → (q2 s n).card ≤ 2) :
     s.card * s.card ≤ 4*X+2 + e.card * s.card := by
-  have h := pair_count_bound s e (Finset.range (2*X+1))
+  have h := q20 s e (Finset.range (2*X+1))
     (by intro a ha b hb; simp only [Finset.mem_range];
         have := hs a ha; have := hs b hb; omega)
     (by intro n hn he; exact hgood n (by simpa using hn) he)
@@ -300,10 +300,10 @@ theorem interval_pair_count (s e : Finset ℕ) (X : ℕ)
   omega
 
 /-- The progression bound needed by the argument, with ordered pair counts. -/
-theorem progression_pair_count (s e : Finset ℕ) (X p r : ℕ)
+theorem q24 (s e : Finset ℕ) (X p r : ℕ)
     (hs : ∀ a ∈ s, a ≤ X)
     (hres : ∀ a ∈ s, a % p = r)
-    (hgood : ∀ n, n ∉ e → (pairs s n).card ≤ 2) :
+    (hgood : ∀ n, n ∉ e → (q2 s n).card ≤ 2) :
     s.card * s.card ≤ 4*(X/p)+2 + e.card * s.card := by
   let targets := (Finset.range (2*(X/p)+1)).image (fun q => p*q+2*r)
   have hcover : ∀ a ∈ s, ∀ b ∈ s, a+b ∈ targets := by
@@ -321,12 +321,12 @@ theorem progression_pair_count (s e : Finset ℕ) (X p r : ℕ)
       nlinarith
   have hc : targets.card ≤ 2*(X/p)+1 := by
     exact (Finset.card_image_le).trans_eq (Finset.card_range _)
-  have h := pair_count_bound s e targets hcover (fun n _ he => hgood n he)
+  have h := q20 s e targets hcover (fun n _ he => hgood n he)
   nlinarith
 
-/-- Subsets inherit the upper bound away from the original exceptions. -/
-lemma pairs_mono {s t : Finset ℕ} (h : t ⊆ s) (n : ℕ) :
-    pairs t n ⊆ pairs s n := by
+/-- Subsets inherit the upper bound away from the original q7. -/
+lemma q74 {s t : Finset ℕ} (h : t ⊆ s) (n : ℕ) :
+    q2 t n ⊆ q2 s n := by
   intro ⟨a,b⟩ hp
   obtain ⟨ha,hb,hn⟩ := mem_pairs.mp hp
   exact mem_pairs.mpr ⟨h ha, h hb, hn⟩
@@ -339,24 +339,24 @@ open scoped BigOperators
 
 namespace Erdos14Verification
 
-lemma clean_zero_moment (s : Finset ℕ) (n : ℕ)
-    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, Unique s (n-a))
-    (hg : (weightedPairs s n).card = 0) :
+lemma q48 (s : Finset ℕ) (n : ℕ)
+    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, q9 s (n-a))
+    (hg : (q0 s n).card = 0) :
     3*(∑ a ∈ s, a) = n*s.card := by
   have he := Finset.card_eq_zero.mp hg
   simpa only [he, Finset.sum_empty, mul_zero, add_zero, Finset.card_empty]
-    using clean_triple_moment s n hs hu
+    using q14 s n hs hu
 
-lemma clean_one_moment (s : Finset ℕ) (n : ℕ)
-    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, Unique s (n-a))
-    (hg : (weightedPairs s n).card = 1) :
+lemma q54 (s : Finset ℕ) (n : ℕ)
+    (hs : ∀ a ∈ s, a ≤ n) (hu : ∀ a ∈ s, q9 s (n-a))
+    (hg : (q0 s n).card = 1) :
     ∃ b ∈ s, 3*(∑ a ∈ s, a) + 3*b = n*(s.card+1) := by
   obtain ⟨p,hp⟩ := Finset.card_eq_one.mp hg
-  have hm : p ∈ weightedPairs s n := by rw [hp]; simp
+  have hm : p ∈ q0 s n := by rw [hp]; simp
   have hb : p.2 ∈ s := (Finset.mem_product.mp (Finset.mem_filter.mp hm).1).2
   refine ⟨p.2,hb,?_⟩
   simpa only [hp, Finset.sum_singleton, Finset.card_singleton]
-    using clean_triple_moment s n hs hu
+    using q14 s n hs hu
 
 lemma clean_zero_target_unique (s : Finset ℕ) (n₁ n₂ : ℕ)
     (hne : s.Nonempty)
@@ -365,13 +365,13 @@ lemma clean_zero_target_unique (s : Finset ℕ) (n₁ n₂ : ℕ)
   have hpos := Finset.card_pos.mpr hne
   nlinarith
 
-lemma one_target_injective (H q n₁ n₂ b₁ b₂ : ℕ) (hq : 0<q)
+lemma q34 (H q n₁ n₂ b₁ b₂ : ℕ) (hq : 0<q)
     (h₁ : 3*H+3*b₁=n₁*q) (h₂ : 3*H+3*b₂=n₂*q)
     (hb : b₁=b₂) : n₁=n₂ := by
   nlinarith
 
 /-- Multiplying the repeated summands by three avoids a divisibility case split. -/
-lemma one_target_congruence (H q n₁ n₂ b₁ b₂ : ℕ)
+lemma q29 (H q n₁ n₂ b₁ b₂ : ℕ)
     (h₁ : 3*H+3*b₁=n₁*q) (h₂ : 3*H+3*b₂=n₂*q) :
     (3*b₁) % q = (3*b₂) % q := by
   have he : Nat.ModEq q (3*H+3*b₁) (3*H+3*b₂) := by
@@ -379,19 +379,19 @@ lemma one_target_congruence (H q n₁ n₂ b₁ b₂ : ℕ)
     simp only [Nat.ModEq, Nat.mul_mod_left]
   exact Nat.ModEq.add_left_cancel' (3*H) he
 
-def dilate (c : ℕ) (s : Finset ℕ) : Finset ℕ := s.image (fun a => c*a)
+def q17 (c : ℕ) (s : Finset ℕ) : Finset ℕ := s.image (fun a => c*a)
 
-lemma card_dilate (c : ℕ) (hc : 0<c) (s : Finset ℕ) :
-    (dilate c s).card = s.card := by
+lemma q72 (c : ℕ) (hc : 0<c) (s : Finset ℕ) :
+    (q17 c s).card = s.card := by
   apply Finset.card_image_of_injective
   intro a b h
   nlinarith
 
-lemma pairs_dilate (c : ℕ) (hc : 0<c) (s : Finset ℕ) (n : ℕ) :
-    pairs (dilate c s) (c*n) =
-      (pairs s n).image (fun p => (c*p.1,c*p.2)) := by
+lemma q67 (c : ℕ) (hc : 0<c) (s : Finset ℕ) (n : ℕ) :
+    q2 (q17 c s) (c*n) =
+      (q2 s n).image (fun p => (c*p.1,c*p.2)) := by
   ext ⟨u,v⟩
-  simp only [mem_pairs, dilate, Finset.mem_image]
+  simp only [mem_pairs, q17, Finset.mem_image]
   constructor
   · rintro ⟨⟨a,ha,hau⟩,⟨b,hb,hbv⟩,he⟩
     refine ⟨(a,b), ?_, ?_⟩
@@ -404,9 +404,9 @@ lemma pairs_dilate (c : ℕ) (hc : 0<c) (s : Finset ℕ) (n : ℕ) :
     refine ⟨⟨a,ha,hau⟩,⟨b,hb,hbv⟩,?_⟩
     nlinarith
 
-lemma card_pairs_dilate (c : ℕ) (hc : 0<c) (s : Finset ℕ) (n : ℕ) :
-    (pairs (dilate c s) (c*n)).card = (pairs s n).card := by
-  rw [pairs_dilate c hc s n]
+lemma q45 (c : ℕ) (hc : 0<c) (s : Finset ℕ) (n : ℕ) :
+    (q2 (q17 c s) (c*n)).card = (q2 s n).card := by
+  rw [q67 c hc s n]
   apply Finset.card_image_of_injective
   intro p q he
   apply Prod.ext
@@ -417,11 +417,11 @@ lemma card_pairs_dilate (c : ℕ) (hc : 0<c) (s : Finset ℕ) (n : ℕ) :
     dsimp at h
     nlinarith
 
-lemma dilate_good (c : ℕ) (hc : 0<c) (s e : Finset ℕ)
-    (hgood : ∀ n, n ∉ e → (pairs s n).card ≤ 2) :
-    ∀ n, n ∉ dilate c e → (pairs (dilate c s) n).card ≤ 2 := by
+lemma q71 (c : ℕ) (hc : 0<c) (s e : Finset ℕ)
+    (hgood : ∀ n, n ∉ e → (q2 s n).card ≤ 2) :
+    ∀ n, n ∉ q17 c e → (q2 (q17 c s) n).card ≤ 2 := by
   intro n hn
-  by_cases he : pairs (dilate c s) n = ∅
+  by_cases he : q2 (q17 c s) n = ∅
   · simp [he]
   · obtain ⟨⟨u,v⟩,hp⟩ := Finset.nonempty_iff_ne_empty.mpr he
     obtain ⟨hu,hv,huv⟩ := mem_pairs.mp hp
@@ -432,15 +432,15 @@ lemma dilate_good (c : ℕ) (hc : 0<c) (s e : Finset ℕ)
       intro hab
       apply hn
       exact Finset.mem_image.mpr ⟨a+b,hab,hsum⟩
-    rw [← hsum,card_pairs_dilate c hc s (a+b)]
+    rw [← hsum,q45 c hc s (a+b)]
     exact hgood (a+b) hne
 
 /-- Counts all targets in a fixed-prefix class with a single weighted pair.
 The repeated summand may equal the other summand; no singleton exception is needed. -/
-theorem linear_targets_pair_bound (s e u : Finset ℕ) (b : ℕ → ℕ)
+theorem q19 (s e u : Finset ℕ) (b : ℕ → ℕ)
     (X H q : ℕ) (hq : 0<q)
     (hs : ∀ a ∈ s, a ≤ X)
-    (hgood : ∀ n, n ∉ e → (pairs s n).card ≤ 2)
+    (hgood : ∀ n, n ∉ e → (q2 s n).card ≤ 2)
     (hb : ∀ n ∈ u, b n ∈ s)
     (hmoment : ∀ n ∈ u, 3*H+3*b n=n*q) :
     u.card*u.card ≤ 4*((3*X)/q)+2+e.card*u.card := by
@@ -455,25 +455,25 @@ theorem linear_targets_pair_bound (s e u : Finset ℕ) (b : ℕ → ℕ)
   have hcard : t.card = u.card := by
     apply Finset.card_image_of_injOn
     intro n₁ hn₁ n₂ hn₂ heq
-    exact one_target_injective H q n₁ n₂ (b n₁) (b n₂) hq
+    exact q34 H q n₁ n₂ (b n₁) (b n₂) hq
       (hmoment n₁ hn₁) (hmoment n₂ hn₂) heq
-  have htgood : ∀ n, n ∉ e → (pairs t n).card ≤ 2 := by
+  have htgood : ∀ n, n ∉ e → (q2 t n).card ≤ 2 := by
     intro n hn
-    exact (Finset.card_le_card (pairs_mono ht n)).trans (hgood n hn)
-  have hbound : ∀ a ∈ dilate 3 t, a ≤ 3*X := by
+    exact (Finset.card_le_card (q74 ht n)).trans (hgood n hn)
+  have hbound : ∀ a ∈ q17 3 t, a ≤ 3*X := by
     intro a ha
     obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp ha
     have := hs v (ht hv)
     omega
-  have hres : ∀ a ∈ dilate 3 t, a % q = (3*b n₀) % q := by
+  have hres : ∀ a ∈ q17 3 t, a % q = (3*b n₀) % q := by
     intro a ha
     obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp ha
     obtain ⟨n,hn,rfl⟩ := Finset.mem_image.mp hv
-    exact one_target_congruence H q n n₀ (b n) (b n₀)
+    exact q29 H q n n₀ (b n) (b n₀)
       (hmoment n hn) (hmoment n₀ hn₀)
-  have h := progression_pair_count (dilate 3 t) (dilate 3 e)
-    (3*X) q ((3*b n₀)%q) hbound hres (dilate_good 3 (by decide) t e htgood)
-  simpa only [card_dilate 3 (by decide), hcard] using h
+  have h := q24 (q17 3 t) (q17 3 e)
+    (3*X) q ((3*b n₀)%q) hbound hres (q71 3 (by decide) t e htgood)
+  simpa only [q72 3 (by decide), hcard] using h
 
 end Erdos14Verification
 
@@ -483,59 +483,59 @@ open scoped BigOperators
 
 namespace Erdos14Verification
 
-def initial (s : Finset ℕ) (n : ℕ) : Finset ℕ := s.filter (fun a => a ≤ n)
+def q1 (s : Finset ℕ) (n : ℕ) : Finset ℕ := s.filter (fun a => a ≤ n)
 
 lemma mem_prefix {s : Finset ℕ} {n a : ℕ} :
-    a ∈ initial s n ↔ a ∈ s ∧ a ≤ n := by simp [initial]
+    a ∈ q1 s n ↔ a ∈ s ∧ a ≤ n := by simp [q1]
 
-lemma prefix_subset (s : Finset ℕ) (n : ℕ) : initial s n ⊆ s := by
+lemma q65 (s : Finset ℕ) (n : ℕ) : q1 s n ⊆ s := by
   intro a ha; exact (mem_prefix.mp ha).1
 
-lemma prefix_mono (s : Finset ℕ) {n m : ℕ} (h : n ≤ m) :
-    initial s n ⊆ initial s m := by
+lemma q58 (s : Finset ℕ) {n m : ℕ} (h : n ≤ m) :
+    q1 s n ⊆ q1 s m := by
   intro a ha
   obtain ⟨has,han⟩ := mem_prefix.mp ha
   exact mem_prefix.mpr ⟨has,han.trans h⟩
 
-lemma prefix_eq_of_card_eq (s : Finset ℕ) (n m : ℕ)
-    (h : (initial s n).card = (initial s m).card) : initial s n = initial s m := by
+lemma q36 (s : Finset ℕ) (n m : ℕ)
+    (h : (q1 s n).card = (q1 s m).card) : q1 s n = q1 s m := by
   rcases le_total n m with hnm | hmn
-  · exact Finset.eq_of_subset_of_card_le (prefix_mono s hnm) h.ge
-  · exact (Finset.eq_of_subset_of_card_le (prefix_mono s hmn) h.le).symm
+  · exact Finset.eq_of_subset_of_card_le (q58 s hnm) h.ge
+  · exact (Finset.eq_of_subset_of_card_le (q58 s hmn) h.le).symm
 
-lemma pairs_prefix (s : Finset ℕ) (n m : ℕ) (h : m ≤ n) :
-    pairs (initial s n) m = pairs s m := by
+lemma q69 (s : Finset ℕ) (n m : ℕ) (h : m ≤ n) :
+    q2 (q1 s n) m = q2 s m := by
   ext ⟨a,b⟩
   simp only [mem_pairs,mem_prefix]
   constructor
   · rintro ⟨⟨ha,_⟩,⟨hb,_⟩,he⟩; exact ⟨ha,hb,he⟩
   · rintro ⟨ha,hb,he⟩; exact ⟨⟨ha,by omega⟩,⟨hb,by omega⟩,he⟩
 
-lemma weightedPairs_prefix (s : Finset ℕ) (n : ℕ) :
-    weightedPairs (initial s n) n = weightedPairs s n := by
+lemma q11 (s : Finset ℕ) (n : ℕ) :
+    q0 (q1 s n) n = q0 s n := by
   ext ⟨a,b⟩
-  simp only [mem_weightedPairs,mem_prefix]
+  simp only [q53,mem_prefix]
   constructor
   · rintro ⟨⟨ha,_⟩,⟨hb,_⟩,he⟩; exact ⟨ha,hb,he⟩
   · rintro ⟨ha,hb,he⟩; exact ⟨⟨ha,by omega⟩,⟨hb,by omega⟩,he⟩
 
-lemma unique_prefix (s : Finset ℕ) (n m : ℕ) (hm : m ≤ n)
-    (h : Unique s m) : Unique (initial s n) m := by
+lemma q42 (s : Finset ℕ) (n m : ℕ) (hm : m ≤ n)
+    (h : q9 s m) : q9 (q1 s n) m := by
   obtain ⟨a,ha,b,hb,hab,hpairs⟩ := h
   refine ⟨a,mem_prefix.mpr ⟨ha,by omega⟩,
     b,mem_prefix.mpr ⟨hb,by omega⟩,hab,?_⟩
-  rwa [pairs_prefix s n m hm]
+  rwa [q69 s n m hm]
 
-def dirty (s e : Finset ℕ) : Finset ℕ :=
+def q57 (s e : Finset ℕ) : Finset ℕ :=
   (s ×ˢ e).image (fun p => p.1+p.2)
 
-lemma dirty_card_le (s e : Finset ℕ) : (dirty s e).card ≤ s.card*e.card := by
+lemma q66 (s e : Finset ℕ) : (q57 s e).card ≤ s.card*e.card := by
   exact Finset.card_image_le.trans_eq (Finset.card_product _ _)
 
-lemma prefix_clean (s e : Finset ℕ) (X n : ℕ)
-    (hcoverage : ∀ m ≤ X, m ∉ e → Unique s m)
-    (hn : n ≤ X) (hclean : n ∉ dirty s e) :
-    ∀ a ∈ initial s n, Unique (initial s n) (n-a) := by
+lemma q46 (s e : Finset ℕ) (X n : ℕ)
+    (hcoverage : ∀ m ≤ X, m ∉ e → q9 s m)
+    (hn : n ≤ X) (hclean : n ∉ q57 s e) :
+    ∀ a ∈ q1 s n, q9 (q1 s n) (n-a) := by
   intro a ha
   obtain ⟨has,han⟩ := mem_prefix.mp ha
   have he : n-a ∉ e := by
@@ -543,21 +543,21 @@ lemma prefix_clean (s e : Finset ℕ) (X n : ℕ)
     apply hclean
     exact Finset.mem_image.mpr ⟨(a,n-a),Finset.mem_product.mpr ⟨has,hna⟩,
       by dsimp; omega⟩
-  exact unique_prefix s n (n-a) (Nat.sub_le _ _)
+  exact q42 s n (n-a) (Nat.sub_le _ _)
     (hcoverage (n-a) (by omega) he)
 
-/-- Almost all smaller sums being represented forces a large initial. -/
-theorem prefix_card_lower (s e : Finset ℕ) (X n : ℕ)
-    (hcoverage : ∀ m ≤ X, m ∉ e → Unique s m) (hn : n ≤ X) :
-    n+1 ≤ (initial s n).card*(initial s n).card + e.card := by
-  let t := initial s n
+/-- Almost all smaller sums being represented forces a large q1. -/
+theorem q52 (s e : Finset ℕ) (X n : ℕ)
+    (hcoverage : ∀ m ≤ X, m ∉ e → q9 s m) (hn : n ≤ X) :
+    n+1 ≤ (q1 s n).card*(q1 s n).card + e.card := by
+  let t := q1 s n
   let sums := (t ×ˢ t).image (fun p => p.1+p.2)
   have hcover : Finset.range (n+1) ⊆ sums ∪ e := by
     intro m hm
     have hmn : m ≤ n := by simpa using hm
     by_cases he : m ∈ e
     · exact Finset.mem_union_right _ he
-    · obtain ⟨a,ha,b,hb,hab,_⟩ := unique_prefix s n m hmn
+    · obtain ⟨a,ha,b,hb,hab,_⟩ := q42 s n m hmn
         (hcoverage m (hmn.trans hn) he)
       apply Finset.mem_union_left
       exact Finset.mem_image.mpr ⟨(a,b),Finset.mem_product.mpr ⟨ha,hb⟩,hab⟩
@@ -569,7 +569,7 @@ theorem prefix_card_lower (s e : Finset ℕ) (X n : ℕ)
   change n+1 ≤ t.card*t.card+e.card
   omega
 
-lemma quadratic_card_bound (k m L : ℕ) (h : k*k ≤ L*L+m*k) : k ≤ m+L := by
+lemma q12 (k m L : ℕ) (h : k*k ≤ L*L+m*k) : k ≤ m+L := by
   by_contra hnot
   have hmk : m ≤ k := by omega
   have he := Nat.sub_add_cancel hmk
@@ -582,13 +582,13 @@ end Erdos14Verification
 /- Scale -/
 namespace Erdos14Verification
 
-lemma scale_card_upper (T k e : ℕ) (hT : 1000000 ≤ T)
+lemma q21 (T k e : ℕ) (hT : 1000000 ≤ T)
     (he : 1000*e ≤ T^2) (hk : k*k ≤ 4*T^4+2+e*k) : k ≤ 3*T^2 := by
   have hbase : k*k ≤ (2*T^2+1)*(2*T^2+1)+e*k := by nlinarith
-  have h := quadratic_card_bound k e (2*T^2+1) hbase
+  have h := q12 k e (2*T^2+1) hbase
   nlinarith
 
-lemma scale_prefix_lower (T K e n : ℕ) (_hT : 1000000 ≤ T)
+lemma q18 (T K e n : ℕ) (_hT : 1000000 ≤ T)
     (he : 1000*e ≤ T^2) (hn : T^4/1000 < n)
     (hK : n+1 ≤ K*K+e) : T^2 ≤ 32*(K+1) := by
   have hn' : T^4 < 1000*n := by omega
@@ -599,25 +599,25 @@ lemma scale_prefix_lower (T K e n : ℕ) (_hT : 1000000 ≤ T)
   have hlarge := Nat.mul_le_mul_right (T^2) hu
   nlinarith
 
-lemma scale_prefix_nonempty (T K e n : ℕ) (hT : 1000000 ≤ T)
+lemma q28 (T K e n : ℕ) (hT : 1000000 ≤ T)
     (he : 1000*e ≤ T^2) (hn : T^4/1000 < n)
     (hK : n+1 ≤ K*K+e) : 0<K := by
-  have h := scale_prefix_lower T K e n hT he hn hK
+  have h := q18 T K e n hT he hn hK
   by_contra hnot
   have : K=0 := by omega
   subst K
   nlinarith
 
-lemma scale_one_bound (T q e d : ℕ) (hT : 1000000 ≤ T)
+lemma q62 (T q e d : ℕ) (hT : 1000000 ≤ T)
     (hq : T^2 ≤ 32*q)
     (hd : d*d ≤ 4*((3*T^4)/q)+2+e*d) : d ≤ e+20*T := by
   have hmul := Nat.mul_le_mul_right (3*T^2) hq
   have hprod : 3*T^4 ≤ q*(96*T^2) := by nlinarith
   have hdiv : (3*T^4)/q ≤ 96*T^2 := Nat.div_le_of_le_mul hprod
   have hbase : d*d ≤ (20*T)*(20*T)+e*d := by nlinarith
-  exact quadratic_card_bound d e (20*T) hbase
+  exact q12 d e (20*T) hbase
 
-lemma scale_low_count (T k e d : ℕ) (hT : 1000000 ≤ T)
+lemma q60 (T k e d : ℕ) (hT : 1000000 ≤ T)
     (he : 1000*e ≤ T^2) (hk : k ≤ 3*T^2)
     (hd : d ≤ T^4/1000+1+k*e+(k+1)*(1+e+20*T)) : 100*d ≤ T^4 := by
   have hk₁ := Nat.mul_le_mul_right e hk
@@ -640,39 +640,39 @@ open scoped BigOperators
 
 namespace Erdos14Verification
 
-theorem fixed_prefix_low_bound (s e u : Finset ℕ) (T K : ℕ)
+theorem q25 (s e u : Finset ℕ) (T K : ℕ)
     (hT : 1000000 ≤ T) (he : 1000*e.card ≤ T^2)
     (hs : ∀ a ∈ s, a ≤ T^4)
-    (hgood : ∀ n, n ∉ e → (pairs s n).card ≤ 2)
-    (hcoverage : ∀ n ≤ T^4, n ∉ e → Unique s n)
+    (hgood : ∀ n, n ∉ e → (q2 s n).card ≤ 2)
+    (hcoverage : ∀ n ≤ T^4, n ∉ e → q9 s n)
     (hu : ∀ n ∈ u, T^4/1000 < n ∧ n ≤ T^4 ∧
-      n ∉ dirty s e ∧ (weightedPairs s n).card ≤ 1 ∧ (initial s n).card=K) :
+      n ∉ q57 s e ∧ (q0 s n).card ≤ 1 ∧ (q1 s n).card=K) :
     u.card ≤ 1+e.card+20*T := by
   classical
   by_cases hempty : u=∅
   · simp [hempty]
   obtain ⟨n₀,hn₀⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
   obtain ⟨hlo₀,hhi₀,hclean₀,hg₀,hK₀⟩ := hu n₀ hn₀
-  let t := initial s n₀
+  let t := q1 s n₀
   let H := ∑ a ∈ t, a
   have htcard : t.card=K := hK₀
-  have htEq : ∀ n ∈ u, initial s n = t := by
+  have htEq : ∀ n ∈ u, q1 s n = t := by
     intro n hn
-    exact prefix_eq_of_card_eq s n n₀ ((hu n hn).2.2.2.2.trans hK₀.symm)
+    exact q36 s n n₀ ((hu n hn).2.2.2.2.trans hK₀.symm)
   have hKlow : n₀+1 ≤ K*K+e.card := by
-    simpa only [hK₀] using prefix_card_lower s e (T^4) n₀ hcoverage hhi₀
-  have hKpos := scale_prefix_nonempty T K e.card n₀ hT he hlo₀ hKlow
-  have hq := scale_prefix_lower T K e.card n₀ hT he hlo₀ hKlow
-  let u₀ := u.filter (fun n => (weightedPairs s n).card=0)
-  let u₁ := u.filter (fun n => (weightedPairs s n).card=1)
+    simpa only [hK₀] using q52 s e (T^4) n₀ hcoverage hhi₀
+  have hKpos := q28 T K e.card n₀ hT he hlo₀ hKlow
+  have hq := q18 T K e.card n₀ hT he hlo₀ hKlow
+  let u₀ := u.filter (fun n => (q0 s n).card=0)
+  let u₁ := u.filter (fun n => (q0 s n).card=1)
   have hzero : ∀ n ∈ u₀, 3*H=n*K := by
     intro n hn
     obtain ⟨hnu,hg⟩ := Finset.mem_filter.mp hn
     obtain ⟨_,hhi,hclean,_,_⟩ := hu n hnu
-    have hcg := prefix_clean s e (T^4) n hcoverage hhi hclean
-    have hpg : (weightedPairs (initial s n) n).card=0 := by
-      rwa [weightedPairs_prefix]
-    have hm := clean_zero_moment (initial s n) n
+    have hcg := q46 s e (T^4) n hcoverage hhi hclean
+    have hpg : (q0 (q1 s n) n).card=0 := by
+      rwa [q11]
+    have hm := q48 (q1 s n) n
       (fun a ha => (mem_prefix.mp ha).2) hcg hpg
     simpa only [htEq n hnu,htcard] using hm
   have hc₀ : u₀.card ≤ 1 := by
@@ -686,52 +686,52 @@ theorem fixed_prefix_low_bound (s e u : Finset ℕ) (T K : ℕ)
     by_cases hn : n ∈ u₁
     · obtain ⟨hnu,hg⟩ := Finset.mem_filter.mp hn
       obtain ⟨_,hhi,hclean,_,_⟩ := hu n hnu
-      have hcg := prefix_clean s e (T^4) n hcoverage hhi hclean
-      have hpg : (weightedPairs (initial s n) n).card=1 := by
-        rwa [weightedPairs_prefix]
-      obtain ⟨b,hb,hm⟩ := clean_one_moment (initial s n) n
+      have hcg := q46 s e (T^4) n hcoverage hhi hclean
+      have hpg : (q0 (q1 s n) n).card=1 := by
+        rwa [q11]
+      obtain ⟨b,hb,hm⟩ := q54 (q1 s n) n
         (fun a ha => (mem_prefix.mp ha).2) hcg hpg
       refine ⟨b,fun _ => ⟨(mem_prefix.mp hb).1,?_⟩⟩
       simpa only [htEq n hnu,htcard] using hm
     · exact ⟨0,fun h => (hn h).elim⟩
   choose b hb using hchoose
-  have hpairs := linear_targets_pair_bound s e u₁ b (T^4) H (K+1)
+  have hpairs := q19 s e u₁ b (T^4) H (K+1)
     (by omega) hs hgood (fun n hn => (hb n hn).1) (fun n hn => (hb n hn).2)
-  have hc₁ := scale_one_bound T (K+1) e.card u₁.card hT hq hpairs
+  have hc₁ := q62 T (K+1) e.card u₁.card hT hq hpairs
   have hcover : u ⊆ u₀ ∪ u₁ := by
     intro n hn
     have hg := (hu n hn).2.2.2.1
-    have hcases : (weightedPairs s n).card=0 ∨ (weightedPairs s n).card=1 := by omega
+    have hcases : (q0 s n).card=0 ∨ (q0 s n).card=1 := by omega
     rcases hcases with hz | ho
     · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hn,hz⟩)
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hn,ho⟩)
   have hcu := (Finset.card_le_card hcover).trans (Finset.card_union_le _ _)
   omega
 
-def lowTargets (s : Finset ℕ) (X : ℕ) : Finset ℕ :=
-  (Finset.range (X+1)).filter (fun n => (weightedPairs s n).card ≤ 1)
+def q4 (s : Finset ℕ) (X : ℕ) : Finset ℕ :=
+  (Finset.range (X+1)).filter (fun n => (q0 s n).card ≤ 1)
 
-theorem low_targets_density (s e : Finset ℕ) (T : ℕ)
+theorem q39 (s e : Finset ℕ) (T : ℕ)
     (hT : 1000000 ≤ T) (he : 1000*e.card ≤ T^2)
     (hs : ∀ a ∈ s, a ≤ T^4)
-    (hgood : ∀ n, n ∉ e → (pairs s n).card ≤ 2)
-    (hcoverage : ∀ n ≤ T^4, n ∉ e → Unique s n) :
-    100*(lowTargets s (T^4)).card ≤ T^4 := by
-  let u := (lowTargets s (T^4)).filter (fun n => T^4/1000<n ∧ n ∉ dirty s e)
+    (hgood : ∀ n, n ∉ e → (q2 s n).card ≤ 2)
+    (hcoverage : ∀ n ≤ T^4, n ∉ e → q9 s n) :
+    100*(q4 s (T^4)).card ≤ T^4 := by
+  let u := (q4 s (T^4)).filter (fun n => T^4/1000<n ∧ n ∉ q57 s e)
   have hk : s.card ≤ 3*T^2 := by
-    exact scale_card_upper T s.card e.card hT he
-      (interval_pair_count s e (T^4) hs (fun n _ hn => hgood n hn))
+    exact q21 T s.card e.card hT he
+      (q13 s e (T^4) hs (fun n _ hn => hgood n hn))
   have hfiber : u.card = ∑ K ∈ Finset.range (s.card+1),
-      (u.filter (fun n => (initial s n).card=K)).card := by
+      (u.filter (fun n => (q1 s n).card=K)).card := by
     apply Finset.card_eq_sum_card_fiberwise
     intro n hn
-    have hc := Finset.card_le_card (prefix_subset s n)
-    change (initial s n).card ∈ Finset.range (s.card+1)
+    have hc := Finset.card_le_card (q65 s n)
+    change (q1 s n).card ∈ Finset.range (s.card+1)
     exact Finset.mem_range.mpr (Nat.lt_succ_of_le hc)
   have hfibound : ∀ K ∈ Finset.range (s.card+1),
-      (u.filter (fun n => (initial s n).card=K)).card ≤ 1+e.card+20*T := by
+      (u.filter (fun n => (q1 s n).card=K)).card ≤ 1+e.card+20*T := by
     intro K hK
-    apply fixed_prefix_low_bound s e _ T K hT he hs hgood hcoverage
+    apply q25 s e _ T K hT he hs hgood hcoverage
     intro n hn
     obtain ⟨hnu,hcard⟩ := Finset.mem_filter.mp hn
     obtain ⟨hnlow,hlo,hclean⟩ := Finset.mem_filter.mp hnu
@@ -743,22 +743,22 @@ theorem low_targets_density (s e : Finset ℕ) (T : ℕ)
       _ ≤ ∑ _K ∈ Finset.range (s.card+1), (1+e.card+20*T) :=
         Finset.sum_le_sum hfibound
       _ = _ := by simp
-  have hcover : lowTargets s (T^4) ⊆
-      (Finset.range (T^4/1000+1) ∪ dirty s e) ∪ u := by
+  have hcover : q4 s (T^4) ⊆
+      (Finset.range (T^4/1000+1) ∪ q57 s e) ∪ u := by
     intro n hn
     by_cases hlo : n ≤ T^4/1000
     · apply Finset.mem_union_left
       apply Finset.mem_union_left
       simpa using hlo
-    · by_cases hc : n ∈ dirty s e
+    · by_cases hc : n ∈ q57 s e
       · exact Finset.mem_union_left _ (Finset.mem_union_right _ hc)
       · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hn,by omega,hc⟩)
   have hc₁ := Finset.card_le_card hcover
-  have hc₂ := Finset.card_union_le (Finset.range (T^4/1000+1) ∪ dirty s e) u
-  have hc₃ := Finset.card_union_le (Finset.range (T^4/1000+1)) (dirty s e)
-  have hc₄ := dirty_card_le s e
+  have hc₂ := Finset.card_union_le (Finset.range (T^4/1000+1) ∪ q57 s e) u
+  have hc₃ := Finset.card_union_le (Finset.range (T^4/1000+1)) (q57 s e)
+  have hc₄ := q66 s e
   simp only [Finset.card_range] at hc₃
-  apply scale_low_count T s.card e.card (lowTargets s (T^4)).card hT he hk
+  apply q60 T s.card e.card (q4 s (T^4)).card hT he hk
   omega
 
 end Erdos14Verification
@@ -769,15 +769,15 @@ open scoped BigOperators
 
 namespace Erdos14Verification
 
-def generating (s : Finset ℕ) (z : ℝ) : ℝ := ∑ a ∈ s, z^a
+def q3 (s : Finset ℕ) (z : ℝ) : ℝ := ∑ a ∈ s, z^a
 
 lemma generating_nonneg (s : Finset ℕ) (z : ℝ) (hz : 0≤z) :
-    0 ≤ generating s z := Finset.sum_nonneg (fun _ _ => pow_nonneg hz _)
+    0 ≤ q3 s z := Finset.sum_nonneg (fun _ _ => pow_nonneg hz _)
 
-lemma generating_square (s : Finset ℕ) (X : ℕ) (z : ℝ)
+lemma q47 (s : Finset ℕ) (X : ℕ) (z : ℝ)
     (hs : ∀ a ∈ s, a ≤ X) :
-    generating s z ^ 2 =
-      ∑ n ∈ Finset.range (2*X+1), ((pairs s n).card : ℝ)*z^n := by
+    q3 s z ^ 2 =
+      ∑ n ∈ Finset.range (2*X+1), ((q2 s n).card : ℝ)*z^n := by
   have hcover : ∀ p ∈ s ×ˢ s, p.1+p.2 ∈ Finset.range (2*X+1) := by
     intro p hp
     obtain ⟨ha,hb⟩ := Finset.mem_product.mp hp
@@ -787,22 +787,22 @@ lemma generating_square (s : Finset ℕ) (X : ℕ) (z : ℝ)
     (fun p : ℕ × ℕ => z^(p.1+p.2))
   calc
     _ = ∑ p ∈ s ×ˢ s, z^(p.1+p.2) := by
-      simp only [generating,pow_two,Finset.sum_mul_sum,Finset.sum_product,pow_add]
-    _ = ∑ n ∈ Finset.range (2*X+1), ∑ p ∈ pairs s n, z^(p.1+p.2) := hfiber.symm
+      simp only [q3,pow_two,Finset.sum_mul_sum,Finset.sum_product,pow_add]
+    _ = ∑ n ∈ Finset.range (2*X+1), ∑ p ∈ q2 s n, z^(p.1+p.2) := hfiber.symm
     _ = _ := by
       apply Finset.sum_congr rfl
       intro n hn
       calc
-        _ = ∑ _p ∈ pairs s n, z^n := by
+        _ = ∑ _p ∈ q2 s n, z^n := by
           apply Finset.sum_congr rfl
           intro p hp
           rw [(Finset.mem_filter.mp hp).2]
         _ = _ := by simp
 
-lemma generating_weighted (s : Finset ℕ) (X : ℕ) (z : ℝ)
+lemma q40 (s : Finset ℕ) (X : ℕ) (z : ℝ)
     (hs : ∀ a ∈ s, a ≤ X) :
-    generating s z * generating s (z^2) =
-      ∑ n ∈ Finset.range (3*X+1), ((weightedPairs s n).card : ℝ)*z^n := by
+    q3 s z * q3 s (z^2) =
+      ∑ n ∈ Finset.range (3*X+1), ((q0 s n).card : ℝ)*z^n := by
   have hcover : ∀ p ∈ s ×ˢ s, p.1+2*p.2 ∈ Finset.range (3*X+1) := by
     intro p hp
     obtain ⟨ha,hb⟩ := Finset.mem_product.mp hp
@@ -812,44 +812,44 @@ lemma generating_weighted (s : Finset ℕ) (X : ℕ) (z : ℝ)
     (fun p : ℕ × ℕ => z^(p.1+2*p.2))
   calc
     _ = ∑ p ∈ s ×ˢ s, z^(p.1+2*p.2) := by
-      simp only [generating,Finset.sum_mul_sum,Finset.sum_product,pow_add,pow_mul]
+      simp only [q3,Finset.sum_mul_sum,Finset.sum_product,pow_add,pow_mul]
     _ = ∑ n ∈ Finset.range (3*X+1),
-        ∑ p ∈ weightedPairs s n, z^(p.1+2*p.2) := hfiber.symm
+        ∑ p ∈ q0 s n, z^(p.1+2*p.2) := hfiber.symm
     _ = _ := by
       apply Finset.sum_congr rfl
       intro n hn
       calc
-        _ = ∑ _p ∈ weightedPairs s n, z^n := by
+        _ = ∑ _p ∈ q0 s n, z^n := by
           apply Finset.sum_congr rfl
           intro p hp
           rw [(Finset.mem_filter.mp hp).2]
         _ = _ := by simp
 
-lemma geometric_upper (z : ℝ) (N : ℕ) (hz : 0≤z) (hz1 : z<1) :
+lemma q59 (z : ℝ) (N : ℕ) (hz : 0≤z) (hz1 : z<1) :
     (∑ n ∈ Finset.range N, z^n) ≤ 1/(1-z) := by
   apply (le_div_iff₀ (by linarith : 0<1-z)).mpr
   rw [geom_sum_mul_neg]
   have := pow_nonneg hz N
   linarith
 
-theorem generating_upper (s e : Finset ℕ) (X : ℕ) (z : ℝ)
+theorem q22 (s e : Finset ℕ) (X : ℕ) (z : ℝ)
     (hs : ∀ a ∈ s, a ≤ X)
-    (hgood : ∀ n, n ∉ e → (pairs s n).card ≤ 2)
+    (hgood : ∀ n, n ∉ e → (q2 s n).card ≤ 2)
     (hz : 0≤z) (hz1 : z<1) :
-    generating s z ^ 2 ≤ 2/(1-z)+(e.card : ℝ)*s.card := by
-  rw [generating_square s X z hs]
+    q3 s z ^ 2 ≤ 2/(1-z)+(e.card : ℝ)*s.card := by
+  rw [q47 s X z hs]
   have hterm : ∀ n ∈ Finset.range (2*X+1),
-      ((pairs s n).card : ℝ)*z^n ≤ 2*z^n + if n ∈ e then (s.card : ℝ) else 0 := by
+      ((q2 s n).card : ℝ)*z^n ≤ 2*z^n + if n ∈ e then (s.card : ℝ) else 0 := by
     intro n hn
     have hpow0 := pow_nonneg hz n
     have hpow1 : z^n ≤ 1 := pow_le_one₀ hz hz1.le
     by_cases he : n ∈ e
     · simp only [he,if_true]
-      have hc : ((pairs s n).card : ℝ) ≤ s.card := by exact_mod_cast pairs_card_le s n
-      have hc0 : (0 : ℝ) ≤ (pairs s n).card := by positivity
+      have hc : ((q2 s n).card : ℝ) ≤ s.card := by exact_mod_cast q41 s n
+      have hc0 : (0 : ℝ) ≤ (q2 s n).card := by positivity
       nlinarith
     · simp only [he,if_false,add_zero]
-      have hc : ((pairs s n).card : ℝ) ≤ 2 := by exact_mod_cast hgood n he
+      have hc : ((q2 s n).card : ℝ) ≤ 2 := by exact_mod_cast hgood n he
       nlinarith
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_add_distrib,← Finset.mul_sum,← Finset.sum_filter] at hsum
@@ -858,7 +858,7 @@ theorem generating_upper (s e : Finset ℕ) (X : ℕ) (z : ℝ)
     exact_mod_cast Finset.card_le_card (show
       (Finset.range (2*X+1)).filter (fun n => n ∈ e) ⊆ e from
         fun _ hn => (Finset.mem_filter.mp hn).2)
-  have hgeom := geometric_upper z (2*X+1) hz hz1
+  have hgeom := q59 z (2*X+1) hz hz1
   have hk0 : (0 : ℝ) ≤ s.card := by positivity
   have hprod := mul_le_mul_of_nonneg_right hcard hk0
   simp only [div_eq_mul_inv,one_mul] at hgeom ⊢
@@ -872,47 +872,47 @@ open scoped BigOperators
 
 namespace Erdos14Verification
 
-theorem generating_lower (s : Finset ℕ) (X : ℕ) (z : ℝ)
+theorem q55 (s : Finset ℕ) (X : ℕ) (z : ℝ)
     (hs : ∀ a ∈ s, a ≤ X) (hz : 0≤z) (hz1 : z≤1) :
-    2*(∑ n ∈ Finset.range X, z^n) ≤ generating s z * generating s (z^2)
-      +2*(lowTargets s X).card := by
+    2*(∑ n ∈ Finset.range X, z^n) ≤ q3 s z * q3 s (z^2)
+      +2*(q4 s X).card := by
   have hterm : ∀ n ∈ Finset.range X, 2*z^n ≤
-      ((weightedPairs s n).card : ℝ)*z^n + if n ∈ lowTargets s X then 2 else 0 := by
+      ((q0 s n).card : ℝ)*z^n + if n ∈ q4 s X then 2 else 0 := by
     intro n hn
     have hpow0 := pow_nonneg hz n
     have hpow1 : z^n ≤ 1 := pow_le_one₀ hz hz1
-    have hcard0 : (0 : ℝ) ≤ (weightedPairs s n).card := by positivity
-    by_cases hl : n ∈ lowTargets s X
+    have hcard0 : (0 : ℝ) ≤ (q0 s n).card := by positivity
+    by_cases hl : n ∈ q4 s X
     · simp only [hl,if_true]
       nlinarith
-    · have hgn : 2 ≤ (weightedPairs s n).card := by
+    · have hgn : 2 ≤ (q0 s n).card := by
         have hnX : n ∈ Finset.range (X+1) :=
           Finset.mem_range.mpr (by have := Finset.mem_range.mp hn; omega)
-        have hnle : ¬(weightedPairs s n).card ≤ 1 := by
+        have hnle : ¬(q0 s n).card ≤ 1 := by
           intro hg
           exact hl (Finset.mem_filter.mpr ⟨hnX,hg⟩)
         omega
-      have hgr : (2 : ℝ) ≤ (weightedPairs s n).card := by exact_mod_cast hgn
+      have hgr : (2 : ℝ) ≤ (q0 s n).card := by exact_mod_cast hgn
       simp only [hl,if_false,add_zero]
       exact mul_le_mul_of_nonneg_right hgr hpow0
   have hsum := Finset.sum_le_sum hterm
   rw [← Finset.mul_sum,Finset.sum_add_distrib,← Finset.sum_filter] at hsum
   simp only [Finset.sum_const,nsmul_eq_mul] at hsum
-  have hcard : (((Finset.range X).filter (fun n => n ∈ lowTargets s X)).card : ℝ)
-      ≤ (lowTargets s X).card := by
+  have hcard : (((Finset.range X).filter (fun n => n ∈ q4 s X)).card : ℝ)
+      ≤ (q4 s X).card := by
     exact_mod_cast Finset.card_le_card (show
-      (Finset.range X).filter (fun n => n ∈ lowTargets s X) ⊆ lowTargets s X from
+      (Finset.range X).filter (fun n => n ∈ q4 s X) ⊆ q4 s X from
         fun _ hn => (Finset.mem_filter.mp hn).2)
-  have hsub : (∑ n ∈ Finset.range X, ((weightedPairs s n).card : ℝ)*z^n)
-      ≤ generating s z * generating s (z^2) := by
-    rw [generating_weighted s X z hs]
+  have hsub : (∑ n ∈ Finset.range X, ((q0 s n).card : ℝ)*z^n)
+      ≤ q3 s z * q3 s (z^2) := by
+    rw [q40 s X z hs]
     apply Finset.sum_le_sum_of_subset_of_nonneg
     · exact Finset.range_mono (by omega)
     · intro n hn hnot
       positivity
   nlinarith
 
-lemma rational_point (X : ℕ) (hX : 1000 ≤ X) :
+lemma q33 (X : ℕ) (hX : 1000 ≤ X) :
     let z : ℝ := 1-4/(X : ℝ)
     0<z ∧ z<1 ∧ z^X ≤ 1/5 := by
   have hx : (1000 : ℝ) ≤ X := by exact_mod_cast hX
@@ -939,12 +939,12 @@ lemma rational_point (X : ℕ) (hX : 1000 ≤ X) :
   have h := (le_div_iff₀ (pow_pos hz0 X)).mp hfive
   linarith
 
-lemma geometric_at_rational_point (X : ℕ) (hX : 1000 ≤ X) :
+lemma q15 (X : ℕ) (hX : 1000 ≤ X) :
     let z : ℝ := 1-4/(X : ℝ)
     (2/5 : ℝ)*X ≤ 2*(∑ n ∈ Finset.range X, z^n) := by
   let z : ℝ := 1-4/(X : ℝ)
   have hx : (1000 : ℝ) ≤ X := by exact_mod_cast hX
-  obtain ⟨hz0,hz1,hpow⟩ := rational_point X hX
+  obtain ⟨hz0,hz1,hpow⟩ := q33 X hX
   have hfactor : (1-z)*(X : ℝ)=4 := by dsimp [z]; field_simp; ring
   have hgeom : 4*(∑ n ∈ Finset.range X, z^n) = (1-z^X)*(X : ℝ) := by
     calc
@@ -954,7 +954,7 @@ lemma geometric_at_rational_point (X : ℕ) (hX : 1000 ≤ X) :
   change (2/5 : ℝ)*X ≤ 2*(∑ n ∈ Finset.range X, z^n)
   nlinarith
 
-lemma product_upper_at_rational_point (X : ℕ) (hX : 1000 ≤ X)
+lemma q10 (X : ℕ) (hX : 1000 ≤ X)
     (F G c : ℝ) (hc : c ≤ (3/1000 : ℝ)*X)
     (hF : F^2 ≤ 2/(1-(1-4/(X : ℝ)))+c)
     (hG : G^2 ≤ 2/(1-(1-4/(X : ℝ))^2)+c) :
@@ -999,29 +999,29 @@ namespace Erdos14Verification
 
 /-- A fully finite obstruction. Exceptions include zero. It only assumes an
 upper representation bound beyond the prefix, not coverage there. -/
-theorem finite_obstruction (s e : Finset ℕ) (T : ℕ)
+theorem q44 (s e : Finset ℕ) (T : ℕ)
     (hT : 1000000 ≤ T)
     (hs : ∀ a ∈ s, a ≤ T^4)
-    (hgood : ∀ n, n ∉ e → (pairs s n).card ≤ 2)
-    (hcoverage : ∀ n ≤ T^4, n ∉ e → Unique s n) :
+    (hgood : ∀ n, n ∉ e → (q2 s n).card ≤ 2)
+    (hcoverage : ∀ n ≤ T^4, n ∉ e → q9 s n) :
     T^2 < 1000*e.card := by
   by_contra hnot
   have he : 1000*e.card ≤ T^2 := by omega
-  have hk : s.card ≤ 3*T^2 := scale_card_upper T s.card e.card hT he
-    (interval_pair_count s e (T^4) hs (fun n _ hn => hgood n hn))
-  have hd := low_targets_density s e T hT he hs hgood hcoverage
+  have hk : s.card ≤ 3*T^2 := q21 T s.card e.card hT he
+    (q13 s e (T^4) hs (fun n _ hn => hgood n hn))
+  have hd := q39 s e T hT he hs hgood hcoverage
   have hX : 1000 ≤ T^4 := by
     have h₂ : 1000 ≤ T^2 := by nlinarith
     have h₄ := Nat.le_mul_self (T^2)
     nlinarith
   have hXr : (1000 : ℝ) ≤ (T^4 : ℕ) := by exact_mod_cast hX
   let z : ℝ := 1-4/((T^4 : ℕ) : ℝ)
-  obtain ⟨hz0,hz1,_⟩ := rational_point (T^4) hX
+  obtain ⟨hz0,hz1,_⟩ := q33 (T^4) hX
   have hz2 : z^2<1 := by
     have hpos := mul_pos (sub_pos.mpr hz1) (show 0<1+z by linarith)
     nlinarith
-  have hF := generating_upper s e (T^4) z hs hgood hz0.le hz1
-  have hG := generating_upper s e (T^4) (z^2) hs hgood (sq_nonneg z) hz2
+  have hF := q22 s e (T^4) z hs hgood hz0.le hz1
+  have hG := q22 s e (T^4) (z^2) hs hgood (sq_nonneg z) hz2
   have heprod : 1000*(e.card*s.card) ≤ 3*T^4 := by
     have h₁ := Nat.mul_le_mul_right s.card he
     have h₂ := Nat.mul_le_mul_right (T^2) hk
@@ -1029,11 +1029,11 @@ theorem finite_obstruction (s e : Finset ℕ) (T : ℕ)
   have her : (1000 : ℝ)*((e.card : ℝ)*s.card) ≤ 3*(T^4 : ℕ) := by
     exact_mod_cast heprod
   have hc : (e.card : ℝ)*s.card ≤ (3/1000 : ℝ)*(T^4 : ℕ) := by linarith
-  have hup := product_upper_at_rational_point (T^4) hX
-    (generating s z) (generating s (z^2)) ((e.card : ℝ)*s.card) hc hF hG
-  have hlo := generating_lower s (T^4) z hs hz0.le hz1.le
-  have hgeom := geometric_at_rational_point (T^4) hX
-  have hdr : (100 : ℝ)*(lowTargets s (T^4)).card ≤ (T^4 : ℕ) := by exact_mod_cast hd
+  have hup := q10 (T^4) hX
+    (q3 s z) (q3 s (z^2)) ((e.card : ℝ)*s.card) hc hF hG
+  have hlo := q55 s (T^4) z hs hz0.le hz1.le
+  have hgeom := q15 (T^4) hX
+  have hdr : (100 : ℝ)*(q4 s (T^4)).card ≤ (T^4 : ℕ) := by exact_mod_cast hd
   nlinarith
 
 end Erdos14Verification
@@ -1054,29 +1054,29 @@ def allUniqueSums (A : Set ℕ) : Set ℕ :=
 noncomputable def nonUniqueSumCount (A : Set ℕ) (N : ℕ) : ℝ :=
   ((Set.Icc 1 N) \ allUniqueSums A).ncard
 
-noncomputable def setPrefix (A : Set ℕ) (X : ℕ) : Finset ℕ := by
+noncomputable def q8 (A : Set ℕ) (X : ℕ) : Finset ℕ := by
   classical
   exact (Finset.range (X+1)).filter (fun a => a ∈ A)
 
-noncomputable def exceptions (A : Set ℕ) (X : ℕ) : Finset ℕ := by
+noncomputable def q7 (A : Set ℕ) (X : ℕ) : Finset ℕ := by
   classical
   exact (Finset.range (X+1)).filter (fun n => n ∉ allUniqueSums A)
 
 lemma mem_setPrefix {A : Set ℕ} {X a : ℕ} :
-    a ∈ setPrefix A X ↔ a ≤ X ∧ a ∈ A := by
+    a ∈ q8 A X ↔ a ≤ X ∧ a ∈ A := by
   classical
-  simp [setPrefix]
+  simp [q8]
 
 lemma mem_exceptions {A : Set ℕ} {X n : ℕ} :
-    n ∈ exceptions A X ↔ n ≤ X ∧ n ∉ allUniqueSums A := by
+    n ∈ q7 A X ↔ n ≤ X ∧ n ∉ allUniqueSums A := by
   classical
-  simp [exceptions]
+  simp [q7]
 
-lemma unique_set_pairs_upper (A : Set ℕ) (s : Finset ℕ) (n : ℕ)
+lemma q26 (A : Set ℕ) (s : Finset ℕ) (n : ℕ)
     (hs : ∀ a ∈ s, a ∈ A) (hn : n ∈ allUniqueSums A) :
-    (pairs s n).card ≤ 2 := by
+    (q2 s n).card ≤ 2 := by
   obtain ⟨⟨b,c⟩,hb,hc,hbc,hu⟩ := hn
-  have hsub : pairs s n ⊆ {(b,c),(c,b)} := by
+  have hsub : q2 s n ⊆ {(b,c),(c,b)} := by
     intro ⟨u,v⟩ hp
     obtain ⟨hus,hvs,huv⟩ := mem_pairs.mp hp
     have h := hu u (hs u hus) v (hs v hvs) huv
@@ -1086,30 +1086,30 @@ lemma unique_set_pairs_upper (A : Set ℕ) (s : Finset ℕ) (n : ℕ)
   simp only [Finset.card_singleton] at htwo
   omega
 
-lemma unique_set_prefix (A : Set ℕ) (X n : ℕ) (hn : n ≤ X)
-    (hu : n ∈ allUniqueSums A) : Unique (setPrefix A X) n := by
+lemma q50 (A : Set ℕ) (X n : ℕ) (hn : n ≤ X)
+    (hu : n ∈ allUniqueSums A) : q9 (q8 A X) n := by
   obtain ⟨⟨b,c⟩,hb,hc,hbc,hunique⟩ := hu
-  apply (unique_iff_unordered _ _).mpr
+  apply (q35 _ _).mpr
   refine ⟨b,mem_setPrefix.mpr ⟨by omega,hb⟩,
     c,mem_setPrefix.mpr ⟨by omega,hc⟩,hbc,?_⟩
   intro u hu v hv huv
   exact hunique u (mem_setPrefix.mp hu).2 v (mem_setPrefix.mp hv).2 huv
 
-lemma set_prefix_data (A : Set ℕ) (X : ℕ) :
-    (∀ a ∈ setPrefix A X, a ≤ X) ∧
-    (∀ n, n ∉ exceptions A (2*X) → (pairs (setPrefix A X) n).card ≤ 2) ∧
-    (∀ n ≤ X, n ∉ exceptions A (2*X) → Unique (setPrefix A X) n) := by
+lemma q61 (A : Set ℕ) (X : ℕ) :
+    (∀ a ∈ q8 A X, a ≤ X) ∧
+    (∀ n, n ∉ q7 A (2*X) → (q2 (q8 A X) n).card ≤ 2) ∧
+    (∀ n ≤ X, n ∉ q7 A (2*X) → q9 (q8 A X) n) := by
   classical
-  have hs : ∀ a ∈ setPrefix A X, a ≤ X := fun a ha => (mem_setPrefix.mp ha).1
-  have hsa : ∀ a ∈ setPrefix A X, a ∈ A := fun a ha => (mem_setPrefix.mp ha).2
+  have hs : ∀ a ∈ q8 A X, a ≤ X := fun a ha => (mem_setPrefix.mp ha).1
+  have hsa : ∀ a ∈ q8 A X, a ∈ A := fun a ha => (mem_setPrefix.mp ha).2
   refine ⟨hs,?_,?_⟩
   · intro n hn
     by_cases hnx : n ≤ 2*X
     · have hu : n ∈ allUniqueSums A := by
         by_contra hnot
         exact hn (mem_exceptions.mpr ⟨hnx,hnot⟩)
-      exact unique_set_pairs_upper A _ n hsa hu
-    · have hempty : pairs (setPrefix A X) n = ∅ := by
+      exact q26 A _ n hsa hu
+    · have hempty : q2 (q8 A X) n = ∅ := by
         apply Finset.eq_empty_iff_forall_notMem.mpr
         intro ⟨a,b⟩ hp
         obtain ⟨ha,hb,hab⟩ := mem_pairs.mp hp
@@ -1117,12 +1117,12 @@ lemma set_prefix_data (A : Set ℕ) (X : ℕ) :
         omega
       simp [hempty]
   · intro n hnx hn
-    apply unique_set_prefix A X n hnx
+    apply q50 A X n hnx
     by_contra hnot
     exact hn (mem_exceptions.mpr ⟨by omega,hnot⟩)
 
-lemma exceptions_card_bound (A : Set ℕ) (N : ℕ) :
-    ((exceptions A N).card : ℝ) ≤ nonUniqueSumCount A N+1 := by
+lemma q30 (A : Set ℕ) (N : ℕ) :
+    ((q7 A N).card : ℝ) ≤ nonUniqueSumCount A N+1 := by
   classical
   let p := (Finset.Icc 1 N).filter (fun n => n ∉ allUniqueSums A)
   have hp : (p : Set ℕ) = (Set.Icc 1 N) \ allUniqueSums A := by
@@ -1130,7 +1130,7 @@ lemma exceptions_card_bound (A : Set ℕ) (N : ℕ) :
     simp [p]
   have hcount : (p.card : ℝ) = nonUniqueSumCount A N := by
     rw [nonUniqueSumCount,← hp,Set.ncard_coe_finset]
-  have hsub : exceptions A N ⊆ p ∪ {0} := by
+  have hsub : q7 A N ⊆ p ∪ {0} := by
     intro n hn
     obtain ⟨hnN,hnunique⟩ := mem_exceptions.mp hn
     by_cases hn0 : n=0
@@ -1139,18 +1139,18 @@ lemma exceptions_card_bound (A : Set ℕ) (N : ℕ) :
       exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega,hnN⟩,hnunique⟩
   have hcard := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
   simp only [Finset.card_singleton] at hcard
-  have hreal : ((exceptions A N).card : ℝ) ≤ (p.card : ℝ)+1 := by exact_mod_cast hcard
+  have hreal : ((q7 A N).card : ℝ) ≤ (p.card : ℝ)+1 := by exact_mod_cast hcard
   rwa [hcount] at hreal
 
 /-- The finite lower bound applies to every infinite or finite set of naturals. -/
-theorem set_scale_obstruction (A : Set ℕ) (T : ℕ) (hT : 1000000 ≤ T) :
+theorem q31 (A : Set ℕ) (T : ℕ) (hT : 1000000 ≤ T) :
     ((T^2 : ℕ) : ℝ) < 1000*(nonUniqueSumCount A (2*T^4)+1) := by
-  obtain ⟨hs,hgood,hcoverage⟩ := set_prefix_data A (T^4)
-  have hfinite := finite_obstruction (setPrefix A (T^4))
-    (exceptions A (2*T^4)) T hT hs hgood hcoverage
-  have hreal : ((T^2 : ℕ) : ℝ) < 1000*(exceptions A (2*T^4)).card := by
+  obtain ⟨hs,hgood,hcoverage⟩ := q61 A (T^4)
+  have hfinite := q44 (q8 A (T^4))
+    (q7 A (2*T^4)) T hT hs hgood hcoverage
+  have hreal : ((T^2 : ℕ) : ℝ) < 1000*(q7 A (2*T^4)).card := by
     exact_mod_cast hfinite
-  have hcard := exceptions_card_bound A (2*T^4)
+  have hcard := q30 A (2*T^4)
   linarith
 
 end Erdos14Verification
@@ -1159,7 +1159,7 @@ end Erdos14Verification
 namespace Erdos14Verification
 
 /-- The non-unique sum count is monotone in `N`. -/
-theorem count_mono (A : Set ℕ) {M N : ℕ} (h : M ≤ N) :
+theorem q73 (A : Set ℕ) {M N : ℕ} (h : M ≤ N) :
     nonUniqueSumCount A M ≤ nonUniqueSumCount A N := by
   unfold nonUniqueSumCount
   have hfin : ((Set.Icc 1 N) \ (allUniqueSums A)).Finite :=
@@ -1202,8 +1202,8 @@ theorem sqrt_le_count (A : Set ℕ) (N : ℕ) (hN : 4 * 10 ^ 24 ≤ N) :
       calc ((T + 1) * (T + 1)) * ((T + 1) * (T + 1)) ≤ (2 * T * (2 * T)) * (2 * T * (2 * T)) := h4
         _ = 16 * T ^ 4 := by ring
     omega
-  have hobs := set_scale_obstruction A T hTbig
-  have hmono := count_mono A (M := 2 * T ^ 4) (N := N) (by omega)
+  have hobs := q31 A T hTbig
+  have hmono := q73 A (M := 2 * T ^ 4) (N := N) (by omega)
   have hTR : (1000000 : ℝ) ≤ (T : ℝ) := by exact_mod_cast hTbig
   have hupR : (N : ℝ) < 32 * (T : ℝ) ^ 4 := by exact_mod_cast hup
   have hobsR : (T : ℝ) ^ 2 < 1000 * (nonUniqueSumCount A (2 * T ^ 4) + 1) := by
@@ -1224,7 +1224,7 @@ namespace OMA.E14Power
 
 open Erdos14Verification
 
-theorem uniqueSum_mem_iff (A : Set ℕ) (n : ℕ) :
+theorem q51 (A : Set ℕ) (n : ℕ) :
     n ∈ Erdos14Verification.allUniqueSums A ↔
       ∃ a ∈ A, ∃ b ∈ A, a + b = n ∧
         ∀ c ∈ A, ∀ d ∈ A, c + d = n → (c = a ∧ d = b) ∨ (c = b ∧ d = a) := by
@@ -1234,7 +1234,7 @@ theorem uniqueSum_mem_iff (A : Set ℕ) (n : ℕ) :
   · rintro ⟨a, ha, b, hb, hab, hu⟩
     exact ⟨⟨a, b⟩, ha, hb, hab, hu⟩
 
-theorem count_eq_filterCard (A : Set ℕ) (N : ℕ) :
+theorem q37 (A : Set ℕ) (N : ℕ) :
     Erdos14Verification.nonUniqueSumCount A N =
       (((Finset.Icc 1 N).filter (fun n =>
         ¬ ∃ a ∈ A, ∃ b ∈ A, a + b = n ∧
@@ -1246,7 +1246,7 @@ theorem count_eq_filterCard (A : Set ℕ) (N : ℕ) :
   have hp : (p : Set ℕ) = (Set.Icc 1 N) \ Erdos14Verification.allUniqueSums A := by
     ext n
     simp only [p, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc,
-      Set.mem_diff, Set.mem_Icc, uniqueSum_mem_iff]
+      Set.mem_diff, Set.mem_Icc, q51]
   change Erdos14Verification.nonUniqueSumCount A N = (p.card : ℝ)
   rw [Erdos14Verification.nonUniqueSumCount, ← hp, Set.ncard_coe_finset]
 
@@ -1264,7 +1264,7 @@ theorem power_bounds_of_sqrt
     ¬ ∃ a ∈ A, ∃ b ∈ A, a + b = n ∧
       ∀ c ∈ A, ∀ d ∈ A, c + d = n → (c = a ∧ d = b) ∨ (c = b ∧ d = a))).card
   have hroot : Real.sqrt (N : ℝ) ≤ 12000 * (U : ℝ) := by
-    simpa only [count_eq_filterCard] using hSqrt A N hN
+    simpa only [q37] using hSqrt A N hN
   have hsquare : N ≤ (12000 * U) ^ 2 := by
     have hreal : (N : ℝ) ≤ (12000 * (U : ℝ)) ^ 2 := by
       have hs := (sq_le_sq₀ (Real.sqrt_nonneg (N : ℝ))
