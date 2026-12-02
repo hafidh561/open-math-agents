@@ -192,10 +192,49 @@ lemma chebLog_bounds (m : ℕ) (hm : 1 ≤ m) :
   unfold chebLog
   constructor <;> linarith
 
-private lemma padicValNat_factorial_eq (p n b : ℕ) (hp : p.Prime) (hnb : Nat.log p n < b) :
+private lemma pvfac (p n b : ℕ) (hp : p.Prime) (hnb : Nat.log p n < b) :
     (Nat.factorial n).factorization p = ∑ j ∈ Finset.Ico 1 b, n / p ^ j := by
   haveI : Fact p.Prime := ⟨hp⟩
   rw [Nat.factorization_def _ hp, padicValNat_factorial hnb]
+
+private lemma fa (m p : ℕ) (hp : p.Prime) :
+    (Nat.factorial (30 * m) * Nat.factorial m).factorization p =
+      (∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), 30 * m / p ^ j) +
+      ∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), m / p ^ j := by
+  have hlog1 : Nat.log p (30 * m) < Nat.log p (30 * m) + 1 := Nat.lt_succ_self _
+  have hlogm : Nat.log p m < Nat.log p (30 * m) + 1 :=
+    (Nat.log_mono_right (by omega)).trans_lt hlog1
+  rw [Nat.factorization_mul (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _), Finsupp.coe_add,
+    Pi.add_apply, pvfac p (30 * m) _ hp hlog1, pvfac p m _ hp hlogm]
+
+private lemma fb (m p : ℕ) (hp : p.Prime) :
+    (Nat.factorial (15 * m) * Nat.factorial (10 * m) * Nat.factorial (6 * m)).factorization p =
+      (∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), 15 * m / p ^ j) +
+      (∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), 10 * m / p ^ j) +
+      ∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), 6 * m / p ^ j := by
+  have hlog1 : Nat.log p (30 * m) < Nat.log p (30 * m) + 1 := Nat.lt_succ_self _
+  have hlog15 : Nat.log p (15 * m) < Nat.log p (30 * m) + 1 :=
+    (Nat.log_mono_right (by omega)).trans_lt hlog1
+  have hlog10 : Nat.log p (10 * m) < Nat.log p (30 * m) + 1 :=
+    (Nat.log_mono_right (by omega)).trans_lt hlog1
+  have hlog6 : Nat.log p (6 * m) < Nat.log p (30 * m) + 1 :=
+    (Nat.log_mono_right (by omega)).trans_lt hlog1
+  simp only [Nat.factorization_mul (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _),
+    Nat.factorization_mul (mul_ne_zero (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _))
+      (Nat.factorial_ne_zero _), Finsupp.coe_add, Pi.add_apply]
+  rw [pvfac p (15 * m) _ hp hlog15, pvfac p (10 * m) _ hp hlog10,
+    pvfac p (6 * m) _ hp hlog6]
+
+private lemma D (m p j : ℕ) :
+    15 * m / p ^ j = (30 * m / p ^ j) / 2 ∧
+    10 * m / p ^ j = (30 * m / p ^ j) / 3 ∧
+    6 * m / p ^ j = (30 * m / p ^ j) / 5 ∧
+    m / p ^ j = (30 * m / p ^ j) / 30 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 2, ← Nat.div_div_eq_div_mul]; congr 1; omega
+  · rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 3, ← Nat.div_div_eq_div_mul]; congr 1; omega
+  · rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 5, ← Nat.div_div_eq_div_mul]; congr 1; omega
+  · rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 30, ← Nat.div_div_eq_div_mul]; congr 1; omega
 
 lemma cheb_dvd_and_lcmUpto (m : ℕ) :
     (Nat.factorial (15 * m) * Nat.factorial (10 * m) * Nat.factorial (6 * m)) ∣
@@ -210,63 +249,17 @@ lemma cheb_dvd_and_lcmUpto (m : ℕ) :
   have hBA : B ∣ A := by
     rw [← Nat.factorization_prime_le_iff_dvd hB0 hA0]
     intro p hp
-    have hlog1 : Nat.log p (30 * m) < Nat.log p (30 * m) + 1 := Nat.lt_succ_self _
-    have hlog15 : Nat.log p (15 * m) < Nat.log p (30 * m) + 1 :=
-      (Nat.log_mono_right (by omega)).trans_lt hlog1
-    have hlog10 : Nat.log p (10 * m) < Nat.log p (30 * m) + 1 :=
-      (Nat.log_mono_right (by omega)).trans_lt hlog1
-    have hlog6 : Nat.log p (6 * m) < Nat.log p (30 * m) + 1 :=
-      (Nat.log_mono_right (by omega)).trans_lt hlog1
-    have hlogm : Nat.log p m < Nat.log p (30 * m) + 1 :=
-      (Nat.log_mono_right (by omega)).trans_lt hlog1
-    simp only [A, B, Nat.factorization_mul (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _),
-      Nat.factorization_mul (mul_ne_zero (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _))
-        (Nat.factorial_ne_zero _),
-      Finsupp.coe_add, Pi.add_apply]
-    rw [padicValNat_factorial_eq p (30 * m) _ hp hlog1,
-        padicValNat_factorial_eq p m _ hp hlogm,
-        padicValNat_factorial_eq p (15 * m) _ hp hlog15,
-        padicValNat_factorial_eq p (10 * m) _ hp hlog10,
-        padicValNat_factorial_eq p (6 * m) _ hp hlog6]
+    simp only [A, B]; rw [fa m p hp, fb m p hp]
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun j _ => ?_
-    have h2 : 15 * m / p ^ j = (30 * m / p ^ j) / 2 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 2, ← Nat.div_div_eq_div_mul]
-      congr 1; omega
-    have h3 : 10 * m / p ^ j = (30 * m / p ^ j) / 3 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 3, ← Nat.div_div_eq_div_mul]
-      congr 1; omega
-    have h5 : 6 * m / p ^ j = (30 * m / p ^ j) / 5 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 5, ← Nat.div_div_eq_div_mul]
-      congr 1; omega
-    have h30 : m / p ^ j = (30 * m / p ^ j) / 30 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 30, ← Nat.div_div_eq_div_mul]
-      congr 1; omega
-    rw [h2, h3, h5, h30]
+    simp only [D m p j]
     exact (f30_bounds (30 * m / p ^ j)).1
   refine ⟨hBA, ?_⟩
   have hQ0 : A / B ≠ 0 := Nat.div_ne_zero_iff.mpr ⟨hB0, Nat.le_of_dvd (Nat.pos_of_ne_zero hA0) hBA⟩
   rw [← Nat.factorization_prime_le_iff_dvd hQ0 (Nat.lcmUpto_ne_zero (30 * m))]
   intro p hp
   rw [Nat.factorization_lcmUpto (30 * m) hp, Nat.factorization_div hBA, Finsupp.coe_tsub, Pi.sub_apply]
-  have hlog1 : Nat.log p (30 * m) < Nat.log p (30 * m) + 1 := Nat.lt_succ_self _
-  have hlog15 : Nat.log p (15 * m) < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  have hlog10 : Nat.log p (10 * m) < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  have hlog6 : Nat.log p (6 * m) < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  have hlogm : Nat.log p m < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  simp only [A, B, Nat.factorization_mul (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _),
-    Nat.factorization_mul (mul_ne_zero (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _))
-      (Nat.factorial_ne_zero _),
-    Finsupp.coe_add, Pi.add_apply]
-  rw [padicValNat_factorial_eq p (30 * m) _ hp hlog1,
-      padicValNat_factorial_eq p m _ hp hlogm,
-      padicValNat_factorial_eq p (15 * m) _ hp hlog15,
-      padicValNat_factorial_eq p (10 * m) _ hp hlog10,
-      padicValNat_factorial_eq p (6 * m) _ hp hlog6]
+  simp only [A, B]; rw [fa m p hp, fb m p hp]
   have hsum_le : ∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), (30 * m / p ^ j + m / p ^ j) ≤
       (∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), (15 * m / p ^ j + 10 * m / p ^ j + 6 * m / p ^ j)) +
       Nat.log p (30 * m) := by
@@ -275,15 +268,7 @@ lemma cheb_dvd_and_lcmUpto (m : ℕ) :
     conv_rhs => arg 2; rw [hcard]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun j _ => ?_
-    have h2 : 15 * m / p ^ j = (30 * m / p ^ j) / 2 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 2, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h3 : 10 * m / p ^ j = (30 * m / p ^ j) / 3 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 3, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h5 : 6 * m / p ^ j = (30 * m / p ^ j) / 5 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 5, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h30 : m / p ^ j = (30 * m / p ^ j) / 30 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 30, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    rw [h2, h3, h5, h30]
+    simp only [D m p j]
     exact (f30_bounds (30 * m / p ^ j)).2
   simp only [Finset.sum_add_distrib] at hsum_le
   omega
@@ -327,24 +312,7 @@ lemma lcmUpto_div_dvd_cheb (m : ℕ) :
   rw [Nat.factorization_div hdvd, Nat.factorization_div hBA, Finsupp.coe_tsub, Finsupp.coe_tsub,
       Pi.sub_apply, Pi.sub_apply, Nat.factorization_lcmUpto (30 * m) hp,
       Nat.factorization_lcmUpto (5 * m) hp]
-  have hlog1 : Nat.log p (30 * m) < Nat.log p (30 * m) + 1 := Nat.lt_succ_self _
-  have hlog15 : Nat.log p (15 * m) < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  have hlog10 : Nat.log p (10 * m) < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  have hlog6 : Nat.log p (6 * m) < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  have hlogm : Nat.log p m < Nat.log p (30 * m) + 1 :=
-    (Nat.log_mono_right (by omega)).trans_lt hlog1
-  simp only [A, B, Nat.factorization_mul (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _),
-    Nat.factorization_mul (mul_ne_zero (Nat.factorial_ne_zero _) (Nat.factorial_ne_zero _))
-      (Nat.factorial_ne_zero _),
-    Finsupp.coe_add, Pi.add_apply]
-  rw [padicValNat_factorial_eq p (30 * m) _ hp hlog1,
-      padicValNat_factorial_eq p m _ hp hlogm,
-      padicValNat_factorial_eq p (15 * m) _ hp hlog15,
-      padicValNat_factorial_eq p (10 * m) _ hp hlog10,
-      padicValNat_factorial_eq p (6 * m) _ hp hlog6]
+  simp only [A, B]; rw [fa m p hp, fb m p hp]
   have hlog5_le : Nat.log p (5 * m) ≤ Nat.log p (30 * m) := Nat.log_mono_right (by omega)
   have hsplit : Finset.Ico 1 (Nat.log p (30 * m) + 1) =
       Finset.Ico 1 (Nat.log p (5 * m) + 1) ∪ Finset.Ico (Nat.log p (5 * m) + 1) (Nat.log p (30 * m) + 1) := by
@@ -366,30 +334,14 @@ lemma lcmUpto_div_dvd_cheb (m : ℕ) :
     have hu5 : 30 * m / p ^ j ≤ 5 := by
       rw [Nat.div_le_iff_le_mul_add_pred (pow_pos hp.pos j)]
       omega
-    have h2 : 15 * m / p ^ j = (30 * m / p ^ j) / 2 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 2, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h3 : 10 * m / p ^ j = (30 * m / p ^ j) / 3 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 3, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h5 : 6 * m / p ^ j = (30 * m / p ^ j) / 5 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 5, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h30 : m / p ^ j = (30 * m / p ^ j) / 30 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 30, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    rw [h2, h3, h5, h30]
+    simp only [D m p j]
     have h1 := f30_one_of_le_five hu1 hu5
     have h0 := (f30_bounds (30 * m / p ^ j)).1
     omega
   have hterm_nn : ∀ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1),
       15 * m / p ^ j + 10 * m / p ^ j + 6 * m / p ^ j ≤ 30 * m / p ^ j + m / p ^ j := by
     intro j _
-    have h2 : 15 * m / p ^ j = (30 * m / p ^ j) / 2 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 2, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h3 : 10 * m / p ^ j = (30 * m / p ^ j) / 3 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 3, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h5 : 6 * m / p ^ j = (30 * m / p ^ j) / 5 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 5, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    have h30 : m / p ^ j = (30 * m / p ^ j) / 30 := by
-      rw [Nat.div_div_eq_div_mul, mul_comm (p ^ j) 30, ← Nat.div_div_eq_div_mul]; congr 1; omega
-    rw [h2, h3, h5, h30]
+    simp only [D m p j]
     exact (f30_bounds (30 * m / p ^ j)).1
   have hsum_ge : (∑ j ∈ Finset.Ico 1 (Nat.log p (30 * m) + 1), (15 * m / p ^ j + 10 * m / p ^ j + 6 * m / p ^ j)) +
       (Nat.log p (30 * m) - Nat.log p (5 * m)) ≤
@@ -1249,22 +1201,6 @@ theorem row_one (M : ℕ) : rowMin 1 ≤ (f 1 M : WithTop ℤ) := by
     rowMin 1 ≤ (Nat.primeCounting 1 : WithTop ℤ) := rowMin_le_first (by decide)
     _ ≤ (f 1 M : WithTop ℤ) := by simp [f, h]
 
-theorem row_two (M : ℕ) (hM : 2 < M) : rowMin 2 ≤ (f 2 M : WithTop ℤ) := by
-  obtain ⟨p, hp, hlo, hhi⟩ := Nat.exists_prime_lt_and_le_two_mul M (by omega)
-  have hcount : Nat.primeCounting M < Nat.primeCounting (2 * M) := by
-    change Nat.count Nat.Prime (M + 1) < Nat.count Nat.Prime (2 * M + 1)
-    exact lt_of_le_of_lt (Nat.count_monotone Nat.Prime (by omega : M + 1 ≤ p))
-      (lt_of_lt_of_le ((Nat.count_lt_count_succ_iff).mpr hp)
-        (Nat.count_monotone Nat.Prime (by omega : p + 1 ≤ 2 * M + 1)))
-  have h2 : Nat.primeCounting 2 = 1 := by decide
-  apply (rowMin_le_first (n := 2) (by decide)).trans
-  rw [show (Nat.primeCounting 2 : WithTop ℤ) = ((Nat.primeCounting 2 : ℤ) : WithTop ℤ) by simp]
-  apply WithTop.coe_le_coe.mpr
-  simp only [f, h2, Nat.cast_one, one_mul]
-  omega
-
-theorem excluded_pair : f 5 7 = -1 ∧ rowMin 5 = (0 : WithTop ℤ) := by decide
-
 theorem lower_tail {n : ℕ} (hn : 1000000 ≤ n) :
     0.916 * (n : ℝ) ≤ (Nat.primeCounting n : ℝ) * log n := by
   have hreal : (1000000 : ℝ) ≤ n := by exact_mod_cast hn
@@ -1370,11 +1306,6 @@ theorem upper_tail_of_anchor {K n : ℕ} (hK : 1000000 ≤ K) (hn : K ≤ n)
   apply (le_div_iff₀ (by linarith : 0 < log n)).mp
   have hcoeff : 1.11 * (n : ℝ) / log n + 0.09 * n / log n = 1.20 * n / log n := by ring
   linarith [hpi K (by linarith), hpi n (by linarith)]
-
-/-- Evaluate the endpoint with the proved A067786 sieve. -/
-theorem primeCount_million : Nat.primeCounting 1000000 = 78498 := by
-  rw [← A067786Sieve.count_eq (B := 1000000) (by decide)]
-  decide +kernel
 
 end A294508
 end
