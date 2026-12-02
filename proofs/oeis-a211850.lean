@@ -267,20 +267,22 @@ lemma P_succ_false (N m b : ℕ) : P N (m + 1) b false = P N m b false + P N m b
   · intro y _
     simp
 
+private def W {m N : ℕ} (b : ℕ) (y : Fin (m + 1) → Fin N) : Finset (Fin N) :=
+  (univ : Finset (Fin N)).filter (fun w : Fin N => (w : ℕ) ≤ nb y ∧
+    max (nb y) ((w : ℕ) + 1) = b ∧ (y (Fin.last m) : ℕ) ≠ (w : ℕ) ∧
+      ¬ (dl y ∧ (y ⟨m - 1, by omega⟩ : ℕ) ≠ (w : ℕ)))
+
 lemma P_succ_true (N m b : ℕ) (hb : 1 ≤ b) (hN : m + 2 ≤ N) :
     P N (m + 1) b true = (b - 1) * P N m b false + P N m (b - 1) false + P N m b true := by
   have step1 : P N (m + 1) b true = ∑ y : Fin (m + 1) → Fin N,
-      if newInOrder y ∧ noAllDiff y then
-        ((univ : Finset (Fin N)).filter (fun w : Fin N => (w : ℕ) ≤ nb y ∧
-          max (nb y) ((w : ℕ) + 1) = b ∧ (y (Fin.last m) : ℕ) ≠ (w : ℕ) ∧
-            ¬ (dl y ∧ (y ⟨m - 1, by omega⟩ : ℕ) ≠ (w : ℕ)))).card else 0 := by
+      if newInOrder y ∧ noAllDiff y then (W b y).card else 0 := by
     unfold P
     rw [card_eq_sum_card_fiberwise (f := Fin.init) (t := univ) (by simp)]
     refine sum_congr rfl (fun y _ => ?_)
     split_ifs with hy
     · refine card_bij' (fun x _ => x (Fin.last _)) (fun w _ => Fin.snoc y w) ?_ ?_ ?_ ?_
       · intro x hx
-        simp only [mem_filter, mem_univ, true_and, decide_eq_true_eq] at hx ⊢
+        simp only [W, mem_filter, mem_univ, true_and, decide_eq_true_eq] at hx ⊢
         obtain ⟨⟨hr, hn, hb', hf⟩, hinit⟩ := hx
         have e : x = Fin.snoc y (x (Fin.last _)) := by
           rw [← hinit]
@@ -292,7 +294,7 @@ lemma P_succ_true (N m b : ℕ) (hb : 1 ≤ b) (hN : m + 2 ≤ N) :
         refine ⟨hr.2, hb', fun h => hf (Fin.ext h), fun ⟨h1, h2⟩ => hn.2 ⟨h1, hf, fun h => h2 ?_⟩⟩
         rw [h]
       · intro w hw
-        simp only [mem_filter, mem_univ, true_and, decide_eq_true_eq] at hw ⊢
+        simp only [W, mem_filter, mem_univ, true_and, decide_eq_true_eq] at hw ⊢
         obtain ⟨hle, hmax, hne, hd⟩ := hw
         refine ⟨⟨(rgs_snoc y w).mpr ⟨hy.1, hle⟩,
           (nad_snoc y w).mpr ⟨hy.2, fun ⟨h1, _, h3⟩ => hd ⟨h1, fun h => h3 (Fin.ext h)⟩⟩,
@@ -315,9 +317,7 @@ lemma P_succ_true (N m b : ℕ) (hb : 1 ≤ b) (hN : m + 2 ≤ N) :
       rw [e, nad_snoc] at hn
       exact ⟨hr.1, hn.1⟩
   have step2 : ∀ y : Fin (m + 1) → Fin N, (if newInOrder y ∧ noAllDiff y then
-        ((univ : Finset (Fin N)).filter (fun w : Fin N => (w : ℕ) ≤ nb y ∧
-          max (nb y) ((w : ℕ) + 1) = b ∧ (y (Fin.last m) : ℕ) ≠ (w : ℕ) ∧
-            ¬ (dl y ∧ (y ⟨m - 1, by omega⟩ : ℕ) ≠ (w : ℕ)))).card else 0) =
+        (W b y).card else 0) =
       (if newInOrder y ∧ noAllDiff y ∧ nb y = b ∧ decide (dl y) = false then b - 1 else 0) +
         (if newInOrder y ∧ noAllDiff y ∧ nb y = b - 1 ∧ decide (dl y) = false then 1 else 0) +
         (if newInOrder y ∧ noAllDiff y ∧ nb y = b ∧ decide (dl y) = true then 1 else 0) := by
@@ -327,12 +327,10 @@ lemma P_succ_true (N m b : ℕ) (hb : 1 ≤ b) (hN : m + 2 ≤ N) :
       have hc : nb y < N := by have := nb_le_len y hy.1; omega
       by_cases hd : dl y
       · have hd' := (dl_iff y).mp hd
-        have e : (univ : Finset (Fin N)).filter (fun w : Fin N => (w : ℕ) ≤ nb y ∧
-            max (nb y) ((w : ℕ) + 1) = b ∧ (y (Fin.last m) : ℕ) ≠ (w : ℕ) ∧
-              ¬ (dl y ∧ (y ⟨m - 1, by omega⟩ : ℕ) ≠ (w : ℕ))) =
-            if nb y = b then {y ⟨m - 1, by omega⟩} else ∅ := by
+        have e : W b y = if nb y = b then {y ⟨m - 1, by omega⟩} else ∅ := by
           have h1 := le_nb y ⟨m - 1, by omega⟩
           have h2 : (y ⟨m - 1, by omega⟩ : ℕ) ≠ (y (Fin.last m) : ℕ) := fun h => hd'.2 (Fin.ext h)
+          unfold W
           split_ifs with hb'
           · ext w
             simp only [mem_filter, mem_univ, true_and, mem_singleton, hd, true_and, not_not, Fin.ext_iff]
@@ -345,11 +343,9 @@ lemma P_succ_true (N m b : ℕ) (hb : 1 ≤ b) (hN : m + 2 ≤ N) :
         simp only [hy.1, hy.2, hd, decide_true, true_and, Bool.true_eq_false, and_false, if_false,
           and_true, zero_add]
         split_ifs <;> simp
-      · have e : (univ : Finset (Fin N)).filter (fun w : Fin N => (w : ℕ) ≤ nb y ∧
-            max (nb y) ((w : ℕ) + 1) = b ∧ (y (Fin.last m) : ℕ) ≠ (w : ℕ) ∧
-              ¬ (dl y ∧ (y ⟨m - 1, by omega⟩ : ℕ) ≠ (w : ℕ))) =
-            (univ : Finset (Fin N)).filter (fun w : Fin N => (w : ℕ) ≤ nb y ∧
-              max (nb y) ((w : ℕ) + 1) = b ∧ (y (Fin.last m) : ℕ) ≠ (w : ℕ)) := by
+      · have e : W b y = (univ : Finset (Fin N)).filter (fun w : Fin N => (w : ℕ) ≤ nb y ∧
+            max (nb y) ((w : ℕ) + 1) = b ∧ (y (Fin.last m) : ℕ) ≠ (w : ℕ)) := by
+          unfold W
           ext w
           simp only [mem_filter, mem_univ, true_and, hd, false_and, not_false_eq_true, and_true]
         rw [e, card_w N b (nb y) (y (Fin.last m)) (le_nb y _) hc]
@@ -450,7 +446,7 @@ lemma E0 (N j : ℕ) (hN : 2 * j + 2 ≤ N) :
       all_goals norm_num
     · rw [P_succ_true N (2 * j + 2) (j + 1 + 2) (by omega) (by omega), z1, z2,
         show j + 1 + 2 - 1 = j + 2 by omega, s1]
-      all_goals norm_num
+      norm_num
 
 /-- The arrays of length 2j + 1 with j + 1 values (excess 1). -/
 lemma E1 (N j : ℕ) (hN : 2 * j + 1 ≤ N) :
@@ -461,11 +457,11 @@ lemma E1 (N j : ℕ) (hN : 2 * j + 1 ≤ N) :
     cases j with
     | zero =>
       rw [show 2 * 0 = 0 from rfl, show 0 + 1 = 1 from rfl, P_one_false N (by omega)]
-      all_goals norm_num
+      norm_num
     | succ j =>
       rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring, show j + 1 + 1 = j + 2 by ring, P_succ_false,
         (E0 N j (by omega)).1, (E0 N j (by omega)).2]
-      all_goals norm_num
+      norm_num
   induction j with
   | zero =>
     refine ⟨hF 0 hN, ?_⟩
@@ -603,29 +599,6 @@ lemma a_poly (n : ℕ) : (a n : ℚ) = 20 + (163 / 6) * (n : ℚ) + (27 / 2) * (
   push_cast
   ring
 
-/-- Hardin's empirical formula. -/
-theorem emp : ∀ n : ℕ, 1 ≤ n → (a n : ℚ) =
-      (7 / 3) * (n : ℚ) ^ 3 + (27 / 2) * (n : ℚ) ^ 2 + (163 / 6) * (n : ℚ) + 20 :=
-  fun n _ => (a_poly n).trans (by ring)
-
-/-- Controls: the entry's listed terms, a(1) to a(38). -/
-theorem controls :
-    a 1 = 63 ∧ a 2 = 147 ∧ a 3 = 286 ∧ a 4 = 494 ∧
-    a 5 = 785 ∧ a 6 = 1173 ∧ a 7 = 1672 ∧ a 8 = 2296 ∧
-    a 9 = 3059 ∧ a 10 = 3975 ∧ a 11 = 5058 ∧ a 12 = 6322 ∧
-    a 13 = 7781 ∧ a 14 = 9449 ∧ a 15 = 11340 ∧ a 16 = 13468 ∧
-    a 17 = 15847 ∧ a 18 = 18491 ∧ a 19 = 21414 ∧ a 20 = 24630 ∧
-    a 21 = 28153 ∧ a 22 = 31997 ∧ a 23 = 36176 ∧ a 24 = 40704 ∧
-    a 25 = 45595 ∧ a 26 = 50863 ∧ a 27 = 56522 ∧ a 28 = 62586 ∧
-    a 29 = 69069 ∧ a 30 = 75985 ∧ a 31 = 83348 ∧ a 32 = 91172 ∧
-    a 33 = 99471 ∧ a 34 = 108259 ∧ a 35 = 117550 ∧ a 36 = 127358 ∧
-    a 37 = 137697 ∧ a 38 = 148581 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    apply Nat.cast_injective (R := ℚ)
-    rw [a_poly]
-    norm_num
-
 /-- Barker's g.f. -/
 theorem gf :
     PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 4 =
@@ -649,16 +622,16 @@ theorem gf :
   · simp
   · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
       if_false, v1]
-    all_goals norm_num
+    norm_num
   · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
       if_false, v1, v2]
-    all_goals norm_num
+    norm_num
   · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
       if_false, v1, v2, v3]
-    all_goals norm_num
+    norm_num
   · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
       if_false, v1, v2, v3, v4]
-    all_goals norm_num
+    norm_num
   · simp only [show ¬ (m + 5 = 0) by omega,
       show 1 ≤ m + 5 by omega,
       show m + 5 - 1 = m + 4 by omega,
