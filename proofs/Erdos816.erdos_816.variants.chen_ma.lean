@@ -1,9 +1,4 @@
 import FormalConjectures.ErdosProblems.«816»
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Algebra.Order.Group.Int.Sum
-import Mathlib.Data.Finset.Disjoint
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
 
 /-!
 # Chen-Ma Strengthening of Erdos Problem 816
@@ -16,7 +11,6 @@ by a simple path of length `3`.
 namespace OMA816
 
 open Finset SimpleGraph
-open scoped BigOperators
 
 def JoinedByPathThree {V : Type*} (G : SimpleGraph V) (u v : V) : Prop :=
   ∃ x y, u ≠ x ∧ u ≠ y ∧ u ≠ v ∧ x ≠ y ∧ x ≠ v ∧ y ≠ v ∧
@@ -197,55 +191,38 @@ lemma parts_union :
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hvw, huw, hwu⟩)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hwu, hwv, huw, hvw⟩)))
 
-lemma card_parts (huv : u ≠ v) :
-    Fintype.card V = 2 + (common G u v).card + (leftOnly G u v).card +
-      (rightOnly G u v).card + (neither G u v).card := by
+lemma parts_disjoint_chain (_huv : u ≠ v) :
+    Disjoint ({u, v} : Finset V)
+        (common G u v ∪ (leftOnly G u v ∪ (rightOnly G u v ∪ neither G u v))) ∧
+      Disjoint (common G u v) (leftOnly G u v ∪ (rightOnly G u v ∪ neither G u v)) ∧
+      Disjoint (leftOnly G u v) (rightOnly G u v ∪ neither G u v) ∧
+      Disjoint (rightOnly G u v) (neither G u v) := by
   have hp := pairwise_disjoint_parts G u v
-  have hu : ({u, v} : Finset V).card = 2 := by simp [huv]
   have huC : Disjoint ({u, v} : Finset V) (common G u v) := by simp [Finset.disjoint_left]
   have huL : Disjoint ({u, v} : Finset V) (leftOnly G u v) := by simp [Finset.disjoint_left]
   have huR : Disjoint ({u, v} : Finset V) (rightOnly G u v) := by simp [Finset.disjoint_left]
   have huD : Disjoint ({u, v} : Finset V) (neither G u v) := by simp [Finset.disjoint_left]
-  have hRD : Disjoint (rightOnly G u v) (neither G u v) := hp.2.2.2.2.2
-  have hLRD : Disjoint (leftOnly G u v) (rightOnly G u v ∪ neither G u v) :=
-    disjoint_sup_right.mpr ⟨hp.2.2.2.1, hp.2.2.2.2.1⟩
-  have hCLRD : Disjoint (common G u v)
-      (leftOnly G u v ∪ (rightOnly G u v ∪ neither G u v)) :=
-    disjoint_sup_right.mpr ⟨hp.1, disjoint_sup_right.mpr ⟨hp.2.1, hp.2.2.1⟩⟩
-  have huRest : Disjoint ({u, v} : Finset V)
-      (common G u v ∪ (leftOnly G u v ∪ (rightOnly G u v ∪ neither G u v))) :=
-    disjoint_sup_right.mpr ⟨huC,
-      disjoint_sup_right.mpr ⟨huL, disjoint_sup_right.mpr ⟨huR, huD⟩⟩⟩
-  rw [← card_univ, ← parts_union G u v]
-  rw [card_union_of_disjoint huRest, card_union_of_disjoint hCLRD,
-    card_union_of_disjoint hLRD, card_union_of_disjoint hRD]
-  simp [hu]
-  omega
+  exact ⟨disjoint_sup_right.mpr ⟨huC,
+      disjoint_sup_right.mpr ⟨huL, disjoint_sup_right.mpr ⟨huR, huD⟩⟩⟩,
+    disjoint_sup_right.mpr ⟨hp.1, disjoint_sup_right.mpr ⟨hp.2.1, hp.2.2.1⟩⟩,
+    disjoint_sup_right.mpr ⟨hp.2.2.2.1, hp.2.2.2.2.1⟩, hp.2.2.2.2.2⟩
 
 lemma sum_parts (huv : u ≠ v) (f : V → ℕ) :
     ∑ w, f w = f u + f v + (∑ w ∈ common G u v, f w) +
       (∑ w ∈ leftOnly G u v, f w) + (∑ w ∈ rightOnly G u v, f w) +
       ∑ w ∈ neither G u v, f w := by
-  have hp := pairwise_disjoint_parts G u v
-  have huC : Disjoint ({u, v} : Finset V) (common G u v) := by simp [Finset.disjoint_left]
-  have huL : Disjoint ({u, v} : Finset V) (leftOnly G u v) := by simp [Finset.disjoint_left]
-  have huR : Disjoint ({u, v} : Finset V) (rightOnly G u v) := by simp [Finset.disjoint_left]
-  have huD : Disjoint ({u, v} : Finset V) (neither G u v) := by simp [Finset.disjoint_left]
-  have hRD : Disjoint (rightOnly G u v) (neither G u v) := hp.2.2.2.2.2
-  have hLRD : Disjoint (leftOnly G u v) (rightOnly G u v ∪ neither G u v) :=
-    disjoint_sup_right.mpr ⟨hp.2.2.2.1, hp.2.2.2.2.1⟩
-  have hCLRD : Disjoint (common G u v)
-      (leftOnly G u v ∪ (rightOnly G u v ∪ neither G u v)) :=
-    disjoint_sup_right.mpr ⟨hp.1, disjoint_sup_right.mpr ⟨hp.2.1, hp.2.2.1⟩⟩
-  have huRest : Disjoint ({u, v} : Finset V)
-      (common G u v ∪ (leftOnly G u v ∪ (rightOnly G u v ∪ neither G u v))) :=
-    disjoint_sup_right.mpr ⟨huC,
-      disjoint_sup_right.mpr ⟨huL, disjoint_sup_right.mpr ⟨huR, huD⟩⟩⟩
-  change (∑ w ∈ (univ : Finset V), f w) = _
+  obtain ⟨huRest, hCLRD, hLRD, hRD⟩ := parts_disjoint_chain G u v huv
   rw [← parts_union G u v, Finset.sum_union huRest, Finset.sum_union hCLRD,
     Finset.sum_union hLRD, Finset.sum_union hRD]
   simp [huv]
   omega
+
+lemma card_parts (huv : u ≠ v) :
+    Fintype.card V = 2 + (common G u v).card + (leftOnly G u v).card +
+      (rightOnly G u v).card + (neither G u v).card := by
+  have h := sum_parts G u v huv fun _ ↦ (1 : ℕ)
+  simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ] at h
+  simpa using h
 
 lemma degree_eq_card_common_add_leftOnly (huv : u ≠ v) :
     G.degree u = (common G u v).card + (leftOnly G u v).card +
@@ -291,16 +268,13 @@ lemma degree_eq_card_common_add_leftOnly (huv : u ≠ v) :
     rw [hdecomp, card_union_of_disjoint (pairwise_disjoint_parts G u v).1]
     simp [huvA]
 
-lemma degree_eq_card_common_add_rightOnly (huv : u ≠ v) :
-    G.degree v = (common G u v).card + (rightOnly G u v).card +
-      if G.Adj u v then 1 else 0 := by
-  simpa [common, leftOnly, rightOnly, G.adj_comm, inter_comm] using
-    degree_eq_card_common_add_leftOnly G v u huv.symm
-
 lemma card_leftOnly_eq_card_rightOnly (huv : u ≠ v) (hdeg : G.degree u = G.degree v) :
     (leftOnly G u v).card = (rightOnly G u v).card := by
   rw [degree_eq_card_common_add_leftOnly G u v huv,
-    degree_eq_card_common_add_rightOnly G u v huv] at hdeg
+    show G.degree v = (common G u v).card + (rightOnly G u v).card +
+      (if G.Adj u v then 1 else 0) from
+      (by simpa [common, leftOnly, rightOnly, G.adj_comm, inter_comm] using
+        degree_eq_card_common_add_leftOnly G v u huv.symm)] at hdeg
   omega
 
 lemma neighborFinset_subset_of_mem_common
@@ -368,18 +342,13 @@ lemma degree_le_of_mem_rightOnly
     (huv : u ≠ v) (hnopath : ¬ JoinedByPathThree G u v)
     {x : V} (hx : x ∈ rightOnly G u v) :
     G.degree x ≤ (rightOnly G u v).card + (neither G u v).card := by
-  have hnopath' : ¬ JoinedByPathThree G v u := fun hp ↦ by
-    rcases hp with ⟨a, b, hva, hvb, hvu, hab, hau, hbu, h1, h2, h3⟩
-    exact hnopath ⟨b, a, hbu.symm, hau.symm, hvu.symm, hab.symm, hvb.symm, hva.symm,
-      h3.symm, h2.symm, h1.symm⟩
-  have hx' : x ∈ leftOnly G v u := by
-    simpa [leftOnly, rightOnly] using hx
-  have h := degree_le_of_mem_leftOnly G v u huv.symm hnopath' hx'
-  have hle : leftOnly G v u = rightOnly G u v := rfl
-  have hne : neither G v u = neither G u v := by
-    ext w
-    simp [neither, and_left_comm, and_comm]
-  simpa [hle, hne] using h
+  have hnopath' : ¬ JoinedByPathThree G v u := fun hp ↦ hnopath (by
+    obtain ⟨a, b, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hp
+    exact ⟨b, a, h6.symm, h5.symm, h3.symm, h4.symm, h2.symm, h1.symm,
+      h9.symm, h8.symm, h7.symm⟩)
+  have hx' : x ∈ leftOnly G v u := by simpa [leftOnly, rightOnly] using hx
+  simpa [leftOnly, rightOnly, neither, and_left_comm, and_comm]
+    using degree_le_of_mem_leftOnly G v u huv.symm hnopath' hx'
 
 lemma degree_le_of_mem_neither (huv : u ≠ v) {x : V} (hx : x ∈ neither G u v) :
     G.degree x ≤ Fintype.card V - 3 := by
@@ -453,17 +422,13 @@ lemma iso_completeBipartite_of_parts
       dsimp [toF]
       split_ifs with hw1 hw2 hw2
       · refine ⟨by simp, fun hadj ↦ ?_⟩
-        have hw2B : w2 ∈ B := hAnbhd w1 hw1 ▸ (G.mem_neighborFinset w1 w2).mpr hadj
-        exact False.elim (hnotA w2 hw2B hw2)
+        exact False.elim (hnotA w2 (hAnbhd w1 hw1 ▸ (G.mem_neighborFinset w1 w2).mpr hadj) hw2)
       · refine ⟨fun _ ↦ ?_, fun _ ↦ by simp⟩
-        have hw2B : w2 ∈ G.neighborFinset w1 := hAnbhd w1 hw1 ▸ hmemB w2 hw2
-        exact (G.mem_neighborFinset w1 w2).mp hw2B
+        exact (G.mem_neighborFinset w1 w2).mp (hAnbhd w1 hw1 ▸ hmemB w2 hw2)
       · refine ⟨fun _ ↦ ?_, fun _ ↦ by simp⟩
-        have hw2A : w2 ∈ G.neighborFinset w1 := hBnbhd w1 (hmemB w1 hw1) ▸ hw2
-        exact (G.mem_neighborFinset w1 w2).mp hw2A
+        exact (G.mem_neighborFinset w1 w2).mp (hBnbhd w1 (hmemB w1 hw1) ▸ hw2)
       · refine ⟨by simp, fun hadj ↦ ?_⟩
-        have hw2A : w2 ∈ A := hBnbhd w1 (hmemB w1 hw1) ▸ (G.mem_neighborFinset w1 w2).mpr hadj
-        exact False.elim (hw2 hw2A)
+        exact False.elim (hw2 (hBnbhd w1 (hmemB w1 hw1) ▸ (G.mem_neighborFinset w1 w2).mpr hadj))
   }⟩
 
 lemma sum_le_baseline_add_all_excesses
@@ -535,32 +500,20 @@ lemma degree_ne_of_two_common_neighbors
     hux.ne hvu.ne.symm huw hvx.ne.symm hxw' hvw.ne
 
 lemma sum_Ioc_sub_eq_sum_range_succ (a r : ℕ) :
-    (∑ k ∈ Finset.Ioc a (a + r), (k - a)) =
-      ∑ i ∈ Finset.range r, (i + 1) := by
-  have hIoc : Finset.Ioc a (a + r) =
-      (Finset.range r).image (fun i ↦ a + i + 1) := by
-    ext k
-    simp only [Finset.mem_Ioc, Finset.mem_image, Finset.mem_range]
-    constructor
-    · intro hk
-      refine ⟨k - a - 1, ?_, ?_⟩ <;> omega
-    · rintro ⟨i, hi, rfl⟩
+    (∑ k ∈ Finset.Ioc a (a + r), (k - a)) = ∑ i ∈ Finset.range r, (i + 1) := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+      change (∑ k ∈ Finset.Ioc a (a + r + 1), (k - a)) = ∑ i ∈ Finset.range (r + 1), (i + 1)
+      rw [← Finset.insert_Ioc_right_eq_Ioc_add_one (by omega : a ≤ a + r),
+        Finset.sum_insert (by simp), ih, Finset.sum_range_succ]
       omega
-  have hinj : Set.InjOn (fun i ↦ a + i + 1) (↑(Finset.range r) : Set ℕ) := by
-    intro i _ j _ hij
-    exact Nat.add_left_cancel (Nat.add_right_cancel hij)
-  rw [hIoc, Finset.sum_image hinj]
-  apply Finset.sum_congr rfl
-  intro i _
-  omega
 
 lemma twice_sum_range_succ (r : ℕ) :
     2 * (∑ i ∈ Finset.range r, (i + 1)) = r * (r + 1) := by
   induction r with
   | zero => simp
-  | succ r ih =>
-      rw [Finset.sum_range_succ]
-      nlinarith
+  | succ r ih => rw [Finset.sum_range_succ]; nlinarith
 
 lemma pair_core
     {V : Type*} [Fintype V] [DecidableEq V]
@@ -694,8 +647,8 @@ lemma repeated_max_degree_case
     simp [huv, hDcard]
     omega
   have hdisjAB : Disjoint A C := by
-    refine disjoint_sup_left.mpr ⟨?_, (pairwise_disjoint_parts G u v).2.2.1.symm⟩
-    simp [C, Finset.disjoint_left]
+    refine disjoint_sup_left.mpr ⟨by simp [C, Finset.disjoint_left],
+      (pairwise_disjoint_parts G u v).2.2.1.symm⟩
   have hunionAB : A ∪ C = univ := by
     have hp := parts_union G u v
     rw [hLemp, hRemp] at hp
@@ -706,10 +659,7 @@ lemma repeated_max_degree_case
     simp only [mem_union, Finset.notMem_empty, false_or] at hw
     change w ∈ ({u, v} ∪ D) ∪ C
     simp only [mem_union]
-    rcases hw with hwuv | (hwC | hwD)
-    · exact Or.inl (Or.inl hwuv)
-    · exact Or.inr hwC
-    · exact Or.inl (Or.inr hwD)
+    tauto
   have hBnbhd : ∀ x ∈ C, G.neighborFinset x = A := by
     intro x hx
     apply Finset.eq_of_subset_of_card_le
@@ -768,14 +718,12 @@ lemma near_max_pair_case
     have hvN := (mem_neither G u1 u2).mp hvD1
     simp only [mem_union, mem_insert, mem_singleton, Finset.notMem_empty, false_or,
       mem_erase] at hmem ⊢
-    change z ∈ C1 ∨ z ≠ v ∧ z ∈ D1
     rcases hmem with (rfl | rfl) | (hzC | hzD)
     · exact False.elim (hvN.2.2.1 hvz.symm)
     · exact False.elim (hvN.2.2.2 hvz.symm)
     · exact Or.inl hzC
     · exact Or.inr ⟨hvz.ne.symm, hzD⟩
-  have hnotSubC1 : ¬ G.neighborFinset v ⊆ C1 := by
-    intro hsub
+  have hnotSubC1 : ¬ G.neighborFinset v ⊆ C1 := fun hsub ↦ by
     have hc := Finset.card_le_card hsub
     omega
   obtain ⟨w, hwNv, hwNotC1⟩ := Finset.not_subset.mp hnotSubC1
@@ -964,15 +912,12 @@ lemma unique_max_degree_case
   have hdu1 : G.degree u1 = d := (Finset.mem_filter.mp hu1f).2
   have hdu2 : G.degree u2 = d := (Finset.mem_filter.mp hu2f).2
   have hvD1 : v ∈ neither G u1 u2 := by
-    have hu1nc := (Finset.mem_sdiff.mp hu1O).2
-    have hu2nc := (Finset.mem_sdiff.mp hu2O).2
-    have hv1 : v ≠ u1 := fun h ↦ hu1nc (by simp [closed, h.symm])
-    have hv2 : v ≠ u2 := fun h ↦ hu2nc (by simp [closed, h.symm])
-    have hna1 : ¬ G.Adj u1 v := fun hadj ↦ hu1nc
-      (Finset.mem_union.mpr (Or.inr ((G.mem_neighborFinset v u1).mpr hadj.symm)))
-    have hna2 : ¬ G.Adj u2 v := fun hadj ↦ hu2nc
-      (Finset.mem_union.mpr (Or.inr ((G.mem_neighborFinset v u2).mpr hadj.symm)))
-    exact (mem_neither G u1 u2).mpr ⟨hv1, hv2, hna1, hna2⟩
+    have h1 := (Finset.mem_sdiff.mp hu1O).2
+    have h2 := (Finset.mem_sdiff.mp hu2O).2
+    simp only [closed, mem_union, mem_singleton] at h1 h2
+    exact (mem_neither G u1 u2).mpr ⟨fun h ↦ h1 (Or.inl h.symm),
+      fun h ↦ h2 (Or.inl h.symm), fun h ↦ h1 (Or.inr ((G.mem_neighborFinset v u1).mpr h.symm)),
+      fun h ↦ h2 (Or.inr ((G.mem_neighborFinset v u2).mpr h.symm))⟩
   exact near_max_pair_case G hn hcard hlower hno v u1 u2 hu12 (by omega)
     hdu1 hdu2 hdEq.symm hvD1 hother
 
