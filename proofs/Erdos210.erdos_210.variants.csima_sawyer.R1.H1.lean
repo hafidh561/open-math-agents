@@ -34,6 +34,41 @@ Kelly–Moser attachment lemmas, restated in Lenchner, CCCG 2005, §2.
 open EuclideanGeometry Finset
 open scoped Pointwise BigOperators Classical
 
+private def NoCover (s : Finset ℝ²) : Prop :=
+  ¬ (∃ L M : AffineSubspace ℝ ℝ², Module.finrank ℝ L.direction = 1 ∧
+    Module.finrank ℝ M.direction = 1 ∧ ∀ p ∈ s, p ∈ L ∨ p ∈ M)
+
+private def Attached (s : Finset ℝ²) (w : ℝ²) (L : AffineSubspace ℝ ℝ²) : Prop :=
+  ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ p ∈ L ∧ q ∈ L ∧ w ∉ L ∧
+    ∃ ε δ : ℝ, ε ^ 2 = 1 ∧ δ ^ 2 = 1 ∧
+      ∀ z ∈ s, ∃ a b c : ℝ,
+        (![z 0, z 1, 1] : Fin 3 → ℝ) = a • (![p 0, p 1, 1] : Fin 3 → ℝ) + b • (ε • (![q 0, q 1, 1] : Fin 3 → ℝ)) + c • (δ • (![w 0, w 1, 1] : Fin 3 → ℝ)) ∧
+        ((0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ b ≤ 0 ∧ c ≤ 0))
+
+def H (c n : ℕ) : Prop :=
+  ∀ (s : Finset ℝ²), 8 ≤ s.card → ¬ Collinear ℝ (s : Set ℝ²) →
+  NoCover s →
+  let O := ordinaryLines s
+  let d := fun p : ℝ² => (O.filter (fun L => p ∈ L)).card
+  let v := fun p : ℝ² => (![p 0, p 1, 1] : Fin 3 → ℝ)
+  let attached := fun (w : ℝ²) (L : AffineSubspace ℝ ℝ²) =>
+    ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ p ∈ L ∧ q ∈ L ∧ w ∉ L ∧
+      ∃ ε δ : ℝ, ε ^ 2 = 1 ∧ δ ^ 2 = 1 ∧
+        ∀ z ∈ s, ∃ a b c : ℝ,
+          v z = a • v p + b • (ε • v q) + c • (δ • v w) ∧
+          ((0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ b ≤ 0 ∧ c ≤ 0))
+  let A := fun p => (O.filter (attached p)).card
+  ∀ p ∈ s, d p = c → n ≤ A p
+
+def H1 : Prop := H 0 3
+
+def H2 : Prop := H 1 2
+
+private lemma finrank_line {a b : ℝ²} (hab : a ≠ b) :
+    Module.finrank ℝ (line[ℝ, a, b]).direction = 1 := by
+  rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton (vsub_ne_zero.mpr hab)]
+
+
 namespace OMA.TwoPencils
 
 private theorem generated {L : AffineSubspace ℝ ℝ²}
@@ -43,8 +78,7 @@ private theorem generated {L : AffineSubspace ℝ ℝ²}
     (left_mem_affineSpan_pair ℝ a b) ha).2
   apply Submodule.eq_of_le_of_finrank_eq
   · exact AffineSubspace.direction_le (affineSpan_pair_le_of_mem_of_mem ha hb)
-  · rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton (vsub_ne_zero.mpr hab)]
-    exact hL.symm
+  · exact (finrank_line hab).trans hL.symm
 
 private theorem collinear_subset {s : Set ℝ²} {L : AffineSubspace ℝ ℝ²}
     (hL : Module.finrank ℝ L.direction = 1) (hs : s ⊆ L) : Collinear ℝ s := by
@@ -106,9 +140,7 @@ theorem count (s : Finset ℝ²) (hs : 4 ≤ s.card) (hc : ¬ Collinear ℝ (s :
     let N : AffineSubspace ℝ ℝ² := line[ℝ, a, b]
     have haN : a ∈ N := left_mem_affineSpan_pair ℝ a b
     have hbN : b ∈ N := right_mem_affineSpan_pair ℝ a b
-    have hN : Module.finrank ℝ N.direction = 1 := by
-      rw [show N = line[ℝ, a, b] from rfl, direction_affineSpan, vectorSpan_pair,
-        finrank_span_singleton (vsub_ne_zero.mpr hab)]
+    have hN : Module.finrank ℝ N.direction = 1 := finrank_line hab
     ext z
     constructor
     · intro hz
@@ -170,37 +202,6 @@ end OMA.TwoPencils
 
 namespace OMA.R_Erdos210_erdos_210_variants_csima_sawyer_R1_H1_R1
 
-def H1 : Prop :=
-  ∀ (s : Finset ℝ²), 8 ≤ s.card → ¬ Collinear ℝ (s : Set ℝ²) →
-  ¬ (∃ L M : AffineSubspace ℝ ℝ², Module.finrank ℝ L.direction = 1 ∧
-    Module.finrank ℝ M.direction = 1 ∧ ∀ p ∈ s, p ∈ L ∨ p ∈ M) →
-  let O := ordinaryLines s
-  let d := fun p : ℝ² => (O.filter (fun L => p ∈ L)).card
-  let v := fun p : ℝ² => (![p 0, p 1, 1] : Fin 3 → ℝ)
-  let attached := fun (w : ℝ²) (L : AffineSubspace ℝ ℝ²) =>
-    ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ p ∈ L ∧ q ∈ L ∧ w ∉ L ∧
-      ∃ ε δ : ℝ, ε ^ 2 = 1 ∧ δ ^ 2 = 1 ∧
-        ∀ z ∈ s, ∃ a b c : ℝ,
-          v z = a • v p + b • (ε • v q) + c • (δ • v w) ∧
-          ((0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ b ≤ 0 ∧ c ≤ 0))
-  let A := fun p => (O.filter (attached p)).card
-  ∀ p ∈ s, d p = 0 → 3 ≤ A p
-
-def H2 : Prop :=
-  ∀ (s : Finset ℝ²), 8 ≤ s.card → ¬ Collinear ℝ (s : Set ℝ²) →
-  ¬ (∃ L M : AffineSubspace ℝ ℝ², Module.finrank ℝ L.direction = 1 ∧
-    Module.finrank ℝ M.direction = 1 ∧ ∀ p ∈ s, p ∈ L ∨ p ∈ M) →
-  let O := ordinaryLines s
-  let d := fun p : ℝ² => (O.filter (fun L => p ∈ L)).card
-  let v := fun p : ℝ² => (![p 0, p 1, 1] : Fin 3 → ℝ)
-  let attached := fun (w : ℝ²) (L : AffineSubspace ℝ ℝ²) =>
-    ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ p ∈ L ∧ q ∈ L ∧ w ∉ L ∧
-      ∃ ε δ : ℝ, ε ^ 2 = 1 ∧ δ ^ 2 = 1 ∧
-        ∀ z ∈ s, ∃ a b c : ℝ,
-          v z = a • v p + b • (ε • v q) + c • (δ • v w) ∧
-          ((0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ b ≤ 0 ∧ c ≤ 0))
-  let A := fun p => (O.filter (attached p)).card
-  ∀ p ∈ s, d p = 1 → 2 ≤ A p
 
 theorem main : H1 → H2 → OMA.R_Erdos210_erdos_210_variants_csima_sawyer_R1.H1 := by
   classical
@@ -264,9 +265,6 @@ private lemma dot2_add_left (u v w : ℝ²) : dot2 (u + v) w = dot2 u w + dot2 v
 
 private lemma dot2_add_right (u v w : ℝ²) : dot2 u (v + w) = dot2 u v + dot2 u w := by
   simp only [dot2, PiLp.add_apply]; ring
-
-private lemma dot2_sub_left (u v w : ℝ²) : dot2 (u - v) w = dot2 u w - dot2 v w := by
-  simp only [dot2, PiLp.sub_apply]; ring
 
 private lemma dot2_sub_right (u v w : ℝ²) : dot2 u (v - w) = dot2 u v - dot2 u w := by
   simp only [dot2, PiLp.sub_apply]; ring
@@ -497,10 +495,10 @@ private lemma exists_strictly_exposed (s V : Finset ℝ²) (w : ℝ²)
       (∀ Y ∈ V, dot2 h₀ Y ≤ dot2 h₀ X) := by
   obtain ⟨X₀, hX₀V, hmax₀⟩ := V.exists_max_image (fun Y => dot2 h₀ Y) hV
   let V₀ := V.filter (fun Y => dot2 h₀ Y = dot2 h₀ X₀)
-  have hV₀_ne : V₀.Nonempty := ⟨X₀, Finset.mem_filter.mpr ⟨hX₀V, rfl⟩⟩
+  have hV₀_ne : V₀.Nonempty := ⟨X₀, mem_filter.mpr ⟨hX₀V, rfl⟩⟩
   let h₁ := perp h₀
   obtain ⟨X, hXV₀, hmax₁⟩ := V₀.exists_max_image (fun Y => dot2 h₁ Y) hV₀_ne
-  obtain ⟨hXV, hX_eq⟩ := Finset.mem_filter.mp hXV₀
+  obtain ⟨hXV, hX_eq⟩ := mem_filter.mp hXV₀
   have hmax₀X : ∀ Y ∈ V, dot2 h₀ Y ≤ dot2 h₀ X := fun Y hY => hX_eq ▸ hmax₀ Y hY
   -- Compute gap threshold for ε > 0 so h = h₀ + ε • h₁ exposes X strictly
   let V_out := V.filter (fun Y => dot2 h₀ Y < dot2 h₀ X)
@@ -511,7 +509,7 @@ private lemma exists_strictly_exposed (s V : Finset ℝ²) (w : ℝ²)
     · have hexY : ∀ Y ∈ V_out, ∃ δY : ℝ, 0 < δY ∧
           ∀ ε : ℝ, 0 < ε → ε < δY → dot2 (h₀ + ε • h₁) Y < dot2 (h₀ + ε • h₁) X := by
         intro Y hY
-        have hlt : dot2 h₀ Y < dot2 h₀ X := (Finset.mem_filter.mp hY).2
+        have hlt : dot2 h₀ Y < dot2 h₀ X := (mem_filter.mp hY).2
         let gap := dot2 h₀ X - dot2 h₀ Y
         have hgap : 0 < gap := sub_pos.mpr hlt
         let diff := dot2 h₁ Y - dot2 h₁ X
@@ -526,13 +524,13 @@ private lemma exists_strictly_exposed (s V : Finset ℝ²) (w : ℝ²)
       let δs := V_out.attach.image (fun y => δY y.1 y.2)
       have hδs_ne : δs.Nonempty := by
         obtain ⟨y, hy⟩ := hout
-        exact ⟨δY y hy, Finset.mem_image.mpr ⟨⟨y, hy⟩, Finset.mem_attach _ _, rfl⟩⟩
+        exact ⟨δY y hy, mem_image.mpr ⟨⟨y, hy⟩, mem_attach _ _, rfl⟩⟩
       let δ := δs.min' hδs_ne
       have hδ_pos : 0 < δ := by
-        obtain ⟨y, _, hy⟩ := Finset.mem_image.mp (δs.min'_mem hδs_ne)
+        obtain ⟨y, _, hy⟩ := mem_image.mp (δs.min'_mem hδs_ne)
         change 0 < δs.min' hδs_ne; rw [← hy]; exact hδY_pos y.1 y.2
       refine ⟨δ, hδ_pos, fun ε hε0 hεδ Y hY => hδY_ok Y hY ε hε0 (lt_of_lt_of_le hεδ ?_)⟩
-      exact δs.min'_le _ (Finset.mem_image.mpr ⟨⟨Y, hY⟩, Finset.mem_attach _ _, rfl⟩)
+      exact δs.min'_le _ (mem_image.mpr ⟨⟨Y, hY⟩, mem_attach _ _, rfl⟩)
     · refine ⟨1, zero_lt_one, fun _ _ _ Y hY => absurd ⟨Y, hY⟩ hout⟩
   obtain ⟨δ, hδ_pos, hδ_ok⟩ := hε_bound
   -- Avoid the finitely many ε where det2 (h₀ + ε • h₁) (z - w) = 0
@@ -554,8 +552,8 @@ private lemma exists_strictly_exposed (s V : Finset ℝ²) (w : ℝ²)
   refine ⟨X, hXV, h, hh_ne, ?_, ?_, hmax₀X⟩
   · intro Y hYV hYX
     rcases lt_or_eq_of_le (hmax₀X Y hYV) with hlt | heq
-    · exact hδ_ok ε hε0 hεδ Y (Finset.mem_filter.mpr ⟨hYV, hlt⟩)
-    · have hYV₀ : Y ∈ V₀ := Finset.mem_filter.mpr ⟨hYV, heq.trans hX_eq⟩
+    · exact hδ_ok ε hε0 hεδ Y (mem_filter.mpr ⟨hYV, hlt⟩)
+    · have hYV₀ : Y ∈ V₀ := mem_filter.mpr ⟨hYV, heq.trans hX_eq⟩
       have hle₁ := hmax₁ Y hYV₀
       have hne₁ : dot2 h₁ Y ≠ dot2 h₁ X := by
         intro heq₁
@@ -589,13 +587,12 @@ private lemma exists_strictly_exposed (s V : Finset ℝ²) (w : ℝ²)
     · have hε_eq : ε = -det2 h₀ (z - w) / det2 h₁ (z - w) := by
         field_simp [hd1]; linarith
       apply hε_not_bad
-      exact Finset.mem_image.mpr ⟨z, Finset.mem_filter.mpr ⟨hzs, hzw⟩, hε_eq.symm⟩
+      exact mem_image.mpr ⟨z, mem_filter.mpr ⟨hzs, hzw⟩, hε_eq.symm⟩
 
 /- ### Main Kelly–Moser local attachment theorem -/
 
 private lemma exists_three_directions {s : Finset ℝ²} (hcol : ¬ Collinear ℝ (s : Set ℝ²))
-    (hno2 : ¬ (∃ L M : AffineSubspace ℝ ℝ², Module.finrank ℝ L.direction = 1 ∧
-      Module.finrank ℝ M.direction = 1 ∧ ∀ p ∈ s, p ∈ L ∨ p ∈ M))
+    (hno2 : NoCover s)
     {w : ℝ²} (hw : w ∈ s) :
     ∃ p₁ ∈ s, ∃ p₂ ∈ s, ∃ p₃ ∈ s,
       det2 (p₁ - w) (p₂ - w) ≠ 0 ∧ det2 (p₁ - w) (p₃ - w) ≠ 0 ∧ det2 (p₂ - w) (p₃ - w) ≠ 0 := by
@@ -605,8 +602,7 @@ private lemma exists_three_directions {s : Finset ℝ²} (hcol : ¬ Collinear �
     refine (collinear_singleton ℝ w).subset fun z hz => ?_
     simp [hall z hz]
   obtain ⟨p₁, hp₁s, hp₁ne⟩ := hex1
-  have hL1 : Module.finrank ℝ (line[ℝ, w, p₁]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton (vsub_ne_zero.mpr hp₁ne.symm)]
+  have hL1 := finrank_line hp₁ne.symm
   have hex2 : ∃ p₂ ∈ s, p₂ ∉ line[ℝ, w, p₁] := by
     by_contra! hall
     apply hcol
@@ -617,8 +613,7 @@ private lemma exists_three_directions {s : Finset ℝ²} (hcol : ¬ Collinear �
     exact (Submodule.finrank_mono hle).trans hL1.le
   obtain ⟨p₂, hp₂s, hp₂not⟩ := hex2
   have hp₂ne : p₂ ≠ w := fun h => hp₂not (h ▸ left_mem_affineSpan_pair ℝ w p₁)
-  have hL2 : Module.finrank ℝ (line[ℝ, w, p₂]).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton (vsub_ne_zero.mpr hp₂ne.symm)]
+  have hL2 := finrank_line hp₂ne.symm
   have hex3 : ∃ p₃ ∈ s, p₃ ∉ line[ℝ, w, p₁] ∧ p₃ ∉ line[ℝ, w, p₂] := by
     by_contra! hall
     apply hno2
@@ -636,32 +631,30 @@ private lemma exists_three_directions {s : Finset ℝ²} (hcol : ¬ Collinear �
 private noncomputable def dualVerts (s : Finset ℝ²) (w : ℝ²) : Finset ℝ² :=
   ((s ×ˢ s).filter (fun pq => det2 (pq.1 - w) (pq.2 - w) ≠ 0)).image (fun pq => dualInter w pq.1 pq.2)
 
+private lemma mem_dualVerts {s : Finset ℝ²} {w a b : ℝ²} (ha : a ∈ s) (hb : b ∈ s)
+    (hd : det2 (a - w) (b - w) ≠ 0) : dualInter w a b ∈ dualVerts s w :=
+  mem_image.mpr ⟨(a, b), mem_filter.mpr ⟨mem_product.mpr ⟨ha, hb⟩, hd⟩, rfl⟩
+
 private lemma dualVerts_not_collinear {s : Finset ℝ²} (hcol : ¬ Collinear ℝ (s : Set ℝ²))
-    (hno2 : ¬ (∃ L M : AffineSubspace ℝ ℝ², Module.finrank ℝ L.direction = 1 ∧
-      Module.finrank ℝ M.direction = 1 ∧ ∀ p ∈ s, p ∈ L ∨ p ∈ M))
-    {w : ℝ²} (hw : w ∈ s) :
+    (hno2 : NoCover s)
+    (w : ℝ²) (hw : w ∈ s) :
     ¬ Collinear ℝ (dualVerts s w : Set ℝ²) := by
   obtain ⟨p₁, hp₁s, p₂, hp₂s, p₃, hp₃s, h12, h13, h23⟩ :=
     exists_three_directions hcol hno2 hw
-  have hmemV : ∀ {a b : ℝ²}, a ∈ s → b ∈ s → det2 (a - w) (b - w) ≠ 0 →
-      dualInter w a b ∈ dualVerts s w := fun {a b} ha hb hd =>
-    Finset.mem_image.mpr ⟨(a, b), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨ha, hb⟩, hd⟩, rfl⟩
   let X12 := dualInter w p₁ p₂
   let X13 := dualInter w p₁ p₃
   let X23 := dualInter w p₂ p₃
-  have hX12 : X12 ∈ dualVerts s w := hmemV hp₁s hp₂s h12
-  have hX13 : X13 ∈ dualVerts s w := hmemV hp₁s hp₃s h13
-  have hX23 : X23 ∈ dualVerts s w := hmemV hp₂s hp₃s h23
+  have hX12 : X12 ∈ dualVerts s w := mem_dualVerts hp₁s hp₂s h12
+  have hX13 : X13 ∈ dualVerts s w := mem_dualVerts hp₁s hp₃s h13
+  have hX23 : X23 ∈ dualVerts s w := mem_dualVerts hp₂s hp₃s h23
   intro hVcol
   -- Case 1: all points of dualVerts equal X12
   by_cases hall_eq : ∀ X ∈ dualVerts s w, X = X12
   · -- Then every z ∈ s \ {w} lies on line[p₁, p₂]
     have hp₁p₂ : p₁ ≠ p₂ := fun h => h12 (h ▸ det2_self _)
     have hp₁w : p₁ ≠ w := fun h => h12 (by rw [h, sub_self]; simp [det2])
-    have hL12 : Module.finrank ℝ (line[ℝ, p₁, p₂]).direction = 1 := by
-      rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton (vsub_ne_zero.mpr hp₁p₂)]
-    have hLw1 : Module.finrank ℝ (line[ℝ, w, p₁]).direction = 1 := by
-      rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton (vsub_ne_zero.mpr hp₁w.symm)]
+    have hL12 := finrank_line hp₁p₂
+    have hLw1 := finrank_line hp₁w.symm
     apply hno2
     refine ⟨line[ℝ, p₁, p₂], line[ℝ, w, p₁], hL12, hLw1, fun z hz => ?_⟩
     by_cases hzw : z = w
@@ -670,7 +663,7 @@ private lemma dualVerts_not_collinear {s : Finset ℝ²} (hcol : ¬ Collinear �
       · exact Or.inr ((mem_line_iff_det2 hp₁w.symm).mpr hdz1)
       · left
         rw [mem_line_iff_evalDual_zero h12]
-        have hXz : dualInter w p₁ z = dualInter w p₁ p₂ := hall_eq _ (hmemV hp₁s hz hdz1)
+        have hXz : dualInter w p₁ z = dualInter w p₁ p₂ := hall_eq _ (mem_dualVerts hp₁s hz hdz1)
         rw [← hXz]
         exact evalDual_dualInter_right hdz1
   · -- There exists X' ∈ dualVerts with X' ≠ X12
@@ -757,15 +750,15 @@ private lemma dualVerts_not_collinear {s : Finset ℝ²} (hcol : ¬ Collinear �
           rw [ht, det2_smul_right, det2_anticomm]
           exact mul_ne_zero ht0 (neg_ne_zero.mpr hq12)
         have hY : dualInter w q₂ z = X12 :=
-          huniq_on_M eq2 hq2' (honM _ (hmemV hq₂s hzs hd2)) (evalDual_dualInter_left hd2)
+          huniq_on_M eq2 hq2' (honM _ (mem_dualVerts hq₂s hzs hd2)) (evalDual_dualInter_left hd2)
         rw [← hY]; exact evalDual_dualInter_right hd2
       · have hY : dualInter w q₁ z = X12 :=
-          huniq_on_M eq1 hq1' (honM _ (hmemV hq₁s hzs hd1)) (evalDual_dualInter_left hd1)
+          huniq_on_M eq1 hq1' (honM _ (mem_dualVerts hq₁s hzs hd1)) (evalDual_dualInter_left hd1)
         rw [← hY]; exact evalDual_dualInter_right hd1
     -- Contradiction: X' ∈ dualVerts must equal X12!
-    obtain ⟨⟨a, b⟩, habf, rfl⟩ := Finset.mem_image.mp hX'V
-    obtain ⟨habp, hdet_ab⟩ := Finset.mem_filter.mp habf
-    obtain ⟨has, hbs⟩ := Finset.mem_product.mp habp
+    obtain ⟨⟨a, b⟩, habf, rfl⟩ := mem_image.mp hX'V
+    obtain ⟨habp, hdet_ab⟩ := mem_filter.mp habf
+    obtain ⟨has, hbs⟩ := mem_product.mp habp
     have haw : a ≠ w := fun h => hdet_ab (by rw [h, sub_self]; simp [det2])
     have hbw : b ≠ w := fun h => hdet_ab (by rw [h, sub_self]; simp [det2])
     exact hX'ne (dualInter_unique hdet_ab (hall_zero a has haw) (hall_zero b hbs hbw)).symm
@@ -890,7 +883,7 @@ private lemma no_parallel_of_middle_at_exposed {s : Finset ℝ²} {w X h p₁ p�
     have hY_eq : Y = dualInter w z p := dualInter_unique hdet_zp hYz hYp
     have hYV : Y ∈ dualVerts s w := by
       rw [hY_eq]
-      exact Finset.mem_image.mpr ⟨(z, p), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hzs, hps⟩, hdet_zp⟩, rfl⟩
+      exact mem_dualVerts hzs hps hdet_zp
     have hdotY : dot2 h Y = dot2 h X + t := by
       dsimp [Y]; rw [dot2_add_right, dot2_smul_right, dot2_h_rayDir (hdet p hps hpw), mul_one]
     have hYne : Y ≠ X := fun h => by rw [h] at hdotY; linarith
@@ -929,18 +922,10 @@ private lemma ordinary_exposed_gives_attached {s : Finset ℝ²} {w X h : ℝ²}
     (hdet : ∀ z ∈ s, z ≠ w → det2 h (z - w) ≠ 0)
     (hord : (s.filter (fun z => evalDual w z X = 0)).card ≤ 2) :
     ∃ L ∈ ordinaryLines s,
-      (∀ z ∈ s, z ∈ L ↔ evalDual w z X = 0) ∧
-      (∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ p ∈ L ∧ q ∈ L ∧ w ∉ L ∧
-        ∃ ε δ : ℝ, ε ^ 2 = 1 ∧ δ ^ 2 = 1 ∧
-          ∀ z ∈ s, ∃ a b c : ℝ,
-            (![z 0, z 1, 1] : Fin 3 → ℝ) =
-              a • (![p 0, p 1, 1] : Fin 3 → ℝ) +
-              b • (ε • (![q 0, q 1, 1] : Fin 3 → ℝ)) +
-              c • (δ • (![w 0, w 1, 1] : Fin 3 → ℝ)) ∧
-            ((0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ b ≤ 0 ∧ c ≤ 0))) := by
-  obtain ⟨⟨p, q⟩, hpqf, rfl⟩ := Finset.mem_image.mp hXV
-  obtain ⟨hpqp, hdet_pq⟩ := Finset.mem_filter.mp hpqf
-  obtain ⟨hps, hqs⟩ := Finset.mem_product.mp hpqp
+      (∀ z ∈ s, z ∈ L ↔ evalDual w z X = 0) ∧ Attached s w L := by
+  obtain ⟨⟨p, q⟩, hpqf, rfl⟩ := mem_image.mp hXV
+  obtain ⟨hpqp, hdet_pq⟩ := mem_filter.mp hpqf
+  obtain ⟨hps, hqs⟩ := mem_product.mp hpqp
   have hpw : p ≠ w := fun h0 => hdet_pq (by rw [h0, sub_self]; simp [det2])
   have hqw : q ≠ w := fun h0 => hdet_pq (by rw [h0, sub_self]; simp [det2])
   have hpq : p ≠ q := fun h0 => hdet_pq (h0 ▸ det2_self _)
@@ -951,17 +936,17 @@ private lemma ordinary_exposed_gives_attached {s : Finset ℝ²} {w X h : ℝ²}
     rw [mem_ordinaryLines]
     refine ⟨⟨p, hps, q, hqs, hpq, rfl⟩, ?_⟩
     have hfilt : s.filter (fun z => z ∈ L) = s.filter (fun z => evalDual w z X = 0) :=
-      Finset.filter_congr fun z hz => hmemL z hz
+      filter_congr fun z hz => hmemL z hz
     rw [hfilt]
     have hsub : ({p, q} : Finset ℝ²) ⊆ s.filter (fun z => evalDual w z X = 0) := by
       intro z hz
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+      simp only [mem_insert, mem_singleton] at hz
       rcases hz with rfl | rfl
-      · exact Finset.mem_filter.mpr ⟨hps, evalDual_dualInter_left hdet_pq⟩
-      · exact Finset.mem_filter.mpr ⟨hqs, evalDual_dualInter_right hdet_pq⟩
+      · exact mem_filter.mpr ⟨hps, evalDual_dualInter_left hdet_pq⟩
+      · exact mem_filter.mpr ⟨hqs, evalDual_dualInter_right hdet_pq⟩
     have hge : 2 ≤ (s.filter (fun z => evalDual w z X = 0)).card := by
-      have hle := Finset.card_le_card hsub
-      rw [Finset.card_pair hpq] at hle
+      have hle := card_le_card hsub
+      rw [card_pair hpq] at hle
       exact hle
     omega
   -- Now construct ε, δ ∈ {±1} for the attachment certificate!
@@ -1010,14 +995,14 @@ private lemma ordinary_exposed_gives_attached {s : Finset ℝ²} {w X h : ℝ²}
   have hzX_ne : evalDual w z X ≠ 0 := by
     intro h0
     have hsub : ({p, q, z} : Finset ℝ²) ⊆ s.filter (fun u => evalDual w u X = 0) := by
-      intro u hu; simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+      intro u hu; simp only [mem_insert, mem_singleton] at hu
       rcases hu with rfl | rfl | rfl
-      · exact Finset.mem_filter.mpr ⟨hps, evalDual_dualInter_left hdet_pq⟩
-      · exact Finset.mem_filter.mpr ⟨hqs, evalDual_dualInter_right hdet_pq⟩
-      · exact Finset.mem_filter.mpr ⟨hzs, h0⟩
+      · exact mem_filter.mpr ⟨hps, evalDual_dualInter_left hdet_pq⟩
+      · exact mem_filter.mpr ⟨hqs, evalDual_dualInter_right hdet_pq⟩
+      · exact mem_filter.mpr ⟨hzs, h0⟩
     have h3 : ({p, q, z} : Finset ℝ²).card = 3 :=
-      Finset.card_eq_three.mpr ⟨p, q, z, hpq, Ne.symm hzp, Ne.symm hzq, rfl⟩
-    have := Finset.card_le_card hsub
+      card_eq_three.mpr ⟨p, q, z, hpq, Ne.symm hzp, Ne.symm hzq, rfl⟩
+    have := card_le_card hsub
     omega
   -- Key sign lemma: evalDual w z X and dot2 (z - w) (rayDir w h r) cannot have opposite strict signs!
   have same_sign_ray : ∀ r : ℝ², r ∈ s → r ≠ w → evalDual w r X = 0 →
@@ -1047,7 +1032,7 @@ private lemma ordinary_exposed_gives_attached {s : Finset ℝ²} {w X h : ℝ²}
     have hY_eq : Y = dualInter w z r := dualInter_unique hdet_zr hYz hYr
     have hYV : Y ∈ dualVerts s w := by
       rw [hY_eq]
-      exact Finset.mem_image.mpr ⟨(z, r), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hzs, hrs⟩, hdet_zr⟩, rfl⟩
+      exact mem_dualVerts hzs hrs hdet_zr
     have hdotY : dot2 h Y = dot2 h X + t := by
       dsimp [Y]; rw [dot2_add_right, dot2_smul_right, dot2_h_rayDir (hdet r hrs hrw), mul_one]
     have hYne : Y ≠ X := fun h => by rw [h] at hdotY; linarith
@@ -1130,9 +1115,9 @@ private lemma line_ne_of_vert_ne {s : Finset ℝ²} {w X₁ X₂ : ℝ²}
     (h1 : ∀ z ∈ s, z ∈ L₁ ↔ evalDual w z X₁ = 0)
     (h2 : ∀ z ∈ s, z ∈ L₂ ↔ evalDual w z X₂ = 0) : L₁ ≠ L₂ := by
   intro heq
-  obtain ⟨⟨p, q⟩, hpqf, rfl⟩ := Finset.mem_image.mp hX₁
-  obtain ⟨hpqp, hdet⟩ := Finset.mem_filter.mp hpqf
-  obtain ⟨hps, hqs⟩ := Finset.mem_product.mp hpqp
+  obtain ⟨⟨p, q⟩, hpqf, rfl⟩ := mem_image.mp hX₁
+  obtain ⟨hpqp, hdet⟩ := mem_filter.mp hpqf
+  obtain ⟨hps, hqs⟩ := mem_product.mp hpqp
   have hp2 : evalDual w p X₂ = 0 := (h2 p hps).mp (heq ▸ (h1 p hps).mpr (evalDual_dualInter_left hdet))
   have hq2 : evalDual w q X₂ = 0 := (h2 q hqs).mp (heq ▸ (h1 q hqs).mpr (evalDual_dualInter_right hdet))
   exact hne (dualInter_unique hdet hp2 hq2).symm
@@ -1146,10 +1131,10 @@ private lemma three_sorted_of_card_gt_two {s : Finset ℝ²} {w X h : ℝ²}
       p₁ ≠ w ∧ p₂ ≠ w ∧ p₃ ≠ w ∧
       evalDual w p₁ X = 0 ∧ evalDual w p₂ X = 0 ∧ evalDual w p₃ X = 0 ∧
       raySlope w h p₁ < raySlope w h p₂ ∧ raySlope w h p₂ < raySlope w h p₃ := by
-  obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := Finset.two_lt_card.mp hgt
-  obtain ⟨has, haX⟩ := Finset.mem_filter.mp ha
-  obtain ⟨hbs, hbX⟩ := Finset.mem_filter.mp hb
-  obtain ⟨hcs, hcX⟩ := Finset.mem_filter.mp hc
+  obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := two_lt_card.mp hgt
+  obtain ⟨has, haX⟩ := mem_filter.mp ha
+  obtain ⟨hbs, hbX⟩ := mem_filter.mp hb
+  obtain ⟨hcs, hcX⟩ := mem_filter.mp hc
   have haw : a ≠ w := fun h0 => by rw [h0] at haX; simp [evalDual, dot2] at haX
   have hbw : b ≠ w := fun h0 => by rw [h0] at hbX; simp [evalDual, dot2] at hbX
   have hcw : c ≠ w := fun h0 => by rw [h0] at hcX; simp [evalDual, dot2] at hcX
@@ -1180,7 +1165,7 @@ private lemma ordinary_through_w_of_no_parallel {s : Finset ℝ²} {w z : ℝ²}
   rw [mem_ordinaryLines]
   refine ⟨⟨w, hw, z, hz, hzw.symm, rfl⟩, ?_⟩
   have heq : s.filter (fun u => u ∈ line[ℝ, w, z]) = {w, z} := by
-    ext u; simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    ext u; simp only [mem_filter, mem_insert, mem_singleton]
     constructor
     · rintro ⟨hus, huL⟩
       by_cases huw : u = w
@@ -1191,7 +1176,7 @@ private lemma ordinary_through_w_of_no_parallel {s : Finset ℝ²} {w z : ℝ²}
     · rintro (hu | hu)
       · rw [hu]; exact ⟨hw, left_mem_affineSpan_pair ℝ w z⟩
       · rw [hu]; exact ⟨hz, right_mem_affineSpan_pair ℝ w z⟩
-  rw [heq, Finset.card_pair hzw.symm]
+  rw [heq, card_pair hzw.symm]
 
 /-- Existence of three distinct strictly exposed vertices of any non-collinear finite set `V`. -/
 private lemma exists_three_exposed (s V : Finset ℝ²) (w : ℝ²)
@@ -1204,7 +1189,7 @@ private lemma exists_three_exposed (s V : Finset ℝ²) (w : ℝ²)
       (∃ h₃ : ℝ², h₃ ≠ 0 ∧ (∀ Y ∈ V, Y ≠ X₃ → dot2 h₃ Y < dot2 h₃ X₃) ∧
         (∀ z ∈ s, z ≠ w → det2 h₃ (z - w) ≠ 0)) := by
   have hVne : V.Nonempty := by
-    by_contra h; rw [Finset.not_nonempty_iff_eq_empty] at h
+    by_contra h; rw [not_nonempty_iff_eq_empty] at h
     exact hVcol (by simp [h, collinear_empty])
   let e₀ : ℝ² := !₂[1, 0]
   have he₀ : e₀ ≠ 0 := by intro h; have := congrArg (fun x : ℝ² => x.ofLp 0) h; norm_num [e₀] at this
@@ -1251,8 +1236,7 @@ private lemma exists_three_exposed (s V : Finset ℝ²) (w : ℝ²)
       have h0 : dot2 n₁₂ (Y - X₁) = 0 := by rw [dot2_sub_right, hall Y hY, sub_self]
       rw [← dot2_perp_left]; exact h0
     rw [collinear_iff_finrank_le_one]
-    have hdir : Module.finrank ℝ (line[ℝ, X₁, X₂]).direction = 1 := by
-      rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton (vsub_ne_zero.mpr hX₁₂)]
+    have hdir : Module.finrank ℝ (line[ℝ, X₁, X₂]).direction = 1 := finrank_line hX₁₂
     exact (Submodule.finrank_mono (by rw [← direction_affineSpan]; exact AffineSubspace.direction_le (affineSpan_le.mpr hsub))).trans hdir.le
   obtain ⟨Y₀, hY₀V, hY₀ne⟩ := hex_off
   rcases lt_or_gt_of_ne hY₀ne with hlt | hgt
@@ -1273,23 +1257,9 @@ private lemma exists_three_exposed (s V : Finset ℝ²) (w : ℝ²)
       fun h => by rw [← h, ← h12_eq] at hgt3; linarith,
       ⟨h₁, hh₁, hmax₁, hdet₁⟩, ⟨h₂, hh₂, hmax₂, hdet₂⟩, ⟨h₃, hh₃, hmax₃, hdet₃⟩⟩
 
-theorem kelly_moser_zero :
-    ∀ (s : Finset ℝ²), 8 ≤ s.card → ¬ Collinear ℝ (s : Set ℝ²) →
-    ¬ (∃ L M : AffineSubspace ℝ ℝ², Module.finrank ℝ L.direction = 1 ∧
-      Module.finrank ℝ M.direction = 1 ∧ ∀ p ∈ s, p ∈ L ∨ p ∈ M) →
-    let O := ordinaryLines s
-    let d := fun p : ℝ² => (O.filter (fun L => p ∈ L)).card
-    let v := fun p : ℝ² => (![p 0, p 1, 1] : Fin 3 → ℝ)
-    let attached := fun (w : ℝ²) (L : AffineSubspace ℝ ℝ²) =>
-      ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ p ∈ L ∧ q ∈ L ∧ w ∉ L ∧
-        ∃ ε δ : ℝ, ε ^ 2 = 1 ∧ δ ^ 2 = 1 ∧
-          ∀ z ∈ s, ∃ a b c : ℝ,
-            v z = a • v p + b • (ε • v q) + c • (δ • v w) ∧
-            ((0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ b ≤ 0 ∧ c ≤ 0))
-    let A := fun p => (O.filter (attached p)).card
-    ∀ w ∈ s, d w = 0 → 3 ≤ A w := by
+theorem kelly_moser_zero : H 0 3 := by
   intro s _ hcol hno2 O d v attached A w hw hdw
-  have hVcol := dualVerts_not_collinear hcol hno2 hw
+  have hVcol := dualVerts_not_collinear hcol hno2 w hw
   obtain ⟨X₁, X₂, X₃, hX₁, hX₂, hX₃, h12, h13, h23,
     ⟨h₁, hh₁, hmax₁, hdet₁⟩, ⟨h₂, hh₂, hmax₂, hdet₂⟩, ⟨h₃, hh₃, hmax₃, hdet₃⟩⟩ :=
     exists_three_exposed s (dualVerts s w) w hVcol
@@ -1303,7 +1273,7 @@ theorem kelly_moser_zero :
       three_sorted_of_card_gt_two hh hdet hgt
     have hno_par := no_parallel_of_middle_at_exposed hh hmax hdet hp₁ hp₁w hp₂ hp₂w hp₃ hp₃w hX₁' hX₂' hX₃' hs12 hs23
     obtain ⟨hord, hmem⟩ := ordinary_through_w_of_no_parallel hw hp₂ hp₂w hno_par
-    have hpos : 0 < d w := Finset.card_pos.mpr ⟨line[ℝ, w, p₂], Finset.mem_filter.mpr ⟨hord, hmem⟩⟩
+    have hpos : 0 < d w := card_pos.mpr ⟨line[ℝ, w, p₂], mem_filter.mpr ⟨hord, hmem⟩⟩
     omega
   obtain ⟨L₁, hL₁O, hL₁m, hL₁a⟩ := ordinary_exposed_gives_attached hh₁ hX₁ hmax₁ hdet₁ (ord_of_exposed hh₁ hmax₁ hdet₁)
   obtain ⟨L₂, hL₂O, hL₂m, hL₂a⟩ := ordinary_exposed_gives_attached hh₂ hX₂ hmax₂ hdet₂ (ord_of_exposed hh₂ hmax₂ hdet₂)
@@ -1312,40 +1282,26 @@ theorem kelly_moser_zero :
   have hL13 : L₁ ≠ L₃ := line_ne_of_vert_ne hX₁ hX₃ h13 hL₁m hL₃m
   have hL23 : L₂ ≠ L₃ := line_ne_of_vert_ne hX₂ hX₃ h23 hL₂m hL₃m
   have hsub : ({L₁, L₂, L₃} : Finset (AffineSubspace ℝ ℝ²)) ⊆ O.filter (attached w) := by
-    intro L hL; simp only [Finset.mem_insert, Finset.mem_singleton] at hL
+    intro L hL; simp only [mem_insert, mem_singleton] at hL
     rcases hL with rfl | rfl | rfl
-    · exact Finset.mem_filter.mpr ⟨hL₁O, hL₁a⟩
-    · exact Finset.mem_filter.mpr ⟨hL₂O, hL₂a⟩
-    · exact Finset.mem_filter.mpr ⟨hL₃O, hL₃a⟩
+    · exact mem_filter.mpr ⟨hL₁O, hL₁a⟩
+    · exact mem_filter.mpr ⟨hL₂O, hL₂a⟩
+    · exact mem_filter.mpr ⟨hL₃O, hL₃a⟩
   have h3 : ({L₁, L₂, L₃} : Finset (AffineSubspace ℝ ℝ²)).card = 3 :=
-    Finset.card_eq_three.mpr ⟨L₁, L₂, L₃, hL12, hL13, hL23, rfl⟩
-  exact h3 ▸ Finset.card_le_card hsub
+    card_eq_three.mpr ⟨L₁, L₂, L₃, hL12, hL13, hL23, rfl⟩
+  exact h3 ▸ card_le_card hsub
 
-theorem kelly_moser_one :
-    ∀ (s : Finset ℝ²), 8 ≤ s.card → ¬ Collinear ℝ (s : Set ℝ²) →
-    ¬ (∃ L M : AffineSubspace ℝ ℝ², Module.finrank ℝ L.direction = 1 ∧
-      Module.finrank ℝ M.direction = 1 ∧ ∀ p ∈ s, p ∈ L ∨ p ∈ M) →
-    let O := ordinaryLines s
-    let d := fun p : ℝ² => (O.filter (fun L => p ∈ L)).card
-    let v := fun p : ℝ² => (![p 0, p 1, 1] : Fin 3 → ℝ)
-    let attached := fun (w : ℝ²) (L : AffineSubspace ℝ ℝ²) =>
-      ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ p ∈ L ∧ q ∈ L ∧ w ∉ L ∧
-        ∃ ε δ : ℝ, ε ^ 2 = 1 ∧ δ ^ 2 = 1 ∧
-          ∀ z ∈ s, ∃ a b c : ℝ,
-            v z = a • v p + b • (ε • v q) + c • (δ • v w) ∧
-            ((0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c) ∨ (a ≤ 0 ∧ b ≤ 0 ∧ c ≤ 0))
-    let A := fun p => (O.filter (attached p)).card
-    ∀ w ∈ s, d w = 1 → 2 ≤ A w := by
+theorem kelly_moser_one : H 1 2 := by
   intro s _ hcol hno2 O d v attached A w hw hdw
-  have hVcol := dualVerts_not_collinear hcol hno2 hw
+  have hVcol := dualVerts_not_collinear hcol hno2 w hw
   have hVne : (dualVerts s w).Nonempty := by
-    by_contra h; rw [Finset.not_nonempty_iff_eq_empty] at h
+    by_contra h; rw [not_nonempty_iff_eq_empty] at h
     exact hVcol (by simp [h, collinear_empty])
   -- Extract the unique ordinary line L* through w, and its other point z* ∈ s \ {w}
-  obtain ⟨Lstar, hLstar⟩ := Finset.card_eq_one.mp hdw
+  obtain ⟨Lstar, hLstar⟩ := card_eq_one.mp hdw
   have hLstar_mem : Lstar ∈ O.filter (fun L => w ∈ L) := by
-    rw [hLstar]; exact Finset.mem_singleton_self Lstar
-  obtain ⟨hLstarO, hwLstar⟩ := Finset.mem_filter.mp hLstar_mem
+    rw [hLstar]; exact mem_singleton_self Lstar
+  obtain ⟨hLstarO, hwLstar⟩ := mem_filter.mp hLstar_mem
   obtain ⟨⟨a0, ha0, b0, hb0, hab0, hLstar_eq⟩, hLstar_card⟩ := mem_ordinaryLines.mp hLstarO
   obtain ⟨zstar, hzstar_s, hzstar_w, hLstar_wz⟩ : ∃ z ∈ s, z ≠ w ∧ Lstar = line[ℝ, w, z] := by
     by_cases hwa : w = a0
@@ -1360,17 +1316,17 @@ theorem kelly_moser_one :
     intro z hzs hzw hzzs
     by_contra! hno
     obtain ⟨hord, hmem⟩ := ordinary_through_w_of_no_parallel hw hzs hzw hno
-    have hmem' : line[ℝ, w, z] ∈ O.filter (fun L => w ∈ L) := Finset.mem_filter.mpr ⟨hord, hmem⟩
-    rw [hLstar, Finset.mem_singleton] at hmem'
+    have hmem' : line[ℝ, w, z] ∈ O.filter (fun L => w ∈ L) := mem_filter.mpr ⟨hord, hmem⟩
+    rw [hLstar, mem_singleton] at hmem'
     have hsub : ({w, zstar, z} : Finset ℝ²) ⊆ s.filter (fun u => u ∈ Lstar) := by
-      intro u hu; simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+      intro u hu; simp only [mem_insert, mem_singleton] at hu
       rcases hu with hu | hu | hu
-      · rw [hu]; exact Finset.mem_filter.mpr ⟨hw, hwLstar⟩
-      · rw [hu]; exact Finset.mem_filter.mpr ⟨hzstar_s, hLstar_wz ▸ right_mem_affineSpan_pair ℝ w zstar⟩
-      · rw [hu]; exact Finset.mem_filter.mpr ⟨hzs, hmem' ▸ right_mem_affineSpan_pair ℝ w z⟩
+      · rw [hu]; exact mem_filter.mpr ⟨hw, hwLstar⟩
+      · rw [hu]; exact mem_filter.mpr ⟨hzstar_s, hLstar_wz ▸ right_mem_affineSpan_pair ℝ w zstar⟩
+      · rw [hu]; exact mem_filter.mpr ⟨hzs, hmem' ▸ right_mem_affineSpan_pair ℝ w z⟩
     have h3 : ({w, zstar, z} : Finset ℝ²).card = 3 :=
-      Finset.card_eq_three.mpr ⟨w, zstar, z, hzstar_w.symm, hzw.symm, Ne.symm hzzs, rfl⟩
-    have := Finset.card_le_card hsub
+      card_eq_three.mpr ⟨w, zstar, z, hzstar_w.symm, hzw.symm, Ne.symm hzzs, rfl⟩
+    have := card_le_card hsub
     omega
   -- Helper: any strictly exposed vertex X with evalDual w zstar X ≠ 0 is ordinary!
   have ord_of_not_on_zstar : ∀ {X h : ℝ²}, h ≠ 0 →
@@ -1398,12 +1354,12 @@ theorem kelly_moser_one :
     obtain ⟨L₂, hL₂O, hL₂m, hL₂a⟩ := ordinary_exposed_gives_attached hh₂ hX₂ hmax₂ hdet₂ hord₂
     have hL12 : L₁ ≠ L₂ := line_ne_of_vert_ne hX₁ hX₂ h12 hL₁m hL₂m
     have hsub : ({L₁, L₂} : Finset (AffineSubspace ℝ ℝ²)) ⊆ O.filter (attached w) := by
-      intro L hL; simp only [Finset.mem_insert, Finset.mem_singleton] at hL
+      intro L hL; simp only [mem_insert, mem_singleton] at hL
       rcases hL with rfl | rfl
-      · exact Finset.mem_filter.mpr ⟨hL₁O, hL₁a⟩
-      · exact Finset.mem_filter.mpr ⟨hL₂O, hL₂a⟩
-    have hle := Finset.card_le_card hsub
-    rw [Finset.card_pair hL12] at hle
+      · exact mem_filter.mpr ⟨hL₁O, hL₁a⟩
+      · exact mem_filter.mpr ⟨hL₂O, hL₂a⟩
+    have hle := card_le_card hsub
+    rw [card_pair hL12] at hle
     exact hle
   -- Pick 3 distinct strictly exposed vertices; if at least 2 are ordinary we are done!
   obtain ⟨X₁, X₂, X₃, hX₁, hX₂, hX₃, h12, h13, h23,
@@ -1455,9 +1411,9 @@ theorem kelly_moser_one :
     let Y₁ := dualInter w p₁' p₃
     let Y₃ := dualInter w p₃' p₁
     have hY₁V : Y₁ ∈ dualVerts s w :=
-      Finset.mem_image.mpr ⟨(p₁', p₃), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hp₁'s, hp₃⟩, hdet_1'3⟩, rfl⟩
+      mem_dualVerts hp₁'s hp₃ hdet_1'3
     have hY₃V : Y₃ ∈ dualVerts s w :=
-      Finset.mem_image.mpr ⟨(p₃', p₁), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hp₃'s, hp₁⟩, hdet_3'1⟩, rfl⟩
+      mem_dualVerts hp₃'s hp₁ hdet_3'1
     have hY₁ne : Y₁ ≠ X := fun heq => by
       have h0 := evalDual_dualInter_left hdet_1'3
       rw [show dualInter w p₁' p₃ = X from heq] at h0
