@@ -356,43 +356,13 @@ lemma u_rec (x j : ℕ) (hx : x ≤ 3) :
 lemma coeff_bounds : |lam - 2| ≤ 0.2227 ∧ |lam ^ 2 - 2 * lam| ≤ 0.495 ∧
     |lam ^ 3 - 2 * lam ^ 2 - 2| ≤ 0.9 := by
   obtain ⟨h1, h2, -⟩ := lam_spec
-  have a2 := pow_le_pow_left₀ (by norm_num) h1 2
-  have b2 := pow_le_pow_left₀ (by linarith) h2 2
-  have a3 := pow_le_pow_left₀ (by norm_num) h1 3
-  have b3 := pow_le_pow_left₀ (by linarith) h2 3
-  norm_num at a2 b2 a3 b3
   refine ⟨?_, ?_, ?_⟩ <;> rw [abs_le] <;> constructor <;> nlinarith
 
 lemma u_start (x : ℕ) (hx : x ≤ 3) :
     |u x 0| ≤ 2.19 ∧ |u x 1| ≤ 2.19 * 1.25 ∧ |u x 2| ≤ 2.19 * 1.25 ^ 2 := by
   obtain ⟨hc1, hc2⟩ := cc_bounds
-  have k : ∀ s : List ℕ, ∀ z o : ℕ, s.sum = z → s.length = o → g s = z - cc * o := by
-    intro s z o hz ho
-    unfold g
-    rw [hz, ho]
-  interval_cases x
-  · refine ⟨?_, ?_, ?_⟩
-    · rw [show u 0 0 = g [0] from rfl, k _ 0 1 rfl rfl, abs_le]; norm_num; constructor <;> linarith
-    · rw [show u 0 1 = g [0, 1] from rfl, k _ 1 2 rfl rfl, abs_le]; norm_num; constructor <;> linarith
-    · rw [show u 0 2 = g [0, 1, 0, 2] from rfl, k _ 3 4 rfl rfl, abs_le]; norm_num
-      constructor <;> linarith
-  · refine ⟨?_, ?_, ?_⟩
-    · rw [show u 1 0 = g [1] from rfl, k _ 1 1 rfl rfl, abs_le]; norm_num; constructor <;> linarith
-    · rw [show u 1 1 = g [0, 2] from rfl, k _ 2 2 rfl rfl, abs_le]; norm_num; constructor <;> linarith
-    · rw [show u 1 2 = g [0, 1, 0, 3, 0] from rfl, k _ 4 5 rfl rfl, abs_le]; norm_num
-      constructor <;> linarith
-  · refine ⟨?_, ?_, ?_⟩
-    · rw [show u 2 0 = g [2] from rfl, k _ 2 1 rfl rfl, abs_le]; norm_num; constructor <;> linarith
-    · rw [show u 2 1 = g [0, 3, 0] from rfl, k _ 3 3 rfl rfl, abs_le]; norm_num
-      constructor <;> linarith
-    · rw [show u 2 2 = g [0, 1, 0, 3, 1, 0, 1] from rfl, k _ 6 7 rfl rfl, abs_le]; norm_num
-      constructor <;> linarith
-  · refine ⟨?_, ?_, ?_⟩
-    · rw [show u 3 0 = g [3] from rfl, k _ 3 1 rfl rfl, abs_le]; norm_num; constructor <;> linarith
-    · rw [show u 3 1 = g [0, 3, 1] from rfl, k _ 4 3 rfl rfl, abs_le]; norm_num
-      constructor <;> linarith
-    · rw [show u 3 2 = g [0, 1, 0, 3, 1, 0, 2] from rfl, k _ 7 7 rfl rfl, abs_le]; norm_num
-      constructor <;> linarith
+  interval_cases x <;> refine ⟨?_, ?_, ?_⟩ <;> simp [u, g, tau, tauT] <;>
+    norm_num <;> rw [abs_le] <;> constructor <;> linarith
 
 /-- The deviation of tau^J(x) grows by at most 1.25 per level. -/
 lemma u_bound (x : ℕ) (hx : x ≤ 3) (j : ℕ) : |u x j| ≤ 2.19 * 1.25 ^ j ∧
@@ -430,9 +400,6 @@ lemma g_growth (J x : ℕ) (hx : x ≤ 3) : |g (tau^[J] [x])| ≤ 2.19 * 1.25 ^ 
 
 /-! ### Prefixes of token lists -/
 
-lemma tauIter_morph (j : ℕ) : ∀ u v, tau^[j] (u ++ v) = tau^[j] u ++ tau^[j] v :=
-  tauIter_append j
-
 /-- Splitting a prefix of the image of a token list along its tokens. -/
 lemma pref_split (T' : List ℕ → List ℕ) (hT : ∀ u v, T' (u ++ v) = T' u ++ T' v) (b : ℝ)
     (hb0 : 0 ≤ b)
@@ -467,10 +434,7 @@ lemma pref_split (T' : List ℕ → List ℕ) (hT : ∀ u v, T' (u ++ v) = T' u 
       refine ⟨q + 1, by simp; omega, ?_⟩
       rw [List.take_append, List.take_of_length_le h.le, g_append,
         show (y :: ys).take (q + 1) = [y] ++ ys.take q from rfl, hT, g_append]
-      have : g (T' [y]) + g ((T' ys).take (i - (T' [y]).length)) -
-          (g (T' [y]) + g (T' (ys.take q))) =
-          g ((T' ys).take (i - (T' [y]).length)) - g (T' (ys.take q)) := by ring
-      rw [this]
+      rw [add_sub_add_left_eq_sub]
       exact hq'
 
 lemma g_list (J : ℕ) : ∀ v : List ℕ, Valid v →
@@ -513,7 +477,7 @@ lemma prefix_bound (J : ℕ) : ∀ x, x ≤ 3 → ∀ i ≤ (tau^[J] [x]).length
     have e : tau^[J + 1] [x] = tau^[J] (tauT x) := by
       rw [Function.iterate_succ_apply, tau_single]
     rw [e] at hi ⊢
-    obtain ⟨q, hq, hq'⟩ := pref_split (tau^[J]) (tauIter_morph J) _ (by positivity) ih (tauT x)
+    obtain ⟨q, hq, hq'⟩ := pref_split (tau^[J]) (tauIter_append J) _ (by positivity) ih (tauT x)
       (tauT_valid x) i hi
     have hlen : (tauT x).length ≤ 3 := by
       rcases x with _ | _ | _ | x <;> simp [tauT]
@@ -760,6 +724,7 @@ lemma O_add_Z (N : ℕ) : O N + Z N = N := by
     rw [O_succ, Z_succ]
     have := W_le N
     split_ifs <;> omega
+
 
 lemma pow_bound (J : ℕ) (hJ : 10 ≤ J) : 293 * 1.25 ^ J + 34 < lam ^ J := by
   obtain ⟨hl1, hl2, -⟩ := lam_spec

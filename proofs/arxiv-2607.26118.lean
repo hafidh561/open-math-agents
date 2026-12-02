@@ -31,21 +31,21 @@ structure Cx (M : ModuleCat.{0} T) where
 
 variable {M : ModuleCat.{0} T}
 
-noncomputable def base (M : ModuleCat.{0} T) : Cx M where
+noncomputable def q45 (M : ModuleCat.{0} T) : Cx M where
   Xs := fun _ => ModuleCat.of T PUnit
   d0 := 0
   d := fun _ => 0
   sq0 := by intro y; rfl
   sq := by intro i y; rfl
 
-def coneXs (K : Cx M) : ℕ → ModuleCat.{0} T
+def q36 (K : Cx M) : ℕ → ModuleCat.{0} T
   | 0 => ModuleCat.of T (K.Xs 0 × M)
   | i + 1 => ModuleCat.of T (K.Xs (i + 1) × K.Xs i)
 
-noncomputable def coneD0 (K : Cx M) (f : T) : coneXs K 0 ⟶ M :=
+noncomputable def q19 (K : Cx M) (f : T) : q36 K 0 ⟶ M :=
   ModuleCat.ofHom (LinearMap.coprod K.d0.hom (f • LinearMap.id))
 
-noncomputable def coneD (K : Cx M) (f : T) : ∀ i, coneXs K (i + 1) ⟶ coneXs K i
+noncomputable def q6 (K : Cx M) (f : T) : ∀ i, q36 K (i + 1) ⟶ q36 K i
   | 0 => ModuleCat.ofHom (LinearMap.prod
       (LinearMap.coprod (K.d 0).hom (f • LinearMap.id))
       (-(K.d0.hom ∘ₗ LinearMap.snd T _ _)))
@@ -53,114 +53,114 @@ noncomputable def coneD (K : Cx M) (f : T) : ∀ i, coneXs K (i + 1) ⟶ coneXs 
       (LinearMap.coprod (K.d (i + 1)).hom (f • LinearMap.id))
       (-((K.d i).hom ∘ₗ LinearMap.snd T _ _)))
 
-theorem coneD0_apply (K : Cx M) (f : T) (a : K.Xs 0) (b : M) :
-    (coneD0 K f).hom ((a, b) : K.Xs 0 × M) = K.d0.hom a + f • b := rfl
+theorem q8 (K : Cx M) (f : T) (a : K.Xs 0) (b : M) :
+    (q19 K f).hom ((a, b) : K.Xs 0 × M) = K.d0.hom a + f • b := rfl
 
-theorem coneD_zero_apply (K : Cx M) (f : T) (a : K.Xs 1) (b : K.Xs 0) :
-    (coneD K f 0).hom ((a, b) : K.Xs 1 × K.Xs 0) =
+theorem q2 (K : Cx M) (f : T) (a : K.Xs 1) (b : K.Xs 0) :
+    (q6 K f 0).hom ((a, b) : K.Xs 1 × K.Xs 0) =
       (((K.d 0).hom a + f • b, -(K.d0.hom b)) : K.Xs 0 × M) := rfl
 
-theorem coneD_succ_apply (K : Cx M) (f : T) (i : ℕ) (a : K.Xs (i + 2)) (b : K.Xs (i + 1)) :
-    (coneD K f (i + 1)).hom ((a, b) : K.Xs (i + 2) × K.Xs (i + 1)) =
+theorem q0 (K : Cx M) (f : T) (i : ℕ) (a : K.Xs (i + 2)) (b : K.Xs (i + 1)) :
+    (q6 K f (i + 1)).hom ((a, b) : K.Xs (i + 2) × K.Xs (i + 1)) =
       (((K.d (i + 1)).hom a + f • b, -((K.d i).hom b)) : K.Xs (i + 1) × K.Xs i) := rfl
 
-noncomputable def cone (K : Cx M) (f : T) : Cx M where
-  Xs := coneXs K
-  d0 := coneD0 K f
-  d := coneD K f
+noncomputable def q7 (K : Cx M) (f : T) : Cx M where
+  Xs := q36 K
+  d0 := q19 K f
+  d := q6 K f
   sq0 := by
     rintro (⟨a, b⟩ : K.Xs 1 × K.Xs 0)
-    change (coneD0 K f).hom ((coneD K f 0).hom (a, b)) = 0
-    rw [coneD_zero_apply, coneD0_apply]
+    change (q19 K f).hom ((q6 K f 0).hom (a, b)) = 0
+    rw [q2, q8]
     simp [K.sq0]
   sq := by
     intro i
     cases i with
     | zero =>
       rintro (⟨a, b⟩ : K.Xs 2 × K.Xs 1)
-      change (coneD K f 0).hom ((coneD K f 1).hom (a, b)) = 0
-      rw [coneD_succ_apply, coneD_zero_apply]
+      change (q6 K f 0).hom ((q6 K f 1).hom (a, b)) = 0
+      rw [q0, q2]
       simp [K.sq0, K.sq] <;> rfl
     | succ i =>
       rintro (⟨a, b⟩ : K.Xs (i + 3) × K.Xs (i + 2))
-      change (coneD K f (i + 1)).hom ((coneD K f (i + 2)).hom (a, b)) = 0
-      rw [coneD_succ_apply, coneD_succ_apply]
+      change (q6 K f (i + 1)).hom ((q6 K f (i + 2)).hom (a, b)) = 0
+      rw [q0, q0]
       simp [K.sq] <;> rfl
 
-/-- Koszul complex: `kos M [f0, ..., fn] = cone (... (cone (base M) f0) ...) fn`. -/
-noncomputable def kos (M : ModuleCat.{0} T) (rs : List T) : Cx M :=
-  rs.foldl cone (base M)
+/-- Koszul complex: `q31 M [f0, ..., fn] = q7 (... (q7 (q45 M) f0) ...) fn`. -/
+noncomputable def q31 (M : ModuleCat.{0} T) (rs : List T) : Cx M :=
+  rs.foldl q7 (q45 M)
 
 /-- Exactness in positive degrees. -/
-structure ExactPos (K : Cx M) : Prop where
+structure q3 (K : Cx M) : Prop where
   ex0 : ∀ y : K.Xs 0, K.d0.hom y = 0 → ∃ z : K.Xs 1, (K.d 0).hom z = y
   exS : ∀ i (y : K.Xs (i + 1)), (K.d i).hom y = 0 → ∃ z : K.Xs (i + 2), (K.d (i + 1)).hom z = y
 
-theorem base_exactPos (M : ModuleCat.{0} T) : ExactPos (base M) where
+theorem q24 (M : ModuleCat.{0} T) : q3 (q45 M) where
   ex0 := fun _ _ => ⟨0, Subsingleton.elim (α := PUnit.{1}) _ _⟩
   exS := fun _ _ _ => ⟨0, Subsingleton.elim (α := PUnit.{1}) _ _⟩
 
-theorem cone_exactPos (K : Cx M) (f : T) (hK : ExactPos K)
+theorem q25 (K : Cx M) (f : T) (hK : q3 K)
     (hreg : ∀ y : M, f • y ∈ LinearMap.range K.d0.hom → y ∈ LinearMap.range K.d0.hom) :
-    ExactPos (cone K f) where
+    q3 (q7 K f) where
   ex0 := by
     rintro (⟨a, b⟩ : K.Xs 0 × M) h
-    change (coneD0 K f).hom (a, b) = 0 at h
-    rw [coneD0_apply] at h
+    change (q19 K f).hom (a, b) = 0 at h
+    rw [q8] at h
     obtain ⟨e', he'⟩ := hreg b ⟨-a, by rw [map_neg]; exact neg_eq_of_add_eq_zero_right h⟩
     obtain ⟨c, hc⟩ := hK.ex0 (a + f • e') (by rw [map_add, map_smul, he', h])
-    refine ⟨(show (cone K f).Xs 1 from ((c, -e') : K.Xs 1 × K.Xs 0)), ?_⟩
-    change (coneD K f 0).hom (c, -e') = (a, b)
-    rw [coneD_zero_apply, hc, map_neg, he', neg_neg, smul_neg, add_neg_cancel_right]
+    refine ⟨(show (q7 K f).Xs 1 from ((c, -e') : K.Xs 1 × K.Xs 0)), ?_⟩
+    change (q6 K f 0).hom (c, -e') = (a, b)
+    rw [q2, hc, map_neg, he', neg_neg, smul_neg, add_neg_cancel_right]
   exS := by
     intro i
     cases i with
     | zero =>
       rintro (⟨a, b⟩ : K.Xs 1 × K.Xs 0) h
-      change (coneD K f 0).hom (a, b) = 0 at h
-      rw [coneD_zero_apply] at h
+      change (q6 K f 0).hom (a, b) = 0 at h
+      rw [q2] at h
       replace h : ((K.d 0).hom a + f • b, -(K.d0.hom b)) = (0 : K.Xs 0 × M) := h
       rw [Prod.mk_eq_zero, neg_eq_zero] at h
       obtain ⟨e', he'⟩ := hK.ex0 b h.2
       obtain ⟨c, hc⟩ := hK.exS 0 (a + f • e') (by rw [map_add, map_smul, he', h.1])
-      refine ⟨(show (cone K f).Xs 2 from ((c, -e') : K.Xs 2 × K.Xs 1)), ?_⟩
-      change (coneD K f 1).hom (c, -e') = (a, b)
-      rw [coneD_succ_apply, hc, map_neg, he', neg_neg, smul_neg, add_neg_cancel_right]
+      refine ⟨(show (q7 K f).Xs 2 from ((c, -e') : K.Xs 2 × K.Xs 1)), ?_⟩
+      change (q6 K f 1).hom (c, -e') = (a, b)
+      rw [q0, hc, map_neg, he', neg_neg, smul_neg, add_neg_cancel_right]
     | succ i =>
       rintro (⟨a, b⟩ : K.Xs (i + 2) × K.Xs (i + 1)) h
-      change (coneD K f (i + 1)).hom (a, b) = 0 at h
-      rw [coneD_succ_apply] at h
+      change (q6 K f (i + 1)).hom (a, b) = 0 at h
+      rw [q0] at h
       replace h : ((K.d (i + 1)).hom a + f • b, -((K.d i).hom b)) =
         (0 : K.Xs (i + 1) × K.Xs i) := h
       rw [Prod.mk_eq_zero, neg_eq_zero] at h
       obtain ⟨e', he'⟩ := hK.exS i b h.2
       obtain ⟨c, hc⟩ := hK.exS (i + 1) (a + f • e') (by rw [map_add, map_smul, he', h.1])
-      refine ⟨(show (cone K f).Xs (i + 3) from ((c, -e') : K.Xs (i + 3) × K.Xs (i + 2))), ?_⟩
-      change (coneD K f (i + 2)).hom (c, -e') = (a, b)
-      rw [coneD_succ_apply, hc, map_neg, he', neg_neg, smul_neg, add_neg_cancel_right]
+      refine ⟨(show (q7 K f).Xs (i + 3) from ((c, -e') : K.Xs (i + 3) × K.Xs (i + 2))), ?_⟩
+      change (q6 K f (i + 2)).hom (c, -e') = (a, b)
+      rw [q0, hc, map_neg, he', neg_neg, smul_neg, add_neg_cancel_right]
 
-theorem cone_range (K : Cx M) (f : T) :
-    LinearMap.range (cone K f).d0.hom =
+theorem q46 (K : Cx M) (f : T) :
+    LinearMap.range (q7 K f).d0.hom =
       LinearMap.range K.d0.hom ⊔ (Ideal.span {f} • ⊤ : Submodule T M) := by
   rw [Submodule.ideal_span_singleton_smul]
   ext y
   constructor
   · rintro ⟨(⟨a, b⟩ : K.Xs 0 × M), rfl⟩
-    change (coneD0 K f).hom (a, b) ∈ _
-    rw [coneD0_apply]
+    change (q19 K f).hom (a, b) ∈ _
+    rw [q8]
     exact Submodule.add_mem_sup ⟨a, rfl⟩ (Submodule.smul_mem_pointwise_smul b f ⊤ trivial)
   · intro hy
     obtain ⟨u, ⟨a, rfl⟩, v, hv, rfl⟩ := Submodule.mem_sup.mp hy
     obtain ⟨b, -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp hv
-    exact ⟨(show (cone K f).Xs 0 from ((a, b) : K.Xs 0 × M)), rfl⟩
+    exact ⟨(show (q7 K f).Xs 0 from ((a, b) : K.Xs 0 × M)), rfl⟩
 
-theorem foldl_exact (rs : List T) : ∀ (K : Cx M) (N : Submodule T M), ExactPos K →
+theorem q41 (rs : List T) : ∀ (K : Cx M) (N : Submodule T M), q3 K →
     LinearMap.range K.d0.hom = N →
     (∀ (i : ℕ) (h : i < rs.length) (y : M),
       rs[i] • y ∈ N ⊔ (Ideal.ofList (rs.take i) • ⊤ : Submodule T M) →
       y ∈ N ⊔ (Ideal.ofList (rs.take i) • ⊤ : Submodule T M)) →
-    ExactPos (rs.foldl cone K) ∧
-      LinearMap.range (rs.foldl cone K).d0.hom = N ⊔ (Ideal.ofList rs • ⊤ : Submodule T M) := by
+    q3 (rs.foldl q7 K) ∧
+      LinearMap.range (rs.foldl q7 K).d0.hom = N ⊔ (Ideal.ofList rs • ⊤ : Submodule T M) := by
   induction rs with
   | nil =>
     intro K N hK hN _
@@ -172,11 +172,11 @@ theorem foldl_exact (rs : List T) : ∀ (K : Cx M) (N : Submodule T M), ExactPos
     have h0 := hreg 0 (by simp)
     simp only [List.getElem_cons_zero, List.take_zero, Ideal.ofList_nil, Submodule.bot_smul,
       sup_bot_eq] at h0
-    have hK' : ExactPos (cone K f) := cone_exactPos K f hK (by rw [hN]; exact h0)
-    have hN' : LinearMap.range (cone K f).d0.hom =
+    have hK' : q3 (q7 K f) := q25 K f hK (by rw [hN]; exact h0)
+    have hN' : LinearMap.range (q7 K f).d0.hom =
         N ⊔ (Ideal.span {f} • ⊤ : Submodule T M) := by
-      rw [cone_range, hN]
-    have key := ih (cone K f) _ hK' hN' (by
+      rw [q46, hN]
+    have key := ih (q7 K f) _ hK' hN' (by
       intro i hi y hy
       have := hreg (i + 1) (by simp; omega) y
       simp only [List.getElem_cons_succ, List.take_succ_cons, Ideal.ofList_cons,
@@ -185,12 +185,12 @@ theorem foldl_exact (rs : List T) : ∀ (K : Cx M) (N : Submodule T M), ExactPos
     rw [List.foldl_cons, Ideal.ofList_cons, Submodule.sup_smul, ← sup_assoc]
     exact key
 
-theorem kos_exact (rs : List T) (hreg : RingTheory.Sequence.IsWeaklyRegular M rs) :
-    ExactPos (kos M rs) ∧
-      LinearMap.range (kos M rs).d0.hom = (Ideal.ofList rs • ⊤ : Submodule T M) := by
-  have hb : LinearMap.range (base M).d0.hom = ⊥ := by
-    ext y; simp [base]
-  have := foldl_exact rs (base M) ⊥ (base_exactPos M) hb (by
+theorem q52 (rs : List T) (hreg : RingTheory.Sequence.IsWeaklyRegular M rs) :
+    q3 (q31 M rs) ∧
+      LinearMap.range (q31 M rs).d0.hom = (Ideal.ofList rs • ⊤ : Submodule T M) := by
+  have hb : LinearMap.range (q45 M).d0.hom = ⊥ := by
+    ext y; simp [q45]
+  have := q41 rs (q45 M) ⊥ (q24 M) hb (by
     intro i hi y hy
     rw [RingTheory.Sequence.isWeaklyRegular_iff] at hreg
     have h := hreg i hi
@@ -220,55 +220,27 @@ namespace Koszul26118
 
 variable {T : Type} [CommRing T]
 
-theorem cone_d_two {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : (cone K f).Xs 3) :
-    ((cone K f).d 2).hom z = (((K.d 2).hom z.1 + f • z.2, -((K.d 1).hom z.2)) :
-      K.Xs 2 × K.Xs 1) := rfl
 
-theorem cone_d_one {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : (cone K f).Xs 2) :
-    ((cone K f).d 1).hom z = (((K.d 1).hom z.1 + f • z.2, -((K.d 0).hom z.2)) :
-      K.Xs 1 × K.Xs 0) := rfl
 
-theorem cone_d_zero {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : (cone K f).Xs 1) :
-    ((cone K f).d 0).hom z = (((K.d 0).hom z.1 + f • z.2, -(K.d0.hom z.2)) :
-      K.Xs 0 × M) := rfl
 
-theorem cone_d0' {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : (cone K f).Xs 0) :
-    ((cone K f).d0).hom z = K.d0.hom z.1 + f • z.2 := rfl
 
-theorem coneD_two {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : K.Xs 3 × K.Xs 2) :
-    (coneD K f 2).hom z = (((K.d 2).hom z.1 + f • z.2, -((K.d 1).hom z.2)) :
-      K.Xs 2 × K.Xs 1) := rfl
 
-theorem coneD_one {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : K.Xs 2 × K.Xs 1) :
-    (coneD K f 1).hom z = (((K.d 1).hom z.1 + f • z.2, -((K.d 0).hom z.2)) :
-      K.Xs 1 × K.Xs 0) := rfl
 
-theorem coneD_zero_apply' {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : K.Xs 1 × K.Xs 0) :
-    (coneD K f 0).hom z = (((K.d 0).hom z.1 + f • z.2, -(K.d0.hom z.2)) : K.Xs 0 × M) := rfl
 
-theorem coneD0_apply' {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : K.Xs 0 × M) :
-    (coneD0 K f).hom z = K.d0.hom z.1 + f • z.2 := rfl
 
-theorem cone_d_apply {M : ModuleCat.{0} T} (K : Cx M) (f : T) (i : ℕ)
-    (z : (cone K f).Xs (i + 1)) : ((cone K f).d i).hom z = (coneD K f i).hom z := rfl
 
-theorem cone_d0_apply {M : ModuleCat.{0} T} (K : Cx M) (f : T) (z : (cone K f).Xs 0) :
-    ((cone K f).d0).hom z = (coneD0 K f).hom z := rfl
 
-theorem base_d0 (M : ModuleCat.{0} T) : (base M).d0 = 0 := rfl
-theorem base_d (M : ModuleCat.{0} T) (i : ℕ) : (base M).d i = 0 := rfl
 
 variable (f0 f1 f2 f3 : T)
 
-noncomputable abbrev L1 : Cx (ModuleCat.of T T) := cone (base (ModuleCat.of T T)) f0
-noncomputable abbrev L2 : Cx (ModuleCat.of T T) := cone (L1 f0) f1
-noncomputable abbrev L3 : Cx (ModuleCat.of T T) := cone (L2 f0 f1) f2
-noncomputable abbrev L4 : Cx (ModuleCat.of T T) := cone (L3 f0 f1 f2) f3
+noncomputable abbrev L1 : Cx (ModuleCat.of T T) := q7 (q45 (ModuleCat.of T T)) f0
+noncomputable abbrev L2 : Cx (ModuleCat.of T T) := q7 (L1 f0) f1
+noncomputable abbrev L3 : Cx (ModuleCat.of T T) := q7 (L2 f0 f1) f2
+noncomputable abbrev L4 : Cx (ModuleCat.of T T) := q7 (L3 f0 f1 f2) f3
 
-theorem kos_eq_L4 : kos (ModuleCat.of T T) [f0, f1, f2, f3] = L4 f0 f1 f2 f3 := rfl
 
 /-- coordinate of the top module -/
-def phi : (L4 f0 f1 f2 f3).Xs 3 →ₗ[T] T where
+def q60 : (L4 f0 f1 f2 f3).Xs 3 →ₗ[T] T where
   toFun z := z.2.2.2.2
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -293,53 +265,52 @@ def pi3 : (L4 f0 f1 f2 f3).Xs 2 →ₗ[T] T where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-theorem phi_apply (z : (L4 f0 f1 f2 f3).Xs 3) : phi f0 f1 f2 f3 z = z.2.2.2.2 := rfl
 
 theorem pi3_d (z : (L4 f0 f1 f2 f3).Xs 3) :
-    pi3 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = f3 * phi f0 f1 f2 f3 z := by
+    pi3 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = f3 * q60 f0 f1 f2 f3 z := by
   show -(-(-(0 : T))) + f3 * z.2.2.2.2 = f3 * z.2.2.2.2
   simp
 
 theorem pi2_d (z : (L4 f0 f1 f2 f3).Xs 3) :
-    pi2 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = -(f2 * phi f0 f1 f2 f3 z) := by
+    pi2 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = -(f2 * q60 f0 f1 f2 f3 z) := by
   show -(-(-(0 : T)) + f2 * z.2.2.2.2) = -(f2 * z.2.2.2.2)
   simp
 
 theorem pi1_d (z : (L4 f0 f1 f2 f3).Xs 3) :
-    pi1 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = f1 * phi f0 f1 f2 f3 z := by
+    pi1 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = f1 * q60 f0 f1 f2 f3 z := by
   show -(-(-(0 : T) + f1 * z.2.2.2.2)) = f1 * z.2.2.2.2
   simp
 
 theorem pi0_d (z : (L4 f0 f1 f2 f3).Xs 3) :
-    pi0 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = -(f0 * phi f0 f1 f2 f3 z) := by
+    pi0 f0 f1 f2 f3 (((L4 f0 f1 f2 f3).d 2).hom z) = -(f0 * q60 f0 f1 f2 f3 z) := by
   show -(-(-((0 : T) + f0 * z.2.2.2.2))) = -(f0 * z.2.2.2.2)
   simp
-noncomputable def phiEquiv : (L4 f0 f1 f2 f3).Xs 3 ≃ₗ[T] T :=
-  { phi f0 f1 f2 f3 with
+noncomputable def q61 : (L4 f0 f1 f2 f3).Xs 3 ≃ₗ[T] T :=
+  { q60 f0 f1 f2 f3 with
     invFun := fun t => (show (L4 f0 f1 f2 f3).Xs 3 from (0, (0, (0, (0, t)))))
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl }
 
-theorem pi_comp_d (p : (L4 f0 f1 f2 f3).Xs 2 →ₗ[T] T) (c : T)
-    (hp : ∀ z, p (((L4 f0 f1 f2 f3).d 2).hom z) = c * phi f0 f1 f2 f3 z) :
-    p ∘ₗ ((L4 f0 f1 f2 f3).d 2).hom = c • phi f0 f1 f2 f3 := by
+theorem q11 (p : (L4 f0 f1 f2 f3).Xs 2 →ₗ[T] T) (c : T)
+    (hp : ∀ z, p (((L4 f0 f1 f2 f3).d 2).hom z) = c * q60 f0 f1 f2 f3 z) :
+    p ∘ₗ ((L4 f0 f1 f2 f3).d 2).hom = c • q60 f0 f1 f2 f3 := by
   ext z
   simp [hp]
 
-theorem ker_le_tors (N : Type) [AddCommGroup N] [Module T N] :
+theorem q42 (N : Type) [AddCommGroup N] [Module T N] :
     Module.length T (LinearMap.ker (LinearMap.lTensor N ((L4 f0 f1 f2 f3).d 2).hom)) ≤
       Module.length T (Submodule.torsionBySet T N ({f0, f1, f2, f3} : Set T)) := by
   set d := ((L4 f0 f1 f2 f3).d 2).hom with hd
   let Φ : N ⊗[T] (L4 f0 f1 f2 f3).Xs 3 →ₗ[T] N :=
-    (TensorProduct.rid T N).toLinearMap ∘ₗ LinearMap.lTensor N (phi f0 f1 f2 f3)
+    (TensorProduct.rid T N).toLinearMap ∘ₗ LinearMap.lTensor N (q60 f0 f1 f2 f3)
   have hΦinj : Function.Injective Φ := by
-    have e : LinearMap.lTensor N (phi f0 f1 f2 f3) =
-        (LinearEquiv.lTensor N (phiEquiv f0 f1 f2 f3)).toLinearMap := rfl
+    have e : LinearMap.lTensor N (q60 f0 f1 f2 f3) =
+        (LinearEquiv.lTensor N (q61 f0 f1 f2 f3)).toLinearMap := rfl
     change Function.Injective ((TensorProduct.rid T N).toLinearMap ∘ₗ
-      LinearMap.lTensor N (phi f0 f1 f2 f3))
+      LinearMap.lTensor N (q60 f0 f1 f2 f3))
     rw [e, LinearMap.coe_comp]
     exact (TensorProduct.rid T N).injective.comp (LinearEquiv.lTensor N _).injective
-  have key : ∀ (p : (L4 f0 f1 f2 f3).Xs 2 →ₗ[T] T) (c : T), p ∘ₗ d = c • phi f0 f1 f2 f3 →
+  have key : ∀ (p : (L4 f0 f1 f2 f3).Xs 2 →ₗ[T] T) (c : T), p ∘ₗ d = c • q60 f0 f1 f2 f3 →
       ∀ z ∈ LinearMap.ker (LinearMap.lTensor N d), c • Φ z = 0 := by
     intro p c hp z hz
     have h1 : (TensorProduct.rid T N).toLinearMap ∘ₗ
@@ -348,10 +319,10 @@ theorem ker_le_tors (N : Type) [AddCommGroup N] [Module T N] :
     have h2 := congrArg (fun g => g z) h1
     simp only [LinearMap.comp_apply, LinearMap.smul_apply] at h2
     rw [← h2, LinearMap.mem_ker.mp hz, map_zero, map_zero]
-  have k3 := key _ _ (pi_comp_d f0 f1 f2 f3 _ _ (pi3_d f0 f1 f2 f3))
-  have k2 := key _ _ (pi_comp_d f0 f1 f2 f3 _ (-f2) (fun z => by rw [pi2_d]; ring))
-  have k1 := key _ _ (pi_comp_d f0 f1 f2 f3 _ _ (pi1_d f0 f1 f2 f3))
-  have k0 := key _ _ (pi_comp_d f0 f1 f2 f3 _ (-f0) (fun z => by rw [pi0_d]; ring))
+  have k3 := key _ _ (q11 f0 f1 f2 f3 _ _ (pi3_d f0 f1 f2 f3))
+  have k2 := key _ _ (q11 f0 f1 f2 f3 _ (-f2) (fun z => by rw [pi2_d]; ring))
+  have k1 := key _ _ (q11 f0 f1 f2 f3 _ _ (pi1_d f0 f1 f2 f3))
+  have k0 := key _ _ (q11 f0 f1 f2 f3 _ (-f0) (fun z => by rw [pi0_d]; ring))
   let g : LinearMap.ker (LinearMap.lTensor N d) →ₗ[T]
       Submodule.torsionBySet T N ({f0, f1, f2, f3} : Set T) :=
     LinearMap.codRestrict _ (Φ ∘ₗ (LinearMap.ker (LinearMap.lTensor N d)).subtype) (by
@@ -392,35 +363,35 @@ def cxD (K : Cx M) : ∀ n, cxX K (n + 1) ⟶ cxX K n
   | 0 => K.d0
   | i + 1 => K.d i
 
-lemma cxD_sq (K : Cx M) : ∀ n, cxD K (n + 1) ≫ cxD K n = 0
+lemma q70 (K : Cx M) : ∀ n, cxD K (n + 1) ≫ cxD K n = 0
   | 0 => ModuleCat.hom_ext (LinearMap.ext fun y => K.sq0 y)
   | i + 1 => ModuleCat.hom_ext (LinearMap.ext fun y => K.sq i y)
 
-noncomputable def toCC (K : Cx M) : ChainComplex (ModuleCat.{0} T) ℕ :=
-  ChainComplex.of (cxX K) (cxD K) (cxD_sq K)
+noncomputable def q43 (K : Cx M) : ChainComplex (ModuleCat.{0} T) ℕ :=
+  ChainComplex.of (cxX K) (cxD K) (q70 K)
 
-lemma toCC_d (K : Cx M) (n : ℕ) : (toCC K).d (n + 1) n = cxD K n :=
+lemma q20 (K : Cx M) (n : ℕ) : (q43 K).d (n + 1) n = cxD K n :=
   ChainComplex.of_d _ _ n
 
-lemma toCC_exactAt (K : Cx M) (hK : ExactPos K) (n : ℕ) : (toCC K).ExactAt (n + 1) := by
+lemma q37 (K : Cx M) (hK : q3 K) (n : ℕ) : (q43 K).ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' _ (n + 1 + 1) (n + 1) n (by simp) (by simp),
     ShortComplex.moduleCat_exact_iff]
   intro y hy
-  change ((toCC K).d (n + 1) n).hom y = 0 at hy
-  change ∃ x, ((toCC K).d (n + 1 + 1) (n + 1)).hom x = y
-  rw [toCC_d] at hy
-  rw [toCC_d]
+  change ((q43 K).d (n + 1) n).hom y = 0 at hy
+  change ∃ x, ((q43 K).d (n + 1 + 1) (n + 1)).hom x = y
+  rw [q20] at hy
+  rw [q20]
   cases n with
   | zero => exact hK.ex0 y hy
   | succ n => exact hK.exS n y hy
 
-lemma foldl_proj (rs : List T) : ∀ (K : Cx M), Module.Projective T M →
-    (∀ i, Module.Projective T (K.Xs i)) → ∀ i, Module.Projective T ((rs.foldl cone K).Xs i) := by
+lemma q47 (rs : List T) : ∀ (K : Cx M), Module.Projective T M →
+    (∀ i, Module.Projective T (K.Xs i)) → ∀ i, Module.Projective T ((rs.foldl q7 K).Xs i) := by
   induction rs with
   | nil => intro K _ hK; exact hK
   | cons f rs ih =>
     intro K hM hK
-    apply ih (cone K f) hM
+    apply ih (q7 K f) hM
     intro i
     cases i with
     | zero =>
@@ -435,28 +406,28 @@ lemma foldl_proj (rs : List T) : ∀ (K : Cx M), Module.Projective T M →
 
 end
 
-lemma kos_proj (rs : List T) (i : ℕ) :
-    Module.Projective T ((kos (ModuleCat.of T T) rs).Xs i) :=
-  foldl_proj rs _ (show Module.Projective T T from inferInstance)
+lemma q62 (rs : List T) (i : ℕ) :
+    Module.Projective T ((q31 (ModuleCat.of T T) rs).Xs i) :=
+  q47 rs _ (show Module.Projective T T from inferInstance)
     (fun _ => show Module.Projective T PUnit from inferInstance) i
 
-lemma cx_projective (rs : List T) :
-    ∀ n, Projective ((toCC (kos (ModuleCat.of T T) rs)).X n)
+lemma q26 (rs : List T) :
+    ∀ n, Projective ((q43 (q31 (ModuleCat.of T T) rs)).X n)
   | 0 => by
     change Projective (ModuleCat.of T T)
     infer_instance
   | i + 1 => by
-    have := kos_proj rs i
-    change Projective ((kos (ModuleCat.of T T) rs).Xs i)
+    have := q62 rs i
+    change Projective ((q31 (ModuleCat.of T T) rs).Xs i)
     infer_instance
 
-lemma mem_range_d0_of_mem (rs : List T)
-    (hr : LinearMap.range (kos (ModuleCat.of T T) rs).d0.hom =
+lemma q12 (rs : List T)
+    (hr : LinearMap.range (q31 (ModuleCat.of T T) rs).d0.hom =
       (Ideal.ofList rs • ⊤ : Submodule T (ModuleCat.of T T)))
     (y : T) (hy0 : y ∈ Ideal.ofList rs) :
-    ∃ z : (kos (ModuleCat.of T T) rs).Xs 0, (kos (ModuleCat.of T T) rs).d0.hom z = y := by
+    ∃ z : (q31 (ModuleCat.of T T) rs).Xs 0, (q31 (ModuleCat.of T T) rs).d0.hom z = y := by
   let yM : ModuleCat.of T T := y
-  have hm : yM ∈ LinearMap.range (kos (ModuleCat.of T T) rs).d0.hom := by
+  have hm : yM ∈ LinearMap.range (q31 (ModuleCat.of T T) rs).d0.hom := by
     rw [hr]
     have h2 : (Ideal.ofList rs • ⊤ : Submodule T T) = Ideal.ofList rs := by
       rw [Ideal.smul_eq_mul, Ideal.mul_top]
@@ -465,21 +436,21 @@ lemma mem_range_d0_of_mem (rs : List T)
     exact hy0
   exact hm
 
-noncomputable def kosRes (rs : List T) (hex : ExactPos (kos (ModuleCat.of T T) rs))
-    (hr : LinearMap.range (kos (ModuleCat.of T T) rs).d0.hom =
+noncomputable def q71 (rs : List T) (hex : q3 (q31 (ModuleCat.of T T) rs))
+    (hr : LinearMap.range (q31 (ModuleCat.of T T) rs).d0.hom =
       (Ideal.ofList rs • ⊤ : Submodule T (ModuleCat.of T T))) :
     ProjectiveResolution (ModuleCat.of T (T ⧸ Ideal.ofList rs)) where
-  complex := toCC (kos (ModuleCat.of T T) rs)
-  projective := cx_projective rs
+  complex := q43 (q31 (ModuleCat.of T T) rs)
+  projective := q26 rs
   π := (ChainComplex.toSingle₀Equiv _ _).symm ⟨ModuleCat.ofHom (Submodule.mkQ (Ideal.ofList rs)), by
-    rw [toCC_d]
+    rw [q20]
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro y
-    change Submodule.mkQ (Ideal.ofList rs) ((kos (ModuleCat.of T T) rs).d0.hom y) = 0
+    change Submodule.mkQ (Ideal.ofList rs) ((q31 (ModuleCat.of T T) rs).d0.hom y) = 0
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    have h : (kos (ModuleCat.of T T) rs).d0.hom y ∈
-        LinearMap.range (kos (ModuleCat.of T T) rs).d0.hom := ⟨y, rfl⟩
+    have h : (q31 (ModuleCat.of T T) rs).d0.hom y ∈
+        LinearMap.range (q31 (ModuleCat.of T T) rs).d0.hom := ⟨y, rfl⟩
     rw [hr] at h
     have h2 : (Ideal.ofList rs • ⊤ : Submodule T T) = Ideal.ofList rs := by
       rw [Ideal.smul_eq_mul, Ideal.mul_top]
@@ -494,53 +465,53 @@ noncomputable def kosRes (rs : List T) (hex : ExactPos (kos (ModuleCat.of T T) r
           intro y hy
           change Submodule.mkQ (Ideal.ofList rs) y = 0 at hy
           have hy0 : y ∈ Ideal.ofList rs := (Submodule.Quotient.mk_eq_zero _).mp hy
-          obtain ⟨z, hz⟩ := mem_range_d0_of_mem rs hr y hy0
+          obtain ⟨z, hz⟩ := q12 rs hr y hy0
           refine ⟨z, ?_⟩
-          change ((toCC (kos (ModuleCat.of T T) rs)).d 1 0).hom z = y
-          rw [toCC_d]
+          change ((q43 (q31 (ModuleCat.of T T) rs)).d 1 0).hom z = y
+          rw [q20]
           exact hz
         · rw [ModuleCat.epi_iff_surjective]
           exact Submodule.mkQ_surjective _
       all_goals rfl
     | succ n =>
       rw [quasiIsoAt_iff_exactAt']
-      · exact toCC_exactAt _ hex n
+      · exact q37 _ hex n
       · apply ChainComplex.exactAt_succ_single_obj⟩
 
-lemma length_homology_le (S : ShortComplex (ModuleCat.{0} T)) :
+lemma q13 (S : ShortComplex (ModuleCat.{0} T)) :
     Module.length T S.homology ≤ Module.length T (LinearMap.ker S.g.hom) := by
   rw [S.moduleCatHomologyIso.toLinearEquiv.length_eq]
   exact Module.length_le_of_surjective _ (Submodule.mkQ_surjective _)
 
-lemma length_homology_le_ker (C : ChainComplex (ModuleCat.{0} T) ℕ) (n : ℕ) :
+lemma q9 (C : ChainComplex (ModuleCat.{0} T) ℕ) (n : ℕ) :
     Module.length T (C.homology (n + 1)) ≤
       Module.length T (LinearMap.ker (C.d (n + 1) n).hom) := by
   rw [(C.homologyIsoSc' (n + 2) (n + 1) n (by simp) (by simp)).toLinearEquiv.length_eq]
-  exact length_homology_le (C.sc' (n + 2) (n + 1) n)
+  exact q13 (C.sc' (n + 2) (n + 1) n)
 
-theorem tor_le_ker (rs : List T)
+theorem q48 (rs : List T)
     (hreg : RingTheory.Sequence.IsWeaklyRegular T rs) (I : Ideal T) (n : ℕ) :
     Module.length T (((CategoryTheory.Tor (ModuleCat T) (n + 2)).obj (ModuleCat.of T (T ⧸ I))).obj
         (ModuleCat.of T (T ⧸ Ideal.ofList rs))) ≤
       Module.length T (LinearMap.ker (LinearMap.lTensor (T ⧸ I)
-        ((Koszul26118.kos (ModuleCat.of T T) rs).d n).hom)) := by
-  obtain ⟨hex, hr⟩ := kos_exact (M := ModuleCat.of T T) rs hreg
-  let P := kosRes rs hex hr
+        ((Koszul26118.q31 (ModuleCat.of T T) rs).d n).hom)) := by
+  obtain ⟨hex, hr⟩ := q52 (M := ModuleCat.of T T) rs hreg
+  let P := q71 rs hex hr
   let F := (tensoringLeft (ModuleCat T)).obj (ModuleCat.of T (T ⧸ I))
   have e := P.isoLeftDerivedObj F (n + 2)
   change Module.length T ((F.leftDerived (n + 2)).obj (ModuleCat.of T (T ⧸ Ideal.ofList rs))) ≤ _
   rw [e.toLinearEquiv.length_eq]
-  refine le_trans (length_homology_le_ker ((F.mapHomologicalComplex _).obj P.complex) (n + 1)) ?_
+  refine le_trans (q9 ((F.mapHomologicalComplex _).obj P.complex) (n + 1)) ?_
   have hd : (((F.mapHomologicalComplex _).obj P.complex).d (n + 2) (n + 1)).hom =
-      LinearMap.lTensor (T ⧸ I) ((Koszul26118.kos (ModuleCat.of T T) rs).d n).hom := by
+      LinearMap.lTensor (T ⧸ I) ((Koszul26118.q31 (ModuleCat.of T T) rs).d n).hom := by
     change (F.map (P.complex.d (n + 1 + 1) (n + 1))).hom = _
-    change (F.map ((toCC (kos (ModuleCat.of T T) rs)).d (n + 1 + 1) (n + 1))).hom = _
-    rw [toCC_d]
+    change (F.map ((q43 (q31 (ModuleCat.of T T) rs)).d (n + 1 + 1) (n + 1))).hom = _
+    rw [q20]
     rfl
   rw [hd]
   exact le_rfl
 
-theorem tor4_length_le (f0 f1 f2 f3 : T)
+theorem q21 (f0 f1 f2 f3 : T)
     (hreg : RingTheory.Sequence.IsWeaklyRegular T [f0, f1, f2, f3]) (I : Ideal T) :
     Module.length T (((CategoryTheory.Tor (ModuleCat T) 4).obj (ModuleCat.of T (T ⧸ I))).obj
         (ModuleCat.of T (T ⧸ Ideal.span {f0, f1, f2, f3}))) ≤
@@ -551,7 +522,7 @@ theorem tor4_length_le (f0 f1 f2 f3 : T)
     ext r
     simp
   rw [hspan]
-  exact (tor_le_ker [f0, f1, f2, f3] hreg I 2).trans (ker_le_tors f0 f1 f2 f3 (T ⧸ I))
+  exact (q48 [f0, f1, f2, f3] hreg I 2).trans (q42 f0 f1 f2 f3 (T ⧸ I))
 
 end Koszul26118
 
@@ -568,10 +539,10 @@ abbrev S := MvPolynomial (Fin 4) ℚ
 
 def P : Ideal S := RingHom.ker (MvPolynomial.constantCoeff : S →+* ℚ)
 
-instance P_isMaximal : P.IsMaximal :=
+instance q44 : P.IsMaximal :=
   RingHom.ker_isMaximal_of_surjective _ (fun c => ⟨C c, by simp⟩)
 
-instance P_isPrime : P.IsPrime := P_isMaximal.isPrime
+instance P_isPrime : P.IsPrime := q44.isPrime
 
 abbrev R := Localization.AtPrime P
 
@@ -579,7 +550,7 @@ def x (i : Fin 4) : R := algebraMap S R (X i)
 
 /-! ### Dimension -/
 
-theorem height_P : P.height = 4 := by
+theorem q63 : P.height = 4 := by
   classical
   let f : ℕ → (S →ₐ[ℚ] S) := fun j => aeval (fun i : Fin 4 => if i.val < j then (0 : S) else X i)
   let Q : ℕ → Ideal S := fun j => RingHom.ker (f j)
@@ -655,7 +626,7 @@ theorem height_P : P.height = 4 := by
   exact le_antisymm upper' lower
 
 theorem dim_R : ringKrullDim R = ((4 : ℕ) : WithBot ℕ∞) := by
-  rw [IsLocalization.AtPrime.ringKrullDim_eq_height P R, height_P]; rfl
+  rw [IsLocalization.AtPrime.ringKrullDim_eq_height P R, q63]; rfl
 
 /-! ### The ideals -/
 
@@ -666,7 +637,7 @@ def B : Ideal R := Ideal.span {x 2, x 3, x 0 ^ 2, x 1 ^ 2}
 
 /-! ### Regular sequences -/
 
-theorem regKey {σ K : Type*} [CommRing K] (T : Set (σ →₀ ℕ)) (j : σ) (e : ℕ)
+theorem q72 {σ K : Type*} [CommRing K] (T : Set (σ →₀ ℕ)) (j : σ) (e : ℕ)
     (hT : ∀ s ∈ T, s j = 0) (g : MvPolynomial σ K)
     (h : X j ^ e * g ∈ Ideal.span ((fun s => monomial s (1 : K)) '' T)) :
     g ∈ Ideal.span ((fun s => monomial s (1 : K)) '' T) := by
@@ -682,7 +653,7 @@ theorem regKey {σ K : Type*} [CommRing K] (T : Set (σ →₀ ℕ)) (j : σ) (e
   · subst hk; rw [hT si hsi]; exact Nat.zero_le _
   · simpa [Finsupp.single_apply, Ne.symm hk] using this
 
-theorem regGen {σ K : Type*} [CommRing K] (l : List (σ × ℕ))
+theorem q64 {σ K : Type*} [CommRing K] (l : List (σ × ℕ))
     (hl : ∀ i (hi : i < l.length), ∀ p ∈ l.take i, p.1 ≠ l[i].1) :
     RingTheory.Sequence.IsWeaklyRegular (MvPolynomial σ K)
       (l.map (fun p => (X p.1 : MvPolynomial σ K) ^ p.2)) := by
@@ -701,37 +672,37 @@ theorem regGen {σ K : Type*} [CommRing K] (l : List (σ × ℕ))
   rw [hN]
   intro g hg
   rw [List.getElem_map, smul_eq_mul] at hg
-  refine regKey _ (l[i]).1 (l[i]).2 ?_ g hg
+  refine q72 _ (l[i]).1 (l[i]).2 ?_ g hg
   rintro s ⟨p, hp, rfl⟩
   simp [Finsupp.single_apply, hl i hi p hp]
 
-theorem regA_S : RingTheory.Sequence.IsWeaklyRegular S [(X 0 : S) ^ 2, X 1 ^ 2, X 2 ^ 3, X 3 ^ 3] := by
-  have := regGen (K := ℚ) [((0 : Fin 4), 2), (1, 2), (2, 3), (3, 3)] (by decide)
+theorem q73 : RingTheory.Sequence.IsWeaklyRegular S [(X 0 : S) ^ 2, X 1 ^ 2, X 2 ^ 3, X 3 ^ 3] := by
+  have := q64 (K := ℚ) [((0 : Fin 4), 2), (1, 2), (2, 3), (3, 3)] (by decide)
   simpa using this
 
-theorem regB_S : RingTheory.Sequence.IsWeaklyRegular S [(X 2 : S), X 3, X 0 ^ 2, X 1 ^ 2] := by
-  have := regGen (K := ℚ) [((2 : Fin 4), 1), (3, 1), (0, 2), (1, 2)] (by decide)
+theorem q74 : RingTheory.Sequence.IsWeaklyRegular S [(X 2 : S), X 3, X 0 ^ 2, X 1 ^ 2] := by
+  have := q64 (K := ℚ) [((2 : Fin 4), 1), (3, 1), (0, 2), (1, 2)] (by decide)
   simpa using this
 
-theorem X_pow_mem_P (i : Fin 4) (k : ℕ) (hk : k ≠ 0) : (X i ^ k : S) ∈ P := by
+theorem q4 (i : Fin 4) (k : ℕ) (hk : k ≠ 0) : (X i ^ k : S) ∈ P := by
   simp [P, RingHom.mem_ker, hk]
 
 theorem regA : RingTheory.Sequence.IsRegular R [x 0 ^ 2, x 1 ^ 2, x 2 ^ 3, x 3 ^ 3] := by
-  have := regA_S.isRegular_of_isLocalization_of_mem R P (by
+  have := q73.isRegular_of_isLocalization_of_mem R P (by
     intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with h | h | h | h <;> subst h <;> exact X_pow_mem_P _ _ (by norm_num))
+    rcases hr with h | h | h | h <;> subst h <;> exact q4 _ _ (by norm_num))
   simpa [x] using this
 
 theorem regB : RingTheory.Sequence.IsRegular R [x 2, x 3, x 0 ^ 2, x 1 ^ 2] := by
-  have := regB_S.isRegular_of_isLocalization_of_mem R P (by
+  have := q74.isRegular_of_isLocalization_of_mem R P (by
     intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with h | h | h | h <;> subst h
-    · simpa using X_pow_mem_P 2 1 (by norm_num)
-    · simpa using X_pow_mem_P 3 1 (by norm_num)
-    · exact X_pow_mem_P _ _ (by norm_num)
-    · exact X_pow_mem_P _ _ (by norm_num))
+    · simpa using q4 2 1 (by norm_num)
+    · simpa using q4 3 1 (by norm_num)
+    · exact q4 _ _ (by norm_num)
+    · exact q4 _ _ (by norm_num))
   simpa [x] using this
 
 theorem memA : ∀ y ∈ [x 0 ^ 2, x 1 ^ 2, x 2 ^ 3, x 3 ^ 3], y ∈ A := by
@@ -755,7 +726,7 @@ theorem memB : ∀ y ∈ [x 2, x 3, x 0 ^ 2, x 1 ^ 2], y ∈ B := by
 
 /-! ### Primary -/
 
-theorem P_eq_span : P = Ideal.span (Set.range (X : Fin 4 → S)) := by
+theorem q53 : P = Ideal.span (Set.range (X : Fin 4 → S)) := by
   ext p
   rw [← Set.image_univ, mem_ideal_span_X_image]
   simp only [P, RingHom.mem_ker, Set.mem_univ, true_and]
@@ -772,19 +743,19 @@ theorem P_eq_span : P = Ideal.span (Set.range (X : Fin 4 → S)) := by
     obtain ⟨i, hi⟩ := h 0 (by rw [mem_support_iff, ← constantCoeff_eq]; exact hp)
     exact hi rfl
 
-theorem maxIdeal_eq : IsLocalRing.maximalIdeal R = Ideal.span (Set.range x) := by
+theorem q5 : IsLocalRing.maximalIdeal R = Ideal.span (Set.range x) := by
   rw [← Localization.AtPrime.map_eq_maximalIdeal (I := P)]
   have h : Ideal.map (algebraMap S R) P =
       Ideal.map (algebraMap S R) (Ideal.span (Set.range (X : Fin 4 → S))) :=
-    congrArg (Ideal.map (algebraMap S R)) P_eq_span
+    congrArg (Ideal.map (algebraMap S R)) q53
   rw [h, Ideal.map_span, ← Set.range_comp]
   rfl
 
-theorem x_mem_max (i : Fin 4) : x i ∈ IsLocalRing.maximalIdeal R := by
-  rw [maxIdeal_eq]; exact Ideal.subset_span ⟨i, rfl⟩
+theorem q14 (i : Fin 4) : x i ∈ IsLocalRing.maximalIdeal R := by
+  rw [q5]; exact Ideal.subset_span ⟨i, rfl⟩
 
-theorem AB_le_max : A ⊔ B ≤ IsLocalRing.maximalIdeal R := by
-  have h := x_mem_max
+theorem q32 : A ⊔ B ≤ IsLocalRing.maximalIdeal R := by
+  have h := q14
   set m := IsLocalRing.maximalIdeal R
   refine sup_le (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
   · intro y hy
@@ -808,9 +779,9 @@ theorem AB_le_max : A ⊔ B ≤ IsLocalRing.maximalIdeal R := by
 
 theorem rad : (A ⊔ B).radical = IsLocalRing.maximalIdeal R := by
   apply le_antisymm
-  · exact (Ideal.radical_mono AB_le_max).trans
+  · exact (Ideal.radical_mono q32).trans
       (IsLocalRing.maximalIdeal.isMaximal R).isPrime.radical.le
-  · rw [maxIdeal_eq, Ideal.span_le]
+  · rw [q5, Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     have hB : ∀ y ∈ ({x 2, x 3, x 0 ^ 2, x 1 ^ 2} : Set R), y ∈ A ⊔ B := fun y hy =>
       Ideal.mem_sup_right (Ideal.subset_span hy)
@@ -828,7 +799,7 @@ theorem prim : (A ⊔ B).IsPrimary :=
 /-- Monomial ideals of `S`, localized. -/
 def MI (T : Set (Fin 4 →₀ ℕ)) : Ideal S := Ideal.span ((fun s => monomial s (1 : ℚ)) '' T)
 
-theorem not_mem_MI (T : Set (Fin 4 →₀ ℕ)) (d : Fin 4 →₀ ℕ) (hd : ∀ t ∈ T, ¬ t ≤ d) :
+theorem q22 (T : Set (Fin 4 →₀ ℕ)) (d : Fin 4 →₀ ℕ) (hd : ∀ t ∈ T, ¬ t ≤ d) :
     algebraMap S R (monomial d 1) ∉ (MI T).map (algebraMap S R) := by
   intro h
   rw [IsLocalization.mem_map_algebraMap_iff P.primeCompl R] at h
@@ -847,17 +818,17 @@ theorem not_mem_MI (T : Set (Fin 4 →₀ ℕ)) (d : Fin 4 →₀ ℕ) (hd : ∀
     exact hcm)
   exact hd t ht htd
 
-theorem mono_mem_MI {T : Set (Fin 4 →₀ ℕ)} {d : Fin 4 →₀ ℕ} (hd : d ∈ T) :
+theorem q1 {T : Set (Fin 4 →₀ ℕ)} {d : Fin 4 →₀ ℕ} (hd : d ∈ T) :
     algebraMap S R (monomial d 1) ∈ (MI T).map (algebraMap S R) :=
   Ideal.mem_map_of_mem _ (Ideal.subset_span ⟨d, hd, rfl⟩)
 
-theorem x_eq (i : Fin 4) : x i = algebraMap S R (monomial (Finsupp.single i 1) 1) := rfl
+theorem q38 (i : Fin 4) : x i = algebraMap S R (monomial (Finsupp.single i 1) 1) := rfl
 
-theorem x_mul_eq (i j : Fin 4) :
+theorem q65 (i j : Fin 4) :
     x i * x j = algebraMap S R (monomial (Finsupp.single i 1 + Finsupp.single j 1) 1) := by
-  rw [x_eq, x_eq, ← map_mul, monomial_mul, one_mul]
+  rw [q38, q38, ← map_mul, monomial_mul, one_mul]
 
-theorem x_sq_eq (i : Fin 4) : x i ^ 2 = algebraMap S R (monomial (Finsupp.single i 2) 1) := by
+theorem q39 (i : Fin 4) : x i ^ 2 = algebraMap S R (monomial (Finsupp.single i 2) 1) := by
   rw [x, ← map_pow, X_pow_eq_monomial]
 
 def T0 : Set (Fin 4 →₀ ℕ) := {Finsupp.single 2 1, Finsupp.single 3 1, Finsupp.single 0 2,
@@ -866,7 +837,7 @@ def T0 : Set (Fin 4 →₀ ℕ) := {Finsupp.single 2 1, Finsupp.single 3 1, Fins
 def T1 : Set (Fin 4 →₀ ℕ) := {Finsupp.single 0 1, Finsupp.single 2 1, Finsupp.single 3 1,
   Finsupp.single 1 2}
 
-theorem AB_le_J (J : Ideal R) (h2 : x 2 ∈ J) (h3 : x 3 ∈ J) (h00 : x 0 ^ 2 ∈ J)
+theorem q51 (J : Ideal R) (h2 : x 2 ∈ J) (h3 : x 3 ∈ J) (h00 : x 0 ^ 2 ∈ J)
     (h01 : x 0 * x 1 ∈ J) (h11 : x 1 ^ 2 ∈ J) : A ⊔ B ≤ J := by
   refine sup_le (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
   · intro y hy
@@ -888,28 +859,28 @@ theorem AB_le_J (J : Ideal R) (h2 : x 2 ∈ J) (h3 : x 3 ∈ J) (h00 : x 0 ^ 2 �
     · exact h00
     · exact h11
 
-theorem AB_le_T0 : A ⊔ B ≤ (MI T0).map (algebraMap S R) := by
-  apply AB_le_J
-  · rw [x_eq]; exact mono_mem_MI (by simp [T0])
-  · rw [x_eq]; exact mono_mem_MI (by simp [T0])
-  · rw [x_sq_eq]; exact mono_mem_MI (by simp [T0])
-  · rw [x_mul_eq]; exact mono_mem_MI (by simp [T0])
-  · rw [x_sq_eq]; exact mono_mem_MI (by simp [T0])
+theorem q66 : A ⊔ B ≤ (MI T0).map (algebraMap S R) := by
+  apply q51
+  · rw [q38]; exact q1 (by simp [T0])
+  · rw [q38]; exact q1 (by simp [T0])
+  · rw [q39]; exact q1 (by simp [T0])
+  · rw [q65]; exact q1 (by simp [T0])
+  · rw [q39]; exact q1 (by simp [T0])
 
-theorem x0_mem_T1 : x 0 ∈ (MI T1).map (algebraMap S R) := by
-  rw [x_eq]; exact mono_mem_MI (by simp [T1])
+theorem q15 : x 0 ∈ (MI T1).map (algebraMap S R) := by
+  rw [q38]; exact q1 (by simp [T1])
 
-theorem AB_le_T1 : A ⊔ B ≤ (MI T1).map (algebraMap S R) := by
-  apply AB_le_J
-  · rw [x_eq]; exact mono_mem_MI (by simp [T1])
-  · rw [x_eq]; exact mono_mem_MI (by simp [T1])
-  · exact Ideal.pow_mem_of_mem _ x0_mem_T1 2 (by norm_num)
-  · exact Ideal.mul_mem_right _ _ x0_mem_T1
-  · rw [x_sq_eq]; exact mono_mem_MI (by simp [T1])
+theorem q67 : A ⊔ B ≤ (MI T1).map (algebraMap S R) := by
+  apply q51
+  · rw [q38]; exact q1 (by simp [T1])
+  · rw [q38]; exact q1 (by simp [T1])
+  · exact Ideal.pow_mem_of_mem _ q15 2 (by norm_num)
+  · exact Ideal.mul_mem_right _ _ q15
+  · rw [q39]; exact q1 (by simp [T1])
 
-theorem x0_not_mem : x 0 ∉ A ⊔ B := by
+theorem q49 : x 0 ∉ A ⊔ B := by
   intro h
-  refine not_mem_MI T0 _ ?_ (x_eq 0 ▸ AB_le_T0 h)
+  refine q22 T0 _ ?_ (q38 0 ▸ q66 h)
   intro t ht
   simp only [T0, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl <;> intro hle
@@ -919,12 +890,12 @@ theorem x0_not_mem : x 0 ∉ A ⊔ B := by
   · have := hle 1; simp at this
   · have := hle 1; simp at this
 
-theorem x1_not_mem (r : R) : x 1 - r * x 0 ∉ A ⊔ B := by
+theorem q50 (r : R) : x 1 - r * x 0 ∉ A ⊔ B := by
   intro h
   have h' : x 1 ∈ (MI T1).map (algebraMap S R) := by
-    have := Ideal.add_mem _ (AB_le_T1 h) (Ideal.mul_mem_left _ r x0_mem_T1)
+    have := Ideal.add_mem _ (q67 h) (Ideal.mul_mem_left _ r q15)
     simpa using this
-  refine not_mem_MI T1 _ ?_ (x_eq 1 ▸ h')
+  refine q22 T1 _ ?_ (q38 1 ▸ h')
   intro t ht
   simp only [T1, Set.mem_insert_iff, Set.mem_singleton_iff] at ht
   rcases ht with rfl | rfl | rfl | rfl <;> intro hle
@@ -933,20 +904,20 @@ theorem x1_not_mem (r : R) : x 1 - r * x 0 ∉ A ⊔ B := by
   · have := hle 3; simp at this
   · have := hle 1; simp at this
 
-theorem three_le : (3 : ℕ∞) ≤ Module.length R (R ⧸ (A ⊔ B)) := by
+theorem q68 : (3 : ℕ∞) ≤ Module.length R (R ⧸ (A ⊔ B)) := by
   rw [Module.length_eq_height]
   set q := Ideal.Quotient.mk (A ⊔ B)
   let N1 : Submodule R (R ⧸ (A ⊔ B)) := Submodule.span R {q (x 0)}
   let N2 : Submodule R (R ⧸ (A ⊔ B)) := Submodule.span R {q (x 0), q (x 1)}
   have h1 : ⊥ < N1 := by
     rw [bot_lt_iff_ne_bot, Ne, Submodule.span_singleton_eq_bot, Ideal.Quotient.eq_zero_iff_mem]
-    exact x0_not_mem
+    exact q49
   have h2 : N1 < N2 := by
     refine lt_of_le_of_ne (Submodule.span_mono (by simp)) ?_
     intro he
     have hx : q (x 1) ∈ N1 := he ▸ Submodule.subset_span (by simp)
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.1 hx
-    apply x1_not_mem r
+    apply q50 r
     rw [← Ideal.Quotient.eq, map_mul, ← hr]
     rfl
   have h3 : N2 < ⊤ := by
@@ -955,11 +926,11 @@ theorem three_le : (3 : ℕ∞) ≤ Module.length R (R ⧸ (A ⊔ B)) := by
     have h1m : q 1 ∈ N2 := he ▸ Submodule.mem_top
     obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.1 h1m
     have hm : 1 - (a * x 0 + b * x 1) ∈ IsLocalRing.maximalIdeal R := by
-      apply AB_le_max
+      apply q32
       rw [← Ideal.Quotient.eq, map_add, map_mul, map_mul, ← hab]
       rfl
     have hm2 : a * x 0 + b * x 1 ∈ IsLocalRing.maximalIdeal R :=
-      Ideal.add_mem _ (Ideal.mul_mem_left _ _ (x_mem_max 0)) (Ideal.mul_mem_left _ _ (x_mem_max 1))
+      Ideal.add_mem _ (Ideal.mul_mem_left _ _ (q14 0)) (Ideal.mul_mem_left _ _ (q14 1))
     have := Ideal.add_mem _ hm hm2
     simp only [sub_add_cancel] at this
     exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).2 this)
@@ -987,10 +958,10 @@ section TorsLemmas
 def AS : Ideal S := Ideal.span {X 0 ^ 2, X 0 * X 1, X 1 ^ 2, X 2 * X 3, X 0 * X 3, X 1 * X 2,
   X 0 * X 2 - X 3 ^ 2, X 1 * X 3 - X 2 ^ 2}
 
-theorem tors_A_eq : A = AS.map (algebraMap S R) := by
+theorem q54 : A = AS.map (algebraMap S R) := by
   simp [A, AS, Ideal.map_span, Set.image_insert_eq, x]
 
-theorem tors_P_eq : P = idealOfVars (Fin 4) ℚ := by
+theorem q33 : P = idealOfVars (Fin 4) ℚ := by
   ext p
   rw [← pow_one (idealOfVars (Fin 4) ℚ), mem_pow_idealOfVars_iff']
   simp only [P, RingHom.mem_ker, constantCoeff_eq]
@@ -1003,7 +974,7 @@ theorem tors_P_eq : P = idealOfVars (Fin 4) ℚ := by
     subst this; exact h
   · intro h; exact h 0 (by simp)
 
-theorem tors_deg_lt_two (d : Fin 4 →₀ ℕ) (h : d.degree < 2) :
+theorem q16 (d : Fin 4 →₀ ℕ) (h : d.degree < 2) :
     d = 0 ∨ ∃ k, d = Finsupp.single k 1 := by
   rw [Finsupp.degree_eq_sum, Fin.sum_univ_four] at h
   have : (d 0 = 0 ∧ d 1 = 0 ∧ d 2 = 0 ∧ d 3 = 0) ∨ (d 0 = 1 ∧ d 1 = 0 ∧ d 2 = 0 ∧ d 3 = 0) ∨
@@ -1016,7 +987,7 @@ theorem tors_deg_lt_two (d : Fin 4 →₀ ℕ) (h : d.degree < 2) :
   · right; exact ⟨2, by ext i; fin_cases i <;> simp [*]⟩
   · right; exact ⟨3, by ext i; fin_cases i <;> simp [*]⟩
 
-theorem tors_AS_le : AS ≤ idealOfVars (Fin 4) ℚ ^ 2 := by
+theorem q23 : AS ≤ idealOfVars (Fin 4) ℚ ^ 2 := by
   have hX : ∀ i, (X i : S) ∈ idealOfVars (Fin 4) ℚ := fun i => Ideal.subset_span ⟨i, rfl⟩
   have hm : ∀ i j, (X i * X j : S) ∈ idealOfVars (Fin 4) ℚ ^ 2 := fun i j => by
     rw [pow_two]; exact Ideal.mul_mem_mul (hX i) (hX j)
@@ -1036,48 +1007,48 @@ theorem tors_AS_le : AS ≤ idealOfVars (Fin 4) ℚ ^ 2 := by
   · exact Ideal.sub_mem _ (hm 1 3) (hp 2)
 
 /-- the two test functionals -/
-def phi1 (p : S) : ℚ := coeff (Finsupp.single 2 2) p + coeff (Finsupp.single 1 1 + Finsupp.single 3 1) p
-def phi2 (p : S) : ℚ := coeff (Finsupp.single 3 2) p + coeff (Finsupp.single 0 1 + Finsupp.single 2 1) p
+def q27 (p : S) : ℚ := coeff (Finsupp.single 2 2) p + coeff (Finsupp.single 1 1 + Finsupp.single 3 1) p
+def q28 (p : S) : ℚ := coeff (Finsupp.single 3 2) p + coeff (Finsupp.single 0 1 + Finsupp.single 2 1) p
 
-theorem tors_phi_cube (p : S) (hp : p ∈ idealOfVars (Fin 4) ℚ ^ 3) : phi1 p = 0 ∧ phi2 p = 0 := by
+theorem q29 (p : S) (hp : p ∈ idealOfVars (Fin 4) ℚ ^ 3) : q27 p = 0 ∧ q28 p = 0 := by
   rw [mem_pow_idealOfVars_iff'] at hp
-  simp only [phi1, phi2]
+  simp only [q27, q28]
   refine ⟨?_, ?_⟩ <;>
   rw [hp _ (by simp [Finsupp.degree_eq_sum, Fin.sum_univ_four]),
     hp _ (by simp [Finsupp.degree_eq_sum, Fin.sum_univ_four])] <;> simp
 
-theorem tors_phi_gen (g : S) (hg : g ∈ ({X 0 ^ 2, X 0 * X 1, X 1 ^ 2, X 2 * X 3, X 0 * X 3, X 1 * X 2,
-    X 0 * X 2 - X 3 ^ 2, X 1 * X 3 - X 2 ^ 2} : Set S)) : phi1 g = 0 ∧ phi2 g = 0 := by
+theorem q40 (g : S) (hg : g ∈ ({X 0 ^ 2, X 0 * X 1, X 1 ^ 2, X 2 * X 3, X 0 * X 3, X 1 * X 2,
+    X 0 * X 2 - X 3 ^ 2, X 1 * X 3 - X 2 ^ 2} : Set S)) : q27 g = 0 ∧ q28 g = 0 := by
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  simp +decide [phi1, phi2, coeff_mul_X', coeff_X', coeff_X_pow,
+  simp +decide [q27, q28, coeff_mul_X', coeff_X', coeff_X_pow,
     Finsupp.mem_support_iff, Finsupp.ext_iff, Fin.forall_fin_succ, Finsupp.single_apply]
 
-theorem tors_phi_vanish (p : S) (hp : p ∈ AS) : phi1 p = 0 ∧ phi2 p = 0 := by
-  have key : ∀ a : S, phi1 (a * p) = 0 ∧ phi2 (a * p) = 0 := by
+theorem q10 (p : S) (hp : p ∈ AS) : q27 p = 0 ∧ q28 p = 0 := by
+  have key : ∀ a : S, q27 (a * p) = 0 ∧ q28 (a * p) = 0 := by
     induction hp using Submodule.span_induction with
     | mem g hg =>
       intro a
-      have hgI : g ∈ idealOfVars (Fin 4) ℚ ^ 2 := tors_AS_le (Ideal.subset_span hg)
+      have hgI : g ∈ idealOfVars (Fin 4) ℚ ^ 2 := q23 (Ideal.subset_span hg)
       have ha : a - C (coeff 0 a) ∈ idealOfVars (Fin 4) ℚ := by
-        rw [← tors_P_eq, P, RingHom.mem_ker]; simp [constantCoeff_eq]
+        rw [← q33, P, RingHom.mem_ker]; simp [constantCoeff_eq]
       have h3 : (a - C (coeff 0 a)) * g ∈ idealOfVars (Fin 4) ℚ ^ 3 := by
         rw [pow_succ']; exact Ideal.mul_mem_mul ha hgI
       have e : a * g = C (coeff 0 a) * g + (a - C (coeff 0 a)) * g := by ring
-      obtain ⟨c1, c2⟩ := tors_phi_cube _ h3
-      obtain ⟨g1, g2⟩ := tors_phi_gen g hg
-      simp only [phi1, phi2] at c1 c2 g1 g2 ⊢
+      obtain ⟨c1, c2⟩ := q29 _ h3
+      obtain ⟨g1, g2⟩ := q40 g hg
+      simp only [q27, q28] at c1 c2 g1 g2 ⊢
       rw [e]
       simp only [coeff_add, coeff_C_mul]
       constructor
       · linear_combination (coeff 0 a) * g1 + c1
       · linear_combination (coeff 0 a) * g2 + c2
-    | zero => intro a; simp [phi1, phi2]
+    | zero => intro a; simp [q27, q28]
     | add y z _ _ hy hz =>
       intro a
       obtain ⟨y1, y2⟩ := hy a
       obtain ⟨z1, z2⟩ := hz a
-      simp only [phi1, phi2, mul_add, coeff_add] at y1 y2 z1 z2 ⊢
+      simp only [q27, q28, mul_add, coeff_add] at y1 y2 z1 z2 ⊢
       constructor
       · linear_combination y1 + z1
       · linear_combination y2 + z2
@@ -1087,12 +1058,12 @@ theorem tors_phi_vanish (p : S) (hp : p ∈ AS) : phi1 p = 0 ∧ phi2 p = 0 := b
       simpa [smul_eq_mul, mul_assoc] using this
   simpa using key 1
 
-theorem tors_poly (b : S) (h2 : b * X 2 ∈ AS) (h3 : b * X 3 ∈ AS) : b ∈ P ^ 2 := by
-  have A2 := tors_AS_le h2
+theorem q55 (b : S) (h2 : b * X 2 ∈ AS) (h3 : b * X 3 ∈ AS) : b ∈ P ^ 2 := by
+  have A2 := q23 h2
   rw [mem_pow_idealOfVars_iff'] at A2
-  obtain ⟨p21, p22⟩ := tors_phi_vanish _ h2
-  obtain ⟨p31, p32⟩ := tors_phi_vanish _ h3
-  simp only [phi1, phi2] at p21 p22 p31 p32
+  obtain ⟨p21, p22⟩ := q10 _ h2
+  obtain ⟨p31, p32⟩ := q10 _ h3
+  simp only [q27, q28] at p21 p22 p31 p32
   have dbl : ∀ k : Fin 4, Finsupp.single k 2 = Finsupp.single k 1 + Finsupp.single k 1 := by
     intro k; rw [← Finsupp.single_add]
   have c0 : coeff 0 b = 0 := by
@@ -1118,9 +1089,9 @@ theorem tors_poly (b : S) (h2 : b * X 2 ∈ AS) (h3 : b * X 3 ∈ AS) : b ∈ P 
   rw [z2, e3] at p22
   rw [z3, e4] at p31
   rw [z4, e2] at p32
-  rw [tors_P_eq, mem_pow_idealOfVars_iff']
+  rw [q33, mem_pow_idealOfVars_iff']
   intro d hd
-  rcases tors_deg_lt_two d hd with rfl | ⟨k, rfl⟩
+  rcases q16 d hd with rfl | ⟨k, rfl⟩
   · exact c0
   · fin_cases k
     · simpa using p22
@@ -1128,17 +1099,17 @@ theorem tors_poly (b : S) (h2 : b * X 2 ∈ AS) (h3 : b * X 3 ∈ AS) : b ∈ P 
     · simpa using p21
     · simpa using p32
 
-theorem tors_key1 (r : R) (h2 : r * x 2 ∈ A) (h3 : r * x 3 ∈ A) :
+theorem q56 (r : R) (h2 : r * x 2 ∈ A) (h3 : r * x 3 ∈ A) :
     r ∈ IsLocalRing.maximalIdeal R ^ 2 := by
   obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective P.primeCompl r
   have e : ∀ i, IsLocalization.mk' R a s * x i = IsLocalization.mk' R (a * X i) s := by
     intro i
     rw [mul_comm, x, IsLocalization.mul_mk'_eq_mk'_of_mul, mul_comm]
   simp only at h2 h3 ⊢
-  rw [e, tors_A_eq, IsLocalization.mk'_mem_map_algebraMap_iff P.primeCompl] at h2 h3
+  rw [e, q54, IsLocalization.mk'_mem_map_algebraMap_iff P.primeCompl] at h2 h3
   obtain ⟨t2, ht2, h2⟩ := h2
   obtain ⟨t3, ht3, h3⟩ := h3
-  have hb := tors_poly (t2 * t3 * a)
+  have hb := q55 (t2 * t3 * a)
     (by rw [show t2 * t3 * a * X 2 = t3 * (t2 * (a * X 2)) by ring]; exact AS.mul_mem_left _ h2)
     (by rw [show t2 * t3 * a * X 3 = t2 * (t3 * (a * X 3)) by ring]; exact AS.mul_mem_left _ h3)
   rw [← Localization.AtPrime.map_eq_maximalIdeal, ← Ideal.map_pow,
@@ -1146,7 +1117,7 @@ theorem tors_key1 (r : R) (h2 : r * x 2 ∈ A) (h3 : r * x 3 ∈ A) :
   exact ⟨t2 * t3, P.primeCompl.mul_mem ht2 ht3, hb⟩
 
 
-theorem tors_alg2 {T : Type*} [CommRing T] (f : Fin 4 → T) (h1 : f 0 ^ 2 = 0)
+theorem q57 {T : Type*} [CommRing T] (f : Fin 4 → T) (h1 : f 0 ^ 2 = 0)
     (h2 : f 0 * f 1 = 0) (h3 : f 1 ^ 2 = 0) (h4 : f 2 * f 3 = 0) (h5 : f 0 * f 3 = 0)
     (h6 : f 1 * f 2 = 0) (h7 : f 0 * f 2 - f 3 ^ 2 = 0) (h8 : f 1 * f 3 - f 2 ^ 2 = 0)
     (h9 : f 2 ^ 2 = 0) (h10 : f 3 ^ 2 = 0) : ∀ i j : Fin 4, f i * f j = 0 := by
@@ -1159,7 +1130,7 @@ theorem tors_alg2 {T : Type*} [CommRing T] (f : Fin 4 → T) (h1 : f 0 ^ 2 = 0)
     | linear_combination h7 + h10 | linear_combination h8 + h9
     | linear_combination h9 | linear_combination h10
 
-theorem tors_alg3 {T : Type*} [CommRing T] (f : Fin 4 → T) (_h1 : f 0 ^ 2 = 0)
+theorem q58 {T : Type*} [CommRing T] (f : Fin 4 → T) (_h1 : f 0 ^ 2 = 0)
     (_h2 : f 0 * f 1 = 0) (_h3 : f 1 ^ 2 = 0) (h4 : f 2 * f 3 = 0) (h5 : f 0 * f 3 = 0)
     (h6 : f 1 * f 2 = 0) (h7 : f 0 * f 2 - f 3 ^ 2 = 0) (h8 : f 1 * f 3 - f 2 ^ 2 = 0) :
     ∀ i : Fin 4, f i * f 2 ^ 2 = 0 ∧ f i * f 3 ^ 2 = 0 := by
@@ -1176,14 +1147,14 @@ theorem tors_alg3 {T : Type*} [CommRing T] (f : Fin 4 → T) (_h1 : f 0 ^ 2 = 0)
     | linear_combination f 3 * h4
     | linear_combination f 0 * h4 - f 3 * h7
 
-theorem tors_alg2_ideal {T : Type*} [CommRing T] (f : Fin 4 → T) (K : Ideal T)
+theorem q17 {T : Type*} [CommRing T] (f : Fin 4 → T) (K : Ideal T)
     (h1 : f 0 ^ 2 ∈ K) (h2 : f 0 * f 1 ∈ K) (h3 : f 1 ^ 2 ∈ K) (h4 : f 2 * f 3 ∈ K)
     (h5 : f 0 * f 3 ∈ K) (h6 : f 1 * f 2 ∈ K) (h7 : f 0 * f 2 - f 3 ^ 2 ∈ K)
     (h8 : f 1 * f 3 - f 2 ^ 2 ∈ K) (h9 : f 2 ^ 2 ∈ K) (h10 : f 3 ^ 2 ∈ K)
     (i j : Fin 4) : f i * f j ∈ K := by
   have q : ∀ z ∈ K, Ideal.Quotient.mk K z = 0 := fun _ hz => Ideal.Quotient.eq_zero_iff_mem.mpr hz
   rw [← Ideal.Quotient.eq_zero_iff_mem, map_mul]
-  refine tors_alg2 (fun k => Ideal.Quotient.mk K (f k)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ i j
+  refine q57 (fun k => Ideal.Quotient.mk K (f k)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ i j
   · rw [← map_pow]; exact q _ h1
   · rw [← map_mul]; exact q _ h2
   · rw [← map_pow]; exact q _ h3
@@ -1195,13 +1166,13 @@ theorem tors_alg2_ideal {T : Type*} [CommRing T] (f : Fin 4 → T) (K : Ideal T)
   · rw [← map_pow]; exact q _ h9
   · rw [← map_pow]; exact q _ h10
 
-theorem tors_alg3_ideal {T : Type*} [CommRing T] (f : Fin 4 → T) (K : Ideal T)
+theorem q18 {T : Type*} [CommRing T] (f : Fin 4 → T) (K : Ideal T)
     (h1 : f 0 ^ 2 ∈ K) (h2 : f 0 * f 1 ∈ K) (h3 : f 1 ^ 2 ∈ K) (h4 : f 2 * f 3 ∈ K)
     (h5 : f 0 * f 3 ∈ K) (h6 : f 1 * f 2 ∈ K) (h7 : f 0 * f 2 - f 3 ^ 2 ∈ K)
     (h8 : f 1 * f 3 - f 2 ^ 2 ∈ K) (i : Fin 4) :
     f i * f 2 ^ 2 ∈ K ∧ f i * f 3 ^ 2 ∈ K := by
   have q : ∀ z ∈ K, Ideal.Quotient.mk K z = 0 := fun _ hz => Ideal.Quotient.eq_zero_iff_mem.mpr hz
-  have h := tors_alg3 (fun k => Ideal.Quotient.mk K (f k))
+  have h := q58 (fun k => Ideal.Quotient.mk K (f k))
     (by rw [← map_pow]; exact q _ h1)
     (by rw [← map_mul]; exact q _ h2)
     (by rw [← map_pow]; exact q _ h3)
@@ -1214,7 +1185,7 @@ theorem tors_alg3_ideal {T : Type*} [CommRing T] (f : Fin 4 → T) (K : Ideal T)
   · rw [← Ideal.Quotient.eq_zero_iff_mem, map_mul, map_pow]; exact h.1
   · rw [← Ideal.Quotient.eq_zero_iff_mem, map_mul, map_pow]; exact h.2
 
-theorem tors_rels (K : Ideal R) (hK : A ≤ K) :
+theorem q34 (K : Ideal R) (hK : A ≤ K) :
     x 0 ^ 2 ∈ K ∧ x 0 * x 1 ∈ K ∧ x 1 ^ 2 ∈ K ∧ x 2 * x 3 ∈ K ∧
     x 0 * x 3 ∈ K ∧ x 1 * x 2 ∈ K ∧ x 0 * x 2 - x 3 ^ 2 ∈ K ∧
     x 1 * x 3 - x 2 ^ 2 ∈ K := by
@@ -1224,30 +1195,30 @@ theorem tors_rels (K : Ideal R) (hK : A ≤ K) :
   refine ⟨hA _ ?_, hA _ ?_, hA _ ?_, hA _ ?_, hA _ ?_, hA _ ?_, hA _ ?_, hA _ ?_⟩ <;>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, true_or, or_true]
 
-theorem tors_key2_aux (K : Ideal R) (hA : A ≤ K) (hx2 : x 2 ^ 2 ∈ K) (hx3 : x 3 ^ 2 ∈ K)
+theorem q30 (K : Ideal R) (hA : A ≤ K) (hx2 : x 2 ^ 2 ∈ K) (hx3 : x 3 ^ 2 ∈ K)
     (i j : Fin 4) : x i * x j ∈ K := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := tors_rels K hA
-  exact tors_alg2_ideal x K h1 h2 h3 h4 h5 h6 h7 h8 hx2 hx3 i j
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := q34 K hA
+  exact q17 x K h1 h2 h3 h4 h5 h6 h7 h8 hx2 hx3 i j
 
-theorem tors_key2 : IsLocalRing.maximalIdeal R ^ 2 ≤ A ⊔ Ideal.span {x 2 ^ 2, x 3 ^ 2} := by
-  have hij := tors_key2_aux (A ⊔ Ideal.span {x 2 ^ 2, x 3 ^ 2}) le_sup_left
+theorem q59 : IsLocalRing.maximalIdeal R ^ 2 ≤ A ⊔ Ideal.span {x 2 ^ 2, x 3 ^ 2} := by
+  have hij := q30 (A ⊔ Ideal.span {x 2 ^ 2, x 3 ^ 2}) le_sup_left
     (Ideal.mem_sup_right (Ideal.subset_span (Set.mem_insert _ _)))
     (Ideal.mem_sup_right (Ideal.subset_span (Set.mem_insert_of_mem _ rfl)))
-  rw [maxIdeal_eq, pow_two, Ideal.span_mul_span', Ideal.span_le]
+  rw [q5, pow_two, Ideal.span_mul_span', Ideal.span_le]
   intro z hz
   obtain ⟨a, ⟨i, rfl⟩, b, ⟨j, rfl⟩, rfl⟩ := Set.mem_mul.mp hz
   exact hij i j
 
-theorem tors_key3 (y : R) (hy : y = x 2 ^ 2 ∨ y = x 3 ^ 2) (a : R)
+theorem q35 (y : R) (hy : y = x 2 ^ 2 ∨ y = x 3 ^ 2) (a : R)
     (ha : a ∈ IsLocalRing.maximalIdeal R) : a * y ∈ A := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := tors_rels A le_rfl
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := q34 A le_rfl
   have hgen : ∀ i, x i * y ∈ A := by
     intro i
-    have := tors_alg3_ideal x A h1 h2 h3 h4 h5 h6 h7 h8 i
+    have := q18 x A h1 h2 h3 h4 h5 h6 h7 h8 i
     rcases hy with rfl | rfl
     · exact this.1
     · exact this.2
-  rw [maxIdeal_eq] at ha
+  rw [q5] at ha
   induction ha using Submodule.span_induction with
   | mem g hg =>
     obtain ⟨i, rfl⟩ := hg
@@ -1258,21 +1229,21 @@ theorem tors_key3 (y : R) (hy : y = x 2 ^ 2 ∨ y = x 3 ^ 2) (a : R)
 
 end TorsLemmas
 
-theorem tors_le :
+theorem q69 :
     Module.length R (Submodule.torsionBySet R (R ⧸ A) ({x 2, x 3, x 0 ^ 2, x 1 ^ 2} : Set R)) ≤ 2 := by
   let m := IsLocalRing.maximalIdeal R
   let f1 : R →ₗ[R] R ⧸ A := LinearMap.toSpanSingleton R (R ⧸ A) (Ideal.Quotient.mk A (x 2 ^ 2))
   let f2 : R →ₗ[R] R ⧸ A := LinearMap.toSpanSingleton R (R ⧸ A) (Ideal.Quotient.mk A (x 3 ^ 2))
   have hf1 : m ≤ LinearMap.ker f1 := by
     intro a ha
-    have h := tors_key3 _ (Or.inl rfl) a ha
+    have h := q35 _ (Or.inl rfl) a ha
     rw [LinearMap.mem_ker]
     show a • (Submodule.Quotient.mk (x 2 ^ 2) : R ⧸ A) = 0
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, smul_eq_mul]
     exact h
   have hf2 : m ≤ LinearMap.ker f2 := by
     intro a ha
-    have h := tors_key3 _ (Or.inr rfl) a ha
+    have h := q35 _ (Or.inr rfl) a ha
     rw [LinearMap.mem_ker]
     show a • (Submodule.Quotient.mk (x 3 ^ 2) : R ⧸ A) = 0
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, smul_eq_mul]
@@ -1288,7 +1259,7 @@ theorem tors_le :
       have h0 : y • (Submodule.Quotient.mk r : R ⧸ A) = 0 := hc ⟨y, hy⟩
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, smul_eq_mul] at h0
       rwa [mul_comm]
-    have hr := tors_key2 (tors_key1 r (hx _ (by simp)) (hx _ (by simp)))
+    have hr := q59 (q56 r (hx _ (by simp)) (hx _ (by simp)))
     obtain ⟨a0, ha0, j, hj, hsum⟩ := Submodule.mem_sup.mp hr
     obtain ⟨a, b, hab⟩ := Ideal.mem_span_pair.mp hj
     refine ⟨(Submodule.Quotient.mk a, Submodule.Quotient.mk b), ?_⟩
@@ -1325,6 +1296,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2607_26118.main) := by
   have h := hmain R 4 4 dim_R le_rfl A B ⟨_, rfl, memA, regA⟩ ⟨_, rfl, memB, regB⟩ prim rad 4
     le_rfl
   simp only [Nat.choose_self, Nat.cast_one, one_mul] at h
-  have h1 := Koszul26118.tor4_length_le (x 2) (x 3) (x 0 ^ 2) (x 1 ^ 2) regB.1 A
-  have h2 := (three_le.trans h).trans (h1.trans tors_le)
+  have h1 := Koszul26118.q21 (x 2) (x 3) (x 0 ^ 2) (x 1 ^ 2) regB.1 A
+  have h2 := (q68.trans h).trans (h1.trans q69)
   exact absurd h2 (by decide)
