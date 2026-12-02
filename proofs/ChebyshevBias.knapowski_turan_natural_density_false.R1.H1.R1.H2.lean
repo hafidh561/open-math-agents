@@ -16,34 +16,34 @@ open Filter Finset Real Complex MeasureTheory Topology Metric MeromorphicOn Set 
 open scoped Nat Classical Topology
 
 
-namespace OMA.ChebyshevZeroCount
+namespace OMA.q42
 
-noncomputable def χ4 : DirichletCharacter ℂ 4 :=
+noncomputable def q1 : DirichletCharacter ℂ 4 :=
   ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)
 
-noncomputable def L4 : ℂ → ℂ :=
-  DirichletCharacter.LFunction χ4
+noncomputable def q2 : ℂ → ℂ :=
+  DirichletCharacter.LFunction q1
 
-private lemma χ4_apply_nat (n : ℕ) :
-    χ4 (n : ZMod 4) = ((ZMod.χ₄ (n : ZMod 4) : ℝ) : ℂ) := by
-  simp [χ4, MulChar.ringHomComp_apply]
+private lemma q3 (n : ℕ) :
+    q1 (n : ZMod 4) = ((ZMod.χ₄ (n : ZMod 4) : ℝ) : ℂ) := by
+  simp [q1, MulChar.ringHomComp_apply]
 
-private lemma χ4_ne_one : χ4 ≠ 1 := by
+private lemma q4 : q1 ≠ 1 := by
   intro h
   have h3 := congrArg (fun f : DirichletCharacter ℂ 4 => f (3 : ZMod 4)) h
   have hval : ZMod.χ₄ (3 : ZMod 4) = -1 := by decide
   have hunit : IsUnit (3 : ZMod 4) := by decide
-  rw [χ4, MulChar.ringHomComp_apply, hval, MulChar.one_apply hunit] at h3
+  rw [q1, MulChar.ringHomComp_apply, hval, MulChar.one_apply hunit] at h3
   norm_num at h3
 
-private lemma L4_differentiable : Differentiable ℂ L4 :=
-  DirichletCharacter.differentiable_LFunction χ4_ne_one
+private lemma q5 : Differentiable ℂ q2 :=
+  DirichletCharacter.differentiable_LFunction q4
 
-noncomputable def altTerm (k : ℕ) (s : ℂ) : ℂ :=
+noncomputable def q6 (k : ℕ) (s : ℂ) : ℂ :=
   ((4 * k + 1 : ℕ) : ℂ) ^ (-s) - ((4 * k + 3 : ℕ) : ℂ) ^ (-s)
 
-private lemma altTerm_eq_integral (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
-    altTerm k s = s * ∫ t in ((4 * k + 1 : ℕ) : ℝ)..((4 * k + 3 : ℕ) : ℝ),
+private lemma q7 (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    q6 k s = s * ∫ t in ((4 * k + 1 : ℕ) : ℝ)..((4 * k + 3 : ℕ) : ℝ),
       (t : ℂ) ^ (-(s + 1)) := by
   let a : ℝ := (4 * k + 1 : ℕ)
   let b : ℝ := (4 * k + 3 : ℕ)
@@ -68,16 +68,16 @@ private lemma altTerm_eq_integral (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
       (Complex.continuousAt_ofReal_cpow_const t (-(s + 1)) (Or.inr htpos.ne'))).continuousWithinAt
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
   rw [intervalIntegral.integral_const_mul] at hftc
-  dsimp only [altTerm]
+  dsimp only [q6]
   calc
     ((4 * k + 1 : ℕ) : ℂ) ^ (-s) - ((4 * k + 3 : ℕ) : ℂ) ^ (-s)
         = -((b : ℂ) ^ (-s)) - -((a : ℂ) ^ (-s)) := by
           dsimp [a, b]; push_cast; ring
     _ = s * ∫ t in a..b, (t : ℂ) ^ (-(s + 1)) := hftc.symm
 
-private lemma norm_altTerm_le (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
-    ‖altTerm k s‖ ≤ 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(s.re + 1)) := by
-  rw [altTerm_eq_integral k hs, norm_mul]
+private lemma q8 (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    ‖q6 k s‖ ≤ 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(s.re + 1)) := by
+  rw [q7 k hs, norm_mul]
   let a : ℝ := (4 * k + 1 : ℕ)
   let b : ℝ := (4 * k + 3 : ℕ)
   have ha : 0 < a := by positivity
@@ -98,7 +98,7 @@ private lemma norm_altTerm_le (k : ℕ) {s : ℂ} (hs : 0 < s.re) :
         ≤ ‖s‖ * (a ^ (-(s.re + 1)) * 2) := mul_le_mul_of_nonneg_left hint (norm_nonneg _)
     _ = 2 * ‖s‖ * a ^ (-(s.re + 1)) := by ring
 
-private lemma summable_altTerm_bound {δ : ℝ} (hδ : 0 < δ) :
+private lemma q9 {δ : ℝ} (hδ : 0 < δ) :
     Summable (fun k : ℕ => ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1))) := by
   have hsum : Summable (fun n : ℕ => ((n : ℝ) ^ (δ + 1))⁻¹) :=
     Real.summable_nat_rpow_inv.mpr (by linarith)
@@ -107,16 +107,16 @@ private lemma summable_altTerm_bound {δ : ℝ} (hδ : 0 < δ) :
   refine hsub.congr fun k => ?_
   rw [Real.rpow_neg (Nat.cast_nonneg (4 * k + 1))]
 
-private lemma differentiableOn_altSum :
-    DifferentiableOn ℂ (fun s : ℂ => ∑' k : ℕ, altTerm k s) {s : ℂ | 0 < s.re} := by
+private lemma q10 :
+    DifferentiableOn ℂ (fun s : ℂ => ∑' k : ℕ, q6 k s) {s : ℂ | 0 < s.re} := by
   intro s₀ hs₀
   have hs₀pos : 0 < s₀.re := hs₀
   set δ := s₀.re / 2 with hδ_def
   have hδ : 0 < δ := half_pos hs₀pos
-  have hdiff_ball : DifferentiableOn ℂ (fun s : ℂ => ∑' k : ℕ, altTerm k s) (Metric.ball s₀ δ) := by
+  have hdiff_ball : DifferentiableOn ℂ (fun s : ℂ => ∑' k : ℕ, q6 k s) (Metric.ball s₀ δ) := by
     refine differentiableOn_tsum_of_summable_norm
       (u := fun k : ℕ => 2 * (‖s₀‖ + δ) * ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1)))
-      ((summable_altTerm_bound hδ).mul_left _)
+      ((q9 hδ).mul_left _)
       (fun k => ?_) Metric.isOpen_ball (fun k w hw => ?_)
     · refine Differentiable.differentiableOn ?_
       have h1 : 0 < (((4 * k + 1 : ℕ) : ℂ)).re := by simp; positivity
@@ -135,106 +135,106 @@ private lemma differentiableOn_altSum :
         calc ‖w‖ = ‖(w - s₀) + s₀‖ := by ring_nf
           _ ≤ ‖w - s₀‖ + ‖s₀‖ := norm_add_le _ _
           _ ≤ ‖s₀‖ + δ := by linarith
-      have h1 := norm_altTerm_le k (lt_of_lt_of_le hδ hwre)
+      have h1 := q8 k (lt_of_lt_of_le hδ hwre)
       have hpow : ((4 * k + 1 : ℕ) : ℝ) ^ (-(w.re + 1)) ≤
           ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1)) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_cast; omega) (by linarith)
       calc
-        ‖altTerm k w‖ ≤ 2 * ‖w‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(w.re + 1)) := h1
+        ‖q6 k w‖ ≤ 2 * ‖w‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(w.re + 1)) := h1
         _ ≤ 2 * (‖s₀‖ + δ) * ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1)) := by
           exact mul_le_mul (by linarith) hpow (by positivity) (by positivity)
   exact (hdiff_ball.differentiableAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hδ))).differentiableWithinAt
 
-private lemma L4_eq_altSum_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
-    L4 s = ∑' k : ℕ, altTerm k s := by
-  rw [L4, DirichletCharacter.LFunction_eq_LSeries χ4 hs]
-  have hsumL : LSeriesSummable (fun n : ℕ => χ4 (n : ZMod 4)) s :=
-    ZMod.LSeriesSummable_of_one_lt_re χ4 hs
-  have hsumAlt : Summable (fun k : ℕ => altTerm k s) := by
+private lemma q11 {s : ℂ} (hs : 1 < s.re) :
+    q2 s = ∑' k : ℕ, q6 k s := by
+  rw [q2, DirichletCharacter.LFunction_eq_LSeries q1 hs]
+  have hsumL : LSeriesSummable (fun n : ℕ => q1 (n : ZMod 4)) s :=
+    ZMod.LSeriesSummable_of_one_lt_re q1 hs
+  have hsumAlt : Summable (fun k : ℕ => q6 k s) := by
     refine Summable.of_norm_bounded (g := fun k : ℕ => 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(s.re + 1)))
-      ((summable_altTerm_bound (by linarith)).mul_left _) (fun k => norm_altTerm_le k (by linarith))
+      ((q9 (by linarith)).mul_left _) (fun k => q8 k (by linarith))
   have hpart : ∀ K : ℕ,
-      ∑ n ∈ Finset.range (4 * K), LSeries.term (fun n : ℕ => χ4 (n : ZMod 4)) s n =
-      ∑ k ∈ Finset.range K, altTerm k s := by
+      ∑ n ∈ Finset.range (4 * K), LSeries.term (fun n : ℕ => q1 (n : ZMod 4)) s n =
+      ∑ k ∈ Finset.range K, q6 k s := by
     intro K
     induction K with
     | zero => simp
     | succ K ih =>
       rw [show 4 * (K + 1) = 4 * K + 4 by ring, Finset.sum_range_add, ih, Finset.sum_range_succ]
-      have h0 : χ4 ((4 * K : ℕ) : ZMod 4) = 0 := by
-        rw [χ4_apply_nat, ZMod.χ₄_nat_eq_if_mod_four]
+      have h0 : q1 ((4 * K : ℕ) : ZMod 4) = 0 := by
+        rw [q3, ZMod.χ₄_nat_eq_if_mod_four]
         split_ifs <;> norm_num <;> omega
-      have h1 : χ4 ((4 * K + 1 : ℕ) : ZMod 4) = 1 := by
-        rw [χ4_apply_nat, ZMod.χ₄_nat_eq_if_mod_four]
+      have h1 : q1 ((4 * K + 1 : ℕ) : ZMod 4) = 1 := by
+        rw [q3, ZMod.χ₄_nat_eq_if_mod_four]
         split_ifs <;> norm_num <;> omega
-      have h2 : χ4 ((4 * K + 2 : ℕ) : ZMod 4) = 0 := by
-        rw [χ4_apply_nat, ZMod.χ₄_nat_eq_if_mod_four]
+      have h2 : q1 ((4 * K + 2 : ℕ) : ZMod 4) = 0 := by
+        rw [q3, ZMod.χ₄_nat_eq_if_mod_four]
         split_ifs <;> norm_num <;> omega
-      have h3 : χ4 ((4 * K + 3 : ℕ) : ZMod 4) = -1 := by
-        rw [χ4_apply_nat, ZMod.χ₄_nat_eq_if_mod_four]
+      have h3 : q1 ((4 * K + 3 : ℕ) : ZMod 4) = -1 := by
+        rw [q3, ZMod.χ₄_nat_eq_if_mod_four]
         split_ifs <;> norm_num <;> omega
       simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, add_zero]
       simp only [LSeries.term_of_ne_zero (show 4 * K + 1 ≠ 0 by omega),
         LSeries.term_of_ne_zero (show 4 * K + 2 ≠ 0 by omega),
         LSeries.term_of_ne_zero (show 4 * K + 3 ≠ 0 by omega)]
-      have ht0 : LSeries.term (fun n : ℕ => χ4 (n : ZMod 4)) s (4 * K) = 0 := by
+      have ht0 : LSeries.term (fun n : ℕ => q1 (n : ZMod 4)) s (4 * K) = 0 := by
         by_cases hK : 4 * K = 0
         · simp [hK]
         · rw [LSeries.term_of_ne_zero hK, h0, zero_div]
       rw [ht0, h1, h2, h3]
-      simp only [zero_add, altTerm, div_eq_mul_inv, cpow_neg]
+      simp only [zero_add, q6, div_eq_mul_inv, cpow_neg]
       ring
   have ht1 : Tendsto (fun K : ℕ => ∑ n ∈ Finset.range (4 * K),
-      LSeries.term (fun n : ℕ => χ4 (n : ZMod 4)) s n) atTop (𝓝 (LSeries (fun n : ℕ => χ4 (n : ZMod 4)) s)) :=
+      LSeries.term (fun n : ℕ => q1 (n : ZMod 4)) s n) atTop (𝓝 (LSeries (fun n : ℕ => q1 (n : ZMod 4)) s)) :=
     hsumL.hasSum.tendsto_sum_nat.comp (tendsto_atTop_atTop.mpr fun b => ⟨b, fun a ha => by omega⟩)
-  have ht2 : Tendsto (fun K : ℕ => ∑ k ∈ Finset.range K, altTerm k s) atTop
-      (𝓝 (∑' k : ℕ, altTerm k s)) :=
+  have ht2 : Tendsto (fun K : ℕ => ∑ k ∈ Finset.range K, q6 k s) atTop
+      (𝓝 (∑' k : ℕ, q6 k s)) :=
     hsumAlt.hasSum.tendsto_sum_nat
   simp_rw [hpart] at ht1
   exact tendsto_nhds_unique ht1 ht2
 
-private lemma L4_eq_altSum {s : ℂ} (hs : 0 < s.re) :
-    L4 s = ∑' k : ℕ, altTerm k s := by
+private lemma q12 {s : ℂ} (hs : 0 < s.re) :
+    q2 s = ∑' k : ℕ, q6 k s := by
   have hopen : IsOpen {z : ℂ | 0 < z.re} := continuous_re.isOpen_preimage _ isOpen_Ioi
   have hconv : Convex ℝ {z : ℂ | 0 < z.re} := convex_halfSpace_re_gt 0
-  have han1 : AnalyticOnNhd ℂ L4 {z : ℂ | 0 < z.re} :=
-    L4_differentiable.differentiableOn.analyticOnNhd hopen
-  have han2 : AnalyticOnNhd ℂ (fun z => ∑' k : ℕ, altTerm k z) {z : ℂ | 0 < z.re} :=
-    differentiableOn_altSum.analyticOnNhd hopen
+  have han1 : AnalyticOnNhd ℂ q2 {z : ℂ | 0 < z.re} :=
+    q5.differentiableOn.analyticOnNhd hopen
+  have han2 : AnalyticOnNhd ℂ (fun z => ∑' k : ℕ, q6 k z) {z : ℂ | 0 < z.re} :=
+    q10.analyticOnNhd hopen
   have h2 : (2 : ℂ) ∈ {z : ℂ | 0 < z.re} := by simp
-  have hev : L4 =ᶠ[𝓝 (2 : ℂ)] (fun z => ∑' k : ℕ, altTerm k z) := by
+  have hev : q2 =ᶠ[𝓝 (2 : ℂ)] (fun z => ∑' k : ℕ, q6 k z) := by
     refine Filter.eventually_of_mem
       ((continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds (by simp : 1 < (2 : ℂ).re)) ?_
     intro z hz
-    exact L4_eq_altSum_of_one_lt_re hz
+    exact q11 hz
   exact han1.eqOn_of_preconnected_of_eventuallyEq han2 hconv.isPreconnected h2 hev hs
 
-lemma norm_L4_le_of_re_ge {δ : ℝ} (hδ : 0 < δ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, δ ≤ s.re → ‖L4 s‖ ≤ C * ‖s‖ := by
+lemma q13 {δ : ℝ} (hδ : 0 < δ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, δ ≤ s.re → ‖q2 s‖ ≤ C * ‖s‖ := by
   have hsum : Summable (fun k : ℕ => ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1 : ℝ))) :=
-    summable_altTerm_bound hδ
+    q9 hδ
   let S := ∑' k : ℕ, ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1 : ℝ))
   have hSpos : 0 < S := hsum.tsum_pos (fun k => by positivity) 0 (by positivity)
   refine ⟨2 * S, by positivity, fun s hs => ?_⟩
-  rw [L4_eq_altSum (by linarith)]
-  have hnorm_sum : Summable (fun k : ℕ => 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1 : ℝ))) :=
+  rw [q12 (by linarith)]
+  have q51 : Summable (fun k : ℕ => 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1 : ℝ))) :=
     hsum.mul_left _
-  have hle : ∀ k : ℕ, ‖altTerm k s‖ ≤ 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1 : ℝ)) := by
+  have hle : ∀ k : ℕ, ‖q6 k s‖ ≤ 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1 : ℝ)) := by
     intro k
-    refine (norm_altTerm_le k (by linarith)).trans ?_
+    refine (q8 k (by linarith)).trans ?_
     exact mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_exponent_le (by norm_cast; omega) (by linarith)) (by positivity)
-  have h1 := norm_tsum_le_tsum_norm (Summable.of_norm_bounded hnorm_sum hle).norm
-  have h2 := Summable.tsum_le_tsum hle (Summable.of_norm_bounded hnorm_sum hle).norm hnorm_sum
+  have h1 := norm_tsum_le_tsum_norm (Summable.of_norm_bounded q51 hle).norm
+  have h2 := Summable.tsum_le_tsum hle (Summable.of_norm_bounded q51 hle).norm q51
   calc
-    ‖∑' k : ℕ, altTerm k s‖ ≤ ∑' k : ℕ, ‖altTerm k s‖ := h1
+    ‖∑' k : ℕ, q6 k s‖ ≤ ∑' k : ℕ, ‖q6 k s‖ := h1
     _ ≤ ∑' k : ℕ, 2 * ‖s‖ * ((4 * k + 1 : ℕ) : ℝ) ^ (-(δ + 1 : ℝ)) := h2
     _ = 2 * ‖s‖ * S := tsum_mul_left
     _ = (2 * S) * ‖s‖ := by ring
 
 open scoped ArithmeticFunction.Moebius in
 
-lemma norm_LFunction_two_lower (χ : DirichletCharacter ℂ 4) :
+lemma q14 (χ : DirichletCharacter ℂ 4) :
     ∃ b : ℝ, 0 < b ∧ ∀ s : ℂ, s.re = 2 → b ≤ ‖DirichletCharacter.LFunction χ s‖ := by
   let f : ℕ → ℂ := (fun n : ℕ => (χ n : ℂ)) * (fun n : ℕ => (μ n : ℂ))
   have hsum : LSeriesSummable f 2 := DirichletCharacter.LSeriesSummable_mul χ
@@ -257,7 +257,7 @@ lemma norm_LFunction_two_lower (χ : DirichletCharacter ℂ 4) :
   rw [DirichletCharacter.LFunction_eq_LSeries χ h1, div_le_iff₀ hB, ← hp]
   exact mul_le_mul_of_nonneg_left hbound (norm_nonneg _)
 
-private lemma log_block_bound {C : ℝ} (hC : 0 < C) (n : ℕ) :
+private lemma q15 {C : ℝ} (hC : 0 < C) (n : ℕ) :
     2*C * (Real.log ((n : ℝ)+3))^2 / (1/4+(n : ℝ)^2) ≤
       2048*C*(1/|(n : ℝ)+3|^(3/2 : ℝ)) := by
   let a := (n : ℝ) + 3
@@ -281,11 +281,11 @@ private lemma log_block_bound {C : ℝ} (hC : 0 < C) (n : ℕ) :
     _ = 32*C*a^2 := by rw [← hpow]; ring
     _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hd hC.le]
 
-end OMA.ChebyshevZeroCount
+end OMA.q42
 
-namespace OMA.ChebyshevLocal
+namespace OMA.q43
 
-theorem borelCaratheodory_sub_center {f : ℂ → ℂ} {z₀ z : ℂ} {M R r : ℝ}
+theorem q16 {f : ℂ → ℂ} {z₀ z : ℂ} {M R r : ℝ}
     (hR : 0 < R) (hrR : r < R)
     (hf : DifferentiableOn ℂ f (Metric.ball z₀ R))
     (hre : ∀ w ∈ Metric.ball z₀ R, (f w).re ≤ M)
@@ -351,10 +351,10 @@ theorem borelCaratheodory_sub_center {f : ℂ → ℂ} {z₀ z : ℂ} {M R r : �
   linarith [show (2 * r / (R - r)) * (M - (f z₀).re + ε) =
       (2 * r / (R - r)) * (M - (f z₀).re) + (2 * r / (R - r)) * ε by ring]
 
-def blaschkeFactor (s₀ : ℂ) (R : ℝ) (ρ z : ℂ) : ℂ :=
+def q17 (s₀ : ℂ) (R : ℝ) (ρ z : ℂ) : ℂ :=
   (R : ℂ) * (z - ρ) / ((R : ℂ) ^ 2 - starRingEnd ℂ (ρ - s₀) * (z - s₀))
 
-lemma blaschkeFactor_denom_ne_zero {s₀ ρ z : ℂ} {R : ℝ}
+lemma q18 {s₀ ρ z : ℂ} {R : ℝ}
     (hR : 0 < R) (hρ : ‖ρ - s₀‖ < R) (hz : ‖z - s₀‖ ≤ R) :
     (R : ℂ) ^ 2 - starRingEnd ℂ (ρ - s₀) * (z - s₀) ≠ 0 := by
   intro h0
@@ -364,12 +364,12 @@ lemma blaschkeFactor_denom_ne_zero {s₀ ρ z : ℂ} {R : ℝ}
   have hlt : ‖ρ - s₀‖ * ‖z - s₀‖ < R ^ 2 := by nlinarith [norm_nonneg (ρ - s₀), norm_nonneg (z - s₀)]
   linarith
 
-theorem blaschkeFactor_norm_eq_one_on_sphere {s₀ ρ z : ℂ} {R : ℝ}
+theorem q19 {s₀ ρ z : ℂ} {R : ℝ}
     (hR : 0 < R) (hρ : ‖ρ - s₀‖ < R) (hz : z ∈ Metric.sphere s₀ R) :
-    ‖blaschkeFactor s₀ R ρ z‖ = 1 := by
+    ‖q17 s₀ R ρ z‖ = 1 := by
   rw [Metric.mem_sphere, dist_eq_norm] at hz
-  have hden := blaschkeFactor_denom_ne_zero hR hρ hz.le
-  unfold blaschkeFactor
+  have hden := q18 hR hρ hz.le
+  unfold q17
   rw [norm_div, div_eq_one_iff_eq (norm_ne_zero_iff.mpr hden)]
   
   have hsq : ‖(R : ℂ) * (z - ρ)‖ ^ 2 = ‖(R : ℂ) ^ 2 - starRingEnd ℂ (ρ - s₀) * (z - s₀)‖ ^ 2 := by
@@ -401,22 +401,22 @@ theorem blaschkeFactor_norm_eq_one_on_sphere {s₀ ρ z : ℂ} {R : ℝ}
   nlinarith [norm_nonneg ((R : ℂ) * (z - ρ)),
     norm_nonneg ((R : ℂ) ^ 2 - starRingEnd ℂ (ρ - s₀) * (z - s₀))]
 
-theorem blaschkeFactor_eval_center {s₀ ρ : ℂ} {R : ℝ} (hR : 0 < R) :
-    blaschkeFactor s₀ R ρ s₀ = -(ρ - s₀) / (R : ℂ) := by
-  unfold blaschkeFactor
+theorem q20 {s₀ ρ : ℂ} {R : ℝ} (hR : 0 < R) :
+    q17 s₀ R ρ s₀ = -(ρ - s₀) / (R : ℂ) := by
+  unfold q17
   have hRne : (R : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hR.ne'
   simp only [sub_self, mul_zero, sub_zero]
   field_simp [hRne]
   ring
 
-theorem blaschkeFactor_norm_center {s₀ ρ : ℂ} {R : ℝ} (hR : 0 < R) :
-    ‖blaschkeFactor s₀ R ρ s₀‖ = ‖ρ - s₀‖ / R := by
-  rw [blaschkeFactor_eval_center hR, norm_div, norm_neg, Complex.norm_real,
+theorem q21 {s₀ ρ : ℂ} {R : ℝ} (hR : 0 < R) :
+    ‖q17 s₀ R ρ s₀‖ = ‖ρ - s₀‖ / R := by
+  rw [q20 hR, norm_div, norm_neg, Complex.norm_real,
     Real.norm_of_nonneg hR.le]
 
 set_option maxHeartbeats 2000000 in
 
-theorem exists_blaschke_factorization {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ : ℝ}
+theorem q22 {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ : ℝ}
     (hr : 0 < r) (hrR : r < R)
     (hg : AnalyticOnNhd ℂ g (Metric.closedBall s₀ R))
     (hg0 : g s₀ ≠ 0)
@@ -427,7 +427,7 @@ theorem exists_blaschke_factorization {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ :
       AnalyticOnNhd ℂ h (Metric.closedBall s₀ R) ∧
       (∀ z ∈ Metric.closedBall s₀ r, h z ≠ 0) ∧
       (∀ z ∈ Metric.closedBall s₀ R,
-        g z = h z * (L.map (fun ρ => blaschkeFactor s₀ R ρ z)).prod) ∧
+        g z = h z * (L.map (fun ρ => q17 s₀ R ρ z)).prod) ∧
       (∀ z ∈ Metric.closedBall s₀ R, ‖h z‖ ≤ M₀) := by
   have hR : 0 < R := lt_trans hr hrR
   set q : ℝ := R / r with hq_def
@@ -462,7 +462,7 @@ theorem exists_blaschke_factorization {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ :
         AnalyticOnNhd ℂ h (Metric.closedBall s₀ R) ∧
         (∀ z ∈ Metric.closedBall s₀ r, h z ≠ 0) ∧
         (∀ z ∈ Metric.closedBall s₀ R,
-          f z = h z * (L.map (fun ρ => blaschkeFactor s₀ R ρ z)).prod) ∧
+          f z = h z * (L.map (fun ρ => q17 s₀ R ρ z)).prod) ∧
         (∀ z ∈ Metric.closedBall s₀ R, ‖h z‖ ≤ M₀) := by
     intro n
     induction n with
@@ -519,16 +519,16 @@ theorem exists_blaschke_factorization {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ :
               (analyticOnNhd_const.mul (analyticOnNhd_id.sub analyticOnNhd_const))).div
               analyticOnNhd_const) fun z _ => Complex.ofReal_ne_zero.mpr hR.ne')
           exact hlin_an.mul hds_an
-        have hfac : ∀ z ∈ Metric.closedBall s₀ R, f z = f₁ z * blaschkeFactor s₀ R ρ z := by
+        have hfac : ∀ z ∈ Metric.closedBall s₀ R, f z = f₁ z * q17 s₀ R ρ z := by
           intro z hz
           have hRne : (R : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hR.ne'
-          have hden := blaschkeFactor_denom_ne_zero hR hρ_lt
+          have hden := q18 hR hρ_lt
             (by simpa [Metric.mem_closedBall, dist_eq_norm] using hz)
           have hds_eq : (z - ρ) * dslope f ρ z = f z := by
             have := sub_smul_dslope f ρ z
             rw [hρ_zero, sub_zero, smul_eq_mul] at this
             exact this
-          dsimp only [f₁, blaschkeFactor]
+          dsimp only [f₁, q17]
           calc f z = (z - ρ) * dslope f ρ z := hds_eq.symm
             _ = (((R : ℂ) ^ 2 - starRingEnd ℂ (ρ - s₀) * (z - s₀)) / (R : ℂ) * dslope f ρ z) *
                 ((R : ℂ) * (z - ρ) / ((R : ℂ) ^ 2 - starRingEnd ℂ (ρ - s₀) * (z - s₀))) := by
@@ -541,12 +541,12 @@ theorem exists_blaschke_factorization {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ :
         have hf₁M : ∀ z ∈ Metric.sphere s₀ R, ‖f₁ z‖ ≤ M₀ := by
           intro z hz
           have h1 := congrArg norm (hfac z (Metric.sphere_subset_closedBall hz))
-          rw [norm_mul, blaschkeFactor_norm_eq_one_on_sphere hR hρ_lt hz, mul_one] at h1
+          rw [norm_mul, q19 hR hρ_lt hz, mul_one] at h1
           rw [← h1]
           exact hfM z hz
         have hgrowth : ‖f s₀‖ * q ≤ ‖f₁ s₀‖ := by
           have h1 := congrArg norm (hfac s₀ (Metric.mem_closedBall_self hR.le))
-          rw [norm_mul, blaschkeFactor_norm_center hR] at h1
+          rw [norm_mul, q21 hR] at h1
           have hpos_ρ : 0 < ‖ρ - s₀‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hρ_ne)
           have hle : ‖ρ - s₀‖ / R ≤ r / R := div_le_div_of_nonneg_right hρ_norm hR.le
           have h2 : ‖f s₀‖ ≤ ‖f₁ s₀‖ * (r / R) := by
@@ -576,21 +576,21 @@ theorem exists_blaschke_factorization {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ :
     obtain ⟨hρ_mem, hρ_ne⟩ := hL ρ hρ
     refine ⟨hρ_mem, hρ_ne, ?_⟩
     rw [hh_eq ρ (Metric.closedBall_subset_closedBall hrR.le hρ_mem)]
-    have hzero_fac : blaschkeFactor s₀ R ρ ρ = 0 := by simp [blaschkeFactor]
-    have hprod_zero : (L.map (fun w => blaschkeFactor s₀ R w ρ)).prod = 0 :=
+    have hzero_fac : q17 s₀ R ρ ρ = 0 := by simp [q17]
+    have hprod_zero : (L.map (fun w => q17 s₀ R w ρ)).prod = 0 :=
       List.prod_eq_zero (List.mem_map.mpr ⟨ρ, hρ, hzero_fac⟩)
     rw [hprod_zero, mul_zero]
   · intro ρ hρ_mem hρ_zero
     have hprod := hh_eq ρ (Metric.closedBall_subset_closedBall hrR.le hρ_mem)
     rw [hρ_zero] at hprod
-    have h0 : (L.map (fun w => blaschkeFactor s₀ R w ρ)).prod = 0 :=
+    have h0 : (L.map (fun w => q17 s₀ R w ρ)).prod = 0 :=
       (mul_eq_zero.mp hprod.symm).resolve_left (hh_nz ρ hρ_mem)
     obtain ⟨w, hwL, hBw⟩ := List.mem_map.mp (List.prod_eq_zero_iff.mp h0)
-    have hden := blaschkeFactor_denom_ne_zero hR
+    have hden := q18 hR
       (lt_of_le_of_lt (by simpa [Metric.mem_closedBall, dist_eq_norm] using (hL w hwL).1) hrR)
       (by simpa [Metric.mem_closedBall, dist_eq_norm] using
         Metric.closedBall_subset_closedBall hrR.le hρ_mem)
-    unfold blaschkeFactor at hBw
+    unfold q17 at hBw
     have hnum : (R : ℂ) * (ρ - w) = 0 := (div_eq_zero_iff.mp hBw).resolve_right hden
     have hρw : ρ = w := sub_eq_zero.mp ((mul_eq_zero.mp hnum).resolve_left
       (Complex.ofReal_ne_zero.mpr hR.ne'))
@@ -598,7 +598,7 @@ theorem exists_blaschke_factorization {g : ℂ → ℂ} {s₀ : ℂ} {R r M₀ :
 
 set_option maxHeartbeats 2000000 in
 
-theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : ℝ}
+theorem q23 {H : ℂ → ℂ} {s₀ z : ℂ} {r : ℝ}
     (hH : DifferentiableOn ℂ H (Metric.ball s₀ r)) (hz : z ∈ Metric.ball s₀ r) :
     HasDerivAt (fun w : ℂ => ∫ u in (0 : ℝ)..1, (w - s₀) * H (s₀ + (u : ℂ) * (w - s₀))) (H z) z := by
   have hH_an : AnalyticOnNhd ℂ H (Metric.ball s₀ r) := hH.analyticOnNhd Metric.isOpen_ball
@@ -609,7 +609,7 @@ theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : �
   have hδ0 : 0 < δ := by
     rw [Metric.mem_ball, dist_eq_norm] at hz
     linarith
-  have hmem_ball : ∀ w ∈ Metric.closedBall z δ, ∀ u ∈ Set.Icc (0 : ℝ) 1,
+  have q50 : ∀ w ∈ Metric.closedBall z δ, ∀ u ∈ Set.Icc (0 : ℝ) 1,
       s₀ + (u : ℂ) * (w - s₀) ∈ Metric.ball s₀ r := by
     intro w hw u hu
     rw [Metric.mem_closedBall, dist_eq_norm] at hw
@@ -631,7 +631,7 @@ theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : �
   have hK_comp : IsCompact K := ((isCompact_closedBall z δ).prod isCompact_Icc).image hΦ_cont
   have hK_sub : K ⊆ Metric.ball s₀ r := by
     rintro _ ⟨⟨w, u⟩, ⟨hw, hu⟩, rfl⟩
-    exact hmem_ball w hw u hu
+    exact q50 w hw u hu
   obtain ⟨M₁, hM₁⟩ := hK_comp.exists_bound_of_continuousOn (hH_cont.mono hK_sub)
   obtain ⟨M₂, hM₂⟩ := hK_comp.exists_bound_of_continuousOn (hH'_cont.mono hK_sub)
   set B : ℝ := |M₁| + (‖z - s₀‖ + δ) * |M₂|
@@ -649,13 +649,13 @@ theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : �
       have hcw : ContinuousOn (fun u : ℝ => (w - s₀) * H (s₀ + (u : ℂ) * (w - s₀))) (Set.uIcc 0 1) := by
         rw [Set.uIcc_of_le zero_le_one]
         refine continuousOn_const.mul (hH_cont.comp ?_ fun u hu =>
-          hmem_ball w (Metric.ball_subset_closedBall hw) u hu)
+          q50 w (Metric.ball_subset_closedBall hw) u hu)
         exact continuousOn_const.add (Complex.continuous_ofReal.continuousOn.mul continuousOn_const)
       exact (hcw.mono Set.uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc
     · have hcz : ContinuousOn (fun u : ℝ => (z - s₀) * H (s₀ + (u : ℂ) * (z - s₀))) (Set.uIcc 0 1) := by
         rw [Set.uIcc_of_le zero_le_one]
         refine continuousOn_const.mul (hH_cont.comp ?_ fun u hu =>
-          hmem_ball z (Metric.mem_closedBall_self hδ0.le) u hu)
+          q50 z (Metric.mem_closedBall_self hδ0.le) u hu)
         exact continuousOn_const.add (Complex.continuous_ofReal.continuousOn.mul continuousOn_const)
       exact hcz.intervalIntegrable
     · have hcz' : ContinuousOn (fun u : ℝ =>
@@ -664,9 +664,9 @@ theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : �
         rw [Set.uIcc_of_le zero_le_one]
         have hcomp : ContinuousOn (fun u : ℝ => s₀ + (u : ℂ) * (z - s₀)) (Set.Icc 0 1) :=
           continuousOn_const.add (Complex.continuous_ofReal.continuousOn.mul continuousOn_const)
-        exact (hH_cont.comp hcomp fun u hu => hmem_ball z (Metric.mem_closedBall_self hδ0.le) u hu).add
+        exact (hH_cont.comp hcomp fun u hu => q50 z (Metric.mem_closedBall_self hδ0.le) u hu).add
           (continuousOn_const.mul (Complex.continuous_ofReal.continuousOn.mul
-            (hH'_cont.comp hcomp fun u hu => hmem_ball z (Metric.mem_closedBall_self hδ0.le) u hu)))
+            (hH'_cont.comp hcomp fun u hu => q50 z (Metric.mem_closedBall_self hδ0.le) u hu)))
       exact (hcz'.mono Set.uIoc_subset_uIcc).aestronglyMeasurable measurableSet_uIoc
     · refine Eventually.of_forall fun u hu w hw => ?_
       rw [Set.uIoc_of_le zero_le_one] at hu
@@ -698,7 +698,7 @@ theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : �
     · refine Eventually.of_forall fun u hu w hw => ?_
       rw [Set.uIoc_of_le zero_le_one] at hu
       have hu_cc : u ∈ Set.Icc (0 : ℝ) 1 := ⟨hu.1.le, hu.2⟩
-      have hmem := hmem_ball w (Metric.ball_subset_closedBall hw) u hu_cc
+      have hmem := q50 w (Metric.ball_subset_closedBall hw) u hu_cc
       have hH_at : HasDerivAt H (deriv H (s₀ + (u : ℂ) * (w - s₀))) (s₀ + (u : ℂ) * (w - s₀)) :=
         (hH.differentiableAt (Metric.isOpen_ball.mem_nhds hmem)).hasDerivAt
       have hlin : HasDerivAt (fun x : ℂ => s₀ + (u : ℂ) * (x - s₀)) (u : ℂ) w := by
@@ -717,7 +717,7 @@ theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : �
           (H (s₀ + (u : ℂ) * (z - s₀)) + (z - s₀) * ((u : ℂ) * deriv H (s₀ + (u : ℂ) * (z - s₀)))) u := by
       intro u hu
       rw [Set.uIcc_of_le zero_le_one] at hu
-      have hmem := hmem_ball z (Metric.mem_closedBall_self hδ0.le) u hu
+      have hmem := q50 z (Metric.mem_closedBall_self hδ0.le) u hu
       have hH_at : HasDerivAt H (deriv H (s₀ + (u : ℂ) * (z - s₀))) (s₀ + (u : ℂ) * (z - s₀)) :=
         (hH.differentiableAt (Metric.isOpen_ball.mem_nhds hmem)).hasDerivAt
       have hlin : HasDerivAt (fun t : ℝ => s₀ + (t : ℂ) * (z - s₀)) (z - s₀) u := by
@@ -735,14 +735,14 @@ theorem hasDerivAt_radial_primitive_ball {H : ℂ → ℂ} {s₀ z : ℂ} {r : �
       rw [Set.uIcc_of_le zero_le_one]
       have hcomp : ContinuousOn (fun u : ℝ => s₀ + (u : ℂ) * (z - s₀)) (Set.Icc 0 1) :=
         continuousOn_const.add (Complex.continuous_ofReal.continuousOn.mul continuousOn_const)
-      exact (hH_cont.comp hcomp fun u hu => hmem_ball z (Metric.mem_closedBall_self hδ0.le) u hu).add
+      exact (hH_cont.comp hcomp fun u hu => q50 z (Metric.mem_closedBall_self hδ0.le) u hu).add
         (continuousOn_const.mul (Complex.continuous_ofReal.continuousOn.mul
-          (hH'_cont.comp hcomp fun u hu => hmem_ball z (Metric.mem_closedBall_self hδ0.le) u hu)))
+          (hH'_cont.comp hcomp fun u hu => q50 z (Metric.mem_closedBall_self hδ0.le) u hu)))
     have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv_u hcont_u.intervalIntegrable
     simpa using h
   rwa [hftc] at hstep
 
-theorem exists_holomorphic_log_ball {h : ℂ → ℂ} {s₀ : ℂ} {r : ℝ} (hr : 0 < r)
+theorem q24 {h : ℂ → ℂ} {s₀ : ℂ} {r : ℝ} (hr : 0 < r)
     (hh : DifferentiableOn ℂ h (Metric.ball s₀ r))
     (hnz : ∀ z ∈ Metric.ball s₀ r, h z ≠ 0) :
     ∃ L : ℂ → ℂ, L s₀ = 0 ∧
@@ -754,7 +754,7 @@ theorem exists_holomorphic_log_ball {h : ℂ → ℂ} {s₀ : ℂ} {r : ℝ} (hr
   set L : ℂ → ℂ := fun w => ∫ u in (0 : ℝ)..1, (w - s₀) * H (s₀ + (u : ℂ) * (w - s₀))
   have hL0 : L s₀ = 0 := by simp [L]
   have hL_deriv : ∀ z ∈ Metric.ball s₀ r, HasDerivAt L (H z) z :=
-    fun z hz => hasDerivAt_radial_primitive_ball hH_diff hz
+    fun z hz => q23 hH_diff hz
   refine ⟨L, hL0, hL_deriv, fun z hz => ?_⟩
   
   set q : ℂ → ℂ := fun w => h w * cexp (-L w)
@@ -769,7 +769,7 @@ theorem exists_holomorphic_log_ball {h : ℂ → ℂ} {s₀ : ℂ} {r : ℝ} (hr
     have hne := hnz w hw
     field_simp [hne]
     ring
-  have hq_const : q z = q s₀ := by
+  have q52 : q z = q s₀ := by
     have hconv : Convex ℝ (Metric.ball s₀ r) := convex_ball s₀ r
     refine hconv.is_const_of_fderivWithin_eq_zero
       (fun w hw => ((hq_deriv w hw).hasFDerivAt.restrictScalars ℝ).differentiableAt.differentiableWithinAt) ?_
@@ -780,15 +780,15 @@ theorem exists_holomorphic_log_ball {h : ℂ → ℂ} {s₀ : ℂ} {r : ℝ} (hr
     simp
   have hqs₀ : q s₀ = h s₀ := by simp [q, hL0]
   have hhz₀ : h s₀ ≠ 0 := hnz s₀ (Metric.mem_ball_self hr)
-  rw [hqs₀] at hq_const
-  dsimp only [q] at hq_const
+  rw [hqs₀] at q52
+  dsimp only [q] at q52
   have hmul : h z = h s₀ * cexp (L z) := by
     calc h z = (h z * cexp (-L z)) * cexp (L z) := by
           rw [mul_assoc, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero, mul_one]
-      _ = h s₀ * cexp (L z) := by rw [hq_const]
+      _ = h s₀ * cexp (L z) := by rw [q52]
   rw [hmul, mul_div_cancel_left₀ _ hhz₀]
 
-private lemma hasDerivAt_logDeriv_list_prod {s₀ : ℂ} {L : List ℂ} {F : ℂ → ℂ → ℂ} {F' : ℂ → ℂ}
+private lemma q25 {s₀ : ℂ} {L : List ℂ} {F : ℂ → ℂ → ℂ} {F' : ℂ → ℂ}
     (hd : ∀ ρ ∈ L, HasDerivAt (F ρ) (F' ρ) s₀)
     (hnz : ∀ ρ ∈ L, F ρ s₀ ≠ 0) :
     HasDerivAt (fun z => (L.map (fun ρ => F ρ z)).prod)
@@ -808,27 +808,27 @@ private lemma hasDerivAt_logDeriv_list_prod {s₀ : ℂ} {L : List ℂ} {F : ℂ
     simp only [List.map_cons, List.prod_cons, List.sum_cons]
     field_simp [ha_nz]
 
-private lemma norm_center_prod {c : ℂ} (Z : List ℂ)
+private lemma q26 {c : ℂ} (Z : List ℂ)
     (hZ : ∀ ρ ∈ Z, ρ ∈ closedBall c (11/6)) :
-    ‖(Z.map (fun ρ => blaschkeFactor c (15/8) ρ c)).prod‖ ≤ (44/45 : ℝ)^Z.length := by
+    ‖(Z.map (fun ρ => q17 c (15/8) ρ c)).prod‖ ≤ (44/45 : ℝ)^Z.length := by
   induction Z with
   | nil => simp
   | cons a Z ih =>
     simp only [List.map_cons, List.prod_cons, norm_mul, List.length_cons, pow_succ]
-    rw [mul_comm, blaschkeFactor_norm_center (by norm_num)]
+    rw [mul_comm, q21 (by norm_num)]
     apply mul_le_mul (ih (fun ρ hρ => hZ _ (List.mem_cons_of_mem _ hρ))) _ (by positivity)
       (by positivity)
     have h := hZ a (List.mem_cons_self ..)
     rw [mem_closedBall, dist_eq_norm] at h
     linarith
 
-private lemma deriv_zero_free_factor {h : ℂ → ℂ} {c z : ℂ} {A : ℝ}
+private lemma q27 {h : ℂ → ℂ} {c z : ℂ} {A : ℝ}
     (hd : DifferentiableOn ℂ h (ball c (11/6)))
     (hn : ∀ w ∈ ball c (11/6), h w ≠ 0)
     (hA : ∀ w ∈ ball c (11/6), ‖h w‖ ≤ A * ‖h c‖)
     (hz : z ∈ closedBall c (7/4)) :
     ‖deriv h z / h z‖ ≤ 5000 * Real.log A := by
-  obtain ⟨L,h0,hL,he⟩ := exists_holomorphic_log_ball (by norm_num) hd hn
+  obtain ⟨L,h0,hL,he⟩ := q24 (by norm_num) hd hn
   have hLd : DifferentiableOn ℂ L (ball c (11/6)) :=
     fun w hw => (hL w hw).differentiableAt.differentiableWithinAt
   have hc : 0 < ‖h c‖ := norm_pos_iff.mpr (hn _ (mem_ball_self (by norm_num)))
@@ -848,7 +848,7 @@ private lemma deriv_zero_free_factor {h : ℂ → ℂ} {c z : ℂ} {A : ℝ}
     have hw' : ‖w-c‖ ≤ 43/24 := by
       rw [← dist_eq_norm]
       linarith [dist_triangle w z c, mem_sphere.mp hw, mem_closedBall.mp hz]
-    have hh := borelCaratheodory_sub_center (by norm_num) (by norm_num) hLd hre hw'
+    have hh := q16 (by norm_num) (by norm_num) hLd hre hw'
     rw [h0, sub_zero, zero_re, sub_zero] at hh
     norm_num at hh
     linarith
@@ -857,33 +857,33 @@ private lemma deriv_zero_free_factor {h : ℂ → ℂ} {c z : ℂ} {A : ℝ}
   rw [(hL _ hz').deriv] at hh
   linarith [hre c (mem_ball_self (by norm_num)), show (L c).re = 0 by simp [h0]]
 
-private def reflectionTerm (c ρ z : ℂ) :=
+private def q28 (c ρ z : ℂ) :=
   starRingEnd ℂ (ρ-c) / ((15/8 : ℂ)^2 - starRingEnd ℂ (ρ-c)*(z-c))
 
-private lemma norm_reflectionTerm {c ρ z : ℂ} (hρ : ρ ∈ closedBall c (11/6))
-    (hz : z ∈ closedBall c (7/4)) : ‖reflectionTerm c ρ z‖ ≤ 8 := by
+private lemma q29 {c ρ z : ℂ} (hρ : ρ ∈ closedBall c (11/6))
+    (hz : z ∈ closedBall c (7/4)) : ‖q28 c ρ z‖ ≤ 8 := by
   rw [mem_closedBall, dist_eq_norm] at hρ hz
   have hm := mul_le_mul hρ hz (norm_nonneg _) (by norm_num)
   have h := norm_sub_norm_le ((15/8 : ℂ)^2) (starRingEnd ℂ (ρ-c)*(z-c))
   rw [norm_pow, norm_mul, Complex.norm_conj] at h
   rw [norm_div] at h
   norm_num only [Complex.norm_ofNat, Nat.cast_ofNat] at h
-  unfold reflectionTerm
+  unfold q28
   rw [norm_div, Complex.norm_conj, div_le_iff₀ (by linarith)]
   linarith
 
-private lemma factor_deriv {c ρ z : ℂ} (hρ : ρ ∈ closedBall c (11/6))
+private lemma q30 {c ρ z : ℂ} (hρ : ρ ∈ closedBall c (11/6))
     (hz : z ∈ closedBall c (7/4)) (hn : z ≠ ρ) :
-    HasDerivAt (blaschkeFactor c (15/8) ρ)
-      (blaschkeFactor c (15/8) ρ z * (1/(z-ρ) + reflectionTerm c ρ z)) z := by
+    HasDerivAt (q17 c (15/8) ρ)
+      (q17 c (15/8) ρ z * (1/(z-ρ) + q28 c ρ z)) z := by
   rw [mem_closedBall, dist_eq_norm] at hρ hz
-  have hden := blaschkeFactor_denom_ne_zero (R := 15/8) (by norm_num)
+  have hden := q18 (R := 15/8) (by norm_num)
     (lt_of_le_of_lt hρ (by norm_num)) (hz.trans (by norm_num))
   push_cast at hden
   have h := ((((hasDerivAt_id z).sub_const ρ).const_mul (15/8 : ℂ)).div
     ((((hasDerivAt_id z).sub_const c).const_mul (starRingEnd ℂ (ρ-c))).const_sub ((15/8 : ℂ)^2))
     hden)
-  unfold blaschkeFactor
+  unfold q17
   push_cast
   apply h.congr_deriv
   let D := (15/8 : ℂ)^2 - starRingEnd ℂ (ρ-c)*(z-c)
@@ -895,18 +895,18 @@ private lemma factor_deriv {c ρ z : ℂ} (hρ : ρ ∈ closedBall c (11/6))
   field_simp [hD,hu]
   ring
 
-private lemma sum_reflections_bound {c z : ℂ} (Z : List ℂ)
+private lemma q31 {c z : ℂ} (Z : List ℂ)
     (hZ : ∀ ρ ∈ Z, ρ ∈ closedBall c (11/6)) (hz : z ∈ closedBall c (7/4)) :
-    ‖(Z.map (fun ρ => reflectionTerm c ρ z)).sum‖ ≤ 8 * Z.length := by
+    ‖(Z.map (fun ρ => q28 c ρ z)).sum‖ ≤ 8 * Z.length := by
   induction Z with
   | nil => simp
   | cons a Z ih =>
     simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
     have h := ih (fun ρ hρ => hZ _ (List.mem_cons_of_mem _ hρ))
-    linarith [norm_add_le (reflectionTerm c a z) ((Z.map (fun ρ => reflectionTerm c ρ z)).sum),
-      norm_reflectionTerm (hZ _ (List.mem_cons_self ..)) hz]
+    linarith [norm_add_le (q28 c a z) ((Z.map (fun ρ => q28 c ρ z)).sum),
+      q29 (hZ _ (List.mem_cons_self ..)) hz]
 
-theorem local_poles {f : ℂ → ℂ} {c : ℂ} {A : ℝ} (hA : 1 ≤ A)
+theorem q32 {f : ℂ → ℂ} {c : ℂ} {A : ℝ} (hA : 1 ≤ A)
     (hf : AnalyticOnNhd ℂ f (closedBall c (15/8))) (hc : f c ≠ 0)
     (hmax : ∀ w ∈ sphere c (15/8), ‖f w‖ ≤ A * ‖f c‖) :
     ∃ Z : List ℂ,
@@ -915,14 +915,14 @@ theorem local_poles {f : ℂ → ℂ} {c : ℂ} {A : ℝ} (hA : 1 ≤ A)
       ∀ z ∈ closedBall c (7/4), f z ≠ 0 →
         ‖deriv f z / f z - (Z.map (fun ρ => 1/(z-ρ))).sum‖ ≤
           (5000 + 8 / Real.log (45/44)) * Real.log A := by
-  obtain ⟨Z,h,hZ,_,hhol,hnz,hfac,hbound⟩ := exists_blaschke_factorization
+  obtain ⟨Z,h,hZ,_,hhol,hnz,hfac,hbound⟩ := q22
     (r := 11/6) (by norm_num) (by norm_num) hf hc hmax
-  let P := fun w => (Z.map (fun ρ => blaschkeFactor c (15/8) ρ w)).prod
+  let P := fun w => (Z.map (fun ρ => q17 c (15/8) ρ w)).prod
   have hcen : f c = h c * P c := hfac _ (mem_closedBall_self (by norm_num))
   have hncen := congrArg norm hcen
   rw [norm_mul] at hncen
   have hZr := fun ρ hρ => (hZ ρ hρ).1
-  have hP := norm_center_prod Z hZr
+  have hP := q26 Z hZr
   change ‖P c‖ ≤ _ at hP
   have hP1 : (44/45:ℝ)^Z.length ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   have hch : ‖f c‖ ≤ ‖h c‖ := by
@@ -950,20 +950,20 @@ theorem local_poles {f : ℂ → ℂ} {c : ℂ} {A : ℝ} (hA : 1 ≤ A)
     closedBall_subset_ball (by norm_num : (7/4 : ℝ) < 15/8) hz
   have hhz := hnz z (closedBall_subset_closedBall (by norm_num) hz)
   have hhd := (hhol _ (ball_subset_closedBall hzbig)).differentiableAt
-  have hb := deriv_zero_free_factor (hhol.differentiableOn.mono hsmall)
+  have hb := q27 (hhol.differentiableOn.mono hsmall)
     (fun w hw => hnz w (ball_subset_closedBall hw))
     (fun w hw => (hbound w (hsmall hw)).trans (mul_le_mul_of_nonneg_left hch (by linarith))) hz
-  let B := fun ρ => blaschkeFactor c (15/8) ρ
-  let d := fun ρ => 1/(z-ρ) + reflectionTerm c ρ z
+  let B := fun ρ => q17 c (15/8) ρ
+  let d := fun ρ => 1/(z-ρ) + q28 c ρ z
   have hzp (ρ : ℂ) (hρ : ρ ∈ Z) : z ≠ ρ := fun he => hfz (he ▸ (hZ _ hρ).2.2)
   have hden (ρ : ℂ) (hρ : ρ ∈ Z) : B ρ z ≠ 0 := by
     have hr : ‖ρ-c‖ ≤ 11/6 := by simpa [mem_closedBall,dist_eq_norm] using hZr _ hρ
     have hzB : ‖z-c‖ ≤ 15/8 := by simpa [dist_eq_norm] using (mem_ball.mp hzbig).le
-    have hd := blaschkeFactor_denom_ne_zero (R := 15/8) (by norm_num)
+    have hd := q18 (R := 15/8) (by norm_num)
       (lt_of_le_of_lt hr (by norm_num)) hzB
     exact div_ne_zero (mul_ne_zero (by norm_num) (sub_ne_zero.mpr (hzp _ hρ))) hd
-  have hPd := hasDerivAt_logDeriv_list_prod (L := Z) (s₀ := z) (F := B)
-    (F' := fun ρ => B ρ z * d ρ) (fun ρ hρ => factor_deriv (hZr _ hρ) hz (hzp _ hρ)) hden
+  have hPd := q25 (L := Z) (s₀ := z) (F := B)
+    (F' := fun ρ => B ρ z * d ρ) (fun ρ hρ => q30 (hZr _ hρ) hz (hzp _ hρ)) hden
   have heq : (Z.map (fun ρ => B ρ z * d ρ / B ρ z)) = Z.map d :=
     List.map_congr_left fun ρ hρ => mul_div_cancel_left₀ _ (hden _ hρ)
   rw [heq] at hPd
@@ -973,31 +973,31 @@ theorem local_poles {f : ℂ → ℂ} {c : ℂ} {A : ℝ} (hA : 1 ≤ A)
   have hfact : f z = h z * P z := hev.eq_of_nhds
   have hpnz : P z ≠ 0 := right_ne_zero_of_mul (hfact ▸ hfz)
   have hsplit : (Z.map d).sum = (Z.map (fun ρ => 1/(z-ρ))).sum +
-      (Z.map (fun ρ => reflectionTerm c ρ z)).sum := by
+      (Z.map (fun ρ => q28 c ρ z)).sum := by
     simp [d, List.sum_map_add]
   have hrewrite : deriv f z / f z - (Z.map (fun ρ => 1/(z-ρ))).sum =
-      deriv h z / h z + (Z.map (fun ρ => reflectionTerm c ρ z)).sum := by
+      deriv h z / h z + (Z.map (fun ρ => q28 c ρ z)).sum := by
     rw [hd.deriv,hfact]
     change (deriv h z * P z + h z * (P z * (Z.map d).sum)) / _ - _ = _
     rw [hsplit]; field_simp; ring
   rw [hrewrite]
-  have hn := sum_reflections_bound Z hZr hz
-  linarith [norm_add_le (deriv h z / h z) ((Z.map (fun ρ => reflectionTerm c ρ z)).sum),
+  have hn := q31 Z hZr hz
+  linarith [norm_add_le (deriv h z / h z) ((Z.map (fun ρ => q28 c ρ z)).sum),
     show 8 * (Real.log A / Real.log (45/44)) = (8 / Real.log (45/44)) * Real.log A by ring]
 
-end OMA.ChebyshevLocal
+end OMA.q43
 
-namespace OMA.ChebyshevZeroCount
+namespace OMA.q42
 
-theorem logDeriv_L4_local_approx :
+theorem q33 :
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ,
       let c : ℂ := 2 + I * (t : ℂ)
-      ∃ Z : List ℂ, (∀ ρ ∈ Z, ρ ∈ closedBall c (11/6) ∧ L4 ρ = 0) ∧
+      ∃ Z : List ℂ, (∀ ρ ∈ Z, ρ ∈ closedBall c (11/6) ∧ q2 ρ = 0) ∧
         (Z.length : ℝ) ≤ C * Real.log (|t|+2) ∧
-        ∀ z ∈ closedBall c (7/4), L4 z ≠ 0 →
-          ‖deriv L4 z / L4 z - (Z.map (fun ρ => 1/(z-ρ))).sum‖ ≤ C * Real.log (|t|+2) := by
-  obtain ⟨a,ha,hgrow⟩ := norm_L4_le_of_re_ge (by norm_num : (0:ℝ)<1/8)
-  obtain ⟨b,hb,hlower⟩ := norm_LFunction_two_lower χ4
+        ∀ z ∈ closedBall c (7/4), q2 z ≠ 0 →
+          ‖deriv q2 z / q2 z - (Z.map (fun ρ => 1/(z-ρ))).sum‖ ≤ C * Real.log (|t|+2) := by
+  obtain ⟨a,ha,hgrow⟩ := q13 (by norm_num : (0:ℝ)<1/8)
+  obtain ⟨b,hb,hlower⟩ := q14 q1
   let K := max 1 (2*a/b)
   have hK : 1 ≤ K := le_max_left _ _
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -1009,12 +1009,12 @@ theorem logDeriv_L4_local_approx :
   let c : ℂ := 2 + I * (t : ℂ)
   have hc : c.re = 2 := by simp [c]
   have hcsize : ‖c‖ ≤ 2 + |t| := by simpa [c] using norm_add_le (2:ℂ) (I*(t:ℂ))
-  have hlow : b ≤ ‖L4 c‖ := hlower _ hc
+  have hlow : b ≤ ‖q2 c‖ := hlower _ hc
   let A := K*(|t|+2)
   have ht := abs_nonneg t
   have hA : 1 ≤ A := by
     dsimp [A]; nlinarith [mul_le_mul_of_nonneg_right hK (show 0 ≤ |t|+2 by positivity)]
-  have hmax : ∀ w ∈ sphere c (15/8), ‖L4 w‖ ≤ A*‖L4 c‖ := by
+  have hmax : ∀ w ∈ sphere c (15/8), ‖q2 w‖ ≤ A*‖q2 c‖ := by
     intro w hw
     have hdist : ‖w-c‖ = 15/8 := by simpa [mem_sphere,dist_eq_norm] using hw
     have hdiff := Complex.abs_re_le_norm (w-c)
@@ -1024,15 +1024,15 @@ theorem logDeriv_L4_local_approx :
     rw [sub_add_cancel,hdist] at hnorm
     have hKb : 2*a ≤ K*b := (div_le_iff₀ hb).mp (le_max_right _ _)
     calc
-      ‖L4 w‖ ≤ a*‖w‖ := hgrow w hre
+      ‖q2 w‖ ≤ a*‖w‖ := hgrow w hre
       _ ≤ (2*a)*(|t|+2) := by
         have hwsize : ‖w‖ ≤ 2*(|t|+2) := by linarith
         linarith [mul_le_mul_of_nonneg_left hwsize ha.le]
       _ ≤ K*b*(|t|+2) := mul_le_mul_of_nonneg_right hKb (by positivity)
       _ = A*b := by dsimp [A]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hlow (by linarith)
-  obtain ⟨Z,hZ,hlen,happrox⟩ := OMA.ChebyshevLocal.local_poles hA
-    (fun w _ => L4_differentiable.analyticAt w) (norm_pos_iff.mp (hb.trans_le hlow)) hmax
+  obtain ⟨Z,hZ,hlen,happrox⟩ := OMA.q43.q32 hA
+    (fun w _ => q5.analyticAt w) (norm_pos_iff.mp (hb.trans_le hlow)) hmax
   have htlog : Real.log 2 ≤ Real.log (|t|+2) := Real.log_le_log (by norm_num) (by linarith)
   have hlogA : Real.log A ≤ V * Real.log (|t|+2) := by
     rw [show A = K*(|t|+2) by rfl, Real.log_mul (by linarith) (by positivity)]
@@ -1052,15 +1052,15 @@ theorem logDeriv_L4_local_approx :
   · rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left hlogA (by positivity)
 
-private lemma L4_grh_nz_right
-    (hG : ∀ s : ℂ, 0 < s.re → s.re < 1 → L4 s = 0 → s.re = 1/2)
-    {z : ℂ} (h : 1/2 < z.re) : L4 z ≠ 0 := by
+private lemma q34
+    (hG : ∀ s : ℂ, 0 < s.re → s.re < 1 → q2 s = 0 → s.re = 1/2)
+    {z : ℂ} (h : 1/2 < z.re) : q2 z ≠ 0 := by
   by_cases h1 : z.re < 1
   · intro hz
     linarith [hG z (by linarith) h1 hz]
-  · exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ4 (.inl χ4_ne_one) (le_of_not_gt h1)
+  · exact DirichletCharacter.LFunction_ne_zero_of_one_le_re q1 (.inl q4) (le_of_not_gt h1)
 
-private lemma int_lorentzian_le (a b γ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+private lemma q35 (a b γ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     (∫ t in a..b, (δ^2+(t-γ)^2)⁻¹) ≤ Real.pi/δ := by
   rw [intervalIntegral.integral_comp_sub_right (fun t : ℝ => (δ^2+t^2)⁻¹),
     integral_inv_sq_add_sq hδ.ne',inv_mul_eq_div]
@@ -1069,7 +1069,7 @@ private lemma int_lorentzian_le (a b γ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
 
 /-- Unit-window second moment from a list of poles, with repetitions for multiplicity.
 The approximation is required only at the evaluation points inside that window. -/
-theorem unit_second_moment_of_local_poles (F : ℂ → ℂ)
+theorem q36 (F : ℂ → ℂ)
     (hc : ∀ δ : ℝ, 0 < δ → δ ≤ 1/2 →
       Continuous fun t : ℝ => F (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I))
     {C : ℝ} (hC : 0 < C)
@@ -1134,7 +1134,7 @@ theorem unit_second_moment_of_local_poles (F : ℂ → ℂ)
   · have hS : (∑ i : Fin Z.length, ∫ t in l..r, Q i t) ≤ (Z.length:ℝ)*(Real.pi/δ) := by
       calc
         _ ≤ ∑ _i : Fin Z.length, Real.pi/δ := Finset.sum_le_sum fun i _ =>
-          int_lorentzian_le l r (Z.get i).im hd
+          q35 l r (Z.get i).im hd
         _ = _ := by simp
     have hr' : r-l = 1 := by dsimp [r,l]; ring
     rw [hr',one_smul] at hineq
@@ -1151,15 +1151,15 @@ theorem unit_second_moment_of_local_poles (F : ℂ → ℂ)
       _ ≤ _ := hh.trans_eq (by dsimp [B]; ring)
   · exact fun i _ => (hQi i).intervalIntegrable l r
 
-theorem logDeriv_L4_unit_second_moment
-    (hG : ∀ s : ℂ, 0 < s.re → s.re < 1 → L4 s = 0 → s.re = 1/2) :
+theorem q37
+    (hG : ∀ s : ℂ, 0 < s.re → s.re < 1 → q2 s = 0 → s.re = 1/2) :
     ∃ K : ℝ, 0 < K ∧ ∀ a δ : ℝ, 0 < δ → δ ≤ 1/2 →
       (∫ t in (a-1/2)..(a+1/2),
-        ‖logDeriv L4 (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I)‖^2) ≤
+        ‖logDeriv q2 (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I)‖^2) ≤
         K * (Real.log (|a|+2))^2 / δ := by
   classical
-  obtain ⟨C,hC,hp⟩ := logDeriv_L4_local_approx
-  apply unit_second_moment_of_local_poles (logDeriv L4) _ hC
+  obtain ⟨C,hC,hp⟩ := q33
+  apply q36 (logDeriv q2) _ hC
   · intro a
     obtain ⟨Z,hZ,hlen,herr⟩ := hp a
     let c : ℂ := 2+(a:ℂ)*I
@@ -1172,7 +1172,7 @@ theorem logDeriv_L4_unit_second_moment
       have hr : 0 < ρ.re := by linarith [(abs_le.mp (h.trans hdist)).1]
       have hu : ρ.re < 1 := by
         by_contra! h'
-        exact DirichletCharacter.LFunction_ne_zero_of_one_le_re χ4 (.inl χ4_ne_one) h' hzero
+        exact DirichletCharacter.LFunction_ne_zero_of_one_le_re q1 (.inl q4) h' hzero
       exact hG _ hr hu hzero
     · intro δ hd hd' t ht
       let s := fun t : ℝ => (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I)
@@ -1187,29 +1187,29 @@ theorem logDeriv_L4_unit_second_moment
           apply sq_le_sq' <;> linarith [ht.1,ht.2]
         nlinarith
       exact herr (s t) (by simpa [c,mul_comm I] using hball)
-        (L4_grh_nz_right hG (by rw [(hs t).1]; linarith))
+        (q34 hG (by rw [(hs t).1]; linarith))
   · intro δ hd hd'
     let s := fun t : ℝ => (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I)
     have hs' : Continuous s := by dsimp [s]; fun_prop
-    have hn (t : ℝ) : L4 (s t) ≠ 0 := L4_grh_nz_right hG (by simp [s]; linarith)
-    exact (L4_differentiable.deriv.continuous.comp hs').div
-      (L4_differentiable.continuous.comp hs') hn
+    have hn (t : ℝ) : q2 (s t) ≠ 0 := q34 hG (by simp [s]; linarith)
+    exact (q5.deriv.continuous.comp hs').div
+      (q5.continuous.comp hs') hn
 
-private noncomputable def windowWeight (a : ℝ) := Real.log (|a|+3)^2 / (1/4+a^2)
+private noncomputable def q38 (a : ℝ) := Real.log (|a|+3)^2 / (1/4+a^2)
 
-private lemma summable_windowWeight : Summable fun n : ℤ => windowWeight n := by
+private lemma q39 : Summable fun n : ℤ => q38 n := by
   have h := (Real.summable_one_div_nat_add_rpow 3 (3/2)).mpr (by norm_num)
-  have hn : Summable fun n : ℕ => windowWeight n := by
-    refine (h.mul_left 1024).of_nonneg_of_le (fun n => by dsimp [windowWeight]; positivity) ?_
+  have hn : Summable fun n : ℕ => q38 n := by
+    refine (h.mul_left 1024).of_nonneg_of_le (fun n => by dsimp [q38]; positivity) ?_
     intro n
-    have hh := log_block_bound (C := 1/2) (by norm_num) n
-    norm_num [windowWeight] at hh ⊢
+    have hh := q15 (C := 1/2) (by norm_num) n
+    norm_num [q38] at hh ⊢
     exact hh
   apply summable_int_iff_summable_nat_and_neg.mpr
-  exact ⟨by simpa using hn,by simpa [windowWeight] using hn⟩
+  exact ⟨by simpa using hn,by simpa [q38] using hn⟩
 
 /-- Sum the unit-window moment over the full vertical line with the Perron denominator. -/
-theorem vertical_second_moment_of_windows (F : ℂ → ℂ)
+theorem q40 (F : ℂ → ℂ)
     (hc : ∀ δ : ℝ, 0 < δ → δ ≤ 1/2 →
       Continuous fun t : ℝ => F (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I))
     {K : ℝ} (hK : 0 < K)
@@ -1220,8 +1220,8 @@ theorem vertical_second_moment_of_windows (F : ℂ → ℂ)
       let s := fun t : ℝ => (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I)
       let H := fun t => ‖F (s t)/(s t)‖^2
       Integrable H ∧ (∫ t, H t) ≤ C/δ := by
-  let V := ∑' n : ℤ, windowWeight n
-  have hV : 0 ≤ V := tsum_nonneg fun n => by dsimp [windowWeight]; positivity
+  let V := ∑' n : ℤ, q38 n
+  have hV : 0 ≤ V := tsum_nonneg fun n => by dsimp [q38]; positivity
   refine ⟨3*K*(V+1),by positivity,?_⟩
   intro δ hd hd' s H
   have hs (t : ℝ) : (s t).re = 1/2+δ ∧ (s t).im = t := by simp [s]
@@ -1232,7 +1232,7 @@ theorem vertical_second_moment_of_windows (F : ℂ → ℂ)
   have hD : Continuous fun t => F (s t) := hc δ hd hd'
   have hH : Continuous H := ((hD.div hs' hsn).norm.pow 2)
   let W := fun n : ℤ => Set.Ioc (-1/2+(n:ℝ)) (-1/2+(n:ℝ)+1)
-  have hbound (n : ℤ) : (∫ t in W n, H t) ≤ (3*K/δ)*windowWeight n := by
+  have hbound (n : ℤ) : (∫ t in W n, H t) ≤ (3*K/δ)*q38 n := by
     let a : ℝ := n
     let p := 1/4+a^2
     have hp : 0 < p := by dsimp [p]; positivity
@@ -1263,10 +1263,10 @@ theorem vertical_second_moment_of_windows (F : ℂ → ℂ)
     calc
       _ ≤ (3/p)*(K*Real.log (|a|+2)^2/δ) := hi.trans (mul_le_mul_of_nonneg_left hh (by positivity))
       _ ≤ (3/p)*(K*Real.log (|a|+3)^2/δ) := by gcongr
-      _ = _ := by dsimp [windowWeight,p,a]; ring
+      _ = _ := by dsimp [q38,p,a]; ring
   have hnn (x : ℝ) : 0 ≤ H x := sq_nonneg _
   have hS : Summable fun n : ℤ => ∫ t in W n, H t :=
-    (summable_windowWeight.mul_left (3*K/δ)).of_nonneg_of_le (fun n => integral_nonneg hnn) hbound
+    (q39.mul_left (3*K/δ)).of_nonneg_of_le (fun n => integral_nonneg hnn) hbound
   have hcover : ⋃ n : ℤ, W n = Set.univ := iUnion_Ioc_add_intCast (-1/2:ℝ)
   have hi : Integrable H := by
     rw [← integrableOn_univ,← hcover]
@@ -1279,33 +1279,33 @@ theorem vertical_second_moment_of_windows (F : ℂ → ℂ)
   change HasSum (fun n => ∫ t in W n, H t) (∫ t, H t) at hsum
   rw [← hsum.tsum_eq]
   calc
-    _ ≤ ∑' n : ℤ, (3*K/δ)*windowWeight n :=
-      hS.tsum_le_tsum hbound (summable_windowWeight.mul_left _)
+    _ ≤ ∑' n : ℤ, (3*K/δ)*q38 n :=
+      hS.tsum_le_tsum hbound (q39.mul_left _)
     _ = (3*K/δ)*V := tsum_mul_left
     _ ≤ _ := by rw [div_mul_eq_mul_div,div_le_div_iff_of_pos_right hd]; nlinarith
 
-theorem logDeriv_L4_vertical_second_moment
-    (hG : ∀ s : ℂ, 0 < s.re → s.re < 1 → L4 s = 0 → s.re = 1/2) :
+theorem q41
+    (hG : ∀ s : ℂ, 0 < s.re → s.re < 1 → q2 s = 0 → s.re = 1/2) :
     ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ ≤ 1/2 →
       let s := fun t : ℝ => (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I)
-      let H := fun t => ‖logDeriv L4 (s t)/(s t)‖^2
+      let H := fun t => ‖logDeriv q2 (s t)/(s t)‖^2
       Integrable H ∧ (∫ t, H t) ≤ C/δ := by
-  obtain ⟨K,hK,hblock⟩ := logDeriv_L4_unit_second_moment hG
-  refine vertical_second_moment_of_windows (logDeriv L4) ?_ hK hblock
+  obtain ⟨K,hK,hblock⟩ := q37 hG
+  refine q40 (logDeriv q2) ?_ hK hblock
   intro δ hd hd'
   let s := fun t : ℝ => (((1/2+δ:ℝ):ℂ)+(t:ℂ)*I)
   have hs' : Continuous s := by dsimp [s]; fun_prop
-  have hn (t : ℝ) : L4 (s t) ≠ 0 := L4_grh_nz_right hG (by simp [s]; linarith)
-  exact (L4_differentiable.deriv.continuous.comp hs').div
-      (L4_differentiable.continuous.comp hs') hn
+  have hn (t : ℝ) : q2 (s t) ≠ 0 := q34 hG (by simp [s]; linarith)
+  exact (q5.deriv.continuous.comp hs').div
+      (q5.continuous.comp hs') hn
 
-end OMA.ChebyshevZeroCount
+end OMA.q42
 
-open OMA.ChebyshevZeroCount in
+open OMA.q42 in
 theorem OMA.solution : OMA.R_ChebyshevBias_knapowski_turan_natural_density_false_R1_H1_R1.H2 := by
   intro hG
-  obtain ⟨C, hC, h⟩ := logDeriv_L4_vertical_second_moment hG
+  obtain ⟨C, hC, h⟩ := q41 hG
   refine ⟨C, hC, fun σ hσ hσ' => ?_⟩
   have hh := h (σ - 1/2) (by linarith) (by linarith)
   simpa only [show (1/2 : ℝ) + (σ - 1/2) = σ by ring,
-    logDeriv_apply, L4, χ4, div_div, mul_comm] using hh
+    logDeriv_apply, q2, q1, div_div, mul_comm] using hh
