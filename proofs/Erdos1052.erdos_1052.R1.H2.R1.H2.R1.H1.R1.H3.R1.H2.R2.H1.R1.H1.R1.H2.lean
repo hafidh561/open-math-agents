@@ -17,12 +17,12 @@ singleton calculation. The explicit factors come from the Cunningham base
 2+ table at exponent 272; Lean independently checks them and their Lucas
 certificates.
 -/
-namespace Low607
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1.Erdos1052C7
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1_H2_R2.Erdos1052H3R1H2
+namespace Low607
 def raw (u : ℕ) : ℚ :=
   if u%3=1 then 4/(3*(u:ℚ)-4) else 2/(3*(u:ℚ)-2)
 
@@ -379,14 +379,7 @@ theorem node_adjusted {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Pri
   have hA : ({3, 5, 7, 19, 31, 223, 607} : Finset ℕ) ⊆ P := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact m3
-    · exact m5
-    · exact m7
-    · exact m19
-    · exact m31
-    · exact h223
-    · exact h607
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
   have gap : ∀ q ∈ P, q ≠ 3 → q ≠ 5 → q ≠ 7 → q ≠ 19 → q ≠ 31 → q ≠ 223 → q ≠ 607 → 2223 ≤ q := by
     intro q hq e3 e5 e7 e19 e31 e223 e607
     have hqA : q ∉ ({3, 5, 7, 19, 31, 223, 607} : Finset ℕ) := by
@@ -413,7 +406,8 @@ theorem node_adjusted {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Pri
       by_cases e31 : r = 31; · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl e31))))
       by_cases e223 : r = 223; · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl e223)))))
       by_cases e607 : r = 607; · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl e607))))))
-      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (gap r hrP e3 e5 e7 e19 e31 e223 e607)))))))
+      have h := gap r hrP e3 e5 e7 e19 e31 e223 e607
+      omega
   obtain ⟨β, hβ⟩ : ∃ β : ℕ → ℚ, ∀ p : ℕ, β p =
       if p = 3 then 4 / 3 * (6 / 5 * (20 / 19 * (608 / 607 * (19424 / 19422)))) else
       if p = 5 then 6 / 5 * (20 / 19 * (608 / 607 * (19424 / 19422))) else
@@ -583,83 +577,66 @@ theorem prime_of_cert (p a : ℕ) (L : List ℕ) :
     exact hall q hx (by simpa only [Nat.mod_eq_of_lt (power_lt _), Nat.mod_eq_of_lt hp] using hmod)
 
 set_option maxRecDepth 16000 in
-theorem cert317371 : Nat.Prime 317371 := by
-  apply prime_of_cert 317371 12 [2, 3, 5, 71, 149] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h <;> subst q <;> first | norm_num
+theorem c317371 : Nat.Prime 317371 := by norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert33641327 : Nat.Prime 33641327 := by
+theorem c33641327 : Nat.Prime 33641327 := by
   apply prime_of_cert 33641327 5 [2, 53, 317371] (by decide)
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h <;> subst q <;> first | exact cert317371 | norm_num
+  simp at hq
+  rcases hq with h | h | h <;> subst q <;> norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert572765416193 : Nat.Prime 572765416193 := by
+theorem c572765416193 : Nat.Prime 572765416193 := by
   apply prime_of_cert 572765416193 3 [2, 2, 2, 2, 2, 2, 2, 2, 34061, 65687] (by decide)
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h | h <;> subst q <;> first | norm_num
+  simp at hq
+  rcases hq with h | h | h <;> subst q <;> first | norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert37802517468739 : Nat.Prime 37802517468739 := by
+theorem c37802517468739 : Nat.Prime 37802517468739 := by
   apply prime_of_cert 37802517468739 2 [2, 3, 11, 572765416193] (by decide)
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h <;> subst q <;> first | exact cert572765416193 | norm_num
+  simp at hq
+  rcases hq with h | h | h | h <;> subst q <;> first | exact c572765416193 | norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert335631827046798245410603730138717057 : Nat.Prime 335631827046798245410603730138717057 := by
+theorem c3356 : Nat.Prime 335631827046798245410603730138717057 := by
   apply prime_of_cert 335631827046798245410603730138717057 3 [2, 2, 2, 2, 2, 2, 2, 17, 569, 1949, 109367, 33641327, 37802517468739] (by decide)
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst q <;> first | exact cert33641327 | exact cert37802517468739 | norm_num
+  simp at hq
+  rcases hq with h | h | h | h | h | h | h <;> subst q <;> first | exact c33641327 | exact c37802517468739 | norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert608633 : Nat.Prime 608633 := by
-  apply prime_of_cert 608633 3 [2, 2, 2, 76079] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h <;> subst q <;> first | norm_num
+theorem c608633 : Nat.Prime 608633 := by norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert5105341 : Nat.Prime 5105341 := by
-  apply prime_of_cert 5105341 2 [2, 2, 3, 3, 5, 113, 251] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h <;> subst q <;> first | norm_num
+theorem c5105341 : Nat.Prime 5105341 := by norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert20528439005046674987321 : Nat.Prime 20528439005046674987321 := by
+theorem c2052 : Nat.Prime 20528439005046674987321 := by
   apply prime_of_cert 20528439005046674987321 3 [2, 2, 2, 5, 7, 353, 66841, 608633, 5105341] (by decide)
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h <;> subst q <;> first | exact cert608633 | exact cert5105341 | norm_num
+  simp at hq
+  rcases hq with h | h | h | h | h | h | h <;> subst q <;> first | exact c608633 | exact c5105341 | norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert347464358599420020835395247 : Nat.Prime 347464358599420020835395247 := by
+theorem c3474 : Nat.Prime 347464358599420020835395247 := by
   apply prime_of_cert 347464358599420020835395247 5 [2, 3, 7, 13, 31, 20528439005046674987321] (by decide)
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h <;> subst q <;> first | exact cert20528439005046674987321 | norm_num
+  simp at hq
+  rcases hq with h | h | h | h | h | h <;> subst q <;> first | exact c2052 | norm_num
 
 set_option maxRecDepth 16000 in
-theorem cert63406006407727721042109834220642811713 : Nat.Prime 63406006407727721042109834220642811713 := by
+theorem c6340 : Nat.Prime 63406006407727721042109834220642811713 := by
   apply prime_of_cert 63406006407727721042109834220642811713 7 [2, 2, 2, 2, 2, 2, 3, 11, 17, 251, 20249, 347464358599420020835395247] (by decide)
   intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h | h | h | h <;> subst q <;> first | exact cert347464358599420020835395247 | norm_num
+  simp at hq
+  rcases hq with h | h | h | h | h | h | h <;> subst q <;> first | exact c3474 | norm_num
 
 end Low607
 
 namespace Low607
-open Finset
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1.Erdos1052C7
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1_H2_R2.Erdos1052H3R1H2
 
 
 theorem kernel_lower_bound {S : Finset ℕ}
@@ -737,13 +714,13 @@ theorem impossible_17 {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect
     exact d
   have mA : 335631827046798245410603730138717057 ∈ S := by
     by_contra absent
-    have simple := seed _ cert335631827046798245410603730138717057 (by decide) absent
+    have simple := seed _ c3356 (by decide) absent
       ((by decide : 335631827046798245410603730138717057 ∣ 2^272+1).trans oddBlock)
     have bad := T3 _ simple (by decide)
     norm_num at bad
   have mB : 63406006407727721042109834220642811713 ∈ S := by
     by_contra absent
-    have simple := seed _ cert63406006407727721042109834220642811713 (by decide) absent
+    have simple := seed _ c6340 (by decide) absent
       ((by decide : 63406006407727721042109834220642811713 ∣ 2^272+1).trans oddBlock)
     have q := parent 839 (by norm_num) (by decide) (big_notMem hNb (by decide)) _ simple (by decide)
     have bad := small 839 (by norm_num) ((hmem 839).mp q).2.2.1 (by decide)
