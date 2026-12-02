@@ -4,18 +4,18 @@ namespace OMA.P_mo_180670
 
 open Set Filter Topology TopologicalSpace Cardinal
 
-private abbrev UnitI : Type := Set.Icc (0 : ℝ) 1
+private abbrev A : Type := Set.Icc (0 : ℝ) 1
 
-private lemma unitI_mk_continuum : #UnitI = 𝔠 :=
+private lemma T : #A = 𝔠 :=
   Cardinal.mk_Icc_real (by norm_num : (0 : ℝ) < 1)
 
-private noncomputable def ratSeq (n : ℕ) : ℝ :=
+private noncomputable def I (n : ℕ) : ℝ :=
   match Encodable.decode (α := ℚ) (Nat.unpair n).1 with
   | some q => if 0 ≤ (q : ℝ) ∧ (q : ℝ) ≤ 1 then (q : ℝ) else 0
   | none => 0
 
-private lemma ratSeq_mem_Icc (n : ℕ) : ratSeq n ∈ Set.Icc (0 : ℝ) 1 := by
-  dsimp only [ratSeq]
+private lemma R (n : ℕ) : I n ∈ Set.Icc (0 : ℝ) 1 := by
+  dsimp only [I]
   cases Encodable.decode (α := ℚ) (Nat.unpair n).1 with
   | none => norm_num
   | some q =>
@@ -24,9 +24,9 @@ private lemma ratSeq_mem_Icc (n : ℕ) : ratSeq n ∈ Set.Icc (0 : ℝ) 1 := by
     · exact h
     · norm_num
 
-private lemma ratSeq_hits_open {W : Set UnitI} (hW : IsOpen W) (hWne : W.Nonempty) :
-    ∃ k : ℕ, ∀ j : ℕ, ∃ h : ratSeq (Nat.pair k j) ∈ Set.Icc (0 : ℝ) 1,
-      (⟨ratSeq (Nat.pair k j), h⟩ : UnitI) ∈ W := by
+private lemma Z {W : Set A} (hW : IsOpen W) (hWne : W.Nonempty) :
+    ∃ k : ℕ, ∀ j : ℕ, ∃ h : I (Nat.pair k j) ∈ Set.Icc (0 : ℝ) 1,
+      (⟨I (Nat.pair k j), h⟩ : A) ∈ W := by
   rcases hWne with ⟨w0, hw0⟩
   rw [Metric.isOpen_iff] at hW
   rcases hW w0 hw0 with ⟨ε, hε, hball⟩
@@ -38,27 +38,27 @@ private lemma ratSeq_hits_open {W : Set UnitI} (hW : IsOpen W) (hWne : W.Nonempt
   rcases exists_rat_btwn ha_lt_b with ⟨q, hq1, hq2⟩
   have hq0 : 0 ≤ (q : ℝ) := le_trans (le_max_left _ _) hq1.le
   have hq1' : (q : ℝ) ≤ 1 := le_trans hq2.le (min_le_left _ _)
-  have hqw : (⟨(q : ℝ), ⟨hq0, hq1'⟩⟩ : UnitI) ∈ W := by
+  have hqw : (⟨(q : ℝ), ⟨hq0, hq1'⟩⟩ : A) ∈ W := by
     apply hball
     rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq, abs_lt]
     have hlo : w0.1 - ε / 2 < (q : ℝ) := lt_of_le_of_lt (le_max_right _ _) hq1
     have hhi : (q : ℝ) < w0.1 + ε / 2 := lt_of_lt_of_le hq2 (min_le_right _ _)
     constructor <;> linarith
   refine ⟨Encodable.encode q, fun j => ?_⟩
-  have hval : ratSeq (Nat.pair (Encodable.encode q) j) = (q : ℝ) := by
-    simp [ratSeq, Nat.unpair_pair, Encodable.encodek, hq0, hq1']
-  refine ⟨ratSeq_mem_Icc _, ?_⟩
+  have hval : I (Nat.pair (Encodable.encode q) j) = (q : ℝ) := by
+    simp [I, Nat.unpair_pair, Encodable.encodek, hq0, hq1']
+  refine ⟨R _, ?_⟩
   simpa [hval] using hqw
 
-private lemma cond_nonempty_and_closed {P : Set UnitI} (hPc : IsClosed P) (hPu : ¬ P.Countable) :
-    let Cond : Set UnitI := {x ∈ P | ∀ U : Set UnitI, IsOpen U → x ∈ U → ¬ (P ∩ U).Countable}
-    IsClosed Cond ∧ Cond.Nonempty ∧ ∀ x ∈ Cond, ∀ U : Set UnitI, IsOpen U → x ∈ U →
+private lemma z0 {P : Set A} (hPc : IsClosed P) (hPu : ¬ P.Countable) :
+    let Cond : Set A := {x ∈ P | ∀ U : Set A, IsOpen U → x ∈ U → ¬ (P ∩ U).Countable}
+    IsClosed Cond ∧ Cond.Nonempty ∧ ∀ x ∈ Cond, ∀ U : Set A, IsOpen U → x ∈ U →
       ∃ y ∈ Cond ∩ U, y ≠ x := by
   intro Cond
   have h_diff_cnt : (P \ Cond).Countable := by
-    let B := countableBasis UnitI
-    have hBc : B.Countable := countable_countableBasis UnitI
-    have hB_is : IsTopologicalBasis B := isBasis_countableBasis UnitI
+    let B := countableBasis A
+    have hBc : B.Countable := countable_countableBasis A
+    have hB_is : IsTopologicalBasis B := isBasis_countableBasis A
     let B' := {b ∈ B | (P ∩ b).Countable}
     have hB'c : B'.Countable := hBc.mono (fun _ h => h.1)
     have hsub : P \ Cond ⊆ ⋃ b ∈ B', P ∩ b := by
@@ -82,7 +82,7 @@ private lemma cond_nonempty_and_closed {P : Set UnitI} (hPc : IsClosed P) (hPu :
       refine ⟨U, fun y hyU hyC => ?_, hUo, hxU⟩
       exact hyC.2 U hUo hyU hcnt
     · exact ⟨Pᶜ, fun y hyP hyC => hyP hyC.1, hPc.isOpen_compl, hxP⟩
-  have hCond_no_iso : ∀ x ∈ Cond, ∀ U : Set UnitI, IsOpen U → x ∈ U →
+  have hCond_no_iso : ∀ x ∈ Cond, ∀ U : Set A, IsOpen U → x ∈ U →
       ∃ y ∈ Cond ∩ U, y ≠ x := by
     intro x hxC U hUo hxU
     by_contra h_none
@@ -95,76 +95,55 @@ private lemma cond_nonempty_and_closed {P : Set UnitI} (hPc : IsClosed P) (hPu :
     exact hxC.2 U hUo hxU ((h_diff_cnt.insert x).mono hPU_sub)
   exact ⟨hCond_cl, hCond_ne, hCond_no_iso⟩
 
-private lemma continuum_le_cond {P : Set UnitI} (hPc : IsClosed P) (hPu : ¬ P.Countable) :
-    let Cond : Set UnitI := {x ∈ P | ∀ U : Set UnitI, IsOpen U → x ∈ U → ¬ (P ∩ U).Countable}
+private lemma z1 {P : Set A} (hPc : IsClosed P) (hPu : ¬ P.Countable) :
+    let Cond : Set A := {x ∈ P | ∀ U : Set A, IsOpen U → x ∈ U → ¬ (P ∩ U).Countable}
     𝔠 ≤ #Cond := by
   intro Cond
-  rcases cond_nonempty_and_closed hPc hPu with ⟨hCond_cl, hCond_ne, hCond_no_iso⟩
-  have split_pair : ∀ (a b : ℝ), a < b → (∃ x : UnitI, x ∈ Cond ∧ x.1 ∈ Set.Ioo a b) →
+  rcases z0 hPc hPu with ⟨hCond_cl, hCond_ne, hCond_no_iso⟩
+  have split_pair : ∀ (a b : ℝ), a < b → (∃ x : A, x ∈ Cond ∧ x.1 ∈ Set.Ioo a b) →
       ∃ (a₀ b₀ a₁ b₁ : ℝ),
         a < a₀ ∧ a₀ < b₀ ∧ b₀ < a₁ ∧ a₁ < b₁ ∧ b₁ < b ∧
         b₀ - a₀ ≤ (b - a) / 3 ∧ b₁ - a₁ ≤ (b - a) / 3 ∧
-        (∃ x : UnitI, x ∈ Cond ∧ x.1 ∈ Set.Ioo a₀ b₀) ∧
-        (∃ x : UnitI, x ∈ Cond ∧ x.1 ∈ Set.Ioo a₁ b₁) := by
+        (∃ x : A, x ∈ Cond ∧ x.1 ∈ Set.Ioo a₀ b₀) ∧
+        (∃ x : A, x ∈ Cond ∧ x.1 ∈ Set.Ioo a₁ b₁) := by
     intro a b hab ⟨x, hxC, hxab⟩
-    have hU : IsOpen {z : UnitI | z.1 ∈ Set.Ioo a b} :=
+    have hU : IsOpen {z : A | z.1 ∈ Set.Ioo a b} :=
       (isOpen_Ioo.preimage continuous_subtype_val)
     rcases hCond_no_iso x hxC _ hU hxab with ⟨y, ⟨hyC, hyab⟩, hyx⟩
     have hyx' : y.1 ≠ x.1 := fun h => hyx (Subtype.ext h)
+    have key : ∀ (u v : ℝ), a < u → u < v → v < b →
+        (∃ p : A, p ∈ Cond ∧ p.1 = u) → (∃ q : A, q ∈ Cond ∧ q.1 = v) →
+        ∃ (a₀ b₀ a₁ b₁ : ℝ),
+          a < a₀ ∧ a₀ < b₀ ∧ b₀ < a₁ ∧ a₁ < b₁ ∧ b₁ < b ∧
+          b₀ - a₀ ≤ (b - a) / 3 ∧ b₁ - a₁ ≤ (b - a) / 3 ∧
+          (∃ x : A, x ∈ Cond ∧ x.1 ∈ Set.Ioo a₀ b₀) ∧
+          (∃ x : A, x ∈ Cond ∧ x.1 ∈ Set.Ioo a₁ b₁) := by
+      intro u v hua huv hvb ⟨p, hpC, hp⟩ ⟨q, hqC, hq⟩
+      let r : ℝ := min ((v - u) / 4) (min ((u - a) / 2) (min ((b - v) / 2) ((b - a) / 6)))
+      have hr : 0 < r := by
+        dsimp only [r]; positivity
+      refine ⟨u - r, u + r, v - r, v + r, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      · have hr1 : r ≤ (u - a) / 2 := le_trans (min_le_right _ _) (min_le_left _ _)
+        linarith
+      · linarith
+      · have hr1 : r ≤ (v - u) / 4 := min_le_left _ _
+        linarith
+      · linarith
+      · have hr1 : r ≤ (b - v) / 2 :=
+          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
+        linarith
+      · have hr1 : r ≤ (b - a) / 6 :=
+          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
+        linarith
+      · have hr1 : r ≤ (b - a) / 6 :=
+          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
+        linarith
+      · exact ⟨p, hpC, by rw [hp]; linarith, by rw [hp]; linarith⟩
+      · exact ⟨q, hqC, by rw [hq]; linarith, by rw [hq]; linarith⟩
     rcases lt_or_gt_of_ne hyx' with hlt | hlt
-    · let u := y.1
-      let v := x.1
-      have huv : u < v := hlt
-      have hua : a < u := hyab.1
-      have hvb : v < b := hxab.2
-      let r : ℝ := min ((v - u) / 4) (min ((u - a) / 2) (min ((b - v) / 2) ((b - a) / 6)))
-      have hr : 0 < r := by
-        dsimp only [r]; positivity
-      refine ⟨u - r, u + r, v - r, v + r, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · have hr1 : r ≤ (u - a) / 2 := le_trans (min_le_right _ _) (min_le_left _ _)
-        linarith
-      · linarith
-      · have hr1 : r ≤ (v - u) / 4 := min_le_left _ _
-        linarith
-      · linarith
-      · have hr1 : r ≤ (b - v) / 2 :=
-          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
-        linarith
-      · have hr1 : r ≤ (b - a) / 6 :=
-          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
-        linarith
-      · have hr1 : r ≤ (b - a) / 6 :=
-          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
-        linarith
-      · exact ⟨y, hyC, by linarith, by linarith⟩
-      · exact ⟨x, hxC, by linarith, by linarith⟩
-    · let u := x.1
-      let v := y.1
-      have huv : u < v := hlt
-      have hua : a < u := hxab.1
-      have hvb : v < b := hyab.2
-      let r : ℝ := min ((v - u) / 4) (min ((u - a) / 2) (min ((b - v) / 2) ((b - a) / 6)))
-      have hr : 0 < r := by
-        dsimp only [r]; positivity
-      refine ⟨u - r, u + r, v - r, v + r, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · have hr1 : r ≤ (u - a) / 2 := le_trans (min_le_right _ _) (min_le_left _ _)
-        linarith
-      · linarith
-      · have hr1 : r ≤ (v - u) / 4 := min_le_left _ _
-        linarith
-      · linarith
-      · have hr1 : r ≤ (b - v) / 2 :=
-          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
-        linarith
-      · have hr1 : r ≤ (b - a) / 6 :=
-          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
-        linarith
-      · have hr1 : r ≤ (b - a) / 6 :=
-          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
-        linarith
-      · exact ⟨x, hxC, by linarith, by linarith⟩
-      · exact ⟨y, hyC, by linarith, by linarith⟩
-  let Node := { p : ℝ × ℝ // p.1 < p.2 ∧ ∃ x : UnitI, x ∈ Cond ∧ x.1 ∈ Set.Ioo p.1 p.2 }
+    · exact key y.1 x.1 hyab.1 hlt hxab.2 ⟨y, hyC, rfl⟩ ⟨x, hxC, rfl⟩
+    · exact key x.1 y.1 hxab.1 hlt hyab.2 ⟨x, hxC, rfl⟩ ⟨y, hyC, rfl⟩
+  let Node := { p : ℝ × ℝ // p.1 < p.2 ∧ ∃ x : A, x ∈ Cond ∧ x.1 ∈ Set.Ioo p.1 p.2 }
   have split_node : ∀ p : Node, ∃ q₀ q₁ : Node,
       q₀.1.2 < q₁.1.1 ∧ p.1.1 < q₀.1.1 ∧ q₀.1.2 < p.1.2 ∧ p.1.1 < q₁.1.1 ∧ q₁.1.2 < p.1.2 := by
     intro p
@@ -220,9 +199,9 @@ private lemma continuum_le_cond {P : Set UnitI} (hPc : IsClosed P) (hPu : ¬ P.C
     | true =>
       intro t ht
       exact ⟨le_trans hd.2.2.2.1.le ht.1, le_trans ht.2 hd.2.2.2.2.le⟩
-  let Kset : (ℕ → Bool) → ℕ → Set UnitI := fun σ n =>
-    Cond ∩ {x : UnitI | x.1 ∈ Set.Icc (tree n (fun i => σ i.1)).1.1 (tree n (fun i => σ i.1)).1.2}
-  have hK_mem : ∀ σ : ℕ → Bool, ∃ x : UnitI, x ∈ ⋂ n : ℕ, Kset σ n := by
+  let Kset : (ℕ → Bool) → ℕ → Set A := fun σ n =>
+    Cond ∩ {x : A | x.1 ∈ Set.Icc (tree n (fun i => σ i.1)).1.1 (tree n (fun i => σ i.1)).1.2}
+  have hK_mem : ∀ σ : ℕ → Bool, ∃ x : A, x ∈ ⋂ n : ℕ, Kset σ n := by
     intro σ
     apply IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
     · intro n x hx
@@ -273,18 +252,18 @@ private lemma continuum_le_cond {P : Set UnitI} (hPc : IsClosed P) (hPu : ¬ P.C
     _ = #(ℕ → Bool) := by simp
     _ ≤ #Cond := Cardinal.mk_le_of_injective hφ_inj
 
-private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
-    (x : UnitI) (hxC : ∀ U : Set UnitI, IsOpen U → x ∈ U → ¬ (P ∩ U).Countable) :
-    ∃ g : UnitI → UnitI,
-      Continuous (fun y : {y : UnitI // y ≠ x} => g y.1) ∧
-      ∀ (U W : Set UnitI), IsOpen U → x ∈ U → IsOpen W → W.Nonempty →
+private lemma z2 {P : Set A} (_hP_cl : IsClosed P)
+    (x : A) (hxC : ∀ U : Set A, IsOpen U → x ∈ U → ¬ (P ∩ U).Countable) :
+    ∃ g : A → A,
+      Continuous (fun y : {y : A // y ≠ x} => g y.1) ∧
+      ∀ (U W : Set A), IsOpen U → x ∈ U → IsOpen W → W.Nonempty →
         ∃ x' ∈ P ∩ U, x' ≠ x ∧ g x' ∈ W := by
   have hside : (∀ n : ℕ, ∃ y ∈ P, x.1 < y.1 ∧ y.1 < x.1 + 1 / (n + 1 : ℝ)) ∨
       (∀ n : ℕ, ∃ y ∈ P, x.1 - 1 / (n + 1 : ℝ) < y.1 ∧ y.1 < x.1) := by
     by_contra hboth
     push Not at hboth
     rcases hboth with ⟨⟨n₁, hn₁⟩, ⟨n₂, hn₂⟩⟩
-    let U : Set UnitI := {y : UnitI | y.1 ∈ Set.Ioo (x.1 - 1 / (n₂ + 1 : ℝ)) (x.1 + 1 / (n₁ + 1 : ℝ))}
+    let U : Set A := {y : A | y.1 ∈ Set.Ioo (x.1 - 1 / (n₂ + 1 : ℝ)) (x.1 + 1 / (n₁ + 1 : ℝ))}
     have hUo : IsOpen U := isOpen_Ioo.preimage continuous_subtype_val
     have hxU : x ∈ U := by
       simp only [U, mem_ofPred_eq, mem_Ioo]
@@ -319,7 +298,7 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
     · have hle : (1 : ℝ) / ((max n M : ℕ) + 1 : ℝ) ≤ 1 / (n + 1 : ℝ) := by
         gcongr; exact_mod_cast le_max_left n M
       linarith
-  let y : ℕ → { y : UnitI // y ∈ P ∧ 0 < dir * (y.1 - x.1) } :=
+  let y : ℕ → { y : A // y ∈ P ∧ 0 < dir * (y.1 - x.1) } :=
     Nat.rec
       (let h0 := hacc 0
        ⟨Classical.choose h0, (Classical.choose_spec h0).1, (Classical.choose_spec h0).2.1⟩)
@@ -409,7 +388,7 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
     rcases lt_or_gt_of_ne hne with hlt | hlt
     · linarith [h_disj m n hlt]
     · linarith [h_disj n m hlt]
-  let h : ℝ → ℝ := fun t => ∑' n : ℕ, ratSeq n * tent n t
+  let h : ℝ → ℝ := fun t => ∑' n : ℕ, I n * tent n t
   have h_finite_at : ∀ t : ℝ, t ≠ 0 →
       ∃ N : ℕ, ∀ s ∈ Metric.ball t (|t| / 2), ∀ n ≥ N, tent n s = 0 := by
     intro t ht
@@ -442,13 +421,13 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
     intro t
     by_cases hex : ∃ n : ℕ, tent n t ≠ 0
     · rcases hex with ⟨n, hn⟩
-      have heq : h t = ratSeq n * tent n t := by
+      have heq : h t = I n * tent n t := by
         refine tsum_eq_single n fun m hm => ?_
         rcases h_at_most_one t m n hm with hm0 | hn0
         · simp [hm0]
         · exact absurd hn0 hn
       rw [heq]
-      have hq := ratSeq_mem_Icc n
+      have hq := R n
       constructor
       · exact mul_nonneg hq.1 (htent_nonneg n t)
       · exact mul_le_one₀ hq.2 (htent_nonneg n t) (htent_le_one n t)
@@ -458,7 +437,7 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
   have hh_cont : ∀ t : ℝ, t ≠ 0 → ContinuousAt h t := by
     intro t ht
     rcases h_finite_at t ht with ⟨N, hN⟩
-    have h_ev : h =ᶠ[𝓝 t] (fun s => ∑ n ∈ Finset.range N, ratSeq n * tent n s) := by
+    have h_ev : h =ᶠ[𝓝 t] (fun s => ∑ n ∈ Finset.range N, I n * tent n s) := by
       filter_upwards [Metric.ball_mem_nhds t (by positivity : 0 < |t| / 2)] with s hs
       dsimp only [h]
       exact tsum_eq_sum fun n hn => by
@@ -466,7 +445,7 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
         simp [hN s hs n hn']
     rw [continuousAt_congr h_ev]
     exact (continuous_finsetSum _ fun n _ => continuous_const.mul (htent_cont n)).continuousAt
-  let g : UnitI → UnitI := fun u => ⟨h (dir * (u.1 - x.1)), hh_mem_Icc _⟩
+  let g : A → A := fun u => ⟨h (dir * (u.1 - x.1)), hh_mem_Icc _⟩
   refine ⟨g, ?_, ?_⟩
   · refine Continuous.subtype_mk ?_ _
     rw [continuous_iff_continuousAt]
@@ -475,14 +454,14 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
       have hux : u.1.1 ≠ x.1 := fun heq => u.2 (Subtype.ext heq)
       have hdir0 : dir ≠ 0 := by rcases hdir_sign with rfl | rfl <;> norm_num
       exact mul_ne_zero hdir0 (sub_ne_zero.mpr hux)
-    have hcont : Continuous (fun v : {y : UnitI // y ≠ x} => dir * (v.1.1 - x.1)) := by
+    have hcont : Continuous (fun v : {y : A // y ≠ x} => dir * (v.1.1 - x.1)) := by
       fun_prop
-    exact ContinuousAt.comp (g := h) (f := fun v : {y : UnitI // y ≠ x} => dir * (v.1.1 - x.1))
+    exact ContinuousAt.comp (g := h) (f := fun v : {y : A // y ≠ x} => dir * (v.1.1 - x.1))
       (hh_cont _ hu_ne) hcont.continuousAt
   · intro U W hUo hxU hWo hWne
     rw [Metric.isOpen_iff] at hUo
     rcases hUo x hxU with ⟨ε, hε, hball⟩
-    rcases ratSeq_hits_open hWo hWne with ⟨k, hk⟩
+    rcases Z hWo hWne with ⟨k, hk⟩
     obtain ⟨M, hM⟩ := exists_nat_one_div_lt hε
     let n := Nat.pair k M
     have hn_ge : M ≤ n := Nat.right_le_pair k M
@@ -507,10 +486,10 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
       simp only [z, heq, sub_self, mul_zero] at hz0
       linarith
     rcases hk M with ⟨_, hW⟩
-    have hg_eq : g (y n).1 = ⟨ratSeq n, ratSeq_mem_Icc n⟩ := by
+    have hg_eq : g (y n).1 = ⟨I n, R n⟩ := by
       apply Subtype.ext
-      change h (z n) = ratSeq n
-      have heq : h (z n) = ratSeq n * tent n (z n) := by
+      change h (z n) = I n
+      have heq : h (z n) = I n * tent n (z n) := by
         refine tsum_eq_single n fun m hm => ?_
         rcases h_at_most_one (z n) m n hm with hm0 | hn0
         · simp [hm0]
@@ -519,24 +498,24 @@ private lemma exists_oscillating_at_pt {P : Set UnitI} (_hP_cl : IsClosed P)
     refine ⟨(y n).1, hyn_mem, hyn_ne, ?_⟩
     simpa [hg_eq, n] using hW
 
-private lemma exists_oscillating_family :
-    ∃ f : UnitI → UnitI → UnitI,
-      (∀ x, Continuous fun y : {y : UnitI // y ≠ x} => f x y.1) ∧
-      (∀ P : Set UnitI, IsClosed P → ¬ P.Countable →
-        ∃ x ∈ P, ∀ (U W : Set UnitI),
+private lemma z3 :
+    ∃ f : A → A → A,
+      (∀ x, Continuous fun y : {y : A // y ≠ x} => f x y.1) ∧
+      (∀ P : Set A, IsClosed P → ¬ P.Countable →
+        ∃ x ∈ P, ∀ (U W : Set A),
           IsOpen U → x ∈ U → IsOpen W → W.Nonempty →
           ∃ x' ∈ P ∩ U, x' ≠ x ∧ f x x' ∈ W) := by
-  let PClass := { P : Set UnitI // IsClosed P ∧ ¬ P.Countable }
+  let PClass := { P : Set A // IsClosed P ∧ ¬ P.Countable }
   have hPClass_le : #PClass ≤ 𝔠 := by
-    let B := countableBasis UnitI
-    have hBc : B.Countable := countable_countableBasis UnitI
-    have hB_is : IsTopologicalBasis B := isBasis_countableBasis UnitI
-    let Φ : PClass → Set B := fun P => { b : B | (b.1 : Set UnitI) ⊆ (P.1 : Set UnitI)ᶜ }
+    let B := countableBasis A
+    have hBc : B.Countable := countable_countableBasis A
+    have hB_is : IsTopologicalBasis B := isBasis_countableBasis A
+    let Φ : PClass → Set B := fun P => { b : B | (b.1 : Set A) ⊆ (P.1 : Set A)ᶜ }
     have hΦ_inj : Function.Injective Φ := by
       intro P₁ P₂ heq
       apply Subtype.ext
       rw [← compl_inj_iff]
-      have h_eq_sUnion : ∀ P : PClass, (P.1 : Set UnitI)ᶜ = ⋃ b ∈ Φ P, (b.1 : Set UnitI) := by
+      have h_eq_sUnion : ∀ P : PClass, (P.1 : Set A)ᶜ = ⋃ b ∈ Φ P, (b.1 : Set A) := by
         intro P
         apply Subset.antisymm
         · intro x hx
@@ -557,20 +536,20 @@ private lemma exists_oscillating_family :
   have hP_ne : Nonempty PClass :=
     ⟨⟨Set.univ, isClosed_univ, fun hc =>
       absurd (Cardinal.le_aleph0_iff_set_countable.mpr hc)
-        (by rw [Cardinal.mk_univ, unitI_mk_continuum]; exact not_le_of_gt Cardinal.aleph0_lt_continuum)⟩⟩
+        (by rw [Cardinal.mk_univ, T]; exact not_le_of_gt Cardinal.aleph0_lt_continuum)⟩⟩
   have hsurj : ∃ enumP : αType → PClass, Function.Surjective enumP := by
     have hle : Cardinal.lift.{0, 0} #PClass ≤ Cardinal.lift.{0, 0} #αType := by
       simpa using hPClass_le.trans_eq hα_mk.symm
     obtain ⟨g⟩ := Cardinal.lift_mk_le.mp hle
     exact ⟨Function.invFun g, Function.invFun_surjective g.injective⟩
   rcases hsurj with ⟨enumP, henumP⟩
-  let CondOf : PClass → Set UnitI := fun P =>
-    { x ∈ P.1 | ∀ U : Set UnitI, IsOpen U → x ∈ U → ¬ (P.1 ∩ U).Countable }
-  have hCond_mk : ∀ P : PClass, 𝔠 ≤ #(CondOf P) := fun P => continuum_le_cond P.2.1 P.2.2
-  let chooseStep : ∀ (α : αType) (frec : ∀ β < α, UnitI),
-      { x : UnitI // x ∈ CondOf (enumP α) ∧
+  let CondOf : PClass → Set A := fun P =>
+    { x ∈ P.1 | ∀ U : Set A, IsOpen U → x ∈ U → ¬ (P.1 ∩ U).Countable }
+  have hCond_mk : ∀ P : PClass, 𝔠 ≤ #(CondOf P) := fun P => z1 P.2.1 P.2.2
+  let chooseStep : ∀ (α : αType) (frec : ∀ β < α, A),
+      { x : A // x ∈ CondOf (enumP α) ∧
         x ∉ Set.range (fun β : { β : αType // β < α } => frec β.1 β.2) } := fun α frec =>
-    let used : Set UnitI := Set.range (fun β : { β : αType // β < α } => frec β.1 β.2)
+    let used : Set A := Set.range (fun β : { β : αType // β < α } => frec β.1 β.2)
     have hused_lt : #used < 𝔠 := by
       have h1 : #used ≤ #{ β : αType // β < α } := Cardinal.mk_range_le
       have h2 : #{ β : αType // β < α } < #αType := Cardinal.mk_Iio_lt α (by simp [αType])
@@ -581,7 +560,7 @@ private lemma exists_oscillating_family :
       have hle : #(CondOf (enumP α)) ≤ #used := Cardinal.mk_le_mk_of_subset h_emp
       exact absurd ((hCond_mk (enumP α)).trans hle) hused_lt.not_ge
     ⟨Classical.choose hne, Classical.choose_spec hne⟩
-  let chooseX : αType → UnitI := WellFoundedLT.fix fun α frec => (chooseStep α frec).1
+  let chooseX : αType → A := WellFoundedLT.fix fun α frec => (chooseStep α frec).1
   have hchooseX_mem : ∀ α : αType, chooseX α ∈ CondOf (enumP α) := by
     intro α
     rw [show chooseX α = (chooseStep α (fun β _ => chooseX β)).1 from
@@ -599,13 +578,13 @@ private lemma exists_oscillating_family :
     · exact absurd heq.symm (hchooseX_not_prev α₂ α₁ hlt)
     · rfl
     · exact absurd heq (hchooseX_not_prev α₁ α₂ hgt)
-  have h_each_α : ∀ α : αType, ∃ g : UnitI → UnitI,
-      Continuous (fun y : {y : UnitI // y ≠ chooseX α} => g y.1) ∧
-      ∀ (U W : Set UnitI), IsOpen U → chooseX α ∈ U → IsOpen W → W.Nonempty →
+  have h_each_α : ∀ α : αType, ∃ g : A → A,
+      Continuous (fun y : {y : A // y ≠ chooseX α} => g y.1) ∧
+      ∀ (U W : Set A), IsOpen U → chooseX α ∈ U → IsOpen W → W.Nonempty →
         ∃ x' ∈ (enumP α).1 ∩ U, x' ≠ chooseX α ∧ g x' ∈ W := fun α =>
-    exists_oscillating_at_pt (enumP α).2.1 (chooseX α) (hchooseX_mem α).2
+    z2 (enumP α).2.1 (chooseX α) (hchooseX_mem α).2
   classical
-  let f : UnitI → UnitI → UnitI := fun x =>
+  let f : A → A → A := fun x =>
     if h : ∃ α : αType, chooseX α = x then
       Classical.choose (h_each_α (Classical.choose h))
     else
@@ -631,24 +610,24 @@ private lemma exists_oscillating_family :
     have hsp := (Classical.choose_spec (h_each_α α)).2 U W hUo hxU hWo hWne
     simpa [hα] using hsp
 
-private structure ResPt where
-  x : UnitI
-  y : UnitI
+private structure D where
+  x : A
+  y : A
 
-private def resOpen (f : UnitI → UnitI → UnitI) (x₀ : UnitI) (U W : Set UnitI) : Set ResPt :=
+private def G (f : A → A → A) (x₀ : A) (U W : Set A) : Set D :=
   { p | (p.x = x₀ ∧ x₀ ∈ U ∧ p.y ∈ W) ∨ (p.x ∈ U ∧ p.x ≠ x₀ ∧ f x₀ p.x ∈ W) }
 
-private def resBasis (f : UnitI → UnitI → UnitI) : Set (Set ResPt) :=
-  { B | ∃ x₀ U W, IsOpen U ∧ IsOpen W ∧ B = resOpen f x₀ U W }
+private def H (f : A → A → A) : Set (Set D) :=
+  { B | ∃ x₀ U W, IsOpen U ∧ IsOpen W ∧ B = G f x₀ U W }
 
-private lemma isOpen_away (f : UnitI → UnitI → UnitI)
-    (hf : ∀ x₀, Continuous fun y : {y : UnitI // y ≠ x₀} => f x₀ y.1)
-    (x₀ : UnitI) {U W : Set UnitI} (hU : IsOpen U) (hW : IsOpen W) :
-    IsOpen { z : UnitI | z ∈ U ∧ z ≠ x₀ ∧ f x₀ z ∈ W } := by
-  have hne : IsOpen ({x₀}ᶜ : Set UnitI) := isOpen_compl_singleton
-  let S : Set {y : UnitI // y ≠ x₀} := (Subtype.val ⁻¹' U) ∩ ((fun y => f x₀ y.1) ⁻¹' W)
+private lemma J (f : A → A → A)
+    (hf : ∀ x₀, Continuous fun y : {y : A // y ≠ x₀} => f x₀ y.1)
+    (x₀ : A) {U W : Set A} (hU : IsOpen U) (hW : IsOpen W) :
+    IsOpen { z : A | z ∈ U ∧ z ≠ x₀ ∧ f x₀ z ∈ W } := by
+  have hne : IsOpen ({x₀}ᶜ : Set A) := isOpen_compl_singleton
+  let S : Set {y : A // y ≠ x₀} := (Subtype.val ⁻¹' U) ∩ ((fun y => f x₀ y.1) ⁻¹' W)
   have hS : IsOpen S := (hU.preimage continuous_subtype_val).inter (hW.preimage (hf x₀))
-  have himg : Subtype.val '' S = { z : UnitI | z ∈ U ∧ z ≠ x₀ ∧ f x₀ z ∈ W } := by
+  have himg : Subtype.val '' S = { z : A | z ∈ U ∧ z ≠ x₀ ∧ f x₀ z ∈ W } := by
     ext z
     simp only [mem_image, mem_inter_iff, mem_preimage, mem_ofPred_eq, S]
     constructor
@@ -659,10 +638,10 @@ private lemma isOpen_away (f : UnitI → UnitI → UnitI)
   rw [← himg]
   exact hne.isOpenMap_subtype_val S hS
 
-private lemma res_isBasis (f : UnitI → UnitI → UnitI)
-    (hf : ∀ x₀, Continuous fun y : {y : UnitI // y ≠ x₀} => f x₀ y.1) :
-    @IsTopologicalBasis ResPt (TopologicalSpace.generateFrom (resBasis f)) (resBasis f) := by
-  let : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
+private lemma K (f : A → A → A)
+    (hf : ∀ x₀, Continuous fun y : {y : A // y ≠ x₀} => f x₀ y.1) :
+    @IsTopologicalBasis D (TopologicalSpace.generateFrom (H f)) (H f) := by
+  let : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
   refine ⟨?_, ?_, rfl⟩
   · rintro _ ⟨x₁, U₁, W₁, hU₁, hW₁, rfl⟩ _ ⟨x₂, U₂, W₂, hU₂, hW₂, rfl⟩ p ⟨hp₁, hp₂⟩
     by_cases h1 : p.x = x₁ <;> by_cases h2 : p.x = x₂
@@ -670,7 +649,7 @@ private lemma res_isBasis (f : UnitI → UnitI → UnitI)
       have hpW₁ : p.y ∈ W₁ := by rcases hp₁ with h | h; exact h.2.2; exact absurd h1 h.2.1
       have hxU₂ : p.x ∈ U₂ := by rcases hp₂ with h | h; exact h2 ▸ h.2.1; exact absurd h2 h.2.1
       have hpW₂ : p.y ∈ W₂ := by rcases hp₂ with h | h; exact h.2.2; exact absurd h2 h.2.1
-      refine ⟨resOpen f p.x (U₁ ∩ U₂) (W₁ ∩ W₂),
+      refine ⟨G f p.x (U₁ ∩ U₂) (W₁ ∩ W₂),
         ⟨p.x, U₁ ∩ U₂, W₁ ∩ W₂, hU₁.inter hU₂, hW₁.inter hW₂, rfl⟩, ?_, ?_⟩
       · left; exact ⟨rfl, ⟨hxU₁, hxU₂⟩, ⟨hpW₁, hpW₂⟩⟩
       · intro q hq
@@ -684,9 +663,9 @@ private lemma res_isBasis (f : UnitI → UnitI → UnitI)
         · exact h
       have hxU₁ : p.x ∈ U₁ := by rcases hp₁ with h | h; exact h1 ▸ h.2.1; exact absurd h1 h.2.1
       have hpW₁ : p.y ∈ W₁ := by rcases hp₁ with h | h; exact h.2.2; exact absurd h1 h.2.1
-      let V₂ := { z : UnitI | z ∈ U₂ ∧ z ≠ x₂ ∧ f x₂ z ∈ W₂ }
-      have hV₂ : IsOpen V₂ := isOpen_away f hf x₂ hU₂ hW₂
-      refine ⟨resOpen f p.x (U₁ ∩ V₂) W₁,
+      let V₂ := { z : A | z ∈ U₂ ∧ z ≠ x₂ ∧ f x₂ z ∈ W₂ }
+      have hV₂ : IsOpen V₂ := J f hf x₂ hU₂ hW₂
+      refine ⟨G f p.x (U₁ ∩ V₂) W₁,
         ⟨p.x, U₁ ∩ V₂, W₁, hU₁.inter hV₂, hW₁, rfl⟩, ?_, ?_⟩
       · left; exact ⟨rfl, ⟨hxU₁, hp_away⟩, hpW₁⟩
       · intro q hq
@@ -699,9 +678,9 @@ private lemma res_isBasis (f : UnitI → UnitI → UnitI)
         · exact h
       have hxU₂ : p.x ∈ U₂ := by rcases hp₂ with h | h; exact h2 ▸ h.2.1; exact absurd h2 h.2.1
       have hpW₂ : p.y ∈ W₂ := by rcases hp₂ with h | h; exact h.2.2; exact absurd h2 h.2.1
-      let V₁ := { z : UnitI | z ∈ U₁ ∧ z ≠ x₁ ∧ f x₁ z ∈ W₁ }
-      have hV₁ : IsOpen V₁ := isOpen_away f hf x₁ hU₁ hW₁
-      refine ⟨resOpen f p.x (U₂ ∩ V₁) W₂,
+      let V₁ := { z : A | z ∈ U₁ ∧ z ≠ x₁ ∧ f x₁ z ∈ W₁ }
+      have hV₁ : IsOpen V₁ := J f hf x₁ hU₁ hW₁
+      refine ⟨G f p.x (U₂ ∩ V₁) W₂,
         ⟨p.x, U₂ ∩ V₁, W₂, hU₂.inter hV₁, hW₂, rfl⟩, ?_, ?_⟩
       · left; exact ⟨rfl, ⟨hxU₂, hp_away⟩, hpW₂⟩
       · intro q hq
@@ -716,11 +695,11 @@ private lemma res_isBasis (f : UnitI → UnitI → UnitI)
         rcases hp₂ with h | h
         · exact absurd h.1 h2
         · exact h
-      let V := { z : UnitI | z ∈ U₁ ∧ z ≠ x₁ ∧ f x₁ z ∈ W₁ } ∩
-        { z : UnitI | z ∈ U₂ ∧ z ≠ x₂ ∧ f x₂ z ∈ W₂ }
+      let V := { z : A | z ∈ U₁ ∧ z ≠ x₁ ∧ f x₁ z ∈ W₁ } ∩
+        { z : A | z ∈ U₂ ∧ z ≠ x₂ ∧ f x₂ z ∈ W₂ }
       have hV : IsOpen V :=
-        (isOpen_away f hf x₁ hU₁ hW₁).inter (isOpen_away f hf x₂ hU₂ hW₂)
-      refine ⟨resOpen f p.x V Set.univ, ⟨p.x, V, Set.univ, hV, isOpen_univ, rfl⟩, ?_, ?_⟩
+        (J f hf x₁ hU₁ hW₁).inter (J f hf x₂ hU₂ hW₂)
+      refine ⟨G f p.x V Set.univ, ⟨p.x, V, Set.univ, hV, isOpen_univ, rfl⟩, ?_, ?_⟩
       · left; exact ⟨rfl, ⟨hp_away₁, hp_away₂⟩, trivial⟩
       · intro q hq
         rcases hq with ⟨hqx, hqV, _⟩ | ⟨hqV, _, _⟩
@@ -728,35 +707,35 @@ private lemma res_isBasis (f : UnitI → UnitI → UnitI)
         · exact ⟨Or.inr hqV.1, Or.inr hqV.2⟩
   · rw [sUnion_eq_univ_iff]
     intro p
-    refine ⟨resOpen f p.x Set.univ Set.univ, ⟨p.x, Set.univ, Set.univ, isOpen_univ, isOpen_univ, rfl⟩, ?_⟩
+    refine ⟨G f p.x Set.univ Set.univ, ⟨p.x, Set.univ, Set.univ, isOpen_univ, isOpen_univ, rfl⟩, ?_⟩
     left; exact ⟨rfl, trivial, trivial⟩
 
-private lemma res_stripe_open (f : UnitI → UnitI → UnitI)
-    (hf : ∀ x₀, Continuous fun y : {y : UnitI // y ≠ x₀} => f x₀ y.1)
-    {V : Set UnitI} (hV : IsOpen V) :
-    letI : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
-    IsOpen { p : ResPt | p.x ∈ V } := by
-  let : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
-  have hb := res_isBasis f hf
+private lemma Q (f : A → A → A)
+    (hf : ∀ x₀, Continuous fun y : {y : A // y ≠ x₀} => f x₀ y.1)
+    {V : Set A} (hV : IsOpen V) :
+    letI : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
+    IsOpen { p : D | p.x ∈ V } := by
+  let : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
+  have hb := K f hf
   rw [hb.isOpen_iff]
   intro p hp
-  refine ⟨resOpen f p.x V Set.univ, ⟨p.x, V, Set.univ, hV, isOpen_univ, rfl⟩,
+  refine ⟨G f p.x V Set.univ, ⟨p.x, V, Set.univ, hV, isOpen_univ, rfl⟩,
     Or.inl ⟨rfl, hp, trivial⟩, fun q hq => ?_⟩
   rcases hq with ⟨hqx, hqV, _⟩ | ⟨hqV, _, _⟩
   · dsimp only [mem_ofPred_eq]; rwa [hqx]
   · exact hqV
 
-private lemma res_t2 (f : UnitI → UnitI → UnitI)
-    (hf : ∀ x₀, Continuous fun y : {y : UnitI // y ≠ x₀} => f x₀ y.1) :
-    @T2Space ResPt (TopologicalSpace.generateFrom (resBasis f)) := by
-  let : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
+private lemma X (f : A → A → A)
+    (hf : ∀ x₀, Continuous fun y : {y : A // y ≠ x₀} => f x₀ y.1) :
+    @T2Space D (TopologicalSpace.generateFrom (H f)) := by
+  let : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
   rw [t2Space_iff]
   rintro ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ hne
   by_cases hx : x₁ = x₂
   · subst hx
     have hy : y₁ ≠ y₂ := fun h => hne (by congr)
     rcases t2_separation hy with ⟨W₁, W₂, hW₁, hW₂, hy₁, hy₂, hdisj⟩
-    refine ⟨resOpen f x₁ Set.univ W₁, resOpen f x₁ Set.univ W₂,
+    refine ⟨G f x₁ Set.univ W₁, G f x₁ Set.univ W₂,
       TopologicalSpace.GenerateOpen.basic _ ⟨x₁, Set.univ, W₁, isOpen_univ, hW₁, rfl⟩,
       TopologicalSpace.GenerateOpen.basic _ ⟨x₁, Set.univ, W₂, isOpen_univ, hW₂, rfl⟩,
       Or.inl ⟨rfl, trivial, hy₁⟩, Or.inl ⟨rfl, trivial, hy₂⟩, ?_⟩
@@ -770,44 +749,44 @@ private lemma res_t2 (f : UnitI → UnitI → UnitI)
     · exact hdisj.le_bot ⟨hpf₁, hpf₂⟩
   · rcases t2_separation hx with ⟨V₁, V₂, hV₁, hV₂, hx₁, hx₂, hdisj⟩
     refine ⟨{p | p.x ∈ V₁}, {p | p.x ∈ V₂},
-      res_stripe_open f hf hV₁, res_stripe_open f hf hV₂, hx₁, hx₂, ?_⟩
+      Q f hf hV₁, Q f hf hV₂, hx₁, hx₂, ?_⟩
     rw [Set.disjoint_left]
     intro p hp₁ hp₂
     exact hdisj.le_bot ⟨hp₁, hp₂⟩
 
-private lemma res_compact (f : UnitI → UnitI → UnitI)
-    (hf : ∀ x₀, Continuous fun y : {y : UnitI // y ≠ x₀} => f x₀ y.1) :
-    @CompactSpace ResPt (TopologicalSpace.generateFrom (resBasis f)) := by
+private lemma Y (f : A → A → A)
+    (hf : ∀ x₀, Continuous fun y : {y : A // y ≠ x₀} => f x₀ y.1) :
+    @CompactSpace D (TopologicalSpace.generateFrom (H f)) := by
   classical
-  let : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
-  have hb := res_isBasis f hf
+  let : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
+  have hb := K f hf
   rw [← isCompact_univ_iff, isCompact_iff_finite_subcover]
   intro ι U hUo hUcov
-  have h_fiber : ∀ x₀ : UnitI, ∃ (t : Finset ι) (V : Set UnitI),
-      IsOpen V ∧ x₀ ∈ V ∧ {p : ResPt | p.x ∈ V} ⊆ ⋃ i ∈ t, U i := by
+  have h_fiber : ∀ x₀ : A, ∃ (t : Finset ι) (V : Set A),
+      IsOpen V ∧ x₀ ∈ V ∧ {p : D | p.x ∈ V} ⊆ ⋃ i ∈ t, U i := by
     intro x₀
-    have h_pt : ∀ y : UnitI, ∃ (i : ι) (x₁ : UnitI) (U₁ W₁ : Set UnitI),
-        IsOpen U₁ ∧ IsOpen W₁ ∧ ⟨x₀, y⟩ ∈ resOpen f x₁ U₁ W₁ ∧ resOpen f x₁ U₁ W₁ ⊆ U i := by
+    have h_pt : ∀ y : A, ∃ (i : ι) (x₁ : A) (U₁ W₁ : Set A),
+        IsOpen U₁ ∧ IsOpen W₁ ∧ ⟨x₀, y⟩ ∈ G f x₁ U₁ W₁ ∧ G f x₁ U₁ W₁ ⊆ U i := by
       intro y
-      have hy_cov : (⟨x₀, y⟩ : ResPt) ∈ ⋃ i, U i := hUcov (mem_univ _)
+      have hy_cov : (⟨x₀, y⟩ : D) ∈ ⋃ i, U i := hUcov (mem_univ _)
       rcases mem_iUnion.mp hy_cov with ⟨i, hi⟩
       rcases hb.mem_nhds_iff.mp ((hUo i).mem_nhds hi) with ⟨B, ⟨x₁, U₁, W₁, hU₁, hW₁, rfl⟩, hmem, hsub⟩
       exact ⟨i, x₁, U₁, W₁, hU₁, hW₁, hmem, hsub⟩
-    by_cases h_off : ∃ y : UnitI, ∃ i x₁ U₁ W₁,
-        IsOpen U₁ ∧ IsOpen W₁ ∧ x₁ ≠ x₀ ∧ ⟨x₀, y⟩ ∈ resOpen f x₁ U₁ W₁ ∧ resOpen f x₁ U₁ W₁ ⊆ U i
+    by_cases h_off : ∃ y : A, ∃ i x₁ U₁ W₁,
+        IsOpen U₁ ∧ IsOpen W₁ ∧ x₁ ≠ x₀ ∧ ⟨x₀, y⟩ ∈ G f x₁ U₁ W₁ ∧ G f x₁ U₁ W₁ ⊆ U i
     · rcases h_off with ⟨y, i, x₁, U₁, W₁, hU₁, hW₁, hne, hmem, hsub⟩
       have hx₀_away : x₀ ∈ U₁ ∧ x₀ ≠ x₁ ∧ f x₁ x₀ ∈ W₁ := by
         rcases hmem with h | h
         · exact absurd h.1.symm hne
         · exact h
-      let V := { z : UnitI | z ∈ U₁ ∧ z ≠ x₁ ∧ f x₁ z ∈ W₁ }
-      have hV : IsOpen V := isOpen_away f hf x₁ hU₁ hW₁
+      let V := { z : A | z ∈ U₁ ∧ z ≠ x₁ ∧ f x₁ z ∈ W₁ }
+      have hV : IsOpen V := J f hf x₁ hU₁ hW₁
       refine ⟨{i}, V, hV, hx₀_away, fun p hp => ?_⟩
       simp only [Finset.mem_singleton, iUnion_iUnion_eq_left]
       exact hsub (Or.inr hp)
     · push Not at h_off
-      have h_on : ∀ y : UnitI, ∃ (i : ι) (U₁ W₁ : Set UnitI),
-          IsOpen U₁ ∧ IsOpen W₁ ∧ x₀ ∈ U₁ ∧ y ∈ W₁ ∧ resOpen f x₀ U₁ W₁ ⊆ U i := by
+      have h_on : ∀ y : A, ∃ (i : ι) (U₁ W₁ : Set A),
+          IsOpen U₁ ∧ IsOpen W₁ ∧ x₀ ∈ U₁ ∧ y ∈ W₁ ∧ G f x₀ U₁ W₁ ⊆ U i := by
         intro y
         rcases h_pt y with ⟨i, x₁, U₁, W₁, hU₁, hW₁, hmem, hsub⟩
         have hx1 : x₁ = x₀ := by
@@ -818,11 +797,11 @@ private lemma res_compact (f : UnitI → UnitI → UnitI)
         · exact ⟨i, U₁, W₁, hU₁, hW₁, hxU, hyW, hsub⟩
         · exact absurd rfl hne
       choose ι_y U_y W_y hUo_y hWo_y hxU_y hyW_y hsub_y using h_on
-      have h_cov_y : (Set.univ : Set UnitI) ⊆ ⋃ y : UnitI, W_y y := fun y _ =>
+      have h_cov_y : (Set.univ : Set A) ⊆ ⋃ y : A, W_y y := fun y _ =>
         mem_iUnion.mpr ⟨y, hyW_y y⟩
       rcases isCompact_univ.elim_finite_subcover W_y hWo_y h_cov_y with ⟨s, hs⟩
       let t : Finset ι := s.image ι_y
-      let V : Set UnitI := ⋂ y ∈ s, U_y y
+      let V : Set A := ⋂ y ∈ s, U_y y
       have hV : IsOpen V := s.finite_toSet.isOpen_biInter fun y _ => hUo_y y
       have hxV : x₀ ∈ V := mem_biInter fun y _ => hxU_y y
       refine ⟨t, V, hV, hxV, fun p hp => ?_⟩
@@ -836,7 +815,7 @@ private lemma res_compact (f : UnitI → UnitI → UnitI)
         refine mem_iUnion₂.mpr ⟨ι_y y, Finset.mem_image_of_mem _ hys, ?_⟩
         exact hsub_y y (Or.inr ⟨Set.mem_iInter₂.mp hp y hys, hpx, hfW⟩)
   choose t_x V_x hVo_x hxV_x hsub_x using h_fiber
-  have h_cov_x : (Set.univ : Set UnitI) ⊆ ⋃ x : UnitI, V_x x := fun x _ =>
+  have h_cov_x : (Set.univ : Set A) ⊆ ⋃ x : A, V_x x := fun x _ =>
     mem_iUnion.mpr ⟨x, hxV_x x⟩
   rcases isCompact_univ.elim_finite_subcover V_x hVo_x h_cov_x with ⟨sx, hsx⟩
   refine ⟨sx.biUnion t_x, fun p _ => ?_⟩
@@ -846,71 +825,71 @@ private lemma res_compact (f : UnitI → UnitI → UnitI)
   rcases mem_iUnion₂.mp hpU with ⟨i, hi, hpUi⟩
   exact mem_iUnion₂.mpr ⟨i, Finset.mem_biUnion.mpr ⟨x₀, hx₀, hi⟩, hpUi⟩
 
-private lemma res_fiber_continuous (f : UnitI → UnitI → UnitI)
-    (_hf : ∀ x₀, Continuous fun y : {y : UnitI // y ≠ x₀} => f x₀ y.1) (x₀ : UnitI) :
-    letI : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
-    Continuous (fun y : UnitI => (⟨x₀, y⟩ : ResPt)) := by
-  let : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
+private lemma z4 (f : A → A → A)
+    (_hf : ∀ x₀, Continuous fun y : {y : A // y ≠ x₀} => f x₀ y.1) (x₀ : A) :
+    letI : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
+    Continuous (fun y : A => (⟨x₀, y⟩ : D)) := by
+  let : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
   rw [continuous_generateFrom_iff]
   rintro B ⟨x₁, U, W, hU, hW, rfl⟩
   by_cases hx : x₀ = x₁
   · subst hx
     by_cases hxU : x₀ ∈ U
     · convert hW using 1
-      ext y; simp [resOpen, hxU]
-    · convert (isOpen_empty : IsOpen (∅ : Set UnitI)) using 1
-      ext y; simp [resOpen, hxU]
+      ext y; simp [G, hxU]
+    · convert (isOpen_empty : IsOpen (∅ : Set A)) using 1
+      ext y; simp [G, hxU]
   · by_cases hcond : x₀ ∈ U ∧ f x₁ x₀ ∈ W
-    · convert (isOpen_univ : IsOpen (Set.univ : Set UnitI)) using 1
-      ext y; simp [resOpen, hx, hcond]
-    · convert (isOpen_empty : IsOpen (∅ : Set UnitI)) using 1
-      ext y; simp [resOpen, hx, hcond]
+    · convert (isOpen_univ : IsOpen (Set.univ : Set A)) using 1
+      ext y; simp [G, hx, hcond]
+    · convert (isOpen_empty : IsOpen (∅ : Set A)) using 1
+      ext y; simp [G, hx, hcond]
 
-private lemma res_not_metrizable (f : UnitI → UnitI → UnitI)
-    (hf : ∀ x₀, Continuous fun y : {y : UnitI // y ≠ x₀} => f x₀ y.1)
-    (hosc : ∀ P : Set UnitI, IsClosed P → ¬ P.Countable →
-      ∃ x ∈ P, ∀ (U W : Set UnitI), IsOpen U → x ∈ U → IsOpen W → W.Nonempty →
+private lemma z5 (f : A → A → A)
+    (hf : ∀ x₀, Continuous fun y : {y : A // y ≠ x₀} => f x₀ y.1)
+    (hosc : ∀ P : Set A, IsClosed P → ¬ P.Countable →
+      ∃ x ∈ P, ∀ (U W : Set A), IsOpen U → x ∈ U → IsOpen W → W.Nonempty →
         ∃ x' ∈ P ∩ U, x' ≠ x ∧ f x x' ∈ W) :
-    letI : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
-    ¬ MetrizableSpace ResPt := by
-  let : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
-  have : CompactSpace ResPt := res_compact f hf
-  have : T2Space ResPt := res_t2 f hf
-  have hb := res_isBasis f hf
+    letI : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
+    ¬ MetrizableSpace D := by
+  let : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
+  have : CompactSpace D := Y f hf
+  have : T2Space D := X f hf
+  have hb := K f hf
   intro hmet
-  have : SecondCountableTopology ResPt := inferInstance
-  let B := countableBasis ResPt
-  have hBc : B.Countable := countable_countableBasis ResPt
-  have hB_is : IsTopologicalBasis B := isBasis_countableBasis ResPt
-  let y0 : UnitI := ⟨0, by norm_num, by norm_num⟩
-  let y1 : UnitI := ⟨1, by norm_num, by norm_num⟩
+  have : SecondCountableTopology D := inferInstance
+  let B := countableBasis D
+  have hBc : B.Countable := countable_countableBasis D
+  have hB_is : IsTopologicalBasis B := isBasis_countableBasis D
+  let y0 : A := ⟨0, by norm_num, by norm_num⟩
+  let y1 : A := ⟨1, by norm_num, by norm_num⟩
   have hy01 : y0 ≠ y1 := by intro h; have := congrArg Subtype.val h; norm_num at this
-  have h_choose : ∀ x : UnitI, ∃ b ∈ B, ∃ c ∈ B,
-      (⟨x, y1⟩ : ResPt) ∈ c ∧ closure c ⊆ b ∧ (⟨x, y0⟩ : ResPt) ∉ b := by
+  have h_choose : ∀ x : A, ∃ b ∈ B, ∃ c ∈ B,
+      (⟨x, y1⟩ : D) ∈ c ∧ closure c ⊆ b ∧ (⟨x, y0⟩ : D) ∉ b := by
     intro x
-    have hne : (⟨x, y1⟩ : ResPt) ≠ ⟨x, y0⟩ := fun h => hy01 (congrArg ResPt.y h).symm
+    have hne : (⟨x, y1⟩ : D) ≠ ⟨x, y0⟩ := fun h => hy01 (congrArg D.y h).symm
     rcases t2_separation hne with ⟨O₁, O₂, hO₁, hO₂, h1, h0, hdisj⟩
     rcases hB_is.exists_subset_of_mem_open h1 hO₁ with ⟨b, hbB, h1b, hbO₁⟩
-    have h0nb : (⟨x, y0⟩ : ResPt) ∉ b := fun h0b => hdisj.le_bot ⟨hbO₁ h0b, h0⟩
+    have h0nb : (⟨x, y0⟩ : D) ∉ b := fun h0b => hdisj.le_bot ⟨hbO₁ h0b, h0⟩
     have hbo : IsOpen b := isOpen_of_mem_countableBasis hbB
     rcases exists_mem_nhds_isClosed_subset (hbo.mem_nhds h1b) with ⟨C, hCnhds, hCc, hCb⟩
     rcases hB_is.mem_nhds_iff.mp hCnhds with ⟨c, hcB, h1c, hcC⟩
     exact ⟨b, hbB, c, hcB, h1c, (hCc.closure_subset_iff.mpr hcC).trans hCb, h0nb⟩
   choose b_x hb_x c_x hc_x hy1_x hcl_x hy0_x using h_choose
-  have h_uncount : ¬ (Set.univ : Set UnitI).Countable := fun hc =>
+  have h_uncount : ¬ (Set.univ : Set A).Countable := fun hc =>
     absurd (Cardinal.le_aleph0_iff_set_countable.mpr hc)
-      (by rw [Cardinal.mk_univ, unitI_mk_continuum]; exact not_le_of_gt Cardinal.aleph0_lt_continuum)
-  let pairs : UnitI → B × B := fun x => (⟨b_x x, hb_x x⟩, ⟨c_x x, hc_x x⟩)
+      (by rw [Cardinal.mk_univ, T]; exact not_le_of_gt Cardinal.aleph0_lt_continuum)
+  let pairs : A → B × B := fun x => (⟨b_x x, hb_x x⟩, ⟨c_x x, hc_x x⟩)
   have h_pair_ne : ∃ p0 : B × B, ¬ (pairs ⁻¹' {p0}).Countable := by
     by_contra hall
     push Not at hall
-    have h_univ_eq : (Set.univ : Set UnitI) = ⋃ p0 : B × B, pairs ⁻¹' {p0} := by
+    have h_univ_eq : (Set.univ : Set A) = ⋃ p0 : B × B, pairs ⁻¹' {p0} := by
       ext x; simp
     have : Countable B := hBc.to_subtype
     exact h_uncount (h_univ_eq ▸ countable_iUnion hall)
   rcases h_pair_ne with ⟨⟨⟨b, hbB⟩, ⟨c, hcB⟩⟩, hS_uncount⟩
   have hbo : IsOpen b := isOpen_of_mem_countableBasis hbB
-  let F : Set ResPt := closure c
+  let F : Set D := closure c
   have hFc : IsClosed F := isClosed_closure
   have hFb : F ⊆ b := by
     by_cases hne : (pairs ⁻¹' {(⟨b, hbB⟩, ⟨c, hcB⟩)}).Nonempty
@@ -921,15 +900,15 @@ private lemma res_not_metrizable (f : UnitI → UnitI → UnitI)
     · exfalso
       rw [not_nonempty_iff_eq_empty] at hne
       exact hS_uncount (hne ▸ countable_empty)
-  let π : ResPt → UnitI := ResPt.x
+  let π : D → A := D.x
   have hπ_cont : Continuous π := by
     rw [continuous_iff_isClosed]
     intro C hCc
     rw [← isOpen_compl_iff] at hCc ⊢
-    exact res_stripe_open f hf hCc
+    exact Q f hf hCc
   have hπF_cl : IsClosed (π '' F) := (hFc.isCompact.image hπ_cont).isClosed
   have hπBc_cl : IsClosed (π '' bᶜ) := (hbo.isClosed_compl.isCompact.image hπ_cont).isClosed
-  let E : Set UnitI := (π '' F) ∩ (π '' bᶜ)
+  let E : Set A := (π '' F) ∩ (π '' bᶜ)
   have hEc : IsClosed E := hπF_cl.inter hπBc_cl
   have hS_sub_E : pairs ⁻¹' {(⟨b, hbB⟩, ⟨c, hcB⟩)} ⊆ E := by
     intro x hx
@@ -949,7 +928,7 @@ private lemma res_not_metrizable (f : UnitI → UnitI → UnitI)
       rcases hpB with h | h
       · exact absurd h.1.symm hne
       · exact h
-    have hqB : q ∈ resOpen f x₀ U W := Or.inr (by dsimp only [π] at hqx; rwa [hqx])
+    have hqB : q ∈ G f x₀ U W := Or.inr (by dsimp only [π] at hqx; rwa [hqx])
     exact hqbc (hBsub hqB)
   subst hx₀_eq
   have hxU : p.x ∈ U := by rcases hpB with h | h; exact h.2.1; exact absurd rfl h.2.1
@@ -957,7 +936,7 @@ private lemma res_not_metrizable (f : UnitI → UnitI → UnitI)
   rcases hx_osc U W hUo hxU hWo hWne with ⟨x', hx'EU, hx'ne, hfW⟩
   rcases hx'EU with ⟨⟨hx'F, ⟨q', hq'bc, hq'x⟩⟩, hx'U⟩
   dsimp only [π] at hq'x hx'ne hfW
-  have hq'B : q' ∈ resOpen f p.x U W := Or.inr ⟨by rwa [hq'x], by rwa [hq'x], by rwa [hq'x]⟩
+  have hq'B : q' ∈ G f p.x U W := Or.inr ⟨by rwa [hq'x], by rwa [hq'x], by rwa [hq'x]⟩
   exact hq'bc (hBsub hq'B)
 
 end OMA.P_mo_180670
@@ -965,25 +944,25 @@ end OMA.P_mo_180670
 open OMA.P_mo_180670 Set Filter Topology TopologicalSpace in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_180670.main) := by
   intro hmain
-  rcases exists_oscillating_family with ⟨f, hf_cont, hf_osc⟩
-  let : TopologicalSpace ResPt := TopologicalSpace.generateFrom (resBasis f)
-  have hcomp : CompactSpace ResPt := res_compact f hf_cont
-  have ht2 : T2Space ResPt := res_t2 f hf_cont
-  have h_not_met : ¬ MetrizableSpace ResPt := res_not_metrizable f hf_cont hf_osc
-  rcases hmain ResPt hcomp ht2 h_not_met with ⟨L, hLc, hLnmet, hLtd⟩
-  let π : ResPt → UnitI := ResPt.x
+  rcases z3 with ⟨f, hf_cont, hf_osc⟩
+  let : TopologicalSpace D := TopologicalSpace.generateFrom (H f)
+  have hcomp : CompactSpace D := Y f hf_cont
+  have ht2 : T2Space D := X f hf_cont
+  have h_not_met : ¬ MetrizableSpace D := z5 f hf_cont hf_osc
+  rcases hmain D hcomp ht2 h_not_met with ⟨L, hLc, hLnmet, hLtd⟩
+  let π : D → A := D.x
   have hπ_cont : Continuous π := by
     rw [continuous_iff_isClosed]
     intro C hCc
     rw [← isOpen_compl_iff] at hCc ⊢
-    exact res_stripe_open f hf_cont hCc
+    exact Q f hf_cont hCc
   have hπL_cl : IsClosed (π '' L) := (hLc.isCompact.image hπ_cont).isClosed
   have hπL_cnt : (π '' L).Countable := by
     by_contra h_uncount
     rcases hf_osc (π '' L) hπL_cl h_uncount with ⟨x, hxπL, hx_osc⟩
-    have h_fib_sub : ∀ y : UnitI, (⟨x, y⟩ : ResPt) ∈ L := by
+    have h_fib_sub : ∀ y : A, (⟨x, y⟩ : D) ∈ L := by
       intro y
-      rw [← hLc.closure_eq, (res_isBasis f hf_cont).mem_closure_iff]
+      rw [← hLc.closure_eq, (K f hf_cont).mem_closure_iff]
       rintro B ⟨x₀, U, W, hUo, hWo, rfl⟩ hxyB
       by_cases hx₀ : x₀ = x
       · subst hx₀
@@ -1006,32 +985,32 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_180670.main) := by
         · rwa [hpx]
         · rwa [hpx]
         · rwa [hpx]
-    let fib : Set ResPt := Set.range (fun y : UnitI => (⟨x, y⟩ : ResPt))
+    let fib : Set D := Set.range (fun y : A => (⟨x, y⟩ : D))
     have h_fib_conn : IsPreconnected fib := by
-      simpa [fib] using isPreconnected_univ.image _ (res_fiber_continuous f hf_cont x).continuousOn
+      simpa [fib] using isPreconnected_univ.image _ (z4 f hf_cont x).continuousOn
     have h_fib_sub_L : fib ⊆ L := by
       rintro p ⟨y, rfl⟩
       exact h_fib_sub y
     have h_sub := hLtd fib h_fib_sub_L h_fib_conn
-    have hp0 : (⟨x, ⟨0, by norm_num, by norm_num⟩⟩ : ResPt) ∈ fib := ⟨_, rfl⟩
-    have hp1 : (⟨x, ⟨1, by norm_num, by norm_num⟩⟩ : ResPt) ∈ fib := ⟨_, rfl⟩
+    have hp0 : (⟨x, ⟨0, by norm_num, by norm_num⟩⟩ : D) ∈ fib := ⟨_, rfl⟩
+    have hp1 : (⟨x, ⟨1, by norm_num, by norm_num⟩⟩ : D) ∈ fib := ⟨_, rfl⟩
     have heq := h_sub hp0 hp1
-    have h01 := congrArg (fun p : ResPt => p.y.1) heq
+    have h01 := congrArg (fun p : D => p.y.1) heq
     norm_num at h01
-  let B := countableBasis UnitI
-  have hBc : B.Countable := countable_countableBasis UnitI
-  have hB_is : IsTopologicalBasis B := isBasis_countableBasis UnitI
+  let B := countableBasis A
+  have hBc : B.Countable := countable_countableBasis A
+  have hB_is : IsTopologicalBasis B := isBasis_countableBasis A
   let F_stripes : Set (Set ↥L) := { S : Set ↥L | ∃ V ∈ B, S = { p : ↥L | p.1.x ∈ V } }
   let F_fibs : Set (Set ↥L) :=
     { S : Set ↥L | ∃ x₀ ∈ π '' L, ∃ U ∈ B, ∃ W ∈ B,
-      S = { p : ↥L | p.1 ∈ resOpen f x₀ U W } }
+      S = { p : ↥L | p.1 ∈ G f x₀ U W } }
   have hFs_cnt : F_stripes.Countable := by
     refine (hBc.image fun V => ({ p : ↥L | p.1.x ∈ V } : Set ↥L)).mono ?_
     rintro S ⟨V, hVB, rfl⟩
     exact ⟨V, hVB, rfl⟩
   have hFf_cnt : F_fibs.Countable := by
     let g : ((π '' L) × B × B) → Set ↥L := fun ⟨x₀, U, W⟩ =>
-      { p : ↥L | p.1 ∈ resOpen f x₀.1 U.1 W.1 }
+      { p : ↥L | p.1 ∈ G f x₀.1 U.1 W.1 }
     have : Countable (π '' L) := hπL_cnt.to_subtype
     have : Countable B := hBc.to_subtype
     have hsub : F_fibs ⊆ Set.range g := by
@@ -1041,14 +1020,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_180670.main) := by
   have h_is_basis : IsTopologicalBasis (F_stripes ∪ F_fibs) := by
     refine isTopologicalBasis_of_isOpen_of_nhds (fun S hS => ?_) (fun p O hpO hOo => ?_)
     · rcases hS with ⟨V, hVB, rfl⟩ | ⟨x₀, _, U, hUB, W, hWB, rfl⟩
-      · exact (res_stripe_open f hf_cont (isOpen_of_mem_countableBasis hVB)).preimage
+      · exact (Q f hf_cont (isOpen_of_mem_countableBasis hVB)).preimage
           continuous_subtype_val
-      · exact (show IsOpen (resOpen f x₀ U W) from TopologicalSpace.GenerateOpen.basic _
+      · exact (show IsOpen (G f x₀ U W) from TopologicalSpace.GenerateOpen.basic _
           ⟨x₀, U, W, isOpen_of_mem_countableBasis hUB, isOpen_of_mem_countableBasis hWB, rfl⟩).preimage
           continuous_subtype_val
     · rw [isOpen_induced_iff] at hOo
       rcases hOo with ⟨O', hO'o, rfl⟩
-      rcases (res_isBasis f hf_cont).mem_nhds_iff.mp (hO'o.mem_nhds hpO) with
+      rcases (K f hf_cont).mem_nhds_iff.mp (hO'o.mem_nhds hpO) with
         ⟨B₀, ⟨x₀, U, W, hUo, hWo, rfl⟩, hpB, hBsub⟩
       by_cases hx₀ : x₀ = p.1.x
       · subst hx₀
@@ -1056,7 +1035,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_180670.main) := by
         have hyW : p.1.y ∈ W := by rcases hpB with h | h; exact h.2.2; exact absurd rfl h.2.1
         rcases hB_is.exists_subset_of_mem_open hxU hUo with ⟨U', hU'B, hxU', hU'sub⟩
         rcases hB_is.exists_subset_of_mem_open hyW hWo with ⟨W', hW'B, hyW', hW'sub⟩
-        refine ⟨{ q : ↥L | q.1 ∈ resOpen f p.1.x U' W' },
+        refine ⟨{ q : ↥L | q.1 ∈ G f p.1.x U' W' },
           Or.inr ⟨p.1.x, ⟨p.1, p.2, rfl⟩, U', hU'B, W', hW'B, rfl⟩,
           Or.inl ⟨rfl, hxU', hyW'⟩, fun q hq => hBsub ?_⟩
         rcases hq with ⟨hqx, hqU', hqW'⟩ | ⟨hqU', hqne, hqfW'⟩
@@ -1066,8 +1045,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_180670.main) := by
           rcases hpB with h | h
           · exact absurd h.1 (Ne.symm hx₀)
           · exact h
-        let V := { z : UnitI | z ∈ U ∧ z ≠ x₀ ∧ f x₀ z ∈ W }
-        have hVo : IsOpen V := isOpen_away f hf_cont x₀ hUo hWo
+        let V := { z : A | z ∈ U ∧ z ≠ x₀ ∧ f x₀ z ∈ W }
+        have hVo : IsOpen V := J f hf_cont x₀ hUo hWo
         rcases hB_is.exists_subset_of_mem_open hp_away hVo with ⟨V', hV'B, hpV', hV'sub⟩
         refine ⟨{ q : ↥L | q.1.x ∈ V' }, Or.inl ⟨V', hV'B, rfl⟩, hpV',
           fun q hq => hBsub (Or.inr (hV'sub hq))⟩
