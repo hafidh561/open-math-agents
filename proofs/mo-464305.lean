@@ -5,29 +5,29 @@ open scoped ENNReal NNReal InnerProductSpace
 
 namespace OMA.S_mo_464305
 
-private lemma measurable_empiricalMean {N : ℕ} :
+private lemma c {N : ℕ} :
     Measurable (empiricalMean (N := N)) := by
   unfold empiricalMean
   fun_prop
 
-private lemma measurable_empiricalStd {N : ℕ} :
+private lemma d {N : ℕ} :
     Measurable (empiricalStd (N := N)) := by
   unfold empiricalStd
   have h1 : Measurable (fun x : Fin N → ℝ ↦ ∑ j : Fin N, (x j - empiricalMean x) ^ 2) :=
     Finset.measurable_sum _ fun j _ ↦
-      ((measurable_pi_apply j).sub measurable_empiricalMean).pow_const 2
+      ((measurable_pi_apply j).sub c).pow_const 2
   exact (h1.div_const (N : ℝ)).sqrt
 
-private lemma measurable_empiricalStandardize_coord {N : ℕ} (i : Fin N) :
+private lemma l {N : ℕ} (i : Fin N) :
     Measurable (fun x : Fin N → ℝ ↦ empiricalStandardize x i) := by
   unfold empiricalStandardize
-  exact ((measurable_pi_apply i).sub measurable_empiricalMean).div measurable_empiricalStd
+  exact ((measurable_pi_apply i).sub c).div d
 
-private lemma measurable_empiricalStandardize {N : ℕ} :
+private lemma n {N : ℕ} :
     Measurable (empiricalStandardize (N := N)) :=
-  measurable_pi_lambda _ fun i ↦ measurable_empiricalStandardize_coord i
+  measurable_pi_lambda _ fun i ↦ l i
 
-private lemma empiricalMean_affine {N : ℕ} (hN : 0 < N) (μ σ : ℝ) (x : Fin N → ℝ) :
+private lemma o {N : ℕ} (hN : 0 < N) (μ σ : ℝ) (x : Fin N → ℝ) :
     empiricalMean (fun j ↦ (x j - μ) / σ) = (empiricalMean x - μ) / σ := by
   unfold empiricalMean
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hN)
@@ -35,11 +35,11 @@ private lemma empiricalMean_affine {N : ℕ} (hN : 0 < N) (μ σ : ℝ) (x : Fin
     Fintype.card_fin, nsmul_eq_mul]
   field_simp [hN']
 
-private lemma empiricalStd_affine {N : ℕ} (hN : 0 < N) (μ : ℝ) {σ : ℝ} (hσ : 0 < σ)
+private lemma q {N : ℕ} (hN : 0 < N) (μ : ℝ) {σ : ℝ} (hσ : 0 < σ)
     (x : Fin N → ℝ) :
     empiricalStd (fun j ↦ (x j - μ) / σ) = empiricalStd x / σ := by
   unfold empiricalStd
-  rw [empiricalMean_affine hN μ σ x]
+  rw [o hN μ σ x]
   have hterm : ∀ j : Fin N, ((x j - μ) / σ - (empiricalMean x - μ) / σ) ^ 2 =
       (x j - empiricalMean x) ^ 2 / σ ^ 2 := by
     intro j
@@ -48,14 +48,14 @@ private lemma empiricalStd_affine {N : ℕ} (hN : 0 < N) (μ : ℝ) {σ : ℝ} (
   rw [Real.sqrt_div (div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg N)),
     Real.sqrt_sq hσ.le]
 
-private lemma empiricalStandardize_affine {N : ℕ} (hN : 0 < N) (μ : ℝ) {σ : ℝ} (hσ : 0 < σ)
+private lemma r {N : ℕ} (hN : 0 < N) (μ : ℝ) {σ : ℝ} (hσ : 0 < σ)
     (x : Fin N → ℝ) (i : Fin N) :
     empiricalStandardize (fun j ↦ (x j - μ) / σ) i = empiricalStandardize x i := by
   unfold empiricalStandardize
-  rw [empiricalMean_affine hN μ σ x, empiricalStd_affine hN μ hσ x]
+  rw [o hN μ σ x, q hN μ hσ x]
   rw [← sub_div, sub_sub_sub_cancel_right, div_div_div_cancel_right₀ hσ.ne']
 
-private lemma sum_empiricalStandardize {N : ℕ} (hN : 0 < N) (x : Fin N → ℝ) :
+private lemma A {N : ℕ} (hN : 0 < N) (x : Fin N → ℝ) :
     (∑ j : Fin N, empiricalStandardize x j) = 0 := by
   unfold empiricalStandardize
   rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
@@ -63,7 +63,7 @@ private lemma sum_empiricalStandardize {N : ℕ} (hN : 0 < N) (x : Fin N → ℝ
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hN)
   rw [mul_div_cancel₀ _ hN', sub_self, zero_div]
 
-private lemma sum_sq_empiricalStandardize {N : ℕ} (hN : 0 < N) {x : Fin N → ℝ}
+private lemma D {N : ℕ} (hN : 0 < N) {x : Fin N → ℝ}
     (hs : empiricalStd x ≠ 0) :
     (∑ j : Fin N, (empiricalStandardize x j) ^ 2) = (N : ℝ) := by
   unfold empiricalStandardize
@@ -80,54 +80,54 @@ private lemma sum_sq_empiricalStandardize {N : ℕ} (hN : 0 < N) {x : Fin N → 
     simp [h0]
   field_simp [hN', hsum]
 
-private noncomputable def onesVec (N : ℕ) : EuclideanSpace ℝ (Fin N) :=
+private noncomputable def E (N : ℕ) : EuclideanSpace ℝ (Fin N) :=
   WithLp.toLp 2 (fun _ : Fin N ↦ (1 : ℝ))
 
-private noncomputable def stdVec {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
+private noncomputable def G {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
     EuclideanSpace ℝ (Fin N) :=
   WithLp.toLp 2 (empiricalStandardize y.ofLp)
 
-private lemma measurable_stdVec {N : ℕ} : Measurable (stdVec (N := N)) := by
-  unfold stdVec
+private lemma H {N : ℕ} : Measurable (G (N := N)) := by
+  unfold G
   exact (WithLp.measurable_toLp 2 _).comp
-    (measurable_empiricalStandardize.comp (WithLp.measurable_ofLp 2 _))
+    (n.comp (WithLp.measurable_ofLp 2 _))
 
-private lemma inner_onesVec {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
-    ⟪onesVec N, y⟫_ℝ = ∑ j : Fin N, y.ofLp j := by
+private lemma I {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
+    ⟪E N, y⟫_ℝ = ∑ j : Fin N, y.ofLp j := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]
-  simp [onesVec, dotProduct, mul_comm]
+  simp [E, dotProduct, mul_comm]
 
-private lemma norm_sq_sub_mean_smul {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
-    ‖y - empiricalMean y.ofLp • onesVec N‖ ^ 2 =
+private lemma J {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
+    ‖y - empiricalMean y.ofLp • E N‖ ^ 2 =
       ∑ j : Fin N, (y.ofLp j - empiricalMean y.ofLp) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp [onesVec, Real.norm_eq_abs, sq_abs]
+  simp [E, Real.norm_eq_abs, sq_abs]
 
-private lemma stdVec_eq_smul {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
-    stdVec y = (empiricalStd y.ofLp)⁻¹ • (y - empiricalMean y.ofLp • onesVec N) := by
+private lemma K {N : ℕ} (y : EuclideanSpace ℝ (Fin N)) :
+    G y = (empiricalStd y.ofLp)⁻¹ • (y - empiricalMean y.ofLp • E N) := by
   ext j
-  simp [stdVec, empiricalStandardize, onesVec, div_eq_inv_mul]
+  simp [G, empiricalStandardize, E, div_eq_inv_mul]
 
-private lemma stdVec_comm_isometry {N : ℕ}
+private lemma L {N : ℕ}
     (R : EuclideanSpace ℝ (Fin N) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin N))
-    (hR : R (onesVec N) = onesVec N) (y : EuclideanSpace ℝ (Fin N)) :
-    stdVec (R y) = R (stdVec y) := by
+    (hR : R (E N) = E N) (y : EuclideanSpace ℝ (Fin N)) :
+    G (R y) = R (G y) := by
   have hmean : empiricalMean (R y).ofLp = empiricalMean y.ofLp := by
     unfold empiricalMean
     congr 1
-    rw [← inner_onesVec, ← inner_onesVec]
-    calc ⟪onesVec N, R y⟫_ℝ = ⟪R (onesVec N), R y⟫_ℝ := by rw [hR]
-      _ = ⟪onesVec N, y⟫_ℝ := R.inner_map_map _ _
-  have hsub : R y - empiricalMean (R y).ofLp • onesVec N =
-      R (y - empiricalMean y.ofLp • onesVec N) := by
+    rw [← I, ← I]
+    calc ⟪E N, R y⟫_ℝ = ⟪R (E N), R y⟫_ℝ := by rw [hR]
+      _ = ⟪E N, y⟫_ℝ := R.inner_map_map _ _
+  have hsub : R y - empiricalMean (R y).ofLp • E N =
+      R (y - empiricalMean y.ofLp • E N) := by
     rw [hmean, map_sub, map_smul, hR]
   have hstd : empiricalStd (R y).ofLp = empiricalStd y.ofLp := by
     unfold empiricalStd
-    rw [← norm_sq_sub_mean_smul, hsub, R.norm_map, norm_sq_sub_mean_smul]
-  rw [stdVec_eq_smul, stdVec_eq_smul, hsub, hstd, map_smul]
+    rw [← J, hsub, R.norm_map, J]
+  rw [K, K, hsub, hstd, map_smul]
 
-private lemma gaussianReal_std_of_affine {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+private lemma M {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} {μ σ : ℝ} (hσ : 0 < σ)
     (hX : HasLaw X (gaussianReal μ ⟨σ ^ 2, sq_nonneg σ⟩) P) :
     HasLaw (fun ω ↦ (X ω - μ) / σ) (gaussianReal 0 1) P := by
@@ -142,7 +142,7 @@ private lemma gaussianReal_std_of_affine {Ω : Type*} [MeasurableSpace Ω] {P : 
       exact div_self (sq_pos_of_pos hσ).ne'
   exact hmeas_eq ▸ h2
 
-private lemma hasLaw_stdGaussian_of_iid {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+private lemma O {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {N : ℕ} {μ σ : ℝ} (hσ : 0 < σ) {X : Fin N → Ω → ℝ}
     (h_indep : iIndepFun X P)
     (h_law : ∀ i : Fin N, HasLaw (X i) (gaussianReal μ ⟨σ ^ 2, sq_nonneg σ⟩) P) :
@@ -150,7 +150,7 @@ private lemma hasLaw_stdGaussian_of_iid {Ω : Type*} [MeasurableSpace Ω] {P : M
       (stdGaussian (EuclideanSpace ℝ (Fin N))) P := by
   let Y : Fin N → Ω → ℝ := fun j ω ↦ (X j ω - μ) / σ
   have hY_law : ∀ j, HasLaw (Y j) (gaussianReal 0 1) P :=
-    fun j ↦ gaussianReal_std_of_affine hσ (h_law j)
+    fun j ↦ M hσ (h_law j)
   have hY_indep : iIndepFun Y P :=
     h_indep.comp (fun _ t ↦ (t - μ) / σ) (fun _ ↦ by fun_prop)
   have hY_pi : HasLaw (fun ω j ↦ Y j ω) (Measure.pi fun _ : Fin N ↦ gaussianReal 0 1) P :=
@@ -167,37 +167,37 @@ private lemma hasLaw_stdGaussian_of_iid {Ω : Type*} [MeasurableSpace Ω] {P : M
         _ = stdGaussian (EuclideanSpace ℝ (Fin N)) := map_pi_eq_stdGaussian
   }
 
-/-! ### Orthonormal basis aligned with `onesVec` and `e_i - (1/N) onesVec` -/
+/-! ### Orthonormal basis aligned with `E` and `e_i - (1/N) E` -/
 
-private lemma exists_aligned_orthonormalBasis {m : ℕ} (i : Fin (m + 2)) :
+private lemma Q {m : ℕ} (i : Fin (m + 2)) :
     ∃ b : OrthonormalBasis (Fin (m + 2)) ℝ (EuclideanSpace ℝ (Fin (m + 2))),
-      b 0 = (Real.sqrt (m + 2 : ℝ))⁻¹ • onesVec (m + 2) ∧
+      b 0 = (Real.sqrt (m + 2 : ℝ))⁻¹ • E (m + 2) ∧
       b 1 = Real.sqrt ((m + 2 : ℝ) / (m + 1 : ℝ)) •
-        (EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • onesVec (m + 2)) := by
+        (EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • E (m + 2)) := by
   have hN_pos : (0 : ℝ) < (m + 2 : ℝ) := by positivity
   have hN1_pos : (0 : ℝ) < (m + 1 : ℝ) := by positivity
-  let u₀ : EuclideanSpace ℝ (Fin (m + 2)) := (Real.sqrt (m + 2 : ℝ))⁻¹ • onesVec (m + 2)
+  let u₀ : EuclideanSpace ℝ (Fin (m + 2)) := (Real.sqrt (m + 2 : ℝ))⁻¹ • E (m + 2)
   let pᵢ : EuclideanSpace ℝ (Fin (m + 2)) :=
-    EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • onesVec (m + 2)
+    EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • E (m + 2)
   let u₁ : EuclideanSpace ℝ (Fin (m + 2)) := Real.sqrt ((m + 2 : ℝ) / (m + 1 : ℝ)) • pᵢ
-  have hnorm_e : ‖onesVec (m + 2)‖ ^ 2 = (m + 2 : ℝ) := by
+  have hnorm_e : ‖E (m + 2)‖ ^ 2 = (m + 2 : ℝ) := by
     rw [EuclideanSpace.norm_sq_eq]
-    simp [onesVec]
+    simp [E]
   have hnorm_u₀ : ‖u₀‖ = 1 := by
     rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]
-    have hne : ‖onesVec (m + 2)‖ = Real.sqrt (m + 2 : ℝ) := by
+    have hne : ‖E (m + 2)‖ = Real.sqrt (m + 2 : ℝ) := by
       rw [← Real.sqrt_sq (norm_nonneg _), hnorm_e]
     rw [hne, inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr hN_pos)]
-  have hinner_e_p : ⟪onesVec (m + 2), pᵢ⟫_ℝ = 0 := by
-    rw [inner_sub_right, inner_smul_right, inner_onesVec, inner_onesVec]
-    simp [onesVec]
+  have hinner_e_p : ⟪E (m + 2), pᵢ⟫_ℝ = 0 := by
+    rw [inner_sub_right, inner_smul_right, I, I]
+    simp [E]
     field_simp [hN_pos.ne']
     ring
   have hinner_u₀_u₁ : ⟪u₀, u₁⟫_ℝ = 0 := by
     simp only [u₀, u₁, inner_smul_left, inner_smul_right, conj_trivial, hinner_e_p, mul_zero]
   have hnorm_p_sq : ‖pᵢ‖ ^ 2 = (m + 1 : ℝ) / (m + 2 : ℝ) := by
-    have h1 : ⟪EuclideanSpace.single i (1 : ℝ), onesVec (m + 2)⟫_ℝ = 1 := by
-      rw [real_inner_comm, inner_onesVec]
+    have h1 : ⟪EuclideanSpace.single i (1 : ℝ), E (m + 2)⟫_ℝ = 1 := by
+      rw [real_inner_comm, I]
       simp
     have h2 : ‖EuclideanSpace.single i (1 : ℝ)‖ ^ 2 = 1 := by
       simp
@@ -238,11 +238,11 @@ private lemma exists_aligned_orthonormalBasis {m : ℕ} (i : Fin (m + 2)) :
   · simpa [v] using hb 0 (by simp [s])
   · simpa [v, h01.symm] using hb 1 (by simp [s])
 
-private lemma empiricalStandardize_basis_expand {m : ℕ} (i : Fin (m + 2))
+private lemma S {m : ℕ} (i : Fin (m + 2))
     (b : OrthonormalBasis (Fin (m + 2)) ℝ (EuclideanSpace ℝ (Fin (m + 2))))
-    (hb0 : b 0 = (Real.sqrt (m + 2 : ℝ))⁻¹ • onesVec (m + 2))
+    (hb0 : b 0 = (Real.sqrt (m + 2 : ℝ))⁻¹ • E (m + 2))
     (hb1 : b 1 = Real.sqrt ((m + 2 : ℝ) / (m + 1 : ℝ)) •
-      (EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • onesVec (m + 2)))
+      (EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • E (m + 2)))
     (w : Fin (m + 2) → ℝ) :
     let x : EuclideanSpace ℝ (Fin (m + 2)) := ∑ k : Fin (m + 2), w k • b k
     empiricalStd x.ofLp =
@@ -254,7 +254,7 @@ private lemma empiricalStandardize_basis_expand {m : ℕ} (i : Fin (m + 2))
   have hN_pos : (0 : ℝ) < (m + 2 : ℝ) := by positivity
   have hN1_pos : (0 : ℝ) < (m + 1 : ℝ) := by positivity
   have hsqrtN_ne : Real.sqrt (m + 2 : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr hN_pos
-  have hones : onesVec (m + 2) = Real.sqrt (m + 2 : ℝ) • b 0 := by
+  have hones : E (m + 2) = Real.sqrt (m + 2 : ℝ) • b 0 := by
     rw [hb0, smul_smul, mul_inv_cancel₀ hsqrtN_ne, one_smul]
   have hinner_b : ∀ k : Fin (m + 2), ⟪b k, x⟫_ℝ = w k := by
     intro k
@@ -262,7 +262,7 @@ private lemma empiricalStandardize_basis_expand {m : ℕ} (i : Fin (m + 2))
     simp
   have hmean : empiricalMean x.ofLp = w 0 / Real.sqrt (m + 2 : ℝ) := by
     unfold empiricalMean
-    rw [← inner_onesVec, hones, inner_smul_left, conj_trivial, hinner_b 0]
+    rw [← I, hones, inner_smul_left, conj_trivial, hinner_b 0]
     have hsq : Real.sqrt (m + 2 : ℝ) * Real.sqrt (m + 2 : ℝ) = (m + 2 : ℝ) :=
       Real.mul_self_sqrt hN_pos.le
     push_cast
@@ -270,13 +270,13 @@ private lemma empiricalStandardize_basis_expand {m : ℕ} (i : Fin (m + 2))
         = Real.sqrt (m + 2 : ℝ) * w 0 / (Real.sqrt (m + 2 : ℝ) * Real.sqrt (m + 2 : ℝ)) := by
             rw [hsq]
       _ = w 0 / Real.sqrt (m + 2 : ℝ) := by field_simp [hsqrtN_ne]
-  have hsub : x - empiricalMean x.ofLp • onesVec (m + 2) =
+  have hsub : x - empiricalMean x.ofLp • E (m + 2) =
       ∑ k : Fin (m + 1), w k.succ • b k.succ := by
     rw [hmean, hones, smul_smul, div_mul_cancel₀ _ hsqrtN_ne]
     simp only [x, Fin.sum_univ_succ, add_sub_cancel_left]
   have hnorm_sub_sq : ∑ j : Fin (m + 2), (x.ofLp j - empiricalMean x.ofLp) ^ 2 =
       ∑ k : Fin (m + 1), (w k.succ) ^ 2 := by
-    rw [← norm_sq_sub_mean_smul, hsub, ← real_inner_self_eq_norm_sq, sum_inner]
+    rw [← J, hsub, ← real_inner_self_eq_norm_sq, sum_inner]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [inner_sum]
     simp only [inner_smul_left, inner_smul_right, conj_trivial,
@@ -293,15 +293,15 @@ private lemma empiricalStandardize_basis_expand {m : ℕ} (i : Fin (m + 2))
   rw [hstd]
   have hnum : x.ofLp i - empiricalMean x.ofLp =
       Real.sqrt ((m + 1 : ℝ) / (m + 2 : ℝ)) * w 1 := by
-    have hp : EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • onesVec (m + 2) =
+    have hp : EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • E (m + 2) =
         Real.sqrt ((m + 1 : ℝ) / (m + 2 : ℝ)) • b 1 := by
       rw [hb1, smul_smul, ← Real.sqrt_mul (div_nonneg hN1_pos.le hN_pos.le)]
       have hmul : ((m + 1 : ℝ) / (m + 2 : ℝ)) * ((m + 2 : ℝ) / (m + 1 : ℝ)) = 1 := by
         field_simp [hN_pos.ne', hN1_pos.ne']
       rw [hmul, Real.sqrt_one, one_smul]
-    have hlhs : ⟪EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • onesVec (m + 2), x⟫_ℝ =
+    have hlhs : ⟪EuclideanSpace.single i (1 : ℝ) - ((m + 2 : ℝ)⁻¹) • E (m + 2), x⟫_ℝ =
         x.ofLp i - empiricalMean x.ofLp := by
-      rw [inner_sub_left, inner_smul_left, conj_trivial, inner_onesVec]
+      rw [inner_sub_left, inner_smul_left, conj_trivial, I]
       have hsing : ⟪EuclideanSpace.single i (1 : ℝ), x⟫_ℝ = x.ofLp i := by
         rw [EuclideanSpace.inner_eq_star_dotProduct]
         simp [dotProduct, Pi.single_apply]
@@ -319,7 +319,7 @@ private lemma empiricalStandardize_basis_expand {m : ℕ} (i : Fin (m + 2))
 
 /-! ### Measure-theoretic density of `Measure.pi` of standard Gaussians -/
 
-private lemma pi_gaussianReal_eq_withDensity (m : ℕ) :
+private lemma T (m : ℕ) :
     Measure.pi (fun _ : Fin m ↦ gaussianReal 0 1) =
       (volume : Measure (Fin m → ℝ)).withDensity (fun w ↦ ∏ k : Fin m, gaussianPDF 0 1 (w k)) := by
   induction m with
@@ -327,26 +327,7 @@ private lemma pi_gaussianReal_eq_withDensity (m : ℕ) :
     have h1 : (fun w : Fin 0 → ℝ ↦ ∏ k : Fin 0, gaussianPDF 0 1 (w k)) = 1 := by
       ext; simp
     rw [h1, withDensity_one]
-    have : Unique (Fin 0 → ℝ) := inferInstance
-    ext s hs
-    have : Measure.pi (fun _ : Fin 0 ↦ gaussianReal 0 1) = Measure.dirac default := by
-      refine Measure.ext fun t ht ↦ ?_
-      by_cases h0 : (default : Fin 0 → ℝ) ∈ t
-      · have ht_eq : t = univ := eq_univ_of_forall fun x ↦ by rwa [Subsingleton.elim x default]
-        simp [ht_eq]
-      · have ht_eq : t = ∅ := eq_empty_iff_forall_notMem.mpr fun x hx ↦
-          h0 (Subsingleton.elim x default ▸ hx)
-        simp [ht_eq]
-    have hvol : (volume : Measure (Fin 0 → ℝ)) = Measure.dirac default := by
-      change Measure.pi (fun _ : Fin 0 ↦ (volume : Measure ℝ)) = Measure.dirac default
-      refine Measure.ext fun t ht ↦ ?_
-      by_cases h0 : (default : Fin 0 → ℝ) ∈ t
-      · have ht_eq : t = univ := eq_univ_of_forall fun x ↦ by rwa [Subsingleton.elim x default]
-        simp [ht_eq]
-      · have ht_eq : t = ∅ := eq_empty_iff_forall_notMem.mpr fun x hx ↦
-          h0 (Subsingleton.elim x default ▸ hx)
-        simp [ht_eq]
-    rw [this, hvol]
+    rw [Measure.pi_of_empty, Measure.volume_pi_eq_dirac]
   | succ m ih =>
     let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 1) ↦ ℝ) 0
     have hmp_g := measurePreserving_piFinSuccAbove (fun _ : Fin (m + 1) ↦ gaussianReal 0 1) 0
@@ -381,7 +362,7 @@ private lemma pi_gaussianReal_eq_withDensity (m : ℕ) :
 
 /-! ### Exact marginal law for `N = 2` (`m = 0`) -/
 
-private lemma law_N_eq_two :
+private lemma U :
     (gaussianReal 0 1).map (fun w : ℝ ↦ Real.sqrt (1 : ℝ) * w / Real.sqrt (w ^ 2 + 0)) =
       empiricalStdLaw 2 := by
   have hfun : (fun w : ℝ ↦ Real.sqrt (1 : ℝ) * w / Real.sqrt (w ^ 2 + 0)) =
@@ -504,7 +485,7 @@ private lemma law_N_eq_two :
 
 /-! ### Exact marginal law for `N ≥ 3` (`m = k + 1 ≥ 1`) -/
 
-private lemma beta_half_integral (k : ℕ) :
+private lemma V (k : ℕ) :
     ∫⁻ z in Ioo (-Real.sqrt (k + 2 : ℝ)) (Real.sqrt (k + 2 : ℝ)),
       ENNReal.ofReal ((Real.sqrt (k + 2 : ℝ))⁻¹ *
         (1 - z ^ 2 / (k + 2 : ℝ)) ^ (((k + 1 : ℝ) - 2) / 2)) =
@@ -650,25 +631,25 @@ private lemma beta_half_integral (k : ℕ) :
           rw [← mul_assoc, hmul]
     _ = ENNReal.ofReal (beta (1 / 2) ((k + 1 : ℝ) / 2)) := by rw [h1, mul_one]
 
-private noncomputable def radialNorm {m : ℕ} (w : Fin m → ℝ) : ℝ :=
+private noncomputable def W {m : ℕ} (w : Fin m → ℝ) : ℝ :=
   Real.sqrt (∑ j : Fin m, (w j) ^ 2)
 
-private lemma measurable_radialNorm {m : ℕ} : Measurable (radialNorm (m := m)) :=
+private lemma Z {m : ℕ} : Measurable (W (m := m)) :=
   (Finset.measurable_sum _ fun j _ ↦ (measurable_pi_apply j).pow_const 2).sqrt
 
-private lemma lintegral_radial_dilation (m : ℕ) (t : ℝ) :
+private lemma z00 (m : ℕ) (t : ℝ) :
     ∫⁻ w : Fin m → ℝ,
       ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-        (radialNorm w * Real.exp (-((t ^ 2 + 1) * (radialNorm w) ^ 2 / 2)))) =
+        (W w * Real.exp (-((t ^ 2 + 1) * (W w) ^ 2 / 2)))) =
     (ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1)) *
-      ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (radialNorm v * Real.exp (-(radialNorm v) ^ 2 / 2))) *
+      ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (W v * Real.exp (-(W v) ^ 2 / 2))) *
       ENNReal.ofReal ((t ^ 2 + 1) ^ (-((m + 1 : ℝ) / 2))) := by
   set lam : ℝ := Real.sqrt (t ^ 2 + 1)
   have hlam_pos : 0 < lam := Real.sqrt_pos.mpr (by positivity)
   have hlam_sq : lam ^ 2 = t ^ 2 + 1 := Real.sq_sqrt (by positivity)
-  have hr_smul : ∀ w : Fin m → ℝ, radialNorm (lam • w) = lam * radialNorm w := by
+  have hr_smul : ∀ w : Fin m → ℝ, W (lam • w) = lam * W w := by
     intro w
-    dsimp only [radialNorm]
+    dsimp only [W]
     simp only [Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum,
       Real.sqrt_mul (sq_nonneg lam), Real.sqrt_sq hlam_pos.le]
   have hmap_lam : (volume : Measure (Fin m → ℝ)).map (fun w : Fin m → ℝ ↦ lam • w) =
@@ -677,17 +658,17 @@ private lemma lintegral_radial_dilation (m : ℕ) (t : ℝ) :
     simpa [hfr, abs_of_pos (pow_pos hlam_pos m)] using
       (Measure.map_addHaar_smul (μ := (volume : Measure (Fin m → ℝ))) hlam_pos.ne')
   have hf_meas : Measurable (fun v : Fin m → ℝ ↦
-      ENNReal.ofReal (radialNorm v * Real.exp (-(radialNorm v) ^ 2 / 2))) :=
-    (measurable_radialNorm.mul (((measurable_radialNorm.pow_const 2).neg.div_const 2).exp)).ennreal_ofReal
+      ENNReal.ofReal (W v * Real.exp (-(W v) ^ 2 / 2))) :=
+    (Z.mul (((Z.pow_const 2).neg.div_const 2).exp)).ennreal_ofReal
   have hcomp_w := lintegral_map (μ := (volume : Measure (Fin m → ℝ)))
     hf_meas (measurable_const_smul lam)
   rw [hmap_lam, lintegral_smul_measure, smul_eq_mul] at hcomp_w
   have hrw_eq : ∀ w : Fin m → ℝ,
       ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-        (radialNorm w * Real.exp (-((t ^ 2 + 1) * (radialNorm w) ^ 2 / 2)))) =
+        (W w * Real.exp (-((t ^ 2 + 1) * (W w) ^ 2 / 2)))) =
       ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1)) *
         (ENNReal.ofReal lam⁻¹ *
-          ENNReal.ofReal (radialNorm (lam • w) * Real.exp (-(radialNorm (lam • w)) ^ 2 / 2))) := by
+          ENNReal.ofReal (W (lam • w) * Real.exp (-(W (lam • w)) ^ 2 / 2))) := by
     intro w
     rw [hr_smul w, ← ENNReal.ofReal_mul (inv_nonneg.mpr hlam_pos.le),
       ← ENNReal.ofReal_mul (by positivity)]
@@ -708,13 +689,13 @@ private lemma lintegral_radial_dilation (m : ℕ) (t : ℝ) :
     ring
   calc ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1)) *
         (ENNReal.ofReal lam⁻¹ * (ENNReal.ofReal (lam ^ m)⁻¹ *
-          ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (radialNorm v * Real.exp (-(radialNorm v) ^ 2 / 2))))
+          ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (W v * Real.exp (-(W v) ^ 2 / 2))))
       = (ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1)) *
-          ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (radialNorm v * Real.exp (-(radialNorm v) ^ 2 / 2))) *
+          ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (W v * Real.exp (-(W v) ^ 2 / 2))) *
         (ENNReal.ofReal lam⁻¹ * ENNReal.ofReal (lam ^ m)⁻¹) := by ring
     _ = _ := by rw [hpow_eq]
 
-private lemma lintegral_phi_cov (k : ℕ) (s : Set ℝ) (hs : MeasurableSet s) :
+private lemma z01 (k : ℕ) (s : Set ℝ) (hs : MeasurableSet s) :
     ∫⁻ t : ℝ,
       Set.indicator ((fun t : ℝ ↦ Real.sqrt (k + 2 : ℝ) * (t / Real.sqrt (t ^ 2 + 1))) ⁻¹' s)
         (fun t ↦ ENNReal.ofReal ((t ^ 2 + 1) ^ (-(((k + 1 : ℕ) + 1 : ℝ) / 2)))) t =
@@ -837,7 +818,7 @@ private lemma lintegral_phi_cov (k : ℕ) (s : Set ℝ) (hs : MeasurableSet s) :
   · rw [Set.indicator_of_notMem (show t ∉ φ ⁻¹' s from hts), Set.indicator_of_notMem hts,
       mul_zero]
 
-private lemma law_N_ge_three (k : ℕ) :
+private lemma z02 (k : ℕ) :
     ((gaussianReal 0 1).prod (Measure.pi fun _ : Fin (k + 1) ↦ gaussianReal 0 1)).map
       (fun p : ℝ × (Fin (k + 1) → ℝ) ↦
         Real.sqrt (k + 2 : ℝ) * p.1 /
@@ -856,7 +837,7 @@ private lemma law_N_ge_three (k : ℕ) :
   let φ : ℝ → ℝ := fun t ↦ Real.sqrt (k + 2 : ℝ) * (t / Real.sqrt (t ^ 2 + 1))
   let C : ℝ≥0∞ :=
     ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1)) *
-      ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (radialNorm v * Real.exp (-(radialNorm v) ^ 2 / 2))
+      ∫⁻ v : Fin m → ℝ, ENNReal.ofReal (W v * Real.exp (-(W v) ^ 2 / 2))
   let g_base : ℝ → ℝ≥0∞ := fun z ↦
     if |z| < Real.sqrt (k + 2 : ℝ) then
       ENNReal.ofReal ((Real.sqrt (k + 2 : ℝ))⁻¹ *
@@ -869,13 +850,13 @@ private lemma law_N_ge_three (k : ℕ) :
     have hμ_dens : μ = ((volume : Measure ℝ).prod (volume : Measure (Fin m → ℝ))).withDensity
         (fun p ↦ gaussianPDF 0 1 p.1 * ∏ j : Fin m, gaussianPDF 0 1 (p.2 j)) := by
       dsimp only [μ]
-      rw [pi_gaussianReal_eq_withDensity m, gaussianReal_of_var_ne_zero 0 one_ne_zero]
+      rw [T m, gaussianReal_of_var_ne_zero 0 one_ne_zero]
       exact prod_withDensity (measurable_gaussianPDF 0 1)
         (Finset.measurable_prod _ fun j _ ↦ (measurable_gaussianPDF 0 1).comp (measurable_pi_apply j))
     have hdens_val : ∀ p : ℝ × (Fin m → ℝ),
         gaussianPDF 0 1 p.1 * ∏ j : Fin m, gaussianPDF 0 1 (p.2 j) =
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            Real.exp (-((p.1 ^ 2 + (radialNorm p.2) ^ 2) / 2))) := by
+            Real.exp (-((p.1 ^ 2 + (W p.2) ^ 2) / 2))) := by
       intro p
       have h1 : gaussianPDF 0 1 p.1 =
           ENNReal.ofReal ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(p.1 ^ 2) / 2)) := by
@@ -896,7 +877,7 @@ private lemma law_N_ge_three (k : ℕ) :
         rw [← Finset.sum_div, Finset.sum_neg_distrib]
       rw [h1, h2, ← ENNReal.ofReal_mul (by positivity)]
       congr 1
-      rw [radialNorm, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+      rw [W, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
       have hexp : Real.exp (-(p.1 ^ 2) / 2) * Real.exp (-(∑ j : Fin m, (p.2 j) ^ 2) / 2) =
           Real.exp (-((p.1 ^ 2 + ∑ j : Fin m, (p.2 j) ^ 2) / 2)) := by
         rw [← Real.exp_add]
@@ -913,10 +894,10 @@ private lemma law_N_ge_three (k : ℕ) :
     simp_rw [hdens_val]
     have hmeas_ind : Measurable (Set.indicator (F ⁻¹' s) fun p : ℝ × (Fin m → ℝ) ↦
         ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-          Real.exp (-((p.1 ^ 2 + (radialNorm p.2) ^ 2) / 2)))) := by
+          Real.exp (-((p.1 ^ 2 + (W p.2) ^ 2) / 2)))) := by
       refine Measurable.indicator ?_ (hF_meas hs)
-      have hr2 : Measurable (fun p : ℝ × (Fin m → ℝ) ↦ radialNorm p.2) :=
-        measurable_radialNorm.comp measurable_snd
+      have hr2 : Measurable (fun p : ℝ × (Fin m → ℝ) ↦ W p.2) :=
+        Z.comp measurable_snd
       exact (measurable_const.mul ((((measurable_fst.pow_const 2).add (hr2.pow_const 2)).div_const 2).neg.exp)).ennreal_ofReal
     rw [lintegral_prod_symm _ hmeas_ind.aemeasurable]
     have hzero_null : (volume : Measure (Fin m → ℝ)) {0} = 0 := by
@@ -928,59 +909,59 @@ private lemma law_N_ge_three (k : ℕ) :
     have hinner : ∀ᵐ w : Fin m → ℝ ∂volume,
         (∫⁻ w1 : ℝ, Set.indicator (F ⁻¹' s) (fun p : ℝ × (Fin m → ℝ) ↦
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            Real.exp (-((p.1 ^ 2 + (radialNorm p.2) ^ 2) / 2)))) (w1, w)) =
+            Real.exp (-((p.1 ^ 2 + (W p.2) ^ 2) / 2)))) (w1, w)) =
         ∫⁻ t : ℝ, Set.indicator (φ ⁻¹' s) (fun t ↦
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            (radialNorm w * Real.exp (-((t ^ 2 + 1) * (radialNorm w) ^ 2 / 2))))) t := by
+            (W w * Real.exp (-((t ^ 2 + 1) * (W w) ^ 2 / 2))))) t := by
       filter_upwards [hae_ne] with w hw
-      have hr_pos : 0 < radialNorm w := by
+      have hr_pos : 0 < W w := by
         apply Real.sqrt_pos.mpr
         obtain ⟨j, hj⟩ : ∃ j : Fin m, w j ≠ 0 := by
           by_contra hall
           push Not at hall
           exact hw (funext hall)
         exact Finset.sum_pos' (fun i _ ↦ sq_nonneg (w i)) ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero hj⟩
-      have hmap_r : (volume : Measure ℝ).map (fun t : ℝ ↦ radialNorm w * t) =
-          ENNReal.ofReal (radialNorm w)⁻¹ • volume := by
+      have hmap_r : (volume : Measure ℝ).map (fun t : ℝ ↦ W w * t) =
+          ENNReal.ofReal (W w)⁻¹ • volume := by
         simpa [smul_eq_mul, abs_of_pos hr_pos] using
           (Measure.map_addHaar_smul (μ := (volume : Measure ℝ)) hr_pos.ne')
       have hcomp := lintegral_map (μ := (volume : Measure ℝ))
         (f := fun w1 ↦ Set.indicator (F ⁻¹' s) (fun p : ℝ × (Fin m → ℝ) ↦
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            Real.exp (-((p.1 ^ 2 + (radialNorm p.2) ^ 2) / 2)))) (w1, w))
-        (g := fun t : ℝ ↦ radialNorm w * t)
+            Real.exp (-((p.1 ^ 2 + (W p.2) ^ 2) / 2)))) (w1, w))
+        (g := fun t : ℝ ↦ W w * t)
         (hmeas_ind.comp (measurable_id.prodMk measurable_const))
         (measurable_const.mul measurable_id)
       rw [hmap_r, lintegral_smul_measure, smul_eq_mul] at hcomp
-      have hmul_inv : ENNReal.ofReal (radialNorm w) * ENNReal.ofReal (radialNorm w)⁻¹ = 1 := by
+      have hmul_inv : ENNReal.ofReal (W w) * ENNReal.ofReal (W w)⁻¹ = 1 := by
         rw [← ENNReal.ofReal_mul hr_pos.le, mul_inv_cancel₀ hr_pos.ne', ENNReal.ofReal_one]
       have hscale : (∫⁻ w1 : ℝ, Set.indicator (F ⁻¹' s) (fun p : ℝ × (Fin m → ℝ) ↦
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            Real.exp (-((p.1 ^ 2 + (radialNorm p.2) ^ 2) / 2)))) (w1, w)) =
-          ENNReal.ofReal (radialNorm w) * ∫⁻ t : ℝ, Set.indicator (F ⁻¹' s) (fun p : ℝ × (Fin m → ℝ) ↦
+            Real.exp (-((p.1 ^ 2 + (W p.2) ^ 2) / 2)))) (w1, w)) =
+          ENNReal.ofReal (W w) * ∫⁻ t : ℝ, Set.indicator (F ⁻¹' s) (fun p : ℝ × (Fin m → ℝ) ↦
             ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-              Real.exp (-((p.1 ^ 2 + (radialNorm p.2) ^ 2) / 2)))) (radialNorm w * t, w) := by
+              Real.exp (-((p.1 ^ 2 + (W p.2) ^ 2) / 2)))) (W w * t, w) := by
         calc _ = 1 * _ := (one_mul _).symm
-          _ = ENNReal.ofReal (radialNorm w) * (ENNReal.ofReal (radialNorm w)⁻¹ * _) := by
+          _ = ENNReal.ofReal (W w) * (ENNReal.ofReal (W w)⁻¹ * _) := by
                 rw [← mul_assoc, hmul_inv]
           _ = _ := by rw [hcomp]
       rw [hscale, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       refine lintegral_congr fun t ↦ ?_
-      have hF_eq : F (radialNorm w * t, w) = φ t := by
+      have hF_eq : F (W w * t, w) = φ t := by
         dsimp only [F, φ]
-        have hr_sq : ∑ j : Fin m, (w j) ^ 2 = (radialNorm w) ^ 2 :=
+        have hr_sq : ∑ j : Fin m, (w j) ^ 2 = (W w) ^ 2 :=
           (Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).symm
         rw [hr_sq, mul_pow,
-          show (radialNorm w) ^ 2 * t ^ 2 + (radialNorm w) ^ 2 = (radialNorm w) ^ 2 * (t ^ 2 + 1) by ring,
+          show (W w) ^ 2 * t ^ 2 + (W w) ^ 2 = (W w) ^ 2 * (t ^ 2 + 1) by ring,
           Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hr_pos.le]
         field_simp [hr_pos.ne']
       by_cases ht : φ t ∈ s
-      · have hFt : (radialNorm w * t, w) ∈ F ⁻¹' s := by simpa [hF_eq] using ht
+      · have hFt : (W w * t, w) ∈ F ⁻¹' s := by simpa [hF_eq] using ht
         rw [Set.indicator_of_mem hFt, Set.indicator_of_mem (show t ∈ φ ⁻¹' s from ht),
           ← ENNReal.ofReal_mul hr_pos.le]
         congr 1
         ring_nf
-      · have hFt : (radialNorm w * t, w) ∉ F ⁻¹' s := by simpa [hF_eq] using ht
+      · have hFt : (W w * t, w) ∉ F ⁻¹' s := by simpa [hF_eq] using ht
         rw [Set.indicator_of_notMem hFt, Set.indicator_of_notMem (show t ∉ φ ⁻¹' s from ht),
           mul_zero]
     rw [lintegral_congr_ae hinner]
@@ -989,24 +970,24 @@ private lemma law_N_ge_three (k : ℕ) :
     have hjoint_meas : Measurable (fun p : (Fin m → ℝ) × ℝ ↦
         Set.indicator (φ ⁻¹' s) (fun t ↦
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            (radialNorm p.1 * Real.exp (-((t ^ 2 + 1) * (radialNorm p.1) ^ 2 / 2))))) p.2) := by
+            (W p.1 * Real.exp (-((t ^ 2 + 1) * (W p.1) ^ 2 / 2))))) p.2) := by
       have hset : MeasurableSet {p : (Fin m → ℝ) × ℝ | p.2 ∈ φ ⁻¹' s} :=
         measurable_snd (hφ_meas hs)
-      have hr1 : Measurable (fun p : (Fin m → ℝ) × ℝ ↦ radialNorm p.1) :=
-        measurable_radialNorm.comp measurable_fst
+      have hr1 : Measurable (fun p : (Fin m → ℝ) × ℝ ↦ W p.1) :=
+        Z.comp measurable_fst
       have hfn : Measurable (fun p : (Fin m → ℝ) × ℝ ↦
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            (radialNorm p.1 * Real.exp (-((p.2 ^ 2 + 1) * (radialNorm p.1) ^ 2 / 2))))) :=
+            (W p.1 * Real.exp (-((p.2 ^ 2 + 1) * (W p.1) ^ 2 / 2))))) :=
         (measurable_const.mul (hr1.mul
           (((((measurable_snd.pow_const 2).add measurable_const).mul
             (hr1.pow_const 2)).div_const 2).neg.exp))).ennreal_ofReal
       have heq : (fun p : (Fin m → ℝ) × ℝ ↦
           Set.indicator (φ ⁻¹' s) (fun t ↦
             ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-              (radialNorm p.1 * Real.exp (-((t ^ 2 + 1) * (radialNorm p.1) ^ 2 / 2))))) p.2) =
+              (W p.1 * Real.exp (-((t ^ 2 + 1) * (W p.1) ^ 2 / 2))))) p.2) =
           Set.indicator {p : (Fin m → ℝ) × ℝ | p.2 ∈ φ ⁻¹' s}
             (fun p ↦ ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-              (radialNorm p.1 * Real.exp (-((p.2 ^ 2 + 1) * (radialNorm p.1) ^ 2 / 2))))) := by
+              (W p.1 * Real.exp (-((p.2 ^ 2 + 1) * (W p.1) ^ 2 / 2))))) := by
         ext ⟨w, t⟩
         by_cases ht : t ∈ φ ⁻¹' s
         · rw [Set.indicator_of_mem ht,
@@ -1019,12 +1000,12 @@ private lemma law_N_ge_three (k : ℕ) :
     have hinner_w : ∀ t : ℝ,
         (∫⁻ w : Fin m → ℝ, Set.indicator (φ ⁻¹' s) (fun t ↦
           ENNReal.ofReal (((Real.sqrt (2 * Real.pi))⁻¹) ^ (m + 1) *
-            (radialNorm w * Real.exp (-((t ^ 2 + 1) * (radialNorm w) ^ 2 / 2))))) t) =
+            (W w * Real.exp (-((t ^ 2 + 1) * (W w) ^ 2 / 2))))) t) =
         C * Set.indicator (φ ⁻¹' s) (fun t ↦ ENNReal.ofReal ((t ^ 2 + 1) ^ (-((m + 1 : ℝ) / 2)))) t := by
       intro t
       by_cases ht : t ∈ φ ⁻¹' s
       · simp only [ht, Set.indicator_of_mem]
-        exact lintegral_radial_dilation m t
+        exact z00 m t
       · simp [ht]
     rw [lintegral_congr hinner_w]
     have hf_meas : Measurable (Set.indicator (φ ⁻¹' s)
@@ -1033,12 +1014,12 @@ private lemma law_N_ge_three (k : ℕ) :
         (hφ_meas hs)
     rw [lintegral_const_mul C hf_meas]
     congr 1
-    exact lintegral_phi_cov k s hs
+    exact z01 k s hs
   -- Evaluate C by plugging s = univ into hprop!
   have hI : ∫⁻ z in (univ : Set ℝ), g_base z =
       ENNReal.ofReal (Real.sqrt Real.pi * Real.Gamma ((k + 1 : ℝ) / 2) /
         Real.Gamma ((k + 2 : ℝ) / 2)) := by
-    rw [Measure.restrict_univ, ← beta_half_integral k, ← lintegral_indicator measurableSet_Ioo]
+    rw [Measure.restrict_univ, ← V k, ← lintegral_indicator measurableSet_Ioo]
     refine lintegral_congr fun z ↦ ?_
     by_cases hza : |z| < Real.sqrt (k + 2 : ℝ)
     · simp [g_base, hza, abs_lt.mp hza]
@@ -1093,20 +1074,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_464305.main := by
   let Y : Ω → EuclideanSpace ℝ (Fin (m + 2)) :=
     fun ω ↦ WithLp.toLp 2 (fun j ↦ (X j ω - μ) / σ)
   have hY_law : HasLaw Y (stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))) P :=
-    hasLaw_stdGaussian_of_iid hσ hX_indep hX_law
+    O hσ hX_indep hX_law
   have hZ_eq : (fun ω i ↦ empiricalStandardize (fun j ↦ X j ω) i) =
       fun ω i ↦ empiricalStandardize (Y ω).ofLp i := by
     ext ω i
-    exact (empiricalStandardize_affine hN_pos μ hσ (fun j ↦ X j ω) i).symm
+    exact (r hN_pos μ hσ (fun j ↦ X j ω) i).symm
   have hZ_vec : (fun ω ↦ WithLp.toLp 2 (fun i ↦ empiricalStandardize (fun j ↦ X j ω) i)) =
-      fun ω ↦ stdVec (Y ω) := by
+      fun ω ↦ G (Y ω) := by
     ext ω i
-    exact (empiricalStandardize_affine hN_pos μ hσ (fun j ↦ X j ω) i).symm
+    exact (r hN_pos μ hσ (fun j ↦ X j ω) i).symm
   refine ⟨?_, ?_, ?_⟩
   · -- Part 1: almost surely ∑ Z_j = 0 and ∑ Z_j² = N
-    obtain ⟨b, hb0, hb1⟩ := exists_aligned_orthonormalBasis (m := m) 0
+    obtain ⟨b, hb0, hb1⟩ := Q (m := m) 0
     have hmeas_ne : MeasurableSet {y : EuclideanSpace ℝ (Fin (m + 2)) | empiricalStd y.ofLp ≠ 0} :=
-      (measurableSet_eq_fun (measurable_empiricalStd.comp (WithLp.measurable_ofLp 2 _))
+      (measurableSet_eq_fun (d.comp (WithLp.measurable_ofLp 2 _))
         measurable_const).compl
     have hstd_ne : ∀ᵐ y ∂(stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))),
         empiricalStd y.ofLp ≠ 0 := by
@@ -1128,7 +1109,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_464305.main := by
         rw [ae_iff]
         simpa using hnull
       filter_upwards [h1_ne] with w hw1
-      rw [(empiricalStandardize_basis_expand 0 b hb0 hb1 w).1]
+      rw [(S 0 b hb0 hb1 w).1]
       apply Real.sqrt_ne_zero'.mpr
       apply div_pos _ (by positivity)
       exact Finset.sum_pos' (fun j _ ↦ sq_nonneg _)
@@ -1138,47 +1119,47 @@ theorem OMA.solution : type_of% @OMA.S_mo_464305.main := by
       exact hstd_ne
     filter_upwards [hstd_ae] with ω hω
     have hpt : ∀ j, empiricalStandardize (fun k ↦ X k ω) j = empiricalStandardize (Y ω).ofLp j :=
-      fun j ↦ (empiricalStandardize_affine hN_pos μ hσ _ j).symm
+      fun j ↦ (r hN_pos μ hσ _ j).symm
     change (∑ j : Fin (m + 2), empiricalStandardize (fun k ↦ X k ω) j) = 0 ∧
       (∑ j : Fin (m + 2), (empiricalStandardize (fun k ↦ X k ω) j) ^ 2) = ((m + 2 : ℕ) : ℝ)
     simp_rw [hpt]
-    exact ⟨sum_empiricalStandardize hN_pos _, sum_sq_empiricalStandardize hN_pos hω⟩
-  · -- Part 2: orthogonal invariance under R fixing onesVec
+    exact ⟨A hN_pos _, D hN_pos hω⟩
+  · -- Part 2: orthogonal invariance under R fixing E
     intro R hR
     have hZ_vec_pt : ∀ ω, WithLp.toLp 2 (fun i ↦ empiricalStandardize (fun j ↦ X j ω) i) =
-        stdVec (Y ω) := fun ω ↦ congrFun hZ_vec ω
+        G (Y ω) := fun ω ↦ congrFun hZ_vec ω
     change P.map (fun ω ↦ R (WithLp.toLp 2 (fun i ↦ empiricalStandardize (fun j ↦ X j ω) i))) =
       P.map (fun ω ↦ WithLp.toLp 2 (fun i ↦ empiricalStandardize (fun j ↦ X j ω) i))
     simp_rw [hZ_vec_pt]
     have hR_meas : Measurable (R : EuclideanSpace ℝ (Fin (m + 2)) → _) := R.continuous.measurable
-    calc P.map (fun ω ↦ R (stdVec (Y ω)))
-        = (P.map Y).map (fun y ↦ R (stdVec y)) :=
-            (AEMeasurable.map_map_of_aemeasurable (hR_meas.comp measurable_stdVec).aemeasurable
+    calc P.map (fun ω ↦ R (G (Y ω)))
+        = (P.map Y).map (fun y ↦ R (G y)) :=
+            (AEMeasurable.map_map_of_aemeasurable (hR_meas.comp H).aemeasurable
               hY_law.aemeasurable).symm
-      _ = (stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map (fun y ↦ R (stdVec y)) := by
+      _ = (stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map (fun y ↦ R (G y)) := by
             rw [hY_law.map_eq]
-      _ = (stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map (fun y ↦ stdVec (R y)) := by
-            congr 1; funext y; exact (stdVec_comm_isometry R hR y).symm
-      _ = ((stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map R).map stdVec := by
-            rw [Measure.map_map measurable_stdVec hR_meas]
+      _ = (stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map (fun y ↦ G (R y)) := by
+            congr 1; funext y; exact (L R hR y).symm
+      _ = ((stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map R).map G := by
+            rw [Measure.map_map H hR_meas]
             rfl
-      _ = (stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map stdVec := by
+      _ = (stdGaussian (EuclideanSpace ℝ (Fin (m + 2)))).map G := by
             rw [stdGaussian_map R]
-      _ = (P.map Y).map stdVec := by rw [hY_law.map_eq]
-      _ = P.map (fun ω ↦ stdVec (Y ω)) := by
-            rw [AEMeasurable.map_map_of_aemeasurable measurable_stdVec.aemeasurable hY_law.aemeasurable]
+      _ = (P.map Y).map G := by rw [hY_law.map_eq]
+      _ = P.map (fun ω ↦ G (Y ω)) := by
+            rw [AEMeasurable.map_map_of_aemeasurable H.aemeasurable hY_law.aemeasurable]
             rfl
   · -- Part 3: exact marginal distribution of Z_i
     intro i
     have hcoord_meas : Measurable (fun y : EuclideanSpace ℝ (Fin (m + 2)) ↦
         empiricalStandardize y.ofLp i) :=
-      (measurable_empiricalStandardize_coord i).comp (WithLp.measurable_ofLp 2 _)
+      (l i).comp (WithLp.measurable_ofLp 2 _)
     refine ⟨?_, ?_⟩
     · rw [show (fun ω ↦ empiricalStandardize (fun j ↦ X j ω) i) =
           (fun y : EuclideanSpace ℝ (Fin (m + 2)) ↦ empiricalStandardize y.ofLp i) ∘ Y by
-        ext ω; exact (empiricalStandardize_affine hN_pos μ hσ _ i).symm]
+        ext ω; exact (r hN_pos μ hσ _ i).symm]
       exact hcoord_meas.comp_aemeasurable hY_law.aemeasurable
-    · obtain ⟨b, hb0, hb1⟩ := exists_aligned_orthonormalBasis i
+    · obtain ⟨b, hb0, hb1⟩ := Q i
       have hlin_meas : Measurable (fun w : Fin (m + 2) → ℝ ↦ ∑ k, w k • b k) :=
         Finset.measurable_sum _ fun k _ ↦ (measurable_pi_apply k).smul_const (b k)
       have hmap1 : P.map (fun ω ↦ empiricalStandardize (fun j ↦ X j ω) i) =
@@ -1187,14 +1168,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_464305.main := by
               Real.sqrt ((w 1) ^ 2 + ∑ k : Fin m, (w k.succ.succ) ^ 2)) := by
         have hcomp_eq : (fun ω ↦ empiricalStandardize (fun j ↦ X j ω) i) =
             (fun y : EuclideanSpace ℝ (Fin (m + 2)) ↦ empiricalStandardize y.ofLp i) ∘ Y := by
-          ext ω; exact (empiricalStandardize_affine hN_pos μ hσ _ i).symm
+          ext ω; exact (r hN_pos μ hσ _ i).symm
         rw [hcomp_eq, ← AEMeasurable.map_map_of_aemeasurable hcoord_meas.aemeasurable
             hY_law.aemeasurable, hY_law.map_eq,
           stdGaussian_eq_map_pi_orthonormalBasis b,
           Measure.map_map hcoord_meas hlin_meas]
         congr 1
         ext w
-        exact (empiricalStandardize_basis_expand i b hb0 hb1 w).2
+        exact (S i b hb0 hb1 w).2
       rw [hmap1]
       -- Drop w 0 via piFinSuccAbove 0
       let e0 := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 2) ↦ ℝ) 0
@@ -1252,6 +1233,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_464305.main := by
           fun_prop
         rw [hfac, ← Measure.map_map hmeas_w measurable_fst, Measure.map_fst_prod,
           measure_univ, one_smul]
-        exact law_N_eq_two
+        exact U
       | succ k =>
-        simpa [Nat.cast_add, add_assoc, one_add_one_eq_two] using law_N_ge_three k
+        simpa [Nat.cast_add, add_assoc, one_add_one_eq_two] using z02 k
