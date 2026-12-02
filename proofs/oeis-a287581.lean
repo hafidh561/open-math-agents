@@ -65,35 +65,15 @@ theorem prime_dvd_factors_of_eq {n : ℕ} {fs : List (ℕ × ℕ)}
     · right
       exact ih (fun y hy => hpr y (List.mem_cons_of_mem _ hy)) h2
 
-private lemma p_5953 : Nat.Prime 5953 :=
-  prime_of_lucas (a := 7) (by omega) (by omega) [2, 3, 31]
-    (prime_dvd_factors_of_eq (fs := [(2, 6), (3, 1), (31, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_5953 : Nat.Prime 5953 := by norm_num
 
-private lemma p_1309661 : Nat.Prime 1309661 :=
-  prime_of_lucas (a := 2) (by omega) (by omega) [2, 5, 11, 5953]
-    (prime_dvd_factors_of_eq (fs := [(2, 2), (5, 1), (11, 1), (5953, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl; norm_num; norm_num; norm_num; exact p_5953))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_1309661 : Nat.Prime 1309661 := by norm_num
 
-private lemma p_10477289 : Nat.Prime 10477289 :=
-  prime_of_lucas (a := 3) (by omega) (by omega) [2, 1309661]
-    (prime_dvd_factors_of_eq (fs := [(2, 3), (1309661, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl; norm_num; exact p_1309661))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_10477289 : Nat.Prime 10477289 := by norm_num
 
-private lemma p_20954579 : Nat.Prime 20954579 :=
-  prime_of_lucas (a := 2) (by omega) (by omega) [2, 10477289]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (10477289, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl; norm_num; exact p_10477289))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_20954579 : Nat.Prime 20954579 := by norm_num
 
-private lemma p_41909159 : Nat.Prime 41909159 :=
-  prime_of_lucas (a := 13) (by omega) (by omega) [2, 20954579]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (20954579, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl; norm_num; exact p_20954579))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_41909159 : Nat.Prime 41909159 := by norm_num
 
 private lemma p_1844002997 : Nat.Prime 1844002997 :=
   prime_of_lucas (a := 2) (by omega) (by omega) [2, 11, 41909159]
@@ -101,17 +81,9 @@ private lemma p_1844002997 : Nat.Prime 1844002997 :=
       (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl; norm_num; norm_num; exact p_41909159))
     (by decide +kernel) (by decide +kernel)
 
-private lemma p_13451 : Nat.Prime 13451 :=
-  prime_of_lucas (a := 2) (by omega) (by omega) [2, 5, 269]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (5, 2), (269, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_13451 : Nat.Prime 13451 := by norm_num
 
-private lemma p_26903 : Nat.Prime 26903 :=
-  prime_of_lucas (a := 5) (by omega) (by omega) [2, 13451]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (13451, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl; norm_num; exact p_13451))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_26903 : Nat.Prime 26903 := by norm_num
 
 private lemma p_14783545363230719 : Nat.Prime 14783545363230719 :=
   prime_of_lucas (a := 11) (by omega) (by omega) [2, 149, 26903, 1844002997]
@@ -119,11 +91,7 @@ private lemma p_14783545363230719 : Nat.Prime 14783545363230719 :=
       (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl; norm_num; norm_num; exact p_26903; exact p_1844002997))
     (by decide +kernel) (by decide +kernel)
 
-private lemma p_67969537 : Nat.Prime 67969537 :=
-  prime_of_lucas (a := 7) (by omega) (by omega) [2, 3, 17, 19, 137]
-    (prime_dvd_factors_of_eq (fs := [(2, 9), (3, 1), (17, 1), (19, 1), (137, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_67969537 : Nat.Prime 67969537 := by norm_num
 
 private lemma p_271878149 : Nat.Prime 271878149 :=
   prime_of_lucas (a := 2) (by omega) (by omega) [2, 67969537]
@@ -131,29 +99,13 @@ private lemma p_271878149 : Nat.Prime 271878149 :=
       (by intro x hx; simp at hx; rcases hx with rfl | rfl; norm_num; exact p_67969537))
     (by decide +kernel) (by decide +kernel)
 
-private lemma p_1291 : Nat.Prime 1291 :=
-  prime_of_lucas (a := 2) (by omega) (by omega) [2, 3, 5, 43]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (3, 1), (5, 1), (43, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_1291 : Nat.Prime 1291 := by norm_num
 
-private lemma p_4993 : Nat.Prime 4993 :=
-  prime_of_lucas (a := 5) (by omega) (by omega) [2, 3, 13]
-    (prime_dvd_factors_of_eq (fs := [(2, 7), (3, 1), (13, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_4993 : Nat.Prime 4993 := by norm_num
 
-private lemma p_29959 : Nat.Prime 29959 :=
-  prime_of_lucas (a := 6) (by omega) (by omega) [2, 3, 4993]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (3, 1), (4993, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl; norm_num; norm_num; exact p_4993))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_29959 : Nat.Prime 29959 := by norm_num
 
-private lemma p_116329 : Nat.Prime 116329 :=
-  prime_of_lucas (a := 13) (by omega) (by omega) [2, 3, 37, 131]
-    (prime_dvd_factors_of_eq (fs := [(2, 3), (3, 1), (37, 1), (131, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_116329 : Nat.Prime 116329 := by norm_num
 
 private lemma p_128194559 : Nat.Prime 128194559 :=
   prime_of_lucas (a := 17) (by omega) (by omega) [2, 19, 29, 116329]
@@ -161,23 +113,11 @@ private lemma p_128194559 : Nat.Prime 128194559 :=
       (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl; norm_num; norm_num; norm_num; exact p_116329))
     (by decide +kernel) (by decide +kernel)
 
-private lemma p_1627 : Nat.Prime 1627 :=
-  prime_of_lucas (a := 3) (by omega) (by omega) [2, 3, 271]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (3, 1), (271, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_1627 : Nat.Prime 1627 := by norm_num
 
-private lemma p_32048647 : Nat.Prime 32048647 :=
-  prime_of_lucas (a := 3) (by omega) (by omega) [2, 3, 7, 67, 1627]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (3, 1), (7, 2), (67, 1), (1627, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl | rfl; norm_num; norm_num; norm_num; norm_num; exact p_1627))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_32048647 : Nat.Prime 32048647 := by norm_num
 
-private lemma p_128194589 : Nat.Prime 128194589 :=
-  prime_of_lucas (a := 2) (by omega) (by omega) [2, 32048647]
-    (prime_dvd_factors_of_eq (fs := [(2, 2), (32048647, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl; norm_num; exact p_32048647))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_128194589 : Nat.Prime 128194589 := by norm_num
 
 /-! ## Section 2: Squarefree prime-list properties, witnesses, and BddAbove -/
 
@@ -1186,17 +1126,9 @@ theorem le_A7_of_sqfOddPrimAbundant7 {m : ℕ} (hm : IsSqfOddPrimAbundant m) (hc
 
 /-! ## Section 4: Exact `a 7 = A7`, `W ≤ a 8`, `RHS(7) < W`, and Disproof -/
 
-private lemma p_389 : Nat.Prime 389 :=
-  prime_of_lucas (a := 2) (by omega) (by omega) [2, 97]
-    (prime_dvd_factors_of_eq (fs := [(2, 2), (97, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_389 : Nat.Prime 389 := by norm_num
 
-private lemma p_547 : Nat.Prime 547 :=
-  prime_of_lucas (a := 2) (by omega) (by omega) [2, 3, 7, 13]
-    (prime_dvd_factors_of_eq (fs := [(2, 1), (3, 1), (7, 1), (13, 1)]) (by norm_num)
-      (by intro x hx; simp at hx; rcases hx with rfl | rfl | rfl | rfl <;> norm_num))
-    (by decide +kernel) (by decide +kernel)
+private lemma p_547 : Nat.Prime 547 := by norm_num
 
 private lemma A7_mem : IsSqfOddPrimAbundant A7 ∧ A7.primeFactors.card = 7 := by
   let init : List ℕ := [3, 5, 7, 11, 389, 29959]
