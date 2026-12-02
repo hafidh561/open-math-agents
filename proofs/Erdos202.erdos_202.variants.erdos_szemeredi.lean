@@ -16,15 +16,19 @@ https://github.com/plby/lean-proofs/blob/main/src/v4.29.1/ErdosProblems/Erdos202
 namespace OMA.E202
 open Filter Finset ArithmeticFunction
 open scoped ArithmeticFunction.Omega
-def residueClass (q : ℕ) (a : ℤ) : Set ℤ :=
+private lemma nonneg_sum (s : Finset ℕ) : 0 ≤ ∑ p ∈ s, (1 : ℝ) / (p : ℝ) := by
+  refine Finset.sum_nonneg ?_
+  intro p hp
+  exact div_nonneg zero_le_one (by positivity)
+def rCl (q : ℕ) (a : ℤ) : Set ℤ :=
   {n : ℤ | n ≡ a [ZMOD (q : ℤ)]}
-lemma residueClass_inter_nonempty_iff
+lemma rCi
     {q r : ℕ} (_hq : 0 < q) (_hr : 0 < r) (a b : ℤ) :
-    (residueClass q a ∩ residueClass r b).Nonempty ↔
+    (rCl q a ∩ rCl r b).Nonempty ↔
       a ≡ b [ZMOD (Nat.gcd q r : ℤ)] := by
   constructor
   · rintro ⟨n, hnq, hnr⟩
-    rw [residueClass, Set.mem_ofPred_eq, Int.modEq_iff_dvd] at hnq hnr
+    rw [rCl, Set.mem_ofPred_eq, Int.modEq_iff_dvd] at hnq hnr
     rw [Int.modEq_iff_dvd]
     have hdq : (Nat.gcd q r : ℤ) ∣ (q : ℤ) := by
       exact_mod_cast Nat.gcd_dvd_left q r
@@ -40,11 +44,11 @@ lemma residueClass_inter_nonempty_iff
     rcases hab with ⟨k, hk⟩
     let n : ℤ := a + (q : ℤ) * Nat.gcdA q r * k
     refine ⟨n, ?_, ?_⟩
-    · rw [residueClass, Set.mem_ofPred_eq, Int.modEq_iff_dvd]
+    · rw [rCl, Set.mem_ofPred_eq, Int.modEq_iff_dvd]
       refine ⟨-(Nat.gcdA q r * k), ?_⟩
       simp [n]
       ring
-    · rw [residueClass, Set.mem_ofPred_eq, Int.modEq_iff_dvd]
+    · rw [rCl, Set.mem_ofPred_eq, Int.modEq_iff_dvd]
       refine ⟨Nat.gcdB q r * k, ?_⟩
       have hbez := Nat.gcd_eq_gcd_ab q r
       calc
@@ -58,12 +62,12 @@ lemma residueClass_inter_nonempty_iff
           rw [hbez]
         _ = (r : ℤ) * (Nat.gcdB q r * k) := by
           ring
-lemma tendsto_loglog_nat_atTop :
+lemma tLl :
     Tendsto (fun N : ℕ => Real.log (Real.log (N : ℝ))) atTop atTop := by
   exact (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).comp
     tendsto_natCast_atTop_atTop
 
-lemma eventually_primeCounting_nat_le_const_log :
+lemma ePc :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ n : ℕ in atTop,
       (Nat.primeCounting n : ℝ) ≤ B * (n : ℝ) / Real.log (n : ℝ) := by
   refine ⟨Real.log 4 + 1, ?_, ?_⟩
@@ -78,7 +82,7 @@ lemma eventually_primeCounting_nat_le_const_log :
     filter_upwards [hnat] with n hn
     simpa using hn
 
-lemma one_div_nat_succ_le_log_succ_sub_log {m : ℕ} (hm : 1 ≤ m) :
+lemma oDs {m : ℕ} (hm : 1 ≤ m) :
     (1 : ℝ) / (m + 1 : ℕ) ≤
       Real.log ((m + 1 : ℕ) : ℝ) - Real.log (m : ℝ) := by
   have hmpos : 0 < (m : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hm)
@@ -97,7 +101,7 @@ lemma one_div_nat_succ_le_log_succ_sub_log {m : ℕ} (hm : 1 ≤ m) :
         = 1 - (((((m + 1 : ℕ) : ℝ)) / (m : ℝ))⁻¹) := hleft.symm
     _ ≤ Real.log ((m + 1 : ℕ) : ℝ) - Real.log (m : ℝ) := h
 
-lemma harmonic_Icc_one_le_one_add_log (m : ℕ) :
+lemma hIl (m : ℕ) :
     (∑ k ∈ Finset.Icc 1 m, (1 : ℝ) / (k : ℝ)) ≤
       1 + Real.log (m : ℝ) := by
   induction m with
@@ -115,7 +119,7 @@ lemma harmonic_Icc_one_le_one_add_log (m : ℕ) :
           ext k
           simp
           omega
-        have hterm := one_div_nat_succ_le_log_succ_sub_log (m := m) hm
+        have hterm := oDs (m := m) hm
         calc
           (∑ k ∈ Finset.Icc 1 (m + 1), (1 : ℝ) / (k : ℝ))
               = (∑ k ∈ Finset.Icc 1 m, (1 : ℝ) / (k : ℝ)) +
@@ -131,7 +135,7 @@ lemma harmonic_Icc_one_le_one_add_log (m : ℕ) :
           _ = 1 + Real.log ((Nat.succ m : ℕ) : ℝ) := by
                   rfl
 
-lemma primeCounting_eq_card_Icc_filter_prime (n : ℕ) :
+lemma pCe (n : ℕ) :
     ((Finset.Icc 1 n).filter Nat.Prime).card = Nat.primeCounting n := by
   have hset :
       (Finset.Icc 1 n).filter Nat.Prime =
@@ -153,23 +157,23 @@ lemma primeCounting_eq_card_Icc_filter_prime (n : ℕ) :
           exact (Nat.count_eq_card_filter_range Nat.Prime (n + 1)).symm
     _ = Nat.primeCounting n := rfl
 
-lemma reciprocal_prime_sum_Ico_pow_two_le (k : ℕ) :
+lemma rp2 (k : ℕ) :
     (∑ p ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime,
         (1 : ℝ) / (p : ℝ)) ≤
       (Nat.primeCounting (2 ^ (k + 1)) : ℝ) / ((2 ^ k : ℕ) : ℝ) := by
   classical
   let S := (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime
-  have hdenpos : 0 < (((2 ^ k : ℕ) : ℝ)) := by positivity
+  have hdp : 0 < (((2 ^ k : ℕ) : ℝ)) := by positivity
   have hpoint : ∀ p ∈ S, (1 : ℝ) / (p : ℝ) ≤ 1 / ((2 ^ k : ℕ) : ℝ) := by
     intro p hp
     have hpS := Finset.mem_filter.mp hp
     have hpIco := Finset.mem_Ico.mp hpS.1
     have hlow_nat : 2 ^ k ≤ p := hpIco.1
     have hlow : (((2 ^ k : ℕ) : ℝ)) ≤ (p : ℝ) := by exact_mod_cast hlow_nat
-    exact one_div_le_one_div_of_le hdenpos hlow
+    exact one_div_le_one_div_of_le hdp hlow
   have hcard_le :
       S.card ≤ Nat.primeCounting (2 ^ (k + 1)) := by
-    rw [← primeCounting_eq_card_Icc_filter_prime]
+    rw [← pCe]
     refine Finset.card_le_card ?_
     intro p hp
     have hpS := Finset.mem_filter.mp hp
@@ -186,9 +190,9 @@ lemma reciprocal_prime_sum_Ico_pow_two_le (k : ℕ) :
     _ = (S.card : ℝ) / ((2 ^ k : ℕ) : ℝ) := by
           simp [Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
     _ ≤ (Nat.primeCounting (2 ^ (k + 1)) : ℝ) / ((2 ^ k : ℕ) : ℝ) := by
-          exact div_le_div_of_nonneg_right (by exact_mod_cast hcard_le) hdenpos.le
+          exact div_le_div_of_nonneg_right (by exact_mod_cast hcard_le) hdp.le
 
-lemma reciprocal_prime_sum_Ico_pow_two_le_of_primeCounting_bound
+lemma rpB
     (B : ℝ) {k : ℕ}
     (hπ : (Nat.primeCounting (2 ^ (k + 1)) : ℝ) ≤
       B * (((2 ^ (k + 1) : ℕ) : ℝ)) /
@@ -196,19 +200,19 @@ lemma reciprocal_prime_sum_Ico_pow_two_le_of_primeCounting_bound
     (∑ p ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime,
         (1 : ℝ) / (p : ℝ)) ≤
       (2 * B / Real.log 2) / ((k + 1 : ℕ) : ℝ) := by
-  have hdenpos : 0 < (((2 ^ k : ℕ) : ℝ)) := by positivity
-  have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hdp : 0 < (((2 ^ k : ℕ) : ℝ)) := by positivity
+  have hlp : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hkpos : 0 < (((k + 1 : ℕ) : ℝ)) := by positivity
   calc
     (∑ p ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime,
         (1 : ℝ) / (p : ℝ))
         ≤ (Nat.primeCounting (2 ^ (k + 1)) : ℝ) /
             ((2 ^ k : ℕ) : ℝ) :=
-          reciprocal_prime_sum_Ico_pow_two_le k
+          rp2 k
     _ ≤ (B * (((2 ^ (k + 1) : ℕ) : ℝ)) /
           Real.log (((2 ^ (k + 1) : ℕ) : ℝ))) /
             ((2 ^ k : ℕ) : ℝ) := by
-          exact div_le_div_of_nonneg_right hπ hdenpos.le
+          exact div_le_div_of_nonneg_right hπ hdp.le
     _ = (2 * B / Real.log 2) / ((k + 1 : ℕ) : ℝ) := by
           have hpow_succ :
               (((2 ^ (k + 1) : ℕ) : ℝ)) =
@@ -220,14 +224,14 @@ lemma reciprocal_prime_sum_Ico_pow_two_le_of_primeCounting_bound
             rw [show (((2 ^ (k + 1) : ℕ) : ℝ)) = (2 : ℝ) ^ (k + 1) by norm_num]
             rw [Real.log_pow]
           rw [hlog_pow, hpow_succ]
-          field_simp [hdenpos.ne', hlog2pos.ne', hkpos.ne']
+          field_simp [hdp.ne', hlp.ne', hkpos.ne']
 
-lemma eventually_reciprocal_prime_sum_Ico_pow_two_le_const :
+lemma eRc :
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ k : ℕ in atTop,
       (∑ p ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime,
           (1 : ℝ) / (p : ℝ)) ≤
         D / ((k + 1 : ℕ) : ℝ) := by
-  rcases eventually_primeCounting_nat_le_const_log with ⟨B, hBpos, hBbound⟩
+  rcases ePc with ⟨B, hBpos, hBbound⟩
   refine ⟨2 * B / Real.log 2, ?_, ?_⟩
   · positivity
   · have hpw : Tendsto (fun k : ℕ => 2 ^ (k + 1)) atTop atTop := by
@@ -235,23 +239,23 @@ lemma eventually_reciprocal_prime_sum_Ico_pow_two_le_const :
         (tendsto_add_atTop_nat 1)
     have hBpow := hpw.eventually hBbound
     filter_upwards [hBpow] with k hk
-    exact reciprocal_prime_sum_Ico_pow_two_le_of_primeCounting_bound B hk
+    exact rpB B hk
 
-lemma reciprocal_prime_sum_Ico_pow_two_le_const_global :
+lemma rcG :
     ∃ D : ℝ, 0 < D ∧ ∀ k : ℕ,
       (∑ p ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime,
           (1 : ℝ) / (p : ℝ)) ≤
         D / ((k + 1 : ℕ) : ℝ) := by
   classical
-  rcases eventually_reciprocal_prime_sum_Ico_pow_two_le_const with
+  rcases eRc with
     ⟨D, hDpos, hDevent⟩
   rcases eventually_atTop.1 hDevent with ⟨K, hK⟩
-  let block : ℕ → ℝ := fun k =>
+  let bk : ℕ → ℝ := fun k =>
     ∑ p ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime,
       (1 : ℝ) / (p : ℝ)
-  let extra : ℝ := ∑ k ∈ Finset.Icc 0 K, ((k + 1 : ℕ) : ℝ) * block k
-  refine ⟨D + extra + 1, ?_, ?_⟩
-  · have hextra_nonneg : 0 ≤ extra := by
+  let ex : ℝ := ∑ k ∈ Finset.Icc 0 K, ((k + 1 : ℕ) : ℝ) * bk k
+  refine ⟨D + ex + 1, ?_, ?_⟩
+  · have hextra_nonneg : 0 ≤ ex := by
       refine Finset.sum_nonneg ?_
       intro k hk
       exact mul_nonneg (by positivity)
@@ -261,10 +265,10 @@ lemma reciprocal_prime_sum_Ico_pow_two_le_const_global :
           exact div_nonneg zero_le_one (by positivity))
     linarith
   · intro k
-    have hdenpos : 0 < (((k + 1 : ℕ) : ℝ)) := by positivity
+    have hdp : 0 < (((k + 1 : ℕ) : ℝ)) := by positivity
     by_cases hlarge : K ≤ k
-    · have hDle : D ≤ D + extra + 1 := by
-        have hextra_nonneg : 0 ≤ extra := by
+    · have hDle : D ≤ D + ex + 1 := by
+        have hextra_nonneg : 0 ≤ ex := by
           refine Finset.sum_nonneg ?_
           intro j hj
           exact mul_nonneg (by positivity)
@@ -274,14 +278,14 @@ lemma reciprocal_prime_sum_Ico_pow_two_le_const_global :
               exact div_nonneg zero_le_one (by positivity))
         linarith
       calc
-        block k ≤ D / ((k + 1 : ℕ) : ℝ) := hK k hlarge
-        _ ≤ (D + extra + 1) / ((k + 1 : ℕ) : ℝ) :=
-            div_le_div_of_nonneg_right hDle hdenpos.le
+        bk k ≤ D / ((k + 1 : ℕ) : ℝ) := hK k hlarge
+        _ ≤ (D + ex + 1) / ((k + 1 : ℕ) : ℝ) :=
+            div_le_div_of_nonneg_right hDle hdp.le
     · have hkle : k ≤ K := Nat.le_of_not_ge hlarge
       have hk_mem : k ∈ Finset.Icc 0 K := by
         exact Finset.mem_Icc.mpr ⟨Nat.zero_le k, hkle⟩
-      have hterm_nonneg :
-          ∀ j ∈ Finset.Icc 0 K, 0 ≤ ((j + 1 : ℕ) : ℝ) * block j := by
+      have htn :
+          ∀ j ∈ Finset.Icc 0 K, 0 ≤ ((j + 1 : ℕ) : ℝ) * bk j := by
         intro j hj
         exact mul_nonneg (by positivity)
           (by
@@ -289,18 +293,18 @@ lemma reciprocal_prime_sum_Ico_pow_two_le_const_global :
             intro p hp
             exact div_nonneg zero_le_one (by positivity))
       have hsingle :
-          ((k + 1 : ℕ) : ℝ) * block k ≤ extra :=
-        Finset.single_le_sum hterm_nonneg hk_mem
+          ((k + 1 : ℕ) : ℝ) * bk k ≤ ex :=
+        Finset.single_le_sum htn hk_mem
       have hmul :
-          block k * ((k + 1 : ℕ) : ℝ) ≤ D + extra + 1 := by
+          bk k * ((k + 1 : ℕ) : ℝ) ≤ D + ex + 1 := by
         calc
-          block k * ((k + 1 : ℕ) : ℝ)
-              = ((k + 1 : ℕ) : ℝ) * block k := by ring
-          _ ≤ extra := hsingle
-          _ ≤ D + extra + 1 := by linarith
-      exact (le_div_iff₀ hdenpos).2 hmul
+          bk k * ((k + 1 : ℕ) : ℝ)
+              = ((k + 1 : ℕ) : ℝ) * bk k := by ring
+          _ ≤ ex := hsingle
+          _ ≤ D + ex + 1 := by linarith
+      exact (le_div_iff₀ hdp).2 hmul
 
-lemma reciprocal_prime_sum_le_dyadic_harmonic
+lemma rdh
     (D : ℝ)
     (hD : ∀ k : ℕ,
       (∑ p ∈ (Finset.Ico (2 ^ k) (2 ^ (k + 1))).filter Nat.Prime,
@@ -394,50 +398,47 @@ lemma reciprocal_prime_sum_le_dyadic_harmonic
           rw [hsum_shift]
     _ ≤ D * (1 + Real.log (((Nat.log 2 N + 1 : ℕ) : ℝ))) := by
           exact mul_le_mul_of_nonneg_left
-            (harmonic_Icc_one_le_one_add_log (Nat.log 2 N + 1))
+            (hIl (Nat.log 2 N + 1))
             (by
               have hD0 := hD 0
-              have hblock0_nonneg :
+              have hb0 :
                   0 ≤
                     (∑ p ∈ (Finset.Ico (2 ^ 0) (2 ^ (0 + 1))).filter Nat.Prime,
-                      (1 : ℝ) / (p : ℝ)) := by
-                refine Finset.sum_nonneg ?_
-                intro p hp
-                exact div_nonneg zero_le_one (by positivity)
+                      (1 : ℝ) / (p : ℝ)) := nonneg_sum _
               have hden : (((0 + 1 : ℕ) : ℝ)) = 1 := by norm_num
-              nlinarith [hD0, hblock0_nonneg])
+              nlinarith [hD0, hb0])
 
-lemma eventually_one_add_log_nat_log_le_two_loglog :
+lemma eLl :
     ∀ᶠ N : ℕ in atTop,
       1 + Real.log (((Nat.log 2 N + 1 : ℕ) : ℝ))
         ≤ 2 * Real.log (Real.log (N : ℝ)) := by
   let C : ℝ := 2 / Real.log 2
-  have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hCpos : 0 < C := by positivity
+  have hlp : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hCp : 0 < C := by positivity
   have hloglog_large :
       ∀ᶠ N : ℕ in atTop,
         1 + Real.log C ≤ Real.log (Real.log (N : ℝ)) :=
-    tendsto_loglog_nat_atTop.eventually_ge_atTop (1 + Real.log C)
+    tLl.eventually_ge_atTop (1 + Real.log C)
   filter_upwards [hloglog_large,
       Filter.eventually_gt_atTop (Nat.ceil (Real.exp 1))] with N hll_large hNlarge_nat
-  have hNlarge : Real.exp 1 < (N : ℝ) :=
+  have hNl : Real.exp 1 < (N : ℝ) :=
     lt_of_le_of_lt (Nat.le_ceil _) (by exact_mod_cast hNlarge_nat)
-  have hNpos : 0 < (N : ℝ) := (Real.exp_pos 1).trans hNlarge
+  have hNpos : 0 < (N : ℝ) := (Real.exp_pos 1).trans hNl
   have hlog_gt_one : 1 < Real.log (N : ℝ) :=
-    (Real.lt_log_iff_exp_lt hNpos).2 hNlarge
-  have hlogpos : 0 < Real.log (N : ℝ) := zero_lt_one.trans hlog_gt_one
-  have hlog2_lt_one : Real.log 2 < 1 :=
+    (Real.lt_log_iff_exp_lt hNpos).2 hNl
+  have hlg : 0 < Real.log (N : ℝ) := zero_lt_one.trans hlog_gt_one
+  have h2o : Real.log 2 < 1 :=
     (Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 2)).2 Real.exp_one_gt_two
-  have hlog2_le_logN : Real.log 2 ≤ Real.log (N : ℝ) := by linarith
+  have h2n : Real.log 2 ≤ Real.log (N : ℝ) := by linarith
   have hquot_ge_one : 1 ≤ Real.log (N : ℝ) / Real.log 2 := by
     have : (1 : ℝ) * Real.log 2 ≤ Real.log (N : ℝ) := by
-      simpa using hlog2_le_logN
-    exact (le_div_iff₀ hlog2pos).2 this
+      simpa using h2n
+    exact (le_div_iff₀ hlp).2 this
   have hlog_nat_le :
       ((Nat.log 2 N : ℕ) : ℝ) ≤ Real.log (N : ℝ) / Real.log 2 := by
     have h := Real.log2_le_logb N
     simpa [Nat.log2_eq_log_two, Real.logb] using h
-  have hnatlog_add_le :
+  have hna :
       (((Nat.log 2 N + 1 : ℕ) : ℝ)) ≤ C * Real.log (N : ℝ) := by
     calc
       (((Nat.log 2 N + 1 : ℕ) : ℝ))
@@ -449,16 +450,16 @@ lemma eventually_one_add_log_nat_log_le_two_loglog :
             dsimp [C]
             ring
   have hleft_pos : 0 < (((Nat.log 2 N + 1 : ℕ) : ℝ)) := by positivity
-  have hright_pos : 0 < C * Real.log (N : ℝ) := mul_pos hCpos hlogpos
+  have hright_pos : 0 < C * Real.log (N : ℝ) := mul_pos hCp hlg
   have hlog_bound :
       Real.log (((Nat.log 2 N + 1 : ℕ) : ℝ))
         ≤ Real.log C + Real.log (Real.log (N : ℝ)) := by
     calc
       Real.log (((Nat.log 2 N + 1 : ℕ) : ℝ))
           ≤ Real.log (C * Real.log (N : ℝ)) :=
-            Real.log_le_log hleft_pos hnatlog_add_le
+            Real.log_le_log hleft_pos hna
       _ = Real.log C + Real.log (Real.log (N : ℝ)) := by
-            rw [Real.log_mul hCpos.ne' hlogpos.ne']
+            rw [Real.log_mul hCp.ne' hlg.ne']
   linarith
 
 /-- A constant-coefficient reciprocal-prime Mertens upper bound.
@@ -466,23 +467,23 @@ lemma eventually_one_add_log_nat_log_le_two_loglog :
 This proof is intentionally non-sharp: Chebyshev's upper bound for
 `Nat.primeCounting` gives an `O(1/k)` estimate on dyadic prime blocks, and the
 dyadic harmonic sum is `O(log log N)`. -/
-theorem reciprocal_prime_sum_mertens :
+theorem rpm :
     ∃ A C : ℝ, 0 < A ∧ ∀ᶠ N : ℕ in atTop,
       (((Finset.Icc 1 N).filter Nat.Prime).sum
           (fun p : ℕ => (1 : ℝ) / (p : ℝ)))
         ≤ A * Real.log (Real.log (N : ℝ)) + C := by
-  rcases reciprocal_prime_sum_Ico_pow_two_le_const_global with ⟨D, hDpos, hD⟩
+  rcases rcG with ⟨D, hDpos, hD⟩
   refine ⟨2 * D, 0, by positivity, ?_⟩
-  filter_upwards [eventually_one_add_log_nat_log_le_two_loglog] with N hloglog
+  filter_upwards [eLl] with N hloglog
   calc
     (((Finset.Icc 1 N).filter Nat.Prime).sum
         (fun p : ℕ => (1 : ℝ) / (p : ℝ)))
         ≤ D * (1 + Real.log (((Nat.log 2 N + 1 : ℕ) : ℝ))) :=
-          reciprocal_prime_sum_le_dyadic_harmonic D hD N
+          rdh D hD N
     _ ≤ D * (2 * Real.log (Real.log (N : ℝ))) :=
           mul_le_mul_of_nonneg_left hloglog hDpos.le
     _ = (2 * D) * Real.log (Real.log (N : ℝ)) + 0 := by ring
-lemma exists_fiber_card_mul_range_card_ge {α β : Type*} [DecidableEq β]
+lemma eFc {α β : Type*} [DecidableEq β]
     (s : Finset α) (B : Finset β) (g : α → β)
     (hBne : B.Nonempty) (hB : ∀ x ∈ s, g x ∈ B) :
     ∃ b ∈ B, s.card ≤ B.card * (s.filter fun x => g x = b).card := by
@@ -500,24 +501,24 @@ lemma exists_fiber_card_mul_range_card_ge {α β : Type*} [DecidableEq β]
   rw [hsum]
   exact hsum_le.trans (by simp)
 
-private structure Packing {ι : Type} (s : Finset ι) (q : ι → ℕ) (a : ι → ℤ) (N : ℕ) : Prop where
+private structure Pk {ι : Type} (s : Finset ι) (q : ι → ℕ) (a : ι → ℤ) (N : ℕ) : Prop where
   bounds : ∀ i ∈ s, 0 < q i ∧ q i ≤ N
   inj : Set.InjOn q (s : Set ι)
   sep : ∀ i ∈ s, ∀ j ∈ s, ∀ x : ℤ, x ≡ a i [ZMOD (q i : ℤ)] →
       x ≡ a j [ZMOD (q j : ℤ)] → i = j
 
-private theorem Packing.restrict {ι : Type} {s t : Finset ι} {q a N}
-    (h : Packing s q a N) (ht : t ⊆ s) : Packing t q a N :=
+private theorem Pk.restrict {ι : Type} {s t : Finset ι} {q a N}
+    (h : Pk s q a N) (ht : t ⊆ s) : Pk t q a N :=
   ⟨fun i hi => h.bounds i (ht hi), h.inj.mono ht,
     fun i hi j hj => h.sep i (ht hi) j (ht hj)⟩
 
-private theorem Packing.share {ι : Type} {s : Finset ι} {q a N} (h : Packing s q a N)
+private theorem Pk.share {ι : Type} {s : Finset ι} {q a N} (h : Pk s q a N)
     (hs : 1 < s.card) {i j} (hi : i ∈ s) (hj : j ∈ s) :
     ∃ p ∈ (q i).primeFactors, p ∣ q j := by
   have aux : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → ¬ (q x).Coprime (q y) := by
     intro x hx y hy hxy hc
     have hm : a x ≡ a y [ZMOD (Nat.gcd (q x) (q y) : ℤ)] := by simp [hc.gcd_eq_one, Int.ModEq]
-    obtain ⟨z, hz, hz'⟩ := (residueClass_inter_nonempty_iff
+    obtain ⟨z, hz, hz'⟩ := (rCi
       (h.bounds x hx).1 (h.bounds y hy).1 (a x) (a y)).2 hm
     exact hxy (h.sep x hx y hy z hz hz')
   have hnc : ¬ (q i).Coprime (q j) := by
@@ -531,18 +532,18 @@ private theorem Packing.share {ι : Type} {s : Finset ι} {q a N} (h : Packing s
   obtain ⟨p, hp, hpi, hpj⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnc
   exact ⟨p, Nat.mem_primeFactors.mpr ⟨hp, hpi, (h.bounds i hi).1.ne'⟩, hpj⟩
 
-private theorem Packing.step {ι : Type} {s : Finset ι} {q a N K k D : _}
-    (h : Packing s q a N) (hs : 1 < s.card) (hd : N ≤ D * s.card)
+private theorem Pk.step {ι : Type} {s : Finset ι} {q a N K k D : _}
+    (h : Pk s q a N) (hs : 1 < s.card) (hd : N ≤ D * s.card)
     (hk : k + 1 ≤ K) (hΩ : ∀ i ∈ s, Ω (q i) ≤ k + 1) :
     ∃ (p : ℕ) (t : Finset ι), 0 < p ∧ p ≤ D*K ∧ p ≤ N ∧
-      Packing t (fun i => q i / p) (fun i => a i / (p : ℤ)) (N / p) ∧
+      Pk t (fun i => q i / p) (fun i => a i / (p : ℤ)) (N / p) ∧
       N / p ≤ (D*K) * t.card ∧ ∀ i ∈ t, Ω (q i / p) ≤ k := by
   classical
   obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < s.card)
   let g := fun j => if hj : j ∈ s then (h.share hs hi hj).choose else 0
   have hg (j) (hj : j ∈ s) : g j ∈ (q i).primeFactors ∧ g j ∣ q j := by
     simpa [g, hj] using (h.share hs hi hj).choose_spec
-  obtain ⟨p, hp, hpop⟩ := exists_fiber_card_mul_range_card_ge s (q i).primeFactors g
+  obtain ⟨p, hp, hpop⟩ := eFc s (q i).primeFactors g
     ⟨g i, (hg i hi).1⟩ (fun j hj => (hg j hj).1)
   let u := s.filter fun j => g j = p
   have hK : (q i).primeFactors.card ≤ K :=
@@ -577,7 +578,7 @@ private theorem Packing.step {ι : Type} {s : Finset ι} {q a N K k D : _}
   let b := fun j => (a j % (p : ℤ)).toNat
   have hpi : (0 : ℤ) < p := by exact_mod_cast hprime.pos
   have hb (j) : (b j : ℤ) = a j % (p : ℤ) := Int.toNat_of_nonneg (Int.emod_nonneg _ hpi.ne')
-  obtain ⟨r, hr, hres⟩ := exists_fiber_card_mul_range_card_ge u (range p) b
+  obtain ⟨r, hr, hres⟩ := eFc u (range p) b
     ⟨0, by simpa using hprime.pos⟩ (fun j _ => by
       apply mem_range.mpr
       have := Int.emod_lt_of_pos (a j) hpi
@@ -611,7 +612,7 @@ private theorem Packing.step {ι : Type} {s : Finset ι} {q a N K k D : _}
     rw [Nat.mul_div_cancel' hv.2, ArithmeticFunction.cardFactors_apply_prime hprime] at hh
     omega
 
-private theorem Packing.small {ι : Type} {s : Finset ι} {q a N} (h : Packing s q a N)
+private theorem Pk.small {ι : Type} {s : Finset ι} {q a N} (h : Pk s q a N)
     (h0 : ∀ i ∈ s, Ω (q i) ≤ 0) : s.card ≤ 1 := by
   by_contra! hs
   obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < s.card)
@@ -623,7 +624,7 @@ private theorem Packing.small {ι : Type} {s : Finset ι} {q a N} (h : Packing s
   · simp [he] at hp
 
 private theorem chain {ι : Type} (K B k : ℕ) (hK : 1 ≤ K) (hk : k ≤ K)
-    {s : Finset ι} {q a N D} (h : Packing s q a N) (hd : N ≤ D * s.card)
+    {s : Finset ι} {q a N D} (h : Pk s q a N) (hd : N ≤ D * s.card)
     (hΩ : ∀ i ∈ s, Ω (q i) ≤ k) (hB : D*K^k ≤ B) :
     N + 1 ≤ (B+1)^(k+1) := by
   have hDB : D ≤ B := (Nat.le_mul_of_pos_right _ (pow_pos hK _)).trans hB
@@ -645,7 +646,7 @@ private theorem chain {ι : Type} (K B k : ℕ) (hK : 1 ≤ K) (hk : k ≤ K)
         _ = _ := by rw [pow_succ (B+1) (k+1), Nat.mul_comm]
 termination_by k
 
-private theorem sum_omega_factorial (N : ℕ) :
+private theorem sOf (N : ℕ) :
     ∑ n ∈ Icc 1 N, Ω n = Ω N.factorial := by
   induction N with
   | zero => simp
@@ -653,10 +654,10 @@ private theorem sum_omega_factorial (N : ℕ) :
     rw [sum_Icc_succ_top (by omega), ih, Nat.factorial_succ,
       cardFactors_mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _), Nat.add_comm]
 
-private theorem omega_total (N : ℕ) :
+private theorem oT (N : ℕ) :
     (∑ n ∈ Icc 1 N, (Ω n : ℝ)) ≤
         2 * N * ∑ p ∈ (Icc 1 N).filter Nat.Prime, (1 : ℝ)/p := by
-  rw [← Nat.cast_sum, sum_omega_factorial, cardFactors_eq_sum_factorization, Finsupp.sum, Nat.cast_sum,
+  rw [← Nat.cast_sum, sOf, cardFactors_eq_sum_factorization, Finsupp.sum, Nat.cast_sum,
     Finset.mul_sum]
   have hsub : N.factorial.factorization.support ⊆ (Icc 1 N).filter Nat.Prime := by
     intro p hp
@@ -680,7 +681,7 @@ private theorem omega_total (N : ℕ) :
   nlinarith [mul_nonneg (Nat.cast_nonneg (N.factorial.factorization p) : (0:ℝ) ≤ _)
     (sub_nonneg.mpr (show (2:ℝ) ≤ p by exact_mod_cast hp2))]
 
-private theorem Packing.logbound {ι : Type} {s : Finset ι} {q a N D K} (h : Packing s q a N)
+private theorem Pk.logbound {ι : Type} {s : Finset ι} {q a N D K} (h : Pk s q a N)
     (hN : 0 < N) (hK : 1 ≤ K) (hd : N ≤ D*s.card) (hΩ : ∀ i ∈ s, Ω (q i) ≤ K) :
     Real.log N ≤ (D+2 : ℝ) * ((K:ℝ)+1)^3 := by
   have hh := chain K (D*K^K) K hK le_rfl h hd hΩ le_rfl
@@ -710,14 +711,14 @@ private theorem Packing.logbound {ι : Type} {s : Finset ι} {q a N D K} (h : Pa
 
 private noncomputable def cut (N : ℕ) := ⌈(Real.log (Real.log (N:ℝ)))^2⌉₊
 
-private theorem no_dense_small (D : ℕ) : ∀ᶠ N : ℕ in atTop,
-    ∀ {ι : Type} {s : Finset ι} {q a}, Packing s q a N →
+private theorem nDs (D : ℕ) : ∀ᶠ N : ℕ in atTop,
+    ∀ {ι : Type} {s : Finset ι} {q a}, Pk s q a N →
       (∀ i ∈ s, Ω (q i) ≤ cut N) → ¬ N ≤ D*s.card := by
   let C : ℝ := 54*((D:ℝ)+2)
   have hC : 0 < C := by dsimp [C]; positivity
   have hpow := Real.isLittleO_pow_exp_atTop (n := 6) |>.bound (one_div_pos.mpr hC)
-  filter_upwards [tendsto_loglog_nat_atTop.eventually hpow,
-    tendsto_loglog_nat_atTop.eventually_ge_atTop 1,
+  filter_upwards [tLl.eventually hpow,
+    tLl.eventually_ge_atTop 1,
     ((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 0),
     Filter.eventually_gt_atTop (0:ℕ)] with N hP hL hlog hN
   intro ι s q a h hΩ hd
@@ -737,17 +738,17 @@ private theorem no_dense_small (D : ℕ) : ∀ᶠ N : ℕ in atTop,
   nlinarith [mul_le_mul_of_nonneg_left h3 (show 0 ≤ (D:ℝ)+2 by positivity),
     mul_nonneg (Nat.cast_nonneg D) hpos.le]
 
-private theorem bound_packing (ε : ℝ) (hε : 0 < ε) : ∀ᶠ N : ℕ in atTop,
-    ∀ {ι : Type} {s : Finset ι} {q a}, Packing s q a N → (s.card:ℝ) ≤ ε*N := by
+private theorem bPk (ε : ℝ) (hε : 0 < ε) : ∀ᶠ N : ℕ in atTop,
+    ∀ {ι : Type} {s : Finset ι} {q a}, Pk s q a N → (s.card:ℝ) ≤ ε*N := by
   classical
-  obtain ⟨A,C,hA,hM⟩ := reciprocal_prime_sum_mertens
+  obtain ⟨A,C,hA,hM⟩ := rpm
   let D := ⌈2/ε⌉₊
   have hD : (2:ℝ)/ε ≤ D := Nat.le_ceil _
   have hDε : 2 ≤ (D:ℝ)*ε := (div_le_iff₀ hε).mp hD
   have hD0 : (0:ℝ) < D := (div_pos (by norm_num) hε).trans_le hD
-  filter_upwards [no_dense_small D, hM,
-    tendsto_loglog_nat_atTop.eventually_ge_atTop (4*(A+|C|)/ε+1),
-    tendsto_loglog_nat_atTop.eventually_ge_atTop 1] with N hsmall hpr hsize hL
+  filter_upwards [nDs D, hM,
+    tLl.eventually_ge_atTop (4*(A+|C|)/ε+1),
+    tLl.eventually_ge_atTop 1] with N hsmall hpr hsize hL
   intro ι s q a h
   let t := s.filter fun i => Ω (q i) ≤ cut N
   let u := s.filter fun i => ¬ Ω (q i) ≤ cut N
@@ -780,7 +781,7 @@ private theorem bound_packing (ε : ℝ) (hε : 0 < ε) : ∀ᶠ N : ℕ in atTo
   have huR : (u.card:ℝ) ≤ ε*N/2 := by
     apply le_of_mul_le_mul_right (a := (cut N:ℝ)) _ hcut
     calc
-      _ ≤ _ := hsum.trans (omega_total N)
+      _ ≤ _ := hsum.trans (oT N)
       _ ≤ 2*(N:ℝ)*(A*L+C) := mul_le_mul_of_nonneg_left hpr (by positivity)
       _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hcoef (Nat.cast_nonneg N)]
   have hadd : t.card + u.card = s.card := Finset.card_filter_add_card_filter_not ..
@@ -793,13 +794,13 @@ open Filter OMA.E202 in
 theorem OMA.solution : type_of% @Erdos202.erdos_202.variants.erdos_szemeredi := by
   apply Asymptotics.isLittleO_iff.mpr
   intro ε hε
-  filter_upwards [bound_packing ε hε] with N hN
+  filter_upwards [bPk ε hε] with N hN
   simp only [Real.norm_of_nonneg (Nat.cast_nonneg _)]
   apply (Nat.le_floor_iff (by positivity : 0 ≤ ε*(N:ℝ))).mp
   unfold Erdos202.f
   apply csSup_le'
   rintro r ⟨n,a,hn,hb,hd⟩
-  have hp : Packing Finset.univ n a N :=
+  have hp : Pk Finset.univ n a N :=
     ⟨fun i _ => hb i, hn.injective.injOn, fun i _ j _ x => hd x i j⟩
   have hr := hN hp
   simpa using (Nat.le_floor hr)

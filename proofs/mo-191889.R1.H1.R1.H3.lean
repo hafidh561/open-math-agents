@@ -1092,181 +1092,112 @@ theorem no_parameters {h : Chart} (valid : Good h) (bound : h.Bounds) {b : Quart
 end PrimeQuartic191889.Compound
 
 namespace PrimeQuartic191889.Compound
-def h1921_0 : Chart := ⟨1921,81575,20844,1024,-173,300801,-219,37,-2,128663,1,-64331,4568597,196,195⟩
-def quartic1921_0 : QuarticBox := ⟨853577244,29984639500,-46010385000,48415101100,-16985737236,196,195⟩
-theorem good1921_0 : Good h1921_0 := by decide +kernel
-theorem bounds1921_0 : h1921_0.Bounds := by decide +kernel
-theorem coeffs1921_0 : h1921_0.asBox=quartic1921_0 := by rfl
-set_option maxHeartbeats 100000000 in
-set_option maxRecDepth 200000 in
-private def num1921_0 : PLift (exactScan h1921_0 quartic1921_0=true) := ⟨by decide +kernel⟩
-theorem none1921_0 {u v : ℤ} : ¬ Parameters h1921_0 u v :=
-  no_parameters good1921_0 bounds1921_0 coeffs1921_0 num1921_0.down
+structure Cert where
+  h : Chart
+  q : QuarticBox
+  good : Good h
+  bounds : h.Bounds
+  coeffs : h.asBox = q
+  scan : PLift (exactScan h q = true)
 
-def h1921_1 : Chart := ⟨1921,81575,20844,432,-101,127321,77,-18,1,22694,0,1,4568597,221,154⟩
-def quartic1921_1 : QuarticBox := ⟨-5923346668,-30012166468,-39601984200,-46926240004,-3441199788,221,154⟩
-theorem good1921_1 : Good h1921_1 := by decide +kernel
-theorem bounds1921_1 : h1921_1.Bounds := by decide +kernel
-theorem coeffs1921_1 : h1921_1.asBox=quartic1921_1 := by rfl
-set_option maxHeartbeats 100000000 in
-set_option maxRecDepth 200000 in
-private def num1921_1 : PLift (exactScan h1921_1 quartic1921_1=true) := ⟨by decide +kernel⟩
-theorem none1921_1 {u v : ℤ} : ¬ Parameters h1921_1 u v :=
-  no_parameters good1921_1 bounds1921_1 coeffs1921_1 num1921_1.down
+theorem Cert.none (c : Cert) {u v : ℤ} : ¬ Parameters c.h u v :=
+  no_parameters c.good c.bounds c.coeffs c.scan.down
 
-def h3649_0 : Chart := ⟨3649,116793,186940,259,-279,160500,13,-14,0,1,1,8056,2823566,152,106⟩
-def quartic3649_0 : QuarticBox := ⟨-18890632346,-205431179504,-440219934336,-587820550544,-243340166742,152,106⟩
-theorem good3649_0 : Good h3649_0 := by decide +kernel
-theorem bounds3649_0 : h3649_0.Bounds := by decide +kernel
-theorem coeffs3649_0 : h3649_0.asBox=quartic3649_0 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num3649_0 : PLift (exactScan h3649_0 quartic3649_0=true) := ⟨by decide +kernel⟩
-theorem none3649_0 {u v : ℤ} : ¬ Parameters h3649_0 u v :=
-  no_parameters good3649_0 bounds3649_0 coeffs3649_0 num3649_0.down
+private def c1921_0 : Cert :=
+  ⟨⟨1921,81575,20844,1024,-173,300801,-219,37,-2,128663,1,-64331,4568597,196,195⟩, ⟨853577244,29984639500,-46010385000,48415101100,-16985737236,196,195⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h3649_1 : Chart := ⟨3649,116793,186940,359,-229,199160,-58,37,0,1,1,-32177,2823566,134,120⟩
-def quartic3649_1 : QuarticBox := ⟨-4913645046,-173639229832,52243515996,-219500869288,28860453808,134,120⟩
-theorem good3649_1 : Good h3649_1 := by decide +kernel
-theorem bounds3649_1 : h3649_1.Bounds := by decide +kernel
-theorem coeffs3649_1 : h3649_1.asBox=quartic3649_1 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num3649_1 : PLift (exactScan h3649_1 quartic3649_1=true) := ⟨by decide +kernel⟩
-theorem none3649_1 {u v : ℤ} : ¬ Parameters h3649_1 u v :=
-  no_parameters good3649_1 bounds3649_1 coeffs3649_1 num3649_1.down
+private def c1921_1 : Cert :=
+  ⟨⟨1921,81575,20844,432,-101,127321,77,-18,1,22694,0,1,4568597,221,154⟩, ⟨-5923346668,-30012166468,-39601984200,-46926240004,-3441199788,221,154⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h4097_0 : Chart := ⟨4097,261952,12287,64,-9,32648,-7,1,0,1,1,-3570,2588683,299,37⟩
-def quartic4097_0 : QuarticBox := ⟨-252436399,-35318007592,-110734633128,-2296298990048,-1331728584244,299,37⟩
-theorem good4097_0 : Good h4097_0 := by decide +kernel
-theorem bounds4097_0 : h4097_0.Bounds := by decide +kernel
-theorem coeffs4097_0 : h4097_0.asBox=quartic4097_0 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num4097_0 : PLift (exactScan h4097_0 quartic4097_0=true) := ⟨by decide +kernel⟩
-theorem none4097_0 {u v : ℤ} : ¬ Parameters h4097_0 u v :=
-  no_parameters good4097_0 bounds4097_0 coeffs4097_0 num4097_0.down
+private def c3649_0 : Cert :=
+  ⟨⟨3649,116793,186940,259,-279,160500,13,-14,0,1,1,8056,2823566,152,106⟩, ⟨-18890632346,-205431179504,-440219934336,-587820550544,-243340166742,152,106⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h4097_1 : Chart := ⟨4097,261952,12287,727,302,330398,-65,-27,1,-29541,0,1,2588683,143,119⟩
-def quartic4097_1 : QuarticBox := ⟨156088708639,-629922693268,857916481674,-628934809364,120398631091,143,119⟩
-theorem good4097_1 : Good h4097_1 := by decide +kernel
-theorem bounds4097_1 : h4097_1.Bounds := by decide +kernel
-theorem coeffs4097_1 : h4097_1.asBox=quartic4097_1 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num4097_1 : PLift (exactScan h4097_1 quartic4097_1=true) := ⟨by decide +kernel⟩
-theorem none4097_1 {u v : ℤ} : ¬ Parameters h4097_1 u v :=
-  no_parameters good4097_1 bounds4097_1 coeffs4097_1 num4097_1.down
+private def c3649_1 : Cert :=
+  ⟨⟨3649,116793,186940,359,-229,199160,-58,37,0,1,1,-32177,2823566,134,120⟩, ⟨-4913645046,-173639229832,52243515996,-219500869288,28860453808,134,120⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h5617_0 : Chart := ⟨5617,29888,419913,47,-88,57516,-8,15,0,1,1,-9796,2043149,261,35⟩
-def quartic5617_0 : QuarticBox := ⟨-2571451991,-125604548752,-932790349056,-7073460163936,-9324892892004,261,35⟩
-theorem good5617_0 : Good h5617_0 := by decide +kernel
-theorem bounds5617_0 : h5617_0.Bounds := by decide +kernel
-theorem coeffs5617_0 : h5617_0.asBox=quartic5617_0 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num5617_0 : PLift (exactScan h5617_0 quartic5617_0=true) := ⟨by decide +kernel⟩
-theorem none5617_0 {u v : ℤ} : ¬ Parameters h5617_0 u v :=
-  no_parameters good5617_0 bounds5617_0 coeffs5617_0 num5617_0.down
+private def c4097_0 : Cert :=
+  ⟨⟨4097,261952,12287,64,-9,32648,-7,1,0,1,1,-3570,2588683,299,37⟩, ⟨-252436399,-35318007592,-110734633128,-2296298990048,-1331728584244,299,37⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h5617_1 : Chart := ⟨5617,29888,419913,1176,-311,587876,-121,32,1,-60488,0,1,2043149,122,87⟩
-def quartic5617_1 : QuarticBox := ⟨194683719204,-1117036372256,1913519588832,-1903799091296,518252960679,122,87⟩
-theorem good5617_1 : Good h5617_1 := by decide +kernel
-theorem bounds5617_1 : h5617_1.Bounds := by decide +kernel
-theorem coeffs5617_1 : h5617_1.asBox=quartic5617_1 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num5617_1 : PLift (exactScan h5617_1 quartic5617_1=true) := ⟨by decide +kernel⟩
-theorem none5617_1 {u v : ℤ} : ¬ Parameters h5617_1 u v :=
-  no_parameters good5617_1 bounds5617_1 coeffs5617_1 num5617_1.down
+private def c4097_1 : Cert :=
+  ⟨⟨4097,261952,12287,727,302,330398,-65,-27,1,-29541,0,1,2588683,143,119⟩, ⟨156088708639,-629922693268,857916481674,-628934809364,120398631091,143,119⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h5729_0 : Chart := ⟨5729,331292,279785,131,-236,67330,5,-9,0,1,1,2575,2013118,367,56⟩
-def quartic5729_0 : QuarticBox := ⟨-31265961919,-869384610940,-8901743711250,-41157000254780,-70379039782939,367,56⟩
-theorem good5729_0 : Good h5729_0 := by decide +kernel
-theorem bounds5729_0 : h5729_0.Bounds := by decide +kernel
-theorem coeffs5729_0 : h5729_0.asBox=quartic5729_0 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num5729_0 : PLift (exactScan h5729_0 quartic5729_0=true) := ⟨by decide +kernel⟩
-theorem none5729_0 {u v : ℤ} : ¬ Parameters h5729_0 u v :=
-  no_parameters good5729_0 bounds5729_0 coeffs5729_0 num5729_0.down
+private def c5617_0 : Cert :=
+  ⟨⟨5617,29888,419913,47,-88,57516,-8,15,0,1,1,-9796,2043149,261,35⟩, ⟨-2571451991,-125604548752,-932790349056,-7073460163936,-9324892892004,261,35⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h5729_1 : Chart := ⟨5729,331292,279785,107,-44,76066,-17,7,0,1,1,-12087,2013118,209,36⟩
-def quartic5729_1 : QuarticBox := ⟨-457850767,-132605666180,-144736943538,-4333754094180,-1085858765387,209,36⟩
-theorem good5729_1 : Good h5729_1 := by decide +kernel
-theorem bounds5729_1 : h5729_1.Bounds := by decide +kernel
-theorem coeffs5729_1 : h5729_1.asBox=quartic5729_1 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num5729_1 : PLift (exactScan h5729_1 quartic5729_1=true) := ⟨by decide +kernel⟩
-theorem none5729_1 {u v : ℤ} : ¬ Parameters h5729_1 u v :=
-  no_parameters good5729_1 bounds5729_1 coeffs5729_1 num5729_1.down
+private def c5617_1 : Cert :=
+  ⟨⟨5617,29888,419913,1176,-311,587876,-121,32,1,-60488,0,1,2043149,122,87⟩, ⟨194683719204,-1117036372256,1913519588832,-1903799091296,518252960679,122,87⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h6817_0 : Chart := ⟨6817,310832,469233,569,-1064,562944,-223,417,0,1,1,-220626,1766987,96,90⟩
-def quartic6817_0 : QuarticBox := ⟨-755662789279,-4365009385032,-8658124637544,-7952932766496,-2686767878516,96,90⟩
-theorem good6817_0 : Good h6817_0 := by decide +kernel
-theorem bounds6817_0 : h6817_0.Bounds := by decide +kernel
-theorem coeffs6817_0 : h6817_0.asBox=quartic6817_0 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num6817_0 : PLift (exactScan h6817_0 quartic6817_0=true) := ⟨by decide +kernel⟩
-theorem none6817_0 {u v : ℤ} : ¬ Parameters h6817_0 u v :=
-  no_parameters good6817_0 bounds6817_0 coeffs6817_0 num6817_0.down
+private def c5729_0 : Cert :=
+  ⟨⟨5729,331292,279785,131,-236,67330,5,-9,0,1,1,2575,2013118,367,56⟩, ⟨-31265961919,-869384610940,-8901743711250,-41157000254780,-70379039782939,367,56⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h6817_1 : Chart := ⟨6817,310832,469233,729,16,392636,-319,-7,0,1,1,-171813,1766987,114,79⟩
-def quartic6817_1 : QuarticBox := ⟨256500620001,-1588077595268,2544699126246,-2815737204644,689427742429,114,79⟩
-theorem good6817_1 : Good h6817_1 := by decide +kernel
-theorem bounds6817_1 : h6817_1.Bounds := by decide +kernel
-theorem coeffs6817_1 : h6817_1.asBox=quartic6817_1 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num6817_1 : PLift (exactScan h6817_1 quartic6817_1=true) := ⟨by decide +kernel⟩
-theorem none6817_1 {u v : ℤ} : ¬ Parameters h6817_1 u v :=
-  no_parameters good6817_1 bounds6817_1 coeffs6817_1 num6817_1.down
+private def c5729_1 : Cert :=
+  ⟨⟨5729,331292,279785,107,-44,76066,-17,7,0,1,1,-12087,2013118,209,36⟩, ⟨-457850767,-132605666180,-144736943538,-4333754094180,-1085858765387,209,36⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h7633_0 : Chart := ⟨7633,641799,181144,576,-355,454017,-245,151,0,1,1,-193114,1623330,97,63⟩
-def quartic7633_0 : QuarticBox := ⟨-225199559896,-2151807926276,-5267907628548,-7094643883376,-3165665632056,97,63⟩
-theorem good7633_0 : Good h7633_0 := by decide +kernel
-theorem bounds7633_0 : h7633_0.Bounds := by decide +kernel
-theorem coeffs7633_0 : h7633_0.asBox=quartic7633_0 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num7633_0 : PLift (exactScan h7633_0 quartic7633_0=true) := ⟨by decide +kernel⟩
-theorem none7633_0 {u v : ℤ} : ¬ Parameters h7633_0 u v :=
-  no_parameters good7633_0 bounds7633_0 coeffs7633_0 num7633_0.down
+private def c6817_0 : Cert :=
+  ⟨⟨6817,310832,469233,569,-1064,562944,-223,417,0,1,1,-220626,1766987,96,90⟩, ⟨-755662789279,-4365009385032,-8658124637544,-7952932766496,-2686767878516,96,90⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h7633_1 : Chart := ⟨7633,641799,181144,545,-703,110692,-238,307,0,1,1,-48333,1623330,468,77⟩
-def quartic7633_1 : QuarticBox := ⟨-527510018226,-12819438931208,-116763775481916,-472924101705656,-717931460535648,468,77⟩
-theorem good7633_1 : Good h7633_1 := by decide +kernel
-theorem bounds7633_1 : h7633_1.Bounds := by decide +kernel
-theorem coeffs7633_1 : h7633_1.asBox=quartic7633_1 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num7633_1 : PLift (exactScan h7633_1 quartic7633_1=true) := ⟨by decide +kernel⟩
-theorem none7633_1 {u v : ℤ} : ¬ Parameters h7633_1 u v :=
-  no_parameters good7633_1 bounds7633_1 coeffs7633_1 num7633_1.down
+private def c6817_1 : Cert :=
+  ⟨⟨6817,310832,469233,729,16,392636,-319,-7,0,1,1,-171813,1766987,114,79⟩, ⟨256500620001,-1588077595268,2544699126246,-2815737204644,689427742429,114,79⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h9553_0 : Chart := ⟨9553,478124,801999,45,-148,34322,7,-23,0,1,1,5361,1371903,638,23⟩
-def quartic9553_0 : QuarticBox := ⟨-22311549801,-2393162899724,-95983867214958,-1716047478320684,-11469988389597341,638,23⟩
-theorem good9553_0 : Good h9553_0 := by decide +kernel
-theorem bounds9553_0 : h9553_0.Bounds := by decide +kernel
-theorem coeffs9553_0 : h9553_0.asBox=quartic9553_0 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num9553_0 : PLift (exactScan h9553_0 quartic9553_0=true) := ⟨by decide +kernel⟩
-theorem none9553_0 {u v : ℤ} : ¬ Parameters h9553_0 u v :=
-  no_parameters good9553_0 bounds9553_0 coeffs9553_0 num9553_0.down
+private def c7633_0 : Cert :=
+  ⟨⟨7633,641799,181144,576,-355,454017,-245,151,0,1,1,-193114,1623330,97,63⟩, ⟨-225199559896,-2151807926276,-5267907628548,-7094643883376,-3165665632056,97,63⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
-def h9553_1 : Chart := ⟨9553,478124,801999,1134,-115,904268,355,-36,0,1,1,283081,1371903,73,68⟩
-def quartic9553_1 : QuarticBox := ⟨896024687589,-6088097757932,10738652412414,-10246505108876,3287150170481,73,68⟩
-theorem good9553_1 : Good h9553_1 := by decide +kernel
-theorem bounds9553_1 : h9553_1.Bounds := by decide +kernel
-theorem coeffs9553_1 : h9553_1.asBox=quartic9553_1 := by rfl
 set_option maxHeartbeats 100000000 in
 set_option maxRecDepth 200000 in
-private def num9553_1 : PLift (exactScan h9553_1 quartic9553_1=true) := ⟨by decide +kernel⟩
-theorem none9553_1 {u v : ℤ} : ¬ Parameters h9553_1 u v :=
-  no_parameters good9553_1 bounds9553_1 coeffs9553_1 num9553_1.down
+private def c7633_1 : Cert :=
+  ⟨⟨7633,641799,181144,545,-703,110692,-238,307,0,1,1,-48333,1623330,468,77⟩, ⟨-527510018226,-12819438931208,-116763775481916,-472924101705656,-717931460535648,468,77⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
+
+set_option maxHeartbeats 100000000 in
+set_option maxRecDepth 200000 in
+private def c9553_0 : Cert :=
+  ⟨⟨9553,478124,801999,45,-148,34322,7,-23,0,1,1,5361,1371903,638,23⟩, ⟨-22311549801,-2393162899724,-95983867214958,-1716047478320684,-11469988389597341,638,23⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
+
+set_option maxHeartbeats 100000000 in
+set_option maxRecDepth 200000 in
+private def c9553_1 : Cert :=
+  ⟨⟨9553,478124,801999,1134,-115,904268,355,-36,0,1,1,283081,1371903,73,68⟩, ⟨896024687589,-6088097757932,10738652412414,-10246505108876,3287150170481,73,68⟩,
+   by decide +kernel, by decide +kernel, rfl, ⟨by decide +kernel⟩⟩
 
 end PrimeQuartic191889.Compound
 
@@ -1275,105 +1206,105 @@ theorem ruled1921 {s t x y : ℤ} (o : Solution 1921 81575 20844 s t x y)
     (px : ¬(17:ℤ)∣x) (qx : ¬(113:ℤ)∣x) : False := by
   have pp : Nat.Prime 17 := by norm_num1
   have pq : Nat.Prime 113 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h1921_0 h1921_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c1921_0.h c1921_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good1921_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none1921_0 z
-  · obtain ⟨u,v,z⟩:=cover good1921_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none1921_1 z
+  · obtain ⟨u,v,z⟩:=cover c1921_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c1921_0.none z
+  · obtain ⟨u,v,z⟩:=cover c1921_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c1921_1.none z
 
 theorem ruled3649 {s t x y : ℤ} (o : Solution 3649 116793 186940 s t x y)
     (px : ¬(41:ℤ)∣x) (qx : ¬(89:ℤ)∣x) : False := by
   have pp : Nat.Prime 41 := by norm_num1
   have pq : Nat.Prime 89 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h3649_0 h3649_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c3649_0.h c3649_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good3649_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none3649_0 z
-  · obtain ⟨u,v,z⟩:=cover good3649_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none3649_1 z
+  · obtain ⟨u,v,z⟩:=cover c3649_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c3649_0.none z
+  · obtain ⟨u,v,z⟩:=cover c3649_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c3649_1.none z
 
 theorem ruled4097 {s t x y : ℤ} (o : Solution 4097 261952 12287 s t x y)
     (px : ¬(17:ℤ)∣x) (qx : ¬(241:ℤ)∣x) : False := by
   have pp : Nat.Prime 17 := by norm_num1
   have pq : Nat.Prime 241 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h4097_0 h4097_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c4097_0.h c4097_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good4097_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none4097_0 z
-  · obtain ⟨u,v,z⟩:=cover good4097_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none4097_1 z
+  · obtain ⟨u,v,z⟩:=cover c4097_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c4097_0.none z
+  · obtain ⟨u,v,z⟩:=cover c4097_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c4097_1.none z
 
 theorem ruled5617 {s t x y : ℤ} (o : Solution 5617 29888 419913 s t x y)
     (px : ¬(41:ℤ)∣x) (qx : ¬(137:ℤ)∣x) : False := by
   have pp : Nat.Prime 41 := by norm_num1
   have pq : Nat.Prime 137 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h5617_0 h5617_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c5617_0.h c5617_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good5617_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none5617_0 z
-  · obtain ⟨u,v,z⟩:=cover good5617_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none5617_1 z
+  · obtain ⟨u,v,z⟩:=cover c5617_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c5617_0.none z
+  · obtain ⟨u,v,z⟩:=cover c5617_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c5617_1.none z
 
 theorem ruled5729 {s t x y : ℤ} (o : Solution 5729 331292 279785 s t x y)
     (px : ¬(17:ℤ)∣x) (qx : ¬(337:ℤ)∣x) : False := by
   have pp : Nat.Prime 17 := by norm_num1
   have pq : Nat.Prime 337 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h5729_0 h5729_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c5729_0.h c5729_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good5729_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none5729_0 z
-  · obtain ⟨u,v,z⟩:=cover good5729_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none5729_1 z
+  · obtain ⟨u,v,z⟩:=cover c5729_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c5729_0.none z
+  · obtain ⟨u,v,z⟩:=cover c5729_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c5729_1.none z
 
 theorem ruled6817 {s t x y : ℤ} (o : Solution 6817 310832 469233 s t x y)
     (px : ¬(17:ℤ)∣x) (qx : ¬(401:ℤ)∣x) : False := by
   have pp : Nat.Prime 17 := by norm_num1
   have pq : Nat.Prime 401 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h6817_0 h6817_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c6817_0.h c6817_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good6817_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none6817_0 z
-  · obtain ⟨u,v,z⟩:=cover good6817_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none6817_1 z
+  · obtain ⟨u,v,z⟩:=cover c6817_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c6817_0.none z
+  · obtain ⟨u,v,z⟩:=cover c6817_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c6817_1.none z
 
 theorem ruled7633 {s t x y : ℤ} (o : Solution 7633 641799 181144 s t x y)
     (px : ¬(17:ℤ)∣x) (qx : ¬(449:ℤ)∣x) : False := by
   have pp : Nat.Prime 17 := by norm_num1
   have pq : Nat.Prime 449 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h7633_0 h7633_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c7633_0.h c7633_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good7633_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none7633_0 z
-  · obtain ⟨u,v,z⟩:=cover good7633_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none7633_1 z
+  · obtain ⟨u,v,z⟩:=cover c7633_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c7633_0.none z
+  · obtain ⟨u,v,z⟩:=cover c7633_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c7633_1.none z
 
 theorem ruled9553 {s t x y : ℤ} (o : Solution 9553 478124 801999 s t x y)
     (px : ¬(41:ℤ)∣x) (qx : ¬(233:ℤ)∣x) : False := by
   have pp : Nat.Prime 41 := by norm_num1
   have pq : Nat.Prime 233 := by norm_num1
-  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select h9553_0 h9553_1 pp pq (by decide) (by decide)
+  obtain ⟨h,hc,x',sol,hp,hq⟩:=composite_sign_select c9553_0.h c9553_1.h pp pq (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) px qx (by decide +kernel) o
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
   rcases hc with rfl|rfl
-  · obtain ⟨u,v,z⟩:=cover good9553_0 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none9553_0 z
-  · obtain ⟨u,v,z⟩:=cover good9553_1 sol pp pq (by decide) (by decide) (by decide) hp hq
-    exact none9553_1 z
+  · obtain ⟨u,v,z⟩:=cover c9553_0.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c9553_0.none z
+  · obtain ⟨u,v,z⟩:=cover c9553_1.good sol pp pq (by decide) (by decide) (by decide) hp hq
+    exact c9553_1.none z
 
 end PrimeQuartic191889.Compound
 open PrimeQuartic191889 PrimeQuartic191889.Compound in

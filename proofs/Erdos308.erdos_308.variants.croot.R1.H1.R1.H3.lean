@@ -22,7 +22,7 @@ and 308 proofs.
 section
 namespace Croot
 
-open Real Finset Filter
+open Real Finset Filter ZMod
 
 namespace Lemma1Aux
 
@@ -34,57 +34,57 @@ variable {n : ℕ} [NeZero n]
 
 /-- An additive character turns finite sums into products. -/
 lemma stdAddChar_sum {ι : Type*} [DecidableEq ι] (T : Finset ι) (f : ι → ZMod n) :
-    ZMod.stdAddChar (∑ i ∈ T, f i) = ∏ i ∈ T, ZMod.stdAddChar (f i) := by
+    stdAddChar (∑ i ∈ T, f i) = ∏ i ∈ T, stdAddChar (f i) := by
   induction T using Finset.induction_on with
   | empty => simp
   | insert a T ha ih =>
-    rw [Finset.sum_insert ha, Finset.prod_insert ha, AddChar.map_add_eq_mul, ih]
+    rw [sum_insert ha, prod_insert ha, AddChar.map_add_eq_mul, ih]
 
 /-- Fourier criterion: if every nontrivial frequency `h` gives a product of norm at most
 `2^|R| / n`, then every residue class is a subset sum of the `u i`. -/
 theorem exists_subset_sum_of_norm_prod_le {ι : Type*} [DecidableEq ι] (R : Finset ι)
     (u : ι → ZMod n)
     (hbound : ∀ h : ZMod n, h ≠ 0 →
-      ‖∏ i ∈ R, (1 + ZMod.stdAddChar (h * u i))‖ ≤ 2 ^ R.card / n)
+      ‖∏ i ∈ R, (1 + stdAddChar (h * u i))‖ ≤ 2 ^ R.card / n)
     (c : ZMod n) : ∃ T ⊆ R, ∑ i ∈ T, u i = c := by
   by_contra hne
   push Not at hne
   set F : ZMod n → ℂ := fun h =>
-    ZMod.stdAddChar (-(h * c)) * ∏ i ∈ R, (1 + ZMod.stdAddChar (h * u i)) with hF
+    stdAddChar (-(h * c)) * ∏ i ∈ R, (1 + stdAddChar (h * u i)) with hF
   have hexpand : ∀ h : ZMod n,
-      F h = ∑ T ∈ R.powerset, ZMod.stdAddChar (h * (∑ i ∈ T, u i - c)) := by
+      F h = ∑ T ∈ R.powerset, stdAddChar (h * (∑ i ∈ T, u i - c)) := by
     intro h
     simp only [hF]
-    rw [Finset.prod_one_add, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun T _ => ?_
+    rw [prod_one_add, mul_sum]
+    refine sum_congr rfl fun T _ => ?_
     rw [← stdAddChar_sum T (fun i => h * u i), ← AddChar.map_add_eq_mul]
     congr 1
-    rw [mul_sub, Finset.mul_sum]
+    rw [mul_sub, mul_sum]
     ring
   have key : ∑ h : ZMod n, F h = 0 := by
-    rw [Finset.sum_congr rfl fun h _ => hexpand h, Finset.sum_comm]
-    refine Finset.sum_eq_zero fun T hT => ?_
-    have hT' : ∑ i ∈ T, u i - c ≠ 0 := sub_ne_zero.2 (hne T (Finset.mem_powerset.1 hT))
-    have := AddChar.sum_mulShift (ψ := (ZMod.stdAddChar : AddChar (ZMod n) ℂ))
-      (∑ i ∈ T, u i - c) (ZMod.isPrimitive_stdAddChar n)
+    rw [sum_congr rfl fun h _ => hexpand h, sum_comm]
+    refine sum_eq_zero fun T hT => ?_
+    have hT' : ∑ i ∈ T, u i - c ≠ 0 := sub_ne_zero.2 (hne T (mem_powerset.1 hT))
+    have := AddChar.sum_mulShift (ψ := (stdAddChar : AddChar (ZMod n) ℂ))
+      (∑ i ∈ T, u i - c) (isPrimitive_stdAddChar n)
     rw [if_neg hT', Nat.cast_zero] at this
     exact this
-  rw [← Finset.add_sum_erase _ F (Finset.mem_univ (0 : ZMod n))] at key
+  rw [← add_sum_erase _ F (mem_univ (0 : ZMod n))] at key
   have h0 : F 0 = 2 ^ R.card := by
-    simp only [hF, zero_mul, neg_zero, AddChar.map_zero_eq_one, one_mul, Finset.prod_const]
+    simp only [hF, zero_mul, neg_zero, AddChar.map_zero_eq_one, one_mul, prod_const]
     norm_num
   rw [h0] at key
-  set S := ∑ h ∈ Finset.univ.erase (0 : ZMod n), F h with hS
+  set S := ∑ h ∈ univ.erase (0 : ZMod n), F h with hS
   have hn : (0 : ℝ) < n := by exact_mod_cast (NeZero.pos n)
   have hSnorm : ‖S‖ ≤ ((n : ℝ) - 1) * (2 ^ R.card / n) := by
-    calc ‖S‖ ≤ ∑ h ∈ Finset.univ.erase (0 : ZMod n), ‖F h‖ := norm_sum_le _ _
-    _ ≤ ∑ h ∈ Finset.univ.erase (0 : ZMod n), (2 ^ R.card / n : ℝ) := by
-        refine Finset.sum_le_sum fun h hh => ?_
+    calc ‖S‖ ≤ ∑ h ∈ univ.erase (0 : ZMod n), ‖F h‖ := norm_sum_le _ _
+    _ ≤ ∑ h ∈ univ.erase (0 : ZMod n), (2 ^ R.card / n : ℝ) := by
+        refine sum_le_sum fun h hh => ?_
         simp only [hF]
         rw [norm_mul, AddChar.norm_apply, one_mul]
-        exact hbound h (Finset.ne_of_mem_erase hh)
+        exact hbound h (ne_of_mem_erase hh)
     _ = ((n : ℝ) - 1) * (2 ^ R.card / n) := by
-        rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
+        rw [sum_const, card_erase_of_mem (mem_univ _), card_univ,
           ZMod.card, nsmul_eq_mul, Nat.cast_sub NeZero.one_le, Nat.cast_one]
   have hSeq : S = -(2 : ℂ) ^ R.card := by linear_combination key
   rw [hSeq, norm_neg, norm_pow, Complex.norm_two] at hSnorm
@@ -96,19 +96,19 @@ theorem exists_subset_sum_of_norm_prod_le {ι : Type*} [DecidableEq ι] (R : Fin
 
 /-- `‖1 + e(x/n)‖² ≤ 4 - 16 (t/n)²`, where `t` is the least absolute residue of `x`. -/
 lemma norm_one_add_stdAddChar_sq_le (x : ZMod n) :
-    ‖1 + ZMod.stdAddChar x‖ ^ 2 ≤ 4 - 16 * ((x.valMinAbs : ℝ) / n) ^ 2 := by
+    ‖1 + stdAddChar x‖ ^ 2 ≤ 4 - 16 * ((x.valMinAbs : ℝ) / n) ^ 2 := by
   set t := x.valMinAbs with ht
-  have hx : ((t : ℤ) : ZMod n) = x := ZMod.coe_valMinAbs x
+  have hx : ((t : ℤ) : ZMod n) = x := coe_valMinAbs x
   have hn : (0 : ℝ) < n := by exact_mod_cast (NeZero.pos n)
   set θ : ℝ := 2 * π * t / n with hθ
-  have hpsi : ZMod.stdAddChar x = Complex.exp (θ * Complex.I) := by
-    rw [← hx, ZMod.stdAddChar_coe]
+  have hpsi : stdAddChar x = Complex.exp (θ * Complex.I) := by
+    rw [← hx, stdAddChar_coe]
     congr 1
     rw [hθ]
     push_cast
     ring
   have hθbound : |θ| ≤ π := by
-    obtain ⟨h1, h2⟩ := ZMod.valMinAbs_mem_Ioc x
+    obtain ⟨h1, h2⟩ := valMinAbs_mem_Ioc x
     have h1' : -(n : ℝ) < t * 2 := by exact_mod_cast h1
     have h2' : (t : ℝ) * 2 ≤ n := by exact_mod_cast h2
     rw [abs_le]
@@ -117,13 +117,13 @@ lemma norm_one_add_stdAddChar_sq_le (x : ZMod n) :
       nlinarith [pi_pos]
     · rw [hθ, div_le_iff₀ hn]
       nlinarith [pi_pos]
-  have hcos := Real.cos_le_one_sub_mul_cos_sq hθbound
-  have hnorm : ‖1 + Complex.exp (θ * Complex.I)‖ ^ 2 = 2 + 2 * Real.cos θ := by
+  have hcos := cos_le_one_sub_mul_cos_sq hθbound
+  have hnorm : ‖1 + Complex.exp (θ * Complex.I)‖ ^ 2 = 2 + 2 * cos θ := by
     rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-    rw [show (1 : ℂ) + (↑(Real.cos θ) + ↑(Real.sin θ) * Complex.I)
-        = ↑(1 + Real.cos θ) + ↑(Real.sin θ) * Complex.I by push_cast; ring]
-    rw [Complex.norm_add_mul_I, Real.sq_sqrt (by positivity)]
-    linear_combination Real.sin_sq_add_cos_sq θ
+    rw [show (1 : ℂ) + (↑(cos θ) + ↑(sin θ) * Complex.I)
+        = ↑(1 + cos θ) + ↑(sin θ) * Complex.I by push_cast; ring]
+    rw [Complex.norm_add_mul_I, sq_sqrt (by positivity)]
+    linear_combination sin_sq_add_cos_sq θ
   rw [hpsi, hnorm]
   have : 2 / π ^ 2 * θ ^ 2 = 8 * ((t : ℝ) / n) ^ 2 := by
     rw [hθ]
@@ -139,14 +139,14 @@ lemma pow_card_le_of_primes_dvd (A : Finset ℕ) (y : ℝ) (hy : 0 ≤ y)
     (hA : ∀ a ∈ A, a.Prime ∧ y ≤ a) (z : ℤ) (hz : z ≠ 0) (hdvd : ∀ a ∈ A, (a : ℤ) ∣ z) :
     y ^ A.card ≤ |(z : ℝ)| := by
   have h1 : ∏ a ∈ A, a ∣ z.natAbs := by
-    apply Finset.prod_primes_dvd
+    apply prod_primes_dvd
     · intro a ha
       exact (hA a ha).1.prime
     · intro a ha
       exact Int.ofNat_dvd_left.1 (hdvd a ha)
   have h2 : ∏ a ∈ A, a ≤ z.natAbs := Nat.le_of_dvd (Int.natAbs_pos.2 hz) h1
-  calc y ^ A.card = ∏ a ∈ A, y := (Finset.prod_const y).symm
-  _ ≤ ∏ a ∈ A, (a : ℝ) := Finset.prod_le_prod (fun _ _ => hy) (fun a ha => (hA a ha).2)
+  calc y ^ A.card = ∏ a ∈ A, y := (prod_const y).symm
+  _ ≤ ∏ a ∈ A, (a : ℝ) := prod_le_prod (fun _ _ => hy) (fun a ha => (hA a ha).2)
   _ = ((∏ a ∈ A, a : ℕ) : ℝ) := by push_cast; rfl
   _ ≤ (z.natAbs : ℝ) := by exact_mod_cast h2
   _ = |(z : ℝ)| := by rw [Nat.cast_natAbs, Int.cast_abs]
@@ -164,10 +164,10 @@ lemma card_bad_le (n H : ℕ) (hH0 : 0 < H) (hHn : H < n)
   have hHnR : (H : ℝ) < n := by exact_mod_cast hHn
   have hH0R : (0 : ℝ) < H := by exact_mod_cast hH0
   -- each fibre is small
-  have hfib : ∀ v ∈ Finset.Icc (-M) M,
+  have hfib : ∀ v ∈ Icc (-M) M,
       (R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v)).card ≤ m := by
     intro v hv
-    rw [Finset.mem_Icc] at hv
+    rw [mem_Icc] at hv
     have hvR : |(v : ℝ)| ≤ L + 1 := by
       rw [abs_le]
       have h1 : ((-M : ℤ) : ℝ) ≤ v := by exact_mod_cast hv.1
@@ -194,7 +194,7 @@ lemma card_bad_le (n H : ℕ) (hH0 : 0 < H) (hHn : H < n)
       _ = (L + 2) * n := by ring
     have hpow := pow_card_le_of_primes_dvd (R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v)) y
       (by linarith)
-      (fun r hr => hR r (Finset.mem_filter.1 hr).1) _ hz (fun r hr => (Finset.mem_filter.1 hr).2)
+      (fun r hr => hR r (mem_filter.1 hr).1) _ hz (fun r hr => (mem_filter.1 hr).2)
     by_contra hcon
     push Not at hcon
     have : y ^ (m + 1) ≤ y ^ (R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v)).card :=
@@ -202,13 +202,13 @@ lemma card_bad_le (n H : ℕ) (hH0 : 0 < H) (hHn : H < n)
     linarith
   -- the bad set is covered by the fibres
   have hsub : R.filter (fun r : ℕ => |(r : ℝ) * t r| ≤ L * n) ⊆
-      (Finset.Icc (-M) M).biUnion (fun v => R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v)) := by
+      (Icc (-M) M).biUnion (fun v => R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v)) := by
     intro r hr
-    rw [Finset.mem_filter] at hr
+    rw [mem_filter] at hr
     obtain ⟨hrR, hrbad⟩ := hr
     obtain ⟨v, hv⟩ := ht r hrR
     have hvR : ((r : ℝ) * t r - H) = n * v := by exact_mod_cast hv
-    rw [Finset.mem_biUnion]
+    rw [mem_biUnion]
     refine ⟨v, ?_, ?_⟩
     · have h1 : (n : ℝ) * |(v : ℝ)| < (L + 1) * n := by
         calc (n : ℝ) * |(v : ℝ)| = |(n : ℝ) * v| := by rw [abs_mul, abs_of_pos hn]
@@ -221,23 +221,23 @@ lemma card_bad_le (n H : ℕ) (hH0 : 0 < H) (hHn : H < n)
         push Not at hcon
         nlinarith
       rw [abs_lt] at h2
-      rw [Finset.mem_Icc]
+      rw [mem_Icc]
       constructor
       · have : -v ≤ M := Int.le_floor.2 (by push_cast; linarith)
         linarith
       · exact Int.le_floor.2 (by linarith)
-    · rw [Finset.mem_filter]
+    · rw [mem_filter]
       refine ⟨hrR, ⟨t r, ?_⟩⟩
       linear_combination -hv
   have hcard : (R.filter (fun r : ℕ => |(r : ℝ) * t r| ≤ L * n)).card ≤ (2 * M.toNat + 1) * m := by
     calc (R.filter (fun r : ℕ => |(r : ℝ) * t r| ≤ L * n)).card
-        ≤ ((Finset.Icc (-M) M).biUnion
-            (fun v => R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v))).card := Finset.card_le_card hsub
-    _ ≤ ∑ v ∈ Finset.Icc (-M) M, (R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v)).card :=
-        Finset.card_biUnion_le
-    _ ≤ ∑ v ∈ Finset.Icc (-M) M, m := Finset.sum_le_sum hfib
+        ≤ ((Icc (-M) M).biUnion
+            (fun v => R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v))).card := card_le_card hsub
+    _ ≤ ∑ v ∈ Icc (-M) M, (R.filter (fun r : ℕ => (r : ℤ) ∣ H + n * v)).card :=
+        card_biUnion_le
+    _ ≤ ∑ v ∈ Icc (-M) M, m := sum_le_sum hfib
     _ = (2 * M.toNat + 1) * m := by
-        rw [Finset.sum_const, Int.card_Icc, smul_eq_mul]
+        rw [sum_const, Int.card_Icc, smul_eq_mul]
         congr 1
         omega
   have hMnat : ((M.toNat : ℕ) : ℝ) = (M : ℝ) := by
@@ -252,71 +252,57 @@ lemma card_bad_le (n H : ℕ) (hH0 : 0 < H) (hHn : H < n)
 
 theorem norm_prod_general (n : ℕ) [NeZero n] (v Y L D K : ℝ)
     (hv : 0<v) (hY : 0<Y) (hL : 0<L) (hD : 0<D) (hprodYL : Y=L*D)
-    (he : Real.exp 1≤Y/4) (hL2 : L+2≤n) (hn_exp : (n:ℝ)=Real.exp v)
+    (he : exp 1≤Y/4) (hL2 : L+2≤n) (hn_exp : (n:ℝ)=exp v)
     (hbcount : (2*(L+1)+1)*(2*v) ≤ K/2)
     (hgcount : 2*v ≤ (K/2)*(4/(9*D^2)))
     (R : Finset ℕ) (hR : ∀ r ∈ R, r.Prime ∧ ¬r∣n ∧ Y/4≤r ∧ (r:ℝ)≤3*Y)
     (hk : K≤R.card) (h : ZMod n) (hh : h≠0) :
-    ‖∏ r ∈ R, (1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹))‖ ≤ 2 ^ R.card / n := by
-  have hnpos : (0 : ℝ) < n := by rw [hn_exp]; exact Real.exp_pos _
+    ‖∏ r ∈ R, (1 + stdAddChar (h * ((r : ZMod n))⁻¹))‖ ≤ 2 ^ R.card / n := by
+  have hnpos : (0 : ℝ) < n := by rw [hn_exp]; exact exp_pos _
   set H := h.val with hHdef
-  have hH0 : 0 < H := ZMod.val_pos.2 hh
-  have hHn : H < n := ZMod.val_lt h
+  have hH0 : 0 < H := val_pos.2 hh
+  have hHn : H < n := val_lt h
   set t : ℕ → ℤ := fun r => (h * ((r : ZMod n))⁻¹).valMinAbs with htdef
   have hdiv : ∀ r ∈ R, (n : ℤ) ∣ r * t r - H := by
     intro r hr
     have hcop : Nat.Coprime r n := ((hR r hr).1.coprime_iff_not_dvd).2 (hR r hr).2.1
     have h1 : (((r : ℤ) * t r : ℤ) : ZMod n) = ((H : ℤ) : ZMod n) := by
       push_cast
-      simp only [htdef, ZMod.coe_valMinAbs, hHdef, ZMod.natCast_zmod_val]
-      rw [mul_left_comm, ZMod.coe_mul_inv_eq_one r hcop, mul_one]
-    exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ n).1 h1.symm
+      simp only [htdef, coe_valMinAbs, hHdef, natCast_zmod_val]
+      rw [mul_left_comm, coe_mul_inv_eq_one r hcop, mul_one]
+    exact (intCast_eq_intCast_iff_dvd_sub _ _ n).1 h1.symm
   set B := R.filter (fun r : ℕ => |(r : ℝ) * t r| ≤ L * n) with hBdef
   set G := R.filter (fun r : ℕ => ¬ |(r : ℝ) * t r| ≤ L * n) with hGdef
-  have hBG : B.card + G.card = R.card := Finset.card_filter_add_card_filter_not _
+  have hBG : B.card + G.card = R.card := card_filter_add_card_filter_not _
   -- few bad primes
   have hBcard : (B.card : ℝ) ≤ (2 * (L + 1) + 1) * ⌊2 * v⌋₊ := by
     apply card_bad_le n H hH0 hHn R (Y / 4) _ _ t hdiv L (by positivity)
     · -- (L + 2) * n < y ^ (m + 1)
-      have h1 : (L + 2) * n ≤ (n : ℝ) * n := mul_le_mul_of_nonneg_right hL2 hnpos.le
-      have h2 : (n : ℝ) * n = Real.exp (2 * v) := by
-        rw [hn_exp, ← Real.exp_add]; ring_nf
-      have h3 : Real.exp (2 * v) < Real.exp ((⌊2 * v⌋₊ + 1 : ℕ) : ℝ) := by
-        rw [Real.exp_lt_exp]
-        push_cast
-        exact Nat.lt_floor_add_one _
-      have h4 : Real.exp ((⌊2 * v⌋₊ + 1 : ℕ) : ℝ) = Real.exp 1 ^ (⌊2 * v⌋₊ + 1) :=
-        (Real.exp_one_pow _).symm
-      have h5 : Real.exp 1 ^ (⌊2 * v⌋₊ + 1) ≤ (Y / 4) ^ (⌊2 * v⌋₊ + 1) :=
-        pow_le_pow_left₀ (Real.exp_pos 1).le he _
-      linarith
-    · have : (1 : ℝ) ≤ Real.exp 1 := by
-        have := Real.add_one_le_exp 0
-        simp at this
-        linarith [Real.add_one_le_exp 1]
-      linarith
+      calc (L + 2) * n ≤ (n : ℝ) * n := mul_le_mul_of_nonneg_right hL2 hnpos.le
+      _ = exp (2 * v) := by rw [hn_exp, ← exp_add]; ring_nf
+      _ < exp ((⌊2 * v⌋₊ + 1 : ℕ) : ℝ) := by
+          rw [exp_lt_exp]; push_cast; exact Nat.lt_floor_add_one _
+      _ = exp 1 ^ (⌊2 * v⌋₊ + 1) := (exp_one_pow _).symm
+      _ ≤ (Y / 4) ^ (⌊2 * v⌋₊ + 1) := pow_le_pow_left₀ (exp_pos 1).le he _
+    · linarith [one_le_exp (by norm_num : (0 : ℝ) ≤ 1), he]
     · intro r hr
       exact ⟨(hR r hr).1, (hR r hr).2.2.1⟩
   have hBhalf : (B.card : ℝ) ≤ R.card / 2 := by
     have h1 : (⌊2 * v⌋₊ : ℝ) ≤ 2 * v := Nat.floor_le (by positivity)
-    have h2 : (2 * (L + 1) + 1) * (⌊2 * v⌋₊ : ℝ) ≤ (2 * (L + 1) + 1) * (2 * v) := by
-      apply mul_le_mul_of_nonneg_left h1
-      positivity
-    have h3 : (2 * (L + 1) + 1) * (2 * v) ≤ K / 2 := by
-      exact hbcount
-    linarith
+    have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * (L + 1) + 1)
+    linarith [hBcard, hbcount, h2]
   have hGcard : K / 2 ≤ (G.card : ℝ) := by
     have : (B.card : ℝ) + G.card = R.card := by exact_mod_cast hBG
     linarith
   -- per-factor bounds
-  have hfac : ∀ r ∈ R, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
+  have hfac : ∀ r ∈ R, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
       ≤ 4 - 16 * ((t r : ℝ) / n) ^ 2 :=
     fun r _ => norm_one_add_stdAddChar_sq_le _
   set a : ℝ := 4 / (9 * D ^ 2) with hadef
-  have hgood : ∀ r ∈ G, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
-      ≤ 4 * Real.exp (-a) := by
+  have hgood : ∀ r ∈ G, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
+      ≤ 4 * exp (-a) := by
     intro r hr
-    rw [hGdef, Finset.mem_filter] at hr
+    rw [hGdef, mem_filter] at hr
     obtain ⟨hrR, hrgood⟩ := hr
     push Not at hrgood
     have hr3 : (r : ℝ) ≤ 3 * Y := (hR r hrR).2.2.2
@@ -324,8 +310,7 @@ theorem norm_prod_general (n : ℕ) [NeZero n] (v Y L D K : ℝ)
     have key : (n : ℝ) < 3 * D * |(t r : ℝ)| := by
       rw [abs_mul, abs_of_pos hrpos] at hrgood
       have : L * n < L * (3 * D * |(t r : ℝ)|) := by
-        calc L * (n : ℝ) = L * n := rfl
-        _ < r * |(t r : ℝ)| := hrgood
+        calc L * (n : ℝ) < r * |(t r : ℝ)| := hrgood
         _ ≤ 3 * Y * |(t r : ℝ)| := mul_le_mul_of_nonneg_right hr3 (abs_nonneg _)
         _ = L * (3 * D * |(t r : ℝ)|) := by rw [hprodYL]; ring
       exact lt_of_mul_lt_mul_left this (by positivity)
@@ -335,56 +320,52 @@ theorem norm_prod_general (n : ℕ) [NeZero n] (v Y L D K : ℝ)
         pow_lt_pow_left₀ key hnpos.le (by norm_num)
       calc 1 * (n : ℝ) ^ 2 ≤ (3 * D * |(t r : ℝ)|) ^ 2 := by linarith
       _ = (t r : ℝ) ^ 2 * (9 * D ^ 2) := by rw [mul_pow, mul_pow, sq_abs]; ring
-    have hexp : 1 - a ≤ Real.exp (-a) := by linarith [Real.add_one_le_exp (-a)]
-    calc ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
+    have hexp : 1 - a ≤ exp (-a) := by linarith [add_one_le_exp (-a)]
+    calc ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
         ≤ 4 - 16 * ((t r : ℝ) / n) ^ 2 := hfac r hrR
     _ ≤ 4 - 16 * (1 / (9 * D ^ 2)) := by linarith
     _ = 4 * (1 - a) := by rw [hadef]; ring
-    _ ≤ 4 * Real.exp (-a) := by linarith
-  have hbad : ∀ r ∈ R, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2 ≤ 4 := by
+    _ ≤ 4 * exp (-a) := by linarith
+  have hbad : ∀ r ∈ R, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2 ≤ 4 := by
     intro r hr
     have := hfac r hr
     nlinarith [sq_nonneg ((t r : ℝ) / n)]
   -- the product
-  have hprod : ‖∏ r ∈ R, (1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹))‖ ^ 2
-      ≤ 4 ^ R.card * Real.exp (-(2 * v)) := by
-    rw [norm_prod, ← Finset.prod_pow,
-      ← Finset.prod_filter_mul_prod_filter_not R (fun r : ℕ => |(r : ℝ) * t r| ≤ L * n)]
-    have hB' : ∏ r ∈ B, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2 ≤ 4 ^ B.card := by
-      calc ∏ r ∈ B, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2 ≤ ∏ r ∈ B, (4 : ℝ) :=
-            Finset.prod_le_prod (fun _ _ => by positivity)
-              (fun r hr => hbad r (Finset.mem_filter.1 hr).1)
-      _ = 4 ^ B.card := Finset.prod_const _
-    have hG' : ∏ r ∈ G, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
-        ≤ (4 * Real.exp (-a)) ^ G.card := by
-      calc ∏ r ∈ G, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
-          ≤ ∏ r ∈ G, (4 * Real.exp (-a)) :=
-            Finset.prod_le_prod (fun _ _ => by positivity) hgood
-      _ = (4 * Real.exp (-a)) ^ G.card := Finset.prod_const _
-    have hexpG : Real.exp (-a) ^ G.card ≤ Real.exp (-(2 * v)) := by
-      rw [← Real.exp_nat_mul, Real.exp_le_exp]
-      have ha : 0 ≤ a := by positivity
-      have : 2 * v ≤ G.card * a := by
-        calc 2 * v ≤ (K / 2) * a := by exact hgcount
-        _ ≤ G.card * a := mul_le_mul_of_nonneg_right hGcard ha
-      linarith
-    calc (∏ r ∈ B, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2) *
-          ∏ r ∈ G, ‖1 + ZMod.stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
-        ≤ 4 ^ B.card * (4 * Real.exp (-a)) ^ G.card :=
-          mul_le_mul hB' hG' (Finset.prod_nonneg fun _ _ => by positivity) (by positivity)
-    _ = 4 ^ R.card * Real.exp (-a) ^ G.card := by
+  have hprod : ‖∏ r ∈ R, (1 + stdAddChar (h * ((r : ZMod n))⁻¹))‖ ^ 2
+      ≤ 4 ^ R.card * exp (-(2 * v)) := by
+    rw [norm_prod, ← prod_pow,
+      ← prod_filter_mul_prod_filter_not R (fun r : ℕ => |(r : ℝ) * t r| ≤ L * n)]
+    have hB' : ∏ r ∈ B, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2 ≤ 4 ^ B.card := by
+      calc ∏ r ∈ B, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2 ≤ ∏ r ∈ B, (4 : ℝ) :=
+            prod_le_prod (fun _ _ => by positivity)
+              (fun r hr => hbad r (mem_filter.1 hr).1)
+      _ = 4 ^ B.card := prod_const _
+    have hG' : ∏ r ∈ G, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
+        ≤ (4 * exp (-a)) ^ G.card := by
+      calc ∏ r ∈ G, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
+          ≤ ∏ r ∈ G, (4 * exp (-a)) :=
+            prod_le_prod (fun _ _ => by positivity) hgood
+      _ = (4 * exp (-a)) ^ G.card := prod_const _
+    have hexpG : exp (-a) ^ G.card ≤ exp (-(2 * v)) := by
+      rw [← exp_nat_mul, exp_le_exp]
+      have := mul_le_mul_of_nonneg_right hGcard (by positivity : (0 : ℝ) ≤ a)
+      linarith [hgcount, this]
+    calc (∏ r ∈ B, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2) *
+          ∏ r ∈ G, ‖1 + stdAddChar (h * ((r : ZMod n))⁻¹)‖ ^ 2
+        ≤ 4 ^ B.card * (4 * exp (-a)) ^ G.card :=
+          mul_le_mul hB' hG' (prod_nonneg fun _ _ => by positivity) (by positivity)
+    _ = 4 ^ R.card * exp (-a) ^ G.card := by
           rw [mul_pow, ← mul_assoc, ← pow_add, hBG]
-    _ ≤ 4 ^ R.card * Real.exp (-(2 * v)) :=
+    _ ≤ 4 ^ R.card * exp (-(2 * v)) :=
           mul_le_mul_of_nonneg_left hexpG (by positivity)
-  have hfinal : (2 ^ R.card / (n : ℝ)) ^ 2 = 4 ^ R.card * Real.exp (-(2 * v)) := by
-    have e1 : Real.exp (v) ^ 2 = Real.exp (2 * v) := by
-      rw [← Real.exp_nat_mul]; norm_num
-    rw [hn_exp, div_pow, e1, Real.exp_neg, div_eq_mul_inv, ← pow_mul, mul_comm R.card 2,
+  have hfinal : (2 ^ R.card / (n : ℝ)) ^ 2 = 4 ^ R.card * exp (-(2 * v)) := by
+    have e1 : exp (v) ^ 2 = exp (2 * v) := by
+      rw [← exp_nat_mul]; norm_num
+    rw [hn_exp, div_pow, e1, exp_neg, div_eq_mul_inv, ← pow_mul, mul_comm R.card 2,
       pow_mul]
     norm_num
   rw [← hfinal] at hprod
   exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) hprod
-
 
 end Lemma1Aux
 end Croot
@@ -395,89 +376,90 @@ open Finset Real Filter
 open scoped Topology
 namespace Croot
 
-open Real Finset Filter
-
 /-- For every `n` and every `ε > 0`, eventually `(log x) ^ n ≤ ε √x`. -/
 lemma eventually_log_pow_le_mul_sqrt (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ x : ℝ in atTop, Real.log x ^ n ≤ ε * √x := by
+    ∀ᶠ x : ℝ in atTop, log x ^ n ≤ ε * √x := by
   have h := (isLittleO_log_rpow_rpow_atTop (n : ℝ) (by norm_num : (0 : ℝ) < 1 / 2)).bound hε
   filter_upwards [h, eventually_ge_atTop (1 : ℝ)] with x hx hx1
-  have hlog : 0 ≤ Real.log x := Real.log_nonneg hx1
-  have e1 : ‖Real.log x ^ (n : ℝ)‖ = Real.log x ^ n := by
-    rw [Real.rpow_natCast, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hlog n)]
+  have hlog : 0 ≤ log x := log_nonneg hx1
+  have e1 : ‖log x ^ (n : ℝ)‖ = log x ^ n := by
+    rw [rpow_natCast, norm_eq_abs, abs_of_nonneg (pow_nonneg hlog n)]
   have e2 : ‖x ^ (1 / 2 : ℝ)‖ = √x := by
-    rw [Real.sqrt_eq_rpow, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (by linarith) _)]
-  have hx' : ‖Real.log x ^ (n : ℝ)‖ ≤ ε * ‖x ^ (1 / 2 : ℝ)‖ := hx
+    rw [sqrt_eq_rpow, norm_eq_abs, abs_of_nonneg (rpow_nonneg (by linarith) _)]
+  have hx' : ‖log x ^ (n : ℝ)‖ ≤ ε * ‖x ^ (1 / 2 : ℝ)‖ := hx
   rw [e1, e2] at hx'
   exact hx'
 
 /-- For large `x` there are at least `x / (5 log x)` primes in `(x, 2.7 x]`. -/
 theorem eventually_card_primes_Ioc_ge : ∀ᶠ x : ℝ in atTop,
-    x / (5 * Real.log x) ≤
+    x / (5 * log x) ≤
       (((Ioc ⌊x⌋₊ ⌊(27 / 10 : ℝ) * x⌋₊).filter Nat.Prime).card : ℝ) := by
-  filter_upwards [eventually_ge_atTop (10 : ℝ),
-    eventually_log_pow_le_mul_sqrt 1 (ε := 1 / 2000) (by norm_num),
-    Real.tendsto_log_atTop.eventually_ge_atTop (2 : ℝ)] with x hx hlogx hL2
-  have hx0 : (0 : ℝ) ≤ x := by linarith
-  have hl2lo : (693 / 1000 : ℝ) < Real.log 2 := lt_trans (by norm_num) Real.log_two_gt_d9
-  have hl2hi : Real.log 2 < 7 / 10 := lt_trans Real.log_two_lt_d9 (by norm_num)
-  have hfl : ⌊x⌋₊ ≤ ⌊(27 / 10 : ℝ) * x⌋₊ := Nat.floor_le_floor (by linarith)
-  have hsplit : Chebyshev.theta ((27 / 10 : ℝ) * x) = Chebyshev.theta x +
-      ∑ p ∈ (Ioc ⌊x⌋₊ ⌊(27 / 10 : ℝ) * x⌋₊).filter Nat.Prime, Real.log p := by
-    simp only [Chebyshev.theta, Finset.sum_filter]
-    rw [Finset.sum_Ioc_consecutive _ (Nat.zero_le _) hfl]
-  have hsum : ∑ p ∈ (Ioc ⌊x⌋₊ ⌊(27 / 10 : ℝ) * x⌋₊).filter Nat.Prime, Real.log p ≤
-      (((Ioc ⌊x⌋₊ ⌊(27 / 10 : ℝ) * x⌋₊).filter Nat.Prime).card : ℝ) *
-        Real.log ((27 / 10 : ℝ) * x) := by
-    have h := Finset.sum_le_card_nsmul ((Ioc ⌊x⌋₊ ⌊(27 / 10 : ℝ) * x⌋₊).filter Nat.Prime)
-      (fun p : ℕ => Real.log p) (Real.log ((27 / 10 : ℝ) * x)) (by
-        intro p hp
-        have hp' := Finset.mem_filter.mp hp
-        have hpI := Finset.mem_Ioc.mp hp'.1
-        have hp_pos : (0 : ℝ) < p := by exact_mod_cast hp'.2.pos
-        have hp_le : (p : ℝ) ≤ (27 / 10 : ℝ) * x :=
-          le_trans (by exact_mod_cast hpI.2) (Nat.floor_le (by linarith))
-        exact Real.log_le_log hp_pos hp_le)
-    rw [nsmul_eq_mul] at h
-    exact h
-  have hlow := Chebyshev.theta_ge' (x := (27 / 10 : ℝ) * x) (by linarith)
-  have hup := Chebyshev.theta_le_log4_mul_x hx0
-  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]; ring
-  rw [hlog4] at hup
-  have hs0 : 0 ≤ √x := Real.sqrt_nonneg x
-  have hss : √x * √x = x := Real.mul_self_sqrt hx0
-  have hs3 : 3 ≤ √x := Real.le_sqrt_of_sq_le (by linarith)
-  have hlogx' : Real.log x ≤ 1 / 2000 * √x := by simpa using hlogx
-  have hlog27 : Real.log ((27 / 10 : ℝ) * x) ≤ Real.log x + 17 / 10 := by
-    rw [Real.log_mul (by norm_num) (by linarith)]
-    have : Real.log (27 / 10 : ℝ) ≤ 27 / 10 - 1 := Real.log_le_sub_one_of_pos (by norm_num)
+  have hup := Chebyshev.eventually_primeCounting_le (ε := 1 / 1000) (by norm_num)
+  filter_upwards [eventually_ge_atTop (1600 : ℝ), hup,
+    tendsto_log_atTop.eventually_ge_atTop (100 * log (27 / 10)),
+    tendsto_log_atTop.eventually_ge_atTop (100 : ℝ)] with x hx hup hlog27 hlog
+  have hx0 : (0 : ℝ) < x := by linarith
+  have hlx : 0 < log x := by linarith
+  set y : ℝ := 27 / 10 * x with hy
+  have hly : 0 < log y := log_pos (by rw [hy]; nlinarith)
+  have hLy : log y ≤ 11 / 10 * log x := by
+    rw [hy, log_mul (by norm_num) hx0.ne']
     linarith
-  have hlog27' : 0 ≤ Real.log ((27 / 10 : ℝ) * x) := Real.log_nonneg (by linarith)
-  have hlogx2 : Real.log ((27 / 10 : ℝ) * x + 2) ≤ Real.log x + 2 := by
-    have h3x := Real.log_le_log (by linarith) (show (27 / 10 : ℝ) * x + 2 ≤ 3 * x by linarith)
-    rw [Real.log_mul (by norm_num) (by linarith)] at h3x
-    have : Real.log (3 : ℝ) ≤ 3 - 1 := Real.log_le_sub_one_of_pos (by norm_num)
+  have hLx : log x ≤ x / 20 := by
+    have h := log_le_rpow_div hx0.le (by norm_num : (0 : ℝ) < 1 / 2)
+    rw [show x ^ (1 / 2 : ℝ) = sqrt x by rw [sqrt_eq_rpow],
+      show sqrt x / (1 / 2) = 2 * sqrt x by ring] at h
+    nlinarith [sq_sqrt hx0.le, sqrt_nonneg x]
+  have hlog2 : log (y + 2) ≤ 2 * log x := by
+    have h1 : y + 2 ≤ x ^ 2 := by rw [hy]; nlinarith
+    calc log (y + 2) ≤ log (x ^ 2) := log_le_log (by rw [hy]; nlinarith) h1
+      _ = 2 * log x := by rw [log_pow]; push_cast; ring
+  have hfloor : ⌊x⌋₊ ≤ ⌊y⌋₊ := Nat.floor_le_floor (by rw [hy]; linarith)
+  have hsub : Nat.primesLE ⌊x⌋₊ ⊆ Nat.primesLE ⌊y⌋₊ := fun p hp => by
+    rw [Nat.mem_primesLE] at hp ⊢
+    exact ⟨hp.1.trans hfloor, hp.2⟩
+  have hcard : ((Ioc ⌊x⌋₊ ⌊y⌋₊).filter Nat.Prime).card
+      = Nat.primeCounting ⌊y⌋₊ - Nat.primeCounting ⌊x⌋₊ := by
+    rw [← Nat.primesLE_card_eq_primeCounting, ← Nat.primesLE_card_eq_primeCounting,
+      ← card_sdiff_of_subset hsub]
+    congr 1
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_Ioc, Finset.mem_sdiff, Nat.mem_primesLE]
+    constructor
+    · rintro ⟨⟨h1, h2⟩, h3⟩
+      exact ⟨⟨h2, h3⟩, fun h => by omega⟩
+    · rintro ⟨⟨h2, h3⟩, h4⟩
+      refine ⟨⟨?_, h2⟩, h3⟩
+      by_contra h
+      push Not at h
+      exact h4 ⟨h, h3⟩
+  have hpi := Chebyshev.pi_ge' (x := y) (by rw [hy]; linarith)
+  have hA : (y - 1) * log 2 - log (y + 2)
+      ≤ (Nat.primeCounting ⌊y⌋₊ : ℝ) * log y := by
+    have := (div_le_iff₀ hly).mp hpi
     linarith
-  have hsqrt27 : √((27 / 10 : ℝ) * x) ≤ 2 * √x := by
-    rw [Real.sqrt_le_left (by positivity)]
-    nlinarith [Real.sq_sqrt hx0]
-  have hprod : √((27 / 10 : ℝ) * x) * Real.log ((27 / 10 : ℝ) * x) ≤
-      (2 * √x) * (2 * Real.log x) :=
-    mul_le_mul hsqrt27 (by linarith) hlog27' (by positivity)
-  have hsL : √x * Real.log x ≤ √x * (1 / 2000 * √x) := mul_le_mul_of_nonneg_left hlogx' hs0
-  have hsL3 : 3 ≤ √x * Real.log x := by nlinarith
-  have hLsL : Real.log x ≤ √x * Real.log x := by nlinarith
-  have hx2 : 693 / 1000 * x ≤ Real.log 2 * x := mul_le_mul_of_nonneg_right hl2lo.le hx0
-  have hdiff : (48 / 100 : ℝ) * x ≤
-      ∑ p ∈ (Ioc ⌊x⌋₊ ⌊(27 / 10 : ℝ) * x⌋₊).filter Nat.Prime, Real.log p := by
-    linarith [hsplit, hlow, hup, hlogx2, hprod, hsL, hss, hsL3, hLsL, hx2]
-  have hcard0 : (0 : ℝ) ≤ (((Ioc ⌊x⌋₊ ⌊(27 / 10 : ℝ) * x⌋₊).filter Nat.Prime).card : ℝ) := by
-    positivity
-  have hc1 := mul_le_mul_of_nonneg_left hlog27 hcard0
-  have hc2 := mul_nonneg hcard0 (show (0 : ℝ) ≤ 5 / 2 * Real.log x - 17 / 4 by linarith)
-  rw [div_le_iff₀ (by linarith)]
-  linarith [hsum, hdiff, hc1, hc2]
+  have hB : (Nat.primeCounting ⌊x⌋₊ : ℝ) * log x ≤ 1.388 * x := by
+    have h4 : log 4 + 1 / 1000 ≤ 1.388 := by
+      have e : log 4 = 2 * log 2 := by
+        rw [show (4 : ℝ) = 2 * 2 by norm_num, log_mul (by norm_num) (by norm_num)]
+        ring
+      nlinarith [log_two_lt_d9]
+    have := (le_div_iff₀ hlx).mp hup
+    nlinarith
+  have hnum : 1.8713 * x - 0.6932 - 2 * log x
+      ≤ (y - 1) * log 2 - log (y + 2) := by
+    nlinarith [log_two_gt_d9, hlog2]
+  have hmono : Nat.primeCounting ⌊x⌋₊ ≤ Nat.primeCounting ⌊y⌋₊ :=
+    Nat.monotone_primeCounting hfloor
+  have hfinal : (x : ℝ) / (5 * log x) ≤
+      ((Nat.primeCounting ⌊y⌋₊ : ℝ) - Nat.primeCounting ⌊x⌋₊) := by
+    rw [div_le_iff₀ (by positivity : (0 : ℝ) < 5 * log x)]
+    have hpy : (0 : ℝ) ≤ (Nat.primeCounting ⌊y⌋₊ : ℝ) := Nat.cast_nonneg _
+    have hm := mul_le_mul_of_nonneg_left hLy hpy
+    nlinarith [hA, hm, hB, hnum, hLx]
+  rw [hcard, Nat.cast_sub hmono]
+  exact hfinal
+
 end Croot
 namespace Big308
 
@@ -531,11 +513,11 @@ lemma primes (η : ℝ) (hη : 0<η) : ∀ᶠ i : ℕ in atTop, ∀ p : ℕ, p.P
   have vpos := log_pos (show 1<v by linarith)
   have lo : 10*b*log v ≤ v^η := by
     change ‖log v‖ ≤ 1/(10*b)*‖v^η‖ at hlog
-    rw [Real.norm_eq_abs,abs_of_pos vpos,Real.norm_eq_abs,abs_of_pos (rpow_pos_of_pos vp _)] at hlog
+    rw [norm_eq_abs,abs_of_pos vpos,norm_eq_abs,abs_of_pos (rpow_pos_of_pos vp _)] at hlog
     field_simp at hlog
     linarith
   have bh : 2*K ≤ Y/(5*log Y) := by
-    have ly : log Y=b*log v := Real.log_rpow vp _
+    have ly : log Y=b*log v := log_rpow vp _
     rw [ly, le_div_iff₀ (by positivity)]
     have yk : Y=v^η*K := by dsimp [Y,K];rw [←rpow_add vp];congr 1; dsimp [k,b];ring
     rw [yk]
@@ -578,10 +560,10 @@ lemma primes (η : ℝ) (hη : 0<η) : ∀ᶠ i : ℕ in atTop, ∀ p : ℕ, p.P
       nlinarith only [hb]
     have lbound : L+2 ≤ (i:ℝ) := by
       change ‖L‖ ≤ (1/2)*‖(i:ℝ)^(1:ℝ)‖ at hLsmall
-      rw [rpow_one,Real.norm_eq_abs,abs_of_pos lp,Real.norm_eq_abs,abs_of_nonneg (Nat.cast_nonneg _)] at hLsmall
+      rw [rpow_one,norm_eq_abs,abs_of_pos lp,norm_eq_abs,abs_of_nonneg (Nat.cast_nonneg _)] at hLsmall
       linarith
-    refine Croot.Lemma1Aux.norm_prod_general i v Y L D K vp yp lp dp ?_ (by linarith [Real.exp_one_lt_three]) lbound
-      (Real.exp_log (by positivity : (0:ℝ) < i)).symm hbcount hgcount S ?_ sc h hh
+    refine Croot.Lemma1Aux.norm_prod_general i v Y L D K vp yp lp dp ?_ (by linarith [exp_one_lt_three]) lbound
+      (exp_log (by positivity : (0:ℝ) < i)).symm hbcount hgcount S ?_ sc h hh
     · dsimp [Y,L,D];rw [←rpow_add vp];congr 1;dsimp [l,d,b];ring
     · intro r hr
       obtain ⟨pr,ne,hlo,hhi⟩ := props r hr
@@ -595,7 +577,7 @@ open scoped Classical
 namespace Egyptian
 
 lemma ongrid {m i : ℕ} (hm : 0 < m) (hmi : m ≤ i) : m ∣ lcmUpto i :=
-  Finset.dvd_lcm (f := id) (mem_Icc.mpr ⟨hm,hmi⟩)
+  dvd_lcm (f := id) (mem_Icc.mpr ⟨hm,hmi⟩)
 
 lemma unchanged {i : ℕ} (hi : 1 < i) (h : ¬ IsPrimePow i) :
     lcmUpto i = lcmUpto (i-1) := by
@@ -658,7 +640,6 @@ lemma empty_step {N i : ℕ} (hi : 1 < i) (h : ¬IsPrimePow i) :
     desc N i 0 := by
   intro z
   exact ⟨∅,empty_subset _,by simp,z,by simp [Egyptian.unchanged hi h]⟩
-
 
 end Mid308
 end
@@ -738,7 +719,6 @@ private lemma multiplier297 {p : ℕ} (hp : p.Prime) (x : ℝ) (hx : 100 ≤ x) 
   · dsimp only [u,v]; split <;> omega
   · dsimp only [u,v]; split <;> omega
 
-
 open Mid308
 lemma scaled {p k i N : ℕ} (hp : p.Prime) (hk : 0<k) (eqi : p^k=i)
     (hiN : N ≤ i*i) {Y : ℝ} (hY : 0<Y) (hroom : 600*(i:ℝ)*Y ≤ N) (S : Finset ℕ)
@@ -749,7 +729,6 @@ lemma scaled {p k i N : ℕ} (hp : p.Prime) (hk : 0<k) (eqi : p^k=i)
   obtain rfl := eqi
   let i := p^k
   have hi : 0 < i := pow_pos hp.pos _
-  have ir : (0:ℝ)<(i:ℝ) := by exact_mod_cast hi
   have ip : IsPrimePow i := (isPrimePow_nat_iff _).mpr ⟨p,k,hp,hk,rfl⟩
   change 600*(i:ℝ)*Y ≤ N at hroom
   have nreal : (0:ℝ)<N := lt_of_lt_of_le (by positivity) hroom
@@ -866,14 +845,14 @@ lemma count : ∃ κ : ℝ, 0 < κ ∧ ∀ᶠ q : ℕ in atTop,
   have lp : 0<log q := by linarith
   have qr : 0 ≤ (q:ℝ) := Nat.cast_nonneg _
   have nl : (Nat.log 2 q:ℝ) ≤ log q/log 2 := by
-    rw [←Real.natFloor_logb_natCast];exact Nat.floor_le (div_nonneg lp.le l2.le)
+    rw [←natFloor_logb_natCast];exact Nat.floor_le (div_nonneg lp.le l2.le)
   have nup : (Nat.log 2 q:ℝ)+1 ≤ c*log q := by
     dsimp [c];rw [add_mul,one_mul];rw [div_mul_eq_mul_div,one_mul];linarith
   have hc : ((pp q 0).card:ℝ) ≤ sqrt q*(c*log q) := by
     calc _ ≤ (q.sqrt:ℝ)*((Nat.log 2 q:ℝ)+1) := by exact_mod_cast count_pp q 0
-         _ ≤ _ := mul_le_mul Real.nat_sqrt_le_real_sqrt nup (by positivity) (sqrt_nonneg _)
+         _ ≤ _ := mul_le_mul nat_sqrt_le_real_sqrt nup (by positivity) (sqrt_nonneg _)
   change ‖log (q:ℝ)^(2:ℝ)‖ ≤ c⁻¹*‖(q:ℝ)^(1/2:ℝ)‖ at hsq
-  rw [rpow_two,←sqrt_eq_rpow,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),Real.norm_eq_abs,abs_of_nonneg (sqrt_nonneg _)] at hsq
+  rw [rpow_two,←sqrt_eq_rpow,norm_eq_abs,abs_of_nonneg (sq_nonneg _),norm_eq_abs,abs_of_nonneg (sqrt_nonneg _)] at hsq
   have hmul : c*log q^2 ≤ sqrt q := by
     calc _ ≤ c*(c⁻¹*sqrt q) := mul_le_mul_of_nonneg_left hsq cp.le
          _ = _ := by rw [←mul_assoc,mul_inv_cancel₀ cp.ne',one_mul]
@@ -890,7 +869,7 @@ lemma count : ∃ κ : ℝ, 0 < κ ∧ ∀ᶠ q : ℕ in atTop,
   change (Nat.primeCounting ⌊(q:ℝ)⌋₊:ℝ) ≤ (log 4+1)*q/log q at hπ
   rw [Nat.floor_natCast,le_div_iff₀ lp] at hπ
   nlinarith only [mul_le_mul_of_nonneg_right cc lp.le,hπ,mul_le_mul_of_nonneg_right hc lp.le,
-    mul_le_mul_of_nonneg_left hmul (sqrt_nonneg (q:ℝ)),Real.sq_sqrt qr]
+    mul_le_mul_of_nonneg_left hmul (sqrt_nonneg (q:ℝ)),sq_sqrt qr]
 end Big308
 end
 
