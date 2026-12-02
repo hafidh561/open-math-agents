@@ -23,6 +23,10 @@ is the merged statement. -/
 -- Deterministic k-server, reduction of Coester--Koutsoupias--Zbysiński (arXiv:2609.15979).
 -- Board model by @AkiRA-COM-FP. Formal reduction by @amtamasi using OpenAI Codex.
 namespace KServerReduction
+open Matrix
+open Finset
+open WithTop
+open Function
 
 open OMA.S_wpc_k_server_conjecture
 
@@ -33,25 +37,25 @@ the valuation of each mixed minor, including singular ones. -/
 def H1 : Prop :=
   ∀ (M : Type) [Fintype M] [MetricSpace M] (k : ℕ) [NeZero k] (initial : Fin k → M)
     (W : List M → (Fin k → M) → ℝ),
-    (∀ X, W [] X = Finset.univ.inf' Finset.univ_nonempty
+    (∀ X, W [] X = univ.inf' univ_nonempty
       (fun σ : Equiv.Perm (Fin k) => ∑ i, dist (initial i) (X (σ i)))) →
-    (∀ h r X, W (h ++ [r]) X = Finset.univ.inf' Finset.univ_nonempty
-      (fun i => W h (Function.update X i r) + dist (X i) r)) →
+    (∀ h r X, W (h ++ [r]) X = univ.inf' univ_nonempty
+      (fun i => W h (update X i r) + dist (X i) r)) →
     ∀ h, ∃ (K : Type) (_ : Field K) (v : AddValuation K (WithTop ℝ))
       (q : M → Fin k → Fin k → K),
-      (∀ X, v (Matrix.of (fun l i => q (X i) i l)).det = (W h X : WithTop ℝ)) ∧
+      (∀ X, v (of (fun l i => q (X i) i l)).det = (W h X : WithTop ℝ)) ∧
       ∀ X (tag : Fin k → Fin k), (W h X : WithTop ℝ) ≤
-        v (Matrix.of (fun l i => q (X i) (tag i) l)).det
+        v (of (fun l i => q (X i) (tag i) l)).det
 
 /-- The old and new symmetric-square minor bounds and the endpoint estimates.
 The certificate may use the full finite trace, even though the policy cannot. -/
 def H2 : Prop :=
   ∀ (M : Type) [Fintype M] [MetricSpace M] (k : ℕ) [NeZero k] (initial : Fin k → M)
     (W : List M → (Fin k → M) → ℝ),
-    (∀ X, W [] X = Finset.univ.inf' Finset.univ_nonempty
+    (∀ X, W [] X = univ.inf' univ_nonempty
       (fun σ : Equiv.Perm (Fin k) => ∑ i, dist (initial i) (X (σ i)))) →
-    (∀ h r X, W (h ++ [r]) X = Finset.univ.inf' Finset.univ_nonempty
-      (fun i => W h (Function.update X i r) + dist (X i) r)) →
+    (∀ h r X, W (h ++ [r]) X = univ.inf' univ_nonempty
+      (fun i => W h (update X i r) + dist (X i) r)) →
     let gap := fun (h : List M) (r : M) =>
       let tilted := fun (X : Fin k → M) => W h X - ∑ i, dist (X i) r
       sInf {z | ∃ X, (∃ i, X i = r) ∧ z = tilted X} -
@@ -69,10 +73,10 @@ lemma replayPolicy {M : Type*} {k : ℕ} (initial : Fin k → M)
     ∃ (state : List M → Fin k → M) (online : List M → M → Fin k),
       state [] = initial ∧
       (∀ h r, online h r = chooseSlot h r (state h)) ∧
-      ∀ h r, state (h ++ [r]) = Function.update (state h) (online h r) r := by
+      ∀ h r, state (h ++ [r]) = update (state h) (online h r) r := by
   let walk := fun (xs : List M) => xs.foldl
     (fun (p : List M × (Fin k → M)) r =>
-      (p.1 ++ [r], Function.update p.2 (chooseSlot p.1 r p.2) r)) ([], initial)
+      (p.1 ++ [r], update p.2 (chooseSlot p.1 r p.2) r)) ([], initial)
   have hist (h : List M) : (walk h).1 = h := by
     induction h using List.reverseRecOn with
     | nil => rfl
@@ -86,19 +90,19 @@ lemma replayPolicy {M : Type*} {k : ℕ} (initial : Fin k → M)
 /-- Moving the same indexed slot in two configurations removes its old
 discrepancy. This is the matching estimate needed for the offline comparator. -/
 lemma transportSlot {M : Type*} [MetricSpace M] {k : ℕ} (Y X : Fin k → M) (i : Fin k) (r : M) :
-    (∑ j, dist (Y j) (Function.update X i r j)) + dist (X i) r =
-      dist (Y i) r + ∑ j, dist (Function.update Y i r j) (X j) := by
+    (∑ j, dist (Y j) (update X i r j)) + dist (X i) r =
+      dist (Y i) r + ∑ j, dist (update Y i r j) (X j) := by
   classical
-  rw [← Finset.add_sum_erase Finset.univ (fun j => dist (Y j) (Function.update X i r j))
-        (Finset.mem_univ i),
-      ← Finset.add_sum_erase Finset.univ (fun j => dist (Function.update Y i r j) (X j))
-        (Finset.mem_univ i)]
-  simp only [Function.update_self]
-  have he : (∑ j ∈ Finset.univ.erase i, dist (Y j) (Function.update X i r j)) =
-      ∑ j ∈ Finset.univ.erase i, dist (Function.update Y i r j) (X j) := by
-    apply Finset.sum_congr rfl
+  rw [← add_sum_erase univ (fun j => dist (Y j) (update X i r j))
+        (mem_univ i),
+      ← add_sum_erase univ (fun j => dist (update Y i r j) (X j))
+        (mem_univ i)]
+  simp only [update_self]
+  have he : (∑ j ∈ univ.erase i, dist (Y j) (update X i r j)) =
+      ∑ j ∈ univ.erase i, dist (update Y i r j) (X j) := by
+    apply sum_congr rfl
     intro j hj
-    simp [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+    simp [update_of_ne (ne_of_mem_erase hj)]
   rw [he, dist_comm (X i) r]
   abel
 
@@ -106,7 +110,7 @@ lemma transportSlot {M : Type*} [MetricSpace M] {k : ℕ} (Y X : Fin k → M) (i
 tuple, with the cost of aligning slots added. -/
 lemma comparatorBound {M : Type*} [MetricSpace M] {k : ℕ}
     (W : List M → (Fin k → M) → ℝ)
-    (step_le : ∀ h r X i, W (h ++ [r]) X ≤ W h (Function.update X i r) + dist (X i) r)
+    (step_le : ∀ h r X i, W (h ++ [r]) X ≤ W h (update X i r) + dist (X i) r)
     (other : List M → M → Fin k) (L h : List M) (Y : Fin k → M) (paid : ℝ)
     (bound : ∀ X, W h X ≤ paid + ∑ j, dist (Y j) (X j)) :
     ∃ Z : Fin k → M, (∀ j, Z j ∈ Set.range Y ∨ Z j ∈ L) ∧
@@ -115,10 +119,10 @@ lemma comparatorBound {M : Type*} [MetricSpace M] {k : ℕ}
   | nil => exact ⟨Y, fun j => Or.inl ⟨j, rfl⟩, by simpa [serveCost] using bound Y⟩
   | cons r tail ih =>
     let i := other h r
-    obtain ⟨Z, hZ, hz⟩ := ih (h ++ [r]) (Function.update Y i r) (paid + dist (Y i) r) (by
+    obtain ⟨Z, hZ, hz⟩ := ih (h ++ [r]) (update Y i r) (paid + dist (Y i) r) (by
       intro X
       have hs := step_le h r X i
-      have hb := bound (Function.update X i r)
+      have hb := bound (update X i r)
       have ht := transportSlot Y X i r
       linarith)
     refine ⟨Z, ?_, ?_⟩
@@ -126,9 +130,9 @@ lemma comparatorBound {M : Type*} [MetricSpace M] {k : ℕ}
       rcases hZ j with ⟨l, hl⟩ | hl
       · by_cases eq : l = i
         · subst l
-          simp only [Function.update_self] at hl
+          simp only [update_self] at hl
           exact Or.inr (List.mem_cons.mpr (Or.inl hl.symm))
-        · exact Or.inl ⟨l, by simpa [Function.update_of_ne eq] using hl⟩
+        · exact Or.inl ⟨l, by simpa [update_of_ne eq] using hl⟩
       · exact Or.inr (List.mem_cons_of_mem r hl)
     · simpa [List.append_assoc, serveCost, i, add_assoc] using hz
 
@@ -137,7 +141,7 @@ lemma accountRun {M : Type*} [MetricSpace M] {k : ℕ}
     (W : List M → (Fin k → M) → ℝ) (P : List M → ℝ) (L : List M)
     (S : Set M) (covers : ∀ x ∈ L, x ∈ S)
     (state : List M → Fin k → M) (online : List M → M → Fin k)
-    (next : ∀ h r, state (h ++ [r]) = Function.update (state h) (online h r) r)
+    (next : ∀ h r, state (h ++ [r]) = update (state h) (online h r) r)
     (debit : ∀ h r, h ++ [r] <+: L → (∀ i, state h i ∈ S) →
       dist (state h (online h r)) r + W (h ++ [r]) (state (h ++ [r])) - W h (state h) ≤
         P (h ++ [r]) - P h)
@@ -159,7 +163,7 @@ lemma accountRun {M : Type*} [MetricSpace M] {k : ℕ}
       rw [next]
       by_cases e : j = online h r
       · simpa [e] using hr
-      · simpa [Function.update_of_ne e] using inside j)
+      · simpa [update_of_ne e] using inside j)
     refine ⟨hi, ?_⟩
     simp only [serveCost]
     rw [← next]
@@ -177,17 +181,17 @@ lemma detExchange (A B : Matrix n n R) (j : n) :
   have rel : (∑ i, c i • (fun l => A l i)) = A.det • b := by
     rw [← A.mulVec_cramer b]
     ext l
-    simp [Matrix.mulVec, dotProduct, c, mul_comm, Finset.sum_apply, Pi.smul_apply]
+    simp [mulVec, dotProduct, c, mul_comm, Finset.sum_apply, Pi.smul_apply]
   have applyRel := congrArg (fun x => B.cramer x j) rel
   have selfCol : B.cramer b j = B.det := by
-    rw [Matrix.cramer_apply]
-    apply congrArg Matrix.det
+    rw [cramer_apply]
+    apply congrArg det
     ext a t
-    by_cases eq : t = j <;> simp [Matrix.updateCol, eq, b]
+    by_cases eq : t = j <;> simp [updateCol, eq, b]
   change B.cramer (∑ i, c i • (fun l => A l i)) j = B.cramer (A.det • b) j at applyRel
   rw [map_sum, map_smul] at applyRel
   simp only [Finset.sum_apply, map_smul, Pi.smul_apply, smul_eq_mul, selfCol] at applyRel
-  simpa only [c, b, Matrix.cramer_apply] using applyRel.symm
+  simpa only [c, b, cramer_apply] using applyRel.symm
 
 
 lemma valuedExchange {K : Type*} [Field K] (v : AddValuation K (WithTop ℝ))
@@ -196,9 +200,9 @@ lemma valuedExchange {K : Type*} [Field K] (v : AddValuation K (WithTop ℝ))
       v A.det + v B.det := by
   classical
   let f := fun i => (A.updateCol i (fun l => B l j)).det * (B.updateCol j (fun l => A l i)).det
-  have ne : (Finset.univ : Finset n).Nonempty := ⟨j, Finset.mem_univ j⟩
-  obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' ne (fun i => v (f i))
-  have h := v.map_le_sum (g := Finset.univ.inf' ne (fun t => v (f t))) (s := Finset.univ) (f := f) (fun t ht => Finset.inf'_le (fun t => v (f t)) ht)
+  have ne : (univ : Finset n).Nonempty := ⟨j, mem_univ j⟩
+  obtain ⟨i, _, hi⟩ := exists_mem_eq_inf' ne (fun i => v (f i))
+  have h := v.map_le_sum (g := univ.inf' ne (fun t => v (f t))) (s := univ) (f := f) (fun t ht => inf'_le (fun t => v (f t)) ht)
   rw [hi, show (∑ i, f i) = A.det * B.det from (detExchange A B j).symm] at h
   exact ⟨i, by simpa only [f, v.map_mul] using h⟩
 
@@ -207,24 +211,24 @@ locations in different slots retain separate columns in the representation. -/
 lemma physicalExchange {M : Type*} {k : ℕ} (w : (Fin k → M) → ℝ)
     {K : Type*} [Field K] (v : AddValuation K (WithTop ℝ))
     (q : M → Fin k → Fin k → K)
-    (basisVal : ∀ X, v (Matrix.of (fun l i => q (X i) i l)).det = (w X : WithTop ℝ))
+    (basisVal : ∀ X, v (of (fun l i => q (X i) i l)).det = (w X : WithTop ℝ))
     (mixedVal : ∀ X (tag : Fin k → Fin k), (w X : WithTop ℝ) ≤
-      v (Matrix.of (fun l i => q (X i) (tag i) l)).det)
+      v (of (fun l i => q (X i) (tag i) l)).det)
     (X Y : Fin k → M) (j : Fin k) :
-    ∃ i, w (Function.update X i (Y j)) + w (Function.update Y j (X i)) ≤ w X + w Y := by
-  let mat := fun (Z : Fin k → M) (tag : Fin k → Fin k) => Matrix.of (fun l t => q (Z t) (tag t) l)
+    ∃ i, w (update X i (Y j)) + w (update Y j (X i)) ≤ w X + w Y := by
+  let mat := fun (Z : Fin k → M) (tag : Fin k → Fin k) => of (fun l t => q (Z t) (tag t) l)
   have swap (Z T : Fin k → M) (a b : Fin k) :
       (mat Z id).updateCol a (fun l => mat T id l b) =
-      mat (Function.update Z a (T b)) (Function.update id a b) := by
+      mat (update Z a (T b)) (update id a b) := by
     ext l t
-    by_cases eq : t = a <;> simp [mat, Matrix.updateCol, eq]
+    by_cases eq : t = a <;> simp [mat, updateCol, eq]
   obtain ⟨i, hi⟩ := valuedExchange v (mat X id) (mat Y id) j
   rw [swap, swap] at hi
-  have hx := mixedVal (Function.update X i (Y j)) (Function.update id i j)
-  have hy := mixedVal (Function.update Y j (X i)) (Function.update id j i)
+  have hx := mixedVal (update X i (Y j)) (update id i j)
+  have hy := mixedVal (update Y j (X i)) (update id j i)
   have hb := (add_le_add hx hy).trans hi
-  change _ ≤ v (Matrix.of (fun l t => q (X t) t l)).det +
-      v (Matrix.of (fun l t => q (Y t) t l)).det at hb
+  change _ ≤ v (of (fun l t => q (X t) t l)).det +
+      v (of (fun l t => q (Y t) t l)).det at hb
   rw [basisVal, basisVal, ← WithTop.coe_add, ← WithTop.coe_add] at hb
   exact ⟨i, WithTop.coe_le_coe.mp hb⟩
 
@@ -233,9 +237,9 @@ of the two tilted minima. This proves the content of Lemma 4.3 once the
 old work values have determinantal representatives. -/
 lemma tiltedIncrement {M : Type*} [Fintype M] [MetricSpace M] {k : ℕ} [NeZero k]
     (w : (Fin k → M) → ℝ) (r : M) (X : Fin k → M) (newWork : ℝ)
-    (recLe : ∀ i, newWork ≤ w (Function.update X i r) + dist (X i) r)
+    (recLe : ∀ i, newWork ≤ w (update X i r) + dist (X i) r)
     (exchange : ∀ Y : Fin k → M, ∀ j, ∃ i,
-      w (Function.update X i (Y j)) + w (Function.update Y j (X i)) ≤ w X + w Y) :
+      w (update X i (Y j)) + w (update Y j (X i)) ≤ w X + w Y) :
     let tilted := fun (Z : Fin k → M) => w Z - ∑ t, dist (Z t) r
     newWork - w X ≤ sInf {z | ∃ Y, (∃ j, Y j = r) ∧ z = tilted Y} -
       sInf {z | ∃ Y, z = tilted Y} := by
@@ -250,21 +254,21 @@ lemma tiltedIncrement {M : Type*} [Fintype M] [MetricSpace M] {k : ℕ} [NeZero 
   rintro z ⟨Y, ⟨j, hj⟩, rfl⟩
   obtain ⟨i, he⟩ := exchange Y j
   rw [hj] at he
-  let Z := Function.update Y j (X i)
+  let Z := update Y j (X i)
   have below : sInf V ≤ tilt Z := by
     apply csInf_le (s := V) _ (show tilt Z ∈ V from ⟨Z, rfl⟩)
     exact (Finite.bddBelow_range tilt).mono (by rintro z ⟨T,rfl⟩; exact ⟨T,rfl⟩)
   have sumDist : (∑ t, dist (Z t) r) = dist (X i) r + ∑ t, dist (Y t) r := by
-    rw [← Finset.add_sum_erase Finset.univ (fun t => dist (Z t) r) (Finset.mem_univ j),
-        ← Finset.add_sum_erase Finset.univ (fun t => dist (Y t) r) (Finset.mem_univ j)]
-    simp only [Z, Function.update_self, hj, dist_self, zero_add]
+    rw [← add_sum_erase univ (fun t => dist (Z t) r) (mem_univ j),
+        ← add_sum_erase univ (fun t => dist (Y t) r) (mem_univ j)]
+    simp only [Z, update_self, hj, dist_self, zero_add]
     congr 1
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro t ht
-    simp [Function.update_of_ne (Finset.ne_of_mem_erase ht)]
+    simp [update_of_ne (ne_of_mem_erase ht)]
   dsimp only [tilt] at below
   rw [sumDist] at below
-  change w (Function.update X i r) + w Z ≤ _ at he
+  change w (update X i r) + w Z ≤ _ at he
   change newWork - w X + sInf V ≤ w Y - ∑ t, dist (Y t) r
   linarith [recLe i]
 
@@ -272,10 +276,10 @@ lemma tiltedIncrement {M : Type*} [Fintype M] [MetricSpace M] {k : ℕ} [NeZero 
 Only its amortization certificate sees the support chosen with hindsight. -/
 lemma traceCertificate (one : H1) (many : H2) {M : Type*} [m : MetricSpace M]
     {k : ℕ} [NeZero k] (initial : Fin k → M) (W : List M → (Fin k → M) → ℝ)
-    (w0 : ∀ X, W [] X = Finset.univ.inf' Finset.univ_nonempty
+    (w0 : ∀ X, W [] X = univ.inf' univ_nonempty
       (fun σ : Equiv.Perm (Fin k) => ∑ i, dist (initial i) (X (σ i))))
-    (wr : ∀ h r X, W (h ++ [r]) X = Finset.univ.inf' Finset.univ_nonempty
-      (fun i => W h (Function.update X i r) + dist (X i) r))
+    (wr : ∀ h r X, W (h ++ [r]) X = univ.inf' univ_nonempty
+      (fun i => W h (update X i r) + dist (X i) r))
     (S : Set M) (fin : S.Finite) (si : ∀ i, initial i ∈ S)
     (L : List M) (sl : ∀ x ∈ L, x ∈ S) :
     ∃ P : List M → ℝ,
@@ -288,7 +292,7 @@ lemma traceCertificate (one : H1) (many : H2) {M : Type*} [m : MetricSpace M]
   let F := Fin (Fintype.card S)
   let e := Fintype.equivFin S
   let decode : F → M := fun i => (e.symm i).val
-  have inj : Function.Injective decode := Subtype.val_injective.comp e.symm.injective
+  have inj : Injective decode := Subtype.val_injective.comp e.symm.injective
   let _ : MetricSpace F := MetricSpace.induced decode inj m
   let encode (x : M) : F := if h : x ∈ S then e ⟨x,h⟩ else e ⟨initial 0,si 0⟩
   have cancel (x) (hx : x ∈ S) : decode (encode x) = x := by simp [decode, encode, hx]
@@ -300,17 +304,17 @@ lemma traceCertificate (one : H1) (many : H2) {M : Type*} [m : MetricSpace M]
       _ = h.map id := List.map_congr_left (fun x hx' => cancel _ (hx _ hx'))
       _ = h := by simp
   let V := fun (h : List F) (X : Fin k → F) => W (h.map decode) (decode ∘ X)
-  have vin (X : Fin k → F) : V [] X = Finset.univ.inf' Finset.univ_nonempty
+  have vin (X : Fin k → F) : V [] X = univ.inf' univ_nonempty
       (fun σ : Equiv.Perm (Fin k) => ∑ i, dist ((encode ∘ initial) i) (X (σ i))) := by
-    change W [] (decode ∘ X) = Finset.univ.inf' _ (fun σ : Equiv.Perm (Fin k) =>
+    change W [] (decode ∘ X) = univ.inf' _ (fun σ : Equiv.Perm (Fin k) =>
       ∑ i, dist (decode (encode (initial i))) (decode (X (σ i))))
     simp only [w0, cancel _ (si _), Function.comp_apply]
   have vnext (h : List F) (r : F) (X : Fin k → F) :
-      V (h ++ [r]) X = Finset.univ.inf' Finset.univ_nonempty
-        (fun i => V h (Function.update X i r) + dist (X i) r) := by
-    change W ((h ++ [r]).map decode) (decode ∘ X) = Finset.univ.inf' _
-      (fun i => W (h.map decode) (decode ∘ Function.update X i r) + dist (decode (X i)) (decode r))
-    simp only [List.map_append, List.map_cons, List.map_nil, wr, Function.comp_update, Function.comp_apply]
+      V (h ++ [r]) X = univ.inf' univ_nonempty
+        (fun i => V h (update X i r) + dist (X i) r) := by
+    change W ((h ++ [r]).map decode) (decode ∘ X) = univ.inf' _
+      (fun i => W (h.map decode) (decode ∘ update X i r) + dist (decode (X i)) (decode r))
+    simp only [List.map_append, List.map_cons, List.map_nil, wr, comp_update, Function.comp_apply]
   have rep := one F k (encode ∘ initial) V vin vnext
   obtain ⟨Q, q0, qstep, qend⟩ := many F k (encode ∘ initial) V vin vnext (L.map encode)
   refine ⟨fun h => Q (h.map encode), ?_, ?_, ?_⟩
@@ -323,7 +327,7 @@ lemma traceCertificate (one : H1) (many : H2) {M : Type*} [m : MetricSpace M]
     let _ := field
     have step := tiltedIncrement (V (h.map encode)) (encode r) (encode ∘ X)
       (V (h.map encode ++ [encode r]) (encode ∘ X))
-      (fun i => (vnext ..).le.trans (Finset.inf'_le _ (Finset.mem_univ i)))
+      (fun i => (vnext ..).le.trans (inf'_le _ (mem_univ i)))
       (physicalExchange _ v q eqVal lowVal (encode ∘ X))
     have b := step.trans (qstep _ _ pre')
     have hh := (List.prefix_append h [r]).trans pre
@@ -332,29 +336,29 @@ lemma traceCertificate (one : H1) (many : H2) {M : Type*} [m : MetricSpace M]
   · intro X hx
     simpa only [V, hist L sl, cfg X hx] using qend (encode ∘ X)
 
-theorem main : H1 → H2 → type_of% @OMA.S_wpc_k_server_conjecture.main := by
+lemma main : H1 → H2 → type_of% @OMA.S_wpc_k_server_conjecture.main := by
   classical
   intro localBound certificate M _ k hk _ initial
   let : NeZero k := ⟨Nat.ne_of_gt hk⟩
-  let start := fun (X : Fin k → M) => Finset.univ.inf' Finset.univ_nonempty
+  let start := fun (X : Fin k → M) => univ.inf' univ_nonempty
     (fun σ : Equiv.Perm (Fin k) => ∑ i, dist (initial i) (X (σ i)))
   let advance := fun (w : (Fin k → M) → ℝ) (r : M) (X : Fin k → M) =>
-    Finset.univ.inf' Finset.univ_nonempty (fun i => w (Function.update X i r) + dist (X i) r)
+    univ.inf' univ_nonempty (fun i => w (update X i r) + dist (X i) r)
   let W := fun (h : List M) => h.foldl advance start
   have initEq (X) : W [] X = start X := rfl
   have recEq (h r X) : W (h ++ [r]) X = advance (W h) r X := by simp [W, List.foldl_append]
-  have upper (h r X i) : W (h ++ [r]) X ≤ W h (Function.update X i r) + dist (X i) r := by
+  have upper (h r X i) : W (h ++ [r]) X ≤ W h (update X i r) + dist (X i) r := by
     rw [recEq]
-    exact Finset.inf'_le _ (Finset.mem_univ i)
-  have argmin (h r X) : ∃ i, W (h ++ [r]) X = W h (Function.update X i r) + dist (X i) r := by
-    obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
-      (fun i => W h (Function.update X i r) + dist (X i) r)
+    exact inf'_le _ (mem_univ i)
+  have argmin (h r X) : ∃ i, W (h ++ [r]) X = W h (update X i r) + dist (X i) r := by
+    obtain ⟨i, _, hi⟩ := exists_mem_eq_inf' univ_nonempty
+      (fun i => W h (update X i r) + dist (X i) r)
     exact ⟨i, (recEq h r X).trans hi⟩
   choose pick hpick using argmin
   obtain ⟨C, online, C0, pickEq, next⟩ := replayPolicy initial pick
   let A : ℝ := ∑ i, ∑ j, if i < j then dist (initial i) (initial j) else 0
-  refine ⟨online, A, Finset.sum_nonneg (fun _ _ =>
-    Finset.sum_nonneg (fun _ _ => by split <;> simp [dist_nonneg])), ?_⟩
+  refine ⟨online, A, sum_nonneg (fun _ _ =>
+    sum_nonneg (fun _ _ => by split <;> simp [dist_nonneg])), ?_⟩
   intro L other
   let S : Set M := Set.range initial ∪ {x | x ∈ L}
   have fin : S.Finite := (Set.finite_range initial).union (List.finite_toSet L)
@@ -365,8 +369,8 @@ theorem main : H1 → H2 → type_of% @OMA.S_wpc_k_server_conjecture.main := by
   have initBound (X : Fin k → M) : W [] X ≤ 0 + ∑ j, dist (initial j) (X j) := by
     change start X ≤ _
     simpa only [zero_add, Equiv.refl_apply] using
-      (Finset.inf'_le (fun σ : Equiv.Perm (Fin k) => ∑ j, dist (initial j) (X (σ j)))
-        (Finset.mem_univ (Equiv.refl (Fin k))))
+      (inf'_le (fun σ : Equiv.Perm (Fin k) => ∑ j, dist (initial j) (X (σ j)))
+        (mem_univ (Equiv.refl (Fin k))))
   have initZero : W [] (C []) ≤ 0 := by simpa [C0] using initBound initial
   obtain ⟨inC, debit⟩ := accountRun W P L S sl C online next (by
     intro h r pre inside
@@ -378,8 +382,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_wpc_k_server_conjecture.main := by
       exact hpick h r (C h)
     have stay := upper h r (C (h ++ [r])) i
     have atR : C (h ++ [r]) i = r := by simp [next, i]
-    have unch : Function.update (C (h ++ [r])) i r = C (h ++ [r]) := by
-      exact (congrArg (Function.update (C (h ++ [r])) i) atR.symm).trans (Function.update_eq_self ..)
+    have unch :=(congrArg (update (C (h ++ [r])) i) atR.symm).trans (update_eq_self ..)
     rw [unch, atR, dist_self, add_zero] at stay
     change dist (C h i) r + _ - _ ≤ _
     linarith) L [] (by simp) (by simpa [C0] using si)
@@ -404,6 +407,9 @@ end KServerReduction
 -- Finite simultaneous rational specialization and Lean formalization for
 -- @amtamasi with OpenAI Codex.
 namespace KServerRepresentation
+open Finset
+open WithTop
+open Function
 
 open Matrix
 noncomputable section
@@ -420,14 +426,14 @@ lemma specialize {V T : Type} [Fintype T] (p : T → MvPolynomial V ℚ)
   have nonzero (t) : p t ≠ 0 := by
     obtain ⟨c,hc⟩ := witness t
     exact fun e => hc (by simp [e])
-  have prodNe : (∏ t, p t) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun t _ => nonzero t)
+  have prodNe : (∏ t, p t) ≠ 0 := prod_ne_zero_iff.mpr (fun t _ => nonzero t)
   by_contra! bad
   apply prodNe
   apply MvPolynomial.funext
   intro c
   obtain ⟨t, ht⟩ := bad c
   simp only [map_prod, map_zero]
-  exact Finset.prod_eq_zero (Finset.mem_univ t) ht
+  exact prod_eq_zero (mem_univ t) ht
 
 lemma prodSingle {ι : Type*} (s : Finset ι) (d : ι → ℝ) (c : ι → ℚ) :
     (∏ i ∈ s, HahnSeries.single (d i) (c i)) = HahnSeries.single (∑ i ∈ s, d i) (∏ i ∈ s, c i) := by
@@ -453,32 +459,32 @@ lemma valSum {I : Type} [Fintype I] (d : I → ℝ) (c : I → ℚ) (m : ℝ)
     exact (WithTop.coe_le_coe.mpr (bound i)).trans HahnSeries.orderTop_single_le
 
 abbrev cols {I E : Type} (q : E → I → Series) (X : I → E) : Matrix I I Series :=
-  Matrix.of (fun l i => q (X i) l)
+  of (fun l i => q (X i) l)
 
 /-- Row replacement expands in the determinants with one column replaced by
 the pivot basis vector. The signed cofactors are already in those minors. -/
 lemma rowExpansion {I K : Type} [Fintype I] [DecidableEq I] [Field K]
     (A : Matrix I I K) (j : I) (z : I → K) :
     (A.updateRow j z).det = ∑ i, z i * (A.updateCol i (Pi.single j 1)).det := by
-  rw [← Matrix.cramer_transpose_apply, Matrix.cramer_eq_adjugate_mulVec, ← Matrix.adjugate_transpose]
-  simp_rw [← Matrix.cramer_apply, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_single_one]
-  apply Finset.sum_congr rfl
+  rw [← cramer_transpose_apply, cramer_eq_adjugate_mulVec, ← adjugate_transpose]
+  simp_rw [← cramer_apply, cramer_eq_adjugate_mulVec, mulVec_single_one]
+  apply sum_congr rfl
   intro i _
   exact mul_comm _ _
 
 /-- Replacing one endpoint with a fresh request label preserves injectivity. -/
 def withRequest {I E : Type} [DecidableEq I] (X : I ↪ E) (i : I) : I ↪ Option E where
-  toFun := Function.update (some ∘ X) i none
+  toFun := update (Option.some ∘ X) i none
   inj' := by
     intro a b hab
     by_cases ha : a = i <;> by_cases hb : b = i
     · exact ha.trans hb.symm
-    · simp [ha, Function.update_of_ne hb] at hab
-    · simp [hb, Function.update_of_ne ha] at hab
-    · exact X.injective (by simpa [Function.update_of_ne ha, Function.update_of_ne hb] using hab)
+    · simp [ha, update_of_ne hb] at hab
+    · simp [hb, update_of_ne ha] at hab
+    · exact X.injective (by simpa [update_of_ne ha, update_of_ne hb] using hab)
 
 lemma withRequest_apply {I E : Type} [DecidableEq I] (X : I ↪ E) (i t : I) :
-    withRequest X i t = Function.update (some ∘ X) i none t := rfl
+    withRequest X i t = update (Option.some ∘ X) i none t := rfl
 
 
 end
@@ -487,6 +493,7 @@ end KServerRepresentation
 /- Supporting lemmas for Sections 3.2, 4.3 and 5 of Coester, Koutsoupias and
 Zbysiński (arXiv:2609.15979). Written with OpenAI Codex for @amtamasi. -/
 namespace KServerMinorBounds
+open Finset
 
 open Matrix
 
@@ -499,23 +506,6 @@ lemma valProduct {ι : Type*} (s : Finset ι) (f : ι → K) :
   | empty => simp
   | insert i s hi ih => simp [hi, v.map_mul, ih]
 
-/-- Expand a full minor multilinearly. Passing to combinations with
-coefficients in the valuation ring preserves any common lower bound on
-the valuations of full minors. Columns are written as rows by transpose. -/
-lemma integralCombinations {n J : Type*} [Fintype n] [DecidableEq n] [Fintype J]
-    (G : J → n → K) (c : n → J → K) (β : WithTop ℝ)
-    (coeff : ∀ i j, 0 ≤ v (c i j))
-    (minors : ∀ f : n → J, β ≤ v (Matrix.of (fun i => G (f i))).det) :
-    β ≤ v (Matrix.of (fun i => ∑ j, c i j • G j)).det := by
-  classical
-  let D := (Matrix.detRowAlternating (n := n) (R := K)).toMultilinearMap
-  change β ≤ v (D (fun i => ∑ j, c i j • G j))
-  rw [D.map_sum (fun i j => c i j • G j)]
-  apply v.map_le_sum
-  intro f _
-  rw [D.map_smul_univ, smul_eq_mul, v.map_mul, valProduct]
-  have hc : 0 ≤ ∑ i, v (c i (f i)) := Finset.sum_nonneg (fun i _ => coeff i (f i))
-  exact (minors f).trans (le_add_of_nonneg_left hc)
 
 /-- A lower bound for every entry of each row yields a bound for its
 determinant. This is the valuation step in the initial-potential estimate. -/
@@ -523,10 +513,10 @@ lemma rowLowerBound {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n K) (b : n → WithTop ℝ) (bound : ∀ i j, b i ≤ v (A i j)) :
     ∑ i, b i ≤ v A.det := by
   classical
-  rw [Matrix.det_apply]
+  rw [det_apply]
   apply v.map_le_sum
   intro σ _
-  have pointwise := Finset.sum_le_sum (s := Finset.univ) (fun i _ => bound (σ i) i)
+  have pointwise := sum_le_sum (s := univ) (fun i _ => bound (σ i) i)
   have h : ∑ i, b i ≤ v (∏ i, A (σ i) i) := by
     rw [valProduct]
     simpa only [Equiv.sum_comp σ b] using pointwise
@@ -553,6 +543,7 @@ end KServerMinorBounds
 
 /- The symmetric-square change of basis used in arXiv:2609.15979. -/
 namespace KServerQuadratic
+open Finset
 open Matrix KServerRepresentation
 noncomputable section
 /-- Normalized quadratic-pair coordinates. The last coordinates are the
@@ -568,7 +559,7 @@ def pairVec {I : Type} [LinearOrder I] (u v : I → Series)
 variable {I : Type} [LinearOrder I] [Fintype I]
 
 def sq (A : Matrix I I Series) : Matrix (PairIdx I) (PairIdx I) Series :=
-  Matrix.of fun p t => pairVec (A.col t.val.1) (A.col t.val.2) p
+  of fun p t => pairVec (A.col t.val.1) (A.col t.val.2) p
 
 lemma pair_comm (u v : I → Series) : pairVec u v = pairVec v u := by
   funext p
@@ -587,7 +578,7 @@ lemma pair_unit (i j : I) : pairVec (Pi.single i 1) (Pi.single j 1) =
 
 lemma on_units (A : Matrix I I Series) (i j : I) :
     sq A *ᵥ pairVec (Pi.single i 1) (Pi.single j 1) = pairVec (A.col i) (A.col j) := by
-  rw [pair_unit, Matrix.mulVec_single_one]
+  rw [pair_unit, mulVec_single_one]
   change pairVec (A.col (min i j)) (A.col (max i j)) = _
   by_cases h : i ≤ j
   · rw [min_eq_left h, max_eq_right h]
@@ -607,7 +598,7 @@ lemma pair_expand {J : Type} [Fintype J] (c d : J → Series) (f g : J → I →
   change bilinear (∑ i, c i • f i) (∑ j, d j • g j) = _
   simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, Finset.smul_sum,
     smul_smul, RingHom.id_apply]
-  rw [Finset.sum_comm]
+  rw [sum_comm]
   simp_rw [mul_comm (d _) (c _)]
   rfl
 
@@ -618,13 +609,13 @@ lemma coordinates (u : I → Series) : (∑ i, u i • Pi.single i (1 : Series))
 lemma columns_apply (A : Matrix I I Series) (u : I → Series) :
     (∑ i, u i • A.col i) = A *ᵥ u := by
   funext j
-  simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Matrix.col, mul_comm]
+  simp [mulVec, dotProduct, Finset.sum_apply, col, mul_comm]
 
 lemma sq_action (A : Matrix I I Series) (u v : I → Series) :
     sq A *ᵥ pairVec u v = pairVec (A *ᵥ u) (A *ᵥ v) := by
   conv_lhs => rw [← coordinates u, ← coordinates v, pair_expand]
   rw [← columns_apply A u, ← columns_apply A v, pair_expand]
-  simp only [Matrix.mulVec_sum, Matrix.mulVec_smul, on_units]
+  simp only [mulVec_sum, mulVec_smul, on_units]
 
 lemma sq_mul (A B : Matrix I I Series) : sq (A * B) = sq A * sq B := by
   apply Matrix.ext
@@ -632,10 +623,10 @@ lemma sq_mul (A B : Matrix I I Series) : sq (A * B) = sq A * sq B := by
   exact congrFun (sq_action A (B.col t.val.1) (B.col t.val.2)).symm p
 
 lemma sq_diagonal (d : I → Series) :
-    sq (Matrix.diagonal d) = Matrix.diagonal (fun p : PairIdx I => d p.val.1 * d p.val.2) := by
-  have hc (i : I) : (Matrix.diagonal d).col i = d i • Pi.single i 1 := by
+    sq (diagonal d) = diagonal (fun p : PairIdx I => d p.val.1 * d p.val.2) := by
+  have hc (i : I) : (diagonal d).col i = d i • Pi.single i 1 := by
     funext j
-    by_cases h : j = i <;> simp [Matrix.col, Matrix.diagonal, Pi.single_apply, h]
+    by_cases h : j = i <;> simp [col, diagonal, Pi.single_apply, h]
   apply Matrix.ext
   rintro p ⟨⟨i,j⟩,hij⟩
   change pairVec _ _ p = _
@@ -647,16 +638,16 @@ lemma sq_diagonal (d : I → Series) :
     rw [mul_comm (d j) (d i)]
     rfl
   rw [hs, pair_unit, show sorted i j = ⟨(i,j),hij⟩ by simp [sorted, min_eq_left hij, max_eq_right hij]]
-  by_cases eq : p = ⟨(i,j),hij⟩ <;> simp [Matrix.diagonal, Pi.single_apply, eq]
+  by_cases eq : p = ⟨(i,j),hij⟩ <;> simp [diagonal, Pi.single_apply, eq]
 
 
 lemma pairProd {R : Type} [CommMonoid R] (f : I → I → R) :
     (∏ p : PairIdx I, f p.val.1 p.val.2) = ∏ i, ∏ j, if i ≤ j then f i j else 1 := by
   classical
   let p := fun a : I × I => a.1 ≤ a.2
-  let s := Finset.univ.filter p
-  rw [← Finset.prod_subtype s (fun a => by simp [s,p]) (fun a : I × I => f a.1 a.2)]
-  simp only [s, Finset.prod_filter, Fintype.prod_prod_type, p]
+  let s := univ.filter p
+  rw [← prod_subtype s (fun a => by simp [s,p]) (fun a : I × I => f a.1 a.2)]
+  simp only [s, prod_filter, Fintype.prod_prod_type, p]
 
 lemma diagProduct (d : I → Series) :
     (∏ p : PairIdx I, d p.val.1 * d p.val.2) = (∏ i, d i) ^ (Fintype.card I + 1) := by
@@ -664,35 +655,35 @@ lemma diagProduct (d : I → Series) :
   rw [pairProd (fun i j => d i * d j)]
   have factor (i j : I) : (if i ≤ j then d i * d j else 1) =
       (if i ≤ j then d i else 1) * (if i ≤ j then d j else 1) := by split <;> simp_all
-  simp_rw [factor, Finset.prod_mul_distrib]
-  rw [Finset.prod_comm (f := fun i j => if i ≤ j then d j else 1)]
-  rw [← Finset.prod_mul_distrib]
-  simp_rw [← Finset.prod_mul_distrib]
+  simp_rw [factor, prod_mul_distrib]
+  rw [prod_comm (f := fun i j => if i ≤ j then d j else 1)]
+  rw [← prod_mul_distrib]
+  simp_rw [← prod_mul_distrib]
   have combine (i j : I) :
       (if i ≤ j then d i else 1) * (if j ≤ i then d i else 1) =
         d i * (if j = i then d i else 1) := by
     rcases lt_trichotomy i j with h|h|h <;> simp_all [le_of_lt, ne_of_gt, ne_of_lt, not_le_of_gt]
-  simp_rw [combine, Finset.prod_mul_distrib]
-  simp [pow_succ, Finset.prod_mul_distrib, Finset.prod_pow]
+  simp_rw [combine, prod_mul_distrib]
+  simp [pow_succ, prod_mul_distrib, prod_pow]
 
 lemma sq_one : sq (1 : Matrix I I Series) = 1 := by
   have h := sq_diagonal (fun _ : I => (1 : Series))
-  simpa only [Matrix.diagonal_one, one_mul] using h
+  simpa only [diagonal_one, one_mul] using h
 
 lemma sq_trans (i j : I) (ne : i ≠ j) (c : Series) :
-    (sq (Matrix.transvection i j c)).det = 1 := by
+    (sq (transvection i j c)).det = 1 := by
   let d := fun s : I => if s = i then (2 : Series) else 1
-  let D := Matrix.diagonal d
-  let T : Series → Matrix I I Series := Matrix.transvection i j
+  let D := diagonal d
+  let T : Series → Matrix I I Series := transvection i j
   have commute : D * T c = T (c+c) * D := by
     apply Matrix.ext
     intro a b
-    rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
+    rw [diagonal_mul, mul_diagonal]
     by_cases h : a = i <;> by_cases h' : b = j <;>
-      simp [T, Matrix.transvection, Matrix.single, d, h, h', ne, Matrix.one_apply, Matrix.of_apply] <;> grind
+      simp [T, transvection, single, d, h, h', ne, one_apply, of_apply] <;> grind
   have dn : (sq D).det ≠ 0 := by
-    rw [show D = Matrix.diagonal d from rfl, sq_diagonal, Matrix.det_diagonal]
-    apply Finset.prod_ne_zero_iff.mpr
+    rw [show D = diagonal d from rfl, sq_diagonal, det_diagonal]
+    apply prod_ne_zero_iff.mpr
     intro p _
     have two : (2 : Series) ≠ 0 := by
       intro e
@@ -702,29 +693,29 @@ lemma sq_trans (i j : I) (ne : i ≠ j) (c : Series) :
       norm_num at h
     have nz (s : I) : d s ≠ 0 := by dsimp [d]; split <;> simp_all
     exact mul_ne_zero (nz _) (nz _)
-  have mulT (a b : Series) : T a * T b = T (a+b) := Matrix.transvection_mul_transvection_same i j ne a b
+  have mulT (a b : Series) : T a * T b = T (a+b) := transvection_mul_transvection_same i j ne a b
   have t2 := congrArg (fun A => (sq A).det) commute
   change (sq (D * T c)).det = (sq (T (c+c) * D)).det at t2
-  rw [← mulT, sq_mul, sq_mul, sq_mul, Matrix.det_mul, Matrix.det_mul, Matrix.det_mul] at t2
+  rw [← mulT, sq_mul, sq_mul, sq_mul, det_mul, det_mul, det_mul] at t2
   have inv := congrArg (fun A => (sq A).det) (mulT c (-c))
   change (sq (T c * T (-c))).det = (sq (T (c + -c))).det at inv
-  rw [sq_mul, Matrix.det_mul, add_neg_cancel, show T 0 = 1 from Matrix.transvection_zero _ _, sq_one,
-    Matrix.det_one] at inv
+  rw [sq_mul, det_mul, add_neg_cancel, show T 0 = 1 from transvection_zero _ _, sq_one,
+    det_one] at inv
   have tn : (sq (T c)).det ≠ 0 := fun h => by simp [h] at inv
   change (sq (T c)).det = 1
   have cancel := mul_right_cancel₀ dn ((mul_comm _ _).trans t2)
   exact mul_left_cancel₀ tn (by simpa using cancel.symm : (sq (T c)).det * (sq (T c)).det = (sq (T c)).det * 1)
 
 lemma det_sq (A : Matrix I I Series) : (sq A).det = A.det ^ (Fintype.card I + 1) := by
-  apply Matrix.diagonal_transvection_induction (fun A : Matrix I I Series =>
+  apply diagonal_transvection_induction (fun A : Matrix I I Series =>
     (sq A).det = A.det ^ (Fintype.card I + 1)) A
   · intro d _
-    rw [sq_diagonal, Matrix.det_diagonal, Matrix.det_diagonal, diagProduct]
+    rw [sq_diagonal, det_diagonal, det_diagonal, diagProduct]
   · rintro ⟨i,j,h,c⟩
-    change (sq (Matrix.transvection i j c)).det = (Matrix.transvection i j c).det ^ _
-    rw [sq_trans _ _ h, Matrix.det_transvection_of_ne _ _ h, one_pow]
+    change (sq (transvection i j c)).det = (transvection i j c).det ^ _
+    rw [sq_trans _ _ h, det_transvection_of_ne _ _ h, one_pow]
   · intro B C hb hc
-    rw [sq_mul, Matrix.det_mul, Matrix.det_mul, hb, hc, mul_pow]
+    rw [sq_mul, det_mul, det_mul, hb, hc, mul_pow]
 
 end
 end KServerQuadratic
@@ -732,6 +723,9 @@ end KServerQuadratic
 /- Work on the symmetric-square potential of Coester, Koutsoupias and
 Zbysiński, arXiv:2609.15979, for the checked k-server board reduction. -/
 namespace KServerPotential
+open Finset
+open WithTop
+open Function
 
 open Matrix KServerRepresentation KServerQuadratic
 noncomputable section
@@ -747,13 +741,13 @@ lemma weight_mul (d t : ℝ) : unitWeight d * unitWeight t = unitWeight (d+t) :=
 variable {I J E D : Type} [Fintype I] [DecidableEq I] [Fintype E] [Nonempty E]
 
 def mu (G : E → I → Series) : Γ :=
-  Finset.univ.inf' Finset.univ_nonempty (fun f : I → E => val (cols G f).det)
+  univ.inf' univ_nonempty (fun f : I → E => val (cols G f).det)
 
 lemma mu_le (G : E → I → Series) (f : I → E) : mu G ≤ val (cols G f).det :=
-  Finset.inf'_le _ (Finset.mem_univ f)
+  inf'_le _ (mem_univ f)
 
 lemma realize (G : E → I → Series) : ∃ f : I → E, mu G = val (cols G f).det := by
-  obtain ⟨f, _, hf⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
+  obtain ⟨f, _, hf⟩ := exists_mem_eq_inf' univ_nonempty
     (fun f : I → E => val (cols G f).det)
   exact ⟨f, hf⟩
 
@@ -766,14 +760,14 @@ lemma basisCoordinates (G : E → I → Series) (spans : mu G ≠ ⊤) :
   have hval : val B.det = mu G := hf.symm
   have hB : IsUnit B.det := isUnit_iff_ne_zero.mpr (fun z => spans (by rw [← hval,z,val.map_zero]))
   refine ⟨B, fun x => B⁻¹ *ᵥ G x, hval, fun x => ?_, ?_⟩
-  · rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hB, Matrix.one_mulVec]
+  · rw [mulVec_mulVec, mul_nonsing_inv _ hB, one_mulVec]
   intro x i
-  have hu : cols G (Function.update f i x) = B.updateCol i (G x) := by
+  have hu : cols G (update f i x) = B.updateCol i (G x) := by
     apply Matrix.ext
     intro a t
-    by_cases ht : t = i <;> simp [B, cols, Matrix.updateCol, ht]
-  have low := mu_le G (Function.update f i x)
-  rw [hu, ← Matrix.cramer_apply, ← Matrix.det_smul_inv_mulVec_eq_cramer _ _ hB,
+    by_cases ht : t = i <;> simp [B, cols, updateCol, ht]
+  have low := mu_le G (update f i x)
+  rw [hu, ← cramer_apply, ← det_smul_inv_mulVec_eq_cramer _ _ hB,
     Pi.smul_apply, smul_eq_mul, val.map_mul, ← hf] at low
   rcases WithTop.ne_top_iff_exists.mp spans with ⟨a, ha⟩
   rw [← ha] at low
@@ -794,12 +788,12 @@ lemma blockUpper [Fintype J] [DecidableEq J] [Fintype D] [Nonempty D]
   obtain ⟨f,hf⟩ := realize H
   obtain ⟨g,hg⟩ := realize T
   let u := Sum.elim (left ∘ f) (right ∘ g)
-  have eq : cols Q u = Matrix.fromBlocks (cols H f) (Matrix.of fun i j => Q (right (g j)) (.inl i))
+  have eq : cols Q u = fromBlocks (cols H f) (of fun i j => Q (right (g j)) (.inl i))
       0 (cols T g) := by
     apply Matrix.ext
     intro a b
     cases a <;> cases b <;> simp [u, cols, ul, ll, lr]
-  exact (mu_le Q u).trans_eq (by rw [eq, Matrix.det_fromBlocks_zero₂₁, val.map_mul, hf, hg])
+  exact (mu_le Q u).trans_eq (by rw [eq, det_fromBlocks_zero₂₁, val.map_mul, hf, hg])
 
 /-- When every selected column is a combination of a square family with
 integral coordinates, its determinant cannot have smaller valuation. -/
@@ -807,16 +801,16 @@ lemma lowerFromBasis {A : Type} [Fintype A] [Nonempty A] (B : Matrix I I Series)
     (Q : A → I → Series) (c : A → I → Series)
     (expansion : ∀ x, Q x = B *ᵥ c x) (bounds : ∀ x i, 0 ≤ val (c x i)) :
     val B.det ≤ mu Q := by
-  apply Finset.le_inf'
+  apply le_inf'
   intro f _
   have he : cols Q f = B * cols c f := by
     apply Matrix.ext
     intro i j
     exact congrFun (expansion (f j)) i
-  rw [he, Matrix.det_mul, val.map_mul]
+  rw [he, det_mul, val.map_mul]
   have hv := KServerMinorBounds.rowLowerBound val (cols c f) (fun _ => 0)
     (fun _ j => bounds (f j) _)
-  simp only [Finset.sum_const_zero] at hv
+  simp only [sum_const_zero] at hv
   exact le_add_of_nonneg_right hv
 
 
@@ -829,9 +823,9 @@ def quad {I : Type} [LinearOrder I] (a b : Series) (u v : I → Series) :
 
 lemma blockMul {I J : Type} [Fintype I] [Fintype J] (B : Matrix I I Series)
     (D : Matrix J J Series) (c : I → Series) (d : J → Series) :
-    (Matrix.fromBlocks B 0 0 D) *ᵥ (Sum.elim c d) = Sum.elim (B *ᵥ c) (D *ᵥ d) := by
-  rw [Matrix.fromBlocks_mulVec]
-  simp [Function.comp_def]
+    (fromBlocks B 0 0 D) *ᵥ (Sum.elim c d) = Sum.elim (B *ᵥ c) (D *ᵥ d) := by
+  rw [fromBlocks_mulVec]
+  simp [comp_def]
 
 /-- For a normalized request update, the three blocks of a new quadratic
 column have integral coordinates in minimal bases of the two old projections. -/
@@ -850,10 +844,10 @@ lemma newLower {M : Type} [MetricSpace M] [Fintype J] [DecidableEq J]
   obtain ⟨B,c,hB,hc,hci⟩ := basisCoordinates proj projFinite
   obtain ⟨Dmat,d,hD,hdc,hdi⟩ := basisCoordinates bottom botFinite
   let one : Matrix Unit Unit Series := 1
-  let Btop := Matrix.fromBlocks one 0 0 B
-  let K := Matrix.fromBlocks Btop 0 0 Dmat
+  let Btop := fromBlocks one 0 0 B
+  let K := fromBlocks Btop 0 0 Dmat
   have value : val K.det = mu proj + mu bottom := by
-    simp [K, Btop, one, Matrix.det_fromBlocks_zero₂₁, hB, hD]
+    simp [K, Btop, one, det_fromBlocks_zero₂₁, hB, hD]
   let s := fun x y => unitWeight (-dist (loc x) (loc y))
   let a := fun x y => s x y * δ x * unitWeight (dist r (loc y))
   let b := fun x y => s x y * δ x * δ y
@@ -881,11 +875,11 @@ lemma newLower {M : Type} [MetricSpace M] [Fintype J] [DecidableEq J]
   rw [← value]
   apply lowerFromBasis K _ coordinates
   · rintro ⟨x,y⟩
-    change _ = (Matrix.fromBlocks Btop 0 0 Dmat) *ᵥ Sum.elim _ (d (x,y))
+    change _ = (fromBlocks Btop 0 0 Dmat) *ᵥ Sum.elim _ (d (x,y))
     rw [blockMul, hdc]
-    change _ = Sum.elim ((Matrix.fromBlocks one 0 0 B) *ᵥ Sum.elim _ (middle x y)) _
+    change _ = Sum.elim ((fromBlocks one 0 0 B) *ᵥ Sum.elim _ (middle x y)) _
     rw [blockMul]
-    simp only [one, Matrix.one_mulVec, middle, Matrix.mulVec_add, Matrix.mulVec_smul, hc, unpack]
+    simp only [one, one_mulVec, middle, mulVec_add, mulVec_smul, hc, unpack]
     congr 1
     funext t
     cases t with
@@ -920,7 +914,7 @@ lemma oldUpper {M : Type} [MetricSpace M] [LinearOrder I]
     (loc : E → M) (r : M) (a : E → Series) (z : E → I → Series) :
     mu (pairs (Option.elim' r loc) (Option.elim' 1 a) (Option.elim' 0 z)) ≤
       mu (fun x => unitWeight (-dist r (loc x)) • split (a x) (z x)) + mu (tails loc z) := by
-  apply blockUpper _ _ _ (fun x => (none, some x)) (fun p => (some p.1, some p.2))
+  apply blockUpper _ _ _ (fun x => (none, Option.some x)) (fun p => (Option.some p.1, Option.some p.2))
   · intro x i
     cases i <;> simp [pairs, quad, split, Pi.smul_apply]
   · intro x j
@@ -962,8 +956,8 @@ lemma pivotSandwich {M : Type} [MetricSpace M] [LinearOrder I]
 lemma weightedDet (q : E → I → Series) (d : E → ℝ) (f : I → E) :
     val (cols (fun x => unitWeight (d x) • q x) f).det =
       ((∑ i, d (f i) : ℝ) : Γ) + val (cols q f).det := by
-  have e := Matrix.det_mul_row (fun i => unitWeight (d (f i))) (cols q f)
-  change val (Matrix.of (fun i j => unitWeight (d (f j)) * cols q f i j)).det = _
+  have e := det_mul_row (fun i => unitWeight (d (f i))) (cols q f)
+  change val (of (fun i j => unitWeight (d (f j)) * cols q f i j)).det = _
   rw [e, val.map_mul, KServerMinorBounds.valProduct]
   simp only [valWeight, WithTop.coe_sum]
 
@@ -983,23 +977,23 @@ lemma terminal {M : Type} [MetricSpace M] (loc : E → M)
   have matrixEq : cols (fun p : E × E => pairVec (q p.1) (q p.2)) f = KServerQuadratic.sq (cols q X) := rfl
   rw [matrixEq, det_sq, val.map_pow] at hval
   have neg : (∑ i, -dist (loc (f i).1) (loc (f i).2)) ≤ 0 :=
-    Finset.sum_nonpos (fun i _ => neg_nonpos.mpr dist_nonneg)
+    sum_nonpos (fun i _ => neg_nonpos.mpr dist_nonneg)
   exact h.trans (hval.le.trans (add_le_of_nonpos_left (WithTop.coe_le_coe.mpr neg)))
 
 lemma pairSum {R : Type} [AddCommMonoid R] (f : N → N → R) :
     (∑ p : PairIdx N, f p.val.1 p.val.2) = ∑ i, ∑ j, if i ≤ j then f i j else 0 := by
   classical
   let p := fun a : N × N => a.1 ≤ a.2
-  let s := Finset.univ.filter p
-  rw [← Finset.sum_subtype s (fun a => by simp [s,p]) (fun a : N × N => f a.1 a.2)]
-  simp only [s, Finset.sum_filter, Fintype.sum_prod_type, p]
+  let s := univ.filter p
+  rw [← sum_subtype s (fun a => by simp [s,p]) (fun a : N × N => f a.1 a.2)]
+  simp only [s, sum_filter, Fintype.sum_prod_type, p]
 
 lemma initialBound {M : Type} [MetricSpace M] (initial : N → M)
     (loc : E → M) (q : E → N → Series)
     (entries : ∀ x i, (dist (initial i) (loc x) : Γ) ≤ val (q x i)) :
     ((-(∑ i, ∑ j, if i < j then dist (initial i) (initial j) else 0) : ℝ) : Γ) ≤
       mu (allPairs loc q) := by
-  apply Finset.le_inf'
+  apply le_inf'
   intro f _
   let weight := fun p : PairIdx N => -dist (initial p.val.1) (initial p.val.2)
   have term (x y : E) (i j : N) :
@@ -1015,7 +1009,7 @@ lemma initialBound {M : Type} [MetricSpace M] (initial : N → M)
     let y := (f j).2
     let i₁ := p.val.1
     let i₂ := p.val.2
-    dsimp only [cols, allPairs, Matrix.of_apply, Pi.smul_apply, smul_eq_mul, pairVec]
+    dsimp only [cols, allPairs, of_apply, Pi.smul_apply, smul_eq_mul, pairVec]
     split
     · exact term x y i₁ i₂
     · rw [mul_add]
@@ -1023,12 +1017,12 @@ lemma initialBound {M : Type} [MetricSpace M] (initial : N → M)
       simpa only [dist_comm (loc y) (loc x)] using term y x i₁ i₂)
   rw [← WithTop.coe_sum] at hb
   convert hb using 1
-  apply congrArg WithTop.some
+  apply congrArg Option.some
   rw [show (∑ p, weight p) = _ from pairSum (fun i j => -dist (initial i) (initial j))]
-  simp only [← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
+  simp only [← sum_neg_distrib]
+  apply sum_congr rfl
   intro i _
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro j _
   rcases lt_trichotomy i j with h|h|h <;> simp_all [not_le_of_gt, le_of_lt, not_lt_of_gt]
 
@@ -1041,20 +1035,23 @@ lemma changeBasis {M : Type} [MetricSpace M] (loc : E → M)
     intro i j
     change (unitWeight _ • pairVec (B *ᵥ _) (B *ᵥ _)) i =
       (sq B *ᵥ (unitWeight _ • pairVec _ _)) i
-    rw [Matrix.mulVec_smul, sq_action]
+    rw [mulVec_smul, sq_action]
   apply le_antisymm
   · obtain ⟨f,hf⟩ := realize (allPairs loc q)
     have h := mu_le (allPairs loc (fun x => B *ᵥ q x)) f
-    rwa [eq, Matrix.det_mul, val.map_mul, ← hf] at h
-  · apply Finset.le_inf'
+    rwa [eq, det_mul, val.map_mul, ← hf] at h
+  · apply le_inf'
     intro f _
-    rw [eq, Matrix.det_mul, val.map_mul]
+    rw [eq, det_mul, val.map_mul]
     exact add_le_add le_rfl (mu_le _ _)
 
 end
 end KServerPotential
 
 namespace KServerPivot
+open Finset
+open WithTop
+open Function
 open Matrix KServerRepresentation KServerQuadratic KServerPotential
 noncomputable section
 
@@ -1091,7 +1088,7 @@ lemma mu_reindex {I J E : Type} [Fintype I] [DecidableEq I] [Fintype J] [Decidab
     [Fintype E] [Nonempty E] (e : I ≃ J) (G : E → J → Series) :
     mu (fun x => G x ∘ e) = mu G := by
   have det (f : J → E) : (cols (fun x => G x ∘ e) (f ∘ e)).det = (cols G f).det :=
-    Matrix.det_submatrix_equiv_self e (cols G f)
+    det_submatrix_equiv_self e (cols G f)
   apply le_antisymm
   · obtain ⟨f,h⟩ := realize G
     rw [h, ← det]
@@ -1099,7 +1096,7 @@ lemma mu_reindex {I J E : Type} [Fintype I] [DecidableEq I] [Fintype J] [Decidab
   · obtain ⟨f,h⟩ := realize (fun x => G x ∘ e)
     rw [h]
     have hh := det (f ∘ e.symm)
-    simp only [Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id] at hh
+    simp only [comp_assoc, Equiv.symm_comp_self, comp_id] at hh
     rw [hh]
     apply mu_le
 
@@ -1110,7 +1107,7 @@ lemma splitMu {M E : Type} [MetricSpace M] [Fintype E] [Nonempty E]
   apply congrArg mu
   funext p t
   rcases t with ((u|i)|⟨⟨i,j⟩,h⟩) <;>
-    simp [Function.comp_def, allPairs, pairVec, quadRows, quadJoin, pairs, quad, split, Ne.symm (Fin.succ_ne_zero _)]
+    simp [comp_def, allPairs, pairVec, quadRows, quadJoin, pairs, quad, split, Ne.symm (Fin.succ_ne_zero _)]
 
 def tilt {M : Type} [MetricSpace M] {I : Type} [Fintype I] (W : (I → M) → ℝ) (r : M) (X : I → M) :=
   W X - ∑ i, dist (X i) r
@@ -1129,31 +1126,31 @@ lemma through_le {M : Type} [Fintype M] [MetricSpace M] {I : Type} [Fintype I]
 lemma attainsLow {M : Type} [Fintype M] [Nonempty M] [MetricSpace M] {I : Type} [Fintype I]
     (W : (I → M) → ℝ) (r : M) : ∃ X, low W r = tilt W r X := by
   classical
-  obtain ⟨X,_,hm⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (tilt W r)
+  obtain ⟨X,_,hm⟩ := exists_mem_eq_inf' univ_nonempty (tilt W r)
   refine ⟨X, le_antisymm ?_ ?_⟩
   · apply csInf_le (s := {a | ∃ Y, a = tilt W r Y}) _ ⟨X,rfl⟩
     exact (Finite.bddBelow_range (tilt W r)).mono (by rintro z ⟨Y,rfl⟩; exact ⟨Y,rfl⟩)
   · apply le_csInf (s := {a | ∃ Y, a = tilt W r Y}) ⟨_,X,rfl⟩
     rintro _ ⟨Y,rfl⟩
     rw [← hm]
-    exact Finset.inf'_le _ (Finset.mem_univ Y)
+    exact inf'_le _ (mem_univ Y)
 
 
 abbrev lifted {E : Type} (f : Fin n → E) : Fin (n+1) → Option E :=
-  Fin.cons none (some ∘ f)
+  Fin.cons none (Option.some ∘ f)
 
-lemma lifted_inj {E : Type} {f : Fin n → E} (hf : Function.Injective f) :
-    Function.Injective (lifted f) := by
+lemma lifted_inj {E : Type} {f : Fin n → E} (hf : Injective f) :
+    Injective (lifted f) := by
   intro i j
-  cases i using Fin.cases <;> cases j using Fin.cases <;> simp [lifted, Function.comp_def, hf.eq_iff]
+  cases i using Fin.cases <;> cases j using Fin.cases <;> simp [lifted, comp_def, hf.eq_iff]
 
 lemma contractDet {E : Type} (q : Option E → Fin (n+1) → Series)
     (pivot : q none = Pi.single 0 1) (f : Fin n → E) :
-    (cols q (lifted f)).det = (cols (fun x i => q (some x) i.succ) f).det := by
+    (cols q (lifted f)).det = (cols (fun x i => q (Option.some x) i.succ) f).det := by
   let A := cols q (lifted f)
   change A.det = _
-  rw [Matrix.det_succ_column_zero, Finset.sum_eq_single (0 : Fin (n+1))]
-  · simp [A, cols, lifted, pivot, Matrix.submatrix]
+  rw [det_succ_column_zero, sum_eq_single (0 : Fin (n+1))]
+  · simp [A, cols, lifted, pivot, submatrix]
   · intro i _ hi
     simp [A, cols, lifted, pivot, Pi.single_eq_of_ne hi]
   · simp
@@ -1162,11 +1159,11 @@ lemma lowerForAll {J E : Type} [Fintype J] [DecidableEq J] (q : E → J → Seri
     (w : (J → E) → ℝ) (rep : ∀ X : J ↪ E, val (cols q X).det = (w X : Γ)) (f : J → E) :
     (w f : Γ) ≤ val (cols q f).det := by
   classical
-  by_cases inj : Function.Injective f
+  by_cases inj : Injective f
   · exact (rep ⟨f,inj⟩).ge
   obtain ⟨a,b,eq,ne⟩ : ∃ a b, f a = f b ∧ a ≠ b := by
-    simpa only [Function.Injective, not_forall, exists_prop] using inj
-  have zero : (cols q f).det = 0 := Matrix.det_zero_of_column_eq ne (fun l => congrArg (fun x => q x l) eq)
+    simpa only [Injective, not_forall, exists_prop] using inj
+  have zero : (cols q f).det = 0 := det_zero_of_column_eq ne (fun l => congrArg (fun x => q x l) eq)
   simp [zero]
 
 /-- The local minor estimate pays exactly the physical tilted gap of R1,
@@ -1179,12 +1176,12 @@ lemma normalizedGain {E M : Type} [Fintype E] [Nonempty E] [Fintype M] [MetricSp
       ↑(w (Option.elim' r loc ∘ X) - offset))
     (δ : E → Series) (hd : ∀ x, (dist r (loc x) : Γ) ≤ val (δ x)) :
     mu (allPairs (Option.elim' r loc) q) + (through w r : Γ) ≤
-      mu (allPairs loc (fun x => Function.update (q (some x)) 0 (δ x))) + (low w r : Γ) := by
+      mu (allPairs loc (fun x => update (q (Option.some x)) 0 (δ x))) + (low w r : Γ) := by
   classical
-  let z := fun x (i : Fin n) => q (some x) i.succ
-  let a := fun x => q (some x) 0
+  let z := fun x (i : Fin n) => q (Option.some x) i.succ
+  let a := fun x => q (Option.some x) 0
   let p := fun x => unitWeight (-dist r (loc x)) • z x
-  let full := fun x => unitWeight (-dist r (loc x)) • q (some x)
+  let full := fun x => unitWeight (-dist r (loc x)) • q (Option.some x)
   let extLoc := Option.elim' r loc
   have restricted : (through w r : Γ) ≤ (offset : Γ) + mu p := by
     obtain ⟨f,hf⟩ := realize p
@@ -1200,28 +1197,28 @@ lemma normalizedGain {E M : Type} [Fintype E] [Nonempty E] [Fintype M] [MetricSp
       simp [Y, extLoc, lifted, dist_comm r]
     simp only [tilt, hsum] at ht
     apply le_trans _ (add_le_add le_rfl (add_le_add le_rfl base))
-    simp only [← WithTop.coe_add, WithTop.coe_le_coe, Finset.sum_neg_distrib]
+    simp only [← WithTop.coe_add, WithTop.coe_le_coe, sum_neg_distrib]
     change through w r ≤ offset + (_ + (w Y - offset))
     linarith
   let _ : Nonempty M := ⟨r⟩
   obtain ⟨X,hX⟩ := attainsLow w r
   obtain ⟨f,hf⟩ := rich X
-  let liftF : Fin (n+1) ↪ Option E := ⟨some ∘ f, Option.some_injective _ |>.comp f.injective⟩
-  have hfval : val (cols (fun x => q (some x)) f).det = ↑(w X - offset) := by
+  let liftF : Fin (n+1) ↪ Option E := ⟨Option.some ∘ f, Option.some_injective _ |>.comp f.injective⟩
+  have hfval : val (cols (fun x => q (Option.some x)) f).det = ↑(w X - offset) := by
     have he : extLoc ∘ liftF = X := hf
     change val (cols q liftF).det = _
     simpa only [show Option.elim' r loc ∘ liftF = X from he] using rep liftF
   have fullLow : (offset : Γ) + mu full ≤ (low w r : Γ) := by
     apply le_trans (add_le_add le_rfl (mu_le full f))
-    have hw := weightedDet (fun x => q (some x)) (fun x => -dist r (loc x)) f
+    have hw := weightedDet (fun x => q (Option.some x)) (fun x => -dist r (loc x)) f
     change val (cols full f).det = _ at hw
     have locEq (i) : loc (f i) = X i := congrFun hf i
     rw [hw,hfval,hX]
-    simp only [← WithTop.coe_add, WithTop.coe_le_coe, Finset.sum_neg_distrib, locEq, tilt]
+    simp only [← WithTop.coe_add, WithTop.coe_le_coe, sum_neg_distrib, locEq, tilt]
     simp_rw [dist_comm r]
     linarith
   let tailF := fun i : Fin n => f i.succ
-  have injTail : Function.Injective tailF := f.injective.comp (Fin.succ_injective n)
+  have injTail : Injective tailF := f.injective.comp (Fin.succ_injective n)
   have nonzeroTail : val (cols z tailF).det ≠ ⊤ := by
     rw [← contractDet q pivot tailF]
     exact (rep ⟨_,lifted_inj injTail⟩).trans_ne WithTop.coe_ne_top
@@ -1251,10 +1248,10 @@ lemma normalizedGain {E M : Type} [Fintype E] [Nonempty E] [Fintype M] [MetricSp
       cases x <;> simp [pivot, a, extLoc]
     · funext x i
       cases x <;> simp [pivot, z]
-  have newEq : mu (allPairs loc (fun x => Function.update (q (some x)) 0 (δ x))) =
+  have newEq : mu (allPairs loc (fun x => update (q (Option.some x)) 0 (δ x))) =
       mu (pairs loc δ z) := by
     rw [splitMu]
-    simp [z, Function.update_of_ne]
+    simp [z, update_of_ne]
   change mu (allPairs extLoc q) + _ ≤ _
   rw [old, newEq]
   calc
@@ -1270,6 +1267,9 @@ end KServerPivot
 /- Endpoint-compatible version of the Hahn-series representation and
 assembly of the symmetric-square certificate, arXiv:2609.15979. -/
 namespace KServerCertificate
+open Finset
+open WithTop
+open Function
 open Matrix KServerRepresentation KServerQuadratic KServerPotential KServerPivot
 noncomputable section
 
@@ -1277,11 +1277,11 @@ noncomputable section
 lemma initialData {I E : Type} [Fintype I] [DecidableEq I] [Fintype E]
     (d : I → E → ℝ) :
     ∃ q : E → I → Series, (∀ x i, (d i x : Γ) ≤ val (q x i)) ∧ ∀ X : I ↪ E, val (cols q X).det =
-      ↑(Finset.univ.inf' Finset.univ_nonempty
+      ↑(univ.inf' univ_nonempty
         (fun σ : Equiv.Perm I => ∑ i, d i (X (σ i))) : ℝ) := by
   classical
   let cost := fun (X : I ↪ E) (σ : Equiv.Perm I) => ∑ i, d i (X (σ i))
-  let low := fun X => Finset.univ.inf' Finset.univ_nonempty (cost X)
+  let low := fun X => univ.inf' univ_nonempty (cost X)
   let mon := fun (X : I ↪ E) (σ : Equiv.Perm I) =>
     MvPolynomial.C (((σ.sign : ℤ) : ℚ)) *
       ∏ i, (MvPolynomial.X (i, X (σ i)) : MvPolynomial (I × E) ℚ)
@@ -1291,23 +1291,23 @@ lemma initialData {I E : Type} [Fintype I] [DecidableEq I] [Fintype E]
     simp [poly, mon, apply_ite (MvPolynomial.eval c)]
   obtain ⟨c, hc⟩ := specialize poly (by
     intro X
-    obtain ⟨σ, _, hs⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (cost X)
+    obtain ⟨σ, _, hs⟩ := exists_mem_eq_inf' univ_nonempty (cost X)
     let g := fun (p : I × E) => if p.2 = X (σ p.1) then (1 : ℚ) else 0
     refine ⟨g, ?_⟩
-    rw [hEval, Finset.sum_eq_single σ]
-    · simp only [show cost X σ = low X from hs.symm, if_true, g, Finset.prod_const_one, mul_one]
+    rw [hEval, sum_eq_single σ]
+    · simp only [show cost X σ = low X from hs.symm, if_true, g, prod_const_one, mul_one]
       rcases Int.units_eq_one_or σ.sign with e | e <;> simp [e]
     · intro τ _ ne
       obtain ⟨i, hi⟩ : ∃ i, τ i ≠ σ i := by
         by_contra! eq
         exact ne (Equiv.ext eq)
       have hz : g (i, X (τ i)) = 0 := if_neg (fun eq => hi (X.injective eq))
-      have zeroProd : (∏ j, g (j, X (τ j))) = 0 := Finset.prod_eq_zero (Finset.mem_univ i) hz
+      have zeroProd : (∏ j, g (j, X (τ j))) = 0 := prod_eq_zero (mem_univ i) hz
       simp [zeroProd]
     · simp)
   refine ⟨fun x i => HahnSeries.single (d i x) (c (i,x)), fun _ _ => HahnSeries.orderTop_single_le, ?_⟩
   intro X
-  rw [← Matrix.det_transpose, Matrix.det_apply]
+  rw [← det_transpose, det_apply]
   have term (σ : Equiv.Perm I) :
       σ.sign • (∏ i, (cols (fun x i => HahnSeries.single (d i x) (c (i,x))) X).transpose (σ i) i) =
         HahnSeries.single (cost X σ) (((σ.sign : ℤ) : ℚ) * ∏ i, c (i, X (σ i))) := by
@@ -1315,7 +1315,7 @@ lemma initialData {I E : Type} [Fintype I] [DecidableEq I] [Fintype E]
     rw [prodSingle, signedSingle]
   simp_rw [term]
   apply valSum
-  · exact fun σ => Finset.inf'_le _ (Finset.mem_univ σ)
+  · exact fun σ => inf'_le _ (mem_univ σ)
   · rw [← hEval]
     exact hc X
 
@@ -1325,17 +1325,17 @@ lemma rowData {I E : Type} [Fintype I] [Nonempty I] [Fintype E]
     (hw : ∀ X i, val (f X i) = (w X i : WithTop ℝ)) :
     ∃ δ : E → Series, (∀ x, (d x : Γ) ≤ val (δ x)) ∧ ∀ X : I ↪ E,
       val (∑ i, δ (X i) * f X i) =
-        ↑(Finset.univ.inf' Finset.univ_nonempty (fun i => w X i + d (X i)) : ℝ) := by
+        ↑(univ.inf' univ_nonempty (fun i => w X i + d (X i)) : ℝ) := by
   classical
-  let m := fun X : I ↪ E => Finset.univ.inf' Finset.univ_nonempty (fun i => w X i + d (X i))
+  let m := fun X : I ↪ E => univ.inf' univ_nonempty (fun i => w X i + d (X i))
   let a := fun (X : I ↪ E) i => (f X i).coeff (m X - d (X i))
   let poly := fun X : I ↪ E => ∑ i, MvPolynomial.X (X i) * MvPolynomial.C (a X i)
   obtain ⟨c, hc⟩ := specialize poly (by
     intro X
-    obtain ⟨j, _, hj⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (fun i => w X i + d (X i))
+    obtain ⟨j, _, hj⟩ := exists_mem_eq_inf' univ_nonempty (fun i => w X i + d (X i))
     have ha : a X j ≠ 0 := by
       have hm : m X - d (X j) = w X j := by rw [show m X = _ from hj]; abel
-      exact HahnSeries.coeff_orderTop_ne ((hw X j).trans (congrArg WithTop.some hm.symm))
+      exact HahnSeries.coeff_orderTop_ne ((hw X j).trans (congrArg Option.some hm.symm))
     refine ⟨fun x => if x = X j then 1 else 0, ?_⟩
     simpa [poly, X.injective.eq_iff, ite_mul] using ha)
   refine ⟨fun x => HahnSeries.single (d x) (c x), fun _ => HahnSeries.orderTop_single_le, ?_⟩
@@ -1349,31 +1349,31 @@ lemma rowData {I E : Type} [Fintype I] [Nonempty I] [Fintype E]
     rw [val.map_mul, hw]
     have h₁ : (d (X i) : WithTop ℝ) ≤ val (HahnSeries.single (d (X i)) (c (X i))) :=
       HahnSeries.orderTop_single_le
-    have h₂ := Finset.inf'_le (fun j => w X j + d (X j)) (Finset.mem_univ i)
+    have h₂ := inf'_le (fun j => w X j + d (X j)) (mem_univ i)
     exact (WithTop.coe_le_coe.mpr h₂).trans (by rw [WithTop.coe_add, add_comm]; exact add_le_add h₁ le_rfl)
 
 /-- The explicit column update in the initial coordinate frame. -/
 lemma updateFormula {I E : Type} [Fintype I] [DecidableEq I] (B : Matrix I I Series)
     (unit : IsUnit B.det) (j : I) (q : E → I → Series) (δ : E → Series) :
     ∀ X : I → E,
-      (cols (fun x => B *ᵥ Function.update (B⁻¹ *ᵥ q x) j (δ x)) X).det = ∑ i, δ (X i) * ((cols q X).updateCol i (B.col j)).det := by
+      (cols (fun x => B *ᵥ update (B⁻¹ *ᵥ q x) j (δ x)) X).det = ∑ i, δ (X i) * ((cols q X).updateCol i (B.col j)).det := by
   classical
   let norm := fun x => B⁻¹ *ᵥ q x
-  let out := fun x => B *ᵥ Function.update (norm x) j (δ x)
+  let out := fun x => B *ᵥ update (norm x) j (δ x)
   intro X
   let A := cols norm X
   have newEq : cols out X = B * (A.updateRow j (δ ∘ X)) := by
     apply Matrix.ext
     intro l t
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro i _
-    change B l i * Function.update (norm (X t)) j (δ (X t)) i =
+    change B l i * update (norm (X t)) j (δ (X t)) i =
       B l i * A.updateRow j (δ ∘ X) i t
     by_cases h : i = j
     · subst i
-      rw [Function.update_self, Matrix.updateRow_self]
+      rw [update_self, updateRow_self]
       rfl
-    · rw [Function.update_of_ne h, Matrix.updateRow_ne h]
+    · rw [update_of_ne h, updateRow_ne h]
       rfl
   have oldEq (i : I) : B * A.updateCol i (Pi.single j 1) = (cols q X).updateCol i (B.col j) := by
     apply Matrix.ext
@@ -1381,16 +1381,16 @@ lemma updateFormula {I E : Type} [Fintype I] [DecidableEq I] (B : Matrix I I Ser
     by_cases h : t = i
     · subst t
       change (∑ s, B l s * A.updateCol i (Pi.single j 1) s i) = _
-      simp only [Matrix.updateCol_self]
+      simp only [updateCol_self]
       exact congrFun (B.mulVec_single_one j) l
     · change (∑ s, B l s * A.updateCol i (Pi.single j 1) s t) = _
-      simp only [Matrix.updateCol_ne h]
+      simp only [updateCol_ne h]
       exact congrFun (show B *ᵥ (B⁻¹ *ᵥ q (X t)) = q (X t) by
-        rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ unit, Matrix.one_mulVec]) l
-  rw [newEq, Matrix.det_mul, rowExpansion, Finset.mul_sum]
-  apply Finset.sum_congr rfl
+        rw [mulVec_mulVec, mul_nonsing_inv _ unit, one_mulVec]) l
+  rw [newEq, det_mul, rowExpansion, mul_sum]
+  apply sum_congr rfl
   intro i _
-  rw [← oldEq, Matrix.det_mul]
+  rw [← oldEq, det_mul]
   change B.det * (δ (X i) * _) = δ (X i) * (B.det * _)
   ring
 
@@ -1407,10 +1407,10 @@ lemma pay {old new : Γ} {s t c : ℝ} (before : (s : Γ) ≤ old)
 
 lemma historyBound {M : Type} [Fintype M] [MetricSpace M] (n : ℕ)
     (initial : Fin (n+1) → M) (W : List M → (Fin (n+1) → M) → ℝ)
-    (init : ∀ X, W [] X = Finset.univ.inf' Finset.univ_nonempty
+    (init : ∀ X, W [] X = univ.inf' univ_nonempty
       (fun σ : Equiv.Perm (Fin (n+1)) => ∑ i, dist (initial i) (X (σ i))))
-    (step : ∀ h r X, W (h ++ [r]) X = Finset.univ.inf' Finset.univ_nonempty
-      (fun i => W h (Function.update X i r) + dist (X i) r))
+    (step : ∀ h r X, W (h ++ [r]) X = univ.inf' univ_nonempty
+      (fun i => W h (update X i r) + dist (X i) r))
     (h : List M) :
     ∀ (E : Type) [Fintype E] [Nonempty E] (loc : E → M),
       (∀ X : Fin (n+1) → M, ∃ f : Fin (n+1) ↪ E, loc ∘ f = X) →
@@ -1424,27 +1424,27 @@ lemma historyBound {M : Type} [Fintype M] [MetricSpace M] (n : ℕ)
   | nil =>
     intro E _ _ loc _
     obtain ⟨q, entries, rep⟩ := initialData (fun i x => dist (initial i) (loc x))
-    exact ⟨q, fun X => (rep X).trans (congrArg WithTop.some (init (loc ∘ X)).symm),
+    exact ⟨q, fun X => (rep X).trans (congrArg Option.some (init (loc ∘ X)).symm),
       by simpa only [List.reverse_nil, spent, zero_sub] using initialBound initial loc q entries⟩
   | append_singleton h r ih =>
     intro E _ _ loc rich
     let extLoc := Option.elim' r loc
     have rich' (X : Fin (n+1) → M) : ∃ f : Fin (n+1) ↪ Option E, extLoc ∘ f = X := by
       obtain ⟨f,hf⟩ := rich X
-      exact ⟨⟨some ∘ f, (Option.some_injective E).comp f.injective⟩, hf⟩
+      exact ⟨⟨Option.some ∘ f, (Option.some_injective E).comp f.injective⟩, hf⟩
     obtain ⟨old,rep,oldBound⟩ := ih (Option E) extLoc rich'
-    let q := fun x => old (some x)
+    let q := fun x => old (Option.some x)
     have liftedLoc (X : Fin (n+1) ↪ E) (i : Fin (n+1)) :
-        extLoc ∘ (withRequest X i) = Function.update (loc ∘ X) i r := by
+        extLoc ∘ (withRequest X i) = update (loc ∘ X) i r := by
       funext t
-      by_cases eq : t = i <;> simp [withRequest_apply, eq, extLoc, Function.update_of_ne]
+      by_cases eq : t = i <;> simp [withRequest_apply, eq, extLoc, update_of_ne]
     have matEq (X : Fin (n+1) ↪ E) (i : Fin (n+1)) :
         cols old (withRequest X i) = (cols q X).updateCol i (old none) := by
       apply Matrix.ext
       intro l t
-      by_cases eq : t = i <;> simp [cols, withRequest_apply, Matrix.updateCol, eq, q]
+      by_cases eq : t = i <;> simp [cols, withRequest_apply, updateCol, eq, q]
     let f := fun (X : Fin (n+1) ↪ E) i => ((cols q X).updateCol i (old none)).det
-    let w := fun (X : Fin (n+1) ↪ E) i => W h (Function.update (loc ∘ X) i r)
+    let w := fun (X : Fin (n+1) ↪ E) i => W h (update (loc ∘ X) i r)
     have hf (X : Fin (n+1) ↪ E) i : val (f X i) = (w X i : Γ) := by
       simpa only [matEq, liftedLoc, f, w] using rep (withRequest X i)
     obtain ⟨δ,hd,hδ⟩ := rowData (fun x => dist (loc x) r) f w hf
@@ -1460,22 +1460,22 @@ lemma historyBound {M : Type} [Fintype M] [MetricSpace M] (n : ℕ)
       simp [zero] at bval
     have pivot : B.col 0 = old none := by
       funext l
-      simp [B,b,withRequest_apply,cols,Matrix.col]
+      simp [B,b,withRequest_apply,cols,col]
     let norm := fun x => B⁻¹ *ᵥ old x
-    let upd := fun x => Function.update (norm (some x)) 0 (δ x)
+    let upd := fun x => update (norm (Option.some x)) 0 (δ x)
     let out := fun x => B *ᵥ upd x
     refine ⟨out, ?_, ?_⟩
     · intro X
-      change val (cols (fun x => B *ᵥ Function.update (B⁻¹ *ᵥ q x) 0 (δ x)) X).det = _
+      change val (cols (fun x => B *ᵥ update (B⁻¹ *ᵥ q x) 0 (δ x)) X).det = _
       rw [updateFormula B unit, pivot, step]
       exact hδ X
     have restore (x) : B *ᵥ norm x = old x := by
-      simp only [norm, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv B unit, Matrix.one_mulVec]
+      simp only [norm, mulVec_mulVec, mul_nonsing_inv B unit, one_mulVec]
     have normRep (X : Fin (n+1) ↪ Option E) :
         val (cols norm X).det = ↑(W h (extLoc ∘ X) - offset) := by
       have mat : B * cols norm X = cols old X := Matrix.ext (fun i j => congrFun (restore (X j)) i)
       have hu := rep X
-      rw [← mat, Matrix.det_mul, val.map_mul, bval] at hu
+      rw [← mat, det_mul, val.map_mul, bval] at hu
       have eq : (offset : Γ) + val (cols norm X).det = (offset : Γ) + ↑(W h (extLoc ∘ X) - offset) := by
         rw [hu, ← WithTop.coe_add]
         congr 1
@@ -1484,8 +1484,8 @@ lemma historyBound {M : Type} [Fintype M] [MetricSpace M] (n : ℕ)
         ((WithTop.add_le_add_iff_left WithTop.coe_ne_top).mp eq.ge)
     have pivotNorm : norm none = Pi.single 0 1 := by
       change B⁻¹ *ᵥ old none = _
-      rw [← pivot, ← Matrix.mulVec_single_one B, Matrix.mulVec_mulVec,
-        Matrix.nonsing_inv_mul B unit, Matrix.one_mulVec]
+      rw [← pivot, ← mulVec_single_one B, mulVec_mulVec,
+        nonsing_inv_mul B unit, one_mulVec]
     have G := normalizedGain loc r (W h) offset rich norm pivotNorm normRep δ (by
       intro x
       simpa only [dist_comm r] using hd x)
@@ -1507,7 +1507,7 @@ end
 end KServerCertificate
 
 open KServerCertificate KServerPotential KServerRepresentation KServerPivot in
-theorem KServerCertificate.potential_bound : KServerReduction.H2 := by
+lemma KServerCertificate.potential_bound : KServerReduction.H2 := by
   classical
   intro M _ _ k inst initial W init step
   cases k with
@@ -1536,7 +1536,7 @@ theorem KServerCertificate.potential_bound : KServerReduction.H2 := by
       simpa [P, clique, nsmul_eq_mul] using h
 
 open KServerCertificate KServerRepresentation KServerPotential in
-theorem KServerCertificate.matrix_representation : KServerReduction.H1 := by
+lemma KServerCertificate.matrix_representation : KServerReduction.H1 := by
   classical
   intro M _ _ k inst initial W init step h
   cases k with

@@ -50,9 +50,6 @@ noncomputable def supp (M : AddSubmonoid ℕ) : Subalgebra k k[X] where
     rw [h]
     exact M.zero_mem
 
-theorem mem_supp {M : AddSubmonoid ℕ} {p : k[X]} :
-    p ∈ supp (k := k) M ↔ ∀ n ∈ p.support, n ∈ M := Iff.rfl
-
 theorem X_pow_mem_of_mem {n : ℕ} (hn : n ∈ AddSubmonoid.closure S) :
     (X : k[X]) ^ n ∈ monomialSubalgebra k S := by
   induction hn using AddSubmonoid.closure_induction with
@@ -450,81 +447,32 @@ namespace A3
 
 variable {k : Type} [Field k]
 
-instance : Zero (A3 k) := ⟨⟨0, 0, 0, 0, 0, 0⟩⟩
-instance : One (A3 k) := ⟨⟨1, 0, 0, 0, 0, 0⟩⟩
-instance : Add (A3 k) := ⟨fun a b => ⟨a.c + b.c, a.x + b.x, a.y + b.y, a.xx + b.xx, a.xy + b.xy, a.yy + b.yy⟩⟩
-instance : Neg (A3 k) := ⟨fun a => ⟨-a.c, -a.x, -a.y, -a.xx, -a.xy, -a.yy⟩⟩
-instance : Sub (A3 k) := ⟨fun a b => ⟨a.c - b.c, a.x - b.x, a.y - b.y, a.xx - b.xx, a.xy - b.xy, a.yy - b.yy⟩⟩
-instance : Mul (A3 k) := ⟨fun a b => ⟨a.c * b.c, a.c * b.x + a.x * b.c, a.c * b.y + a.y * b.c,
+instance instZero : Zero (A3 k) := ⟨⟨0, 0, 0, 0, 0, 0⟩⟩
+instance instOne : One (A3 k) := ⟨⟨1, 0, 0, 0, 0, 0⟩⟩
+instance instAdd : Add (A3 k) := ⟨fun a b => ⟨a.c + b.c, a.x + b.x, a.y + b.y, a.xx + b.xx, a.xy + b.xy, a.yy + b.yy⟩⟩
+instance instNeg : Neg (A3 k) := ⟨fun a => ⟨-a.c, -a.x, -a.y, -a.xx, -a.xy, -a.yy⟩⟩
+instance instSub : Sub (A3 k) := ⟨fun a b => ⟨a.c - b.c, a.x - b.x, a.y - b.y, a.xx - b.xx, a.xy - b.xy, a.yy - b.yy⟩⟩
+instance instMul : Mul (A3 k) := ⟨fun a b => ⟨a.c * b.c, a.c * b.x + a.x * b.c, a.c * b.y + a.y * b.c,
   a.c * b.xx + a.xx * b.c + a.x * b.x, a.c * b.xy + a.xy * b.c + a.x * b.y + a.y * b.x,
   a.c * b.yy + a.yy * b.c + a.y * b.y⟩⟩
-instance : NatCast (A3 k) := ⟨fun n => ⟨n, 0, 0, 0, 0, 0⟩⟩
-instance : IntCast (A3 k) := ⟨fun n => ⟨n, 0, 0, 0, 0, 0⟩⟩
-instance : SMul ℕ (A3 k) := ⟨fun n a => ⟨n * a.c, n * a.x, n * a.y, n * a.xx, n * a.xy, n * a.yy⟩⟩
-instance : SMul ℤ (A3 k) := ⟨fun n a => ⟨n * a.c, n * a.x, n * a.y, n * a.xx, n * a.xy, n * a.yy⟩⟩
+instance instNatCast : NatCast (A3 k) := ⟨fun n => ⟨n, 0, 0, 0, 0, 0⟩⟩
+instance instIntCast : IntCast (A3 k) := ⟨fun n => ⟨n, 0, 0, 0, 0, 0⟩⟩
+instance instSMulNat : SMul ℕ (A3 k) := ⟨fun n a => ⟨n * a.c, n * a.x, n * a.y, n * a.xx, n * a.xy, n * a.yy⟩⟩
+instance instSMulInt : SMul ℤ (A3 k) := ⟨fun n a => ⟨n * a.c, n * a.x, n * a.y, n * a.xx, n * a.xy, n * a.yy⟩⟩
+@[simp] theorem zero_def : (0 : A3 k) = ⟨0, 0, 0, 0, 0, 0⟩ := rfl
+@[simp] theorem one_def : (1 : A3 k) = ⟨1, 0, 0, 0, 0, 0⟩ := rfl
+@[simp] theorem add_def (a b : A3 k) : a + b = ⟨a.c + b.c, a.x + b.x, a.y + b.y, a.xx + b.xx, a.xy + b.xy, a.yy + b.yy⟩ := rfl
+@[simp] theorem neg_def (a : A3 k) : -a = ⟨-a.c, -a.x, -a.y, -a.xx, -a.xy, -a.yy⟩ := rfl
+@[simp] theorem sub_def (a b : A3 k) : a - b = ⟨a.c - b.c, a.x - b.x, a.y - b.y, a.xx - b.xx, a.xy - b.xy, a.yy - b.yy⟩ := rfl
+@[simp] theorem mul_def (a b : A3 k) : a * b = ⟨a.c * b.c, a.c * b.x + a.x * b.c, a.c * b.y + a.y * b.c, a.c * b.xx + a.xx * b.c + a.x * b.x, a.c * b.xy + a.xy * b.c + a.x * b.y + a.y * b.x, a.c * b.yy + a.yy * b.c + a.y * b.y⟩ := rfl
+@[simp] theorem natCast_def (n : ℕ) : (n : A3 k) = ⟨n, 0, 0, 0, 0, 0⟩ := rfl
+@[simp] theorem intCast_def (z : ℤ) : (z : A3 k) = ⟨z, 0, 0, 0, 0, 0⟩ := rfl
+@[simp] theorem nsmul_def (n : ℕ) (a : A3 k) : n • a = ⟨n * a.c, n * a.x, n * a.y, n * a.xx, n * a.xy, n * a.yy⟩ := rfl
+@[simp] theorem zsmul_def (z : ℤ) (a : A3 k) : z • a = ⟨z * a.c, z * a.x, z * a.y, z * a.xx, z * a.xy, z * a.yy⟩ := rfl
+
 
 variable (a b : A3 k) (n : ℕ) (z : ℤ)
 
-@[simp] theorem zero_c : (0 : A3 k).c = 0 := rfl
-@[simp] theorem one_c : (1 : A3 k).c = 1 := rfl
-@[simp] theorem add_c : (a + b).c = a.c + b.c := rfl
-@[simp] theorem neg_c : (-a).c = -a.c := rfl
-@[simp] theorem sub_c : (a - b).c = a.c - b.c := rfl
-@[simp] theorem mul_c : (a * b).c = a.c * b.c := rfl
-@[simp] theorem natCast_c : (n : A3 k).c = (n : k) := rfl
-@[simp] theorem intCast_c : (z : A3 k).c = (z : k) := rfl
-@[simp] theorem nsmul_c : (n • a).c = (n : k) * a.c := rfl
-@[simp] theorem zsmul_c : (z • a).c = (z : k) * a.c := rfl
-@[simp] theorem zero_x : (0 : A3 k).x = 0 := rfl
-@[simp] theorem one_x : (1 : A3 k).x = 0 := rfl
-@[simp] theorem add_x : (a + b).x = a.x + b.x := rfl
-@[simp] theorem neg_x : (-a).x = -a.x := rfl
-@[simp] theorem sub_x : (a - b).x = a.x - b.x := rfl
-@[simp] theorem mul_x : (a * b).x = a.c * b.x + a.x * b.c := rfl
-@[simp] theorem natCast_x : (n : A3 k).x = 0 := rfl
-@[simp] theorem intCast_x : (z : A3 k).x = 0 := rfl
-@[simp] theorem nsmul_x : (n • a).x = (n : k) * a.x := rfl
-@[simp] theorem zsmul_x : (z • a).x = (z : k) * a.x := rfl
-@[simp] theorem zero_y : (0 : A3 k).y = 0 := rfl
-@[simp] theorem one_y : (1 : A3 k).y = 0 := rfl
-@[simp] theorem add_y : (a + b).y = a.y + b.y := rfl
-@[simp] theorem neg_y : (-a).y = -a.y := rfl
-@[simp] theorem sub_y : (a - b).y = a.y - b.y := rfl
-@[simp] theorem mul_y : (a * b).y = a.c * b.y + a.y * b.c := rfl
-@[simp] theorem natCast_y : (n : A3 k).y = 0 := rfl
-@[simp] theorem intCast_y : (z : A3 k).y = 0 := rfl
-@[simp] theorem nsmul_y : (n • a).y = (n : k) * a.y := rfl
-@[simp] theorem zsmul_y : (z • a).y = (z : k) * a.y := rfl
-@[simp] theorem zero_xx : (0 : A3 k).xx = 0 := rfl
-@[simp] theorem one_xx : (1 : A3 k).xx = 0 := rfl
-@[simp] theorem add_xx : (a + b).xx = a.xx + b.xx := rfl
-@[simp] theorem neg_xx : (-a).xx = -a.xx := rfl
-@[simp] theorem sub_xx : (a - b).xx = a.xx - b.xx := rfl
-@[simp] theorem mul_xx : (a * b).xx = a.c * b.xx + a.xx * b.c + a.x * b.x := rfl
-@[simp] theorem natCast_xx : (n : A3 k).xx = 0 := rfl
-@[simp] theorem intCast_xx : (z : A3 k).xx = 0 := rfl
-@[simp] theorem nsmul_xx : (n • a).xx = (n : k) * a.xx := rfl
-@[simp] theorem zsmul_xx : (z • a).xx = (z : k) * a.xx := rfl
-@[simp] theorem zero_xy : (0 : A3 k).xy = 0 := rfl
-@[simp] theorem one_xy : (1 : A3 k).xy = 0 := rfl
-@[simp] theorem add_xy : (a + b).xy = a.xy + b.xy := rfl
-@[simp] theorem neg_xy : (-a).xy = -a.xy := rfl
-@[simp] theorem sub_xy : (a - b).xy = a.xy - b.xy := rfl
-@[simp] theorem mul_xy : (a * b).xy = a.c * b.xy + a.xy * b.c + a.x * b.y + a.y * b.x := rfl
-@[simp] theorem natCast_xy : (n : A3 k).xy = 0 := rfl
-@[simp] theorem intCast_xy : (z : A3 k).xy = 0 := rfl
-@[simp] theorem nsmul_xy : (n • a).xy = (n : k) * a.xy := rfl
-@[simp] theorem zsmul_xy : (z • a).xy = (z : k) * a.xy := rfl
-@[simp] theorem zero_yy : (0 : A3 k).yy = 0 := rfl
-@[simp] theorem one_yy : (1 : A3 k).yy = 0 := rfl
-@[simp] theorem add_yy : (a + b).yy = a.yy + b.yy := rfl
-@[simp] theorem neg_yy : (-a).yy = -a.yy := rfl
-@[simp] theorem sub_yy : (a - b).yy = a.yy - b.yy := rfl
-@[simp] theorem mul_yy : (a * b).yy = a.c * b.yy + a.yy * b.c + a.y * b.y := rfl
-@[simp] theorem natCast_yy : (n : A3 k).yy = 0 := rfl
-@[simp] theorem intCast_yy : (z : A3 k).yy = 0 := rfl
-@[simp] theorem nsmul_yy : (n • a).yy = (n : k) * a.yy := rfl
-@[simp] theorem zsmul_yy : (z • a).yy = (z : k) * a.yy := rfl
 
 instance : CommRing (A3 k) where
   add_assoc a b c := by apply A3.ext6 <;> simp [add_assoc]
@@ -576,6 +524,8 @@ instance : Algebra k (A3 k) := (ofk (k := k)).toAlgebra
 @[simp] theorem smul_yy (r : k) : (r • a).yy = r * a.yy := by
   rw [Algebra.smul_def]; simp [RingHom.algebraMap_toAlgebra, ofk]
 
+
+
 end A3
 
 namespace A3
@@ -604,7 +554,7 @@ instance : Nontrivial (A3 k) :=
 theorem pow_c (a : A3 k) (n : ℕ) : (a ^ n).c = a.c ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, mul_c, ih, pow_succ]
+  | succ n ih => rw [pow_succ, pow_succ, mul_def, ih]
 
 theorem isUnit_of_c_ne_zero (a : A3 k) (h : a.c ≠ 0) : IsUnit a := by
   set u : A3 k := ⟨a.c⁻¹, -a.x / a.c ^ 2, -a.y / a.c ^ 2,
@@ -654,6 +604,7 @@ theorem exists_indep : ∃ x y : A3 k, IsNilpotent x ∧ IsNilpotent y ∧
   · simpa using h1
   · simpa using h2
   · simpa using h3
+
 
 end A3
 
@@ -837,7 +788,10 @@ theorem key (S : Set ℕ) (N : ℕ) (h : (X : k[X]) ^ N ∈ monomialSubalgebra k
     have h2 : (⇑e.toLinearEquiv.toLinearMap ∘ ![x * x, x * y, y * y]) =
         ![e x * e x, e x * e y, e y * e y] := by
       ext i
-      fin_cases i <;> simp [map_mul]
+      fin_cases i
+      · change e.toLinearEquiv.toLinearMap (x * x) = e x * e x; exact e.toAlgHom.map_mul _ _
+      · change e.toLinearEquiv.toLinearMap (x * y) = e x * e y; exact e.toAlgHom.map_mul _ _
+      · change e.toLinearEquiv.toLinearMap (y * y) = e y * e y; exact e.toAlgHom.map_mul _ _
     rwa [h2] at h1
   have h3le : 3 ≤ hQfin.toFinset.card := by
     have hsub : Submodule.span k (Set.range ![e x * e x, e x * e y, e y * e y]) ≤ V2 := by
@@ -1008,14 +962,6 @@ theorem key (S : Set ℕ) (N : ℕ) (h : (X : k[X]) ^ N ∈ monomialSubalgebra k
   · rw [← c2a, ← cab]; exact hcast _ W2a _ Wab hd13
   · rw [← c2a, ← c2b]; exact hcast _ W2a _ W2b hd14
   · rw [← cab, ← c2b]; exact hcast _ Wab _ W2b hd15
-
-/-- The theorem of the statement file, for the concrete ring `k[x,y]/(x,y)^3`. -/
-theorem A3_not_monomialForm (k : Type) [Field k] :
-    ¬ ∃ (S : Set ℕ) (N : ℕ) (h : (X : k[X]) ^ N ∈ monomialSubalgebra k S),
-      Nonempty (A3 k ≃ₐ[k] (monomialSubalgebra k S ⧸
-        Ideal.span {(⟨(X : k[X]) ^ N, h⟩ : monomialSubalgebra k S)})) := by
-  rintro ⟨S, N, h, ⟨e⟩⟩
-  exact key S N h e
 
 end MSE384902
 
