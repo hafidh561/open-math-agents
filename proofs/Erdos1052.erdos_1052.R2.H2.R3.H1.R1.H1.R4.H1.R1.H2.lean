@@ -155,15 +155,10 @@ theorem mersenne_leaf_loss (T : Finset ℕ)
   apply leaf_loss T _ (Finset.filter_subset _ _) oddPrime
   · intro p hp
     obtain ⟨hpT,hpN⟩ := Finset.mem_sdiff.mp hp
-    simpa only [Nat.add_comm 1] using
+    simpa [Nat.add_comm 1] using
       (closed p hpT).resolve_left (fun h => hpN (Finset.mem_filter.mpr ⟨hpT,h⟩))
-  · simpa only [Nat.add_comm 1] using uniqueParent
+  · simpa [Nat.add_comm 1] using uniqueParent
 
-end UnitaryDyadic
-
-namespace UnitaryDyadic
-
-open scoped Classical
 
 /-- The dyadic mass of distinct odd indices starting at b. -/
 theorem odd_geometric_tail (K : Finset ℕ) (b : ℕ)
@@ -186,6 +181,30 @@ theorem odd_geometric_tail (K : Finset ℕ) (b : ℕ)
     have lepow := pow_le_pow_of_le_one (by norm_num : (0:ℚ) ≤ 1/2) (by norm_num : (1/2 : ℚ) ≤ 1) (large k hk)
     linarith
 
+private theorem tail_charge_from (L : Finset ℕ) (b : ℕ)
+    (shape : ∀ p ∈ L, ∃ k : ℕ, b ≤ k ∧ Odd k ∧ 1+p = 2^k) :
+    (∑ p ∈ L, 2/((p:ℚ)+1)) ≤ (8/3 : ℚ)*(1/2 : ℚ)^b := by
+  classical
+  choose! j jb jo js using shape
+  have inj : Set.InjOn j L := by
+    intro u hu v hv same
+    have eq : 1+u = 1+v := (js u hu).trans ((congrArg ((2:ℕ)^·) same).trans (js v hv).symm)
+    omega
+  have indexes (k : ℕ) (hk : k ∈ L.image j) : b ≤ k ∧ Odd k := by
+    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hk
+    exact ⟨jb p hp, jo p hp⟩
+  have cost := odd_geometric_tail (L.image j) b (fun k hk => (indexes k hk).1) (fun k hk => (indexes k hk).2)
+  rw [Finset.sum_image inj] at cost
+  have total : (∑ p ∈ L, 2/((p:ℚ)+1)) = 2*(∑ p ∈ L, (1/2 : ℚ)^(j p)) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl ?_
+    intro p hp
+    have cast : 1+(p:ℚ) = 2^(j p) := by exact_mod_cast js p hp
+    rw [add_comm (p:ℚ) 1,cast,div_pow,one_pow]
+    ring
+  linarith only [total,cost]
+
+
 /-- A Mersenne terminal above 2^d whose exponent differs from d+1 costs
 part of a geometric tail with ratio 1/4, since its exponent is an odd prime. -/
 theorem missing_first_leaf_charge (T : Finset ℕ) {d : ℕ}
@@ -195,50 +214,28 @@ theorem missing_first_leaf_charge (T : Finset ℕ) {d : ℕ}
       (2/3 : ℚ)*(1/2 : ℚ)^d := by
   classical
   let L := T.filter (fun q => ∃ k : ℕ, 1+q = 2^k)
-  let j (p : ℕ) := (1+p).factorization 2
-  have shape (p : ℕ) (hp : p ∈ L) : 1+p = 2^(j p) := by
-    obtain ⟨k, hk⟩ := (Finset.mem_filter.mp hp).2
-    have hj : j p = k := by
-      dsimp only [j]
-      rw [hk]
-      exact Nat.factorization_pow_self Nat.prime_two
-    rwa [hj]
-  have indexes (p : ℕ) (hp : p ∈ L) : d+2 ≤ j p ∧ Odd (j p) := by
-    have hpT := (Finset.mem_filter.mp hp).1
-    have big := large p hpT
-    have pow_gt : 2^d < (2:ℕ)^(j p) := by rw [← shape p hp]; omega
-    have j_gt := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp pow_gt
-    have jb : j p ≠ d+1 := by
+  have more (p : ℕ) (hp : p ∈ L) : ∃ k : ℕ, d+2 ≤ k ∧ Odd k ∧ 1+p = 2^k := by
+    obtain ⟨hpT,k,hk⟩ := Finset.mem_filter.mp hp
+    have kgt : d < k := by
+      apply (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp
+      calc (2:ℕ)^d < p := large p hpT
+        _ < p+1 := Nat.lt_succ_self p
+        _ = 2^k := by omega
+    have kne : k ≠ d+1 := by
       intro e
-      have val := shape p hp
-      rw [e] at val
-      exact missing (show 2^(d+1)-1 ∈ T from (by simpa [show 2^(d+1)-1 = p by omega] using hpT))
-    have mers : mersenne (j p) = p := by
-      dsimp only [mersenne]
-      have := shape p hp
-      omega
-    have prime := Nat.Prime.of_mersenne (mers ▸ hT p hpT)
-    exact ⟨by omega, prime.odd_of_ne_two (by omega)⟩
-  have inj : Set.InjOn j L := by
-    intro u hu v hv same
-    have eq : 1+u = 1+v := (shape u hu).trans ((congrArg ((2:ℕ)^·) same).trans (shape v hv).symm)
+      refine missing ?_
+      rw [e] at hk
+      have hpv : p = 2^(d+1)-1 := Nat.eq_sub_of_add_eq (by rw [Nat.add_comm]; exact hk)
+      rwa [← hpv]
+    have mers : mersenne k = p := by dsimp only [mersenne]; omega
+    have pk := Nat.Prime.of_mersenne (mers ▸ hT p hpT)
+    refine ⟨k, by omega, pk.odd_of_ne_two ?_, hk⟩
+    intro e
+    rw [e] at kgt
     omega
-  have all (k : ℕ) (hk : k ∈ L.image j) : d+2 ≤ k ∧ Odd k := by
-    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hk
-    exact indexes p hp
-  have tail := odd_geometric_tail (L.image j) (d+2) (fun k hk => (all k hk).1) (fun k hk => (all k hk).2)
-  rw [Finset.sum_image inj] at tail
-  have total : (∑ p ∈ L, 2/((p:ℚ)+1)) = 2*(∑ p ∈ L, (1/2 : ℚ)^(j p)) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro p hp
-    have cast : 1+(p:ℚ) = 2^(j p) := by exact_mod_cast shape p hp
-    rw [add_comm (p:ℚ) 1, cast, div_pow, one_pow]
-    ring
-  change (∑ p ∈ L, _) ≤ _
-  rw [total]
-  rw [pow_add] at tail
-  linarith
+  have tail := tail_charge_from L (d+2) more
+  calc (∑ p ∈ L, 2/((p:ℚ)+1)) ≤ (8/3)*(1/2 : ℚ)^(d+2) := tail
+    _ = (2/3)*(1/2 : ℚ)^d := by rw [pow_add]; ring
 
 /-- Between exponent d and at least 3d, the exact binary ratio incurs more
 reciprocal loss than all Mersenne exponents strictly above d+1 can supply. -/
@@ -281,11 +278,6 @@ theorem forced_mersenne_in_extension {d a : ℕ} (T : Finset ℕ)
   rw [ratio] at tree
   exact (not_lt_of_ge (tree.trans charge)) (extension_gap hd ha)
 
-end UnitaryDyadic
-
-namespace UnitaryDyadic
-open scoped Classical
-
 /-- Remove one terminal m before charging the remaining forest. If its only
 possible parent is at least B*m-1, that path costs at most (1+2/B)/(m+1). -/
 theorem prune_one_terminal (T : Finset ℕ) {m B : ℕ} (hm : m ∈ T) (hB : 0 < B)
@@ -313,10 +305,10 @@ theorem prune_one_terminal (T : Finset ℕ) {m B : ℕ} (hm : m ∈ T) (hB : 0 <
       have ne : q ≠ m := by
         rintro rfl
         exact hn (Finset.mem_union_right L (Finset.mem_filter.mpr ⟨hR,dv⟩))
-      exact ⟨q,Finset.mem_erase.mpr ⟨ne,hq⟩,by simpa only [Nat.add_comm 1] using dv⟩
+      exact ⟨q,Finset.mem_erase.mpr ⟨ne,hq⟩,by simpa [Nat.add_comm 1] using dv⟩
     · intro q hq p hp r hr h1 h2
-      exact uniqueParent q (sub hq) p (sub hp) r (sub hr) (by simpa only [Nat.add_comm 1] using h1)
-        (by simpa only [Nat.add_comm 1] using h2)
+      exact uniqueParent q (sub hq) p (sub hp) r (sub hr) (by simpa [Nat.add_comm 1] using h1)
+        (by simpa [Nat.add_comm 1] using h2)
   have disj : Disjoint L W := by
     refine Finset.disjoint_left.mpr ?_
     intro p hp hw
@@ -359,31 +351,6 @@ theorem prune_one_terminal (T : Finset ℕ) {m B : ℕ} (hm : m ∈ T) (hB : 0 <
   rw [← Finset.mul_prod_erase T v hm]
   change 1 - v m * (∏ p ∈ R, v p) ≤ _ + ∑ p ∈ L, w p
   linarith only [applyTree, exactCost, oldCharge]
-
-/-- Uniform bound for the reciprocal loss charges of distinct Mersenne leaves
-when all their odd exponents are at least b. -/
-private theorem tail_charge_from (L : Finset ℕ) (b : ℕ)
-    (shape : ∀ p ∈ L, ∃ k : ℕ, b ≤ k ∧ Odd k ∧ 1+p = 2^k) :
-    (∑ p ∈ L, 2/((p:ℚ)+1)) ≤ (8/3 : ℚ)*(1/2 : ℚ)^b := by
-  classical
-  choose! j jb jo js using shape
-  have inj : Set.InjOn j L := by
-    intro u hu v hv same
-    have eq : 1+u = 1+v := (js u hu).trans ((congrArg ((2:ℕ)^·) same).trans (js v hv).symm)
-    omega
-  have indexes (k : ℕ) (hk : k ∈ L.image j) : b ≤ k ∧ Odd k := by
-    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hk
-    exact ⟨jb p hp, jo p hp⟩
-  have cost := odd_geometric_tail (L.image j) b (fun k hk => (indexes k hk).1) (fun k hk => (indexes k hk).2)
-  rw [Finset.sum_image inj] at cost
-  have total : (∑ p ∈ L, 2/((p:ℚ)+1)) = 2*(∑ p ∈ L, (1/2 : ℚ)^(j p)) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl ?_
-    intro p hp
-    have cast : 1+(p:ℚ) = 2^(j p) := by exact_mod_cast js p hp
-    rw [add_comm (p:ℚ) 1,cast,div_pow,one_pow]
-    ring
-  linarith only [total,cost]
 
 /-- The first fresh Mersenne leaf must have a parent with quotient two, four,
 or six. A quotient at least eight leaves too large a gap to reach the target. -/
@@ -459,9 +426,6 @@ theorem short_parent_in_extension {d a : ℕ} (T : Finset ℕ)
   change (∑ p ∈ L, _) ≤ (8/3)*(y*(1/2:ℚ)^3) at tail
   linarith only [far,tail,gt]
 
-end UnitaryDyadic
-
-namespace UnitaryDyadic
 
 /-- If every fresh shift avoids the old prime 3, the small parent of the
 first Mersenne leaf has exactly twice that leaf as its successor. -/
@@ -487,7 +451,7 @@ theorem forced_second_prime {d a : ℕ} (T : Finset ℕ)
   have twoMod : 2^(d+1) ≡ 2 [MOD 3] := by
     obtain ⟨j,hj⟩ := expOdd
     rw [hj,pow_succ,pow_mul]
-    simpa only [one_pow,one_mul] using ((show (2:ℕ)^2 ≡ 1 [MOD 3] by decide).pow j).mul_right 2
+    simpa [one_pow,one_mul] using ((show (2:ℕ)^2 ≡ 1 [MOD 3] by decide).pow j).mul_right 2
   have mres : m%3=1 := by change 2^(d+1)%3=2%3 at twoMod; omega
   obtain ⟨p,hp,dvd,small⟩ := short_parent_in_extension T hd ha large oddPrime closed uniqueParent ratio
   change m ∣ 1+p at dvd
@@ -495,7 +459,7 @@ theorem forced_second_prime {d a : ℕ} (T : Finset ℕ)
   obtain ⟨k,hk⟩ := dvd
   have kbelow : k < 8 := by
     apply (Nat.mul_lt_mul_left mpos).mp
-    simpa only [←hk,Nat.mul_comm m 8] using small
+    simpa [←hk,Nat.mul_comm m 8] using small
   have kpos : 0 < k := by
     by_contra! zero
     simp [show k=0 by omega] at hk
@@ -511,7 +475,7 @@ theorem forced_second_prime {d a : ℕ} (T : Finset ℕ)
   · rw [eq] at hk
     have power : (2:ℕ)^(d+2)= (2^(d+1))*2 := pow_succ 2 (d+1)
     have result : 2^(d+2)-3=p := by omega
-    simpa only [result] using hp
+    simpa [result] using hp
   · rw [eq] at hk
     have divides3 : 3 ∣ p := by omega
     have deq := (Nat.prime_dvd_prime_iff_eq Nat.prime_three (oddPrime p hp).1).mp divides3
@@ -530,7 +494,7 @@ theorem composite_second_of_six_mod_ten {d : ℕ} (res : d % 10 = 6) :
     rw [de, pow_add, pow_mul]
     have one := ((show (2:ℕ)^10 ≡ 1 [MOD 11] by decide).pow (d/10)).mul_right ((2:ℕ)^8)
     apply (one.trans ?_)
-    simpa only [one_pow,one_mul] using (show (2:ℕ)^8 ≡ 3 [MOD 11] by decide)
+    simpa [one_pow,one_mul] using (show (2:ℕ)^8 ≡ 3 [MOD 11] by decide)
   have size : 2^8 ≤ (2:ℕ)^(d+2) := Nat.pow_le_pow_right (by decide) (by omega)
   have dv : 11 ∣ 2^(d+2)-3 := by
     change 2^(d+2)%11 = 3%11 at cong
@@ -539,12 +503,6 @@ theorem composite_second_of_six_mod_ten {d : ℕ} (res : d % 10 = 6) :
   have eq := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 11) prime).mp dv
   omega
 
-end UnitaryDyadic
-
-/- Allocation of a factored source, following drdedge's merged
-LeafArithmetic.partition_source, commit 3b18bad765339008102c06f8a7a18ac6f8b0dcf2. -/
-
-namespace UnitaryDyadic
 open Finset
 
 theorem split_two_sources (P : Finset ℕ) (F G M : ℕ)
@@ -629,7 +587,7 @@ theorem partition_binary (T : Finset ℕ) (F G k : ℕ)
     obtain ⟨pp,ne⟩ := prime p hp
     exact ⟨pp,lt_of_le_of_ne pp.two_le ne.symm⟩
   obtain ⟨L,R,dis,un,C,D,eq,first,last⟩ := split_two_sources T F G (2^k) hpr
-    (by simpa only [Nat.add_comm 1] using balance)
+    (by simpa [Nat.add_comm 1] using balance)
   obtain ⟨s,_,cs⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
     (show C ∣ 2^k from eq ▸ dvd_mul_right C D)
   obtain ⟨t,_,dt⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
@@ -637,12 +595,22 @@ theorem partition_binary (T : Finset ℕ) (F G k : ℕ)
   rw [cs,dt,← pow_add] at eq
   have sums := (Nat.pow_right_injective (by decide : 2 ≤ 2)) eq
   refine ⟨L,R,s,t,dis,un,sums,?_,?_⟩
-  · simpa only [Nat.add_comm 1,cs] using first
-  · simpa only [Nat.add_comm 1,dt] using last
+  · simpa [Nat.add_comm 1,cs] using first
+  · simpa [Nat.add_comm 1,dt] using last
 
 end UnitaryDyadic
 namespace UnitaryExtension
 open scoped BigOperators
+
+private theorem child_of_fresh {Q k p q : ℕ} {T : Finset ℕ} (pr : ∀ z ∈ T, z.Prime)
+    (bal : Q*(∏ z ∈ T, (1+z))=2^k*(∏ z ∈ T, z))
+    (hp : p ∈ T) (hq : q.Prime) (q2 : q ≠ 2) (dv : q ∣ 1+p) : q ∈ T := by
+  have div := dvd_mul_of_dvd_right (dv.trans (Finset.dvd_prod_of_mem (fun z : ℕ => 1+z) hp)) Q
+  rw [bal] at div
+  rcases hq.dvd_mul.mp div with h|h
+  · exact False.elim (q2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h)))
+  · obtain ⟨t,ht,e⟩ := (hq.prime.dvd_finsetProd_iff _).mp h
+    exact ((Nat.prime_dvd_prime_iff_eq hq (pr t ht)).mp e) ▸ ht
 
 theorem fresh_closed {Q k : ℕ} {T : Finset ℕ} (primeT : ∀ q ∈ T, q.Prime)
     (bal : Q*(∏ p ∈ T, (1+p))=2^k*(∏ p ∈ T, p)) :
@@ -654,20 +622,14 @@ theorem fresh_closed {Q k : ℕ} {T : Finset ℕ} (primeT : ∀ q ∈ T, q.Prime
   · obtain ⟨q,hq,hdiv⟩ := Nat.exists_prime_and_dvd he
     have q2 : q ≠ 2 := by rintro rfl; exact Nat.not_dvd_ordCompl Nat.prime_two (by omega) hdiv
     have dq := hdiv.trans (Nat.ordCompl_dvd (1+p) 2)
-    have dv := dvd_mul_of_dvd_right (dq.trans (Finset.dvd_prod_of_mem (fun t : ℕ => 1+t) hp)) Q
-    rw [bal] at dv
-    rcases hq.dvd_mul.mp dv with h | h
-    · exact False.elim (q2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h)))
-    · obtain ⟨t,ht,eq⟩ := (hq.prime.dvd_finsetProd_iff _).mp h
-      have et := (Nat.prime_dvd_prime_iff_eq hq (primeT t ht)).mp eq
-      exact Or.inr ⟨q,et ▸ ht,dq⟩
+    exact Or.inr ⟨q, child_of_fresh primeT bal hp hq q2 dq, dq⟩
 
 theorem fresh_ratio {d a Q : ℕ} {T : Finset ℕ} (da : d ≤ a)
     (fac : 2^a+1=(2^d+1)*Q) (bal : Q*(∏ p ∈ T, (1+p)) = 2^(a-d)*(∏ p ∈ T, p)) :
     (∏ p ∈ T, (p:ℚ)/(p+1)) = ((2:ℚ)^a+1)*2^d/((2^d+1)*2^a) := by
   have f : (2:ℚ)^a+1=(2^d+1)*Q := by exact_mod_cast fac
   have b : (Q:ℚ)*(∏ p ∈ T, (1+(p:ℚ)))=2^(a-d)*(∏ p ∈ T, (p:ℚ)) := by
-    simpa only [Nat.cast_mul, Nat.cast_prod, Nat.cast_add, Nat.cast_one, Nat.cast_pow, Nat.cast_ofNat] using congrArg (fun n : ℕ => (n:ℚ)) bal
+    simpa [Nat.cast_mul, Nat.cast_prod, Nat.cast_add, Nat.cast_one, Nat.cast_pow, Nat.cast_ofNat] using congrArg (fun n : ℕ => (n:ℚ)) bal
   have split : (2:ℚ)^(a-d)*2^d=2^a := by rw [←pow_add,Nat.sub_add_cancel da]
   rw [Finset.prod_div_distrib]
   have pos : (0:ℚ) < ∏ p ∈ T, (1+(p:ℚ)) := Finset.prod_pos (by intros; positivity)
@@ -698,17 +660,6 @@ theorem fresh_large {a d : ℕ} {T : Finset ℕ}
 
 end UnitaryExtension
 namespace NeutralExtension
-private theorem child_of_fresh {Q k p q : ℕ} {T : Finset ℕ} (pr : ∀ z ∈ T, z.Prime)
-    (bal : Q*(∏ z ∈ T, (1+z))=2^k*(∏ z ∈ T, z))
-    (hp : p ∈ T) (hq : q.Prime) (q2 : q ≠ 2) (dv : q ∣ 1+p) : q ∈ T := by
-  have div := dvd_mul_of_dvd_right (dv.trans (Finset.dvd_prod_of_mem (fun z : ℕ => 1+z) hp)) Q
-  rw [bal] at div
-  rcases hq.dvd_mul.mp div with h|h
-  · exact False.elim (q2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h)))
-  · obtain ⟨t,ht,e⟩ := (hq.prime.dvd_finsetProd_iff _).mp h
-    exact ((Nat.prime_dvd_prime_iff_eq hq (pr t ht)).mp e) ▸ ht
-
-
 theorem source_baseline {d a F s : ℕ} {T : Finset ℕ} (da : d≤a)
     (prime : ∀ q ∈ T, q.Prime) (factor : 2^a+1=(2^d+1)*F)
     (group : F*(∏ q ∈ T, (1+q)) = 2^s*(∏ q ∈ T, q)) : a-d ≤ s := by
@@ -724,8 +675,6 @@ theorem source_baseline {d a F s : ℕ} {T : Finset ℕ} (da : d≤a)
   have one : 1 ≤ (2:ℕ)^d := Nat.one_le_pow _ _ (by decide)
   nlinarith only [factor,powers,enough, Nat.mul_le_mul_left (2^s) one]
 
-end NeutralExtension
-namespace NeutralExtension
 
 abbrev Neutral (d a : ℕ) : Prop := ∃ (Q : ℕ) (T : Finset ℕ),
   (∀ p ∈ T, p.Prime ∧ p ≠ 2) ∧ (2^d+1)*Q=2^a+1 ∧
@@ -737,9 +686,9 @@ theorem split {d a j k : ℕ} (_hd : 0 < d) (oj : Odd j) (ok : Odd k)
   have dm : d ≤ d*j := Nat.le_mul_of_pos_right _ oj.pos
   have ma : d*j ≤ a := ha ▸ Nat.le_mul_of_pos_right _ ok.pos
   obtain ⟨F,f⟩ : 2^d+1 ∣ (2^(d*j)+1:ℕ) := by
-    simpa only [one_pow,←pow_mul] using oj.nat_add_dvd_pow_add_pow (2^d) 1
+    simpa [one_pow,←pow_mul] using oj.nat_add_dvd_pow_add_pow (2^d) 1
   obtain ⟨G,g⟩ : 2^(d*j)+1 ∣ (2^a+1:ℕ) := by
-    rw [ha]; simpa only [one_pow,←pow_mul] using ok.nat_add_dvd_pow_add_pow (2^(d*j)) 1
+    rw [ha]; simpa [one_pow,←pow_mul] using ok.nat_add_dvd_pow_add_pow (2^(d*j)) 1
   have qe : Q=F*G := by
     apply Nat.eq_of_mul_eq_mul_left (by positivity : 0 < 2^d+1)
     rw [factor,g,f,Nat.mul_assoc]
@@ -787,7 +736,7 @@ theorem forced_pair {d a : ℕ} (hd : 5≤d) (ha : 3*d≤a) (n : Neutral d a) :
   have closed := UnitaryExtension.fresh_closed (fun z hz => (pr z hz).1) bal
   have uniq := one_parent pr bal
   have no3 (p) (hp : p∈T) (dv : 3 ∣ 1+p) : False := by
-    have small := child_of_fresh (fun z hz => (pr z hz).1) bal hp (by decide : Nat.Prime 3) (by decide) dv
+    have small := UnitaryExtension.child_of_fresh (fun z hz => (pr z hz).1) bal hp (by decide : Nat.Prime 3) (by decide) dv
     have := large 3 small
     have : 32 ≤ (2:ℕ)^d := (Nat.pow_le_pow_right (by decide) hd : 2^5 ≤ (2:ℕ)^d)
     omega
@@ -865,10 +814,6 @@ theorem exists_height : ∃ h : ℕ → ℕ, h 2 = 1 ∧
     have hb := bound n.primeFactorsList fun q hq => primeBound q (Nat.prime_of_mem_primeFactorsList hq)
     rwa [Nat.prod_primeFactorsList hn] at hb
 
-end UnitaryDyadic
-
-
-namespace UnitaryDyadic
 
 /- The factorization through pair_identity is from @Rexarrior, reduction R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H4.R2. -/
 /- Divisor-product lemmas adapted from @wtho704's Erdos1052Mersenne,
@@ -994,7 +939,7 @@ theorem excess_mono (h : ℕ → ℕ)
     {d m : ℕ} (_hd : 0 < d) (hm : Odd m) :
     h (2^d+1) - d ≤ h (2^(d*m)+1) - d*m := by
   have dv : 2^d+1 ∣ (2^(d*m)+1 : ℕ) := by
-    simpa only [one_pow, ←pow_mul] using hm.nat_add_dvd_pow_add_pow (2^d) 1
+    simpa [one_pow, ←pow_mul] using hm.nat_add_dvd_pow_add_pow (2^d) 1
   obtain ⟨t, ht⟩ := dv
   have htpos : 0 < t := by by_contra! hz; simp [show t=0 by omega] at ht
   have md : d ≤ d*m := Nat.le_mul_of_pos_right _ hm.pos
@@ -1259,74 +1204,8 @@ theorem consecutive_bases_impossible (s t q : ℕ) (pq : q.Prime) (q3 : q ≠ 3)
     exact prime_failure (bound.trans pos) (evenX.mul_right q)
       (forbidden_of_mod_eq (eq.mul (Nat.mod_modEq q 15)) failure) both.2
 
-end UnitaryDyadic
-namespace UnitaryDyadic
-
-/-- The multiplier is the unique odd prime divisor of the base. -/
-theorem unique_multiplier {N : ℕ → ℕ → Prop}
-    (split_interval : ∀ {d a j k : ℕ}, 0 < d → Odd j → Odd k →
-      a=(d*j)*k → N d a → N d (d*j) ∧ N (d*j) a)
-    (pair_at : ∀ {d a : ℕ}, 5≤d → 3*d≤a → N d a →
-      (d+1).Prime ∧ (2^(d+2)-3 : ℕ).Prime)
-    {b m : ℕ} (start : 5≤b) (no3 : ¬ 3∣m) (n : N b (b*m))
-    (shape : ∃ q e s t : ℕ, q.Prime ∧ Odd q ∧ 0<e ∧ m=q^e ∧ b=2^s*q^t) :
-    m.Prime ∧ Odd m ∧ m∣b ∧
-      ∀ r : ℕ, r.Prime → Odd r → r∣b → r=m := by
-  obtain ⟨q,e,s,t,pq,oq,ep,rfl,base⟩ := shape
-  cases e with
-  | zero => omega
-  | succ f =>
-    have three : 3≤q := by
-      have lo := pq.two_le
-      obtain ⟨r,eqn⟩ := oq
-      omega
-    have divides : q ∣ q^(f+1) := dvd_pow_self q (by omega)
-    have q3 : q≠3 := fun eqn => no3 (eqn ▸ divides)
-    have lo := three.trans (Nat.le_of_dvd (pow_pos pq.pos _) divides)
-    have gap : 3*b ≤ b*q^(f+1) := by
-      rw [Nat.mul_comm 3 b]
-      exact Nat.mul_le_mul_left _ lo
-    have first := pair_at start gap n
-    have evenB : Even b := by
-      obtain ⟨r,eqn⟩ := first.1.odd_of_ne_two (by omega)
-      exact ⟨r,by omega⟩
-    have one : f=0 := by
-      by_contra nz
-      have htop : b*q^(f+1)=(b*q)*q^f := by rw [pow_succ]; ring
-      have next := (split_interval (by omega : 0<b) oq (oq.pow (n:=f)) htop n).2
-      have further := three.trans (Nat.le_of_dvd (pow_pos pq.pos _) (dvd_pow_self q nz))
-      have gap' : 3*(b*q) ≤ b*q^(f+1) := by
-        rw [htop,Nat.mul_comm 3 (b*q)]
-        exact Nat.mul_le_mul_left _ further
-      have second := pair_at (start.trans (Nat.le_mul_of_pos_right _ pq.pos)) gap' next
-      have excluded := consecutive_bases_impossible s t q pq q3 (base ▸ start) (base ▸ evenB)
-      rw [←base] at excluded
-      exact excluded ⟨first,second⟩
-    subst f
-    rw [pow_one]
-    by_cases z : t=0
-    · subst t
-      simp only [pow_zero,mul_one] at base
-      exact False.elim (binary_base_impossible s (base ▸ start) (base ▸ first))
-    · have qb : q∣b := base ▸ dvd_mul_of_dvd_right (dvd_pow_self q z) (2^s)
-      refine ⟨pq,oq,qb,?_⟩
-      intro r pr oddr rb
-      rw [base] at rb
-      rcases pr.dvd_mul.mp rb with two | qpow
-      · have rt := pr.dvd_of_dvd_pow two
-        have eqn := (Nat.prime_dvd_prime_iff_eq pr Nat.prime_two).mp rt
-        exact False.elim ((by decide : ¬Odd (2:ℕ)) (eqn ▸ oddr))
-      · exact (Nat.prime_dvd_prime_iff_eq pr pq).mp (pr.dvd_of_dvd_pow qpow)
 
 end UnitaryDyadic
-
-/-- A proper neutral extension picks out the unique odd prime dividing its base. -/
-theorem NeutralExtension.unique_extension_multiplier {b m : ℕ} (hb : 5 ≤ b)
-    (large : 1 < m) (odd : Odd m) (no3 : ¬ 3 ∣ m) (ext : Neutral b (b*m)) :
-    m.Prime ∧ Odd m ∧ m ∣ b ∧ ∀ r : ℕ, r.Prime → Odd r → r ∣ b → r=m := by
-  obtain ⟨Q,D,pr,seed,bal⟩ := ext
-  exact UnitaryDyadic.unique_multiplier @NeutralExtension.split @NeutralExtension.forced_pair
-    hb no3 ⟨Q,D,pr,seed,bal⟩ (NeutralHeight.exponent_shape (by omega) large odd pr seed bal)
 
 namespace OddBlocks.Cubic
 /-- A cubic subquotient forces a full chain of primes between its size
@@ -1358,7 +1237,7 @@ lemma cubic_chain {a b Q : ℕ} {D : Finset ℕ} (hb : 5 ≤ b)
     have nq : q ≠ 2 := by
       intro eq
       have ev : 2 ∣ 2^i*(2^b-1 : ℕ) := dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega : i ≠ 0)) _
-      have : 2 ∣ 1+2^i*(2^b-1 : ℕ) := by simpa only [eq] using (show q ∣ 1+2^i*(2^b-1 : ℕ) from qdvd)
+      have : 2 ∣ 1+2^i*(2^b-1 : ℕ) := by simpa [eq] using (show q ∣ 1+2^i*(2^b-1 : ℕ) from qdvd)
       have := (Nat.dvd_add_left ev).mp this
       norm_num at this
     have all := qdvd.trans dv
@@ -1469,8 +1348,8 @@ lemma no_cubic_chain {b : ℕ} (hb : 5 ≤ b)
       exact eq_neg_of_add_eq_zero_left z
     dsimp only [C]
     push_cast [Nat.one_le_two_pow]
-    have piZ : (2:ZMod (x+1))*2^i = (x:ZMod (x+1))^2 := by simpa only [Nat.cast_mul,Nat.cast_ofNat,Nat.cast_pow] using congrArg (fun n : ℕ => (n : ZMod (x+1))) powi
-    have pbZ : (2:ZMod (x+1))^b = (x:ZMod (x+1))^5 := by simpa only [Nat.cast_ofNat,Nat.cast_pow] using congrArg (fun n : ℕ => (n : ZMod (x+1))) powb
+    have piZ : (2:ZMod (x+1))*2^i = (x:ZMod (x+1))^2 := by simpa [Nat.cast_mul,Nat.cast_ofNat,Nat.cast_pow] using congrArg (fun n : ℕ => (n : ZMod (x+1))) powi
+    have pbZ : (2:ZMod (x+1))^b = (x:ZMod (x+1))^5 := by simpa [Nat.cast_ofNat,Nat.cast_pow] using congrArg (fun n : ℕ => (n : ZMod (x+1))) powb
     rw [hx] at piZ pbZ
     linear_combination (2^(i) : ZMod (x+1)) * 2 * pbZ - 2 * piZ
   exact (Nat.dvd_prime cp).mp dv |>.elim (by omega) (by omega)
@@ -1490,13 +1369,6 @@ theorem no_three_multiplier {b m : ℕ} (hb : 5≤b) (odd : Odd m)
   apply OddBlocks.Cubic.no_cubic_chain hb
   exact OddBlocks.Cubic.cubic_chain
     hb pr cut bal seed.symm ot (by rw [mt,Nat.mul_assoc])
-
-/-- Every proper pure neutral interval from a base at least five multiplies
-by the unique odd prime divisor of that base. -/
-theorem unconditional_unique_multiplier {b m : ℕ} (hb : 5 ≤ b) (hm : 1 < m)
-    (odd : Odd m) (ext : Neutral b (b*m)) :
-    m.Prime ∧ Odd m ∧ m ∣ b ∧ ∀ r : ℕ, r.Prime → Odd r → r ∣ b → r=m :=
-  unique_extension_multiplier hb hm odd (no_three_multiplier hb odd ext) ext
 
 end NeutralExtension
 
@@ -1540,22 +1412,22 @@ theorem neutral_of_dyadic_payout {b m Q s : ℕ} {T : Finset ℕ} (om : Odd m)
   have Qpos : 0 < Q := by by_contra! z; rw [show Q=0 by omega] at factor; simp at factor
   have cp := Nat.mul_lt_mul_of_pos_left cap Qpos
   rw [bal] at cp
-  have size : 2^s < 2*Q := Nat.lt_of_mul_lt_mul_right (by simpa only [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using cp :
+  have size : 2^s < 2*Q := Nat.lt_of_mul_lt_mul_right (by simpa [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using cp :
     2^s*(∏ p ∈ T,p) < (2*Q)*(∏ p ∈ T,p))
   have high : s < (a-b)+1 := by
     apply (Nat.pow_lt_pow_iff_right (by decide : 1<2)).mp
     simpa [pow_succ,Nat.mul_comm] using size.trans_le (Nat.mul_le_mul_left 2 lim)
   have group : Q*(∏ p ∈ T, (1+p))=2^s*(∏ p ∈ T,p) := by
-    simpa only [Nat.add_comm 1] using bal
+    simpa [Nat.add_comm 1] using bal
   have low : a-b ≤ s := NeutralExtension.source_baseline ba (fun p hp => (prime p hp).1) factor group
   exact ⟨Q,T,(fun p hp => ⟨(prime p hp).1,(prime p hp).2.ne'⟩),factor.symm,
     (show s=a-b by omega) ▸ group⟩
 
 /-- A quotient crossing a composite odd multiplier spends an odd factor
 of its particular payout, independently of the rest of the completion. -/
-theorem composite_block_cost {b m Q D : ℕ} {T : Finset ℕ}
-    (hb : 5≤b) (om : Odd m) (big : 1 < m) (comp : ¬m.Prime) (dpos : 0<D)
-    (prime : ∀ p ∈ T, p.Prime ∧ 2<p) (factor : 2^(b*m)+1=(2^b+1)*Q)
+theorem composite_block_cost {b Q D x y : ℕ} {T : Finset ℕ}
+    (hb : 5≤b) (hx : x.Prime) (hy : y.Prime) (hox : Odd x) (hoy : Odd y) (dpos : 0<D)
+    (prime : ∀ p ∈ T, p.Prime ∧ 2<p) (factor : 2^(b*(x*y))+1=(2^b+1)*Q)
     (cap : (∏ p ∈ T,(p+1))<2*(∏ p ∈ T,p))
     (bal : Q*(∏ p ∈ T,(p+1))=D*(∏ p ∈ T,p)) : 0 < cardFactors (ordCompl[2] D) := by
   by_contra! nothing
@@ -1563,8 +1435,47 @@ theorem composite_block_cost {b m Q D : ℕ} {T : Finset ℕ}
   have one := (cardFactors_eq_zero_iff_eq_zero_or_one.mp zer).resolve_left (Nat.ordCompl_pos 2 dpos.ne').ne'
   have deq : D=2^D.factorization 2 := by simpa [one] using (Nat.ordProj_mul_ordCompl_eq_self D 2).symm
   rw [deq] at bal
+  have om : Odd (x*y) := hox.mul hoy
+  have big : 1 < x*y := by have := hx.two_le; have := hy.two_le; nlinarith
   have neutral := neutral_of_dyadic_payout om prime factor cap bal
-  exact comp (NeutralExtension.unconditional_unique_multiplier hb big om neutral).1
+  have ext := neutral
+  obtain ⟨Q',T',pr,seed,bal'⟩ := neutral
+  obtain ⟨q,e,j,k,pq,oq,ep,hmq,hbq⟩ := NeutralHeight.exponent_shape (by omega) big om pr seed bal'
+  have notprime : ¬(x*y).Prime := by
+    intro pp
+    rcases (Nat.dvd_prime pp).mp (dvd_mul_right x y) with h1 | h2
+    · exact hx.ne_one h1
+    · exact (Nat.mul_lt_mul_of_pos_left hy.one_lt hx.pos).ne (by simpa using h2)
+  have q3 : q ≠ 3 := by
+    rintro rfl
+    exact NeutralExtension.no_three_multiplier hb om ext (by rw [hmq]; exact dvd_pow_self 3 ep.ne')
+  rcases (by omega : e = 1 ∨ 2 ≤ e) with rfl | he2
+  · exact notprime (by rw [pow_one] at hmq; exact hmq.symm ▸ pq)
+  have hq3 : 3 ≤ q := by have h := pq.two_le; rcases oq with ⟨u,hu⟩; omega
+  have h3q : 3*q ≤ q^e := by
+    calc 3*q ≤ q*q := Nat.mul_le_mul_right q hq3
+      _ = q^2 := (pow_two q).symm
+      _ ≤ q^e := Nat.pow_le_pow_right (by omega) he2
+  have hpow : q^e = q*q^(e-1) := by
+    conv_lhs => rw [show e = e-1+1 by omega]
+    rw [pow_succ]
+    ring
+  have ha : b*(x*y) = (b*q)*q^(e-1) := by
+    rw [hmq, hpow]
+    ring
+  obtain ⟨h1,h2⟩ := NeutralExtension.split (d := b) (a := b*(x*y)) (j := q) (k := q^(e-1))
+    (by omega : 0<b) oq (oq.pow (n := e-1)) ha ext
+  have p1 := NeutralExtension.forced_pair hb (by simpa [Nat.mul_comm] using Nat.mul_le_mul_left b hq3) h1
+  have p2 := NeutralExtension.forced_pair (by nlinarith : 5 ≤ b*q)
+    (by rw [hmq]; simpa [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using Nat.mul_le_mul_left b h3q) h2
+  rcases k with _ | k
+  · have hb2 : b = 2^j := by rw [hbq, pow_zero, mul_one]
+    exact UnitaryDyadic.binary_base_impossible j (hb2 ▸ hb) (hb2 ▸ p1)
+  · have evenB : Even b := by
+      obtain ⟨r,hr⟩ := p1.1.odd_of_ne_two (by omega)
+      exact ⟨r, by omega⟩
+    rw [hbq] at p1 p2
+    exact UnitaryDyadic.consecutive_bases_impossible j (k+1) q pq q3 (hbq ▸ hb) (hbq ▸ evenB) ⟨p1,p2⟩
 
 /-- Every pair of odd factors beyond the bottom three consumes a fresh
 odd prime occurrence. The fixed binary base can be any positive integer. -/
@@ -1601,26 +1512,20 @@ theorem odd_factor_chain (B K : ℕ) (bpos : 0 < B) (L : List ℕ) :
           change 5 ≤ B*(z*(w*ws.prod))
           nlinarith only [Nat.mul_le_mul bpos (Nat.mul_le_mul z3 (Nat.mul_le_mul h2 wpos))]
     have om : Odd (x*y) := hx.2.mul hy.2
-    have comp : ¬(x*y).Prime := by
-      intro pp
-      rcases (Nat.dvd_prime pp).mp (dvd_mul_right x y) with one | same
-      · exact hx.1.ne_one one
-      · exact (Nat.mul_lt_mul_of_pos_left hy.1.one_lt hx.1.pos).ne (by simpa using same)
-    have big : 1 < x*y := by have := Nat.mul_le_mul hx.1.two_le hy.1.two_le; omega
     have div : (2:ℕ)^b+1 ∣ 2^(b*(x*y))+1 := by
-      simpa only [one_pow,←pow_mul] using om.nat_add_dvd_pow_add_pow (2^b) 1
+      simpa [one_pow,←pow_mul] using om.nat_add_dvd_pow_add_pow (2^b) 1
     obtain ⟨Q,factor⟩ := div
     have exp : B*(x::y::L).prod=b*(x*y) := by simp [b]; ring
     rw [exp,factor] at eqn
     have all : ((2^b+1)*K)*Q*(∏ p ∈ S, (p+1))=M*(∏ p ∈ S,p) := by
-      simpa only [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using eqn
+      simpa [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using eqn
     obtain ⟨U,V,_,un,C,D,cd,left,right⟩ := UnitaryDyadic.split_two_sources _ _ _ _ prime all
     have us : U ⊆ S := un ▸ Finset.subset_union_left
     have vs : V ⊆ S := un ▸ Finset.subset_union_right
     have pos : 0<C*D := cd ▸ mpos
     have cp : 0<C := Nat.pos_of_mul_pos_right pos
     have dp : 0<D := Nat.pos_of_mul_pos_left pos
-    have spent := composite_block_cost hb om big comp dp (fun p h => prime p (vs h)) factor
+    have spent := composite_block_cost hb hx.1 hy.1 hx.2 hy.2 dp (fun p h => prime p (vs h)) factor
       (cap_subset vs cap) right
     have prev := ih cp tail (fun p h => prime p (us h)) (cap_subset us cap) left
     rw [←cd,Nat.ordCompl_mul,cardFactors_mul (Nat.ordCompl_pos 2 cp.ne').ne' (Nat.ordCompl_pos 2 dp.ne').ne']
@@ -1644,7 +1549,7 @@ theorem fixed_core_odd_factors {a c : ℕ} {S : Finset ℕ}
     exact ⟨(hs p hp).1,lt_of_le_of_ne (hs p hp).1.two_le no2.symm⟩
   rw [OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1.sigma_power_two_times ha hc] at balance
   have eqn : (2^a+1)*C*(∏ p ∈ S,(p+1))=(2*(2^a*c))*(∏ p ∈ S,p) := by
-    simpa only [C,Nat.add_comm 1] using balance
+    simpa [C,Nat.add_comm 1] using balance
   have cap : (∏ p ∈ S,(p+1))<2*(∏ p ∈ S,p) := by
     have less : 2^a*c<(2^a+1)*C :=
       (by nlinarith only [hc.pos] : 2^a*c<(2^a+1)*c).trans_le (Nat.mul_le_mul_left _ cle)
@@ -1678,16 +1583,6 @@ theorem divisors_le_two_pow_factors {n : ℕ} (hn : n ≠ 0) :
   exact (n.factorization p).lt_two_pow_self
 
 end OddBlocks
-
-private theorem parent_R4_H1_solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H1_R4.H1 := by
-  intro c hc _
-  refine ⟨2^(2*ArithmeticFunction.cardFactors c+3),?_⟩
-  intro a S
-  dsimp only
-  intro ha _ _ hp hbal
-  have h := OddBlocks.fixed_core_odd_factors (by omega : 0<a) hc hp hbal
-  exact (OddBlocks.divisors_le_two_pow_factors (Nat.ordCompl_pos 2 (by omega : a≠0)).ne').trans
-    (Nat.pow_le_pow_right (by decide) h)
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R1_H1_R4_H1_R1.H2 := by
   intro K₁
