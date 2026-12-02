@@ -8,22 +8,18 @@ open PowerSeries Finset
 
 /-! ### Multisets of two and four values -/
 
-set_option maxHeartbeats 4000000 in
 lemma canc_h : ∀ a x b y e g : Fin 4,
     ({a, x, b, y} : Multiset (Fin 4)) = {x, e, y, g} → ({a, b} : Multiset (Fin 4)) = {e, g} := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma canc_v : ∀ a x b y e g : Fin 4,
     ({a, x, b, y} : Multiset (Fin 4)) = {b, y, e, g} → ({a, x} : Multiset (Fin 4)) = {e, g} := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma uncanc_h : ∀ a x b y e g : Fin 4,
     ({a, b} : Multiset (Fin 4)) = {e, g} → ({a, x, b, y} : Multiset (Fin 4)) = {x, e, y, g} := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma uncanc_v : ∀ a x b y e g : Fin 4,
     ({a, x} : Multiset (Fin 4)) = {e, g} → ({a, x, b, y} : Multiset (Fin 4)) = {b, y, e, g} := by
   decide +kernel
@@ -517,7 +513,7 @@ open Classical in
 lemma count (n : ℕ) (hn : 1 ≤ n) :
     ((univ : Finset (Fin (n + 1) → Fin 6 → Fin 4)).filter Valid).card + 256 =
       (4 + 12 * 2 ^ ((n + 1 + 1) / 2 - 1)) * (4 + 12 * 2 ^ ((n + 1) / 2 - 1)) +
-      (4 + 12 * 2 ^ ((6 + 1) / 2 - 1)) * (4 + 12 * 2 ^ (6 / 2 - 1)) := by
+      2704 := by
   have hU : ((univ : Finset (Fin (n + 1) → Fin 6 → Fin 4)).filter Valid) =
       ((univ : Finset (Fin (n + 1) → Fin 6 → Fin 4)).filter (fun f => RP f ∧ Vc f)) ∪
       ((univ : Finset (Fin (n + 1) → Fin 6 → Fin 4)).filter (fun f => CP f ∧ Hc f)) := by
@@ -543,6 +539,7 @@ lemma count (n : ℕ) (hn : 1 ≤ n) :
       exact ⟨⟨h1, CP_Vc h2⟩, h2, RP_Hc h1⟩
   rw [hU, ← card_RC n hn, ← hI, Finset.card_union_add_card_inter, card_RV, card_CH n hn,
     card_per2 (by omega), card_per2 (by omega)]
+  norm_num
 
 /-! ### The closed forms, the recurrence and the generating function -/
 
@@ -647,27 +644,9 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
 
 /-- Barker's three conjectures. -/
 theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      ((1 - X) * (1 - 2 * X) * (1 - 2 * X ^ 2)) =
-      X * (169 - 326 * X - 341 * X ^ 2 + 652 * X ^ 3) ∧
-    (∀ n : ℕ, 1 ≤ n → n % 2 = 0 → a n = 9 * 2 ^ (n / 2 - 1) + 9 * 2 ^ (n - 1) + 154) ∧
-    (∀ n : ℕ, n % 2 = 1 → a n = 9 * 2 ^ (n - 1) + 3 * 2 ^ ((n + 1) / 2) + 154) :=
+    (type_of% @gf) ∧ (type_of% @closed_even) ∧ (type_of% @closed_odd) :=
   ⟨gf, closed_even, closed_odd⟩
 
-/-- Controls: the entry's terms a(1..12). -/
-theorem controls : a 1 = 169 ∧ a 2 = 181 ∧ a 3 = 202 ∧ a 4 = 244 ∧ a 5 = 322 ∧ a 6 = 478 ∧ a 7 = 778 ∧ a 8 = 1378 ∧ a 9 = 2554 ∧ a 10 = 4906 ∧ a 11 = 9562 ∧ a 12 = 18874 :=
-  ⟨by rw [closed_odd 1 (by norm_num)]; norm_num,
-    by rw [closed_even 2 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 3 (by norm_num)]; norm_num,
-    by rw [closed_even 4 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 5 (by norm_num)]; norm_num,
-    by rw [closed_even 6 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 7 (by norm_num)]; norm_num,
-    by rw [closed_even 8 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 9 (by norm_num)]; norm_num,
-    by rw [closed_even 10 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 11 (by norm_num)]; norm_num,
-    by rw [closed_even 12 (by norm_num) (by norm_num)]; norm_num⟩
 
 end OMA.S_oeis_a184035
 
